@@ -174,11 +174,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		return authFuture;
 	}
 
-	internal sealed class DefaultAuthFuture_1 : DefaultAuthFuture {
-		internal DefaultAuthFuture_1(ClientUserAuthService outer_, object base0_, object base1_) : base(base0_, base1_) {
-			this.outer_ = outer_;
-		}
-
+	internal sealed class DefaultAuthFuture_1(ClientUserAuthService outer_, object base0_, object base1_) : DefaultAuthFuture(base0_, base1_) {
 		internal void Clear() {
 			outer_.authFutureHolder.CompareAndSet(this, null);
 		}
@@ -205,7 +201,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 			return new DefaultCancelFuture_2(this, GetId());
 		}
 
-		internal readonly ClientUserAuthService outer_;
+		internal readonly ClientUserAuthService outer_ = outer_;
 	}
 
 	protected internal virtual AuthFuture CreateAuthFuture(ClientSession session, string service) {
