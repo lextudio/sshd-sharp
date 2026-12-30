@@ -1,0 +1,10 @@
+.DS_Store
+.vs/
+.vscode/
+*.user
+bin/
+obj/
+artifacts/
+tmp/
+/gen/work/
+/feed/

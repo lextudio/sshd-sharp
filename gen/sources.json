@@ -1,0 +1,90 @@
+{
+  "repository": "https://github.com/apache/mina-sshd.git",
+  "commit": "b8de1e415a70ed356687d95c7bf119eb614d542d",
+  "version": "2.21.0",
+  "modules": [
+    "sshd-common",
+    "sshd-core",
+    "sshd-sftp"
+  ],
+  "leftOut": [
+    "agent/unix",
+    "common/file/nonefs",
+    "common/file/root",
+    "common/file/util",
+    "common/file/virtualfs",
+    "common/util/ProxyUtils.java",
+    "common/util/closeable/AutoCloseableDelegateInvocationHandler.java",
+    "common/util/closeable/NioChannelDelegateInvocationHandler.java",
+    "common/util/io/output/LineLevelAppenderStream.java",
+    "common/util/io/output/NullPrintStream.java",
+    "common/util/logging/LoggerSkeleton.java",
+    "common/util/logging/SimplifiedLoggerSkeleton.java",
+    "common/util/security/SecurityEntityFactory.java",
+    "common/util/security/SunJCESecurityProviderRegistrar.java",
+    "common/util/security/bouncycastle/BouncyCastleEncryptedPrivateKeyInfoDecryptor.java",
+    "common/util/security/bouncycastle/BouncyCastleGeneratorHostKeyProvider.java",
+    "common/util/security/bouncycastle/BouncyCastleKeyPairResourceParser.java",
+    "common/util/security/bouncycastle/BouncyCastleRandom.java",
+    "common/util/security/bouncycastle/BouncyCastleRandomFactory.java",
+    "common/util/security/eddsa/Ed25519PEMResourceKeyParser.java",
+    "common/util/security/eddsa/Ed25519PublicKeyDecoder.java",
+    "common/util/security/eddsa/EdDSASecurityProviderRegistrar.java",
+    "common/util/security/eddsa/EdDSASecurityProviderUtils.java",
+    "common/util/security/eddsa/NetI2pCryptoEdDSASupport.java",
+    "common/util/security/eddsa/OpenSSHEd25519PrivateKeyEntryDecoder.java",
+    "common/util/security/eddsa/SignatureEd25519.java",
+    "server/auth/gss",
+    "server/jaas",
+    "server/keyprovider/SimpleGeneratorHostKeyProvider.java",
+    "sftp/client/SimpleSftpClient.java",
+    "sftp/client/fs",
+    "sftp/client/impl/AbstractSftpFileAttributeView.java",
+    "sftp/client/impl/SftpPathImpl.java",
+    "sftp/client/impl/SftpRemotePathChannel.java",
+    "sftp/client/impl/SimpleSftpClientImpl.java",
+    "sftp/server/AbstractSftpEventListenerAdapter.java",
+    "sftp/server/AbstractSftpEventListenerManager.java",
+    "sftp/server/AbstractSftpSubsystemHelper.java",
+    "sftp/server/DirectoryHandle.java",
+    "sftp/server/FileHandle.java",
+    "sftp/server/Handle.java",
+    "sftp/server/SftpErrorDataChannelReceiverProvider.java",
+    "sftp/server/SftpErrorStatusDataHandler.java",
+    "sftp/server/SftpErrorStatusDataHandlerProvider.java",
+    "sftp/server/SftpEventListener.java",
+    "sftp/server/SftpEventListenerManager.java",
+    "sftp/server/SftpFileSystemAccessor.java",
+    "sftp/server/SftpFileSystemAccessorManager.java",
+    "sftp/server/SftpFileSystemAccessorProvider.java",
+    "sftp/server/SftpSubsystem.java",
+    "sftp/server/SftpSubsystemConfigurator.java",
+    "sftp/server/SftpSubsystemFactory.java",
+    "sftp/server/SftpSubsystemProxy.java",
+    "sftp/server/SftpUnsupportedAttributePolicyProvider.java",
+    "sftp/server/UnsupportedAttributePolicy.java"
+  ],
+  "replaced": [
+    "common/kex/MLKEM.java",
+    "common/kex/SNTRUP761.java",
+    "common/util/security/EncryptedPrivateKeyInfoDecryptor.java"
+  ],
+  "libraries": [
+    {
+      "path": "org/bouncycastle/bcpkix-jdk18on/1.87/bcpkix-jdk18on-1.87.jar",
+      "sha256": "a44be2660d72ed88673372b8cc2d53a25a5aaf27122fb803ed93f07147536aa1"
+    },
+    {
+      "path": "org/bouncycastle/bcprov-jdk18on/1.87/bcprov-jdk18on-1.87.jar",
+      "sha256": "12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa"
+    },
+    {
+      "path": "org/bouncycastle/bcutil-jdk18on/1.87/bcutil-jdk18on-1.87.jar",
+      "sha256": "af46dd381553fdc466cd0c18f8bf2144c7dbcb7337eee3e16cab15e96613ddf0"
+    },
+    {
+      "path": "org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+      "sha256": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0"
+    }
+  ]
+}

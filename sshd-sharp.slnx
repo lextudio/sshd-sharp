@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SshdSharp.Tests/SshdSharp.Tests.csproj" />
+  <Project Path="SshdSharp/SshdSharp.csproj" />
+</Solution>

@@ -1,0 +1,4 @@
+# The same bytes on every system: convert.ps1 writes them so, and the tests compare texts.
+* -text
+# A patch has the whitespace of what it changes.
+*.patch -whitespace

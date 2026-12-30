@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SshdSharp.*/ and resources/ are made by gen/convert.ps1; change nothing there by hand. own/ is written in C#. -->
+  <PropertyGroup>
+    <RootNamespace>SshdSharp</RootNamespace>
+    <PackageId>LeXtudio.SshdSharp</PackageId>
+    <Authors>LeXtudio Inc., Apache MINA SSHD contributors</Authors>
+    <Description>SSH for .NET, client and server: Apache MINA SSHD, converted from Java to C#.</Description>
+    <PackageTags>ssh sftp sshd mina</PackageTags>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Warnings about how the converted code is written. -->
+    <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0252;CS0253;CS0414;CS0420;CS0612;CS0618;CS0649;CS0659;CS0661;CS0672;CS0728;CS1591;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="SshdSharp*/**/*.cs;own/*.cs" />
+    <!-- Under the names that Java looks for. -->
+    <EmbeddedResource Include="resources/**/*" LogicalName="$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
+    <PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.1" />
+    <None Include="../LICENSE;../NOTICE;../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The support library, from the checkout beside this one when it is there. -->
+    <PackageReference Include="LeXtudio.Sharpen" Version="1.0.0-preview.1" Condition="!Exists('$(SharpenRoot)')" />
+    <ProjectReference Include="$(SharpenRoot)/Sharpen/Sharpen.csproj" Condition="Exists('$(SharpenRoot)')" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,55 @@
+name: Build
+
+# A tag also publishes the package. The tests for macOS run by hand on a Mac.
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  test:
+    name: Test ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet nuget update source lextudio --source https://nuget.pkg.github.com/lextudio/index.json --username lextudio --password '${{ secrets.GITHUB_TOKEN }}' --store-password-in-clear-text
+      - run: dotnet test --project SshdSharp.Tests -c Release
+
+  pack:
+    name: Package
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet nuget update source lextudio --source https://nuget.pkg.github.com/lextudio/index.json --username lextudio --password '${{ secrets.GITHUB_TOKEN }}' --store-password-in-clear-text
+      - shell: pwsh
+        run: ./pack.ps1 -Tag '${{ github.ref_type == 'tag' && github.ref_name || '' }}'
+      # With the .snupkg, which GitHub Packages does not take.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages
+          if-no-files-found: error
+      - if: github.ref_type == 'tag'
+        run: dotnet nuget push 'artifacts/packages/*.nupkg' --source https://nuget.pkg.github.com/lextudio/index.json --api-key '${{ secrets.GITHUB_TOKEN }}' --skip-duplicate --no-symbols

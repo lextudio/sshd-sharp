@@ -1,0 +1,11 @@
+Apache MINA SSHD
+Copyright 2008-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+SshdSharp
+Copyright 2026 LeXtudio Inc.
+
+The files in the folders SshdSharp/SshdSharp.* were made from the Java sources of Apache MINA SSHD: converted to C# by a program, after the
+changes in gen/sshd.patch. This is not a product of the Apache Software Foundation.

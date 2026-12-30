@@ -1,0 +1,146 @@
+using System;
+using System.Linq;
+using Sharpen;
+using SshdSharp.Client;
+using SshdSharp.Client.Channel;
+using SshdSharp.Client.Session;
+using SshdSharp.Common;
+using SshdSharp.Common.Cipher;
+using SshdSharp.Common.Compression;
+using SshdSharp.Common.Kex;
+using SshdSharp.Common.Mac;
+using SshdSharp.Common.Signature;
+using SshdSharp.Server;
+
+namespace SshdSharp.Tests;
+
+/// <summary>The client and the server of the library with each other, with every algorithm.</summary>
+public class PairTests {
+	private static T[] All<T>() => new ArrayList<T>(EnumSet.AllOf<T>(typeof(T))).ToArray(new T[0]);
+
+	private static ArrayList<T> Only<T>(T one) {
+		ArrayList<T> list = new();
+		list.Add(one);
+		return list;
+	}
+
+	public static TheoryData<string> KeyExchanges => [.. All<BuiltinDHFactories>().Where(f => f.IsSupported()).Select(f => f.GetName())];
+	public static TheoryData<string> Ciphers => [.. All<BuiltinCiphers>().Where(f => f.IsSupported() && f.GetName() != "none").Select(f => f.GetName())];
+	public static TheoryData<string> Macs => [.. All<BuiltinMacs>().Where(f => f.IsSupported()).Select(f => f.GetName())];
+	public static TheoryData<string> Compressions => [.. All<BuiltinCompressions>().Where(f => f.IsSupported()).Select(f => f.GetName())];
+
+	/// <summary>Sends 300 KB there and back.</summary>
+	private static void Exchange(Pair pair) {
+		pair.Start();
+		using ClientSession session = pair.SignIn();
+		byte[] sent = new byte[300_000];
+		new System.Random(5).NextBytes(sent);
+		using ChannelExec channel = session.CreateExecChannel("cat");
+		ByteArrayOutputStream received = new();
+		channel.SetIn(new ByteArrayInputStream(sent));
+		channel.SetOut(received);
+		channel.SetErr(new ByteArrayOutputStream());
+		channel.Open().Verify(10_000);
+		channel.WaitFor(EnumSet.Of(ClientChannelEvent.CLOSED), 20_000);
+		Assert.Equal(sent, received.ToByteArray());
+		Assert.Equal(0, channel.GetExitStatus());
+	}
+
+	[Theory, MemberData(nameof(KeyExchanges))]
+	public void Key_exchange(string name) {
+		using Pair pair = new();
+		BuiltinDHFactories factory = All<BuiltinDHFactories>().Single(f => f.GetName() == name);
+		pair.Client.SetKeyExchangeFactories(Only(ClientBuilder.DH2KEX.Apply(factory)));
+		pair.Server.SetKeyExchangeFactories(Only(ServerBuilder.DH2KEX.Apply(factory)));
+		Exchange(pair);
+	}
+
+	[Theory, MemberData(nameof(Ciphers))]
+	public void Cipher(string name) {
+		using Pair pair = new();
+		var only = Only<NamedFactory<SshdSharp.Common.Cipher.Cipher>>(All<BuiltinCiphers>().Single(f => f.GetName() == name));
+		pair.Client.SetCipherFactories(only);
+		pair.Server.SetCipherFactories(only);
+		Exchange(pair);
+	}
+
+	[Theory, MemberData(nameof(Macs))]
+	public void Mac(string name) {
+		using Pair pair = new();
+		// The ciphers that come first have a check of their own.
+		var cipher = Only<NamedFactory<SshdSharp.Common.Cipher.Cipher>>(BuiltinCiphers.aes128ctr);
+		var only = Only<NamedFactory<SshdSharp.Common.Mac.Mac>>(All<BuiltinMacs>().Single(f => f.GetName() == name));
+		pair.Client.SetCipherFactories(cipher);
+		pair.Server.SetCipherFactories(cipher);
+		pair.Client.SetMacFactories(only);
+		pair.Server.SetMacFactories(only);
+		Exchange(pair);
+	}
+
+	[Theory, MemberData(nameof(Compressions))]
+	public void Compression(string name) {
+		using Pair pair = new();
+		var only = Only<NamedFactory<SshdSharp.Common.Compression.Compression>>(All<BuiltinCompressions>().Single(f => f.GetName() == name));
+		pair.Client.SetCompressionFactories(only);
+		pair.Server.SetCompressionFactories(only);
+		Exchange(pair);
+	}
+
+	[Theory]
+	[InlineData("RSA", 2048, "rsa-sha2-256")]
+	[InlineData("RSA", 2048, "rsa-sha2-512")]
+	[InlineData("EC", 256, "ecdsa-sha2-nistp256")]
+	[InlineData("EC", 384, "ecdsa-sha2-nistp384")]
+	[InlineData("EC", 521, "ecdsa-sha2-nistp521")]
+	[InlineData("EdDSA", 0, "ssh-ed25519")]
+	public void Key_of_the_server_and_of_the_user(string algorithm, int size, string signature) {
+		using Pair pair = new(Pair.NewKey(algorithm, size));
+		var only = Only<NamedFactory<SshdSharp.Common.Signature.Signature>>(All<BuiltinSignatures>().Single(f => f.GetName() == signature));
+		pair.Client.SetSignatureFactories(only);
+		pair.Server.SetSignatureFactories(only);
+		Exchange(pair);
+	}
+
+	[Fact]
+	public void A_password_signs_in_and_a_wrong_one_does_not() {
+		using Pair pair = new();
+		pair.Start();
+		using (ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.GetPort())) {
+			session.AddPasswordIdentity(Pair.Password);
+			session.Auth().Verify(20_000);
+			ByteArrayOutputStream errors = new();
+			Assert.Equal("you said: hello", session.ExecuteRemoteCommand("hello", errors, StandardCharsets.UTF_8));
+			Assert.Equal("noted", errors.ToString());
+		}
+		using (ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.GetPort())) {
+			session.AddPasswordIdentity("guess");
+			Assert.Throws<SshException>(() => session.Auth().Verify(20_000));
+		}
+	}
+
+	[Fact]
+	public void The_exit_code_of_a_command_arrives() {
+		using Pair pair = new();
+		pair.Start();
+		using ClientSession session = pair.SignIn();
+		using ChannelExec channel = session.CreateExecChannel("fail");
+		channel.SetOut(new ByteArrayOutputStream());
+		channel.SetErr(new ByteArrayOutputStream());
+		channel.Open().Verify(10_000);
+		channel.WaitFor(EnumSet.Of(ClientChannelEvent.CLOSED), 20_000);
+		Assert.Equal(7, channel.GetExitStatus());
+	}
+
+	[Fact]
+	public void The_key_of_a_certificate_verifies_signatures() {
+		using var key = System.Security.Cryptography.RSA.Create(2048);
+		var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test", key, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+		using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
+		PublicKey read = CertificateFactory.GetInstance("X.509").GenerateCertificate(new ByteArrayInputStream(certificate.RawData)).GetPublicKey();
+		byte[] data = [1, 2, 3];
+		var verifier = Sharpen.Signature.GetInstance("SHA256withRSA");
+		verifier.InitVerify(read);
+		verifier.Update(data);
+		Assert.True(verifier.Verify(key.SignData(data, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1)));
+	}
+}
