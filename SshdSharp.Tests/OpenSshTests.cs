@@ -145,7 +145,8 @@ public sealed class OpenSshTests : IDisposable {
 			Assert.Equal("two.bin", windows == null ? target : target[(target.LastIndexOf('/') + 1)..]);
 			System.Collections.Generic.List<string> names = [];
 			foreach (SftpClient.DirEntry entry in sftp.ReadDir(remote + "/sub")) names.Add(entry.GetFilename());
-			Assert.Equal([".", "..", "link", "two.bin"], names.Order(StringComparer.Ordinal));
+			// The server of Windows does not list "." and "..".
+			Assert.Equal(windows == null ? [".", "..", "link", "two.bin"] : ["link", "two.bin"], names.Where(n => windows == null || n is not ("." or "..")).Order(StringComparer.Ordinal));
 			sftp.Remove(remote + "/sub/link");
 			sftp.Remove(remote + "/sub/two.bin");
 			sftp.Rmdir(remote + "/sub");
