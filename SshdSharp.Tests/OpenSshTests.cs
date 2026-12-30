@@ -22,17 +22,28 @@ namespace SshdSharp.Tests;
 
 /// <summary>The library with the OpenSSH of the machine, which runs as the user of the tests and knows only keys that a test makes.</summary>
 public sealed class OpenSshTests : IDisposable {
-	private static readonly string sshd = OperatingSystem.IsWindows() ? null : new[] { "/usr/sbin/sshd", "/usr/bin/sshd" }.FirstOrDefault(System.IO.File.Exists);
+	// On Windows only where it was set up for this, as the workflow does: with bash of Git as the shell of the server.
+	private static readonly string windows = OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable("TEST_WINDOWS_SSHD") != null
+		? Path.Combine(Environment.SystemDirectory, "OpenSSH") : null;
+	private static readonly string sshd = OperatingSystem.IsWindows() ? windows == null ? null : Path.Combine(windows, "sshd.exe")
+		: new[] { "/usr/sbin/sshd", "/usr/bin/sshd" }.FirstOrDefault(System.IO.File.Exists);
 	private readonly string folder = Directory.CreateTempSubdirectory("sshd-sharp").FullName;
 	private Process server;
 
 	private string At(string name) => Path.Combine(folder, name);
+
+	// A program of OpenSSH: on Windows the one of the system, not another one in the path.
+	private static string Tool(string name) => windows == null ? name : Path.Combine(windows, name + ".exe");
+
+	private static string Slashes(string path) => path.Replace('\\', '/');
 
 	public void Dispose() {
 		if (server != null) {
 			server.Kill(entireProcessTree: true);
 			server.WaitForExit();
 			server.Dispose();
+			if (TestContext.Current.TestState?.Result == TestResult.Failed && System.IO.File.Exists(At("sshd.log")))
+				TestContext.Current.TestOutputHelper?.WriteLine(System.IO.File.ReadAllText(At("sshd.log")));
 		}
 		Directory.Delete(folder, true);
 	}
@@ -52,7 +63,7 @@ public sealed class OpenSshTests : IDisposable {
 	}
 
 	private void MakeKey(string file, string type, string passphrase = "", params string[] more) {
-		var (code, _, errors) = RunTool("ssh-keygen", [], ["-q", "-t", type, "-N", passphrase, "-C", "test", "-f", At(file), .. more]);
+		var (code, _, errors) = RunTool(Tool("ssh-keygen"), [], ["-q", "-t", type, "-N", passphrase, "-C", "test", "-f", At(file), .. more]);
 		Assert.True(code == 0, errors);
 	}
 
@@ -71,8 +82,10 @@ public sealed class OpenSshTests : IDisposable {
 			port = ((IPEndPoint)free.LocalEndpoint).Port;
 		}
 		System.IO.File.WriteAllLines(At("keys"), Directory.GetFiles(folder, "*.pub").Select(System.IO.File.ReadAllText));
-		System.IO.File.WriteAllText(At("config"), $"Port {port}\nListenAddress 127.0.0.1\nHostKey {At("server")}\nAuthorizedKeysFile {At("keys")}\nPidFile none\nStrictModes no\nUsePAM no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nSubsystem sftp internal-sftp\n");
-		server = Process.Start(new ProcessStartInfo(sshd, ["-D", "-f", At("config")]));
+		// The server of Windows has no PAM, and its SFTP is a program.
+		string rest = windows == null ? "PidFile none\nUsePAM no\nSubsystem sftp internal-sftp\n" : "Subsystem sftp sftp-server.exe\n";
+		System.IO.File.WriteAllText(At("config"), $"Port {port}\nListenAddress 127.0.0.1\nHostKey {Slashes(At("server"))}\nAuthorizedKeysFile {Slashes(At("keys"))}\nStrictModes no\nPasswordAuthentication no\nKbdInteractiveAuthentication no\n{rest}");
+		server = Process.Start(new ProcessStartInfo(sshd, ["-D", "-f", At("config"), "-E", At("sshd.log")]));
 		for (int i = 0; ; i++) {
 			try {
 				using TcpClient client = new();
@@ -115,14 +128,15 @@ public sealed class OpenSshTests : IDisposable {
 	public void The_client_works_with_files() {
 		MakeKeyForServer();
 		int port = StartServer();
-		string remote = Directory.CreateDirectory(At("remote")).FullName;
+		string local = Directory.CreateDirectory(At("remote")).FullName;
+		string remote = windows == null ? local : "/" + Slashes(local); // As SFTP names a folder of Windows.
 		byte[] sent = new byte[1_500_000];
 		new System.Random(7).NextBytes(sent);
 		WithSession(port, Load("key"), session => {
 			using SftpClient sftp = SftpClientFactory.Instance().CreateSftpClient(session);
 			sftp.Mkdir(remote + "/sub");
 			using (OutputStream to = sftp.Write(remote + "/sub/one.bin")) to.Write(sent, 0, sent.Length);
-			Assert.Equal(sent, System.IO.File.ReadAllBytes(Path.Combine(remote, "sub", "one.bin")));
+			Assert.Equal(sent, System.IO.File.ReadAllBytes(Path.Combine(local, "sub", "one.bin")));
 			using (InputStream from = sftp.Read(remote + "/sub/one.bin")) Assert.Equal(sent, from.ReadAllBytes());
 			Assert.Equal(sent.Length, sftp.Stat(remote + "/sub/one.bin").GetSize());
 			sftp.Rename(remote + "/sub/one.bin", remote + "/sub/two.bin");
@@ -134,7 +148,7 @@ public sealed class OpenSshTests : IDisposable {
 			sftp.Remove(remote + "/sub/link");
 			sftp.Remove(remote + "/sub/two.bin");
 			sftp.Rmdir(remote + "/sub");
-			Assert.False(Directory.Exists(Path.Combine(remote, "sub")));
+			Assert.False(Directory.Exists(Path.Combine(local, "sub")));
 			Assert.ThrowsAny<SshdSharp.Sftp.Common.SftpException>(() => sftp.Stat(remote + "/none"));
 		});
 	}
@@ -156,10 +170,10 @@ public sealed class OpenSshTests : IDisposable {
 		string[] with = ["-F", "none", "-p", pair.Server.GetPort().ToString(), "-i", At("key"), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=" + At("known"), "-o", "LogLevel=ERROR", Pair.User + "@127.0.0.1"];
 		byte[] sent = new byte[1_000_000];
 		new System.Random(3).NextBytes(sent);
-		var (code, output, errors) = RunTool("ssh", sent, [.. with, "cat"]);
+		var (code, output, errors) = RunTool(Tool("ssh"), sent, [.. with, "cat"]);
 		Assert.True(code == 0, errors);
 		Assert.Equal(sent, output);
 		Assert.Equal("noted", errors);
-		Assert.Equal(7, RunTool("ssh", [], [.. with, "fail"]).Code);
+		Assert.Equal(7, RunTool(Tool("ssh"), [], [.. with, "fail"]).Code);
 	}
 }
