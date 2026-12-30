@@ -141,7 +141,8 @@ public sealed class OpenSshTests : IDisposable {
 			Assert.Equal(sent.Length, sftp.Stat(remote + "/sub/one.bin").GetSize());
 			sftp.Rename(remote + "/sub/one.bin", remote + "/sub/two.bin");
 			sftp.SymLink(remote + "/sub/link", "two.bin");
-			Assert.Equal("two.bin", sftp.ReadLink(remote + "/sub/link"));
+			string target = sftp.ReadLink(remote + "/sub/link"); // The server of Windows answers with the whole path.
+			Assert.Equal("two.bin", windows == null ? target : target[(target.LastIndexOf('/') + 1)..]);
 			System.Collections.Generic.List<string> names = [];
 			foreach (SftpClient.DirEntry entry in sftp.ReadDir(remote + "/sub")) names.Add(entry.GetFilename());
 			Assert.Equal([".", "..", "link", "two.bin"], names.Order(StringComparer.Ordinal));
