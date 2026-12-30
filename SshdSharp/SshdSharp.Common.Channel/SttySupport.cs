@@ -1,0 +1,287 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Channel;
+
+using Sharpen;
+
+/*
+ * Support for stty command on unix
+ *
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public sealed class SttySupport {
+	public const int DEFAULT_TERMINAL_WIDTH = 80;
+
+	public const int DEFAULT_TERMINAL_HEIGHT = 24;
+
+	public const string SSHD_STTY_COMMAND_PROP = "sshd.sttyCommand";
+
+	public const string DEFAULT_SSHD_STTY_COMMAND = "stty";
+
+	private static readonly AtomicReference<string> STTY_COMMAND_HOLDER = new AtomicReference<string>(JavaSystem.GetProperty(SSHD_STTY_COMMAND_PROP, DEFAULT_SSHD_STTY_COMMAND));
+
+	private static readonly AtomicReference<string> TTY_PROPS_HOLDER = new AtomicReference<string>(null);
+
+	private static readonly AtomicLong TTY_PROPS_LAST_FETCHED_HOLDER = new AtomicLong(0L);
+
+	private SttySupport() {
+		throw new System.NotSupportedException("No instance allowed");
+	}
+
+	public static Map<PtyMode, int?> GetUnixPtyModes() {
+		return ParsePtyModes(GetTtyProps());
+	}
+
+	public static Map<PtyMode, int?> ParsePtyModes(string stty) {
+		Map<PtyMode, int?> modes = new EnumMap<PtyMode, int?>(typeof(PtyMode));
+		foreach (PtyMode mode in PtyMode.MODES) {
+			if ((mode == PtyMode.TTY_OP_ISPEED) || (mode == PtyMode.TTY_OP_OSPEED)) {
+				// TODO ...
+				continue;
+			}
+			string str = mode.Name().ToLowerCase(Locale.ROOT);
+			// Are we looking for a character?
+			if (str[0] == 'v') {
+				str = str.Substring(1);
+				int v = FindChar(stty, str);
+				if ((v < 0) && "reprint".Equals(str)) {
+					v = FindChar(stty, "rprnt");
+				}
+				if (v >= 0) {
+					modes.Put(mode, v);
+				}
+			}
+			else {
+				int v = FindFlag(stty, str);
+				if (v >= 0) {
+					modes.Put(mode, v);
+				}
+			}
+		}
+		return modes;
+	}
+
+	private static int FindFlag(string stty, string name) {
+		int cur = 0;
+		while (cur < stty.Length) {
+			int idx1 = stty.IndexOfOrdinal(name, cur);
+			int idx2 = idx1 + name.Length;
+			if (idx1 < 0) {
+				return -1;
+			}
+			if ((idx1 > 0) && Character.IsLetterOrDigit(stty[idx1 - 1]) || ((idx2 < stty.Length) && Character.IsLetterOrDigit(stty[idx2]))) {
+				cur = idx2;
+				continue;
+			}
+			return idx1 == 0 ? 1 : stty[idx1 - 1] == '-' ? 0 : 1;
+		}
+		return -1;
+	}
+
+	private static int FindChar(string stty, string name) {
+		int cur = 0;
+		while (cur < stty.Length) {
+			int idx1 = stty.IndexOfOrdinal(name, cur);
+			int idx2 = stty.IndexOfOrdinal('=', idx1);
+			int idx3 = stty.IndexOfOrdinal(';', idx1);
+			if (idx1 < 0 || idx2 < 0 || idx3 < idx2) {
+				// Invalid syntax
+				return -1;
+			}
+			if (idx1 > 0 && Character.IsLetterOrDigit(stty[idx1 - 1]) || (idx2 < stty.Length && Character.IsLetterOrDigit(stty[idx2]))) {
+				cur = idx1 + name.Length;
+				continue;
+			}
+			string val = stty.SubstringTo(idx2 + 1, idx3 < 0 ? stty.Length : idx3).TrimAscii();
+			if (val.Contains("undef")) {
+				return -1;
+			}
+			if (val.Length == 2 && val[0] == '^') {
+				int v = (val[1] - 'A' + 129) % 128;
+				return v;
+			}
+			else {
+				try {
+					return Integer.ParseInt(val);
+				}
+				catch (NumberFormatException e) {
+					// what else ?
+				}
+			}
+			return -1;
+		}
+		return -1;
+	}
+
+	/*
+	 * <P>
+	 * Returns the value of "stty size" width param.
+	 * </P>
+	 *
+	 * <P>
+	 * <strong>Note</strong>: this method caches the value from the first time it is called in order to increase speed,
+	 * which means that changing to size of the terminal will not be reflected in the console.
+	 * </P>
+	 *
+	 * @return The terminal width
+	 */
+	public static int GetTerminalWidth() {
+		try {
+			int val = GetTerminalProperty("columns");
+			if (val == -1) {
+				val = DEFAULT_TERMINAL_WIDTH;
+			}
+			return val;
+		}
+		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			return DEFAULT_TERMINAL_WIDTH;
+			// debug breakpoint
+		}
+	}
+
+	/*
+	 * <P>
+	 * Returns the value of "stty size" height param.
+	 * </P>
+	 *
+	 * <P>
+	 * <strong>Note</strong>: this method caches the value from the first time it is called in order to increase speed,
+	 * which means that changing to size of the terminal will not be reflected in the console.
+	 * </P>
+	 *
+	 * @return The terminal height
+	 */
+	public static int GetTerminalHeight() {
+		try {
+			int val = GetTerminalProperty("rows");
+			if (val == -1) {
+				val = DEFAULT_TERMINAL_HEIGHT;
+			}
+			return val;
+		}
+		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+			return DEFAULT_TERMINAL_HEIGHT;
+			// debug breakpoint
+		}
+	}
+
+	public static int GetTerminalProperty(string prop) {
+		// need to be able handle both output formats:
+		// speed 9600 baud; 24 rows; 140 columns;
+		// and:
+		// speed 38400 baud; rows = 49; columns = 111; ypixels = 0; xpixels = 0;
+		for (StringTokenizer tok = new StringTokenizer(GetTtyProps(), ";\n"); tok.HasMoreTokens(); ) {
+			string str = tok.NextToken().TrimAscii();
+			if (str.StartsWithOrdinal(prop)) {
+				int index = str.LastIndexOfOrdinal(' ');
+				return Integer.ParseInt(str.Substring(index).TrimAscii());
+			}
+			else if (str.EndsWithOrdinal(prop)) {
+				int index = str.IndexOfOrdinal(' ');
+				return Integer.ParseInt(str.SubstringTo(0, index).TrimAscii());
+			}
+		}
+		return -1;
+	}
+
+	public static string GetTtyProps() {
+		// tty properties are cached so we don't have to worry too much about getting term width/height
+		long now = JavaSystem.CurrentTimeMillis();
+		long lastFetched = TTY_PROPS_LAST_FETCHED_HOLDER.Get();
+		if ((TTY_PROPS_HOLDER.Get() == null) || ((now - lastFetched) > 1000L)) {
+			TTY_PROPS_HOLDER.Set(Stty("-a"));
+			TTY_PROPS_LAST_FETCHED_HOLDER.Set(JavaSystem.CurrentTimeMillis());
+		}
+		return TTY_PROPS_HOLDER.Get();
+	}
+
+	/*
+	 * Execute the stty command with the specified arguments against the current active terminal.
+	 *
+	 * @param  args                 The command arguments
+	 * @return                      The execution result
+	 * @throws IOException          If failed to execute the command
+	 * @throws InterruptedException If interrupted while awaiting command execution
+	 * @see                         #exec(String)
+	 */
+	public static string Stty(string args) {
+		return Exec("stty " + args + " < /dev/tty").TrimAscii();
+	}
+
+	/*
+	 * Execute the specified command and return the output (both stdout and stderr).
+	 *
+	 * @param  cmd                  The command to execute
+	 * @return                      The execution result
+	 * @throws IOException          If failed to execute the command
+	 * @throws InterruptedException If interrupted while awaiting command execution
+	 * @see                         #exec(String[])
+	 */
+	public static string Exec(string cmd) {
+		return Exec("sh", "-c", cmd);
+	}
+
+	/*
+	 * Execute the specified command and return the output (both stdout and stderr).
+	 *
+	 * @param  cmd                  The command components
+	 * @return                      The execution result
+	 * @throws IOException          If failed to execute the command
+	 * @throws InterruptedException If interrupted while awaiting command execution
+	 */
+	private static string Exec(params string[] cmd) {
+		using (ByteArrayOutputStream bout = new ByteArrayOutputStream())
+		{
+			Process p = Runtime.GetRuntime().Exec(cmd);
+			CopyStream(p.GetInputStream(), bout);
+			CopyStream(p.GetErrorStream(), bout);
+			p.WaitFor();
+			string result = Strings.New(bout.ToByteArray(), Charset.DefaultCharset());
+			return result;
+		}
+	}
+
+	private static int CopyStream(InputStream @in, OutputStream bout) {
+		int count = 0;
+		while (true) {
+			int c = @in.Read();
+			if (c == -1) {
+				return count;
+			}
+			bout.Write(c);
+			count++;
+		}
+	}
+
+	/*
+	 * @return The command to use to set the terminal options.
+	 * @see    #setSttyCommand(String)
+	 */
+	public static string GetSttyCommand() {
+		return STTY_COMMAND_HOLDER.Get();
+	}
+
+	/*
+	 * @param cmd The command to use to set the terminal options. Defaults to {@link #DEFAULT_SSHD_STTY_COMMAND}, or the
+	 *            value of the {@link #SSHD_STTY_COMMAND_PROP} system property if not set via this method
+	 */
+	public static void SetSttyCommand(string cmd) {
+		STTY_COMMAND_HOLDER.Set(cmd);
+	}
+}

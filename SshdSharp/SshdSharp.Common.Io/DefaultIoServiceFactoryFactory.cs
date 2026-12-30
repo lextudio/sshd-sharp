@@ -1,0 +1,166 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Io;
+
+using Sharpen;
+using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
+using FactoryManager = SshdSharp.Common.FactoryManager;
+using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
+
+/*
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
+	private static readonly Logger LOGGER = LoggerFactory.GetLogger(typeof(DefaultIoServiceFactoryFactory));
+
+	private IoServiceFactoryFactory factory;
+
+	protected internal DefaultIoServiceFactoryFactory() : this(null) {
+	}
+
+	protected internal DefaultIoServiceFactoryFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> factory) : base(factory) {
+	}
+
+	public override IoServiceFactory Create(FactoryManager manager) {
+		IoServiceFactoryFactory factoryInstance = GetIoServiceProvider();
+		return factoryInstance.Create(manager);
+	}
+
+	/*
+	 * @return The actual {@link IoServiceFactoryFactory} being delegated
+	 */
+	public virtual IoServiceFactoryFactory GetIoServiceProvider() {
+		lock (this) {
+			if (factory != null) {
+				return factory;
+			}
+			factory = NewInstance<IoServiceFactoryFactory>(typeof(IoServiceFactoryFactory));
+			if (factory == null) {
+				factory = BuiltinIoServiceFactoryFactories.NIO2.Create();
+				log.Info("No detected/configured IoServiceFactoryFactory; using {}", factory.GetType().GetSimpleName());
+			}
+			else {
+				log.Info("Using {}", factory.GetType().GetSimpleName());
+			}
+			global::SshdSharp.Common.Factory<CloseableExecutorService> executorServiceFactory = GetExecutorServiceFactory();
+			if (executorServiceFactory != null) {
+				factory.SetExecutorServiceFactory(executorServiceFactory);
+			}
+		}
+		return factory;
+	}
+
+	public static T NewInstance<T>(System.Type clazz) where T : IoServiceFactoryFactory {
+		string propName = clazz.GetName();
+		string factory = JavaSystem.GetProperty(propName);
+		if (!GenericUtils.IsEmpty(Strings.Chars(factory))) {
+			return NewInstance<T>(clazz, factory);
+		}
+		Thread currentThread = Thread.CurrentThread();
+		ClassLoader cl = currentThread.GetContextClassLoader();
+		if (cl != null) {
+			T t = TryLoad<T>(propName, ServiceLoader.Load<T>(clazz, cl));
+			if (t != null) {
+				return t;
+			}
+		}
+		ClassLoader clDefault = (typeof(DefaultIoServiceFactoryFactory)).GetClassLoader();
+		if (cl != clDefault) {
+			T t = TryLoad<T>(propName, ServiceLoader.Load<T>(clazz, clDefault));
+			if (t != null) {
+				return t;
+			}
+		}
+		return default;
+	}
+
+	public static T TryLoad<T>(string propName, ServiceLoader<T> loader) where T : IoServiceFactoryFactory {
+		Iterator<T> it = loader.Iterator();
+		Deque<T> services = new LinkedList<T>();
+		try {
+			while (it.HasNext()) {
+				try {
+					T instance = it.Next();
+					services.Add(instance);
+				}
+				catch (System.Exception t) {
+					LOGGER.Warn("Exception while instantiating factory from ServiceLoader", t);
+				}
+			}
+		}
+		catch (System.Exception t) {
+			LOGGER.Warn("Exception while loading factory from ServiceLoader", t);
+		}
+		int numDetected = services.Size();
+		if (numDetected <= 0) {
+			return default;
+		}
+		if (numDetected != 1) {
+			LOGGER.Error("Multiple ({}) registered instances detected:", numDetected);
+			foreach (T s in services) {
+				LOGGER.Error("===> {}", s.GetType().GetName());
+			}
+			throw new System.InvalidOperationException("Multiple (" + numDetected + ")" + " registered " + (typeof(IoServiceFactoryFactory)).GetSimpleName() + " instances detected." + " Please use -D" + propName + "=...factory class.. to select one" + " or remove the extra providers from the classpath");
+		}
+		return services.RemoveFirst();
+	}
+
+	public static T NewInstance<T>(System.Type clazz, string factory) where T : IoServiceFactoryFactory {
+		BuiltinIoServiceFactoryFactories builtin = BuiltinIoServiceFactoryFactories.FromFactoryName(factory);
+		if (builtin != null) {
+			IoServiceFactoryFactory builtinInstance = builtin.Create();
+			return ((T)clazz.Cast(builtinInstance));
+		}
+		Thread currentThread = Thread.CurrentThread();
+		ClassLoader cl = currentThread.GetContextClassLoader();
+		if (cl != null) {
+			try {
+				System.Type loaded = cl.LoadClass(factory);
+				return ReflectionUtils.NewInstance<T>(loaded, clazz);
+			}
+			catch (System.Exception t) {
+				LOGGER.Trace("Exception while loading factory " + factory, t);
+			}
+		}
+		ClassLoader clDefault = (typeof(DefaultIoServiceFactoryFactory)).GetClassLoader();
+		if (cl != clDefault) {
+			try {
+				System.Type loaded = clDefault.LoadClass(factory);
+				return ReflectionUtils.NewInstance<T>(loaded, clazz);
+			}
+			catch (System.Exception t) {
+				LOGGER.Trace("Exception while loading factory " + factory, t);
+			}
+		}
+		throw new System.InvalidOperationException("Unable to create instance of class " + factory);
+	}
+
+	internal sealed class LazyDefaultIoServiceFactoryFactoryHolder {
+		internal static readonly DefaultIoServiceFactoryFactory INSTANCE = new DefaultIoServiceFactoryFactory();
+
+		internal LazyDefaultIoServiceFactoryFactoryHolder() {
+			throw new System.NotSupportedException("No instance allowed");
+		}
+	}
+
+	public static DefaultIoServiceFactoryFactory GetDefaultIoServiceFactoryFactoryInstance() {
+		return DefaultIoServiceFactoryFactory.LazyDefaultIoServiceFactoryFactoryHolder.INSTANCE;
+	}
+}

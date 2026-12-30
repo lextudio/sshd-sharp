@@ -1,0 +1,372 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Config.Keys.Loader.Openssh;
+
+using Sharpen;
+using AbstractKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.AbstractKeyPairResourceParser;
+using BCryptKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.BCryptKdfOptions;
+using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
+using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
+using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
+using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
+using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
+using KeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader;
+using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
+using NamedResource = SshdSharp.Common.NamedResource;
+using RawKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.RawKdfOptions;
+using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
+using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
+
+/*
+ * Basic support for <A HREF=
+ * "http://cvsweb.openbsd.org/cgi-bin/cvsweb/src/usr.bin/ssh/PROTOCOL.key?rev=1.1&content-type=text/x-cvsweb-markup">OpenSSH
+ * key file(s)</A>
+ *
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
+	public const string BEGIN_MARKER = "BEGIN OPENSSH PRIVATE KEY";
+
+	public static readonly List<string> BEGINNERS;
+
+	public const string END_MARKER = "END OPENSSH PRIVATE KEY";
+
+	public static readonly List<string> ENDERS;
+
+	public const string AUTH_MAGIC = "openssh-key-v1";
+
+	public static readonly OpenSSHKeyPairResourceParser INSTANCE;
+
+	private static readonly byte[] AUTH_MAGIC_BYTES;
+
+	private static readonly Map<string, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>> BY_KEY_TYPE_DECODERS_MAP;
+
+	private static readonly Map<System.Type, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>> BY_KEY_CLASS_DECODERS_MAP;
+
+	public OpenSSHKeyPairResourceParser() : base(BEGINNERS, ENDERS) {
+	}
+
+	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
+		bool debugEnabled = log.IsDebugEnabled();
+		stream = ValidateStreamMagicMarker<InputStream>(session, resourceKey, stream);
+		string cipher = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(stream, KeyPairResourceLoader.MAX_CIPHER_NAME_LENGTH);
+		OpenSSHKdfOptions kdfOptions = ResolveKdfOptions(session, resourceKey, beginMarker, endMarker, stream, headers);
+		OpenSSHParserContext context = new OpenSSHParserContext(cipher, kdfOptions);
+		int numKeys = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
+		if (numKeys <= 0) {
+			if (debugEnabled) {
+				log.Debug("extractKeyPairs({}) no encoded keys for context={}", resourceKey, context);
+			}
+			return Collections.EmptyList<KeyPair>();
+		}
+		if (debugEnabled) {
+			log.Debug("extractKeyPairs({}) decode {} keys using context={}", resourceKey, numKeys, context);
+		}
+		List<PublicKey> publicKeys = new ArrayList<PublicKey>(numKeys);
+		bool traceEnabled = log.IsTraceEnabled();
+		for (int index = 1; index <= numKeys; index++) {
+			PublicKey pubKey = ReadPublicKey(session, resourceKey, context, stream, headers);
+			ValidateUtils.CheckNotNull<PublicKey>(pubKey, "Empty public key #%d in %s", index, resourceKey);
+			if (traceEnabled) {
+				log.Trace("extractKeyPairs({}) read public key #{}: {} {}", resourceKey, index, KeyUtils.GetKeyType(pubKey), KeyUtils.GetFingerPrint(pubKey));
+			}
+			publicKeys.Add(pubKey);
+		}
+		if (!context.IsEncrypted()) {
+			byte[] privateData = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, KeyPairResourceLoader.MAX_PRIVATE_KEY_DATA_SIZE);
+			try {
+				using (InputStream bais = new ByteArrayInputStream(privateData))
+				{
+					return ReadPrivateKeys(session, resourceKey, context, publicKeys, passwordProvider, bais);
+				}
+			}
+			finally {
+				Arrays.Fill(privateData, unchecked((byte)(0)));
+			}
+		}
+		if (passwordProvider == null) {
+			throw new FailedLoginException("No password provider for encrypted key in " + resourceKey);
+		}
+		CipherFactory cipherSpec = BuiltinCiphers.ResolveFactory(cipher);
+		if (cipherSpec == null || !cipherSpec.IsSupported()) {
+			throw new NoSuchAlgorithmException("Unsupported cipher: " + cipher + " for encrypted key in " + resourceKey);
+		}
+		byte[] encryptedData;
+		if (cipherSpec.GetAuthenticationTagSize() > 0) {
+			// If an AEAD algorithm is used, openSSH simply puts the AT after the RLE-encoded encrypted data. It is not
+			// included in the RLE (i.e., the length does not include the AT size). The ciphers do expect the AT (MAC)
+			// to follow the payload data.
+			int authTokenLength = cipherSpec.GetAuthenticationTagSize();
+			int encryptedLength = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
+			if (encryptedLength < 0) {
+				throw new StreamCorruptedException("Key length " + encryptedLength + " negative for encrypted key in " + resourceKey);
+			}
+			else if (encryptedLength > KeyPairResourceLoader.MAX_PRIVATE_KEY_DATA_SIZE) {
+				throw new StreamCorruptedException("Key length " + encryptedLength + " > allowed maximum " + KeyPairResourceLoader.MAX_PRIVATE_KEY_DATA_SIZE + " for encrypted key in " + resourceKey);
+			}
+			encryptedData = new byte[encryptedLength + authTokenLength];
+			IoUtils.ReadFully(stream, encryptedData);
+		}
+		else {
+			encryptedData = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, KeyPairResourceLoader.MAX_PRIVATE_KEY_DATA_SIZE);
+		}
+		Collection<KeyPair> keys = passwordProvider.Decode<List<KeyPair>>(session, resourceKey, new FilePasswordProvider.DecoderLambda<List<KeyPair>>((pwd) => {
+			byte[] decryptedData = kdfOptions.DecodePrivateKeyBytes(session, resourceKey, cipherSpec, encryptedData, pwd);
+			try {
+				using (InputStream bais = new ByteArrayInputStream(decryptedData))
+				{
+					return ReadPrivateKeys(session, resourceKey, context, publicKeys, passwordProvider, bais);
+				}
+			}
+			finally {
+				Arrays.Fill(decryptedData, unchecked((byte)(0)));
+			}
+		}));
+		return keys == null ? Collections.EmptyList<KeyPair>() : keys;
+	}
+
+	protected internal virtual OpenSSHKdfOptions ResolveKdfOptions(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, InputStream stream, Map<string, string> headers) {
+		string kdfName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(stream, OpenSSHKdfOptions.MAX_KDF_NAME_LENGTH);
+		byte[] kdfOptions = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, OpenSSHKdfOptions.MAX_KDF_OPTIONS_SIZE);
+		OpenSSHKdfOptions options;
+		// TODO define a factory class where users can register extra KDF options
+		if (BCryptKdfOptions.NAME.EqualsIgnoreCase(kdfName)) {
+			if (SecurityUtils.IsFipsMode()) {
+				throw new NoSuchAlgorithmException(BCryptKdfOptions.NAME + " is disabled in FIPS mode");
+			}
+			options = new BCryptKdfOptions();
+		}
+		else {
+			options = new RawKdfOptions();
+		}
+		options.Initialize(kdfName, kdfOptions);
+		return options;
+	}
+
+	protected internal virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, OpenSSHParserContext context, InputStream stream, Map<string, string> headers) {
+		byte[] keyData = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, KeyPairResourceLoader.MAX_PUBLIC_KEY_DATA_SIZE);
+		using (InputStream bais = new ByteArrayInputStream(keyData))
+		{
+			string keyType = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(bais, KeyPairResourceLoader.MAX_KEY_TYPE_NAME_LENGTH);
+			global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = KeyUtils.GetPublicKeyEntryDecoder(keyType);
+			if (decoder == null) {
+				throw new NoSuchAlgorithmException("Unsupported key type (" + keyType + ") in " + resourceKey);
+			}
+			return decoder.DecodePublicKey(session, keyType, bais, headers);
+		}
+	}
+
+	/*
+	 * NOTE: called AFTER decrypting the original bytes, however we still propagate the password provider - just in case
+	 * some "sub-encryption" is detected
+	 */
+	protected internal virtual List<KeyPair> ReadPrivateKeys<T0_>(SessionContext session, NamedResource resourceKey, OpenSSHParserContext context, Collection<T0_> publicKeys, FilePasswordProvider passwordProvider, InputStream stream) where T0_ : class, PublicKey {
+		if (GenericUtils.IsEmpty(publicKeys)) {
+			return Collections.EmptyList<KeyPair>();
+		}
+		bool traceEnabled = log.IsTraceEnabled();
+		int check1 = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
+		int check2 = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
+		if (traceEnabled) {
+			log.Trace("readPrivateKeys({}) check1=0x{}, check2=0x{}", resourceKey, Integer.ToHexString(check1), Integer.ToHexString(check2));
+		}
+		/*
+		 * According to the documentation:
+		 *
+		 * Before the key is encrypted, a random integer is assigned to both checkint fields so successful decryption
+		 * can be quickly checked by verifying that both checkint fields hold the same value.
+		 */
+		if (check1 != check2) {
+			throw new StreamCorruptedException("Mismatched private key check values (" + Integer.ToHexString(check1) + "/" + Integer.ToHexString(check2) + ") in " + resourceKey);
+		}
+		List<KeyPair> keyPairs = new ArrayList<KeyPair>(publicKeys.Size());
+		foreach (PublicKey pubKey in publicKeys) {
+			string pubType = KeyUtils.GetKeyType(pubKey);
+			int keyIndex = keyPairs.Size() + 1;
+			if (traceEnabled) {
+				log.Trace("extractKeyPairs({}) read private key #{}: {}", resourceKey, keyIndex, pubType);
+			}
+			Map.Entry<PrivateKey, string> prvData = ReadPrivateKey(session, resourceKey, context, pubType, passwordProvider, stream);
+			PrivateKey prvKey = (prvData == null) ? null : prvData.GetKey();
+			ValidateUtils.CheckNotNull<PrivateKey>(prvKey, "Empty private key #%d in %s", keyIndex, resourceKey);
+			string prvType = KeyUtils.GetKeyType(prvKey);
+			ValidateUtils.CheckTrue(Objects.Equals(pubType, prvType), "Mismatched public (%s) vs. private (%s) key type #%d in %s", pubType, prvType, keyIndex, resourceKey);
+			if (traceEnabled) {
+				log.Trace("extractKeyPairs({}) add private key #{}: {} {}", resourceKey, keyIndex, prvType, prvData.GetValue());
+			}
+			keyPairs.Add(new KeyPair(pubKey, prvKey));
+		}
+		return keyPairs;
+	}
+
+	protected internal virtual Map.Entry<PrivateKey, string> ReadPrivateKey(SessionContext session, NamedResource resourceKey, OpenSSHParserContext context, string keyType, FilePasswordProvider passwordProvider, InputStream stream) {
+		string prvType = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(stream, KeyPairResourceLoader.MAX_KEY_TYPE_NAME_LENGTH);
+		if (!Objects.Equals(keyType, prvType)) {
+			throw new StreamCorruptedException("Mismatched private key type: " + ", expected=" + keyType + ", actual=" + prvType + " in " + resourceKey);
+		}
+		global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPrivateKeyEntryDecoder(prvType);
+		if (decoder == null) {
+			throw new NoSuchAlgorithmException("Unsupported key type (" + prvType + ") in " + resourceKey);
+		}
+		PrivateKey prvKey = decoder.DecodePrivateKey(session, prvType, passwordProvider, stream);
+		if (prvKey == null) {
+			throw new InvalidKeyException("Cannot parse key type (" + prvType + ") in " + resourceKey);
+		}
+		string comment = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(stream, KeyPairResourceLoader.MAX_KEY_COMMENT_LENGTH);
+		return new AbstractMap.SimpleImmutableEntry<PrivateKey, string>(prvKey, comment);
+	}
+
+	protected internal virtual S ValidateStreamMagicMarker<S>(SessionContext session, NamedResource resourceKey, S stream) where S : InputStream {
+		byte[] actual = new byte[AUTH_MAGIC_BYTES.Length];
+		IoUtils.ReadFully(stream, actual);
+		if (!Arrays.Equals(AUTH_MAGIC_BYTES, actual)) {
+			throw new StreamCorruptedException(resourceKey + ": Mismatched magic marker value: " + BufferUtils.ToHex(':', actual));
+		}
+		int eos = stream.Read();
+		if (eos == -1) {
+			throw new System.IO.EndOfStreamException(resourceKey + ": Premature EOF after magic marker value");
+		}
+		if (eos != 0) {
+			throw new StreamCorruptedException(resourceKey + ": Missing EOS after magic marker value: 0x" + Integer.ToHexString(eos));
+		}
+		return stream;
+	}
+
+	/*
+	 * @param  decoder                  The decoder to register
+	 * @throws IllegalArgumentException if no decoder or not key type or no supported names for the decoder
+	 * @see                             PrivateKeyEntryDecoder#getPublicKeyType()
+	 * @see                             PrivateKeyEntryDecoder#getSupportedKeyTypes()
+	 */
+	public static void RegisterPrivateKeyEntryDecoder(global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
+		Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
+		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.GetPublicKeyType(), "No public key type declared");
+		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.GetPrivateKeyType(), "No private key type declared");
+		lock (BY_KEY_CLASS_DECODERS_MAP) {
+			BY_KEY_CLASS_DECODERS_MAP.Put(pubType, decoder);
+			BY_KEY_CLASS_DECODERS_MAP.Put(prvType, decoder);
+		}
+		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.GetSupportedKeyTypes(), "No supported key type");
+		lock (BY_KEY_TYPE_DECODERS_MAP) {
+			foreach (string n in names) {
+				global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> prev = BY_KEY_TYPE_DECODERS_MAP.Put(n, decoder);
+				if (prev != null) {
+					// noinspection UnnecessaryContinue
+					continue;
+					// debug breakpoint
+				}
+			}
+		}
+	}
+
+	/*
+	 * @param  keyType The {@code OpenSSH} key type string - e.g., {@code ssh-rsa, ssh-dss} - ignored if
+	 *                 {@code null}/empty
+	 * @return         The registered {@link PrivateKeyEntryDecoder} or {code null} if not found
+	 */
+	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(string keyType) {
+		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
+			return null;
+		}
+		lock (BY_KEY_TYPE_DECODERS_MAP) {
+			return BY_KEY_TYPE_DECODERS_MAP.Get(keyType);
+		}
+	}
+
+	/*
+	 * @param  kp The {@link KeyPair} to examine - ignored if {@code null}
+	 * @return    The matching {@link PrivateKeyEntryDecoder} provided <U>both</U> the public and private keys have the
+	 *            same decoder - {@code null} if no match found
+	 * @see       #getPrivateKeyEntryDecoder(Key)
+	 */
+	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(KeyPair kp) {
+		if (kp == null) {
+			return null;
+		}
+		global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> d1 = GetPrivateKeyEntryDecoder(kp.GetPublic());
+		global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> d2 = GetPrivateKeyEntryDecoder(kp.GetPrivate());
+		if (d1 == d2) {
+			return d1;
+		}
+		else {
+			return null;
+			// some kind of mixed keys...
+		}
+	}
+
+	/*
+	 * @param  key The {@link Key} (public or private) - ignored if {@code null}
+	 * @return     The registered {@link PrivateKeyEntryDecoder} for this key or {code null} if no match found
+	 * @see        #getPrivateKeyEntryDecoder(Class)
+	 */
+	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(Key key) {
+		if (key == null) {
+			return null;
+		}
+		else {
+			return GetPrivateKeyEntryDecoder(key.GetType());
+		}
+	}
+
+	/*
+	 * @param  keyType The key {@link Class} - ignored if {@code null} or not a {@link Key} compatible type
+	 * @return         The registered {@link PrivateKeyEntryDecoder} or {code null} if no match found
+	 */
+	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(System.Type keyType) {
+		if ((keyType == null) || (!(typeof(Key)).IsAssignableFrom(keyType))) {
+			return null;
+		}
+		lock (BY_KEY_TYPE_DECODERS_MAP) {
+			global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> decoder = BY_KEY_CLASS_DECODERS_MAP.Get(keyType);
+			if (decoder != null) {
+				return decoder;
+			}
+			// in case it is a derived class
+			foreach (global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> dec in BY_KEY_CLASS_DECODERS_MAP.Values()) {
+				System.Type pubType = dec.GetPublicKeyType();
+				System.Type prvType = dec.GetPrivateKeyType();
+				if (pubType.IsAssignableFrom(keyType) || prvType.IsAssignableFrom(keyType)) {
+					return dec;
+				}
+			}
+		}
+		return null;
+	}
+
+	static OpenSSHKeyPairResourceParser() {
+		BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BEGIN_MARKER));
+		ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(END_MARKER));
+		INSTANCE = new OpenSSHKeyPairResourceParser();
+		AUTH_MAGIC_BYTES = AUTH_MAGIC.GetBytes(StandardCharsets.UTF_8);
+		BY_KEY_TYPE_DECODERS_MAP = new TreeMap<string, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>>(Strings.CASE_INSENSITIVE_ORDER);
+		BY_KEY_CLASS_DECODERS_MAP = new HashMap<System.Type, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>>();
+		{
+			RegisterPrivateKeyEntryDecoder(OpenSSHRSAPrivateKeyDecoder.INSTANCE);
+			RegisterPrivateKeyEntryDecoder(OpenSSHDSSPrivateKeyEntryDecoder.INSTANCE);
+			if (SecurityUtils.IsECCSupported()) {
+				RegisterPrivateKeyEntryDecoder(OpenSSHECDSAPrivateKeyEntryDecoder.INSTANCE);
+			}
+			if (SecurityUtils.IsEDDSACurveSupported()) {
+				RegisterPrivateKeyEntryDecoder(SecurityUtils.GetOpenSSHEDDSAPrivateKeyEntryDecoder());
+			}
+		}
+	}
+}

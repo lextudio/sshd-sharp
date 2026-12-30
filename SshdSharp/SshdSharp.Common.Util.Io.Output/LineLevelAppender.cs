@@ -1,0 +1,123 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Util.Io.Output;
+
+using Sharpen;
+using LineDataConsumer = SshdSharp.Common.Util.Io.LineDataConsumer;
+
+/*
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public interface LineLevelAppender : LineDataConsumer, Closeable {
+	/*
+	 * A typical line length used in many textual standards
+	 */
+	public const int TYPICAL_LINE_LENGTH = 80;
+
+	internal sealed class LineLevelAppender_1 : LineLevelAppender {
+		internal LineLevelAppender_1() {
+		}
+
+		public void WriteLineData(CharSequence lineData) {
+			// ignored
+		}
+
+		public bool IsWriteEnabled() {
+			return false;
+		}
+
+		public void Close() {
+			// do nothing
+		}
+
+		public override string ToString() {
+			return "EMPTY";
+		}
+	}
+
+	public static readonly LineLevelAppender EMPTY = new LineLevelAppender_1();
+
+	/*
+	 * @return {@code true} if OK to accumulate data in work buffer
+	 */
+	bool IsWriteEnabled();
+
+	void Consume(CharSequence lineData) {
+		WriteLineData(lineData);
+	}
+
+	/*
+	 * Called by the implementation once end-of-line is detected.
+	 *
+	 * @param  lineData    The &quot;pure&quot; line data - excluding any CR/LF(s).
+	 * @throws IOException If failed to write the data
+	 */
+	void WriteLineData(CharSequence lineData);
+
+	public static LineLevelAppender Wrap(Appendable appendable) {
+		return LineLevelAppender.Wrap(appendable, new BooleanSupplierLambda(() => true));
+	}
+
+	internal sealed class LineLevelAppender_2 : LineLevelAppender {
+		internal LineLevelAppender_2(Appendable val_appendable, BooleanSupplier val_writeEnabled) {
+			this.val_appendable = val_appendable;
+			this.val_writeEnabled = val_writeEnabled;
+		}
+
+		/*
+		 * indicates whether a line has been written
+		 */
+		internal bool writtenFirstLine;
+
+		public void Close() {
+			if (val_appendable is Closeable) {
+				((Closeable)val_appendable).Close();
+			}
+		}
+
+		public void WriteLineData(CharSequence lineData) {
+			if (writtenFirstLine) {
+				val_appendable.Append(Strings.Chars(JavaSystem.LineSeparator()));
+			}
+			val_appendable.Append(lineData);
+			writtenFirstLine = true;
+		}
+
+		public bool IsWriteEnabled() {
+			return val_writeEnabled.GetAsBoolean();
+		}
+
+		public override string ToString() {
+			return val_appendable.ToString();
+		}
+
+		internal readonly Appendable val_appendable;
+
+		internal readonly BooleanSupplier val_writeEnabled;
+	}
+
+	public static LineLevelAppender Wrap(Appendable appendable, BooleanSupplier writeEnabled) {
+		Objects.RequireNonNull<Appendable>(appendable, "No appendable to wrap");
+		return new LineLevelAppender_2(appendable, writeEnabled);
+	}
+
+	void LineDataConsumer.Consume(CharSequence a0) {
+		Consume(a0);
+	}
+}

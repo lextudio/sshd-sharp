@@ -1,0 +1,94 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Config.Keys.Impl;
+
+using Sharpen;
+using EdDSAUtils = SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSAUtils;
+using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
+using SessionContext = SshdSharp.Common.Session.SessionContext;
+using SkED25519PublicKey = SshdSharp.Common.Config.Keys.U2f.SkED25519PublicKey;
+
+/*
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED25519PublicKey, PrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<SkED25519PublicKey, PrivateKey> {
+	public const string KEY_TYPE = "sk-ssh-ed25519@openssh.com";
+
+	public const int MAX_APP_NAME_LENGTH = 1024;
+
+	public static readonly SkED25519PublicKeyEntryDecoder INSTANCE = new SkED25519PublicKeyEntryDecoder();
+
+	private const string NO_TOUCH_REQUIRED_HEADER = "no-touch-required";
+
+	private const string VERIFY_REQUIRED_HEADER = "verify-required";
+
+	public SkED25519PublicKeyEntryDecoder() : base(typeof(SkED25519PublicKey), typeof(PrivateKey), Collections.Singleton<string>(KEY_TYPE)) {
+	}
+
+	public override SkED25519PublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+		if (!KEY_TYPE.Equals(keyType)) {
+			throw new InvalidKeySpecException("Invalid keyType: " + keyType);
+		}
+		bool noTouchRequired = ParseBooleanHeader(headers, NO_TOUCH_REQUIRED_HEADER, false);
+		bool verifyRequired = ParseBooleanHeader(headers, VERIFY_REQUIRED_HEADER, false);
+		PublicKey pk = SecurityUtils.GetEDDSAPublicKeyEntryDecoder().DecodePublicKey(session, KeyPairProvider.SSH_ED25519, keyData, headers);
+		string appName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MAX_APP_NAME_LENGTH);
+		return new SkED25519PublicKey(appName, noTouchRequired, verifyRequired, pk);
+	}
+
+	public override SkED25519PublicKey ClonePublicKey(PublicKey key0) {
+		SkED25519PublicKey key = (SkED25519PublicKey)key0;
+		if (key == null) {
+			return null;
+		}
+		return new SkED25519PublicKey(key.GetAppName(), key.IsNoTouchRequired(), key.IsVerifyRequired(), key.GetDelegatePublicKey());
+	}
+
+	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
+		SkED25519PublicKey key = (SkED25519PublicKey)key0;
+		Objects.RequireNonNull<SkED25519PublicKey>(key, "No public key provided");
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KEY_TYPE);
+		try {
+			byte[] keyData = EdDSAUtils.GetBytes(key.GetDelegatePublicKey());
+			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, keyData);
+		}
+		catch (InvalidKeyException e) {
+			throw new System.IO.IOException(e.Message, e);
+		}
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.GetAppName());
+		return KEY_TYPE;
+	}
+
+	public override PrivateKey ClonePrivateKey(PrivateKey key) {
+		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	}
+
+	public override KeyFactory GetKeyFactoryInstance() {
+		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	}
+
+	public virtual KeyPair GenerateKeyPair(int keySize) {
+		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	}
+
+	public override KeyPairGenerator GetKeyPairGenerator() {
+		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	}
+}

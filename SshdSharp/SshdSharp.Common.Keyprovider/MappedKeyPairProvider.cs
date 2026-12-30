@@ -1,0 +1,80 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Keyprovider;
+
+using Sharpen;
+using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
+using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
+
+/*
+ * Holds a {@link Map} of {@link String}-&gt;{@link KeyPair} where the map key is the type and value is the associated
+ * {@link KeyPair}
+ *
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public class MappedKeyPairProvider : KeyPairProvider {
+	/*
+	 * Transforms a {@link Map} of {@link String}-&gt;{@link KeyPair} to a {@link KeyPairProvider} where map key is the
+	 * type and value is the associated {@link KeyPair}
+	 */
+	public static readonly Function<Map<string, KeyPair>, KeyPairProvider> MAP_TO_KEY_PAIR_PROVIDER = new FunctionLambda<Map<string, KeyPair>, KeyPairProvider>((a0_) => new MappedKeyPairProvider(a0_));
+
+	private readonly Map<string, KeyPair> pairsMap;
+
+	public MappedKeyPairProvider(params KeyPair[] pairs) : this(GenericUtils.IsEmpty<KeyPair>(pairs) ? Collections.EmptyList<KeyPair>() : Arrays.AsList<KeyPair>(pairs)) {
+	}
+
+	public MappedKeyPairProvider(Collection<KeyPair> pairs) : this(MapUniquePairs(pairs)) {
+	}
+
+	public MappedKeyPairProvider(Map<string, KeyPair> pairsMap) {
+		this.pairsMap = ValidateUtils.CheckNotNullAndNotEmpty<string, KeyPair, Map<string, KeyPair>>(pairsMap, "No pairs map provided");
+	}
+
+	public virtual Iterable<KeyPair> LoadKeys(SessionContext session) {
+		return pairsMap.Values();
+	}
+
+	public virtual KeyPair LoadKey(SessionContext session, string type) {
+		return pairsMap.Get(type);
+	}
+
+	public virtual Iterable<string> GetKeyTypes(SessionContext session) {
+		return pairsMap.KeySet();
+	}
+
+	public override string ToString() {
+		return Strings.ValueOf(pairsMap.KeySet());
+	}
+
+	public static Map<string, KeyPair> MapUniquePairs(Collection<KeyPair> pairs) {
+		if (GenericUtils.IsEmpty(pairs)) {
+			return Collections.EmptyMap<string, KeyPair>();
+		}
+		Map<string, KeyPair> pairsMap = new TreeMap<string, KeyPair>(Strings.CASE_INSENSITIVE_ORDER);
+		foreach (KeyPair kp in pairs) {
+			string keyType = ValidateUtils.CheckNotNullAndNotEmpty(KeyUtils.GetKeyType(kp), "Cannot determine key type");
+			KeyPair prev = pairsMap.Put(keyType, kp);
+			ValidateUtils.CheckTrue(prev == null, "Multiple keys of type=%s", keyType);
+		}
+		return pairsMap;
+	}
+}

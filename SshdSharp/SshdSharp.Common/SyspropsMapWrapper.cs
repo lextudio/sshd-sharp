@@ -1,0 +1,179 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common;
+
+using Sharpen;
+using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
+
+/*
+ * A wrapper that exposes a read-only {@link Map} access to the system properties. Any attempt to modify it will throw
+ * {@link UnsupportedOperationException}. The mapper uses the {@link #SYSPROPS_MAPPED_PREFIX} to filter and access' only
+ * these properties, ignoring all others
+ *
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public sealed class SyspropsMapWrapper : Map<string, object> {
+	/*
+	 * Prefix of properties used by the mapper to identify SSHD related settings
+	 */
+	public const string SYSPROPS_MAPPED_PREFIX = "org.apache.sshd.config";
+
+	/*
+	 * Exposes the &quot;raw&quot; system properties as a {@link PropertyResolver} without any further filtering
+	 */
+	public static readonly PropertyResolver RAW_PROPS_RESOLVER = PropertyResolverUtils.ToPropertyResolver(JavaSystem.GetProperties());
+
+	/*
+	 * The one and only wrapper instance
+	 */
+	public static readonly SyspropsMapWrapper INSTANCE = new SyspropsMapWrapper();
+
+	internal sealed class PropertyResolver_1 : PropertyResolver {
+		internal PropertyResolver_1() {
+		}
+
+		public Map<string, object> GetProperties() {
+			return INSTANCE;
+		}
+
+		public PropertyResolver GetParentPropertyResolver() {
+			return null;
+		}
+
+		public override string ToString() {
+			return "SYSPROPS";
+		}
+	}
+
+	/*
+	 * A {@link PropertyResolver} with no parent that exposes the system properties
+	 */
+	public static readonly PropertyResolver SYSPROPS_RESOLVER = new PropertyResolver_1();
+
+	private SyspropsMapWrapper() {
+	}
+
+	public void Clear() {
+		throw new System.NotSupportedException("sysprops#clear() N/A");
+	}
+
+	public bool ContainsKey(object key) {
+		return Get(key) != null;
+	}
+
+	public bool ContainsValue(object value) {
+		// not the most efficient implementation, but we do not expect it to be called much
+		Properties props = JavaSystem.GetProperties();
+		foreach (string key in props.StringPropertyNames()) {
+			if (!IsMappedSyspropKey(key)) {
+				continue;
+			}
+			object v = props.GetProperty(key);
+			if (Objects.Equals(v, value)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public Set<Map.Entry<string, object>> EntrySet() {
+		Properties props = JavaSystem.GetProperties();
+		// return a copy in order to avoid concurrent modifications
+		Set<Map.Entry<string, object>> entries = new TreeSet<Map.Entry<string, object>>(MapEntryUtils.ByKeyEntryComparator<object>());
+		foreach (string key in props.StringPropertyNames()) {
+			if (!IsMappedSyspropKey(key)) {
+				continue;
+			}
+			object v = props.GetProperty(key);
+			if (v != null) {
+				string unmappedKey = GetUnmappedSyspropKey(key);
+				entries.Add(new AbstractMap.SimpleImmutableEntry<string, object>(unmappedKey, v));
+			}
+		}
+		return entries;
+	}
+
+	public object Get(object key) {
+		string propName = GetMappedSyspropKey(key);
+		return (key is string) ? JavaSystem.GetProperty(propName) : null;
+	}
+
+	public bool IsEmpty() {
+		return GenericUtils.IsEmpty(KeySet());
+	}
+
+	public Set<string> KeySet() {
+		return JavaSystem.GetProperties().StringPropertyNames().Stream().Filter(new PredicateLambda<string>((a0_) => IsMappedSyspropKey(a0_))).Map<string>(new FunctionLambda<string, string>((a0_) => GetUnmappedSyspropKey(a0_))).Collect<Set<string>, object>(Collectors.ToSet<string>());
+	}
+
+	public object Put(string key, object value) {
+		throw new System.NotSupportedException("sysprops#put(" + key + ")[" + value + "] N/A");
+	}
+
+	public void PutAll<T0_, T1_>(Map<T0_, T1_> m) {
+		throw new System.NotSupportedException("sysprops#putAll(" + m + ") N/A");
+	}
+
+	public object Remove(object key) {
+		throw new System.NotSupportedException("sysprops#remove(" + key + ") N/A");
+	}
+
+	public int Size() {
+		return GenericUtils.Size(KeySet());
+	}
+
+	public Collection<object> Values() {
+		Properties props = JavaSystem.GetProperties();
+		// return a copy in order to avoid concurrent modifications
+		return props.StringPropertyNames().Stream().Filter(new PredicateLambda<string>((a0_) => IsMappedSyspropKey(a0_))).Map<object>(new FunctionLambda<string, object>((arg0) => props.Get(arg0))).Collect<List<object>, object>(Collectors.ToList<object>());
+	}
+
+	public override string ToString() {
+		return Objects.ToString(EntrySet(), null);
+	}
+
+	/*
+	 * @param  key Key to be tested
+	 * @return     {@code true} if key starts with {@link #SYSPROPS_MAPPED_PREFIX} and continues with a dot followed by
+	 *             some characters
+	 */
+	public static bool IsMappedSyspropKey(string key) {
+		return (GenericUtils.Length(Strings.Chars(key)) > (SYSPROPS_MAPPED_PREFIX.Length + 1)) && key.StartsWithOrdinal(SYSPROPS_MAPPED_PREFIX) && (key[SYSPROPS_MAPPED_PREFIX.Length] == '.');
+	}
+
+	/*
+	 * @param  key Key to be transformed
+	 * @return     The &quot;pure&quot; key name if a mapped one, same as input otherwise
+	 * @see        #isMappedSyspropKey(String)
+	 */
+	public static string GetUnmappedSyspropKey(object key) {
+		string s = Objects.ToString(key);
+		return IsMappedSyspropKey(s) ? s.Substring(SYSPROPS_MAPPED_PREFIX.Length + 1) : s;
+	}
+
+	/*
+	 * @param  key The original key
+	 * @return     A key prefixed by {@link #SYSPROPS_MAPPED_PREFIX}
+	 * @see        #isMappedSyspropKey(String)
+	 */
+	public static string GetMappedSyspropKey(object key) {
+		return SYSPROPS_MAPPED_PREFIX + "." + key;
+	}
+}

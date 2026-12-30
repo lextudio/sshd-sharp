@@ -1,0 +1,314 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Config.Keys.Writer.Openssh;
+
+using Sharpen;
+using AESPrivateKeyObfuscator = SshdSharp.Common.Config.Keys.Loader.AESPrivateKeyObfuscator;
+using BCrypt = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.BCrypt;
+using BCryptKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.BCryptKdfOptions;
+using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
+using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
+using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using JceRandom = SshdSharp.Common.Random.JceRandom;
+using JceRandomFactory = SshdSharp.Common.Random.JceRandomFactory;
+using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
+using OpenSSHKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHKeyPairResourceParser;
+using OpenSSHParserContext = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHParserContext;
+using PrivateKeyEncryptionContext = SshdSharp.Common.Config.Keys.Loader.PrivateKeyEncryptionContext;
+using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
+using Random = SshdSharp.Common.Random.Random;
+using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteArrayOutputStream;
+using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
+
+/*
+ * A {@link KeyPairResourceWriter} for writing keys in the modern OpenSSH format, using the OpenBSD bcrypt KDF for
+ * passphrase-protected encrypted private keys.
+ */
+public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys.Writer.KeyPairResourceWriter<OpenSSHKeyEncryptionContext> {
+	public const string DASHES = "-----";
+
+	//$NON-NLS-1$
+	public const int LINE_LENGTH = 70;
+
+	public static readonly OpenSSHKeyPairResourceWriter INSTANCE = new OpenSSHKeyPairResourceWriter();
+
+	private static readonly Pattern VERTICALSPACE = Pattern.Compile("\\v");
+
+	//$NON-NLS-1$
+	public OpenSSHKeyPairResourceWriter() {
+	}
+
+	public virtual void WritePrivateKey(KeyPair key, string comment, OpenSSHKeyEncryptionContext options, OutputStream @out) {
+		Objects.RequireNonNull<KeyPair>(key, "Cannot write null key");
+		string keyType = KeyUtils.GetKeyType(key);
+		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
+			throw new GeneralSecurityException("Unsupported key: " + key.GetType().GetName());
+		}
+		OpenSSHKeyEncryptionContext opt = DetermineEncryption(options);
+		// See https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.key
+		Write(@out, DASHES + OpenSSHKeyPairResourceParser.BEGIN_MARKER + DASHES);
+		// $NON-NLS-1$
+		// OpenSSH expects a single \n here, not a system line terminator!
+		@out.Write('\n');
+		string cipherName = OpenSSHParserContext.NONE_CIPHER;
+		int blockSize = 8;
+		// OpenSSH "none" cipher has block size 8
+		if (opt != null) {
+			cipherName = opt.GetCipherFactoryName();
+			CipherInformation spec = BuiltinCiphers.FromFactoryName(cipherName);
+			if (spec == null) {
+				// Internal error, no translation
+				throw new System.ArgumentException("Unsupported cipher " + cipherName);
+				//$NON-NLS-1$
+			}
+			blockSize = spec.GetCipherBlockSize();
+		}
+		byte[] privateBytes = EncodePrivateKey(key, keyType, blockSize, comment);
+		string kdfName = OpenSSHParserContext.NONE_CIPHER;
+		byte[] kdfOptions = GenericUtils.EMPTY_BYTE_ARRAY;
+		try {
+			using (SecureByteArrayOutputStream bytes = new SecureByteArrayOutputStream())
+			{
+				Write(bytes, OpenSSHKeyPairResourceParser.AUTH_MAGIC);
+				bytes.Write(0);
+				if (opt != null) {
+					OpenSSHKeyPairResourceWriter.KeyEncryptor encryptor = new OpenSSHKeyPairResourceWriter.KeyEncryptor(opt);
+					opt.SetPrivateKeyObfuscator(encryptor);
+					byte[] encodedBytes = encryptor.ApplyPrivateKeyCipher(privateBytes, opt, true);
+					Arrays.Fill(privateBytes, unchecked((byte)(0)));
+					privateBytes = encodedBytes;
+					kdfName = BCryptKdfOptions.NAME;
+					kdfOptions = encryptor.GetKdfOptions();
+				}
+				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(bytes, cipherName);
+				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(bytes, kdfName);
+				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, kdfOptions);
+				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(bytes, 1);
+				// 1 key only.
+				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, EncodePublicKey(key.GetPublic(), keyType));
+				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, privateBytes);
+				Write(@out, bytes.ToByteArray(), LINE_LENGTH);
+			}
+		}
+		finally {
+			Arrays.Fill(privateBytes, unchecked((byte)(0)));
+		}
+		Write(@out, DASHES + OpenSSHKeyPairResourceParser.END_MARKER + DASHES);
+		// $NON-NLS-1$
+		@out.Write('\n');
+	}
+
+	public static OpenSSHKeyEncryptionContext DetermineEncryption(OpenSSHKeyEncryptionContext options) {
+		CharSequence password = (options == null) ? null : Strings.Chars(options.GetPassword());
+		if (GenericUtils.IsEmpty(password)) {
+			return null;
+		}
+		for (int pos = 0, len = password.Length(); pos < len; pos++) {
+			char ch = password.CharAt(pos);
+			if (!Character.IsWhitespace(ch)) {
+				return options;
+			}
+		}
+		return null;
+	}
+
+	public static byte[] EncodePrivateKey(KeyPair key, string keyType, int blockSize, string comment) {
+		using (SecureByteArrayOutputStream @out = new SecureByteArrayOutputStream())
+		{
+			int check = JceRandom.GetGlobalInstance().NextInt();
+			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(@out, check);
+			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(@out, check);
+			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(@out, keyType);
+			global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> encoder = (global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>)(object)OpenSSHKeyPairResourceParser.GetPrivateKeyEntryDecoder(keyType);
+			if (encoder.EncodePrivateKey(@out, key.GetPrivate(), key.GetPublic()) == null) {
+				throw new GeneralSecurityException("Cannot encode key of type " + keyType);
+			}
+			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(@out, comment == null ? "" : comment);
+			//$NON-NLS-1$
+			if (blockSize > 1) {
+				// Padding
+				int size = @out.Size();
+				int extra = size % blockSize;
+				if (extra != 0) {
+					for (int i = 1; i <= blockSize - extra; i++) {
+						@out.Write(i & 0xFF);
+					}
+				}
+			}
+			return @out.ToByteArray();
+		}
+	}
+
+	public static byte[] EncodePublicKey(PublicKey key, string keyType) {
+		global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = (global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey>)(object)KeyUtils.GetPublicKeyEntryDecoder(keyType);
+		if (decoder == null) {
+			throw new GeneralSecurityException("Unknown key type: " + keyType);
+		}
+		using (ByteArrayOutputStream @out = new ByteArrayOutputStream())
+		{
+			decoder.EncodePublicKey(@out, key);
+			return @out.ToByteArray();
+		}
+	}
+
+	public static void Write(OutputStream @out, byte[] bytes, int lineLength) {
+		byte[] encoded = Base64.GetEncoder().Encode(bytes);
+		Arrays.Fill(bytes, unchecked((byte)(0)));
+		try {
+			int last = encoded.Length;
+			for (int i = 0; i < last; i += lineLength) {
+				if ((i + lineLength) <= last) {
+					@out.Write(encoded, i, lineLength);
+				}
+				else {
+					@out.Write(encoded, i, last - i);
+				}
+				@out.Write('\n');
+			}
+		}
+		finally {
+			Arrays.Fill(encoded, unchecked((byte)(0)));
+		}
+	}
+
+	/*
+	 * {@inheritDoc}
+	 *
+	 * Writes the public key in the single-line OpenSSH format "key-type pub-key comment" without terminating line
+	 * ending. If the comment has multiple lines, only the first line is written.
+	 */
+	public virtual void WritePublicKey(PublicKey key, string comment, OutputStream @out) {
+		StringBuilder b = new StringBuilder(82);
+		PublicKeyEntry.AppendPublicKeyEntry<StringBuilder>(b, key);
+		// Append first line of comment - if available
+		string line = FirstLine(comment);
+		if (GenericUtils.IsNotEmpty(Strings.Chars(line))) {
+			b.Append(' ').Append(line);
+		}
+		Write(@out, b.ToString());
+	}
+
+	public static string FirstLine(string text) {
+		if (GenericUtils.IsNotEmpty(Strings.Chars(text))) {
+			Matcher m = VERTICALSPACE.Matcher(Strings.Chars(text));
+			if (m.Find()) {
+				return text.SubstringTo(0, m.Start()).TrimAscii();
+			}
+		}
+		return text;
+	}
+
+	public static void Write(OutputStream @out, string s) {
+		@out.Write(s.GetBytes(StandardCharsets.UTF_8));
+	}
+
+	/*
+	 * A key encryptor for modern-style OpenSSH private keys using the bcrypt KDF.
+	 */
+	public class KeyEncryptor : AESPrivateKeyObfuscator {
+		public const int BCRYPT_SALT_LENGTH = 16;
+
+		protected internal readonly OpenSSHKeyEncryptionContext options;
+
+		internal byte[] kdfOptions;
+
+		public KeyEncryptor(OpenSSHKeyEncryptionContext options) {
+			this.options = Objects.RequireNonNull<OpenSSHKeyEncryptionContext>(options);
+		}
+
+		/*
+		 * Retrieves the KDF options used. Valid only after
+		 * {@link #deriveEncryptionKey(PrivateKeyEncryptionContext, int)} has been called.
+		 *
+		 * @return the number of KDF rounds applied
+		 */
+		public virtual byte[] GetKdfOptions() {
+			return kdfOptions;
+		}
+
+		/*
+		 * Derives an encryption key and set the IV on the {@code context} from the passphase provided by the context
+		 * using the OpenBSD {@link BCrypt} KDF.
+		 *
+		 * @param  context   for the encryption, provides the passphrase and transports other encryption-related
+		 *                   information including the IV
+		 * @param  keyLength number of key bytes to generate
+		 * @return           {@code keyLength} bytes to use as encryption key
+		 */
+		protected internal override byte[] DeriveEncryptionKey(PrivateKeyEncryptionContext context, int keyLength) {
+			if (SecurityUtils.IsFipsMode()) {
+				throw new NoSuchAlgorithmException(BCryptKdfOptions.NAME + " is disabled in FIPS mode");
+			}
+			byte[] iv = context.GetInitVector();
+			if (iv == null) {
+				iv = GenerateInitializationVector(context);
+			}
+			byte[] salt = new byte[BCRYPT_SALT_LENGTH];
+			Random random = JceRandomFactory.INSTANCE.Create();
+			random.Fill(salt);
+			byte[] kdfOutput = new byte[keyLength + iv.Length];
+			BCrypt bcrypt = new BCrypt();
+			// "kdf" collects the salt and number of rounds; not sensitive data.
+			try {
+				using (ByteArrayOutputStream kdf = new ByteArrayOutputStream())
+				{
+					int rounds = options.GetKdfRounds();
+					byte[] pwd = Convert(options.GetPassword());
+					try {
+						bcrypt.Pbkdf(pwd, salt, rounds, kdfOutput);
+					}
+					finally {
+						if (pwd != null) {
+							Arrays.Fill(pwd, unchecked((byte)(0)));
+						}
+					}
+					global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(kdf, salt);
+					global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(kdf, rounds);
+					kdfOptions = kdf.ToByteArray();
+					context.SetInitVector(Arrays.CopyOfRange(kdfOutput, keyLength, kdfOutput.Length));
+					return Arrays.CopyOf(kdfOutput, keyLength);
+				}
+			}
+			finally {
+				Arrays.Fill(kdfOutput, unchecked((byte)(0)));
+				// Contains the IV at the end
+			}
+		}
+
+		protected internal virtual byte[] Convert(string password) {
+			if (GenericUtils.IsEmpty(Strings.Chars(password))) {
+				return GenericUtils.EMPTY_BYTE_ARRAY;
+			}
+			char[] pass = password.ToCharArray();
+			ByteBuffer bytes;
+			try {
+				bytes = StandardCharsets.UTF_8.Encode(CharBuffer.Wrap(pass));
+			}
+			finally {
+				Arrays.Fill(pass, '\u0000');
+			}
+			byte[] pwd = new byte[bytes.Remaining()];
+			bytes.Get(pwd);
+			if (bytes.HasArray()) {
+				Arrays.Fill(bytes.Array(), unchecked((byte)(0)));
+			}
+			return pwd;
+		}
+	}
+}

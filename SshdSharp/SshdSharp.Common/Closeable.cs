@@ -1,0 +1,106 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common;
+
+using Sharpen;
+using CloseFuture = SshdSharp.Common.Future.CloseFuture;
+
+/*
+ * A {@code Closeable} is a resource that can be closed. The close method is invoked to release resources that the
+ * object is holding. The user can pre-register listeners to be notified when resource close is completed (successfully
+ * or otherwise)
+ *
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public interface Closeable : global::Sharpen.Channel {
+	/*
+	 * Close this resource asynchronously and return a future. Resources support two closing modes: a graceful mode
+	 * which will cleanly close the resource and an immediate mode which will close the resources abruptly.
+	 *
+	 * @param  immediately <code>true</code> if the resource should be shut down abruptly, <code>false</code> for a
+	 *                     graceful close
+	 * @return             a {@link CloseFuture} representing the close request
+	 */
+	CloseFuture Close(bool immediately);
+
+	/*
+	 * Pre-register a listener to be informed when resource is closed. If resource is already closed, the listener will
+	 * be invoked immediately and not registered for future notification
+	 *
+	 * @param listener The notification {@link SshFutureListener} - never {@code null}
+	 */
+	void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener);
+
+	/*
+	 * Remove a pre-registered close event listener
+	 *
+	 * @param listener The register {@link SshFutureListener} - never {@code null}. Ignored if not registered or
+	 *                 resource already closed
+	 */
+	void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener);
+
+	/*
+	 * Returns <code>true</code> if this object has been closed.
+	 *
+	 * @return <code>true</code> if closing
+	 */
+	bool IsClosed();
+
+	/*
+	 * Returns <code>true</code> if the {@link #close(boolean)} method has been called. Note that this method will
+	 * return <code>true</code> even if this {@link #isClosed()} returns <code>true</code>.
+	 *
+	 * @return <code>true</code> if closing
+	 */
+	bool IsClosing();
+
+	bool IsOpen() {
+		return !(IsClosed() || IsClosing());
+	}
+
+	void Close() {
+		Closeable.Close(this);
+	}
+
+	public static Duration GetMaxCloseWaitTime(PropertyResolver resolver) {
+		return CommonModuleProperties.CLOSE_WAIT_TIMEOUT.GetRequired(resolver);
+	}
+
+	public static void Close(Closeable closeable) {
+		if (closeable == null) {
+			return;
+		}
+		if ((!closeable.IsClosed()) && (!closeable.IsClosing())) {
+			CloseFuture future = closeable.Close(true);
+			Duration maxWait = (closeable is PropertyResolver) ? Closeable.GetMaxCloseWaitTime((PropertyResolver)closeable) : CommonModuleProperties.CLOSE_WAIT_TIMEOUT.GetRequiredDefault();
+			bool successful = future.Await(maxWait);
+			if (!successful) {
+				throw new SocketTimeoutException("Failed to receive closure confirmation within " + maxWait + " millis");
+			}
+		}
+	}
+
+	void AutoCloseable.Close() {
+		Close();
+	}
+
+	bool global::Sharpen.Channel.IsOpen() {
+		return IsOpen();
+	}
+}

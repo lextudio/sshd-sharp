@@ -1,0 +1,156 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Config.Keys.Impl;
+
+using Sharpen;
+using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
+using ECCurves = SshdSharp.Common.Cipher.ECCurves;
+using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
+using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
+using SessionContext = SshdSharp.Common.Session.SessionContext;
+
+/*
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<ECPublicKey, ECPrivateKey> {
+	public const int MAX_ALLOWED_POINT_SIZE = global::SshdSharp.Common.Config.Keys.IdentityResourceLoader.MAX_BIGINT_OCTETS_COUNT;
+
+	public const int MAX_CURVE_NAME_LENGTH = 1024;
+
+	public static readonly ECDSAPublicKeyEntryDecoder INSTANCE = new ECDSAPublicKeyEntryDecoder();
+
+	// see rfc5480 section 2.2
+	public const byte ECPOINT_UNCOMPRESSED_FORM_INDICATOR = 0x04;
+
+	public const byte ECPOINT_COMPRESSED_VARIANT_2 = 0x02;
+
+	public const byte ECPOINT_COMPRESSED_VARIANT_3 = 0x02;
+
+	public ECDSAPublicKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KEY_TYPES) {
+	}
+
+	public override ECPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+		ECCurves curve = ECCurves.FromKeyType(keyType);
+		if (curve == null) {
+			throw new InvalidKeySpecException("Not an EC curve name: " + keyType);
+		}
+		return DecodePublicKey(curve, keyData);
+	}
+
+	internal virtual ECPublicKey DecodePublicKey(ECCurves curve, InputStream keyData) {
+		if (!SecurityUtils.IsECCSupported()) {
+			throw new NoSuchProviderException("ECC not supported");
+		}
+		string keyCurveName = curve.GetName();
+		// see rfc5656 section 3.1
+		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MAX_CURVE_NAME_LENGTH);
+		if (!keyCurveName.Equals(encCurveName)) {
+			throw new InvalidKeySpecException("Mismatched key curve name (" + keyCurveName + ") vs. encoded one (" + encCurveName + ")");
+		}
+		byte[] octets = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, MAX_ALLOWED_POINT_SIZE);
+		ECPoint w;
+		try {
+			w = ECCurves.OctetStringToEcPoint(octets);
+			if (w == null) {
+				throw new InvalidKeySpecException("No ECPoint generated for curve=" + keyCurveName + " from octets=" + BufferUtils.ToHex(':', octets));
+			}
+		}
+		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+			throw new InvalidKeySpecException("Failed (" + e.GetType().GetSimpleName() + ")" + " to generate ECPoint for curve=" + keyCurveName + " from octets=" + BufferUtils.ToHex(':', octets) + ": " + e.Message);
+		}
+		ECParameterSpec paramSpec = curve.GetParameters();
+		return GeneratePublicKey(new ECPublicKeySpec(w, paramSpec));
+	}
+
+	public override ECPublicKey ClonePublicKey(PublicKey key0) {
+		ECPublicKey key = (ECPublicKey)key0;
+		if (!SecurityUtils.IsECCSupported()) {
+			throw new NoSuchProviderException("ECC not supported");
+		}
+		if (key == null) {
+			return null;
+		}
+		ECParameterSpec @params = key.GetParams();
+		if (@params == null) {
+			throw new InvalidKeyException("Missing parameters in key");
+		}
+		return GeneratePublicKey(new ECPublicKeySpec(key.GetW(), @params));
+	}
+
+	public override ECPrivateKey ClonePrivateKey(PrivateKey key0) {
+		ECPrivateKey key = (ECPrivateKey)key0;
+		if (!SecurityUtils.IsECCSupported()) {
+			throw new NoSuchProviderException("ECC not supported");
+		}
+		if (key == null) {
+			return null;
+		}
+		ECParameterSpec @params = key.GetParams();
+		if (@params == null) {
+			throw new InvalidKeyException("Missing parameters in key");
+		}
+		return GeneratePrivateKey(new ECPrivateKeySpec(key.GetS(), @params));
+	}
+
+	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
+		ECPublicKey key = (ECPublicKey)key0;
+		Objects.RequireNonNull<ECPublicKey>(key, "No public key provided");
+		ECParameterSpec @params = Objects.RequireNonNull<ECParameterSpec>(key.GetParams(), "No EC parameters available");
+		ECCurves curve = Objects.RequireNonNull<ECCurves>(ECCurves.FromCurveParameters(@params), "Cannot determine curve");
+		string keyType = curve.GetKeyType();
+		EncodePublicKey(s, keyType, curve, key.GetW());
+		return keyType;
+	}
+
+	internal static void EncodePublicKey(OutputStream s, string keyType, ECCurves curve, ECPoint w) {
+		string curveName = curve.GetName();
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, keyType);
+		// see rfc5656 section 3.1
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, curveName);
+		ECCurves.ECPointCompression.UNCOMPRESSED.WriteECPoint(s, curveName, w);
+	}
+
+	public override KeyFactory GetKeyFactoryInstance() {
+		if (SecurityUtils.IsECCSupported()) {
+			return SecurityUtils.GetKeyFactory(KeyUtils.EC_ALGORITHM);
+		}
+		else {
+			throw new NoSuchProviderException("ECC not supported");
+		}
+	}
+
+	public virtual KeyPair GenerateKeyPair(int keySize) {
+		ECCurves curve = ECCurves.FromCurveSize(keySize);
+		if (curve == null) {
+			throw new InvalidKeySpecException("Unknown curve for key size=" + keySize);
+		}
+		KeyPairGenerator gen = GetKeyPairGenerator();
+		gen.Initialize(curve.GetParameters());
+		return gen.GenerateKeyPair();
+	}
+
+	public override KeyPairGenerator GetKeyPairGenerator() {
+		if (SecurityUtils.IsECCSupported()) {
+			return SecurityUtils.GetKeyPairGenerator(KeyUtils.EC_ALGORITHM);
+		}
+		else {
+			throw new NoSuchProviderException("ECC not supported");
+		}
+	}
+}

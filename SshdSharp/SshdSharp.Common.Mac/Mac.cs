@@ -1,0 +1,76 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements. See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership. The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+namespace SshdSharp.Common.Mac;
+
+using Sharpen;
+using NumberUtils = SshdSharp.Common.Util.NumberUtils;
+
+/*
+ * Message Authentication Code for use in SSH. It usually wraps a javax.crypto.Mac class.
+ *
+ * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+ */
+public interface Mac : MacInformation {
+	void Init(byte[] key);
+
+	void Update(byte[] buf) {
+		Update(buf, 0, NumberUtils.Length(buf));
+	}
+
+	void Update(byte[] buf, int start, int len);
+
+	void UpdateUInt(long foo);
+
+	byte[] DoFinal() {
+		int blockSize = GetBlockSize();
+		byte[] buf = new byte[blockSize];
+		DoFinal(buf);
+		return buf;
+	}
+
+	void DoFinal(byte[] buf) {
+		DoFinal(buf, 0);
+	}
+
+	void DoFinal(byte[] buf, int offset);
+
+	/*
+	 * Executes a more-or-less constant time verification in order
+	 * to avoid timing side-channel information leak
+	 */
+	public static bool Equals(byte[] a1, int a1Offset, byte[] a2, int a2Offset, int length) {
+		int len1 = NumberUtils.Length(a1);
+		int len2 = NumberUtils.Length(a2);
+		int result = 0;
+		if (len1 < (a1Offset + length)) {
+			length = JavaMath.Min(length, len1 - a1Offset);
+			length = JavaMath.Max(length, 0);
+			result |= 0x00FF;
+		}
+		if (len2 < (a2Offset + length)) {
+			length = JavaMath.Min(length, len2 - a2Offset);
+			length = JavaMath.Max(length, 0);
+			result |= 0xFF00;
+		}
+		for (int cmpLen = length; cmpLen > 0; a1Offset++, a2Offset++, cmpLen--) {
+			result |= (sbyte)a1[a1Offset] ^ (sbyte)a2[a2Offset];
+		}
+		return result == 0;
+	}
+}
