@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>preview</LangVersion>
-    <Version>2.21.0-preview.1</Version>
+    <Version>2.21.0-preview.2</Version>
     <RepositoryUrl>https://github.com/lextudio/sshd-sharp</RepositoryUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
