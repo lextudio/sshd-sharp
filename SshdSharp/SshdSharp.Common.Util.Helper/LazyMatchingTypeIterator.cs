@@ -23,7 +23,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 /// <summary>
 /// An <c>Iterator</c> that selects only objects of a certain type from the underlying available ones. The
-/// &quot;lazy&quot; denomination is due to the fact that selection occurs only when <see cref="LazyMatchingTypeIterator{T}.HasNext"/> is called
+/// &quot;lazy&quot; denomination is due to the fact that selection occurs only when <c>hasNext()</c> is called
 /// </summary>
 /// <typeparam name="T">Type of iterated element</typeparam>
 public class LazyMatchingTypeIterator<T> : Iterator<T> {

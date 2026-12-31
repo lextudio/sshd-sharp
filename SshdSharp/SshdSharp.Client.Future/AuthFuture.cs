@@ -73,4 +73,7 @@ public interface AuthFuture : global::SshdSharp.Common.Future.SshFuture<AuthFutu
 	/// <see cref="AuthFuture"/>.<see cref="Cancellable.IsCanceled"/> is then <c>false</c>, too.
 	/// </remarks>
 	bool WasCanceled();
+
+/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+public new System.Runtime.CompilerServices.TaskAwaiter<AuthFuture> GetAwaiter() => Sharpen.Awaiting.Of<AuthFuture, AuthFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<AuthFuture>(done)), future => future.Verify());
 }

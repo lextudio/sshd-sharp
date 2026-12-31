@@ -40,4 +40,7 @@ public interface SshFuture<T> : WaitableFuture where T : SshFuture<T> {
 	/// <param name="listener">The <see cref="SshFutureListener{T}"/> instance to remove</param>
 	/// <returns>The future instance</returns>
 	T RemoveListener(SshFutureListener<T> listener);
+
+/// <summary>Waits until the future is done.</summary>
+public System.Runtime.CompilerServices.TaskAwaiter<T> GetAwaiter() => Sharpen.Awaiting.Of<T, T>(done => AddListener(new SshFutureListenerLambda<T>(done)), future => future);
 }

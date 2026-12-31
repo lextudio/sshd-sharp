@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Util.Io.Output;
 using Sharpen;
 
 /// <summary>
-/// A <c>ByteArrayOutputStream</c> that clears its internal buffer after resizing and when it is <see cref="SecureByteArrayOutputStream.Close">closed</see>.
+/// A <c>ByteArrayOutputStream</c> that clears its internal buffer after resizing and when it is <c>closed</c>.
 /// </summary>
 public sealed class SecureByteArrayOutputStream : ByteArrayOutputStream {
 	public SecureByteArrayOutputStream() {

@@ -40,4 +40,7 @@ public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<Conne
 	void SetSession(global::SshdSharp.Client.Session.ClientSession session);
 
 	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
+
+/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+public new System.Runtime.CompilerServices.TaskAwaiter<ConnectFuture> GetAwaiter() => Sharpen.Awaiting.Of<ConnectFuture, ConnectFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ConnectFuture>(done)), future => future.Verify());
 }

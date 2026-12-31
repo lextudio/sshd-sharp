@@ -34,4 +34,7 @@ public interface OpenFuture : global::SshdSharp.Common.Future.SshFuture<OpenFutu
 	/// internally. Please do not call this method directly.
 	/// </summary>
 	void SetOpened();
+
+/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+public new System.Runtime.CompilerServices.TaskAwaiter<OpenFuture> GetAwaiter() => Sharpen.Awaiting.Of<OpenFuture, OpenFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>(done)), future => future.Verify());
 }

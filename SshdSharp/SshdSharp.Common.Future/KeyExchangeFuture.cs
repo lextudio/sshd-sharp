@@ -27,4 +27,7 @@ public interface KeyExchangeFuture : SshFuture<KeyExchangeFuture>, VerifiableFut
 	///         (use <see cref="WaitableFuture.IsDone"/> to distinguish between the two).
 	/// </value>
 	System.Exception Exception { get; }
+
+/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+public new System.Runtime.CompilerServices.TaskAwaiter<KeyExchangeFuture> GetAwaiter() => Sharpen.Awaiting.Of<KeyExchangeFuture, KeyExchangeFuture>(done => AddListener(new SshFutureListenerLambda<KeyExchangeFuture>(done)), future => future.Verify());
 }

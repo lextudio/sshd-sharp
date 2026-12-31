@@ -38,7 +38,7 @@ public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 
 	/// <summary>
 	/// <see cref="ChannelPipedOutputStream"/> is already closed and so we will not receive additional data. This is different
-	/// from the <see cref="ChannelPipedInputStream.IsOpen"/>, which indicates that the reader of this <c>InputStream</c> will not be reading data
+	/// from the <c>isOpen()</c>, which indicates that the reader of this <c>InputStream</c> will not be reading data
 	/// any more.
 	/// </summary>
 	private readonly AtomicBoolean writerClosed = new AtomicBoolean(false);

@@ -25,4 +25,7 @@ public interface IoWriteFuture : HasException, global::SshdSharp.Common.Future.S
 	/// <summary><c>true</c> if the write operation is finished successfully.</summary>
 	/// <value><c>true</c> if the write operation is finished successfully.</value>
 	bool IsWritten { get; }
+
+/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+public new System.Runtime.CompilerServices.TaskAwaiter<IoWriteFuture> GetAwaiter() => Sharpen.Awaiting.Of<IoWriteFuture, IoWriteFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>(done)), future => future.Verify());
 }

@@ -42,4 +42,7 @@ public interface IoReadFuture : global::SshdSharp.Common.Future.SshFuture<IoRead
 	///         <see cref="WaitableFuture.IsDone"/> to distinguish between the two).
 	/// </value>
 	System.Exception Exception { get; }
+
+/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+public new System.Runtime.CompilerServices.TaskAwaiter<IoReadFuture> GetAwaiter() => Sharpen.Awaiting.Of<IoReadFuture, IoReadFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoReadFuture>(done)), future => future.Verify());
 }
