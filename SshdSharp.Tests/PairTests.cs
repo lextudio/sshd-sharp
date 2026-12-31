@@ -172,6 +172,37 @@ public class PairTests {
 	}
 
 	[Fact]
+	public void The_collections_are_those_of_dotnet_too() {
+		List<string> list = new ArrayList<string>();
+		list.Add("b");
+		list.Add("c");
+		System.Collections.Generic.IList<string> net = list;
+		net.Insert(0, "a");
+		Assert.Equal(3, list.Count);
+		Assert.Equal(3, list.Count());
+		Assert.Equal("a", list[0]);
+		list[0] = "z";
+		Assert.Equal(["z", "b", "c"], new System.Collections.Generic.List<string>(net));
+		net.RemoveAt(0);
+		Assert.True(net.Contains("b") && !list.Contains("z") && net.Remove("b"));
+		Assert.Equal(["c"], list.ToArray(new string[0]));
+
+		Map<string, int> map = new HashMap<string, int>();
+		System.Collections.Generic.IDictionary<string, int> dictionary = map;
+		dictionary.Add("one", 1);
+		map["two"] = 2;
+		Assert.Equal(2, map.Count);
+		Assert.Equal(1, map["one"]);
+		Assert.Equal(["one", "two"], dictionary.Keys.OrderBy(k => k));
+		Assert.Equal(3, dictionary.Sum(e => e.Value));
+		Assert.False(dictionary.TryGetValue("three", out _));
+		Assert.Throws<System.ArgumentException>(() => dictionary.Add("one", 9));
+		Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => map["three"]);
+		Assert.True(dictionary.Remove("one") && !dictionary.Remove("one"));
+		Assert.Equal(1, new System.Collections.Generic.Dictionary<string, int>(dictionary).Count);
+	}
+
+	[Fact]
 	public void The_key_of_a_certificate_verifies_signatures() {
 		using var key = System.Security.Cryptography.RSA.Create(2048);
 		var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test", key, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
