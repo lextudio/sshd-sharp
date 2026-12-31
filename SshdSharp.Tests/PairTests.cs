@@ -203,6 +203,29 @@ public class PairTests {
 	}
 
 	[Fact]
+	public void The_times_of_dotnet_stand_for_those_of_java() {
+		Duration duration = System.TimeSpan.FromSeconds(1.5);
+		Assert.Equal(1500, duration.ToMillis());
+		System.TimeSpan span = duration;
+		Assert.Equal(System.TimeSpan.FromSeconds(1.5), span);
+		Assert.Equal(System.TimeSpan.MaxValue, (System.TimeSpan)Duration.OfSeconds(long.MaxValue));
+		Assert.Equal(System.TimeSpan.MinValue, (System.TimeSpan)Duration.OfSeconds(long.MinValue));
+
+		System.DateTimeOffset when = new(2026, 12, 30, 12, 0, 0, 5, System.TimeSpan.FromHours(8));
+		Instant instant = when;
+		Assert.Equal(when.ToUnixTimeMilliseconds(), instant.ToEpochMilli());
+		System.DateTimeOffset back = instant;
+		Assert.Equal(when, back);
+		Assert.Equal(System.TimeSpan.Zero, back.Offset);
+
+		using Pair pair = new();
+		pair.Start();
+		using ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port);
+		session.AddPasswordIdentity(Pair.Password);
+		Assert.True(session.Auth().Verify(System.TimeSpan.FromSeconds(20)).IsSuccess);
+	}
+
+	[Fact]
 	public void The_key_of_a_certificate_verifies_signatures() {
 		using var key = System.Security.Cryptography.RSA.Create(2048);
 		var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test", key, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
