@@ -70,7 +70,7 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 	 *
 	 * @return {@code true} if the file system will create the home directory if not available
 	 */
-	public virtual bool IsCreateHome {
+	public virtual bool CreateHome {
 		get {
 			return createHome;
 		}
@@ -99,7 +99,7 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 
 	public virtual FileSystem CreateFileSystem(SessionContext session) {
 		// create home if does not exist
-		if (IsCreateHome) {
+		if (CreateHome) {
 			Path homeDir = GetUserHomeDir(session);
 			if (homeDir == null) {
 				throw new InvalidPathException(session.Username, "Cannot resolve home directory");

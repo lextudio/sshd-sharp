@@ -64,7 +64,7 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 					key = buffer.GetPublicKey(p);
 				}
 				catch (SshException e) {
-					if (!IsIgnoreInvalidKeys) {
+					if (!IgnoreInvalidKeys) {
 						throw e;
 					}
 					if (log.IsTraceEnabled()) {
@@ -82,7 +82,7 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 		return HandleHostKeys(connectionService.Session, keys, wantReply, buffer);
 	}
 
-	protected internal virtual bool IsIgnoreInvalidKeys {
+	protected internal virtual bool IgnoreInvalidKeys {
 		get {
 			return ignoreInvalidKeys;
 		}

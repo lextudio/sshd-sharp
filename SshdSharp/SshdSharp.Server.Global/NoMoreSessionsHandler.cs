@@ -37,7 +37,7 @@ public class NoMoreSessionsHandler : AbstractConnectionServiceRequestHandler {
 
 	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
 		if (request.StartsWithOrdinal("no-more-sessions@")) {
-			connectionService.IsAllowMoreSessions = false;
+			connectionService.AllowMoreSessions = false;
 			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 		}
 		else {

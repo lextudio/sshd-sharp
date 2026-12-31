@@ -452,7 +452,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	public virtual bool IsAllowMoreSessions {
+	public virtual bool AllowMoreSessions {
 		get {
 			return allowMoreSessions.Get();
 		}
@@ -723,7 +723,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 			SendChannelOpenFailure(buffer, sender, SshConstants.SSH_OPEN_CONNECT_FAILED, "Server is shutting down while attempting to open channel type=" + type, "");
 			return;
 		}
-		if (!IsAllowMoreSessions) {
+		if (!AllowMoreSessions) {
 			// TODO add language tag configurable control
 			SendChannelOpenFailure(buffer, sender, SshConstants.SSH_OPEN_CONNECT_FAILED, "additional sessions disabled", "");
 			return;

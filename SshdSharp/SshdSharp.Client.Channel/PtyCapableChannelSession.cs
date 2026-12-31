@@ -123,7 +123,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		}
 	}
 
-	public virtual bool IsUsePty {
+	public virtual bool UsePty {
 		get {
 			return usePty;
 		}

@@ -59,5 +59,5 @@ public interface ConnectionService : Service, SessionHeartbeatController, Unknow
 	// TODO: remove from interface, it's server side only
 	global::SshdSharp.Server.X11.X11ForwardSupport X11ForwardSupport { get; }
 
-	bool IsAllowMoreSessions { get; set; }
+	bool AllowMoreSessions { get; set; }
 }
