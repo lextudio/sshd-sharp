@@ -22,11 +22,7 @@ using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * A default implementation of an {@link IoConnectFuture}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of an <see cref="IoConnectFuture"/>.</summary>
 public class DefaultIoConnectFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<IoConnectFuture>, IoConnectFuture {
 	public DefaultIoConnectFuture(object id, object @lock) : base(id, @lock) {
 	}

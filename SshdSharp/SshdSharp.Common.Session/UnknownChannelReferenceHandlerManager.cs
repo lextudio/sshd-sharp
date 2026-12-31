@@ -19,29 +19,23 @@
 namespace SshdSharp.Common.Session;
 
 using Sharpen;
+using SshChannelNotFoundException = SshdSharp.Common.Channel.Exception.SshChannelNotFoundException;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface UnknownChannelReferenceHandlerManager {
-	/*
-	 * @return The {@link UnknownChannelReferenceHandlerManager} to use - if {@code null} then any reference to unknown
-	 *         channel causes an {@link SshChannelNotFoundException}
-	 */
-	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler {
-		get;
-		/*
-		 * @param handler The {@link UnknownChannelReferenceHandlerManager} to use - if {@code null} then any reference to
-		 *                unknown channel causes an {@link SshChannelNotFoundException}
-		 */
-		set;
-	}
+	/// <summary>
+	/// The <see cref="UnknownChannelReferenceHandlerManager"/> to use - if <c>null</c> then any reference to unknown
+	///         channel causes an <see cref="SshChannelNotFoundException"/>
+	/// </summary>
+	/// <value>
+	/// The <see cref="UnknownChannelReferenceHandlerManager"/> to use - if <c>null</c> then any reference to unknown
+	///         channel causes an <see cref="SshChannelNotFoundException"/>
+	/// </value>
+	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler { get; set; }
 
-	/*
-	 * Check if current manager has a specific handler set for it - if not, try and resolve one from the
-	 * &quot;parent&quot; container (if any)
-	 *
-	 * @return The resolved handler instance
-	 */
+	/// <summary>
+	/// Check if current manager has a specific handler set for it - if not, try and resolve one from the
+	/// &quot;parent&quot; container (if any)
+	/// </summary>
+	/// <returns>The resolved handler instance</returns>
 	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler();
 }

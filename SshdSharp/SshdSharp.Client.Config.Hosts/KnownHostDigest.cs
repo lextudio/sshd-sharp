@@ -24,11 +24,7 @@ using Mac = SshdSharp.Common.Mac.Mac;
 using NamedResource = SshdSharp.Common.NamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Available digesters for known hosts entries
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Available digesters for known hosts entries</summary>
 public class KnownHostDigest : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<Mac> {
 	public static readonly KnownHostDigest SHA1 = (KnownHostDigest)new KnownHostDigest("1", BuiltinMacs.hmacsha1).Init("SHA1", 0);
 

@@ -33,18 +33,12 @@ using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Represents an entry in the client's configuration file as defined by the
- * <A HREF="https://linux.die.net/man/5/ssh_config">ssh_config</A> configuration file format
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://www.cyberciti.biz/faq/create-ssh-config-file-on-linux-unix/">OpenSSH Config File
- *         Examples</A>
- */
+/// <summary>
+/// Represents an entry in the client's configuration file as defined by the
+/// ssh_config configuration file format
+/// </summary>
 public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
-	/*
-	 * Standard OpenSSH config file name
-	 */
+	/// <summary>Standard OpenSSH config file name</summary>
 	public const string STD_CONFIG_FILENAME = "config";
 
 	public const string HOST_CONFIG_PROP = "Host";
@@ -65,34 +59,32 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	public const string CERTIFICATE_FILE_CONFIG_PROP = "CertificateFile";
 
 	// currently not handled
-	/*
-	 * Use only the identities specified in the host entry (if any)
-	 */
+	/// <summary>Use only the identities specified in the host entry (if any)</summary>
 	public const string EXCLUSIVE_IDENTITIES_CONFIG_PROP = "IdentitiesOnly";
 
 	public const bool DEFAULT_EXCLUSIVE_IDENTITIES = false;
 
-	/*
-	 * The IdentityAgent configuration. If not set in the {@link HostConfigEntry}, the value of this
-	 * {@link #getProperty(String) property} is {@code null}, which means that a default SSH agent is to be used, if it
-	 * is running. Other values defined by OpenSSH are:
-	 * <ul>
-	 * <dl>
-	 * <dt>none</dt>
-	 * <dd>No SHH agent is to be used at all, even if one is running.</dd>
-	 * <dt>SSH_AUTH_SOCK</dt>
-	 * <dd>The SSH agent listening on the Unix domain socket given by the environment variable {@code SSH_AUTH_SOCK}
-	 * shall be used. If the environment variable is not set, no SSH agent is used.</dd>
-	 * <dt><em>other</em></dt>
-	 * <dd>For OpenSSH, the value shall resolve to the file name of a Unix domain socket to use to connect to an SSH
-	 * agent.</dd>
-	 * </dl>
-	 */
+	/// <summary>
+	/// The IdentityAgent configuration. If not set in the <see cref="HostConfigEntry"/>, the value of this
+	/// <see cref="HostConfigEntry.GetProperty">property</see> is <c>null</c>, which means that a default SSH agent is to be used, if it
+	/// is running. Other values defined by OpenSSH are:
+	/// </summary>
+	/// <remarks>
+	/// <list type="bullet">
+	///
+	/// none
+	/// No SHH agent is to be used at all, even if one is running.
+	/// SSH_AUTH_SOCK
+	/// The SSH agent listening on the Unix domain socket given by the environment variable <c>SSH_AUTH_SOCK</c>
+	/// shall be used. If the environment variable is not set, no SSH agent is used.
+	/// other
+	/// For OpenSSH, the value shall resolve to the file name of a Unix domain socket to use to connect to an SSH
+	/// agent.
+	/// </list>
+	/// </remarks>
 	public const string IDENTITY_AGENT = "IdentityAgent";
 
-	/*
-	 * A case <U>insensitive</U> {@link NavigableSet} of the properties that receive special handling
-	 */
+	/// <summary>A case insensitive <c>NavigableSet</c> of the properties that receive special handling</summary>
 	public static readonly NavigableSet<string> EXPLICIT_PROPERTIES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, HOST_CONFIG_PROP, HOST_NAME_CONFIG_PROP, PORT_CONFIG_PROP, USER_CONFIG_PROP, IDENTITY_FILE_CONFIG_PROP, EXCLUSIVE_IDENTITIES_CONFIG_PROP));
 
 	public const string MULTI_VALUE_SEPARATORS = " ,";
@@ -153,12 +145,11 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		ProxyJump = proxyJump;
 	}
 
-	/*
-	 * Merges that into this via underride. That is, any value present in this entry takes precedence over the given
-	 * entry. Only this object is modified. The given entry remains unchanged.
-	 *
-	 * @param that The HostConfigEntry to merge.
-	 */
+	/// <summary>
+	/// Merges that into this via underride. That is, any value present in this entry takes precedence over the given
+	/// entry. Only this object is modified. The given entry remains unchanged.
+	/// </summary>
+	/// <param name="that">The HostConfigEntry to merge.</param>
 	public virtual void Collate(HostConfigEntry that) {
 		if (hostName == null || hostName.IsEmpty()) {
 			hostName = that.hostName;
@@ -193,9 +184,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @return The <U>pattern(s)</U> represented by this entry
-	 */
+	/// <summary>The pattern(s) represented by this entry</summary>
+	/// <value>The pattern(s) represented by this entry</value>
 	public virtual string Host {
 		get {
 			return host;
@@ -211,9 +201,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		Patterns = HostPatternsHolder.ParsePatterns(patterns);
 	}
 
-	/*
-	 * @return The effective host name to connect to if the pattern matches
-	 */
+	/// <summary>The effective host name to connect to if the pattern matches</summary>
+	/// <value>The effective host name to connect to if the pattern matches</value>
 	public virtual string HostName {
 		get {
 			return hostName;
@@ -224,9 +213,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @return A port override - if positive
-	 */
+	/// <summary>A port override - if positive</summary>
+	/// <value>A port override - if positive</value>
 	public virtual int Port {
 		get {
 			return port;
@@ -242,9 +230,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @return A username override - if not {@code null}/empty
-	 */
+	/// <summary>A username override - if not <c>null</c>/empty</summary>
+	/// <value>A username override - if not <c>null</c>/empty</value>
 	public virtual string Username => username;
 
 	public virtual void SetUsername(string username) {
@@ -252,9 +239,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		SetProperty(USER_CONFIG_PROP, username);
 	}
 
-	/*
-	 * @return the host to use as a proxy
-	 */
+	/// <summary>The host to use as a proxy</summary>
+	/// <value>the host to use as a proxy</value>
 	public virtual string ProxyJump {
 		get {
 			return proxyJump;
@@ -265,9 +251,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @return The current identities file paths - may be {@code null}/empty
-	 */
+	/// <summary>The current identities file paths - may be <c>null</c>/empty</summary>
+	/// <value>The current identities file paths - may be <c>null</c>/empty</value>
 	public virtual Collection<string> Identities {
 		get {
 			return identities;
@@ -281,27 +266,21 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @param path A {@link Path} to a file that contains an identity key - never {@code null}
-	 */
+	/// <param name="path">A <c>Path</c> to a file that contains an identity key - never <c>null</c></param>
 	public virtual void AddIdentity(Path path) {
 		AddIdentity(Objects.RequireNonNull<Path>(path, "No path").ToAbsolutePath().Normalize().ToString());
 	}
 
-	/*
-	 * Adds a path to an identity file
-	 *
-	 * @param id The identity path to add - never {@code null}
-	 */
+	/// <summary>Adds a path to an identity file</summary>
+	/// <param name="id">The identity path to add - never <c>null</c></param>
 	public virtual void AddIdentity(string id) {
 		string path = ValidateUtils.HasContent(id, "No identity provided");
 		identities.Add(path);
 		AppendPropertyValue(IDENTITY_FILE_CONFIG_PROP, id);
 	}
 
-	/*
-	 * @return {@code true} if must use only the identities in this entry
-	 */
+	/// <summary><c>true</c> if must use only the identities in this entry</summary>
+	/// <value><c>true</c> if must use only the identities in this entry</value>
 	public virtual bool IsIdentitiesOnly {
 		get {
 			return (exclusiveIdentites == null) ? DEFAULT_EXCLUSIVE_IDENTITIES : exclusiveIdentites.Value;
@@ -312,19 +291,20 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @return A {@link Map} of extra properties that have been read - may be {@code null}/empty, or even contain some
-	 *         values that have been parsed and set as members of the entry (e.g., host, port, etc.). <B>Note:</B>
-	 *         multi-valued keys use a comma-separated list of values
-	 */
+	/// <summary>
+	/// A <c>Map</c> of extra properties that have been read - may be <c>null</c>/empty, or even contain some
+	///         values that have been parsed and set as members of the entry (e.g., host, port, etc.). Note:
+	///         multi-valued keys use a comma-separated list of values
+	/// </summary>
+	/// <value>
+	/// A <c>Map</c> of extra properties that have been read - may be <c>null</c>/empty, or even contain some
+	///         values that have been parsed and set as members of the entry (e.g., host, port, etc.). Note:
+	///         multi-valued keys use a comma-separated list of values
+	/// </value>
 	public virtual Map<string, string> Properties {
 		get {
 			return properties;
 		}
-		/*
-		 * @param properties The properties to set - if {@code null} then an empty map is effectively set. <B>Note:</B> it
-		 *                   is highly recommended to use a <U>case insensitive</U> key mapper.
-		 */
 		set {
 			this.properties.Clear();
 			if (value != null) {
@@ -333,20 +313,16 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @param  name Property name - never {@code null}/empty
-	 * @return      Property value or {@code null} if no such property
-	 * @see         #getProperty(String, String)
-	 */
+	/// <param name="name">Property name - never <c>null</c>/empty</param>
+	/// <returns>Property value or <c>null</c> if no such property</returns>
+	/// <seealso cref="HostConfigEntry.GetProperty"/>
 	public virtual string GetProperty(string name) {
 		return GetProperty(name, null);
 	}
 
-	/*
-	 * @param  name         Property name - never {@code null}/empty
-	 * @param  defaultValue Default value to return if no such property
-	 * @return              The property value or the default one if no such property
-	 */
+	/// <param name="name">Property name - never <c>null</c>/empty</param>
+	/// <param name="defaultValue">Default value to return if no such property</param>
+	/// <returns>The property value or the default one if no such property</returns>
 	public virtual string GetProperty(string name, string defaultValue) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		Map<string, string> props = Properties;
@@ -362,14 +338,12 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @param name     Property name - never {@code null}/empty
-	 * @param valsList The available values for the property
-	 * @see            #HOST_NAME_CONFIG_PROP
-	 * @see            #PORT_CONFIG_PROP
-	 * @see            #USER_CONFIG_PROP
-	 * @see            #IDENTITY_FILE_CONFIG_PROP
-	 */
+	/// <param name="name">Property name - never <c>null</c>/empty</param>
+	/// <param name="valsList">The available values for the property</param>
+	/// <seealso cref="HostConfigEntry.HOST_NAME_CONFIG_PROP"/>
+	/// <seealso cref="HostConfigEntry.PORT_CONFIG_PROP"/>
+	/// <seealso cref="HostConfigEntry.USER_CONFIG_PROP"/>
+	/// <seealso cref="HostConfigEntry.IDENTITY_FILE_CONFIG_PROP"/>
 	public virtual void ProcessProperty(string name, Collection<string> valsList) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		string joinedValue = GenericUtils.Join<string>(valsList, ',');
@@ -408,14 +382,13 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * Appends a value using a <U>comma</U> to an existing one. If no previous value then same as calling
-	 * {@link #setProperty(String, String)}.
-	 *
-	 * @param  name  Property name - never {@code null}/empty
-	 * @param  value The value to be appended - ignored if {@code null}/empty
-	 * @return       The value <U>before</U> appending - {@code null} if no previous value
-	 */
+	/// <summary>
+	/// Appends a value using a comma to an existing one. If no previous value then same as calling
+	/// <see cref="HostConfigEntry.SetProperty"/>.
+	/// </summary>
+	/// <param name="name">Property name - never <c>null</c>/empty</param>
+	/// <param name="value">The value to be appended - ignored if <c>null</c>/empty</param>
+	/// <returns>The value before appending - <c>null</c> if no previous value</returns>
 	public virtual string AppendPropertyValue(string name, string value) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		string curVal = GetProperty(key);
@@ -428,13 +401,12 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return SetProperty(key, curVal + ',' + value);
 	}
 
-	/*
-	 * Sets / Replaces the property value
-	 *
-	 * @param  name  Property name - never {@code null}/empty
-	 * @param  value Property value - if {@code null}/empty then {@link #removeProperty(String)} is called
-	 * @return       The previous property value - {@code null} if no such name
-	 */
+	/// <summary>Sets / Replaces the property value</summary>
+	/// <param name="name">Property name - never <c>null</c>/empty</param>
+	/// <param name="value">
+	/// Property value - if <c>null</c>/empty then <see cref="HostConfigEntry.RemoveProperty"/> is called
+	/// </param>
+	/// <returns>The previous property value - <c>null</c> if no such name</returns>
 	public virtual string SetProperty(string name, string value) {
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			return RemoveProperty(name);
@@ -443,10 +415,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return properties.Put(key, value);
 	}
 
-	/*
-	 * @param  name Property name - never {@code null}/empty
-	 * @return      The removed property value - {@code null} if no such property name
-	 */
+	/// <param name="name">Property name - never <c>null</c>/empty</param>
+	/// <returns>The removed property value - <c>null</c> if no such property name</returns>
 	public virtual string RemoveProperty(string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		Map<string, string> props = Properties;
@@ -475,29 +445,26 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return Host + ": " + Username + "@" + HostName + ":" + Port;
 	}
 
-	/*
-	 * @param  <A>         The {@link Appendable} type
-	 * @param  sb          The target appender
-	 * @param  name        The property name - never {@code null}/empty
-	 * @param  port        The port value - ignored if non-positive
-	 * @return             The target appender after having appended (or not) the value
-	 * @throws IOException If failed to append the requested data
-	 * @see                #appendNonEmptyProperty(Appendable, String, Object)
-	 */
+	/// <typeparam name="A">The <c>Appendable</c> type</typeparam>
+	/// <param name="sb">The target appender</param>
+	/// <param name="name">The property name - never <c>null</c>/empty</param>
+	/// <param name="port">The port value - ignored if non-positive</param>
+	/// <returns>The target appender after having appended (or not) the value</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the requested data</exception>
+	/// <seealso cref="HostConfigEntry.AppendNonEmptyProperty"/>
 	public static A AppendNonEmptyPort<A>(A sb, string name, int port) where A : Appendable {
 		return AppendNonEmptyProperty<A>(sb, name, (port > 0) ? Integer.ToString(port) : null);
 	}
 
-	/*
-	 * Appends the extra properties - while skipping the {@link #EXPLICIT_PROPERTIES} ones
-	 *
-	 * @param  <A>         The {@link Appendable} type
-	 * @param  sb          The target appender
-	 * @param  props       The {@link Map} of properties - ignored if {@code null}/empty
-	 * @return             The target appender after having appended (or not) the value
-	 * @throws IOException If failed to append the requested data
-	 * @see                #appendNonEmptyProperty(Appendable, String, Object)
-	 */
+	/// <summary>
+	/// Appends the extra properties - while skipping the <see cref="HostConfigEntry.EXPLICIT_PROPERTIES"/> ones
+	/// </summary>
+	/// <typeparam name="A">The <c>Appendable</c> type</typeparam>
+	/// <param name="sb">The target appender</param>
+	/// <param name="props">The <c>Map</c> of properties - ignored if <c>null</c>/empty</param>
+	/// <returns>The target appender after having appended (or not) the value</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the requested data</exception>
+	/// <seealso cref="HostConfigEntry.AppendNonEmptyProperty"/>
 	public static A AppendNonEmptyProperties<A>(A sb, Map<string, string> props) where A : Appendable {
 		if (MapEntryUtils.IsEmpty(props)) {
 			return sb;
@@ -513,44 +480,40 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return sb;
 	}
 
-	/*
-	 * @param  <A>         The {@link Appendable} type
-	 * @param  sb          The target appender
-	 * @param  name        The property name - never {@code null}/empty
-	 * @param  value       The property value - ignored if {@code null}. <B>Note:</B> if the string representation of
-	 *                     the value contains any commas, they are assumed to indicate a multi-valued property which is
-	 *                     broken down to <U>individual</U> lines - one per value.
-	 * @return             The target appender after having appended (or not) the value
-	 * @throws IOException If failed to append the requested data
-	 * @see                #appendNonEmptyValues(Appendable, String, Object...)
-	 */
+	/// <typeparam name="A">The <c>Appendable</c> type</typeparam>
+	/// <param name="sb">The target appender</param>
+	/// <param name="name">The property name - never <c>null</c>/empty</param>
+	/// <param name="value">
+	/// The property value - ignored if <c>null</c>. Note: if the string representation of
+	///                     the value contains any commas, they are assumed to indicate a multi-valued property which is
+	///                     broken down to individual lines - one per value.
+	/// </param>
+	/// <returns>The target appender after having appended (or not) the value</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the requested data</exception>
+	/// <seealso cref="HostConfigEntry.AppendNonEmptyValues"/>
 	public static A AppendNonEmptyProperty<A>(A sb, string name, object value) where A : Appendable {
 		string s = Objects.ToString(value, null);
 		string[] vals = GenericUtils.Split(s, ',');
 		return AppendNonEmptyValues<A>(sb, name, (object[])vals);
 	}
 
-	/*
-	 * @param  <A>         The {@link Appendable} type
-	 * @param  sb          The target appender
-	 * @param  name        The property name - never {@code null}/empty
-	 * @param  values      The values to be added - one per line - ignored if {@code null}/empty
-	 * @return             The target appender after having appended (or not) the value
-	 * @throws IOException If failed to append the requested data
-	 * @see                #appendNonEmptyValues(Appendable, String, Collection)
-	 */
+	/// <typeparam name="A">The <c>Appendable</c> type</typeparam>
+	/// <param name="sb">The target appender</param>
+	/// <param name="name">The property name - never <c>null</c>/empty</param>
+	/// <param name="values">The values to be added - one per line - ignored if <c>null</c>/empty</param>
+	/// <returns>The target appender after having appended (or not) the value</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the requested data</exception>
+	/// <seealso cref="HostConfigEntry.AppendNonEmptyValues"/>
 	public static A AppendNonEmptyValues<A>(A sb, string name, params object[] values) where A : Appendable {
 		return AppendNonEmptyValues(sb, name, GenericUtils.IsEmpty<object>(values) ? Collections.EmptyList<object>() : Arrays.AsList<object>(values));
 	}
 
-	/*
-	 * @param  <A>         The {@link Appendable} type
-	 * @param  sb          The target appender
-	 * @param  name        The property name - never {@code null}/empty
-	 * @param  values      The values to be added - one per line - ignored if {@code null}/empty
-	 * @return             The target appender after having appended (or not) the value
-	 * @throws IOException If failed to append the requested data
-	 */
+	/// <typeparam name="A">The <c>Appendable</c> type</typeparam>
+	/// <param name="sb">The target appender</param>
+	/// <param name="name">The property name - never <c>null</c>/empty</param>
+	/// <param name="values">The values to be added - one per line - ignored if <c>null</c>/empty</param>
+	/// <returns>The target appender after having appended (or not) the value</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the requested data</exception>
 	public static A AppendNonEmptyValues<A, T0_>(A sb, string name, Collection<T0_> values) where A : Appendable {
 		string k = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		if (GenericUtils.IsEmpty(values)) {
@@ -562,14 +525,11 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return sb;
 	}
 
-	/*
-	 * Locates all the matching entries for a give host name / address
-	 *
-	 * @param  host    The host name / address - ignored if {@code null}/empty
-	 * @param  entries The {@link HostConfigEntry}-ies to scan - ignored if {@code null}/empty
-	 * @return         A {@link List} of all the matching entries
-	 * @see            #isHostMatch(String, int)
-	 */
+	/// <summary>Locates all the matching entries for a give host name / address</summary>
+	/// <param name="host">The host name / address - ignored if <c>null</c>/empty</param>
+	/// <param name="entries">The <see cref="HostConfigEntry"/>-ies to scan - ignored if <c>null</c>/empty</param>
+	/// <returns>A <c>List</c> of all the matching entries</returns>
+	/// <seealso cref="HostPatternsHolder.IsHostMatch"/>
 	public static List<HostConfigEntry> FindMatchingEntries(string host, params HostConfigEntry[] entries) {
 		if (GenericUtils.IsEmpty(Strings.Chars(host)) || GenericUtils.IsEmpty<HostConfigEntry>(entries)) {
 			return Collections.EmptyList<HostConfigEntry>();
@@ -579,14 +539,11 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * Locates all the matching entries for a give host name / address
-	 *
-	 * @param  host    The host name / address - ignored if {@code null}/empty
-	 * @param  entries The {@link HostConfigEntry}-ies to scan - ignored if {@code null}/empty
-	 * @return         A {@link List} of all the matching entries
-	 * @see            #isHostMatch(String, int)
-	 */
+	/// <summary>Locates all the matching entries for a give host name / address</summary>
+	/// <param name="host">The host name / address - ignored if <c>null</c>/empty</param>
+	/// <param name="entries">The <see cref="HostConfigEntry"/>-ies to scan - ignored if <c>null</c>/empty</param>
+	/// <returns>A <c>List</c> of all the matching entries</returns>
+	/// <seealso cref="HostPatternsHolder.IsHostMatch"/>
 	public static List<HostConfigEntry> FindMatchingEntries<T0_>(string host, Collection<T0_> entries) where T0_ : HostConfigEntry {
 		if (GenericUtils.IsEmpty(Strings.Chars(host)) || GenericUtils.IsEmpty(entries)) {
 			return Collections.EmptyList<HostConfigEntry>();
@@ -611,10 +568,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @param  entries The entries - ignored if {@code null}/empty
-	 * @return         A {@link HostConfigEntryResolver} wrapper using the entries
-	 */
+	/// <param name="entries">The entries - ignored if <c>null</c>/empty</param>
+	/// <returns>A <see cref="HostConfigEntryResolver"/> wrapper using the entries</returns>
 	public static HostConfigEntryResolver ToHostConfigEntryResolver<T0_>(Collection<T0_> entries) where T0_ : HostConfigEntry {
 		if (GenericUtils.IsEmpty(entries)) {
 			return HostConfigEntryResolver.EMPTY;
@@ -700,13 +655,10 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * Reads configuration entries
-	 *
-	 * @param  rdr         The {@link BufferedReader} to use
-	 * @return             The {@link List} of read {@link HostConfigEntry}-ies
-	 * @throws IOException If failed to parse the read configuration
-	 */
+	/// <summary>Reads configuration entries</summary>
+	/// <param name="rdr">The <c>BufferedReader</c> to use</param>
+	/// <returns>The <c>List</c> of read <see cref="HostConfigEntry"/>-ies</returns>
+	/// <exception cref="System.IO.IOException">If failed to parse the read configuration</exception>
 	public static List<HostConfigEntry> ReadHostConfigEntries(BufferedReader rdr) {
 		HostConfigEntry curEntry = null;
 		List<HostConfigEntry> entries = new ArrayList<HostConfigEntry>();
@@ -806,13 +758,9 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return sb;
 	}
 
-	/*
-	 * Checks if this is a multi-value - allow space and comma
-	 *
-	 * @todo         Handle quote marks.
-	 * @param  value The value - ignored if {@code null}/empty (after trimming)
-	 * @return       A {@link List} of the encountered values
-	 */
+	/// <summary>Checks if this is a multi-value - allow space and comma</summary>
+	/// <param name="value">The value - ignored if <c>null</c>/empty (after trimming)</param>
+	/// <returns>A <c>List</c> of the encountered values</returns>
 	public static List<string> ParseConfigValue(string value) {
 		string s = GenericUtils.ReplaceWhitespaceAndTrim(value);
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
@@ -935,9 +883,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		return result.ToString();
 	}
 
-	/*
-	 * @return The default {@link Path} location of the OpenSSH hosts entries configuration file
-	 */
+	/// <returns>The default <c>Path</c> location of the OpenSSH hosts entries configuration file</returns>
 	public static Path GetDefaultHostConfigFile() {
 		return HostConfigEntry.LazyDefaultConfigFileHolder.CONFIG_FILE;
 	}

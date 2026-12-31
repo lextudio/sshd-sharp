@@ -24,14 +24,11 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using PasswordIdentityProvider = SshdSharp.Client.Auth.Password.PasswordIdentityProvider;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, PasswordIdentityProvider {
-	/*
-	 * Compares 2 password identities - returns zero ONLY if <U>both</U> compared objects are {@link String}s and equal
-	 * to each other
-	 */
+	/// <summary>
+	/// Compares 2 password identities - returns zero ONLY if both compared objects are <c>String</c>s and equal
+	/// to each other
+	/// </summary>
 	public static readonly Comparator<object> PASSWORD_IDENTITY_COMPARATOR = new ComparatorLambda<object>((o1, o2) => {
 		if (!(o1 is string) || !(o2 is string)) {
 			return -1;
@@ -41,10 +38,10 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 		}
 	});
 
-	/*
-	 * Compares 2 {@link KeyPair} identities - returns zero ONLY if <U>both</U> compared objects are {@link KeyPair}s
-	 * and equal to each other
-	 */
+	/// <summary>
+	/// Compares 2 <c>KeyPair</c> identities - returns zero ONLY if both compared objects are <c>KeyPair</c>s
+	/// and equal to each other
+	/// </summary>
 	public static readonly Comparator<object> KEYPAIR_IDENTITY_COMPARATOR = new ComparatorLambda<object>((o1, o2) => {
 		if ((!(o1 is KeyPair)) || (!(o2 is KeyPair))) {
 			return -1;
@@ -57,13 +54,15 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 		}
 	});
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool).
-	 * @return                          All the currently available identities - passwords, keys, etc...
-	 * @throws IOException              If failed to load the identities
-	 * @throws GeneralSecurityException If some security issue with the identities (e.g., keys)
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool).
+	/// </param>
+	/// <returns>All the currently available identities - passwords, keys, etc...</returns>
+	/// <exception cref="System.IO.IOException">If failed to load the identities</exception>
+	/// <remarks>
+	/// Throws <c>GeneralSecurityException</c> If some security issue with the identities (e.g., keys)
+	/// </remarks>
 	Iterable<object> LoadIdentities(SessionContext session);
 
 	public static int FindIdentityIndex<T0_>(List<T0_> identities, Comparator<object> comp, object target) {
@@ -96,10 +95,8 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 		internal readonly Iterable<object> val_identities;
 	}
 
-	/*
-	 * @param  identities The {@link Iterable} identities - OK if {@code null}/empty
-	 * @return            An {@link AuthenticationIdentitiesProvider} wrapping the identities
-	 */
+	/// <param name="identities">The <c>Iterable</c> identities - OK if <c>null</c>/empty</param>
+	/// <returns>An <see cref="AuthenticationIdentitiesProvider"/> wrapping the identities</returns>
 	public static AuthenticationIdentitiesProvider WrapIdentities(Iterable<object> identities) {
 		return new AuthenticationIdentitiesProvider_1(identities);
 	}

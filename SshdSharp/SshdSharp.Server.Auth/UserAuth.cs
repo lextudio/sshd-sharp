@@ -23,40 +23,34 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
 
-/*
- * Server side authentication mechanism.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Server side authentication mechanism.</summary>
 public interface UserAuth : ServerSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<global::SshdSharp.Server.Session.ServerSession>, UsernameHolder {
-	/*
-	 * Try to authenticate the user. This methods should return a non {@code null} value indicating if the
-	 * authentication succeeded. If the authentication is still ongoing, a {@code null} value should be returned.
-	 *
-	 * @param  session            the current {@link ServerSession} session
-	 * @param  username           the user trying to log in
-	 * @param  service            the requested service name
-	 * @param  buffer             the request buffer containing parameters specific to this request
-	 * @return                    <code>true</code> if the authentication succeeded, <code>false</code> if the
-	 *                            authentication failed and {@code null} if not finished yet
-	 * @throws AsyncAuthException if the service is willing to perform an asynchronous authentication
-	 * @throws Exception          if the authentication fails
-	 */
+	/// <summary>
+	/// Try to authenticate the user. This methods should return a non <c>null</c> value indicating if the
+	/// authentication succeeded. If the authentication is still ongoing, a <c>null</c> value should be returned.
+	/// </summary>
+	/// <param name="session">the current <see cref="global::SshdSharp.Server.Session.ServerSession"/> session</param>
+	/// <param name="username">the user trying to log in</param>
+	/// <param name="service">the requested service name</param>
+	/// <param name="buffer">the request buffer containing parameters specific to this request</param>
+	/// <returns>
+	/// <c>true</c> if the authentication succeeded, <c>false</c> if the
+	///                            authentication failed and <c>null</c> if not finished yet
+	/// </returns>
+	/// <exception cref="AsyncAuthException">if the service is willing to perform an asynchronous authentication</exception>
+	/// <exception cref="System.Exception">if the authentication fails</exception>
 	bool? Auth(global::SshdSharp.Server.Session.ServerSession session, string username, string service, Buffer buffer);
 
-	/*
-	 * Handle another step in the authentication process.
-	 *
-	 * @param  buffer             the request buffer containing parameters specific to this request
-	 * @return                    <code>true</code> if the authentication succeeded, <code>false</code> if the
-	 *                            authentication failed and {@code null} if not finished yet
-	 * @throws AsyncAuthException if the service is willing to perform an asynchronous authentication
-	 * @throws Exception          if the authentication fails
-	 */
+	/// <summary>Handle another step in the authentication process.</summary>
+	/// <param name="buffer">the request buffer containing parameters specific to this request</param>
+	/// <returns>
+	/// <c>true</c> if the authentication succeeded, <c>false</c> if the
+	///                            authentication failed and <c>null</c> if not finished yet
+	/// </returns>
+	/// <exception cref="AsyncAuthException">if the service is willing to perform an asynchronous authentication</exception>
+	/// <exception cref="System.Exception">if the authentication fails</exception>
 	bool? Next(Buffer buffer);
 
-	/*
-	 * Free any system resources used by the module.
-	 */
+	/// <summary>Free any system resources used by the module.</summary>
 	void Destroy();
 }

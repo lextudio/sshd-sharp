@@ -23,9 +23,6 @@ using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProviderHolder;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultClientIdentitiesWatcher : BuiltinClientIdentitiesWatcher {
 	public DefaultClientIdentitiesWatcher(ClientIdentityLoader loader, FilePasswordProvider provider) : this(loader, provider, true) {
 	}

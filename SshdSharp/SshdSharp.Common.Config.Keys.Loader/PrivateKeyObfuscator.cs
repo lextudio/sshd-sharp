@@ -20,44 +20,37 @@ namespace SshdSharp.Common.Config.Keys.Loader;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface PrivateKeyObfuscator {
-	/*
-	 * @return Basic cipher used to obfuscate
-	 */
+	/// <summary>Basic cipher used to obfuscate</summary>
+	/// <value>Basic cipher used to obfuscate</value>
 	string CipherName { get; }
 
-	/*
-	 * @return A {@link List} of the supported key sizes - <B>Note:</B> every call returns a and <U>un-modifiable</U>
-	 *         instance.
-	 */
+	/// <summary>
+	/// A <c>List</c> of the supported key sizes - Note: every call returns a and un-modifiable
+	///         instance.
+	/// </summary>
+	/// <value>
+	/// A <c>List</c> of the supported key sizes - Note: every call returns a and un-modifiable
+	///         instance.
+	/// </value>
 	List<int?> SupportedKeySizes { get; }
 
-	/*
-	 * @param  <A>         Appendable generic type
-	 * @param  sb          The {@link Appendable} instance to update
-	 * @param  encContext
-	 * @return             Same appendable instance
-	 * @throws IOException
-	 */
+	/// <typeparam name="A">Appendable generic type</typeparam>
+	/// <param name="sb">The <c>Appendable</c> instance to update</param>
+	/// <returns>Same appendable instance</returns>
+	/// <exception cref="System.IO.IOException"></exception>
 	A AppendPrivateKeyEncryptionContext<A>(A sb, PrivateKeyEncryptionContext encContext) where A : Appendable;
 
-	/*
-	 * @param  encContext               The encryption context
-	 * @return                          An initialization vector suitable to the specified context
-	 * @throws GeneralSecurityException
-	 */
+	/// <param name="encContext">The encryption context</param>
+	/// <returns>An initialization vector suitable to the specified context</returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c></remarks>
 	byte[] GenerateInitializationVector(PrivateKeyEncryptionContext encContext);
 
-	/*
-	 * @param  bytes                    Original bytes
-	 * @param  encContext               The encryption context
-	 * @param  encryptIt                If {@code true} then encrypt the original bytes, otherwise decrypt them
-	 * @return                          The result of applying the cipher to the original bytes
-	 * @throws IOException              If malformed input
-	 * @throws GeneralSecurityException If cannot encrypt/decrypt
-	 */
+	/// <param name="bytes">Original bytes</param>
+	/// <param name="encContext">The encryption context</param>
+	/// <param name="encryptIt">If <c>true</c> then encrypt the original bytes, otherwise decrypt them</param>
+	/// <returns>The result of applying the cipher to the original bytes</returns>
+	/// <exception cref="System.IO.IOException">If malformed input</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If cannot encrypt/decrypt</remarks>
 	byte[] ApplyPrivateKeyCipher(byte[] bytes, PrivateKeyEncryptionContext encContext, bool encryptIt);
 }

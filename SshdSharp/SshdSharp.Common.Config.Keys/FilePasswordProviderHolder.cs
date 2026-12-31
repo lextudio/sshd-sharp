@@ -20,14 +20,14 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface FilePasswordProviderHolder {
-	/*
-	 * @return The {@link FilePasswordProvider} to use if need to load encrypted identities keys - never {@code null}
-	 * @see    FilePasswordProvider#EMPTY
-	 */
+	/// <summary>
+	/// The <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
+	/// </summary>
+	/// <value>
+	/// The <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
+	/// </value>
+	/// <seealso cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider.EMPTY"/>
 	global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider { get; }
 
 	public static FilePasswordProviderHolder ProviderHolderOf(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {

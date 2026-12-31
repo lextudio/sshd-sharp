@@ -30,11 +30,7 @@ using UserAuthPasswordFactory = SshdSharp.Server.Auth.Password.UserAuthPasswordF
 using UserAuthPublicKeyFactory = SshdSharp.Server.Auth.Pubkey.UserAuthPublicKeyFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Holds providers and helpers related to the server side authentication process
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Holds providers and helpers related to the server side authentication process</summary>
 public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ServerSession, UserAuth, UserAuthFactory>, KeyPairProviderHolder {
 	public static readonly UserAuthPublicKeyFactory DEFAULT_USER_AUTH_PUBLIC_KEY_FACTORY = UserAuthPublicKeyFactory.INSTANCE;
 
@@ -50,55 +46,59 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 		UserAuthFactories = factories;
 	}
 
-	/*
-	 * Retrieve the <code>PublickeyAuthenticator</code> to be used by SSH server. If no authenticator has been
-	 * configured (i.e. this method returns {@code null}), then client authentication requests based on keys will be
-	 * rejected.
-	 *
-	 * @return the {@link PublickeyAuthenticator} or {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the <c>PublickeyAuthenticator</c> to be used by SSH server. If no authenticator has been
+	/// configured (i.e. this method returns <c>null</c>), then client authentication requests based on keys will be
+	/// rejected.
+	/// </summary>
+	/// <value>the <see cref="global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator"/> or <c>null</c></value>
 	global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator PublickeyAuthenticator { get; set; }
 
-	/*
-	 * Retrieve the <code>PasswordAuthenticator</code> to be used by the SSH server. If no authenticator has been
-	 * configured (i.e. this method returns {@code null}), then client authentication requests based on passwords will
-	 * be rejected.
-	 *
-	 * @return the {@link PasswordAuthenticator} or {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the <c>PasswordAuthenticator</c> to be used by the SSH server. If no authenticator has been
+	/// configured (i.e. this method returns <c>null</c>), then client authentication requests based on passwords will
+	/// be rejected.
+	/// </summary>
+	/// <value>the <see cref="global::SshdSharp.Server.Auth.Password.PasswordAuthenticator"/> or <c>null</c></value>
 	global::SshdSharp.Server.Auth.Password.PasswordAuthenticator PasswordAuthenticator { get; set; }
 
-	/*
-	 * Retrieve the <code>KeyboardInteractiveAuthenticator</code> to be used by the SSH server. If no authenticator has
-	 * been configured (i.e. this method returns {@code null}), then client authentication requests based on this method
-	 * will be rejected.
-	 *
-	 * @return The {@link KeyboardInteractiveAuthenticator} or {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the <c>KeyboardInteractiveAuthenticator</c> to be used by the SSH server. If no authenticator has
+	/// been configured (i.e. this method returns <c>null</c>), then client authentication requests based on this method
+	/// will be rejected.
+	/// </summary>
+	/// <value>
+	/// The <see cref="global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator"/> or <c>null</c>
+	/// </value>
 	global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator { get; set; }
 
-	/*
-	 * Retrieve the {@code HostBasedAuthenticator} to be used by the SSH server. If no authenticator has been configured
-	 * (i.e. this method returns {@code null}), then client authentication requests based on this method will be
-	 * rejected.
-	 *
-	 * @return the {@link HostBasedAuthenticator} or {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the <c>HostBasedAuthenticator</c> to be used by the SSH server. If no authenticator has been configured
+	/// (i.e. this method returns <c>null</c>), then client authentication requests based on this method will be
+	/// rejected.
+	/// </summary>
+	/// <value>
+	/// the <see cref="global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator"/> or <c>null</c>
+	/// </value>
 	global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator HostBasedAuthenticator { get; set; }
 
-	/*
-	 * @return a {@link HostKeyCertificateProvider} if available, null as default
-	 */
+	/// <summary>
+	/// A <see cref="global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider"/> if available, null as default
+	/// </summary>
+	/// <value>
+	/// a <see cref="global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider"/> if available, null as default
+	/// </value>
 	global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider HostKeyCertificateProvider { get; set; }
 
-	/*
-	 * If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
-	 * the individual authenticators available for the manager - password public key, keyboard-interactive, GSS, etc...
-	 *
-	 * @param  manager The {@link ServerAuthenticationManager} - ignored if {@code null}
-	 * @return         The resolved {@link List} of {@link NamedFactory} for the {@link UserAuth}s
-	 * @see            #resolveUserAuthFactories(ServerAuthenticationManager, List)
-	 */
+	/// <summary>
+	/// If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
+	/// the individual authenticators available for the manager - password public key, keyboard-interactive, GSS, etc...
+	/// </summary>
+	/// <param name="manager">The <see cref="ServerAuthenticationManager"/> - ignored if <c>null</c></param>
+	/// <returns>
+	/// The resolved <c>List</c> of <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="UserAuth"/>s
+	/// </returns>
+	/// <seealso cref="ServerAuthenticationManager.ResolveUserAuthFactories"/>
 	public static List<UserAuthFactory> ResolveUserAuthFactories(ServerAuthenticationManager manager) {
 		if (manager == null) {
 			return Collections.EmptyList<UserAuthFactory>();
@@ -108,15 +108,18 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 		}
 	}
 
-	/*
-	 * If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
-	 * the individual authenticators available for the manager - password public key, keyboard-interactive, GSS, etc...
-	 *
-	 * @param  manager       The {@link ServerAuthenticationManager} - ignored if {@code null}
-	 * @param  userFactories The currently available {@link UserAuth} factories - if not {@code null}/empty then they
-	 *                       are used as-is.
-	 * @return               The resolved {@link List} of {@link NamedFactory} for the {@link UserAuth}s
-	 */
+	/// <summary>
+	/// If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
+	/// the individual authenticators available for the manager - password public key, keyboard-interactive, GSS, etc...
+	/// </summary>
+	/// <param name="manager">The <see cref="ServerAuthenticationManager"/> - ignored if <c>null</c></param>
+	/// <param name="userFactories">
+	/// The currently available <see cref="UserAuth"/> factories - if not <c>null</c>/empty then they
+	///                       are used as-is.
+	/// </param>
+	/// <returns>
+	/// The resolved <c>List</c> of <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="UserAuth"/>s
+	/// </returns>
 	public static List<UserAuthFactory> ResolveUserAuthFactories(ServerAuthenticationManager manager, List<UserAuthFactory> userFactories) {
 		if (GenericUtils.Size(userFactories) > 0) {
 			return userFactories;

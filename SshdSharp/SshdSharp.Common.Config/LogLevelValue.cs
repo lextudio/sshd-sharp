@@ -21,11 +21,6 @@ namespace SshdSharp.Common.Config;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://manpages.ubuntu.com/manpages/precise/en/man5/sshd_config.5.html"><I>LogLevel</I>
- *         configuration value</A>
- */
 public class LogLevelValue : Sharpen.Enum {
 	/*
 	 * NOTE(s): 1. DEBUG and DEBUG1 are EQUIVALENT 2. Order is important (!!!)

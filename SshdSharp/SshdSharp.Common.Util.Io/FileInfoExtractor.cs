@@ -20,10 +20,7 @@ namespace SshdSharp.Common.Util.Io;
 
 using Sharpen;
 
-/*
- * @param  <T> Type of information being extracted
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Type of information being extracted</typeparam>
 public interface FileInfoExtractor<out T> {
 	T InfoOf(Path file, params LinkOption[] options);
 }

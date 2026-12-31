@@ -24,9 +24,6 @@ using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 	private static readonly Logger LOGGER = LoggerFactory.GetLogger(typeof(DefaultIoServiceFactoryFactory));
 
@@ -43,9 +40,8 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 		return factoryInstance.Create(manager);
 	}
 
-	/*
-	 * @return The actual {@link IoServiceFactoryFactory} being delegated
-	 */
+	/// <summary>The actual <see cref="IoServiceFactoryFactory"/> being delegated</summary>
+	/// <value>The actual <see cref="IoServiceFactoryFactory"/> being delegated</value>
 	public virtual IoServiceFactoryFactory IoServiceProvider {
 		get {
 			lock (this) {

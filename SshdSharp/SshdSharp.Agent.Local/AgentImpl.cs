@@ -29,9 +29,7 @@ using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A local SSH agent implementation
- */
+/// <summary>A local SSH agent implementation</summary>
 public class AgentImpl : SshAgent {
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(AgentImpl));
 

@@ -26,9 +26,6 @@ using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesM
 using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdentity>, Channel {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 

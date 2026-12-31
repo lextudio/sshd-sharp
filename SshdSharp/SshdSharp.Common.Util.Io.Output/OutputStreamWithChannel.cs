@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class OutputStreamWithChannel : OutputStream, Channel {
 	protected internal OutputStreamWithChannel() {
 	}

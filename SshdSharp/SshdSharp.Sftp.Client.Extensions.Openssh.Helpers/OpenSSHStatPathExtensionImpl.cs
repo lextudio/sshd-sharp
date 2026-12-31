@@ -25,9 +25,6 @@ using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using StatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.StatVfsExtensionParser;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class OpenSSHStatPathExtensionImpl : AbstractOpenSSHStatCommandExtension, OpenSSHStatPathExtension {
 	public OpenSSHStatPathExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(StatVfsExtensionParser.NAME, client, raw, extensions) {
 	}

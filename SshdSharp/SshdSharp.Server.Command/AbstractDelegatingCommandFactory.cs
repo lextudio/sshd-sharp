@@ -23,11 +23,7 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A {@link CommandFactory} wrapper that delegates calls to a proxy
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A <see cref="CommandFactory"/> wrapper that delegates calls to a proxy</summary>
 public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, CommandFactory {
 	private readonly string name;
 
@@ -65,12 +61,12 @@ public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, Co
 		return CreateUnsupportedCommand(channel, command);
 	}
 
-	/*
-	 * @param  channel The {@link ChannelSession} through which the command was received
-	 * @param  command The command about to be executed
-	 * @return         {@code true} if this command is supported by the command factory, {@code false} if it will be
-	 *                 passed on to the {@link #getDelegateCommandFactory() delegate} factory
-	 */
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command was received</param>
+	/// <param name="command">The command about to be executed</param>
+	/// <returns>
+	/// <c>true</c> if this command is supported by the command factory, <c>false</c> if it will be
+	///                 passed on to the <see cref="AbstractDelegatingCommandFactory.DelegateCommandFactory">delegate</see> factory
+	/// </returns>
 	public abstract bool IsSupportedCommand(ChannelSession channel, string command);
 
 	protected internal abstract Command ExecuteSupportedCommand(ChannelSession channel, string command);

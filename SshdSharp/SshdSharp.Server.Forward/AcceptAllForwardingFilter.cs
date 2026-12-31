@@ -20,9 +20,7 @@ namespace SshdSharp.Server.Forward;
 
 using Sharpen;
 
-/*
- * A {@link ForwardingFilter} that accepts all requests
- */
+/// <summary>A <see cref="ForwardingFilter"/> that accepts all requests</summary>
 public class AcceptAllForwardingFilter : StaticDecisionForwardingFilter {
 	public static readonly AcceptAllForwardingFilter INSTANCE = new AcceptAllForwardingFilter();
 

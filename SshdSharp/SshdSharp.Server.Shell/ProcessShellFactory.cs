@@ -21,23 +21,24 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
+using Command = SshdSharp.Server.Command.Command;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A {@link Factory} of {@link Command} that will create a new process executing the given command in an OS shell.
- * <p>
- * <b>Caveat:</b> Apache MINA SSHD does <em>not</em> provide privilege separation, and SSH users are by default
- * <em>not</em> tied to OS users. The OS shell will run as the same OS user the process using Apache MINA SSHD runs. The
- * shell will have the same access rights as the Apache MINA SSHD server process itself.
- * </p>
- * <p>
- * It is in general <em>not</em> recommended to use this class as is in a production server.
- * </p>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A <see cref="global::SshdSharp.Common.Factory{T}"/> of <see cref="Command"/> that will create a new process executing the given command in an OS shell.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Caveat: Apache MINA SSHD does not provide privilege separation, and SSH users are by default
+/// not tied to OS users. The OS shell will run as the same OS user the process using Apache MINA SSHD runs. The
+/// shell will have the same access rights as the Apache MINA SSHD server process itself.
+/// </para>
+/// <para>
+/// It is in general not recommended to use this class as is in a production server.
+/// </para>
+/// </remarks>
 public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 	private string command;
 
@@ -56,14 +57,12 @@ public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 		this.elements = ValidateUtils.CheckNotNullAndNotEmpty<string, List<string>>(elements, "No parsed elements");
 	}
 
-	/*
-	 * @return The original unparsed raw command
-	 */
+	/// <summary>The original unparsed raw command</summary>
+	/// <value>The original unparsed raw command</value>
 	public virtual string Command => command;
 
-	/*
-	 * @return The parsed command elements
-	 */
+	/// <summary>The parsed command elements</summary>
+	/// <value>The parsed command elements</value>
 	public virtual List<string> Elements => elements;
 
 	public virtual void SetCommand(string command, params string[] elements) {
@@ -84,14 +83,13 @@ public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 		return new ProcessShell(ResolveEffectiveCommand(channel, Command, Elements));
 	}
 
-	/*
-	 * Determines the shell command to run. On Windows {@code cmd.exe /C} is used; on other systems {@code /bin/sh -c}.
-	 *
-	 * @param  channel        {@link ChannelSession} the shell will be executed in
-	 * @param  rawCommand     the shell command passed
-	 * @param  parsedElements legacy; unused
-	 * @return                a list containing the full command to run to execute the given {@code rawCommand}
-	 */
+	/// <summary>
+	/// Determines the shell command to run. On Windows <c>cmd.exe /C</c> is used; on other systems <c>/bin/sh -c</c>.
+	/// </summary>
+	/// <param name="channel"><see cref="ChannelSession"/> the shell will be executed in</param>
+	/// <param name="rawCommand">the shell command passed</param>
+	/// <param name="parsedElements">legacy; unused</param>
+	/// <returns>a list containing the full command to run to execute the given <c>rawCommand</c></returns>
 	protected internal virtual List<string> ResolveEffectiveCommand(ChannelSession channel, string rawCommand, List<string> parsedElements) {
 		ValidateUtils.CheckNotNullAndNotEmpty(rawCommand, "No command");
 		if (OsUtils.IsWin32()) {

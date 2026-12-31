@@ -22,10 +22,7 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * @param  <T> Request type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Request type</typeparam>
 public abstract class AbstractRequestHandler<T> : AbstractLoggingBean, RequestHandler<T> {
 	protected internal AbstractRequestHandler() {
 	}

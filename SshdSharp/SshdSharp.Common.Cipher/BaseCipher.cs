@@ -22,11 +22,7 @@ using Sharpen;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Base class for all Cipher implementations delegating to the JCE provider.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base class for all Cipher implementations delegating to the JCE provider.</summary>
 public class BaseCipher : Cipher {
 	// For tests
 	internal interface CipherFactory {

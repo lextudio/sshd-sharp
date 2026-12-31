@@ -20,12 +20,9 @@ namespace SshdSharp.Sftp.Common.Extensions.Openssh;
 
 using Sharpen;
 
-/*
- * Replicates the functionality of the existing {@code SSH_FXP_SETSTAT} operation but does not follow symbolic links
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH - section 4.7</A>
- */
+/// <summary>
+/// Replicates the functionality of the existing <c>SSH_FXP_SETSTAT</c> operation but does not follow symbolic links
+/// </summary>
 public class LSetStatExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "lsetstat@openssh.com";
 

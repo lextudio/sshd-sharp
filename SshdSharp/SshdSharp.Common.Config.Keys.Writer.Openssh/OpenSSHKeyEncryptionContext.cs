@@ -22,11 +22,11 @@ using Sharpen;
 using PrivateKeyEncryptionContext = SshdSharp.Common.Config.Keys.Loader.PrivateKeyEncryptionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A {@link PrivateKeyEncryptionContext} for use with a {@link OpenSSHKeyPairResourceWriter}.
- */
+/// <summary>
+/// A <see cref="PrivateKeyEncryptionContext"/> for use with a <see cref="OpenSSHKeyPairResourceWriter"/>.
+/// </summary>
 public class OpenSSHKeyEncryptionContext : PrivateKeyEncryptionContext {
-	/* Default number of bcrypt KDF rounds to apply. */
+	/// <summary>Default number of bcrypt KDF rounds to apply.</summary>
 	public const int DEFAULT_KDF_ROUNDS = 16;
 
 	public const string AES = "AES";
@@ -47,27 +47,20 @@ public class OpenSSHKeyEncryptionContext : PrivateKeyEncryptionContext {
 		}
 	}
 
-	/*
-	 * Retrieves the number of KDF rounds to apply.
-	 *
-	 * @return the default number of KDF rounds, >= {@link #DEFAULT_KDF_ROUNDS}
-	 */
+	/// <summary>Retrieves the number of KDF rounds to apply.</summary>
+	/// <value>
+	/// the default number of KDF rounds, &gt;= <see cref="OpenSSHKeyEncryptionContext.DEFAULT_KDF_ROUNDS"/>
+	/// </value>
 	public virtual int KdfRounds {
 		get {
 			return kdfRounds;
 		}
-		/*
-		 * Sets the number of KDF rounds to apply. If smaller than the {@link #DEFAULT_KDF_ROUNDS}, set that default.
-		 *
-		 * @param rounds number of rounds to apply
-		 */
 		set {
 			this.kdfRounds = JavaMath.Max(DEFAULT_KDF_ROUNDS, value);
 		}
 	}
 
-	/*
-	 * @return the cipher's factory name.
-	 */
+	/// <summary>The cipher's factory name.</summary>
+	/// <value>the cipher's factory name.</value>
 	protected internal virtual string CipherFactoryName => CipherName.ToLowerCase() + CipherType + '-' + CipherMode.ToLowerCase();
 }

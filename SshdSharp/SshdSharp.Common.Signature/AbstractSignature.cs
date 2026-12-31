@@ -26,11 +26,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Useful base class for {@link Signature} implementation
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Useful base class for <see cref="Signature"/> implementation</summary>
 public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Signature {
 	private global::Sharpen.Signature signatureInstance;
 
@@ -49,27 +45,29 @@ public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Sig
 		return sshAlgorithmName;
 	}
 
-	/*
-	 * Initializes the internal signature instance
-	 *
-	 * @param  session                  The {@link SessionContext} for calling this method - may be {@code null} if not
-	 *                                  called within a session context
-	 * @param  algo                     The signature's algorithm name
-	 * @param  key                      the {@link Key} that is provided for initialization - a {@link PrivateKey} for
-	 *                                  signing and a {@link PublicKey} for verification
-	 * @param  forSigning               If {@code true} then it is being initialized for signing, otherwise for
-	 *                                  verifying a signature
-	 * @return                          The {@link java.security.Signature} instance
-	 * @throws GeneralSecurityException if failed to initialize
-	 */
+	/// <summary>Initializes the internal signature instance</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not
+	///                                  called within a session context
+	/// </param>
+	/// <param name="algo">The signature's algorithm name</param>
+	/// <param name="key">
+	/// the <c>Key</c> that is provided for initialization - a <c>PrivateKey</c> for
+	///                                  signing and a <c>PublicKey</c> for verification
+	/// </param>
+	/// <param name="forSigning">
+	/// If <c>true</c> then it is being initialized for signing, otherwise for
+	///                                  verifying a signature
+	/// </param>
+	/// <returns>The <c>java.security.Signature</c> instance</returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> if failed to initialize</remarks>
 	protected internal virtual global::Sharpen.Signature DoInitSignature(SessionContext session, string algo, Key key, bool forSigning) {
 		return SecurityUtils.GetSignature(algo);
 	}
 
-	/*
-	 * @return The current {@link java.security.Signature} instance - {@code null} if not initialized
-	 * @see    #doInitSignature(SessionContext, String, Key, boolean)
-	 */
+	/// <summary>The current <c>java.security.Signature</c> instance - <c>null</c> if not initialized</summary>
+	/// <value>The current <c>java.security.Signature</c> instance - <c>null</c> if not initialized</value>
+	/// <seealso cref="AbstractSignature.DoInitSignature"/>
 	protected internal virtual global::Sharpen.Signature Signature => signatureInstance;
 
 	public virtual byte[] Sign(SessionContext session) {
@@ -94,14 +92,13 @@ public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Sig
 		signature.Update(hash, off, len);
 	}
 
-	/*
-	 * Makes an attempt to detect if the signature is encoded or pure data
-	 *
-	 * @param  sig           The original signature
-	 * @param  expectedTypes The expected encoded key types
-	 * @return               A {@link SimpleImmutableEntry} where first value is the key type and second value is the
-	 *                       data - {@code null} if not encoded
-	 */
+	/// <summary>Makes an attempt to detect if the signature is encoded or pure data</summary>
+	/// <param name="sig">The original signature</param>
+	/// <param name="expectedTypes">The expected encoded key types</param>
+	/// <returns>
+	/// A <c>SimpleImmutableEntry</c> where first value is the key type and second value is the
+	///                       data - <c>null</c> if not encoded
+	/// </returns>
 	protected internal virtual Map.Entry<string, byte[]> ExtractEncodedSignature(byte[] sig, Collection<string> expectedTypes) {
 		return GenericUtils.IsEmpty(expectedTypes) ? null : ExtractEncodedSignature(sig, new PredicateLambda<string>((arg0) => expectedTypes.Contains(arg0)));
 	}

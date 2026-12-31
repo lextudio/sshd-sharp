@@ -24,9 +24,6 @@ using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using SkECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkECDSAPublicKeyEntryDecoder;
 using SkEcdsaPublicKey = SshdSharp.Common.Config.Keys.U2f.SkEcdsaPublicKey;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SkECBufferPublicKeyParser : AbstractBufferPublicKeyParser<SkEcdsaPublicKey> {
 	public static readonly SkECBufferPublicKeyParser INSTANCE = new SkECBufferPublicKeyParser();
 

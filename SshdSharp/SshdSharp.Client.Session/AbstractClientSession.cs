@@ -52,11 +52,7 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides default implementations of {@link ClientSession} related methods
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides default implementations of <see cref="ClientSession"/> related methods</summary>
 public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	protected internal readonly bool sendImmediateClientIdentification;
 

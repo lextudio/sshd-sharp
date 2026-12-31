@@ -28,65 +28,71 @@ using UserAuth = SshdSharp.Client.Auth.UserAuth;
 using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Holds information required for the client to perform authentication with the server
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Holds information required for the client to perform authentication with the server</summary>
 public interface ClientAuthenticationManager : global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ClientSession, UserAuth, UserAuthFactory>, KeyIdentityProviderHolder {
-	/*
-	 * @return The {@link AuthenticationIdentitiesProvider} to be used for attempting password or public key
-	 *         authentication
-	 */
+	/// <summary>
+	/// The <see cref="AuthenticationIdentitiesProvider"/> to be used for attempting password or public key
+	///         authentication
+	/// </summary>
+	/// <value>
+	/// The <see cref="AuthenticationIdentitiesProvider"/> to be used for attempting password or public key
+	///         authentication
+	/// </value>
 	AuthenticationIdentitiesProvider RegisteredIdentities { get; }
 
-	/*
-	 * Retrieve {@link PasswordIdentityProvider} used to provide password candidates
-	 *
-	 * @return The {@link PasswordIdentityProvider} instance - ignored if {@code null} (i.e., no passwords available).
-	 * @see    #addPasswordIdentity(String)
-	 */
+	/// <summary>
+	/// Retrieve <see cref="global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider"/> used to provide password candidates
+	/// </summary>
+	/// <value>
+	/// The <see cref="global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider"/> instance - ignored if <c>null</c> (i.e., no passwords available).
+	/// </value>
+	/// <seealso cref="ClientAuthenticationManager.AddPasswordIdentity"/>
 	global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider PasswordIdentityProvider { get; set; }
 
-	/*
-	 * @param password Password to be added - may not be {@code null}/empty. <B>Note:</B> this password is <U>in
-	 *                 addition</U> to whatever passwords are available via the {@link PasswordIdentityProvider} (if
-	 *                 any)
-	 */
+	/// <param name="password">
+	/// Password to be added - may not be <c>null</c>/empty. Note: this password is in
+	///                 addition to whatever passwords are available via the <see cref="global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider"/> (if
+	///                 any)
+	/// </param>
 	void AddPasswordIdentity(string password);
 
-	/*
-	 * @param  password The password to remove - ignored if {@code null}/empty
-	 * @return          The removed password - same one that was added via {@link #addPasswordIdentity(String)} - or
-	 *                  {@code null} if no match found
-	 */
+	/// <param name="password">The password to remove - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The removed password - same one that was added via <see cref="ClientAuthenticationManager.AddPasswordIdentity"/> - or
+	///                  <c>null</c> if no match found
+	/// </returns>
 	string RemovePasswordIdentity(string password);
 
-	/*
-	 * @param key The {@link KeyPair} to add - may not be {@code null} <B>Note:</B> this key is <U>in addition</U> to
-	 *            whatever keys are available via the {@link org.apache.sshd.common.keyprovider.KeyIdentityProvider} (if
-	 *            any)
-	 */
+	/// <param name="key">
+	/// The <c>KeyPair</c> to add - may not be <c>null</c> Note: this key is in addition to
+	///            whatever keys are available via the <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> (if
+	///            any)
+	/// </param>
 	void AddPublicKeyIdentity(KeyPair key);
 
-	/*
-	 * @param  kp The {@link KeyPair} to remove - ignored if {@code null}
-	 * @return    The removed {@link KeyPair} - same one that was added via {@link #addPublicKeyIdentity(KeyPair)} - or
-	 *            {@code null} if no match found
-	 */
+	/// <param name="kp">The <c>KeyPair</c> to remove - ignored if <c>null</c></param>
+	/// <returns>
+	/// The removed <c>KeyPair</c> - same one that was added via <see cref="ClientAuthenticationManager.AddPublicKeyIdentity"/> - or
+	///            <c>null</c> if no match found
+	/// </returns>
 	KeyPair RemovePublicKeyIdentity(KeyPair kp);
 
-	/*
-	 * Retrieve the server key verifier to be used to check the key when connecting to an SSH server.
-	 *
-	 * @return the {@link ServerKeyVerifier} to use - never {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the server key verifier to be used to check the key when connecting to an SSH server.
+	/// </summary>
+	/// <value>
+	/// the <see cref="global::SshdSharp.Client.Keyverifier.ServerKeyVerifier"/> to use - never <c>null</c>
+	/// </value>
 	global::SshdSharp.Client.Keyverifier.ServerKeyVerifier ServerKeyVerifier { get; set; }
 
-	/*
-	 * @return A {@link UserInteraction} object to communicate with the user (may be {@code null} to indicate that no
-	 *         such communication is allowed)
-	 */
+	/// <summary>
+	/// A <see cref="global::SshdSharp.Client.Auth.Keyboard.UserInteraction"/> object to communicate with the user (may be <c>null</c> to indicate that no
+	///         such communication is allowed)
+	/// </summary>
+	/// <value>
+	/// A <see cref="global::SshdSharp.Client.Auth.Keyboard.UserInteraction"/> object to communicate with the user (may be <c>null</c> to indicate that no
+	///         such communication is allowed)
+	/// </value>
 	global::SshdSharp.Client.Auth.Keyboard.UserInteraction UserInteraction { get; set; }
 
 	global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter PasswordAuthenticationReporter { get; set; }

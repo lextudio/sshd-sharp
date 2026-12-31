@@ -20,14 +20,12 @@ namespace SshdSharp.Common.Util.Helper;
 
 using Sharpen;
 
-/*
- * Provides a selective {@link Iterable} over values that match a specific type out of all available. The
- * &quot;lazy&quot; denomination is due to the fact that the next matching value is calculated on-the-fly every time
- * {@link Iterator#hasNext()} is called
- *
- * @param  <T> Type of element being selected
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a selective <c>Iterable</c> over values that match a specific type out of all available. The
+/// &quot;lazy&quot; denomination is due to the fact that the next matching value is calculated on-the-fly every time
+/// <c>Iterator.hasNext()</c> is called
+/// </summary>
+/// <typeparam name="T">Type of element being selected</typeparam>
 public class LazyMatchingTypeIterable<T> : Iterable<T> {
 	internal readonly Iterable<object> values;
 
@@ -57,15 +55,17 @@ public class LazyMatchingTypeIterable<T> : Iterable<T> {
 }
 
 public static class LazyMatchingTypeIterable {
-	/*
-	 * @param  <T>    Type if iterated element
-	 * @param  values The source values - ignored if {@code null}
-	 * @param  type   The (never @code null) type of values to select - any value whose type is assignable to this type
-	 *                will be selected by the iterator.
-	 * @return        {@link Iterable} whose {@link Iterator} selects only values matching the specific type.
-	 *                <b>Note:</b> the matching values are not pre-calculated (hence the &quot;lazy&quot; denomination)
-	 *                - i.e., the match is performed only when {@link Iterator#hasNext()} is called.
-	 */
+	/// <typeparam name="T">Type if iterated element</typeparam>
+	/// <param name="values">The source values - ignored if <c>null</c></param>
+	/// <param name="type">
+	/// The (never @code null) type of values to select - any value whose type is assignable to this type
+	///                will be selected by the iterator.
+	/// </param>
+	/// <returns>
+	/// <c>Iterable</c> whose <c>Iterator</c> selects only values matching the specific type.
+	///                Note: the matching values are not pre-calculated (hence the &quot;lazy&quot; denomination)
+	///                - i.e., the match is performed only when <c>Iterator.hasNext()</c> is called.
+	/// </returns>
 	public static Iterable<T> LazySelectMatchingTypes<T>(Iterable<object> values, System.Type type) {
 		Objects.RequireNonNull<System.Type>(type, "No type selector specified");
 		return (values == null) ? Collections.EmptyList<T>() : new LazyMatchingTypeIterable<T>(values, type);

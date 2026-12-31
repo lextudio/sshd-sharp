@@ -21,21 +21,21 @@ namespace SshdSharp.Common.Compression;
 using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface CompressionInformation : NamedResource {
-	/*
-	 * Delayed compression is an Open-SSH specific feature which informs both the client and server to not compress data
-	 * before the session has been authenticated.
-	 *
-	 * @return if the compression is delayed after authentication or not
-	 */
+	/// <summary>
+	/// Delayed compression is an Open-SSH specific feature which informs both the client and server to not compress data
+	/// before the session has been authenticated.
+	/// </summary>
+	/// <value>if the compression is delayed after authentication or not</value>
 	bool IsDelayed { get; }
 
-	/*
-	 * @return {@code true} if there is any compression executed by this &quot;compressor&quot; - special case for
-	 *         'none'
-	 */
+	/// <summary>
+	/// <c>true</c> if there is any compression executed by this &quot;compressor&quot; - special case for
+	///         'none'
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if there is any compression executed by this &quot;compressor&quot; - special case for
+	///         'none'
+	/// </value>
 	bool IsCompressionExecuted { get; }
 }

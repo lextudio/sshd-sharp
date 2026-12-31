@@ -20,17 +20,11 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * Notify about the occurrence of an event
- *
- * @param  <E> type of event being notified
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Notify about the occurrence of an event</summary>
+/// <typeparam name="E">type of event being notified</typeparam>
 public interface EventNotifier<E> {
-	/*
-	 * @param  event     The event
-	 * @throws Exception If failed to process the event notification
-	 */
+	/// <param name="event">The event</param>
+	/// <exception cref="System.Exception">If failed to process the event notification</exception>
 	void NotifyEvent(E @event);
 }
 

@@ -21,13 +21,11 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
 
-/*
- * Provides a simple listener for client / server channels being established or torn down. <B>Note:</B> for server-side
- * listeners, some of the established channels may be <U>client</U> - especially where connection proxy or forwarding is
- * concerned
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a simple listener for client / server channels being established or torn down. Note: for server-side
+/// listeners, some of the established channels may be client - especially where connection proxy or forwarding is
+/// concerned
+/// </summary>
 public interface ChannelListener : SshdEventListener {
 	internal sealed class ChannelListener_1 : ChannelListener {
 		internal ChannelListener_1() {
@@ -40,59 +38,56 @@ public interface ChannelListener : SshdEventListener {
 
 	public static readonly ChannelListener EMPTY = new ChannelListener_1();
 
-	/*
-	 * Called to inform about initial setup of a channel via the
-	 * {@link Channel#init(org.apache.sshd.common.session.ConnectionService, org.apache.sshd.common.session.Session, long)}
-	 * method. <B>Note:</B> this method is guaranteed to be called before either of the
-	 * {@link #channelOpenSuccess(Channel)} or {@link #channelOpenFailure(Channel, Throwable)} will be called
-	 *
-	 * @param channel The initialized {@link Channel}
-	 */
+	/// <summary>
+	/// Called to inform about initial setup of a channel via the
+	/// <see cref="Channel.Init"/>
+	/// method. Note: this method is guaranteed to be called before either of the
+	/// <see cref="ChannelListener.ChannelOpenSuccess"/> or <see cref="ChannelListener.ChannelOpenFailure"/> will be called
+	/// </summary>
+	/// <param name="channel">The initialized <see cref="Channel"/></param>
 	void ChannelInitialized(Channel channel) {
 		// ignored
 	}
 
-	/*
-	 * Called to inform about a channel being successfully opened for a session. <B>Note:</B> when the call is made, the
-	 * channel is known to be open but nothing beyond that.
-	 *
-	 * @param channel The newly opened {@link Channel}
-	 */
+	/// <summary>
+	/// Called to inform about a channel being successfully opened for a session. Note: when the call is made, the
+	/// channel is known to be open but nothing beyond that.
+	/// </summary>
+	/// <param name="channel">The newly opened <see cref="Channel"/></param>
 	void ChannelOpenSuccess(Channel channel) {
 		// ignored
 	}
 
-	/*
-	 * Called to inform about the failure to open a channel
-	 *
-	 * @param channel The failed {@link Channel}
-	 * @param reason  The {@link Throwable} reason - <B>Note:</B> if the {@link #channelOpenSuccess(Channel)}
-	 *                notification throws an exception it will cause this method to be invoked
-	 */
+	/// <summary>Called to inform about the failure to open a channel</summary>
+	/// <param name="channel">The failed <see cref="Channel"/></param>
+	/// <param name="reason">
+	/// The <c>Throwable</c> reason - Note: if the <see cref="ChannelListener.ChannelOpenSuccess"/>
+	///                notification throws an exception it will cause this method to be invoked
+	/// </param>
 	void ChannelOpenFailure(Channel channel, System.Exception reason) {
 		// ignored
 	}
 
-	/*
-	 * Called to inform that the channel state may have changed - e.g., received EOF, window adjustment, etc..
-	 *
-	 * @param channel The {@link Channel} whose state has changed
-	 * @param hint    A &quot;hint&quot; as to the nature of the state change. it can be a request name or a
-	 *                {@code SSH_MSG_CHANNEL_XXX} command or the name of an exception class
-	 */
+	/// <summary>
+	/// Called to inform that the channel state may have changed - e.g., received EOF, window adjustment, etc..
+	/// </summary>
+	/// <param name="channel">The <see cref="Channel"/> whose state has changed</param>
+	/// <param name="hint">
+	/// A &quot;hint&quot; as to the nature of the state change. it can be a request name or a
+	///                <c>SSH_MSG_CHANNEL_XXX</c> command or the name of an exception class
+	/// </param>
 	void ChannelStateChanged(Channel channel, string hint) {
 		// ignored
 	}
 
-	/*
-	 * Called to inform about a channel being closed. <B>Note:</B> when the call is made there are no guarantees about
-	 * the channel's actual state except that it either has been already closed or may be in the process of being
-	 * closed. <B>Note:</B> this method is guaranteed to be called regardless of whether
-	 * {@link #channelOpenSuccess(Channel)} or {@link #channelOpenFailure(Channel, Throwable)} have been called
-	 *
-	 * @param channel The referenced {@link Channel}
-	 * @param reason  The reason why the channel is being closed - if {@code null} then normal closure
-	 */
+	/// <summary>
+	/// Called to inform about a channel being closed. Note: when the call is made there are no guarantees about
+	/// the channel's actual state except that it either has been already closed or may be in the process of being
+	/// closed. Note: this method is guaranteed to be called regardless of whether
+	/// <see cref="ChannelListener.ChannelOpenSuccess"/> or <see cref="ChannelListener.ChannelOpenFailure"/> have been called
+	/// </summary>
+	/// <param name="channel">The referenced <see cref="Channel"/></param>
+	/// <param name="reason">The reason why the channel is being closed - if <c>null</c> then normal closure</param>
 	void ChannelClosed(Channel channel, System.Exception reason) {
 		// ignored
 	}

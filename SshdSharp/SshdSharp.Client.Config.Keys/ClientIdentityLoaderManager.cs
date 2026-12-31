@@ -20,11 +20,7 @@ namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface ClientIdentityLoaderManager : ClientIdentityLoaderHolder {
 	void SetClientIdentityLoader(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader);
 }

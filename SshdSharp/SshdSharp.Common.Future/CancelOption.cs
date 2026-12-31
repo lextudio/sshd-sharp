@@ -20,33 +20,28 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * A {@code CancelOption} defines whether a {@link Cancellable} future that is waited upon shall be cancelled if waiting
- * times out or is interrupted.
- *
- * @see VerifiableFuture
- * @see WaitableFuture
- */
+/// <summary>
+/// A <c>CancelOption</c> defines whether a <see cref="Cancellable"/> future that is waited upon shall be cancelled if waiting
+/// times out or is interrupted.
+/// </summary>
+/// <seealso cref="VerifiableFuture{T}"/>
+/// <seealso cref="WaitableFuture"/>
 public class CancelOption : Sharpen.Enum {
-	/*
-	 * Indicates that when waiting on a future times out, the future shall be canceled.
-	 */
+	/// <summary>Indicates that when waiting on a future times out, the future shall be canceled.</summary>
 	public static readonly CancelOption CANCEL_ON_TIMEOUT = (CancelOption)new CancelOption().Init("CANCEL_ON_TIMEOUT", 0);
 
-	/*
-	 * Indicates that when waiting on a future is interrupted, the future shall be canceled.
-	 */
+	/// <summary>Indicates that when waiting on a future is interrupted, the future shall be canceled.</summary>
 	public static readonly CancelOption CANCEL_ON_INTERRUPT = (CancelOption)new CancelOption().Init("CANCEL_ON_INTERRUPT", 1);
 
-	/*
-	 * Indicates that even if waiting on a future times out or is interrupted, it shall not be canceled.
-	 * <p>
-	 * {@link #CANCEL_ON_TIMEOUT} and {@link #CANCEL_ON_INTERRUPT} take precedence over this flag. The main purpose of
-	 * this flag is to be able to call {@code verify(timeout, NO_CANCELLATION)} to suppress cancelling a future on
-	 * time-outs or interrupts altogether. By default, {@code verify(timeout)} will cancel the future on both time-outs
-	 * and interrupts.
-	 * </p>
-	 */
+	/// <summary>
+	/// Indicates that even if waiting on a future times out or is interrupted, it shall not be canceled.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="CancelOption.CANCEL_ON_TIMEOUT"/> and <see cref="CancelOption.CANCEL_ON_INTERRUPT"/> take precedence over this flag. The main purpose of
+	/// this flag is to be able to call <c>verify(timeout, NO_CANCELLATION)</c> to suppress cancelling a future on
+	/// time-outs or interrupts altogether. By default, <c>verify(timeout)</c> will cancel the future on both time-outs
+	/// and interrupts.
+	/// </remarks>
 	public static readonly CancelOption NO_CANCELLATION = (CancelOption)new CancelOption().Init("NO_CANCELLATION", 2);
 
 	private static readonly CancelOption[] values_ = { CANCEL_ON_TIMEOUT, CANCEL_ON_INTERRUPT, NO_CANCELLATION };

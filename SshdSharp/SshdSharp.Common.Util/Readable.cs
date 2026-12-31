@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface Readable {
 	int Available();
 
@@ -44,12 +41,9 @@ public interface Readable {
 		internal readonly ByteBuffer val_buffer;
 	}
 
-	/*
-	 * Wrap a {@link ByteBuffer} as a {@link Readable} instance
-	 *
-	 * @param  buffer The {@link ByteBuffer} to wrap - never {@code null}
-	 * @return        The {@link Readable} wrapper
-	 */
+	/// <summary>Wrap a <c>ByteBuffer</c> as a <see cref="Readable"/> instance</summary>
+	/// <param name="buffer">The <c>ByteBuffer</c> to wrap - never <c>null</c></param>
+	/// <returns>The <see cref="Readable"/> wrapper</returns>
 	public static Readable DoReadable(ByteBuffer buffer) {
 		Objects.RequireNonNull<ByteBuffer>(buffer, "No buffer to wrap");
 		return new Readable_1(buffer);

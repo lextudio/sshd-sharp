@@ -20,32 +20,28 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-/*
- * Marker interface for classes that allow to add/remove session listeners. <B>Note:</B> if adding/removing listeners
- * while connections are being established and/or torn down there are no guarantees as to the order of the calls to the
- * recently added/removed listener's methods in the interim. The correct order is guaranteed only as of the <U>next</U>
- * session after the listener has been added/removed.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Marker interface for classes that allow to add/remove session listeners. Note: if adding/removing listeners
+/// while connections are being established and/or torn down there are no guarantees as to the order of the calls to the
+/// recently added/removed listener's methods in the interim. The correct order is guaranteed only as of the next
+/// session after the listener has been added/removed.
+/// </summary>
 public interface SessionListenerManager {
-	/*
-	 * Add a session listener.
-	 *
-	 * @param listener The {@link SessionListener} to add - not {@code null}
-	 */
+	/// <summary>Add a session listener.</summary>
+	/// <param name="listener">The <see cref="SessionListener"/> to add - not <c>null</c></param>
 	void AddSessionListener(SessionListener listener);
 
-	/*
-	 * Remove a session listener.
-	 *
-	 * @param listener The {@link SessionListener} to remove
-	 */
+	/// <summary>Remove a session listener.</summary>
+	/// <param name="listener">The <see cref="SessionListener"/> to remove</param>
 	void RemoveSessionListener(SessionListener listener);
 
-	/*
-	 * @return A (never {@code null} proxy {@link SessionListener} that represents all the currently registered
-	 *         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
-	 */
+	/// <summary>
+	/// A (never <c>null</c> proxy <see cref="SessionListener"/> that represents all the currently registered
+	///         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
+	/// </summary>
+	/// <value>
+	/// A (never <c>null</c> proxy <see cref="SessionListener"/> that represents all the currently registered
+	///         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
+	/// </value>
 	SessionListener SessionListenerProxy { get; }
 }

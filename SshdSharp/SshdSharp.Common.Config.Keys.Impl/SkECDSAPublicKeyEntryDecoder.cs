@@ -23,9 +23,6 @@ using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SkEcdsaPublicKey = SshdSharp.Common.Config.Keys.U2f.SkEcdsaPublicKey;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SkECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkEcdsaPublicKey, PrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<SkEcdsaPublicKey, PrivateKey> {
 	public const string KEY_TYPE = "sk-ecdsa-sha2-nistp256@openssh.com";
 

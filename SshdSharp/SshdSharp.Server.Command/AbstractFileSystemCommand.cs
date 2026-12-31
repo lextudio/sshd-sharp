@@ -23,11 +23,9 @@ using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using FileSystemAware = SshdSharp.Common.File.FileSystemAware;
 
-/*
- * Provides a basic useful skeleton for {@link Command} executions that require file system access
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a basic useful skeleton for <see cref="Command"/> executions that require file system access
+/// </summary>
 public abstract class AbstractFileSystemCommand : AbstractCommandSupport, FileSystemAware {
 	protected internal global::Sharpen.FileSystem fileSystem;
 

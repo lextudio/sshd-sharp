@@ -20,16 +20,9 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 
-/*
- * A {@link PublicKey} that has an SSH key type.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A <c>PublicKey</c> that has an SSH key type.</summary>
 public interface SshPublicKey : PublicKey {
-	/*
-	 * Retrieves the SSH key type.
-	 *
-	 * @return the SSH key type, never {@code null}.
-	 */
+	/// <summary>Retrieves the SSH key type.</summary>
+	/// <value>the SSH key type, never <c>null</c>.</value>
 	string KeyType { get; }
 }

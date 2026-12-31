@@ -22,9 +22,6 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class BaseCompression : Compression {
 	private readonly string name;
 

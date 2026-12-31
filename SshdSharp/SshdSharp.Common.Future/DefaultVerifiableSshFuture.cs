@@ -20,10 +20,7 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * @param  <T> Type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Type of future</typeparam>
 public abstract class DefaultVerifiableSshFuture<T> : DefaultSshFuture<T>, VerifiableFuture<T> where T : SshFuture<T> {
 	protected internal DefaultVerifiableSshFuture(object id, object @lock) : base(id, @lock) {
 	}

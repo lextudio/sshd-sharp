@@ -21,18 +21,11 @@ namespace SshdSharp.Common.Forward;
 using Sharpen;
 using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 
-/*
- * A factory for creating forwarder objects for client port forwarding
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A factory for creating forwarder objects for client port forwarding</summary>
 public interface ForwarderFactory {
-	/*
-	 * Creates the forwarder to be used for TCP/IP port forwards for this session.
-	 *
-	 * @param  service the {@link ConnectionService} the connections are forwarded through
-	 * @return         the {@link Forwarder} that will listen for connections and set up forwarding
-	 */
+	/// <summary>Creates the forwarder to be used for TCP/IP port forwards for this session.</summary>
+	/// <param name="service">the <see cref="ConnectionService"/> the connections are forwarded through</param>
+	/// <returns>the <see cref="Forwarder"/> that will listen for connections and set up forwarding</returns>
 	Forwarder Create(ConnectionService service);
 }
 

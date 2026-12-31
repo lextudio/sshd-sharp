@@ -34,11 +34,7 @@ using SftpMessage = SshdSharp.Sftp.Client.SftpMessage;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Implements an output stream for a given remote file
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements an output stream for a given remote file</summary>
 public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	protected internal readonly Logger log;
 
@@ -74,40 +70,39 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 
 	private SftpMessage lastMsg;
 
-	/*
-	 * Creates a new stream to write data to a remote file.
-	 *
-	 * @param  client      {@link AbstractSftpClient} to use for writing data
-	 * @param  bufferSize  SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a
-	 *                     size such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
-	 * @param  path        remote path to write to
-	 * @param  mode        {@link OpenMode}s for opening the file.
-	 * @throws IOException if the remote file cannot be opened
-	 */
+	/// <summary>Creates a new stream to write data to a remote file.</summary>
+	/// <param name="client"><see cref="AbstractSftpClient"/> to use for writing data</param>
+	/// <param name="bufferSize">
+	/// SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a
+	///                     size such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
+	/// </param>
+	/// <param name="path">remote path to write to</param>
+	/// <param name="mode"><see cref="SftpClient.OpenMode"/>s for opening the file.</param>
+	/// <exception cref="System.IO.IOException">if the remote file cannot be opened</exception>
 	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, Collection<SftpClient.OpenMode> mode) : this(client, bufferSize, path, client.Open(path, mode), true) {
 	}
 
-	/*
-	 * Creates a new stream to write data to a remote file.
-	 *
-	 * @param client     {@link AbstractSftpClient} to use for writing data
-	 * @param bufferSize SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a size
-	 *                   such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
-	 * @param handle     {@link CloseableHandle} of the remote file to write to; will be closed when this output stream
-	 *                   is closed
-	 */
+	/// <summary>Creates a new stream to write data to a remote file.</summary>
+	/// <param name="client"><see cref="AbstractSftpClient"/> to use for writing data</param>
+	/// <param name="bufferSize">
+	/// SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a size
+	///                   such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
+	/// </param>
+	/// <param name="handle">
+	/// <see cref="SftpClient.CloseableHandle"/> of the remote file to write to; will be closed when this output stream
+	///                   is closed
+	/// </param>
 	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, SftpClient.CloseableHandle handle) : this(client, bufferSize, path, handle, true) {
 	}
 
-	/*
-	 * Creates a new stream to write data to a remote file.
-	 *
-	 * @param client      {@link AbstractSftpClient} to use for writing data
-	 * @param bufferSize  SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a
-	 *                    size such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
-	 * @param handle      {@link CloseableHandle} of the remote file to write to
-	 * @param closeHandle whether to close the {@code handle} when this output stream is closed
-	 */
+	/// <summary>Creates a new stream to write data to a remote file.</summary>
+	/// <param name="client"><see cref="AbstractSftpClient"/> to use for writing data</param>
+	/// <param name="bufferSize">
+	/// SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a
+	///                    size such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
+	/// </param>
+	/// <param name="handle"><see cref="SftpClient.CloseableHandle"/> of the remote file to write to</param>
+	/// <param name="closeHandle">whether to close the <c>handle</c> when this output stream is closed</param>
 	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, SftpClient.CloseableHandle handle, bool closeHandle) {
 		this.log = LoggerFactory.GetLogger(this.GetType());
 		this.clientInstance = Objects.RequireNonNull<AbstractSftpClient>(client, "No SFTP client instance");
@@ -145,11 +140,8 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		this.offset = offset;
 	}
 
-	/*
-	 * The remotely accessed file path
-	 *
-	 * @return Remote file path
-	 */
+	/// <summary>The remotely accessed file path</summary>
+	/// <value>Remote file path</value>
 	public string Path => path;
 
 	public override bool IsOpen() {

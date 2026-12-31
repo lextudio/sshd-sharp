@@ -19,12 +19,9 @@
 namespace SshdSharp.Common.Channel.Exception;
 
 using Sharpen;
+using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Documents failure of a channel to open as expected.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Documents failure of a channel to open as expected.</summary>
 public class SshChannelOpenException : SshChannelException {
 	private readonly int code;
 
@@ -35,16 +32,15 @@ public class SshChannelOpenException : SshChannelException {
 		this.code = code;
 	}
 
-	/*
-	 * The reason code as specified by RFC 4254.
-	 * <ul>
-	 * <li>{@link org.apache.sshd.common.SshConstants#SSH_OPEN_ADMINISTRATIVELY_PROHIBITED}
-	 * <li>{@link org.apache.sshd.common.SshConstants#SSH_OPEN_CONNECT_FAILED}
-	 * <li>{@link org.apache.sshd.common.SshConstants#SSH_OPEN_UNKNOWN_CHANNEL_TYPE}
-	 * <li>{@link org.apache.sshd.common.SshConstants#SSH_OPEN_RESOURCE_SHORTAGE}
-	 * </ul>
-	 *
-	 * @return reason code; 0 if no standardized reason code is given.
-	 */
+	/// <summary>The reason code as specified by RFC 4254.</summary>
+	/// <value>reason code; 0 if no standardized reason code is given.</value>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description><see cref="SshConstants.SSH_OPEN_ADMINISTRATIVELY_PROHIBITED"/>
+	/// </description></item><item><description><see cref="SshConstants.SSH_OPEN_CONNECT_FAILED"/>
+	/// </description></item><item><description><see cref="SshConstants.SSH_OPEN_UNKNOWN_CHANNEL_TYPE"/>
+	/// </description></item><item><description><see cref="SshConstants.SSH_OPEN_RESOURCE_SHORTAGE"/>
+	/// </description></item></list>
+	/// </remarks>
 	public virtual int ReasonCode => code;
 }

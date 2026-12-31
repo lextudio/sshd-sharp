@@ -22,17 +22,11 @@ using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using Command = SshdSharp.Server.Command.Command;
 
-/*
- * Shell(s) are executed on the server side when a &quot;shell&quot; channel is established
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Shell(s) are executed on the server side when a &quot;shell&quot; channel is established</summary>
 public interface ShellFactory {
-	/*
-	 * @param  channel     The {@link ChannelSession} through which the command has been received
-	 * @return             The {@link Command} representing the shell to be executed
-	 * @throws IOException If failed to create the shell
-	 */
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
+	/// <returns>The <see cref="Command"/> representing the shell to be executed</returns>
+	/// <exception cref="System.IO.IOException">If failed to create the shell</exception>
 	Command CreateShell(ChannelSession channel);
 }
 

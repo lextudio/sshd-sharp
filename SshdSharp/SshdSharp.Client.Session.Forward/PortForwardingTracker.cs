@@ -22,9 +22,6 @@ using Sharpen;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class PortForwardingTracker : Channel, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder {
 	protected internal readonly AtomicBoolean open = new AtomicBoolean(true);
 

@@ -22,24 +22,17 @@ using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ChannelFactory : NamedResource {
-	/*
-	 * @param  session     The {@link Session} through which the request is made
-	 * @return             The relevant {@link Channel}
-	 * @throws IOException If failed to create the requested instance
-	 */
+	/// <param name="session">The <see cref="Session"/> through which the request is made</param>
+	/// <returns>The relevant <see cref="Channel"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested instance</exception>
 	Channel CreateChannel(Session session);
 
-	/*
-	 * @param  session     The {@link Session} through which the request is made
-	 * @param  factories   The available factories
-	 * @param  name        The required factory name to use
-	 * @return             The created {@link Channel} - {@code null} if no match found
-	 * @throws IOException If failed to create the requested instance
-	 */
+	/// <param name="session">The <see cref="Session"/> through which the request is made</param>
+	/// <param name="factories">The available factories</param>
+	/// <param name="name">The required factory name to use</param>
+	/// <returns>The created <see cref="Channel"/> - <c>null</c> if no match found</returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested instance</exception>
 	public static Channel CreateChannel<T0_>(Session session, Collection<T0_> factories, string name) where T0_ : class, ChannelFactory {
 		ChannelFactory f = NamedResource.FindByName<ChannelFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (f != null) {

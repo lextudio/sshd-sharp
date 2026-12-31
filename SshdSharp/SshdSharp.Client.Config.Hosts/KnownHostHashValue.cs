@@ -28,13 +28,8 @@ using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class KnownHostHashValue {
-	/*
-	 * Character used to indicate a hashed host pattern
-	 */
+	/// <summary>Character used to indicate a hashed host pattern</summary>
 	public const char HASHED_HOST_DELIMITER = '|';
 
 	public static readonly global::SshdSharp.Common.NamedFactory<Mac> DEFAULT_DIGEST = KnownHostDigest.SHA1;
@@ -75,14 +70,11 @@ public class KnownHostHashValue {
 		}
 	}
 
-	/*
-	 * Checks if the host matches the hash
-	 *
-	 * @param  host             The host name/address - ignored if {@code null}/empty
-	 * @param  port             The access port - ignored if non-positive or SSH default
-	 * @return                  {@code true} if host matches the hash
-	 * @throws RuntimeException If entry not properly initialized
-	 */
+	/// <summary>Checks if the host matches the hash</summary>
+	/// <param name="host">The host name/address - ignored if <c>null</c>/empty</param>
+	/// <param name="port">The access port - ignored if non-positive or SSH default</param>
+	/// <returns><c>true</c> if host matches the hash</returns>
+	/// <exception cref="System.Exception">If entry not properly initialized</exception>
 	public virtual bool IsHostMatch(string host, int port) {
 		if (GenericUtils.IsEmpty(Strings.Chars(host))) {
 			return false;

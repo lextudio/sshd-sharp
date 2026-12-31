@@ -86,18 +86,12 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	public AbstractSftpClient Client => clientInstance;
 
-	/*
-	 * The remotely accessed file path
-	 *
-	 * @return Remote file path
-	 */
+	/// <summary>The remotely accessed file path</summary>
+	/// <value>Remote file path</value>
 	public string Path => path;
 
-	/*
-	 * Check if the stream is at EOF
-	 *
-	 * @return <code>true</code> if all the data has been consumer
-	 */
+	/// <summary>Check if the stream is at EOF</summary>
+	/// <value><c>true</c> if all the data has been consumer</value>
 	public virtual bool IsEof => eofIndicator && HasNoData();
 
 	public override bool IsOpen() {
@@ -321,16 +315,15 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 		return false;
 	}
 
-	/*
-	 * Dynamically adjust the SFTP buffer size, if it is too large. Although it is possible to reduce the buffer size to
-	 * a single byte, in practice some sane lower limit (like, 8kB) should be maintained.
-	 *
-	 * @param  currentBufferSize the current SFTP buffer size
-	 * @param  nOfShortReads     the number of short reads so far
-	 * @param  maxBufferReceived the maximum number of bytes the server returned in any previous read request
-	 * @param  gap               the size of the gap just filled
-	 * @return                   a new buffer size in the range [1..currentBufferSize].
-	 */
+	/// <summary>
+	/// Dynamically adjust the SFTP buffer size, if it is too large. Although it is possible to reduce the buffer size to
+	/// a single byte, in practice some sane lower limit (like, 8kB) should be maintained.
+	/// </summary>
+	/// <param name="currentBufferSize">the current SFTP buffer size</param>
+	/// <param name="nOfShortReads">the number of short reads so far</param>
+	/// <param name="maxBufferReceived">the maximum number of bytes the server returned in any previous read request</param>
+	/// <param name="gap">the size of the gap just filled</param>
+	/// <returns>a new buffer size in the range [1..currentBufferSize].</returns>
 	protected internal virtual int AdjustBufferIfNeeded(int currentBufferSize, long nOfShortReads, int maxBufferReceived, long gap) {
 		if (currentBufferSize > MIN_BUFFER_SIZE && nOfShortReads > 4) {
 			return JavaMath.Max(MIN_BUFFER_SIZE, maxBufferReceived);

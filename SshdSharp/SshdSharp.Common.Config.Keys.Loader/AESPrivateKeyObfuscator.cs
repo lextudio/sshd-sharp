@@ -23,9 +23,6 @@ using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
 using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	public const string CIPHER_NAME = "AES";
 
@@ -73,12 +70,12 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 		}
 	}
 
-	/*
-	 * @return A {@link List} of {@link Integer}s holding the available key lengths values (in bits) for the JVM.
-	 *         <B>Note:</B> AES 256 requires special JCE policy extension installation (e.g., for Java 7 see
-	 *         <A HREF="http://www.oracle.com/technetwork/java/javase/downloads/jce-7-download-432124.html">this
-	 *         link</A>)
-	 */
+	/// <returns>
+	/// A <c>List</c> of <c>Integer</c>s holding the available key lengths values (in bits) for the JVM.
+	///         Note: AES 256 requires special JCE policy extension installation (e.g., for Java 7 see
+	///         this
+	///         link)
+	/// </returns>
 	public static List<int?> GetAvailableKeyLengths() {
 		return AESPrivateKeyObfuscator.LazyKeyLengthsHolder.KEY_LENGTHS;
 	}

@@ -23,30 +23,26 @@ using ASN1Object = SshdSharp.Common.Util.Io.Der.ASN1Object;
 using ASN1Type = SshdSharp.Common.Util.Io.Der.ASN1Type;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
 
-/*
- * <PRE>
- * <CODE>
- * PrivateKeyInfo ::= SEQUENCE {
- *          version Version,
- *          privateKeyAlgorithm PrivateKeyAlgorithmIdentifier,
- *          privateKey PrivateKey,
- *          attributes [0] IMPLICIT Attributes OPTIONAL
- *  }
- *
- * Version ::= INTEGER
- * PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
- * PrivateKey ::= OCTET STRING
- * Attributes ::= SET OF Attribute
- * AlgorithmIdentifier ::= SEQUENCE {
- *      algorithm       OBJECT IDENTIFIER,
- *      parameters      ANY DEFINED BY algorithm OPTIONAL
- * }
- * </CODE>
- * </PRE>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc5208#section-5">RFC 5208 - section 5</a>
- */
+/// <summary>
+/// <code>
+/// PrivateKeyInfo ::= SEQUENCE {
+///          version Version,
+///          privateKeyAlgorithm PrivateKeyAlgorithmIdentifier,
+///          privateKey PrivateKey,
+///          attributes [0] IMPLICIT Attributes OPTIONAL
+///  }
+///
+/// Version ::= INTEGER
+/// PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
+/// PrivateKey ::= OCTET STRING
+/// Attributes ::= SET OF Attribute
+/// AlgorithmIdentifier ::= SEQUENCE {
+///      algorithm       OBJECT IDENTIFIER,
+///      parameters      ANY DEFINED BY algorithm OPTIONAL
+/// }
+/// </code>
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc5208#section-5"/>
 public class PKCS8PrivateKeyInfo {
 	/* TODO Cloneable */
 	private BigInteger version;
@@ -118,13 +114,12 @@ public class PKCS8PrivateKeyInfo {
 		Decode(parser.ReadObject());
 	}
 
-	/*
-	 * Decodes the current information with the data from the provided encoding. <B>Note:</B> User should
-	 * {@link #clear()} the current information before parsing
-	 *
-	 * @param  privateKeyInfo The {@link ASN1Object} encoding
-	 * @throws IOException    If failed to parse the encoding
-	 */
+	/// <summary>
+	/// Decodes the current information with the data from the provided encoding. Note: User should
+	/// <see cref="PKCS8PrivateKeyInfo.Clear"/> the current information before parsing
+	/// </summary>
+	/// <param name="privateKeyInfo">The <see cref="ASN1Object"/> encoding</param>
+	/// <exception cref="System.IO.IOException">If failed to parse the encoding</exception>
 	public virtual void Decode(ASN1Object privateKeyInfo) {
 		/*
 		 * SEQUENCE {

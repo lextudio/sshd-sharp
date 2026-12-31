@@ -21,57 +21,46 @@ namespace SshdSharp.Client.Auth.Password;
 using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * Used to inform the about the progress of a password authentication
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc4252#section-8">RFC-4252 section 8</a>
- */
+/// <summary>Used to inform the about the progress of a password authentication</summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4252#section-8"/>
 public interface PasswordAuthenticationReporter {
-	/*
-	 * @param  session     The {@link ClientSession}
-	 * @param  service     The requesting service name
-	 * @param  oldPassword The password being attempted
-	 * @param  modified    {@code true} if this is an attempt due to {@code SSH_MSG_USERAUTH_PASSWD_CHANGEREQ}
-	 * @param  newPassword The changed password
-	 * @throws Exception   If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="oldPassword">The password being attempted</param>
+	/// <param name="modified"><c>true</c> if this is an attempt due to <c>SSH_MSG_USERAUTH_PASSWD_CHANGEREQ</c></param>
+	/// <param name="newPassword">The changed password</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationAttempt(ClientSession session, string service, string oldPassword, bool modified, string newPassword) {
 		// ignored
 	}
 
-	/*
-	 * Signals end of passwords attempts and optionally switching to other authentication methods. <B>Note:</B> neither
-	 * {@link #signalAuthenticationSuccess(ClientSession, String, String) signalAuthenticationSuccess} nor
-	 * {@link #signalAuthenticationFailure(ClientSession, String, String, boolean, List) signalAuthenticationFailure}
-	 * are invoked.
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>
+	/// Signals end of passwords attempts and optionally switching to other authentication methods. Note: neither
+	/// <see cref="PasswordAuthenticationReporter.SignalAuthenticationSuccess">signalAuthenticationSuccess</see> nor
+	/// <see cref="PasswordAuthenticationReporter.SignalAuthenticationFailure">signalAuthenticationFailure</see>
+	/// are invoked.
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationExhausted(ClientSession session, string service) {
 		// ignored
 	}
 
-	/*
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  password  The password that was attempted
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="password">The password that was attempted</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationSuccess(ClientSession session, string service, string password) {
 		// ignored
 	}
 
-	/*
-	 * @param  session       The {@link ClientSession}
-	 * @param  service       The requesting service name
-	 * @param  password      The password that was attempted
-	 * @param  partial       {@code true} if some partial authentication success so far
-	 * @param  serverMethods The {@link List} of authentication methods that can continue
-	 * @throws Exception     If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="password">The password that was attempted</param>
+	/// <param name="partial"><c>true</c> if some partial authentication success so far</param>
+	/// <param name="serverMethods">The <c>List</c> of authentication methods that can continue</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationFailure(ClientSession session, string service, string password, bool partial, List<string> serverMethods) {
 		// ignored
 	}

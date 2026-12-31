@@ -20,42 +20,34 @@ namespace SshdSharp.Common.Util.Functors;
 
 using Sharpen;
 
-/*
- * Checks equality between 2 entities of same type
- *
- * @param  <T> Type of compared entity
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Checks equality between 2 entities of same type</summary>
+/// <typeparam name="T">Type of compared entity</typeparam>
 public interface UnaryEquator<T> : BiPredicate<T, T> {
-	/*
-	 * Returns a composed equator that represents a short-circuiting logical AND of this equator and another. When
-	 * evaluating the composed equator, if this equator is {@code false}, then the {@code other} equator is not
-	 * evaluated.
-	 *
-	 * @param  other The other (never {@code null} equator
-	 * @return       The compound equator
-	 */
+	/// <summary>
+	/// Returns a composed equator that represents a short-circuiting logical AND of this equator and another. When
+	/// evaluating the composed equator, if this equator is <c>false</c>, then the <c>other</c> equator is not
+	/// evaluated.
+	/// </summary>
+	/// <param name="other">The other (never <c>null</c> equator</param>
+	/// <returns>The compound equator</returns>
 	UnaryEquator<T> And(UnaryEquator<T> other) {
 		Objects.RequireNonNull<UnaryEquator<T>>(other, "No other equator to compose");
 		return new UnaryEquatorLambda<T>((t1, t2) => this.Test(t1, t2) && other.Test(t1, t2));
 	}
 
-	/*
-	 * Returns a composed equator that represents a short-circuiting logical AND of this equator and another. When
-	 * evaluating the composed equator, if this equator is {@code true}, then the {@code other} equator is not
-	 * evaluated.
-	 *
-	 * @param  other The other (never {@code null} equator
-	 * @return       The compound equator
-	 */
+	/// <summary>
+	/// Returns a composed equator that represents a short-circuiting logical AND of this equator and another. When
+	/// evaluating the composed equator, if this equator is <c>true</c>, then the <c>other</c> equator is not
+	/// evaluated.
+	/// </summary>
+	/// <param name="other">The other (never <c>null</c> equator</param>
+	/// <returns>The compound equator</returns>
 	UnaryEquator<T> Or(UnaryEquator<T> other) {
 		Objects.RequireNonNull<UnaryEquator<T>>(other, "No other equator to compose");
 		return new UnaryEquatorLambda<T>((t1, t2) => this.Test(t1, t2) || other.Test(t1, t2));
 	}
 
-	/*
-	 * @return an equator that represents the logical negation of this one
-	 */
+	/// <returns>an equator that represents the logical negation of this one</returns>
 	UnaryEquator<T> Negate() {
 		return new UnaryEquatorLambda<T>((t1, t2) => !this.Test(t1, t2));
 	}
@@ -70,51 +62,39 @@ public static class UnaryEquator {
 		return (object)o1 == (object)o2;
 	}
 
-	/*
-	 * @param  <T> Type of entity
-	 * @return     The default equality checker
-	 * @see        Objects#equals(Object, Object)
-	 */
+	/// <typeparam name="T">Type of entity</typeparam>
+	/// <returns>The default equality checker</returns>
 	public static UnaryEquator<T> DefaultEquality<T>() {
 		return new UnaryEquatorLambda<T>((a0_, a1_) => Objects.Equals(a0_, a1_));
 	}
 
-	/*
-	 * @param  <T> Type of entity
-	 * @return     An equator that checks reference equality
-	 * @see        UnaryEquator#isSameReference(Object, Object)
-	 */
+	/// <typeparam name="T">Type of entity</typeparam>
+	/// <returns>An equator that checks reference equality</returns>
+	/// <seealso cref="UnaryEquator.IsSameReference"/>
 	public static UnaryEquator<T> ReferenceEquality<T>() {
 		return new UnaryEquatorLambda<T>((a0_, a1_) => UnaryEquator.IsSameReference<T>(a0_, a1_));
 	}
 
-	/*
-	 * Converts a {@link Comparator} into a {@link UnaryEquator} that returns {@code true} if the comparator returns
-	 * zero
-	 *
-	 * @param  <T> Type of entity
-	 * @param  c   The (never {@code null}) comparator
-	 * @return     The equivalent equator
-	 */
+	/// <summary>
+	/// Converts a <c>Comparator</c> into a <see cref="UnaryEquator{T}"/> that returns <c>true</c> if the comparator returns
+	/// zero
+	/// </summary>
+	/// <typeparam name="T">Type of entity</typeparam>
+	/// <param name="c">The (never <c>null</c>) comparator</param>
+	/// <returns>The equivalent equator</returns>
 	public static UnaryEquator<T> Comparing<T>(Comparator<T> c) {
 		Objects.RequireNonNull<Comparator<T>>(c, "No comparator");
 		return new UnaryEquatorLambda<T>((o1, o2) => c.Compare(o1, o2) == 0);
 	}
 
-	/*
-	 * @param  <T> Type of evaluated entity
-	 * @return     A {@link UnaryEquator} that returns always {@code true}
-	 * @see        <A HREF="https://en.wikipedia.org/wiki/Tee_(symbol)">verum</A>
-	 */
+	/// <typeparam name="T">Type of evaluated entity</typeparam>
+	/// <returns>A <see cref="UnaryEquator{T}"/> that returns always <c>true</c></returns>
 	public static UnaryEquator<T> Verum<T>() {
 		return new UnaryEquatorLambda<T>((o1, o2) => true);
 	}
 
-	/*
-	 * @param  <T> Type of evaluated entity
-	 * @return     A {@link UnaryEquator} that returns always {@code false}
-	 * @see        <A HREF="https://en.wikipedia.org/wiki/Up_tack">falsum</A>
-	 */
+	/// <typeparam name="T">Type of evaluated entity</typeparam>
+	/// <returns>A <see cref="UnaryEquator{T}"/> that returns always <c>false</c></returns>
 	public static UnaryEquator<T> Falsum<T>() {
 		return new UnaryEquatorLambda<T>((o1, o2) => false);
 	}

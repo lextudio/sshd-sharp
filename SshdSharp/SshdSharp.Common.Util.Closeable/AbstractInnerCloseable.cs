@@ -22,9 +22,6 @@ using Sharpen;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractInnerCloseable : AbstractCloseable {
 	protected internal AbstractInnerCloseable() : this("") {
 	}

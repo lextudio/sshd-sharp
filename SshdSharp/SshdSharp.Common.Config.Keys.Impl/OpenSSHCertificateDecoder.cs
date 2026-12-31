@@ -27,9 +27,6 @@ using OpenSSHCertPublicKeyParser = SshdSharp.Common.Util.Buffer.Keys.OpenSSHCert
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCertificate, OpenSshCertificate> {
 	public static readonly OpenSSHCertificateDecoder INSTANCE = new OpenSSHCertificateDecoder();
 

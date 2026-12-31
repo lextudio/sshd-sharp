@@ -22,66 +22,59 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface PortForwardingInformationProvider {
-	/*
-	 * @return A {@link List} <u>snapshot</u> of the currently started local port forward bindings
-	 */
+	/// <summary>A <c>List</c> snapshot of the currently started local port forward bindings</summary>
+	/// <value>A <c>List</c> snapshot of the currently started local port forward bindings</value>
 	List<SshdSocketAddress> StartedLocalPortForwards { get; }
 
-	/*
-	 * @param  port The port number
-	 * @return      The local bound {@link SshdSocketAddress}-es for the port
-	 * @see         #isLocalPortForwardingStartedForPort(int) isLocalPortForwardingStartedForPort
-	 * @see         #getStartedLocalPortForwards()
-	 */
+	/// <param name="port">The port number</param>
+	/// <returns>The local bound <see cref="SshdSocketAddress"/>-es for the port</returns>
+	/// <seealso cref="PortForwardingInformationProvider.IsLocalPortForwardingStartedForPort"/>
+	/// <seealso cref="PortForwardingInformationProvider.StartedLocalPortForwards"/>
 	List<SshdSocketAddress> GetBoundLocalPortForwards(int port);
 
-	/*
-	 * @return A <u>snapshot</u> of the currently bound forwarded local ports as &quot;pairs&quot; of local/remote
-	 *         {@link SshdSocketAddress}-es
-	 */
+	/// <summary>
+	/// A snapshot of the currently bound forwarded local ports as &quot;pairs&quot; of local/remote
+	///         <see cref="SshdSocketAddress"/>-es
+	/// </summary>
+	/// <value>
+	/// A snapshot of the currently bound forwarded local ports as &quot;pairs&quot; of local/remote
+	///         <see cref="SshdSocketAddress"/>-es
+	/// </value>
 	List<Map.Entry<SshdSocketAddress, SshdSocketAddress>> LocalForwardsBindings { get; }
 
-	/*
-	 * Test if local port forwarding is started
-	 *
-	 * @param  port The local port
-	 * @return      {@code true} if local port forwarding is started
-	 * @see         #getBoundLocalPortForwards(int) getBoundLocalPortForwards
-	 */
+	/// <summary>Test if local port forwarding is started</summary>
+	/// <param name="port">The local port</param>
+	/// <returns><c>true</c> if local port forwarding is started</returns>
+	/// <seealso cref="PortForwardingInformationProvider.GetBoundLocalPortForwards"/>
 	bool IsLocalPortForwardingStartedForPort(int port) {
 		return GenericUtils.IsNotEmpty(GetBoundLocalPortForwards(port));
 	}
 
-	/*
-	 * @return A {@link NavigableSet} <u>snapshot</u> of the currently started remote port forwards
-	 */
+	/// <summary>A <c>NavigableSet</c> snapshot of the currently started remote port forwards</summary>
+	/// <value>A <c>NavigableSet</c> snapshot of the currently started remote port forwards</value>
 	NavigableSet<int?> StartedRemotePortForwards { get; }
 
-	/*
-	 * @param  port The port number
-	 * @return      The remote bound {@link SshdSocketAddress} for the port - {@code null} if none bound
-	 * @see         #isRemotePortForwardingStartedForPort(int) isRemotePortForwardingStartedForPort
-	 * @see         #getStartedRemotePortForwards()
-	 */
+	/// <param name="port">The port number</param>
+	/// <returns>The remote bound <see cref="SshdSocketAddress"/> for the port - <c>null</c> if none bound</returns>
+	/// <seealso cref="PortForwardingInformationProvider.IsRemotePortForwardingStartedForPort"/>
+	/// <seealso cref="PortForwardingInformationProvider.StartedRemotePortForwards"/>
 	SshdSocketAddress GetBoundRemotePortForward(int port);
 
-	/*
-	 * @return A <u>snapshot</u> of the currently bound forwarded remote ports as &quot;pairs&quot; of port + bound
-	 *         {@link SshdSocketAddress}
-	 */
+	/// <summary>
+	/// A snapshot of the currently bound forwarded remote ports as &quot;pairs&quot; of port + bound
+	///         <see cref="SshdSocketAddress"/>
+	/// </summary>
+	/// <value>
+	/// A snapshot of the currently bound forwarded remote ports as &quot;pairs&quot; of port + bound
+	///         <see cref="SshdSocketAddress"/>
+	/// </value>
 	List<Map.Entry<int?, SshdSocketAddress>> RemoteForwardsBindings { get; }
 
-	/*
-	 * Test if remote port forwarding is started
-	 *
-	 * @param  port The remote port
-	 * @return      {@code true} if remote port forwarding is started
-	 * @see         #getBoundRemotePortForward(int) getBoundRemotePortForward
-	 */
+	/// <summary>Test if remote port forwarding is started</summary>
+	/// <param name="port">The remote port</param>
+	/// <returns><c>true</c> if remote port forwarding is started</returns>
+	/// <seealso cref="PortForwardingInformationProvider.GetBoundRemotePortForward"/>
 	bool IsRemotePortForwardingStartedForPort(int port) {
 		return GetBoundRemotePortForward(port) != null;
 	}

@@ -21,15 +21,9 @@ namespace SshdSharp.Server.Command;
 using Sharpen;
 using IoInputStream = SshdSharp.Common.Io.IoInputStream;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AsyncCommandInputStreamAware {
-	/*
-	 * Set the input stream that can be used by the shell to read input.
-	 *
-	 * @param in The {@link IoInputStream} used by the shell to read input
-	 */
+	/// <summary>Set the input stream that can be used by the shell to read input.</summary>
+	/// <param name="in">The <see cref="IoInputStream"/> used by the shell to read input</param>
 	void SetIoInputStream(IoInputStream @in);
 }
 

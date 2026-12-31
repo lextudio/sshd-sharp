@@ -22,12 +22,10 @@ using Sharpen;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * Waits for a group of {@link Closeable}s to complete in any order, then signals the completion by setting the
- * &quot;parent&quot; future as closed
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Waits for a group of <see cref="Closeable"/>s to complete in any order, then signals the completion by setting the
+/// &quot;parent&quot; future as closed
+/// </summary>
 public class ParallelCloseable : SimpleCloseable {
 	private readonly Iterable<Closeable> closeables;
 

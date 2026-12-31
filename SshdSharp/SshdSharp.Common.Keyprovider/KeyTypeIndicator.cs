@@ -21,21 +21,17 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeyTypeIndicator {
-	/*
-	 * @return The <U>SSH</U> key type name - e.g., &quot;ssh-rsa&quot;, &quot;sshd-dss&quot; etc.
-	 */
+	/// <summary>The SSH key type name - e.g., &quot;ssh-rsa&quot;, &quot;sshd-dss&quot; etc.</summary>
+	/// <value>The SSH key type name - e.g., &quot;ssh-rsa&quot;, &quot;sshd-dss&quot; etc.</value>
 	string KeyType { get; }
 
-	/*
-	 * @param  <I>        The {@link KeyTypeIndicator}
-	 * @param  indicators The indicators to group
-	 * @return            A {@link NavigableMap} where key=the case <U>insensitive</U> {@link #getKeyType() key type},
-	 *                    value = the {@link List} of all indicators having the same key type
-	 */
+	/// <typeparam name="I">The <see cref="KeyTypeIndicator"/></typeparam>
+	/// <param name="indicators">The indicators to group</param>
+	/// <returns>
+	/// A <c>NavigableMap</c> where key=the case insensitive <see cref="KeyTypeIndicator.KeyType">key type</see>,
+	///                    value = the <c>List</c> of all indicators having the same key type
+	/// </returns>
 	public static NavigableMap<string, List<I>> GroupByKeyType<I>(Collection<I> indicators) where I : KeyTypeIndicator {
 		return GenericUtils.IsEmpty(indicators) ? Collections.EmptyNavigableMap<string, List<I>>() : indicators.Stream().Collect<TreeMap<string, List<I>>, object>(Collectors.GroupingBy<I, string, List<I>, object, TreeMap<string, List<I>>>(new FunctionLambda<I, string>((a0_) => a0_.KeyType), new SupplierLambda<TreeMap<string, List<I>>>(() => new TreeMap<string, List<I>>(Strings.CASE_INSENSITIVE_ORDER)), Collectors.ToList<I>()));
 	}

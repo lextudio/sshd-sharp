@@ -19,57 +19,58 @@
 namespace SshdSharp.Client.Future;
 
 using Sharpen;
+using CancelFuture = SshdSharp.Common.Future.CancelFuture;
 using Cancellable = SshdSharp.Common.Future.Cancellable;
+using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 
-/*
- * An {@link SshFuture} for asynchronous authentication requests.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// An <see cref="global::SshdSharp.Common.Future.SshFuture{T}"/> for asynchronous authentication requests.
+/// </summary>
 public interface AuthFuture : global::SshdSharp.Common.Future.SshFuture<AuthFuture>, global::SshdSharp.Common.Future.VerifiableFuture<AuthFuture>, Cancellable {
-	/*
-	 * @return <code>true</code> if the authentication operation is finished successfully. <B>Note:</B> calling this
-	 *         method while the operation is in progress returns {@code false}. Should check {@link #isDone()} in order
-	 *         to ensure that the result is valid.
-	 */
+	/// <summary>
+	/// <c>true</c> if the authentication operation is finished successfully. Note: calling this
+	///         method while the operation is in progress returns <c>false</c>. Should check <see cref="WaitableFuture.IsDone"/> in order
+	///         to ensure that the result is valid.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the authentication operation is finished successfully. Note: calling this
+	///         method while the operation is in progress returns <c>false</c>. Should check <see cref="WaitableFuture.IsDone"/> in order
+	///         to ensure that the result is valid.
+	/// </value>
 	bool IsSuccess { get; }
 
-	/*
-	 * @return <code>false</code> if the authentication operation failed. <B>Note:</B> the operation is considered
-	 *         failed if an exception is received instead of a success/fail response code or the operation is in
-	 *         progress. Should check {@link #isDone()} in order to ensure that the result is valid.
-	 */
+	/// <summary>
+	/// <c>false</c> if the authentication operation failed. Note: the operation is considered
+	///         failed if an exception is received instead of a success/fail response code or the operation is in
+	///         progress. Should check <see cref="WaitableFuture.IsDone"/> in order to ensure that the result is valid.
+	/// </summary>
+	/// <value>
+	/// <c>false</c> if the authentication operation failed. Note: the operation is considered
+	///         failed if an exception is received instead of a success/fail response code or the operation is in
+	///         progress. Should check <see cref="WaitableFuture.IsDone"/> in order to ensure that the result is valid.
+	/// </value>
 	bool IsFailure { get; }
 
-	/*
-	 * Notifies that the session has been authenticated. This method is invoked by SSHD internally. Please do not call
-	 * this method directly.
-	 *
-	 * @param authed Authentication success state
-	 */
+	/// <summary>
+	/// Notifies that the session has been authenticated. This method is invoked by SSHD internally. Please do not call
+	/// this method directly.
+	/// </summary>
+	/// <param name="authed">Authentication success state</param>
 	void SetAuthed(bool authed);
 
-	/*
-	 * Enables or disables cancellation of this {@link AuthFuture}.
-	 * <p>
-	 * This is a framework method; do not call directly.
-	 * </p>
-	 *
-	 * @param cancellable whether this future is currently cancellable
-	 */
+	/// <summary>Enables or disables cancellation of this <see cref="AuthFuture"/>.</summary>
+	/// <param name="cancellable">whether this future is currently cancellable</param>
+	/// <remarks>This is a framework method; do not call directly.</remarks>
 	void SetCancellable(bool cancellable);
 
-	/*
-	 * Tells whether {@link #cancel()} was called on this {@link AuthFuture}.
-	 * <p>
-	 * This is different from {@link #isCanceled()}. Canceling an on-going authentication may not be possible;
-	 * {@link #cancel()} is only a <em>request</em> to cancel the authentication. That request may not be honored and
-	 * the {@link org.apache.sshd.common.future.CancelFuture CancelFuture} may actually be
-	 * {@link org.apache.sshd.common.future.CancelFuture#isCanceled() isCanceled()} {@code == false}.
-	 * {@link AuthFuture}.{@link #isCanceled()} is then {@code false}, too.
-	 * </p>
-	 *
-	 * @return {@code true} if {@link #cancel()} was called, {@code false} otherwise
-	 */
+	/// <summary>Tells whether <see cref="Cancellable.Cancel"/> was called on this <see cref="AuthFuture"/>.</summary>
+	/// <returns><c>true</c> if <see cref="Cancellable.Cancel"/> was called, <c>false</c> otherwise</returns>
+	/// <remarks>
+	/// This is different from <see cref="Cancellable.IsCanceled"/>. Canceling an on-going authentication may not be possible;
+	/// <see cref="Cancellable.Cancel"/> is only a request to cancel the authentication. That request may not be honored and
+	/// the <see cref="CancelFuture">CancelFuture</see> may actually be
+	/// <see cref="CancelFuture.IsCanceled">isCanceled()</see> <c>== false</c>.
+	/// <see cref="AuthFuture"/>.<see cref="Cancellable.IsCanceled"/> is then <c>false</c>, too.
+	/// </remarks>
 	bool WasCanceled();
 }

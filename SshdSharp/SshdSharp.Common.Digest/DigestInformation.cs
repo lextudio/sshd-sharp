@@ -21,14 +21,9 @@ namespace SshdSharp.Common.Digest;
 using Sharpen;
 using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 
-/*
- * The reported algorithm name refers to the type of digest being calculated.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>The reported algorithm name refers to the type of digest being calculated.</summary>
 public interface DigestInformation : AlgorithmNameProvider {
-	/*
-	 * @return The number of bytes in the digest's output
-	 */
+	/// <summary>The number of bytes in the digest's output</summary>
+	/// <value>The number of bytes in the digest's output</value>
 	int BlockSize { get; }
 }

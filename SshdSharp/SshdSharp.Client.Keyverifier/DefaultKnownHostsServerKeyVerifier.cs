@@ -24,12 +24,10 @@ using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 
-/*
- * Monitors the {@code ~/.ssh/known_hosts} file of the user currently running the client, updating and re-loading it if
- * necessary. It also (optionally) enforces the same permissions regime as {@code OpenSSH}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Monitors the <c>~/.ssh/known_hosts</c> file of the user currently running the client, updating and re-loading it if
+/// necessary. It also (optionally) enforces the same permissions regime as <c>OpenSSH</c>.
+/// </summary>
 public class DefaultKnownHostsServerKeyVerifier : KnownHostsServerKeyVerifier {
 	private readonly bool strict;
 
@@ -46,11 +44,15 @@ public class DefaultKnownHostsServerKeyVerifier : KnownHostsServerKeyVerifier {
 		this.strict = strict;
 	}
 
-	/*
-	 * @return If {@code true} then makes sure that the containing folder has 0700 access and the file 0644.
-	 *         <B>Note:</B> for <I>Windows</I> it does not check these permissions
-	 * @see    #validateStrictConfigFilePermissions(Path, LinkOption...)
-	 */
+	/// <summary>
+	/// If <c>true</c> then makes sure that the containing folder has 0700 access and the file 0644.
+	///         Note: for Windows it does not check these permissions
+	/// </summary>
+	/// <value>
+	/// If <c>true</c> then makes sure that the containing folder has 0700 access and the file 0644.
+	///         Note: for Windows it does not check these permissions
+	/// </value>
+	/// <seealso cref="ModifiableFileWatcher.ValidateStrictConfigFilePermissions"/>
 	public bool IsStrict => strict;
 
 	protected internal override List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(ClientSession session, global::Sharpen.Path file) {

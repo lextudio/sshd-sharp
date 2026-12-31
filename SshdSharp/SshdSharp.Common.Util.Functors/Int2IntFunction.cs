@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Util.Functors;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class Int2IntFunction {
 	private Int2IntFunction() {
 		throw new System.NotSupportedException("No instance");

@@ -20,20 +20,14 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-/*
- * Factory is a simple interface that is used to create other objects.
- *
- * @param  <T> type of object this factory will create
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Factory is a simple interface that is used to create other objects.</summary>
+/// <typeparam name="T">type of object this factory will create</typeparam>
 public interface Factory<T> : Supplier<T> {
 	T Get() {
 		return Create();
 	}
 
-	/*
-	 * @return A new instance
-	 */
+	/// <returns>A new instance</returns>
 	T Create();
 
 	T Supplier<T>.Get() {

@@ -22,25 +22,22 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * A global request handler.
- *
- * @param  <T> Request type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A global request handler.</summary>
+/// <typeparam name="T">Request type</typeparam>
 public interface RequestHandler<T> {
-	/*
-	 * Process an SSH request. If an exception is thrown, the ConnectionService will send a failure message if needed
-	 * and the request will be considered handled.
-	 *
-	 * @param  t         The input parameter
-	 * @param  request   The request string
-	 * @param  wantReply Whether a reply is requested
-	 * @param  buffer    The {@link Buffer} with request specific data
-	 * @return           The {@link Result}
-	 * @throws Exception If failed to handle the request - <B>Note:</B> in order to signal an unsupported request the
-	 *                   {@link Result#Unsupported} value should be returned
-	 */
+	/// <summary>
+	/// Process an SSH request. If an exception is thrown, the ConnectionService will send a failure message if needed
+	/// and the request will be considered handled.
+	/// </summary>
+	/// <param name="t">The input parameter</param>
+	/// <param name="request">The request string</param>
+	/// <param name="wantReply">Whether a reply is requested</param>
+	/// <param name="buffer">The <see cref="Buffer"/> with request specific data</param>
+	/// <returns>The <see cref="RequestHandler.Result"/></returns>
+	/// <exception cref="System.Exception">
+	/// If failed to handle the request - Note: in order to signal an unsupported request the
+	///                   <see cref="RequestHandler.Result.Unsupported"/> value should be returned
+	/// </exception>
 	RequestHandler.Result Process(T t, string request, bool wantReply, Buffer buffer);
 }
 
@@ -66,10 +63,10 @@ public static class RequestHandler {
 
 		public static readonly Set<RequestHandler.Result> VALUES = Collections.UnmodifiableSet<RequestHandler.Result>(EnumSet.AllOf<RequestHandler.Result>(typeof(RequestHandler.Result)));
 
-		/*
-		 * @param  name The result name - ignored if {@code null}/empty
-		 * @return      The matching {@link Result} value (case <U>insensitive</U>) or {@code null} if no match found
-		 */
+		/// <param name="name">The result name - ignored if <c>null</c>/empty</param>
+		/// <returns>
+		/// The matching <see cref="RequestHandler.Result"/> value (case insensitive) or <c>null</c> if no match found
+		/// </returns>
 		public static RequestHandler.Result FromName(string name) {
 			if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 				return null;

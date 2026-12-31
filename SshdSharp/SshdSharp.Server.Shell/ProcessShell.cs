@@ -29,11 +29,7 @@ using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using PuttyRequestHandler = SshdSharp.Server.Channel.PuttyRequestHandler;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Bridges the I/O streams between the SSH command and the process that executes it
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Bridges the I/O streams between the SSH command and the process that executes it</summary>
 public class ProcessShell : AbstractLoggingBean, InvertedShell {
 	private readonly List<string> command;
 
@@ -51,10 +47,10 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 
 	private TtyFilterInputStream err;
 
-	/*
-	 * @param command The command components which when joined (with space separator) create the full command to be
-	 *                executed by the shell
-	 */
+	/// <param name="command">
+	/// The command components which when joined (with space separator) create the full command to be
+	///                executed by the shell
+	/// </param>
 	public ProcessShell(params string[] command) : this(GenericUtils.IsEmpty<string>(command) ? Collections.EmptyList<string>() : Arrays.AsList<string>(command)) {
 	}
 

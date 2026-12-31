@@ -29,42 +29,40 @@ using ClientAuthenticationManager = SshdSharp.Client.ClientAuthenticationManager
 using ClientChannel = SshdSharp.Client.Channel.ClientChannel;
 using ClientChannelEvent = SshdSharp.Client.Channel.ClientChannelEvent;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
+using Closeable = SshdSharp.Common.Closeable;
 using DynamicPortForwardingTracker = SshdSharp.Client.Session.Forward.DynamicPortForwardingTracker;
 using ExplicitPortForwardingTracker = SshdSharp.Client.Session.Forward.ExplicitPortForwardingTracker;
 using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
+using KeyIdentityProviderHolder = SshdSharp.Common.Keyprovider.KeyIdentityProviderHolder;
 using NoCloseOutputStream = SshdSharp.Common.Util.Io.Output.NoCloseOutputStream;
 using NullOutputStream = SshdSharp.Common.Util.Io.Output.NullOutputStream;
 using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
 using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
 using Session = SshdSharp.Common.Session.Session;
+using SshClient = SshdSharp.Client.SshClient;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * <P>
- * An authenticated session to a given SSH server.
- * </P>
- *
- * <P>
- * A client session is established using the {@link org.apache.sshd.client.SshClient}. Once the session has been
- * created, the user has to authenticate using either {@link #addPasswordIdentity(String)} or
- * {@link #addPublicKeyIdentity(java.security.KeyPair)} followed by a call to {@link #auth()}.
- * </P>
- *
- * <P>
- * From this session, channels can be created using the {@link #createChannel(String)} method. Multiple channels can be
- * created on a given session concurrently.
- * </P>
- *
- * <P>
- * When using the client in an interactive mode, the {@link #waitFor(Collection, long)} method can be used to listen to
- * specific events such as the session being established, authenticated or closed.
- * </P>
- *
- * When a given session is no longer used, it must be closed using the {@link #close(boolean)} method.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>An authenticated session to a given SSH server.</summary>
+/// <remarks>
+/// <para>
+/// A client session is established using the <see cref="SshClient"/>. Once the session has been
+/// created, the user has to authenticate using either <see cref="ClientAuthenticationManager.AddPasswordIdentity"/> or
+/// <see cref="ClientAuthenticationManager.AddPublicKeyIdentity"/> followed by a call to <see cref="ClientSession.Auth"/>.
+/// </para>
+///
+/// <para>
+/// From this session, channels can be created using the <see cref="ClientSession.CreateChannel"/> method. Multiple channels can be
+/// created on a given session concurrently.
+/// </para>
+///
+/// <para>
+/// When using the client in an interactive mode, the <see cref="ClientSession.WaitFor"/> method can be used to listen to
+/// specific events such as the session being established, authenticated or closed.
+/// </para>
+///
+/// When a given session is no longer used, it must be closed using the <see cref="Closeable.Close"/> method.
+/// </remarks>
 public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuthenticationManager, PortForwardingManager {
 	public class ClientSessionEvent : Sharpen.Enum {
 		public static readonly ClientSessionEvent TIMEOUT = (ClientSessionEvent)new ClientSessionEvent().Init("TIMEOUT", 0);
@@ -88,159 +86,140 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 
 	public static readonly Set<ClientChannelEvent> REMOTE_COMMAND_WAIT_EVENTS = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.CLOSED));
 
-	/*
-	 * Returns the original address (after having been translated through host configuration entries if any) that was
-	 * request to connect. It contains the original host or address string that was used. <B>Note:</B> this may be
-	 * different than the result of the {@link #getIoSession()} report of the remote peer
-	 *
-	 * @return The original requested address
-	 */
+	/// <summary>
+	/// Returns the original address (after having been translated through host configuration entries if any) that was
+	/// request to connect. It contains the original host or address string that was used. Note: this may be
+	/// different than the result of the <see cref="Session.IoSession"/> report of the remote peer
+	/// </summary>
+	/// <value>The original requested address</value>
 	SocketAddress ConnectAddress { get; }
 
-	/*
-	 * @return The &quot;context&quot; data provided when session connection was established - {@code null} if none.
-	 */
+	/// <summary>
+	/// The &quot;context&quot; data provided when session connection was established - <c>null</c> if none.
+	/// </summary>
+	/// <value>
+	/// The &quot;context&quot; data provided when session connection was established - <c>null</c> if none.
+	/// </value>
 	AttributeRepository ConnectionContext { get; }
 
-	/*
-	 * Starts the authentication process. User identities will be tried until the server successfully authenticate the
-	 * user. User identities must be provided before calling this method using {@link #addPasswordIdentity(String)} or
-	 * {@link #addPublicKeyIdentity(java.security.KeyPair)}.
-	 *
-	 * @return             the authentication future
-	 * @throws IOException if failed to generate the future
-	 * @see                #addPasswordIdentity(String)
-	 * @see                #addPublicKeyIdentity(java.security.KeyPair)
-	 */
+	/// <summary>
+	/// Starts the authentication process. User identities will be tried until the server successfully authenticate the
+	/// user. User identities must be provided before calling this method using <see cref="ClientAuthenticationManager.AddPasswordIdentity"/> or
+	/// <see cref="ClientAuthenticationManager.AddPublicKeyIdentity"/>.
+	/// </summary>
+	/// <returns>the authentication future</returns>
+	/// <exception cref="System.IO.IOException">if failed to generate the future</exception>
+	/// <seealso cref="ClientAuthenticationManager.AddPasswordIdentity"/>
+	/// <seealso cref="ClientAuthenticationManager.AddPublicKeyIdentity"/>
 	AuthFuture Auth();
 
-	/*
-	 * Retrieves the server's key
-	 *
-	 * @return The server's {@link PublicKey} - {@code null} if KEX not started or not completed
-	 */
+	/// <summary>Retrieves the server's key</summary>
+	/// <value>The server's <c>PublicKey</c> - <c>null</c> if KEX not started or not completed</value>
 	PublicKey ServerKey { get; }
 
-	/*
-	 * Create a channel of the given type. Same as calling <code>createChannel(type, null)</code>.
-	 *
-	 * @param  type        The channel type
-	 * @return             The created {@link ClientChannel}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel of the given type. Same as calling <c>createChannel(type, null)</c>.</summary>
+	/// <param name="type">The channel type</param>
+	/// <returns>The created <see cref="ClientChannel"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ClientChannel CreateChannel(string type);
 
-	/*
-	 * Create a channel of the given type and sub-type.
-	 *
-	 * @param  type        The channel type
-	 * @param  subType     The channel sub-type
-	 * @return             The created {@link ClientChannel}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel of the given type and sub-type.</summary>
+	/// <param name="type">The channel type</param>
+	/// <param name="subType">The channel sub-type</param>
+	/// <returns>The created <see cref="ClientChannel"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ClientChannel CreateChannel(string type, string subType);
 
-	/*
-	 * Create a channel to start a shell using default PTY settings and environment.
-	 *
-	 * @return             The created {@link ChannelShell}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel to start a shell using default PTY settings and environment.</summary>
+	/// <returns>The created <see cref="ChannelShell"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelShell CreateShellChannel() {
 		return CreateShellChannel(null, Collections.EmptyMap<string, object>());
 	}
 
-	/*
-	 * Create a channel to start a shell using specific PTY settings and/or environment.
-	 *
-	 * @param  ptyConfig   The PTY configuration to use - if {@code null} then internal defaults are used
-	 * @param  env         Extra environment configuration to be transmitted to the server - ignored if
-	 *                     {@code null}/empty.
-	 * @return             The created {@link ChannelShell}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel to start a shell using specific PTY settings and/or environment.</summary>
+	/// <param name="ptyConfig">The PTY configuration to use - if <c>null</c> then internal defaults are used</param>
+	/// <param name="env">
+	/// Extra environment configuration to be transmitted to the server - ignored if
+	///                     <c>null</c>/empty.
+	/// </param>
+	/// <returns>The created <see cref="ChannelShell"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelShell CreateShellChannel(PtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
 
-	/*
-	 * Create a channel to execute a command using default PTY settings and environment.
-	 *
-	 * @param  command     The command to execute
-	 * @return             The created {@link ChannelExec}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel to execute a command using default PTY settings and environment.</summary>
+	/// <param name="command">The command to execute</param>
+	/// <returns>The created <see cref="ChannelExec"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelExec CreateExecChannel(string command) {
 		return CreateExecChannel(command, null, Collections.EmptyMap<string, object>());
 	}
 
-	/*
-	 * Create a channel to execute a command using specific PTY settings and/or environment.
-	 *
-	 * @param  command     The command to execute
-	 * @param  ptyConfig   The PTY configuration to use - if {@code null} then internal defaults are used
-	 * @param  env         Extra environment configuration to be transmitted to the server - ignored if
-	 *                     {@code null}/empty.
-	 * @return             The created {@link ChannelExec}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel to execute a command using specific PTY settings and/or environment.</summary>
+	/// <param name="command">The command to execute</param>
+	/// <param name="ptyConfig">The PTY configuration to use - if <c>null</c> then internal defaults are used</param>
+	/// <param name="env">
+	/// Extra environment configuration to be transmitted to the server - ignored if
+	///                     <c>null</c>/empty.
+	/// </param>
+	/// <returns>The created <see cref="ChannelExec"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelExec CreateExecChannel(string command, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env) {
 		return CreateExecChannel(command, StandardCharsets.UTF_8, ptyConfig, env);
 	}
 
-	/*
-	 * Create a channel to execute a command using specific PTY settings and/or environment.
-	 *
-	 * @param  command     The command to execute
-	 * @param  charset     The {@link Charset} to use for sending the command string
-	 * @param  ptyConfig   The PTY configuration to use - if {@code null} then internal defaults are used
-	 * @param  env         Extra environment configuration to be transmitted to the server - ignored if
-	 *                     {@code null}/empty.
-	 * @return             The created {@link ChannelExec}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel to execute a command using specific PTY settings and/or environment.</summary>
+	/// <param name="command">The command to execute</param>
+	/// <param name="charset">The <c>Charset</c> to use for sending the command string</param>
+	/// <param name="ptyConfig">The PTY configuration to use - if <c>null</c> then internal defaults are used</param>
+	/// <param name="env">
+	/// Extra environment configuration to be transmitted to the server - ignored if
+	///                     <c>null</c>/empty.
+	/// </param>
+	/// <returns>The created <see cref="ChannelExec"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelExec CreateExecChannel(string command, Charset charset, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
 
-	/*
-	 * Create a channel to execute a command using specific PTY settings and/or environment.
-	 *
-	 * @param  command     The command to execute
-	 * @param  ptyConfig   The PTY configuration to use - if {@code null} then internal defaults are used
-	 * @param  env         Extra environment configuration to be transmitted to the server - ignored if
-	 *                     {@code null}/empty.
-	 * @return             The created {@link ChannelExec}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a channel to execute a command using specific PTY settings and/or environment.</summary>
+	/// <param name="command">The command to execute</param>
+	/// <param name="ptyConfig">The PTY configuration to use - if <c>null</c> then internal defaults are used</param>
+	/// <param name="env">
+	/// Extra environment configuration to be transmitted to the server - ignored if
+	///                     <c>null</c>/empty.
+	/// </param>
+	/// <returns>The created <see cref="ChannelExec"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelExec CreateExecChannel(byte[] command, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
 
-	/*
-	 * Execute a command that requires no input and returns its output
-	 *
-	 * @param  command     The command to execute
-	 * @return             The command's standard output result (assumed to be in US-ASCII)
-	 * @throws IOException If failed to execute the command - including if <U>anything</U> was written to the standard
-	 *                     error or a non-zero exit status was received. If this happens, then a {@link RemoteException}
-	 *                     is thrown with a cause of {@link ServerException} containing the remote captured standard
-	 *                     error - including CR/LF(s)
-	 * @see                #executeRemoteCommand(String, Duration)
-	 */
+	/// <summary>Execute a command that requires no input and returns its output</summary>
+	/// <param name="command">The command to execute</param>
+	/// <returns>The command's standard output result (assumed to be in US-ASCII)</returns>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to execute the command - including if anything was written to the standard
+	///                     error or a non-zero exit status was received. If this happens, then a <c>RemoteException</c>
+	///                     is thrown with a cause of <c>ServerException</c> containing the remote captured standard
+	///                     error - including CR/LF(s)
+	/// </exception>
+	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command) {
 		return ExecuteRemoteCommand(command, Duration.ZERO);
 	}
 
-	/*
-	 * Execute a command that requires no input and returns its output
-	 *
-	 * @param  command     The command to execute
-	 * @param  timeout     Timeout for the remote command execution. Applies to both channel opening and result waiting.
-	 *                     A zero or negative value means no timeout.
-	 * @return             The command's standard output result
-	 * @return             The command's standard output result (assumed to be in US-ASCII)
-	 * @throws IOException If failed to execute the command - including if <U>anything</U> was written to the standard
-	 *                     error or a non-zero exit status was received. If this happens, then a {@link RemoteException}
-	 *                     is thrown with a cause of {@link ServerException} containing the remote captured standard
-	 *                     error - including CR/LF(s)
-	 * @see                #executeRemoteCommand(String, OutputStream, Charset)
-	 * @see                #executeRemoteCommand(String, OutputStream, Charset, Duration)
-	 */
+	/// <summary>Execute a command that requires no input and returns its output</summary>
+	/// <param name="command">The command to execute</param>
+	/// <param name="timeout">
+	/// Timeout for the remote command execution. Applies to both channel opening and result waiting.
+	///                     A zero or negative value means no timeout.
+	/// </param>
+	/// <returns>The command's standard output result</returns>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to execute the command - including if anything was written to the standard
+	///                     error or a non-zero exit status was received. If this happens, then a <c>RemoteException</c>
+	///                     is thrown with a cause of <c>ServerException</c> containing the remote captured standard
+	///                     error - including CR/LF(s)
+	/// </exception>
+	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command, Duration timeout) {
 		using (ByteArrayOutputStream stderr = new ByteArrayOutputStream())
 		{
@@ -256,42 +235,46 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 		}
 	}
 
-	/*
-	 * Execute a command that requires no input and returns its output
-	 *
-	 * @param  command     The command to execute - without a terminating LF
-	 * @param  stderr      Standard error output stream - if {@code null} then error stream data is ignored.
-	 *                     <B>Note:</B> if the stream is not {@code null} then it will be left <U>open</U> when this
-	 *                     method returns or exception is thrown
-	 * @param  charset     The command {@link Charset} for input/output/error - if {@code null} then US_ASCII is assumed
-	 * @return             The command's standard output result
-	 * @throws IOException If failed to manage the command channel - <B>Note:</B> the code does not check if anything
-	 *                     was output to the standard error stream, but does check the reported exit status (if any) for
-	 *                     non-zero value. If non-zero exit status received then a {@link RemoteException} is thrown
-	 *                     with' a {@link ServerException} cause containing the exits value
-	 * @see                #executeRemoteCommand(String, OutputStream, OutputStream, Charset, Duration)
-	 */
+	/// <summary>Execute a command that requires no input and returns its output</summary>
+	/// <param name="command">The command to execute - without a terminating LF</param>
+	/// <param name="stderr">
+	/// Standard error output stream - if <c>null</c> then error stream data is ignored.
+	///                     Note: if the stream is not <c>null</c> then it will be left open when this
+	///                     method returns or exception is thrown
+	/// </param>
+	/// <param name="charset">The command <c>Charset</c> for input/output/error - if <c>null</c> then US_ASCII is assumed</param>
+	/// <returns>The command's standard output result</returns>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to manage the command channel - Note: the code does not check if anything
+	///                     was output to the standard error stream, but does check the reported exit status (if any) for
+	///                     non-zero value. If non-zero exit status received then a <c>RemoteException</c> is thrown
+	///                     with' a <c>ServerException</c> cause containing the exits value
+	/// </exception>
+	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command, OutputStream stderr, Charset charset) {
 		return ExecuteRemoteCommand(command, stderr, charset, Duration.ZERO);
 	}
 
-	/*
-	 * Execute a command that requires no input and returns its output
-	 *
-	 * @param  command     The command to execute - without a terminating LF
-	 * @param  stderr      Standard error output stream - if {@code null} then error stream data is ignored.
-	 *                     <B>Note:</B> if the stream is not {@code null} then it will be left <U>open</U> when this
-	 *                     method returns or exception is thrown
-	 * @param  charset     The command {@link Charset} for input/output/error - if {@code null} then US_ASCII is assumed
-	 * @param  timeout     Timeout for the remote command execution. Applies to both channel opening and result waiting.
-	 *                     A zero or negative value means no timeout.
-	 * @return             The command's standard output result
-	 * @throws IOException If failed to manage the command channel - <B>Note:</B> the code does not check if anything
-	 *                     was output to the standard error stream, but does check the reported exit status (if any) for
-	 *                     non-zero value. If non-zero exit status received then a {@link RemoteException} is thrown
-	 *                     with' a {@link ServerException} cause containing the exits value
-	 * @see                #executeRemoteCommand(String, OutputStream, OutputStream, Charset, Duration)
-	 */
+	/// <summary>Execute a command that requires no input and returns its output</summary>
+	/// <param name="command">The command to execute - without a terminating LF</param>
+	/// <param name="stderr">
+	/// Standard error output stream - if <c>null</c> then error stream data is ignored.
+	///                     Note: if the stream is not <c>null</c> then it will be left open when this
+	///                     method returns or exception is thrown
+	/// </param>
+	/// <param name="charset">The command <c>Charset</c> for input/output/error - if <c>null</c> then US_ASCII is assumed</param>
+	/// <param name="timeout">
+	/// Timeout for the remote command execution. Applies to both channel opening and result waiting.
+	///                     A zero or negative value means no timeout.
+	/// </param>
+	/// <returns>The command's standard output result</returns>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to manage the command channel - Note: the code does not check if anything
+	///                     was output to the standard error stream, but does check the reported exit status (if any) for
+	///                     non-zero value. If non-zero exit status received then a <c>RemoteException</c> is thrown
+	///                     with' a <c>ServerException</c> cause containing the exits value
+	/// </exception>
+	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command, OutputStream stderr, Charset charset, Duration timeout) {
 		if (charset == null) {
 			charset = StandardCharsets.US_ASCII;
@@ -304,44 +287,55 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 		}
 	}
 
-	/*
-	 * Execute a command that requires no input and redirects its STDOUT/STDERR streams to the user-provided ones
-	 *
-	 * @param  command     The command to execute - without a terminating LF
-	 * @param  stdout      Standard output stream - if {@code null} then stream data is ignored. <B>Note:</B> if the
-	 *                     stream is not {@code null} then it will be left <U>open</U> when this method returns or
-	 *                     exception is thrown
-	 * @param  stderr      Error output stream - if {@code null} then stream data is ignored. <B>Note:</B> if the stream
-	 *                     is not {@code null} then it will be left <U>open</U> when this method returns or exception is
-	 *                     thrown
-	 * @param  charset     The command {@link Charset} for output/error - if {@code null} then US_ASCII is assumed
-	 * @throws IOException If failed to execute the command or got a non-zero exit status
-	 * @see                #executeRemoteCommand(String, OutputStream, OutputStream, Charset, Duration)
-	 */
+	/// <summary>
+	/// Execute a command that requires no input and redirects its STDOUT/STDERR streams to the user-provided ones
+	/// </summary>
+	/// <param name="command">The command to execute - without a terminating LF</param>
+	/// <param name="stdout">
+	/// Standard output stream - if <c>null</c> then stream data is ignored. Note: if the
+	///                     stream is not <c>null</c> then it will be left open when this method returns or
+	///                     exception is thrown
+	/// </param>
+	/// <param name="stderr">
+	/// Error output stream - if <c>null</c> then stream data is ignored. Note: if the stream
+	///                     is not <c>null</c> then it will be left open when this method returns or exception is
+	///                     thrown
+	/// </param>
+	/// <param name="charset">The command <c>Charset</c> for output/error - if <c>null</c> then US_ASCII is assumed</param>
+	/// <exception cref="System.IO.IOException">If failed to execute the command or got a non-zero exit status</exception>
+	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
 	void ExecuteRemoteCommand(string command, OutputStream stdout, OutputStream stderr, Charset charset) {
 		ExecuteRemoteCommand(command, stdout, stderr, charset, Duration.ZERO);
 	}
 
-	/*
-	 * Execute a command that requires no input and redirects its STDOUT/STDERR streams to the user-provided ones
-	 *
-	 * @param  command     The command to execute - without a terminating LF.
-	 * @param  stdout      Standard output stream - if {@code null} then stream data is ignored. <b>Note:</b> if the
-	 *                     stream is not {@code null}, it will be left <u>open</u> when this method returns or an
-	 *                     exception is thrown.
-	 * @param  stderr      Error output stream - if {@code null} then error stream data is ignored. <b>Note:</b> if the
-	 *                     stream is not {@code null}, it will be left <u>open</u> when this method returns or an
-	 *                     exception is thrown.
-	 * @param  charset     The charset to use for encoding the command and decoding the output/error streams. If
-	 *                     {@code null}, US-ASCII is assumed.
-	 * @param  timeout     Timeout for the remote command execution. Applies to both channel opening and result waiting.
-	 *                     A zero or negative value means no timeout.
-	 * @throws IOException If the command execution fails, times out, or returns a non-zero exit code. A
-	 *                     {@link RemoteException} may be thrown if the remote side reports an error.
-	 * @see                ClientChannel#open()#verify(long, java.util.concurrent.TimeUnit)
-	 * @see                ClientChannel#waitFor(Collection, long)
-	 * @see                ClientChannel#validateCommandExitStatusCode(String, Integer) validateCommandExitStatusCode
-	 */
+	/// <summary>
+	/// Execute a command that requires no input and redirects its STDOUT/STDERR streams to the user-provided ones
+	/// </summary>
+	/// <param name="command">The command to execute - without a terminating LF.</param>
+	/// <param name="stdout">
+	/// Standard output stream - if <c>null</c> then stream data is ignored. Note: if the
+	///                     stream is not <c>null</c>, it will be left open when this method returns or an
+	///                     exception is thrown.
+	/// </param>
+	/// <param name="stderr">
+	/// Error output stream - if <c>null</c> then error stream data is ignored. Note: if the
+	///                     stream is not <c>null</c>, it will be left open when this method returns or an
+	///                     exception is thrown.
+	/// </param>
+	/// <param name="charset">
+	/// The charset to use for encoding the command and decoding the output/error streams. If
+	///                     <c>null</c>, US-ASCII is assumed.
+	/// </param>
+	/// <param name="timeout">
+	/// Timeout for the remote command execution. Applies to both channel opening and result waiting.
+	///                     A zero or negative value means no timeout.
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// If the command execution fails, times out, or returns a non-zero exit code. A
+	///                     <c>RemoteException</c> may be thrown if the remote side reports an error.
+	/// </exception>
+	/// <seealso cref="ClientChannel.WaitFor"/>
+	/// <seealso cref="ClientChannel.ValidateCommandExitStatusCode"/>
 	void ExecuteRemoteCommand(string command, OutputStream stdout, OutputStream stderr, Charset charset, Duration timeout) {
 		if (charset == null) {
 			charset = StandardCharsets.US_ASCII;
@@ -377,165 +371,145 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 		}
 	}
 
-	/*
-	 * Create a subsystem channel.
-	 *
-	 * @param  subsystem   The subsystem name
-	 * @return             The created {@link ChannelSubsystem}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>Create a subsystem channel.</summary>
+	/// <param name="subsystem">The subsystem name</param>
+	/// <returns>The created <see cref="ChannelSubsystem"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelSubsystem CreateSubsystemChannel(string subsystem);
 
-	/*
-	 * Create a direct tcp-ip channel which can be used to stream data to a remote port from the server.
-	 *
-	 * @param  local       The local address
-	 * @param  remote      The remote address
-	 * @return             The created {@link ChannelDirectTcpip}
-	 * @throws IOException If failed to create the requested channel
-	 */
+	/// <summary>
+	/// Create a direct tcp-ip channel which can be used to stream data to a remote port from the server.
+	/// </summary>
+	/// <param name="local">The local address</param>
+	/// <param name="remote">The remote address</param>
+	/// <returns>The created <see cref="ChannelDirectTcpip"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
 	ChannelDirectTcpip CreateDirectTcpipChannel(SshdSocketAddress local, SshdSocketAddress remote);
 
-	/*
-	 * Starts a local port forwarding and returns a tracker that stops the forwarding when the {@code close()} method is
-	 * called. This tracker can be used in a {@code try-with-resource} block to ensure cleanup of the set up forwarding.
-	 *
-	 * @param  localPort   The local port - if zero one is allocated
-	 * @param  remote      The remote address
-	 * @return             The tracker instance
-	 * @throws IOException If failed to set up the requested forwarding
-	 * @see                #startLocalPortForwarding(SshdSocketAddress, SshdSocketAddress)
-	 */
+	/// <summary>
+	/// Starts a local port forwarding and returns a tracker that stops the forwarding when the <c>close()</c> method is
+	/// called. This tracker can be used in a <c>try-with-resource</c> block to ensure cleanup of the set up forwarding.
+	/// </summary>
+	/// <param name="localPort">The local port - if zero one is allocated</param>
+	/// <param name="remote">The remote address</param>
+	/// <returns>The tracker instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
+	/// <seealso cref="PortForwardingManager.StartLocalPortForwarding"/>
 	ExplicitPortForwardingTracker CreateLocalPortForwardingTracker(int localPort, SshdSocketAddress remote) {
 		return CreateLocalPortForwardingTracker(new SshdSocketAddress(localPort), remote);
 	}
 
-	/*
-	 * Starts a local port forwarding and returns a tracker that stops the forwarding when the {@code close()} method is
-	 * called. This tracker can be used in a {@code try-with-resource} block to ensure cleanup of the set up forwarding.
-	 *
-	 * @param  local       The local address
-	 * @param  remote      The remote address
-	 * @return             The tracker instance
-	 * @throws IOException If failed to set up the requested forwarding
-	 * @see                #startLocalPortForwarding(SshdSocketAddress, SshdSocketAddress)
-	 */
+	/// <summary>
+	/// Starts a local port forwarding and returns a tracker that stops the forwarding when the <c>close()</c> method is
+	/// called. This tracker can be used in a <c>try-with-resource</c> block to ensure cleanup of the set up forwarding.
+	/// </summary>
+	/// <param name="local">The local address</param>
+	/// <param name="remote">The remote address</param>
+	/// <returns>The tracker instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
+	/// <seealso cref="PortForwardingManager.StartLocalPortForwarding"/>
 	ExplicitPortForwardingTracker CreateLocalPortForwardingTracker(SshdSocketAddress local, SshdSocketAddress remote) {
 		return new ExplicitPortForwardingTracker(this, true, local, remote, StartLocalPortForwarding(local, remote));
 	}
 
-	/*
-	 * Starts a remote port forwarding and returns a tracker that stops the forwarding when the {@code close()} method
-	 * is called. This tracker can be used in a {@code try-with-resource} block to ensure cleanup of the set up
-	 * forwarding.
-	 *
-	 * @param  remote      The remote address
-	 * @param  local       The local address
-	 * @return             The tracker instance
-	 * @throws IOException If failed to set up the requested forwarding
-	 * @see                #startRemotePortForwarding(SshdSocketAddress, SshdSocketAddress)
-	 */
+	/// <summary>
+	/// Starts a remote port forwarding and returns a tracker that stops the forwarding when the <c>close()</c> method
+	/// is called. This tracker can be used in a <c>try-with-resource</c> block to ensure cleanup of the set up
+	/// forwarding.
+	/// </summary>
+	/// <param name="remote">The remote address</param>
+	/// <param name="local">The local address</param>
+	/// <returns>The tracker instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
+	/// <seealso cref="PortForwardingManager.StartRemotePortForwarding"/>
 	ExplicitPortForwardingTracker CreateRemotePortForwardingTracker(SshdSocketAddress remote, SshdSocketAddress local) {
 		return new ExplicitPortForwardingTracker(this, false, local, remote, StartRemotePortForwarding(remote, local));
 	}
 
-	/*
-	 * Starts a dynamic port forwarding and returns a tracker that stops the forwarding when the {@code close()} method
-	 * is called. This tracker can be used in a {@code try-with-resource} block to ensure cleanup of the set up
-	 * forwarding.
-	 *
-	 * @param  local       The local address
-	 * @return             The tracker instance
-	 * @throws IOException If failed to set up the requested forwarding
-	 * @see                #startDynamicPortForwarding(SshdSocketAddress)
-	 */
+	/// <summary>
+	/// Starts a dynamic port forwarding and returns a tracker that stops the forwarding when the <c>close()</c> method
+	/// is called. This tracker can be used in a <c>try-with-resource</c> block to ensure cleanup of the set up
+	/// forwarding.
+	/// </summary>
+	/// <param name="local">The local address</param>
+	/// <returns>The tracker instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
+	/// <seealso cref="PortForwardingManager.StartDynamicPortForwarding"/>
 	DynamicPortForwardingTracker CreateDynamicPortForwardingTracker(SshdSocketAddress local) {
 		return new DynamicPortForwardingTracker(this, local, StartDynamicPortForwarding(local));
 	}
 
-	/*
-	 * @return A snapshot of the current session state
-	 * @see    #waitFor(Collection, long)
-	 */
+	/// <summary>A snapshot of the current session state</summary>
+	/// <value>A snapshot of the current session state</value>
+	/// <seealso cref="ClientSession.WaitFor"/>
 	Set<ClientSession.ClientSessionEvent> SessionState { get; }
 
-	/*
-	 * Wait for any one of a specific state to be signaled.
-	 *
-	 * @param  mask    The request {@link ClientSessionEvent}s mask
-	 * @param  timeout Wait time in milliseconds - non-positive means forever
-	 * @return         The actual state that was detected either due to the mask yielding one of the states or due to
-	 *                 timeout (in which case the {@link ClientSessionEvent#TIMEOUT} value is set)
-	 */
+	/// <summary>Wait for any one of a specific state to be signaled.</summary>
+	/// <param name="mask">The request <see cref="ClientSession.ClientSessionEvent"/>s mask</param>
+	/// <param name="timeout">Wait time in milliseconds - non-positive means forever</param>
+	/// <returns>
+	/// The actual state that was detected either due to the mask yielding one of the states or due to
+	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.TIMEOUT"/> value is set)
+	/// </returns>
 	Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> mask, long timeout);
 
-	/*
-	 * Wait for any one of a specific state to be signaled.
-	 *
-	 * @param  mask    The request {@link ClientSessionEvent}s mask
-	 * @param  timeout Wait time - null means forever
-	 * @return         The actual state that was detected either due to the mask yielding one of the states or due to
-	 *                 timeout (in which case the {@link ClientSessionEvent#TIMEOUT} value is set)
-	 */
+	/// <summary>Wait for any one of a specific state to be signaled.</summary>
+	/// <param name="mask">The request <see cref="ClientSession.ClientSessionEvent"/>s mask</param>
+	/// <param name="timeout">Wait time - null means forever</param>
+	/// <returns>
+	/// The actual state that was detected either due to the mask yielding one of the states or due to
+	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.TIMEOUT"/> value is set)
+	/// </returns>
 	Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> mask, Duration timeout) {
 		return WaitFor(mask, timeout != null ? timeout.ToMillis() : -1);
 	}
 
-	/*
-	 * Access to the metadata.
-	 *
-	 * @return The metadata {@link Map} - <B>Note:</B> access to the map is not {@code synchronized} in any way - up to
-	 *         the user to take care of mutual exclusion if necessary
-	 */
+	/// <summary>Access to the metadata.</summary>
+	/// <value>
+	/// The metadata <c>Map</c> - Note: access to the map is not <c>synchronized</c> in any way - up to
+	///         the user to take care of mutual exclusion if necessary
+	/// </value>
 	Map<object, object> MetadataMap { get; }
 
-	/*
-	 * @return The ClientFactoryManager for this session.
-	 */
+	/// <summary>The ClientFactoryManager for this session.</summary>
+	/// <value>The ClientFactoryManager for this session.</value>
 	ClientFactoryManager FactoryManager { get; }
 
-	/*
-	 * <P>
-	 * Switch to a none cipher for performance.
-	 * </P>
-	 *
-	 * <P>
-	 * This should be done after the authentication phase has been performed. After such a switch, interactive channels
-	 * are not allowed anymore. Both client and server must have been configured to support the none cipher. If that's
-	 * not the case, the returned future will be set with an exception.
-	 * </P>
-	 *
-	 * @return             an {@link KeyExchangeFuture} that can be used to wait for the exchange to be finished
-	 * @throws IOException if a key exchange is already running
-	 */
+	/// <summary>Switch to a none cipher for performance.</summary>
+	/// <returns>an <see cref="KeyExchangeFuture"/> that can be used to wait for the exchange to be finished</returns>
+	/// <exception cref="System.IO.IOException">if a key exchange is already running</exception>
+	/// <remarks>
+	/// This should be done after the authentication phase has been performed. After such a switch, interactive channels
+	/// are not allowed anymore. Both client and server must have been configured to support the none cipher. If that's
+	/// not the case, the returned future will be set with an exception.
+	/// </remarks>
 	KeyExchangeFuture SwitchToNoneCipher();
 
-	/*
-	 * Creates a &quot;unified&quot; {@link KeyIdentityProvider} of key pairs out of the registered {@link KeyPair}
-	 * identities and the extra available ones as a single iterator of key pairs
-	 *
-	 *
-	 * @param  session The {@link ClientSession} - ignored if {@code null} (i.e., empty iterator returned)
-	 * @return         The wrapping KeyIdentityProvider
-	 * @see            ClientSession#getRegisteredIdentities()
-	 * @see            ClientSession#getKeyIdentityProvider()
-	 */
+	/// <summary>
+	/// Creates a &quot;unified&quot; <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> of key pairs out of the registered <c>KeyPair</c>
+	/// identities and the extra available ones as a single iterator of key pairs
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/> - ignored if <c>null</c> (i.e., empty iterator returned)</param>
+	/// <returns>The wrapping KeyIdentityProvider</returns>
+	/// <seealso cref="ClientAuthenticationManager.RegisteredIdentities"/>
+	/// <seealso cref="KeyIdentityProviderHolder.KeyIdentityProvider"/>
 	public static global::SshdSharp.Common.Keyprovider.KeyIdentityProvider ProviderOf(ClientSession session) {
 		return (session == null) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EMPTY_KEYS_PROVIDER : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.ResolveKeyIdentityProvider(session.RegisteredIdentities, session.KeyIdentityProvider);
 	}
 
-	/*
-	 * Creates a &quot;unified&quot; {@link Iterator} of passwords out of the registered passwords and the extra
-	 * available ones as a single iterator of passwords
-	 *
-	 * @param  session                  The {@link ClientSession} - ignored if {@code null} (i.e., empty iterator
-	 *                                  returned)
-	 * @return                          The wrapping iterator
-	 * @throws IOException              If failed to load the passwords
-	 * @throws GeneralSecurityException If some security issue with the passwords
-	 * @see                             ClientSession#getRegisteredIdentities()
-	 * @see                             ClientSession#getPasswordIdentityProvider()
-	 */
+	/// <summary>
+	/// Creates a &quot;unified&quot; <c>Iterator</c> of passwords out of the registered passwords and the extra
+	/// available ones as a single iterator of passwords
+	/// </summary>
+	/// <param name="session">
+	/// The <see cref="ClientSession"/> - ignored if <c>null</c> (i.e., empty iterator
+	///                                  returned)
+	/// </param>
+	/// <returns>The wrapping iterator</returns>
+	/// <exception cref="System.IO.IOException">If failed to load the passwords</exception>
+	/// <seealso cref="ClientAuthenticationManager.RegisteredIdentities"/>
+	/// <seealso cref="ClientAuthenticationManager.PasswordIdentityProvider"/>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If some security issue with the passwords</remarks>
 	public static Iterator<string> PasswordIteratorOf(ClientSession session) {
 		return (session == null) ? Collections.EmptyIterator<string>() : global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider.IteratorOf(session, session.RegisteredIdentities, session.PasswordIdentityProvider);
 	}

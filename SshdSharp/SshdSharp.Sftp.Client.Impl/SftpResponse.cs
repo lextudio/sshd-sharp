@@ -22,9 +22,7 @@ using Sharpen;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * A representation of an SFTP response to a request.
- */
+/// <summary>A representation of an SFTP response to a request.</summary>
 public sealed class SftpResponse {
 	private readonly int cmd;
 

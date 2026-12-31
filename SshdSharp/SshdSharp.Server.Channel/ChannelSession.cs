@@ -32,6 +32,7 @@ using ChannelRequestHandler = SshdSharp.Common.Channel.ChannelRequestHandler;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using Closeable = SshdSharp.Common.Closeable;
 using Command = SshdSharp.Server.Command.Command;
+using CommandDirectInputStreamAware = SshdSharp.Server.Command.CommandDirectInputStreamAware;
 using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
@@ -60,11 +61,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using X11ForwardSupport = SshdSharp.Server.X11.X11ForwardSupport;
 using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 
-/*
- * Server side channel session
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Server side channel session</summary>
 public class ChannelSession : AbstractServerChannel {
 	public static readonly List<ChannelRequestHandler> DEFAULT_HANDLERS = Collections.SingletonList<ChannelRequestHandler>(PuttyRequestHandler.INSTANCE);
 
@@ -609,43 +606,42 @@ public class ChannelSession : AbstractServerChannel {
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 
-	/*
-	 * For {@link Command} to install {@link ChannelDataReceiver}. When you do this,
-	 * {@link Command#setInputStream(java.io.InputStream)} or
-	 * {@link org.apache.sshd.server.command.AsyncCommand#setIoInputStream(org.apache.sshd.common.io.IoInputStream)}
-	 * will no longer be invoked. If you call this method from {@code Command#start(ChannelSession, Environment)}, the
-	 * input stream you received in {@link Command#setInputStream(java.io.InputStream)} will not read any data.
-	 *
-	 * @param receiver The {@link ChannelDataReceiver} instance
-	 */
+	/// <summary>
+	/// For <see cref="Command"/> to install <see cref="ChannelDataReceiver"/>. When you do this,
+	/// <see cref="CommandDirectInputStreamAware.SetInputStream"/> or
+	/// <see cref="AsyncCommandInputStreamAware.SetIoInputStream"/>
+	/// will no longer be invoked. If you call this method from <c>Command#start(ChannelSession, Environment)</c>, the
+	/// input stream you received in <see cref="CommandDirectInputStreamAware.SetInputStream"/> will not read any data.
+	/// </summary>
+	/// <param name="receiver">The <see cref="ChannelDataReceiver"/> instance</param>
 	public virtual void SetDataReceiver(ChannelDataReceiver receiver) {
 		this.receiver = receiver;
 	}
 
-	/*
-	 * A special {@link ChannelDataReceiver} that can be used to receive data sent as &quot;extended&quot; - usually
-	 * STDERR. <B>Note:</B> by default any such data sent to the channel session causes an exception, but specific
-	 * implementations may choose to register such a receiver (e.g., for custom usage of the STDERR stream). A good
-	 * place in the code to register such a writer would be in commands that also implement {@code ChannelSessionAware}.
-	 *
-	 * @param extendedDataWriter The {@link ChannelDataReceiver}.
-	 */
+	/// <summary>
+	/// A special <see cref="ChannelDataReceiver"/> that can be used to receive data sent as &quot;extended&quot; - usually
+	/// STDERR. Note: by default any such data sent to the channel session causes an exception, but specific
+	/// implementations may choose to register such a receiver (e.g., for custom usage of the STDERR stream). A good
+	/// place in the code to register such a writer would be in commands that also implement <c>ChannelSessionAware</c>.
+	/// </summary>
+	/// <param name="extendedDataWriter">The <see cref="ChannelDataReceiver"/>.</param>
 	public virtual void SetExtendedDataWriter(ChannelDataReceiver extendedDataWriter) {
 		this.extendedDataWriter = extendedDataWriter;
 	}
 
-	/*
-	 * Called by {@link #prepareChannelCommand(String, Command)} in order to set up the command's streams, session,
-	 * file-system, exit callback, etc..
-	 *
-	 * @param  requestType The request that caused the command to be created
-	 * @param  command     The created {@link Command} - may be {@code null}
-	 * @return             The updated command instance - if {@code null} then the request that initially caused the
-	 *                     creation of the command is failed and the original command (if any) destroyed (eventually).
-	 *                     <B>Note:</B> if a different command instance than the input one is returned, then it is up to
-	 *                     the implementor to take care of the wrapping or destruction of the original command instance.
-	 * @throws IOException If failed to prepare the command
-	 */
+	/// <summary>
+	/// Called by <see cref="ChannelSession.PrepareChannelCommand"/> in order to set up the command's streams, session,
+	/// file-system, exit callback, etc..
+	/// </summary>
+	/// <param name="requestType">The request that caused the command to be created</param>
+	/// <param name="command">The created <see cref="Command"/> - may be <c>null</c></param>
+	/// <returns>
+	/// The updated command instance - if <c>null</c> then the request that initially caused the
+	///                     creation of the command is failed and the original command (if any) destroyed (eventually).
+	///                     Note: if a different command instance than the input one is returned, then it is up to
+	///                     the implementor to take care of the wrapping or destruction of the original command instance.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to prepare the command</exception>
 	protected internal virtual Command PrepareCommand(string requestType, Command command) {
 		if (command == null) {
 			return null;

@@ -20,11 +20,7 @@ namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
 
-/*
- * A ServerKeyVerifier that accepts all server keys.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A ServerKeyVerifier that accepts all server keys.</summary>
 public sealed class AcceptAllServerKeyVerifier : StaticServerKeyVerifier {
 	public static readonly AcceptAllServerKeyVerifier INSTANCE = new AcceptAllServerKeyVerifier();
 

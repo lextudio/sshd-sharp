@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util.Logging;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SimplifiedLog {
 	internal sealed class SimplifiedLog_1 : SimplifiedLog {
 		internal SimplifiedLog_1() {
@@ -41,9 +38,7 @@ public interface SimplifiedLog {
 		}
 	}
 
-	/*
-	 * An &quot;empty&quot; {@link SimplifiedLog} that does nothing
-	 */
+	/// <summary>An &quot;empty&quot; <see cref="SimplifiedLog"/> that does nothing</summary>
 	public static readonly SimplifiedLog EMPTY = new SimplifiedLog_1();
 
 	bool IsErrorEnabled() {
@@ -134,44 +129,43 @@ public interface SimplifiedLog {
 		return SimplifiedLog.IsLoggable(level, Level.FINER);
 	}
 
-	/*
-	 * Verifies if the given level is above the required threshold for logging.
-	 *
-	 * @param  level     The {@link Level} to evaluate
-	 * @param  threshold The threshold {@link Level}
-	 * @return           {@code true} if the evaluated level is above the required threshold.
-	 *                   <P>
-	 *                   <B>Note(s):</B>
-	 *                   </P>
-	 *                   <UL>
-	 *                   <LI>
-	 *                   <P>
-	 *                   If either argument is {@code null} then result is {@code false}.
-	 *                   </P>
-	 *                   </LI>
-	 *
-	 *                   <LI>
-	 *                   <P>
-	 *                   If the evaluated level is {@link Level#OFF} then result is {@code false} regardless of the
-	 *                   threshold.
-	 *                   </P>
-	 *                   </LI>
-	 *
-	 *                   <LI>
-	 *                   <P>
-	 *                   If the threshold is {@link Level#ALL} and the evaluated level is <U>not</U> {@link Level#OFF}
-	 *                   the result is {@code true}.
-	 *                   </P>
-	 *                   </LI>
-	 *
-	 *                   <LI>
-	 *                   <P>
-	 *                   Otherwise, the evaluated level {@link Level#intValue()} must be greater or equal to the
-	 *                   threshold.
-	 *                   </P>
-	 *                   </LI>
-	 *                   </UL>
-	 */
+	/// <summary>Verifies if the given level is above the required threshold for logging.</summary>
+	/// <param name="level">The <c>Level</c> to evaluate</param>
+	/// <param name="threshold">The threshold <c>Level</c></param>
+	/// <returns>
+	/// <c>true</c> if the evaluated level is above the required threshold.
+	///                   <para>
+	///                   Note(s):
+	///                   </para>
+	///                   <list type="bullet">
+	///                   <item><description>
+	///                   <para>
+	///                   If either argument is <c>null</c> then result is <c>false</c>.
+	///                   </para>
+	///                   </description></item>
+	///
+	///                   <item><description>
+	///                   <para>
+	///                   If the evaluated level is <c>Level.OFF</c> then result is <c>false</c> regardless of the
+	///                   threshold.
+	///                   </para>
+	///                   </description></item>
+	///
+	///                   <item><description>
+	///                   <para>
+	///                   If the threshold is <c>Level.ALL</c> and the evaluated level is not <c>Level.OFF</c>
+	///                   the result is <c>true</c>.
+	///                   </para>
+	///                   </description></item>
+	///
+	///                   <item><description>
+	///                   <para>
+	///                   Otherwise, the evaluated level <c>Level.intValue()</c> must be greater or equal to the
+	///                   threshold.
+	///                   </para>
+	///                   </description></item>
+	///                   </list>
+	/// </returns>
 	public static bool IsLoggable(Level level, Level threshold) {
 		if ((level == null) || (threshold == null)) {
 			return false;

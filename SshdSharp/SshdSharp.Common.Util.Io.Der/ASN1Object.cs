@@ -23,9 +23,6 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ASN1Object {
 	// Constructed Flag
 	public const byte CONSTRUCTED = 0x20;
@@ -151,12 +148,9 @@ public class ASN1Object {
 		}
 	}
 
-	/*
-	 * Get the value as {@link BigInteger}
-	 *
-	 * @return             BigInteger
-	 * @throws IOException if type not an {@link ASN1Type#INTEGER}
-	 */
+	/// <summary>Get the value as <c>BigInteger</c></summary>
+	/// <returns>BigInteger</returns>
+	/// <exception cref="System.IO.IOException">if type not an <see cref="ASN1Type.INTEGER"/></exception>
 	public virtual BigInteger AsInteger() {
 		ASN1Type typeValue = ObjType;
 		if (ASN1Type.INTEGER.Equals(typeValue)) {
@@ -172,12 +166,9 @@ public class ASN1Object {
 		return new BigInteger(PureValueBytes);
 	}
 
-	/*
-	 * Get value as string. Most strings are treated as Latin-1.
-	 *
-	 * @return             Java string
-	 * @throws IOException if
-	 */
+	/// <summary>Get value as string. Most strings are treated as Latin-1.</summary>
+	/// <returns>Java string</returns>
+	/// <exception cref="System.IO.IOException">if</exception>
 	public virtual string AsString() {
 		ASN1Type type = ObjType;
 		if (type == null) {

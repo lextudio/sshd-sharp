@@ -47,9 +47,6 @@ using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using VersionProperties = SshdSharp.Common.Config.VersionProperties;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractFactoryManager : AbstractKexFactoryManager, FactoryManager {
 	protected internal global::SshdSharp.Common.Io.IoServiceFactoryFactory ioServiceFactoryFactory;
 

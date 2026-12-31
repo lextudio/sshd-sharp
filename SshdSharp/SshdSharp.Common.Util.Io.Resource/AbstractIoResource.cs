@@ -20,12 +20,8 @@ namespace SshdSharp.Common.Util.Io.Resource;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @param  <T> Type of resource
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
+/// <typeparam name="T">Type of resource</typeparam>
 public abstract class AbstractIoResource<T> : IoResource<T> {
 	internal readonly System.Type resourceType;
 

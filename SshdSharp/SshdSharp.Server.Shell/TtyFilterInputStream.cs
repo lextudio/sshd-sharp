@@ -24,11 +24,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 
-/*
- * Handles the input while taking into account the {@link PtyMode}s for handling CR / LF
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Handles the input while taking into account the <see cref="PtyMode"/>s for handling CR / LF</summary>
 public class TtyFilterInputStream : FilterInputStream {
 	public static readonly Set<PtyMode> INPUT_OPTIONS = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.ONLCR, PtyMode.OCRNL, PtyMode.ONLRET, PtyMode.ONOCR));
 

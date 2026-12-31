@@ -21,10 +21,7 @@ namespace SshdSharp.Client.Auth.Pubkey;
 using Sharpen;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 
-/*
- * @param  <I> Type of {@link PublicKeyIdentity} being iterated
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="I">Type of <see cref="PublicKeyIdentity"/> being iterated</typeparam>
 public abstract class AbstractKeyPairIterator<I> : Iterator<I>, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder where I : PublicKeyIdentity {
 	internal readonly global::SshdSharp.Client.Session.ClientSession session;
 

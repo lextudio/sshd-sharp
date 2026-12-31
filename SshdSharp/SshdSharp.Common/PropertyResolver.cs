@@ -21,16 +21,14 @@ namespace SshdSharp.Common;
 using Sharpen;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-/*
- * Indicates an entity that can be configured using properties. The properties are simple name-value pairs where the
- * actual value type depends on the property. Some automatic conversions may be available - e.g., from a string to a
- * numeric or {@code boolean} value, or from {@code int} to {@code long}, etc.. <B>Note:</B> implementations may decide
- * to use case <U>insensitive</U> property names, therefore it is <U><B>highly discouraged</B></U> to use names that
- * differ from each other only in case sensitivity. Also, implementations may choose to trim whitespaces, thus such are
- * also highly discouraged.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Indicates an entity that can be configured using properties. The properties are simple name-value pairs where the
+/// actual value type depends on the property. Some automatic conversions may be available - e.g., from a string to a
+/// numeric or <c>boolean</c> value, or from <c>int</c> to <c>long</c>, etc.. Note: implementations may decide
+/// to use case insensitive property names, therefore it is highly discouraged to use names that
+/// differ from each other only in case sensitivity. Also, implementations may choose to trim whitespaces, thus such are
+/// also highly discouraged.
+/// </summary>
 public interface PropertyResolver {
 	internal sealed class PropertyResolver_1 : PropertyResolver {
 		internal PropertyResolver_1() {
@@ -49,36 +47,35 @@ public interface PropertyResolver {
 		}
 	}
 
-	/*
-	 * An &quot;empty&quot; resolver with no properties and no parent
-	 */
+	/// <summary>An &quot;empty&quot; resolver with no properties and no parent</summary>
 	public static readonly PropertyResolver EMPTY = new PropertyResolver_1();
 
-	/*
-	 * @return The parent resolver that can be used to query for missing properties - {@code null} if no parent
-	 */
+	/// <summary>
+	/// The parent resolver that can be used to query for missing properties - <c>null</c> if no parent
+	/// </summary>
+	/// <value>
+	/// The parent resolver that can be used to query for missing properties - <c>null</c> if no parent
+	/// </value>
 	PropertyResolver ParentPropertyResolver { get; }
 
-	/*
-	 * <P>
-	 * A map of properties that can be used to configure the SSH server or client. This map will never be changed by
-	 * either the server or client and is not supposed to be changed at runtime (changes are not bound to have any
-	 * effect on a running client or server), though it may affect the creation of sessions later as these values are
-	 * usually not cached.
-	 * </P>
-	 *
-	 * <P>
-	 * <B>Note:</B> the <U>type</U> of the mapped property should match the expected configuration value type -
-	 * {@code Long, Integer, Boolean,
-	 * String}, etc.... If it doesn't, the {@code toString()} result of the mapped value is used to convert it to the
-	 * required type. E.g., if the mapped value is the <U>string</U> &quot;1234&quot; and the expected value is a
-	 * {@code long} then it will be parsed into one. Also, if the mapped value is an {@code Integer} but a {@code long}
-	 * is expected, then it will be converted into one.
-	 * </P>
-	 *
-	 * @return a valid <code>Map</code> containing configuration values, never {@code null}. <b>Note:</b> may be
-	 *         immutable.
-	 */
+	/// <summary>
+	/// A map of properties that can be used to configure the SSH server or client. This map will never be changed by
+	/// either the server or client and is not supposed to be changed at runtime (changes are not bound to have any
+	/// effect on a running client or server), though it may affect the creation of sessions later as these values are
+	/// usually not cached.
+	/// </summary>
+	/// <value>
+	/// a valid <c>Map</c> containing configuration values, never <c>null</c>. Note: may be
+	///         immutable.
+	/// </value>
+	/// <remarks>
+	/// Note: the type of the mapped property should match the expected configuration value type -
+	/// <c>Long, Integer, Boolean,
+	/// String</c>, etc.... If it doesn't, the <c>toString()</c> result of the mapped value is used to convert it to the
+	/// required type. E.g., if the mapped value is the string &quot;1234&quot; and the expected value is a
+	/// <c>long</c> then it will be parsed into one. Also, if the mapped value is an <c>Integer</c> but a <c>long</c>
+	/// is expected, then it will be converted into one.
+	/// </remarks>
 	Map<string, object> Properties { get; }
 
 	bool IsEmpty() {

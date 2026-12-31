@@ -26,9 +26,6 @@ using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteAr
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class OpenSSHRSAPrivateKeyDecoder : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<RSAPublicKey, RSAPrivateKey>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<RSAPublicKey, RSAPrivateKey> {
 	public static readonly BigInteger DEFAULT_PUBLIC_EXPONENT = KeyUtils.DEFAULT_RSA_PUBLIC_EXPONENT;
 

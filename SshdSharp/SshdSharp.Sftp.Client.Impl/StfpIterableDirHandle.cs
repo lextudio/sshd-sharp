@@ -27,10 +27,8 @@ public class StfpIterableDirHandle : SftpClientHolder, Iterable<SftpClient.DirEn
 
 	private readonly SftpClient.Handle handle;
 
-	/*
-	 * @param client The {@link SftpClient} to use for iteration
-	 * @param handle The remote directory {@link Handle}
-	 */
+	/// <param name="client">The <see cref="SftpClient"/> to use for iteration</param>
+	/// <param name="handle">The remote directory <see cref="SftpClient.Handle"/></param>
 	public StfpIterableDirHandle(SftpClient client, SftpClient.Handle handle) {
 		this.client = Objects.RequireNonNull<SftpClient>(client, "No client instance");
 		this.handle = handle;
@@ -38,9 +36,8 @@ public class StfpIterableDirHandle : SftpClientHolder, Iterable<SftpClient.DirEn
 
 	public SftpClient Client => client;
 
-	/*
-	 * @return The remote directory {@link Handle}
-	 */
+	/// <summary>The remote directory <see cref="SftpClient.Handle"/></summary>
+	/// <value>The remote directory <see cref="SftpClient.Handle"/></value>
 	public SftpClient.Handle Handle => handle;
 
 	public virtual SftpDirEntryIterator Iterator() {

@@ -20,15 +20,9 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface CommandDirectErrorStreamAware {
-	/*
-	 * Set the error stream that can be used by the shell to write its errors.
-	 *
-	 * @param err The {@link OutputStream} used by the shell to write its errors
-	 */
+	/// <summary>Set the error stream that can be used by the shell to write its errors.</summary>
+	/// <param name="err">The <c>OutputStream</c> used by the shell to write its errors</param>
 	void SetErrorStream(OutputStream err);
 }
 

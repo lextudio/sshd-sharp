@@ -27,41 +27,40 @@ using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
 using ServerSignatureAlgorithms = SshdSharp.Common.Kex.Extension.Parser.ServerSignatureAlgorithms;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * A basic default implementation of a server-side {@link KexExtensionHandler} handling the
- * {@link ServerSignatureAlgorithms} KEX extension.
- *
- * @see <a href="https://tools.ietf.org/html/rfc8308">RFC 8308</a>
- */
+/// <summary>
+/// A basic default implementation of a server-side <see cref="KexExtensionHandler"/> handling the
+/// <see cref="ServerSignatureAlgorithms"/> KEX extension.
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc8308"/>
 public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensionHandler {
-	/* Default singleton instance. */
+	/// <summary>Default singleton instance.</summary>
 	public static readonly DefaultServerKexExtensionHandler INSTANCE = new DefaultServerKexExtensionHandler();
 
-	/*
-	 * Session {@link AttributeKey} storing whether the client requested to get the EXT_INFO message. Possible values
-	 * are:
-	 * <dl>
-	 * <dt>{@code null}</dt>
-	 * <dd>Unknown. We have not yet received the client's KEX proposal. Do not send the message.</dd>
-	 * <dt>{@code Boolean.TRUE}</dt>
-	 * <dd>We have received the client's KEX proposal, and the client has requested to get the EXT_INFO message.</dd>
-	 * <dt>{@code Boolean.FALSE}</dt>
-	 * <dd>We have received the client's KEX proposal, and the client did not request to get the EXT_INFO message. Do
-	 * not send the message.</dd>
-	 * </dl>
-	 */
+	/// <summary>
+	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing whether the client requested to get the EXT_INFO message. Possible values
+	/// are:
+	/// </summary>
+	/// <remarks>
+	/// <c>null</c>
+	/// Unknown. We have not yet received the client's KEX proposal. Do not send the message.
+	/// <c>Boolean.TRUE</c>
+	/// We have received the client's KEX proposal, and the client has requested to get the EXT_INFO message.
+	/// <c>Boolean.FALSE</c>
+	/// We have received the client's KEX proposal, and the client did not request to get the EXT_INFO message. Do
+	/// not send the message.
+	/// </remarks>
 	public static readonly AttributeRepository.AttributeKey<bool?> CLIENT_REQUESTED_EXT_INFO = new AttributeRepository.AttributeKey<bool?>();
 
-	/*
-	 * Session {@link AttributeKey} storing whether the server sent an EXT_INFO message at {@link KexPhase#NEWKEYS}. A
-	 * server is supposed to send the message at that point only on the very first NEWKEYS message. Possible values are:
-	 * <dl>
-	 * <dt>{@code null} or {@code Boolean.FALSE}</dt>
-	 * <dd>The EXT_INFO message at {@link KexPhase#NEWKEYS} was not done yet.</dd>
-	 * <dt>{@code Boolean.TRUE}</dt>
-	 * <dd>The EXT_INFO message at {@link KexPhase#NEWKEYS} was done.</dd>
-	 * </dl>
-	 */
+	/// <summary>
+	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing whether the server sent an EXT_INFO message at <see cref="KexExtensionHandler.KexPhase.NEWKEYS"/>. A
+	/// server is supposed to send the message at that point only on the very first NEWKEYS message. Possible values are:
+	/// </summary>
+	/// <remarks>
+	/// <c>null</c> or <c>Boolean.FALSE</c>
+	/// The EXT_INFO message at <see cref="KexExtensionHandler.KexPhase.NEWKEYS"/> was not done yet.
+	/// <c>Boolean.TRUE</c>
+	/// The EXT_INFO message at <see cref="KexExtensionHandler.KexPhase.NEWKEYS"/> was done.
+	/// </remarks>
 	public static readonly AttributeRepository.AttributeKey<bool?> EXT_INFO_SENT_AT_NEWKEYS = new AttributeRepository.AttributeKey<bool?>();
 
 	public DefaultServerKexExtensionHandler() {
@@ -116,18 +115,17 @@ public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensio
 		}
 	}
 
-	/*
-	 * Collects extension info records, handing them off to the given {@code marshaller} for writing into an
-	 * {@link KexExtensions#SSH_MSG_EXT_INFO} message.
-	 * <p>
-	 * This default implementation marshals a {@link ServerSignatureAlgorithms} extension if the {@code phase} is
-	 * {@link KexPhase#NEWKEYS}.
-	 * </p>
-	 *
-	 * @param session    {@link Session} to send the KEX extension information for
-	 * @param phase      {@link KexPhase} of the SSH protocol
-	 * @param marshaller {@link BiConsumer} writing the extensions into an SSH message
-	 */
+	/// <summary>
+	/// Collects extension info records, handing them off to the given <c>marshaller</c> for writing into an
+	/// <see cref="KexExtensions.SSH_MSG_EXT_INFO"/> message.
+	/// </summary>
+	/// <param name="session"><see cref="Session"/> to send the KEX extension information for</param>
+	/// <param name="phase"><see cref="KexExtensionHandler.KexPhase"/> of the SSH protocol</param>
+	/// <param name="marshaller"><c>BiConsumer</c> writing the extensions into an SSH message</param>
+	/// <remarks>
+	/// This default implementation marshals a <see cref="ServerSignatureAlgorithms"/> extension if the <c>phase</c> is
+	/// <see cref="KexExtensionHandler.KexPhase.NEWKEYS"/>.
+	/// </remarks>
 	public virtual void CollectExtensions(Session session, KexExtensionHandler.KexPhase phase, BiConsumer<string, object> marshaller) {
 		if (phase == KexExtensionHandler.KexPhase.NEWKEYS) {
 			Collection<string> algorithms = session.SignatureFactoriesNames;

@@ -26,6 +26,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using CurveSizeIndicator = SshdSharp.Common.Kex.CurveSizeIndicator;
 using DHFactory = SshdSharp.Common.Kex.DHFactory;
+using DHG = SshdSharp.Common.Kex.DHG;
 using Digest = SshdSharp.Common.Digest.Digest;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
@@ -40,12 +41,10 @@ using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Base class for DHG key exchange algorithms. Implementations will only have to configure the required data on the
- * {@link org.apache.sshd.common.kex.DHG} class in the {@link #getDH()} method.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Base class for DHG key exchange algorithms. Implementations will only have to configure the required data on the
+/// <see cref="DHG"/> class in the <see cref="DHGClient.DH"/> method.
+/// </summary>
 public class DHGClient : AbstractDHClientKeyExchange {
 	protected internal readonly DHFactory factory;
 

@@ -22,13 +22,8 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class VersionProperties {
-	/*
-	 * Property used to hold the reported version
-	 */
+	/// <summary>Property used to hold the reported version</summary>
 	public const string REPORTED_VERSION = "sshd-version";
 
 	internal sealed class LazyVersionPropertiesHolder {
@@ -88,9 +83,9 @@ public sealed class VersionProperties {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @return A case <u>insensitive</u> un-modifiable {@link NavigableMap} of the {@code sshd-version.properties} data
-	 */
+	/// <returns>
+	/// A case insensitive un-modifiable <c>NavigableMap</c> of the <c>sshd-version.properties</c> data
+	/// </returns>
 	public static NavigableMap<string, string> GetVersionProperties() {
 		return VersionProperties.LazyVersionPropertiesHolder.PROPERTIES;
 	}

@@ -51,11 +51,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpointsProvider {
 	public abstract class TcpipFactory : ChannelFactory, ExecutorServiceCarrier {
 		internal readonly TcpForwardingFilter.Type type;
@@ -204,11 +200,10 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		return f;
 	}
 
-	/*
-	 * Retrieves the {@link ChannelToPortHandler}. This is {@code null} when the forwarding connection is not open.
-	 *
-	 * @return the port handler, if set, or {@code null} otherwise
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="ChannelToPortHandler"/>. This is <c>null</c> when the forwarding connection is not open.
+	/// </summary>
+	/// <value>the port handler, if set, or <c>null</c> otherwise</value>
 	public virtual ChannelToPortHandler Port => port;
 
 	protected internal override bool MayWrite() {

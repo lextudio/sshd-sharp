@@ -24,11 +24,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 
-/*
- * Watches for changes in a configuration file and automatically reloads any changes
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Watches for changes in a configuration file and automatically reloads any changes</summary>
 public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntryResolver {
 	private readonly AtomicReference<HostConfigEntryResolver> delegateHolder = new AtomicReference<HostConfigEntryResolver>(HostConfigEntryResolver.EMPTY);
 

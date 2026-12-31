@@ -29,11 +29,7 @@ using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Implements forwarding messages received from a channel to a port in TCP/IP port forwarding.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements forwarding messages received from a channel to a port in TCP/IP port forwarding.</summary>
 public class ChannelToPortHandler : AbstractLoggingBean {
 	private readonly IoSession port;
 
@@ -44,44 +40,36 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 		this.channel = Objects.RequireNonNull<Channel>(channel, "No Channel");
 	}
 
-	/*
-	 * Retrieves the {@link IoSession} for the port connection.
-	 *
-	 * @return the {@link IoSession}, never {@code null}
-	 */
+	/// <summary>Retrieves the <see cref="IoSession"/> for the port connection.</summary>
+	/// <value>the <see cref="IoSession"/>, never <c>null</c></value>
 	public virtual IoSession PortSession => port;
 
-	/*
-	 * Perform appropriate actions on the port session when the channel received an SSH_MSG_CHANNEL_EOF message.
-	 *
-	 * @throws IOException
-	 */
+	/// <summary>
+	/// Perform appropriate actions on the port session when the channel received an SSH_MSG_CHANNEL_EOF message.
+	/// </summary>
+	/// <exception cref="System.IO.IOException"></exception>
 	public virtual void HandleEof() {
 		// Forward the EOF out to whatever is connected to the port by shutting down the output stream.
 		port.ShutdownOutputStream();
 	}
 
-	/*
-	 * Write data to the port directly without adjusting the channel window.
-	 *
-	 * @param  buffer      data to write to the port
-	 * @return             an {@link IoWriteFuture} fulfilled once the data has been written
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Write data to the port directly without adjusting the channel window.</summary>
+	/// <param name="buffer">data to write to the port</param>
+	/// <returns>an <see cref="IoWriteFuture"/> fulfilled once the data has been written</returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual IoWriteFuture SendToPort(Buffer buffer) {
 		return port.WriteBuffer(buffer);
 	}
 
-	/*
-	 * Forwards data received on the SSH channel to the port and adjust the channel window once the data has been
-	 * written.
-	 *
-	 * @param  cmd         the SSH command, typically @link SshConstants#SSH_MSG_CHANNEL_DATA}, used for logging only
-	 * @param  data        to forward
-	 * @param  off         offset in {@code data} of the start of the data to forward
-	 * @param  len         number of bytes to forward
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>
+	/// Forwards data received on the SSH channel to the port and adjust the channel window once the data has been
+	/// written.
+	/// </summary>
+	/// <param name="cmd">the SSH command, typically @link SshConstants#SSH_MSG_CHANNEL_DATA}, used for logging only</param>
+	/// <param name="data">to forward</param>
+	/// <param name="off">offset in <c>data</c> of the start of the data to forward</param>
+	/// <param name="len">number of bytes to forward</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void SendToPort(byte cmd, byte[] data, int off, long len) {
 		ValidateUtils.CheckTrue(len <= Integer.MAX_VALUE, "Data length exceeds int boundaries: %d", len);
 		Buffer buf = ByteArrayBuffer.GetCompactClone(data, off, (int)len);

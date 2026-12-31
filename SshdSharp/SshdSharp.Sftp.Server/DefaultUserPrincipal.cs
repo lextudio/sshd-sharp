@@ -20,9 +20,6 @@ namespace SshdSharp.Sftp.Server;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultUserPrincipal : PrincipalBase, UserPrincipal {
 	public DefaultUserPrincipal(string name) : base(name) {
 	}

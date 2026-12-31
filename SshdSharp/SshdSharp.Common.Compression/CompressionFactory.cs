@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Compression;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 // CHECKSTYLE:OFF
 public interface CompressionFactory : global::SshdSharp.Common.BuiltinFactory<Compression>, CompressionInformation {
 }

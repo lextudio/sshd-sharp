@@ -21,11 +21,7 @@ namespace SshdSharp.Common.Mac;
 using Sharpen;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * Base class for <code>Mac</code> implementations based on the JCE provider.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base class for <c>Mac</c> implementations based on the JCE provider.</summary>
 public class BaseMac : Mac {
 	private readonly string algorithm;
 

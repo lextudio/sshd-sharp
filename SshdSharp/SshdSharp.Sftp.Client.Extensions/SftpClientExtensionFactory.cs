@@ -24,9 +24,6 @@ using ParserUtils = SshdSharp.Sftp.Common.Extensions.ParserUtils;
 using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SftpClientExtensionFactory : NamedResource {
 	SftpClientExtension Create(SftpClient client, RawSftpClient raw) {
 		Map<string, byte[]> extensions = client.ServerExtensions;

@@ -21,14 +21,7 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 using Sharpen;
 using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 
-/*
- * Implements the &quot;statvfs@openssh.com&quot; extension command
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF=
- *         "http://cvsweb.openbsd.org/cgi-bin/cvsweb/~checkout~/src/usr.bin/ssh/PROTOCOL?rev=1.28&content-type=text/plain">OpenSSH
- *         section 3.4</A>
- */
+/// <summary>Implements the &quot;statvfs@openssh.com&quot; extension command</summary>
 public interface OpenSSHStatPathExtension : SftpClientExtension {
 	OpenSSHStatExtensionInfo Stat(string path);
 }

@@ -20,12 +20,10 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 
-/*
- * Special exception returned by {@link AbstractSession#getSession(org.apache.sshd.common.io.IoSession, boolean)} to
- * indicate that there is no currently attached SSH session
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Special exception returned by <see cref="AbstractSession.GetSession"/> to
+/// indicate that there is no currently attached SSH session
+/// </summary>
 public class MissingAttachedSessionException : System.InvalidOperationException {
 	public MissingAttachedSessionException(string s) : base(s) {
 	}

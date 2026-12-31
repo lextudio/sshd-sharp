@@ -25,11 +25,7 @@ using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Handler for &quot;keepalive@xxx&quot; global request.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Handler for &quot;keepalive@xxx&quot; global request.</summary>
 public class KeepAliveHandler : AbstractConnectionServiceRequestHandler {
 	public static readonly KeepAliveHandler INSTANCE = new KeepAliveHandler();
 

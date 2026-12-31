@@ -23,9 +23,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SftpException = SshdSharp.Sftp.Common.SftpException;
 
-/*
- * A representation of a SSH_FXP_STATUS record.
- */
+/// <summary>A representation of a SSH_FXP_STATUS record.</summary>
 public sealed class SftpStatus {
 	private readonly int statusCode;
 

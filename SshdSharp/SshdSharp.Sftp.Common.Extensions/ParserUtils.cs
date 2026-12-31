@@ -29,10 +29,6 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PosixRenameExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.PosixRenameExtensionParser;
 using StatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.StatVfsExtensionParser;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH - section 3.4</A>
- */
 public sealed class ParserUtils {
 	public static readonly Collection<ExtensionParser<object>> BUILT_IN_PARSERS = Collections.UnmodifiableList<ExtensionParser<object>>(Arrays.AsList<ExtensionParser<object>>(VendorIdParser.INSTANCE, NewlineParser.INSTANCE, VersionsParser.INSTANCE, SupportedParser.INSTANCE, Supported2Parser.INSTANCE, AclSupportedParser.INSTANCE, FilenameCharsetParser.INSTANCE, PosixRenameExtensionParser.INSTANCE, StatVfsExtensionParser.INSTANCE, FstatVfsExtensionParser.INSTANCE, HardLinkExtensionParser.INSTANCE, FsyncExtensionParser.INSTANCE, LSetStatExtensionParser.INSTANCE, LimitsExtensionParser.INSTANCE));
 
@@ -42,10 +38,8 @@ public sealed class ParserUtils {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @param  parser The {@link ExtensionParser} to register
-	 * @return        The replaced parser (by name) - {@code null} if no previous parser for this extension name
-	 */
+	/// <param name="parser">The <see cref="ExtensionParser{T}"/> to register</param>
+	/// <returns>The replaced parser (by name) - <c>null</c> if no previous parser for this extension name</returns>
 	public static ExtensionParser<object> RegisterParser(ExtensionParser<object> parser) {
 		Objects.RequireNonNull<ExtensionParser<object>>(parser, "No parser instance");
 		lock (PARSERS_MAP) {
@@ -53,10 +47,10 @@ public sealed class ParserUtils {
 		}
 	}
 
-	/*
-	 * @param  name The extension name - ignored if {@code null}/empty
-	 * @return      The removed {@link ExtensionParser} - {@code null} if none registered for this extension name
-	 */
+	/// <param name="name">The extension name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The removed <see cref="ExtensionParser{T}"/> - <c>null</c> if none registered for this extension name
+	/// </returns>
 	public static ExtensionParser<object> UnregisterParser(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -66,10 +60,10 @@ public sealed class ParserUtils {
 		}
 	}
 
-	/*
-	 * @param  name The extension name - ignored if {@code null}/empty
-	 * @return      The registered {@link ExtensionParser} - {@code null} if none registered for this extension name
-	 */
+	/// <param name="name">The extension name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The registered <see cref="ExtensionParser{T}"/> - <c>null</c> if none registered for this extension name
+	/// </returns>
 	public static ExtensionParser<object> GetRegisteredParser(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -123,14 +117,14 @@ public sealed class ParserUtils {
 		return result;
 	}
 
-	/*
-	 * @param  extensions The received extensions in encoded form
-	 * @return            A {@link Map} of all the successfully decoded extensions where key=extension name (same as in
-	 *                    the original map), value=the decoded extension value. Extensions for which there is no
-	 *                    registered parser are <U>ignored</U>
-	 * @see               #getRegisteredParser(String)
-	 * @see               ExtensionParser#parse(byte[])
-	 */
+	/// <param name="extensions">The received extensions in encoded form</param>
+	/// <returns>
+	/// A <c>Map</c> of all the successfully decoded extensions where key=extension name (same as in
+	///                    the original map), value=the decoded extension value. Extensions for which there is no
+	///                    registered parser are ignored
+	/// </returns>
+	/// <seealso cref="ParserUtils.GetRegisteredParser"/>
+	/// <seealso cref="ExtensionParser{T}.Parse"/>
 	public static Map<string, object> Parse(Map<string, byte[]> extensions) {
 		if (MapEntryUtils.IsEmpty(extensions)) {
 			return Collections.EmptyMap<string, object>();

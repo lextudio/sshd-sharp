@@ -26,12 +26,7 @@ using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * Implements the &quot;copy-file&quot; extension
- *
- * @see    <A HREF="http://tools.ietf.org/id/draft-ietf-secsh-filexfer-extensions-00.txt">DRFAT 00 - section 6</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements the &quot;copy-file&quot; extension</summary>
 public class CopyFileExtensionImpl : AbstractSftpClientExtension, CopyFileExtension {
 	public CopyFileExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.EXT_COPY_FILE, client, raw, extra) {
 	}

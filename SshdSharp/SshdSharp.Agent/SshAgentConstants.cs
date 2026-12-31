@@ -22,10 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.agent">OpenSSH agent protocol</A>
- */
 public sealed class SshAgentConstants {
 	// Generic replies from agent to client
 	public const byte SSH_AGENT_FAILURE = 5;
@@ -114,13 +110,12 @@ public sealed class SshAgentConstants {
 		}
 	}
 
-	/*
-	 * Converts a command value to a user-friendly name
-	 *
-	 * @param  cmd The command value
-	 * @return     The user-friendly name - if not one of the defined {@code SSH2_AGENT} values then returns the string
-	 *             representation of the command's value
-	 */
+	/// <summary>Converts a command value to a user-friendly name</summary>
+	/// <param name="cmd">The command value</param>
+	/// <returns>
+	/// The user-friendly name - if not one of the defined <c>SSH2_AGENT</c> values then returns the string
+	///             representation of the command's value
+	/// </returns>
 	public static string GetCommandMessageName(int cmd) {
 		string name = SshAgentConstants.LazyMessagesMapHolder.MESSAGES_MAP.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {

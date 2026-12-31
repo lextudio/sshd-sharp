@@ -22,22 +22,21 @@ using Sharpen;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @param  <PUB> Generic {@link PublicKey} type
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">Generic <c>PublicKey</c> type</typeparam>
 public interface PublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this command - may be {@code null} if
-	 *                                  not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  keyType                  The {@code OpenSSH} reported key type
-	 * @param  keyData                  The key data bytes in {@code OpenSSH} format (after BASE64 decoding) - ignored
-	 *                                  if {@code null}/empty
-	 * @param  headers                  Any headers that may have been available when data was read
-	 * @return                          The decoded {@link PublicKey} - or {@code null} if no data
-	 * @throws IOException              If failed to decode the key
-	 * @throws GeneralSecurityException If failed to generate the key
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	///                                  not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="keyType">The <c>OpenSSH</c> reported key type</param>
+	/// <param name="keyData">
+	/// The key data bytes in <c>OpenSSH</c> format (after BASE64 decoding) - ignored
+	///                                  if <c>null</c>/empty
+	/// </param>
+	/// <param name="headers">Any headers that may have been available when data was read</param>
+	/// <returns>The decoded <c>PublicKey</c> - or <c>null</c> if no data</returns>
+	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	PUB DecodePublicKey(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		return DecodePublicKey(session, keyType, keyData, 0, NumberUtils.Length(keyData), headers);
 	}
@@ -54,16 +53,18 @@ public interface PublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
 
 	PUB DecodePublicKeyByType(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers);
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this command - may be {@code null} if
-	 *                                  not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  keyType                  The reported / encode key type
-	 * @param  keyData                  The key data bytes stream positioned after the key type decoding and making sure
-	 *                                  it is one of the supported types
-	 * @param  headers                  Any headers that may have been available when data was read
-	 * @return                          The decoded {@link PublicKey}
-	 * @throws IOException              If failed to read from the data stream
-	 * @throws GeneralSecurityException If failed to generate the key
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	///                                  not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="keyType">The reported / encode key type</param>
+	/// <param name="keyData">
+	/// The key data bytes stream positioned after the key type decoding and making sure
+	///                                  it is one of the supported types
+	/// </param>
+	/// <param name="headers">Any headers that may have been available when data was read</param>
+	/// <returns>The decoded <c>PublicKey</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to read from the data stream</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	PUB DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers);
 }

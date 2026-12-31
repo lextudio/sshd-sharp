@@ -51,6 +51,7 @@ using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using IoConnectFuture = SshdSharp.Common.Io.IoConnectFuture;
 using IoConnector = SshdSharp.Common.Io.IoConnector;
 using IoSession = SshdSharp.Common.Io.IoSession;
+using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using MultiKeyIdentityProvider = SshdSharp.Common.Keyprovider.MultiKeyIdentityProvider;
 using NamedResource = SshdSharp.Common.NamedResource;
@@ -68,74 +69,63 @@ using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * <P>
- * Entry point for the client side of the SSH protocol.
- * </P>
- *
- * <P>
- * The default configured client can be created using the {@link #setUpDefaultClient()}. The next step is to configure
- * and then start the client using the {@link #start()} method.
- * </P>
- *
- * <P>
- * Sessions can then be created using on of the {@link #connect(String, String, int)} or
- * {@link #connect(String, java.net.SocketAddress)} methods.
- * </P>
- *
- * <P>
- * The client can be stopped any time using the {@link #stop()} method.
- * </P>
- *
- * <P>
- * Following is an example of using the {@code SshClient}:
- * </P>
- *
- * <pre>
- * <code>
- * try (SshClient client = SshClient.setUpDefaultClient()) {
- *      ...further configuration of the client...
- *      client.start();
- *
- *      try (ClientSession session = client.connect(login, host, port)
- *                  .verify(...timeout...)
- *                  .getSession()) {
- *          session.addPasswordIdentity(password);
- *          session.auth().verify(...timeout...);
- *
- *          try (ClientChannel channel = session.createChannel(ClientChannel.CHANNEL_SHELL)) {
- *              channel.setIn(new NoCloseInputStream(System.in));
- *              channel.setOut(new NoCloseOutputStream(System.out));
- *              channel.setErr(new NoCloseOutputStream(System.err));
- *              channel.open();
- *              channel.waitFor(ClientChannel.CLOSED, 0);
- *          } finally {
- *              session.close(false);
- *          }
- *    } finally {
- *        client.stop();
- *    }
- * }
- * </code>
- * </pre>
- *
- * <B>Note</B>: the idea is to have <U>one</U> {@code SshClient} instance for the entire application and re-use it
- * repeatedly in order to create as many sessions as necessary - possibly with different hosts, ports, users, passwords,
- * etc. - including <U>concurrently</U>. In other words, except for exceptional cases, it is recommended to initialize
- * one instance of {@code SshClient} for the application and then use throughout - including for multi-threading. As
- * long as the {@code SshClient} is not re-configured it should be multi-thread safe regardless of the target session
- * being created.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Entry point for the client side of the SSH protocol.</summary>
+/// <remarks>
+/// <para>
+/// The default configured client can be created using the <see cref="SshClient.SetUpDefaultClient"/>. The next step is to configure
+/// and then start the client using the <see cref="SshClient.Start"/> method.
+/// </para>
+///
+/// <para>
+/// Sessions can then be created using on of the <see cref="ClientSessionCreator.Connect"/> or
+/// <see cref="ClientSessionCreator.Connect"/> methods.
+/// </para>
+///
+/// <para>
+/// The client can be stopped any time using the <see cref="SshClient.Stop"/> method.
+/// </para>
+///
+/// <para>
+/// Following is an example of using the <c>SshClient</c>:
+/// </para>
+///
+/// <code>
+/// try (SshClient client = SshClient.setUpDefaultClient()) {
+///      ...further configuration of the client...
+///      client.start();
+///
+///      try (ClientSession session = client.connect(login, host, port)
+///                  .verify(...timeout...)
+///                  .getSession()) {
+///          session.addPasswordIdentity(password);
+///          session.auth().verify(...timeout...);
+///
+///          try (ClientChannel channel = session.createChannel(ClientChannel.CHANNEL_SHELL)) {
+///              channel.setIn(new NoCloseInputStream(System.in));
+///              channel.setOut(new NoCloseOutputStream(System.out));
+///              channel.setErr(new NoCloseOutputStream(System.err));
+///              channel.open();
+///              channel.waitFor(ClientChannel.CLOSED, 0);
+///          } finally {
+///              session.close(false);
+///          }
+///    } finally {
+///        client.stop();
+///    }
+/// }
+/// </code>
+///
+/// Note: the idea is to have one <c>SshClient</c> instance for the entire application and re-use it
+/// repeatedly in order to create as many sessions as necessary - possibly with different hosts, ports, users, passwords,
+/// etc. - including concurrently. In other words, except for exceptional cases, it is recommended to initialize
+/// one instance of <c>SshClient</c> for the application and then use throughout - including for multi-threading. As
+/// long as the <c>SshClient</c> is not re-configured it should be multi-thread safe regardless of the target session
+/// being created.
+/// </remarks>
 public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 	public static readonly global::SshdSharp.Common.Factory<SshClient> DEFAULT_SSH_CLIENT_FACTORY = new global::SshdSharp.Common.FactoryLambda<SshClient>(() => new SshClient());
 
-	/*
-	 * Default user authentication preferences if not set
-	 *
-	 * @see <A HREF="http://linux.die.net/man/5/ssh_config">ssh_config(5) - PreferredAuthentications</A>
-	 */
+	/// <summary>Default user authentication preferences if not set</summary>
 	public static readonly List<UserAuthFactory> DEFAULT_USER_AUTH_FACTORIES = Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(UserAuthPublicKeyFactory.INSTANCE, UserAuthKeyboardInteractiveFactory.INSTANCE, UserAuthPasswordFactory.INSTANCE)));
 
 	public static readonly List<ServiceFactory> DEFAULT_SERVICE_FACTORIES = Collections.UnmodifiableList<ServiceFactory>(Arrays.AsList<ServiceFactory>(ClientUserAuthServiceFactory.INSTANCE, ClientConnectionServiceFactory.INSTANCE));
@@ -379,9 +369,9 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 
 	public virtual bool IsStarted => started.Get();
 
-	/*
-	 * Starts the SSH client and can start creating sessions using it. Ignored if already {@link #isStarted() started}.
-	 */
+	/// <summary>
+	/// Starts the SSH client and can start creating sessions using it. Ignored if already <see cref="SshClient.IsStarted">started</see>.
+	/// </summary>
 	public virtual void Start() {
 		if (IsClosed) {
 			throw new System.InvalidOperationException("Can not start the client again");
@@ -779,16 +769,17 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		}
 	}
 
-	/*
-	 * Sets this client's {@link FilePasswordProvider} on the {@link KeyIdentityProvider} if it is an
-	 * {@link AbstractResourceKeyPairProvider} or implements {@link FilePasswordProviderManager} and doesn't have one
-	 * yet. If the given {@code identities} is a {@link MultiKeyIdentityProvider}, the wrapped identity providers are
-	 * set up.
-	 *
-	 * @param  identities {@link KeyIdentityProvider} to set up
-	 * @return            a {@link KeyIdentityProvider} configured with a {@link FilePasswordProvider}
-	 * @see               #getFilePasswordProvider()
-	 */
+	/// <summary>
+	/// Sets this client's <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> on the <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> if it is an
+	/// <c>AbstractResourceKeyPairProvider</c> or implements <see cref="FilePasswordProviderManager"/> and doesn't have one
+	/// yet. If the given <c>identities</c> is a <see cref="MultiKeyIdentityProvider"/>, the wrapped identity providers are
+	/// set up.
+	/// </summary>
+	/// <param name="identities"><see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> to set up</param>
+	/// <returns>
+	/// a <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> configured with a <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/>
+	/// </returns>
+	/// <seealso cref="SshClient.FilePasswordProvider"/>
 	protected internal virtual global::SshdSharp.Common.Keyprovider.KeyIdentityProvider EnsureFilePasswordProvider(global::SshdSharp.Common.Keyprovider.KeyIdentityProvider identities) {
 		if (identities is FilePasswordProviderManager) {
 			FilePasswordProviderManager keyProvider = (FilePasswordProviderManager)identities;
@@ -869,13 +860,12 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		return this.GetType().GetSimpleName() + "[" + Integer.ToHexString(GetHashCode()) + "]";
 	}
 
-	/*
-	 * Setup a default client, starts it and then wraps it as a {@link SimpleClient}
-	 *
-	 * @return The {@link SimpleClient} wrapper. <B>Note:</B> when the wrapper is closed the client is also stopped
-	 * @see    #setUpDefaultClient()
-	 * @see    #wrapAsSimpleClient(SshClient)
-	 */
+	/// <summary>Setup a default client, starts it and then wraps it as a <see cref="SimpleClient"/></summary>
+	/// <returns>
+	/// The <see cref="SimpleClient"/> wrapper. Note: when the wrapper is closed the client is also stopped
+	/// </returns>
+	/// <seealso cref="SshClient.SetUpDefaultClient"/>
+	/// <seealso cref="SshClient.WrapAsSimpleClient"/>
 	public static SimpleClient SetUpDefaultSimpleClient() {
 		SshClient client = SetUpDefaultClient();
 		client.Start();
@@ -918,14 +908,15 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		internal readonly SshClient val_client;
 	}
 
-	/*
-	 * Wraps an {@link SshClient} instance as a {@link SimpleClient}
-	 *
-	 * @param  client The client instance - never {@code null}. <B>Note:</B> client must be started <U>before</U> the
-	 *                simple client wrapper is used.
-	 * @return        The {@link SimpleClient} wrapper. <B>Note:</B> when the wrapper is closed the client is also
-	 *                stopped
-	 */
+	/// <summary>Wraps an <see cref="SshClient"/> instance as a <see cref="SimpleClient"/></summary>
+	/// <param name="client">
+	/// The client instance - never <c>null</c>. Note: client must be started before the
+	///                simple client wrapper is used.
+	/// </param>
+	/// <returns>
+	/// The <see cref="SimpleClient"/> wrapper. Note: when the wrapper is closed the client is also
+	///                stopped
+	/// </returns>
 	public static SimpleClient WrapAsSimpleClient(SshClient client) {
 		Objects.RequireNonNull<SshClient>(client, "No client instance");
 		// wrap the client so that close() is also stop()
@@ -933,57 +924,58 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		return AbstractSimpleClientSessionCreator.Wrap(client, channel);
 	}
 
-	/*
-	 * Setup a default client. The client does not require any additional setup.
-	 *
-	 * @return a newly create {@link SshClient} with default configurations
-	 */
+	/// <summary>Setup a default client. The client does not require any additional setup.</summary>
+	/// <returns>a newly create <see cref="SshClient"/> with default configurations</returns>
 	public static SshClient SetUpDefaultClient() {
 		ClientBuilder builder = ClientBuilder.Builder();
 		return builder.Build();
 	}
 
-	/*
-	 * @param  <C>                      The generic client class
-	 * @param  client                   The {@link SshClient} to updated
-	 * @param  strict                   If {@code true} then files that do not have the required access rights are
-	 *                                  excluded from consideration
-	 * @param  supportedOnly            If {@code true} then ignore identities that are not supported internally
-	 * @param  provider                 A {@link FilePasswordProvider} - may be {@code null} if the loaded keys are
-	 *                                  <U>guaranteed</U> not to be encrypted. The argument to
-	 *                                  {@code FilePasswordProvider#getPassword} is the path of the file whose key is to
-	 *                                  be loaded
-	 * @param  options                  The {@link LinkOption}s to apply when checking for existence
-	 * @return                          The updated <tt>client</tt> instance - provided a non-{@code null}
-	 *                                  {@link KeyPairProvider} was generated
-	 * @throws IOException              If failed to access the file system
-	 * @throws GeneralSecurityException If failed to load the keys
-	 * @see                             #setKeyPairProvider(SshClient, Path, boolean, boolean, FilePasswordProvider,
-	 *                                  LinkOption...)
-	 */
+	/// <typeparam name="C">The generic client class</typeparam>
+	/// <param name="client">The <see cref="SshClient"/> to updated</param>
+	/// <param name="strict">
+	/// If <c>true</c> then files that do not have the required access rights are
+	///                                  excluded from consideration
+	/// </param>
+	/// <param name="supportedOnly">If <c>true</c> then ignore identities that are not supported internally</param>
+	/// <param name="provider">
+	/// A <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	///                                  guaranteed not to be encrypted. The argument to
+	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
+	///                                  be loaded
+	/// </param>
+	/// <param name="options">The <c>LinkOption</c>s to apply when checking for existence</param>
+	/// <returns>
+	/// The updated <c>client</c> instance - provided a non-<c>null</c>
+	///                                  <see cref="KeyPairProvider"/> was generated
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static C SetKeyPairProvider<C>(C client, bool strict, bool supportedOnly, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider, params LinkOption[] options) where C : SshClient {
 		return SetKeyPairProvider<C>(client, PublicKeyEntry.GetDefaultKeysFolderPath(), strict, supportedOnly, provider, options);
 	}
 
-	/*
-	 * @param  <C>                      The generic client class
-	 * @param  client                   The {@link SshClient} to updated
-	 * @param  dir                      The folder to scan for the built-in identities
-	 * @param  strict                   If {@code true} then files that do not have the required access rights are
-	 *                                  excluded from consideration
-	 * @param  supportedOnly            If {@code true} then ignore identities that are not supported internally
-	 * @param  provider                 A {@link FilePasswordProvider} - may be {@code null} if the loaded keys are
-	 *                                  <U>guaranteed</U> not to be encrypted. The argument to
-	 *                                  {@code FilePasswordProvider#getPassword} is the path of the file whose key is to
-	 *                                  be loaded
-	 * @param  options                  The {@link LinkOption}s to apply when checking for existence
-	 * @return                          The updated <tt>client</tt> instance - provided a non-{@code null}
-	 *                                  {@link KeyIdentityProvider} was generated
-	 * @throws IOException              If failed to access the file system
-	 * @throws GeneralSecurityException If failed to load the keys
-	 * @see                             ClientIdentity#loadDefaultKeyPairProvider(Path, boolean, boolean,
-	 *                                  FilePasswordProvider, LinkOption...)
-	 */
+	/// <typeparam name="C">The generic client class</typeparam>
+	/// <param name="client">The <see cref="SshClient"/> to updated</param>
+	/// <param name="dir">The folder to scan for the built-in identities</param>
+	/// <param name="strict">
+	/// If <c>true</c> then files that do not have the required access rights are
+	///                                  excluded from consideration
+	/// </param>
+	/// <param name="supportedOnly">If <c>true</c> then ignore identities that are not supported internally</param>
+	/// <param name="provider">
+	/// A <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	///                                  guaranteed not to be encrypted. The argument to
+	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
+	///                                  be loaded
+	/// </param>
+	/// <param name="options">The <c>LinkOption</c>s to apply when checking for existence</param>
+	/// <returns>
+	/// The updated <c>client</c> instance - provided a non-<c>null</c>
+	///                                  <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> was generated
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static C SetKeyPairProvider<C>(C client, Path dir, bool strict, bool supportedOnly, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider, params LinkOption[] options) where C : SshClient {
 		global::SshdSharp.Common.Keyprovider.KeyIdentityProvider kpp = ClientIdentity.LoadDefaultKeyPairProvider(dir, strict, supportedOnly, provider, options);
 		if (kpp != null) {

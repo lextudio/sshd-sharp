@@ -20,21 +20,14 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * Represents an un-modifiable pair of values
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents an un-modifiable pair of values</summary>
 public sealed class MapEntryUtils {
 	private MapEntryUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @param  <K> The {@link Comparable} key type
-	 * @param  <V> The associated entry value
-	 * @return     A {@link Comparator} for {@link java.util.Map.Entry}-ies that compares the key values
-	 */
+	/// <typeparam name="V">The associated entry value</typeparam>
+	/// <returns>A <c>Comparator</c> for <c>java.util.Map.Entry</c>-ies that compares the key values</returns>
 	public static Comparator<Map.Entry<string, V>> ByKeyEntryComparator<V>() {
 		return new ComparatorLambda<Map.Entry<string, V>>((e1, e2) => e1.GetKey().CompareToOrdinal(e2.GetKey()));
 	}
@@ -211,28 +204,27 @@ public sealed class MapEntryUtils {
 		return !IsEmpty(m);
 	}
 
-	/*
-	 * @param  <V> Type of mapped value
-	 * @return     A {@link Supplier} that returns a <U>new</U> {@link NavigableMap} whenever its {@code get()} method
-	 *             is invoked
-	 */
+	/// <typeparam name="V">Type of mapped value</typeparam>
+	/// <returns>
+	/// A <c>Supplier</c> that returns a new <c>NavigableMap</c> whenever its <c>get()</c> method
+	///             is invoked
+	/// </returns>
 	public static Supplier<NavigableMap<string, V>> CaseInsensitiveMap<V>() {
 		return new SupplierLambda<NavigableMap<string, V>>(() => new TreeMap<string, V>(Strings.CASE_INSENSITIVE_ORDER));
 	}
 
-	/*
-	 * Flips between keys and values of an input map
-	 *
-	 * @param  <K>                      Original map key type
-	 * @param  <V>                      Original map value type
-	 * @param  <M>                      Flipped map type
-	 * @param  map                      The original map to flip
-	 * @param  mapCreator               The creator of the target map
-	 * @param  allowDuplicates          Whether to ignore duplicates on flip
-	 * @return                          The flipped map result
-	 * @throws IllegalArgumentException if <tt>allowDuplicates</tt> is {@code false} and a duplicate value found in the
-	 *                                  original map.
-	 */
+	/// <summary>Flips between keys and values of an input map</summary>
+	/// <typeparam name="K">Original map key type</typeparam>
+	/// <typeparam name="V">Original map value type</typeparam>
+	/// <typeparam name="M">Flipped map type</typeparam>
+	/// <param name="map">The original map to flip</param>
+	/// <param name="mapCreator">The creator of the target map</param>
+	/// <param name="allowDuplicates">Whether to ignore duplicates on flip</param>
+	/// <returns>The flipped map result</returns>
+	/// <exception cref="System.ArgumentException">
+	/// if <c>allowDuplicates</c> is <c>false</c> and a duplicate value found in the
+	///                                  original map.
+	/// </exception>
 	public static M FlipMap<K, V, M>(Map<K, V> map, Supplier<M> mapCreator, bool allowDuplicates) where M : Map<V, K> {
 		M result = Objects.RequireNonNull<M>(mapCreator.Get(), "No map created");
 		map.ForEach(new BiConsumerLambda<K, V>((key, value) => {
@@ -248,20 +240,23 @@ public sealed class MapEntryUtils {
 		return MapValues<K, V, M>(keyMapper, mapCreator, GenericUtils.IsEmpty<V>(values) ? Collections.EmptyList<V>() : Arrays.AsList<V>(values));
 	}
 
-	/*
-	 * Creates a map out of a group of values
-	 *
-	 * @param  <K>        The key type
-	 * @param  <V>        The value type
-	 * @param  <M>        The result {@link Map} type
-	 * @param  keyMapper  The {@link Function} that generates a key for a given value. If the returned key is
-	 *                    {@code null} then the value is not mapped
-	 * @param  mapCreator The {@link Supplier} used to create/retrieve the result map - provided non-empty group of
-	 *                    values
-	 * @param  values     The values to be mapped
-	 * @return            The resulting {@link Map} - <B>Note:</B> no validation is made to ensure that 2 (or more)
-	 *                    values are not mapped to the same key
-	 */
+	/// <summary>Creates a map out of a group of values</summary>
+	/// <typeparam name="K">The key type</typeparam>
+	/// <typeparam name="V">The value type</typeparam>
+	/// <typeparam name="M">The result <c>Map</c> type</typeparam>
+	/// <param name="keyMapper">
+	/// The <c>Function</c> that generates a key for a given value. If the returned key is
+	///                    <c>null</c> then the value is not mapped
+	/// </param>
+	/// <param name="mapCreator">
+	/// The <c>Supplier</c> used to create/retrieve the result map - provided non-empty group of
+	///                    values
+	/// </param>
+	/// <param name="values">The values to be mapped</param>
+	/// <returns>
+	/// The resulting <c>Map</c> - Note: no validation is made to ensure that 2 (or more)
+	///                    values are not mapped to the same key
+	/// </returns>
 	public static M MapValues<K, V, M>(Function<V, K> keyMapper, Supplier<M> mapCreator, Collection<V> values) where M : Map<K, V> {
 		M map = mapCreator.Get();
 		foreach (V v in values) {

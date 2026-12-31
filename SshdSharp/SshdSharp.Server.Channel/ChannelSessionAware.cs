@@ -19,16 +19,14 @@
 namespace SshdSharp.Server.Channel;
 
 using Sharpen;
+using Command = SshdSharp.Server.Command.Command;
 
-/*
- * {@link Command} can implement this optional interface to receive a reference to {@link ChannelSession}.
- */
+/// <summary>
+/// <see cref="Command"/> can implement this optional interface to receive a reference to <see cref="ChannelSession"/>.
+/// </summary>
 public interface ChannelSessionAware {
-	/*
-	 * Receives the channel in which the command is being executed.
-	 *
-	 * @param session never null
-	 */
+	/// <summary>Receives the channel in which the command is being executed.</summary>
+	/// <param name="session">never null</param>
 	void SetChannelSession(ChannelSession session);
 }
 

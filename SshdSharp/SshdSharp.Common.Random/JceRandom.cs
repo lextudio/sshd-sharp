@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Random;
 
 using Sharpen;
 
-/*
- * A <code>Random</code> implementation using the built-in {@link SecureRandom} PRNG.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A <c>Random</c> implementation using the built-in <c>SecureRandom</c> PRNG.</summary>
 public class JceRandom : AbstractRandom {
 	public const string NAME = "JCE";
 

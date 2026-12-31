@@ -22,18 +22,11 @@ using Sharpen;
 using Closeable = SshdSharp.Common.Closeable;
 using IoHandler = SshdSharp.Common.Io.IoHandler;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface X11ForwardSupport : Closeable, IoHandler {
-	/*
-	 * Key for the user DISPLAY variable
-	 */
+	/// <summary>Key for the user DISPLAY variable</summary>
 	public const string ENV_DISPLAY = "DISPLAY";
 
-	/*
-	 * &quot;xauth&quot; command name
-	 */
+	/// <summary>&quot;xauth&quot; command name</summary>
 	public static readonly string XAUTH_COMMAND = JavaSystem.GetProperty("sshd.XAUTH_COMMAND", "xauth");
 
 	string CreateDisplay(bool singleConnection, string authenticationProtocol, string authenticationCookie, int screen);

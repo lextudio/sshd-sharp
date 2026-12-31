@@ -19,26 +19,26 @@
 namespace SshdSharp.Client.Session;
 
 using Sharpen;
+using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 
-/*
- * Provides a way to implement proxied connections where some metadata about the client is sent <U>before</U> the actual
- * SSH protocol is executed - e.g., the <A HREF="http://www.haproxy.org/download/1.6/doc/proxy-protocol.txt">PROXY
- * protocol</A>. The implementor should use the {@code IoSession#write(Buffer)} method to send any packets with the
- * meta-data.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a way to implement proxied connections where some metadata about the client is sent before the actual
+/// SSH protocol is executed - e.g., the PROXY
+/// protocol. The implementor should use the <c>IoSession#write(Buffer)</c> method to send any packets with the
+/// meta-data.
+/// </summary>
 public interface ClientProxyConnector {
-	/*
-	 * Invoked once initial connection has been established so that the proxy can open its channel and send the
-	 * meta-data to its peer. Upon successful return the SSH identification line is eventually sent and the protocol
-	 * proceeds as usual.
-	 *
-	 * @param  session   The {@link ClientSession} instance - <B>Note:</B> at this stage the client's identification
-	 *                   line is not set yet.
-	 * @throws Exception If failed to initialize the proxy - which will also terminate the session
-	 * @see              CoreModuleProperties#SEND_IMMEDIATE_IDENTIFICATION SEND_IMMEDIATE_IDENTIFICATION
-	 */
+	/// <summary>
+	/// Invoked once initial connection has been established so that the proxy can open its channel and send the
+	/// meta-data to its peer. Upon successful return the SSH identification line is eventually sent and the protocol
+	/// proceeds as usual.
+	/// </summary>
+	/// <param name="session">
+	/// The <see cref="ClientSession"/> instance - Note: at this stage the client's identification
+	///                   line is not set yet.
+	/// </param>
+	/// <exception cref="System.Exception">If failed to initialize the proxy - which will also terminate the session</exception>
+	/// <seealso cref="CoreModuleProperties.SEND_IMMEDIATE_IDENTIFICATION"/>
 	void SendClientProxyMetadata(ClientSession session);
 }
 

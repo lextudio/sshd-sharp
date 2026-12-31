@@ -23,18 +23,15 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface FilePasswordProvider {
 	public class ResourceDecodeResult : Sharpen.Enum {
-		/* Re-throw the decoding exception */
+		/// <summary>Re-throw the decoding exception</summary>
 		public static readonly ResourceDecodeResult TERMINATE = (ResourceDecodeResult)new ResourceDecodeResult().Init("TERMINATE", 0);
 
-		/* Try again the decoding process - including password prompt */
+		/// <summary>Try again the decoding process - including password prompt</summary>
 		public static readonly ResourceDecodeResult RETRY = (ResourceDecodeResult)new ResourceDecodeResult().Init("RETRY", 1);
 
-		/* Skip attempt and see if can proceed without the key */
+		/// <summary>Skip attempt and see if can proceed without the key</summary>
 		public static readonly ResourceDecodeResult IGNORE = (ResourceDecodeResult)new ResourceDecodeResult().Init("IGNORE", 2);
 
 		private static readonly ResourceDecodeResult[] values_ = { TERMINATE, RETRY, IGNORE };
@@ -50,51 +47,53 @@ public interface FilePasswordProvider {
 		public static readonly Set<FilePasswordProvider.ResourceDecodeResult> VALUES = Collections.UnmodifiableSet<FilePasswordProvider.ResourceDecodeResult>(EnumSet.AllOf<FilePasswordProvider.ResourceDecodeResult>(typeof(FilePasswordProvider.ResourceDecodeResult)));
 	}
 
-	/*
-	 * An &quot;empty&quot; provider that returns {@code null} - i.e., unprotected key file
-	 */
+	/// <summary>An &quot;empty&quot; provider that returns <c>null</c> - i.e., unprotected key file</summary>
 	public static readonly FilePasswordProvider EMPTY = new FilePasswordProviderLambda((session, resourceKey, retryIndex) => null);
 
-	/*
-	 * @param  session     The {@link SessionContext} for invoking this load command - may be {@code null} if not
-	 *                     invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  resourceKey The resource key representing the <U>private</U> file
-	 * @param  retryIndex  The zero-based index of the invocation for the specific resource (in case invoked several
-	 *                     times for the same resource)
-	 * @return             The password - if {@code null}/empty then no password is required
-	 * @throws IOException if cannot resolve password
-	 * @see                #handleDecodeAttemptResult(SessionContext, NamedResource, int, String, Exception)
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not
+	///                     invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="resourceKey">The resource key representing the private file</param>
+	/// <param name="retryIndex">
+	/// The zero-based index of the invocation for the specific resource (in case invoked several
+	///                     times for the same resource)
+	/// </param>
+	/// <returns>The password - if <c>null</c>/empty then no password is required</returns>
+	/// <exception cref="System.IO.IOException">if cannot resolve password</exception>
+	/// <seealso cref="FilePasswordProvider.HandleDecodeAttemptResult"/>
 	string GetPassword(SessionContext session, NamedResource resourceKey, int retryIndex);
 
-	/*
-	 * Invoked to inform the password provide about the decoding result. <b>Note:</b> any exception thrown from this
-	 * method (including if called to inform about success) will be propagated instead of the original (if any was
-	 * reported)
-	 *
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  resourceKey              The resource key representing the <U>private</U> file
-	 * @param  retryIndex               The zero-based index of the invocation for the specific resource (in case
-	 *                                  invoked several times for the same resource). If success report, it indicates
-	 *                                  the number of retries it took to succeed
-	 * @param  password                 The password that was attempted
-	 * @param  err                      The attempt result - {@code null} for success
-	 * @return                          How to proceed in case of error - <u>ignored</u> if invoked in order to report
-	 *                                  success. <b>Note:</b> {@code null} is same as
-	 *                                  {@link ResourceDecodeResult#TERMINATE}.
-	 * @throws IOException              If cannot resolve a new password
-	 * @throws GeneralSecurityException If not attempting to resolve a new password
-	 */
+	/// <summary>
+	/// Invoked to inform the password provide about the decoding result. Note: any exception thrown from this
+	/// method (including if called to inform about success) will be propagated instead of the original (if any was
+	/// reported)
+	/// </summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="resourceKey">The resource key representing the private file</param>
+	/// <param name="retryIndex">
+	/// The zero-based index of the invocation for the specific resource (in case
+	///                                  invoked several times for the same resource). If success report, it indicates
+	///                                  the number of retries it took to succeed
+	/// </param>
+	/// <param name="password">The password that was attempted</param>
+	/// <param name="err">The attempt result - <c>null</c> for success</param>
+	/// <returns>
+	/// How to proceed in case of error - ignored if invoked in order to report
+	///                                  success. Note: <c>null</c> is same as
+	///                                  <see cref="FilePasswordProvider.ResourceDecodeResult.TERMINATE"/>.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If cannot resolve a new password</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If not attempting to resolve a new password</remarks>
 	FilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(SessionContext session, NamedResource resourceKey, int retryIndex, string password, System.Exception err) {
 		return FilePasswordProvider.ResourceDecodeResult.TERMINATE;
 	}
 
-	/*
-	 * Something that can produce a result given a password.
-	 *
-	 * @param <T> type of the result
-	 */
+	/// <summary>Something that can produce a result given a password.</summary>
+	/// <typeparam name="T">type of the result</typeparam>
 	public interface Decoder<out T> {
 		T Decode(string password);
 	}
@@ -105,21 +104,20 @@ public interface FilePasswordProvider {
 		}
 	}
 
-	/*
-	 * Obtains the password through {@link #getPassword(SessionContext, NamedResource, int)}, invokes the
-	 * {@link Decoder} and then
-	 * {@link #handleDecodeAttemptResult(SessionContext, NamedResource, int, String, Exception)} and then returns the
-	 * decoded result. If the decoder fails and the {@link ResourceDecodeResult} is {@link ResourceDecodeResult#RETRY},
-	 * the whole process is re-tried.
-	 *
-	 * @param  <T>                      Result type of the decoder
-	 * @param  session                  {@link SessionContext}, may be {@code null}
-	 * @param  resourceKey              {@link NamedResource} used for error reporting
-	 * @param  decoder                  {@link Decoder} to produce the result given a password
-	 * @return                          the decoder's result, or {@code null} if none
-	 * @throws IOException              if an I/O problem occurs
-	 * @throws GeneralSecurityException if the decoder throws it
-	 */
+	/// <summary>
+	/// Obtains the password through <see cref="FilePasswordProvider.GetPassword"/>, invokes the
+	/// <see cref="FilePasswordProvider.Decoder{T}"/> and then
+	/// <see cref="FilePasswordProvider.HandleDecodeAttemptResult"/> and then returns the
+	/// decoded result. If the decoder fails and the <see cref="FilePasswordProvider.ResourceDecodeResult"/> is <see cref="FilePasswordProvider.ResourceDecodeResult.RETRY"/>,
+	/// the whole process is re-tried.
+	/// </summary>
+	/// <typeparam name="T">Result type of the decoder</typeparam>
+	/// <param name="session"><see cref="SessionContext"/>, may be <c>null</c></param>
+	/// <param name="resourceKey"><see cref="NamedResource"/> used for error reporting</param>
+	/// <param name="decoder"><see cref="FilePasswordProvider.Decoder{T}"/> to produce the result given a password</param>
+	/// <returns>the decoder's result, or <c>null</c> if none</returns>
+	/// <exception cref="System.IO.IOException">if an I/O problem occurs</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> if the decoder throws it</remarks>
 	T Decode<T>(SessionContext session, NamedResource resourceKey, FilePasswordProvider.Decoder<T> decoder) {
 		for (int retryCount = 0; ; retryCount++) {
 			string pwd = GetPassword(session, resourceKey, retryCount);

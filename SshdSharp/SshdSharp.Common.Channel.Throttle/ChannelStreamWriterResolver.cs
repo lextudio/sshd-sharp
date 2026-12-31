@@ -21,25 +21,23 @@ namespace SshdSharp.Common.Channel.Throttle;
 using Sharpen;
 using Channel = SshdSharp.Common.Channel.Channel;
 
-/*
- * A special mechanism that enables users to intervene in the way packets are sent from {@code ChannelOutputStream}-s -
- * e.g., by introducing throttling
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A special mechanism that enables users to intervene in the way packets are sent from <c>ChannelOutputStream</c>-s -
+/// e.g., by introducing throttling
+/// </summary>
 public interface ChannelStreamWriterResolver {
-	/*
-	 * An identity resolver - i.e., no special intervention - simply use the channel itself
-	 */
+	/// <summary>An identity resolver - i.e., no special intervention - simply use the channel itself</summary>
 	public static readonly ChannelStreamWriterResolver NONE = new ChannelStreamWriterResolverLambda((channel, cmd) => new DefaultChannelStreamWriter(channel));
 
-	/*
-	 * @param  channel The original {@link Channel}
-	 * @param  cmd     The {@code SSH_MSG_CHANNEL_DATA} or {@code SSH_MSG_CHANNEL_EXTENDED_DATA} command that triggered
-	 *                 the resolution
-	 * @return         The {@link ChannelStreamWriter} to use - <B>Note:</B> if the return value is not a
-	 *                 {@link Channel} then it will be closed when the stream is closed
-	 */
+	/// <param name="channel">The original <see cref="Channel"/></param>
+	/// <param name="cmd">
+	/// The <c>SSH_MSG_CHANNEL_DATA</c> or <c>SSH_MSG_CHANNEL_EXTENDED_DATA</c> command that triggered
+	///                 the resolution
+	/// </param>
+	/// <returns>
+	/// The <see cref="ChannelStreamWriter"/> to use - Note: if the return value is not a
+	///                 <see cref="Channel"/> then it will be closed when the stream is closed
+	/// </returns>
 	ChannelStreamWriter ResolveChannelStreamWriter(Channel channel, byte cmd);
 }
 

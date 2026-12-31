@@ -22,10 +22,7 @@ using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * @param  <T> Result type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Result type</typeparam>
 public interface ExtensionParser<out T> : NamedResource {
 	T Parse(byte[] input) {
 		return Parse(input, 0, NumberUtils.Length(input));

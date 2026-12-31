@@ -22,25 +22,21 @@ using Sharpen;
 using Cancellable = SshdSharp.Common.Future.Cancellable;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 
-/*
- * An {@link SshFuture} for asynchronous connections requests.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// An <see cref="global::SshdSharp.Common.Future.SshFuture{T}"/> for asynchronous connections requests.
+/// </summary>
 public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<ConnectFuture>, global::SshdSharp.Common.Future.VerifiableFuture<ConnectFuture>, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder, Cancellable {
 	global::SshdSharp.Client.Session.ClientSession ClientSession => Session;
 
-	/*
-	 * @return <code>true</code> if the connect operation is finished successfully.
-	 */
+	/// <summary><c>true</c> if the connect operation is finished successfully.</summary>
+	/// <value><c>true</c> if the connect operation is finished successfully.</value>
 	bool IsConnected { get; }
 
-	/*
-	 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
-	 * internally. Please do not call this method directly.
-	 *
-	 * @param session The {@link ClientSession}
-	 */
+	/// <summary>
+	/// Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
+	/// internally. Please do not call this method directly.
+	/// </summary>
+	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
 	void SetSession(global::SshdSharp.Client.Session.ClientSession session);
 
 	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;

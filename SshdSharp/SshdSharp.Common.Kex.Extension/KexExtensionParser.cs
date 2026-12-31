@@ -23,12 +23,8 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * Parses a known KEX extension
- *
- * @param  <T> Extension generic type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Parses a known KEX extension</summary>
+/// <typeparam name="T">Extension generic type</typeparam>
 public interface KexExtensionParser<out T> : NamedResource {
 	T ParseExtension(byte[] data) {
 		return ParseExtension(data, 0, data.Length);
@@ -40,12 +36,9 @@ public interface KexExtensionParser<out T> : NamedResource {
 
 	T ParseExtension(Buffer buffer);
 
-	/*
-	 * Adds the name + value to the buffer
-	 *
-	 * @param  value       The value of the extension
-	 * @param  buffer      The target {@link Buffer}
-	 * @throws IOException If failed to encode
-	 */
+	/// <summary>Adds the name + value to the buffer</summary>
+	/// <param name="value">The value of the extension</param>
+	/// <param name="buffer">The target <see cref="Buffer"/></param>
+	/// <exception cref="System.IO.IOException">If failed to encode</exception>
 	void PutExtension(object value, Buffer buffer);
 }

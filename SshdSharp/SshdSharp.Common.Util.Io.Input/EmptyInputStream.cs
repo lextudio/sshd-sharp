@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Util.Io.Input;
 
 using Sharpen;
 
-/*
- * A {@code /dev/null} implementation - always open
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A <c>/dev/null</c> implementation - always open</summary>
 public class EmptyInputStream : InputStream {
 	public static readonly EmptyInputStream DEV_NULL = new EmptyInputStream();
 

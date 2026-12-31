@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultKeyExchangeFuture : DefaultVerifiableSshFuture<KeyExchangeFuture>, KeyExchangeFuture {
 	public DefaultKeyExchangeFuture(object id, object @lock) : base(id, @lock) {
 	}

@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class GenericUtils {
 	public static readonly byte[] EMPTY_BYTE_ARRAY = new byte[] {  };
 
@@ -34,14 +31,12 @@ public sealed class GenericUtils {
 
 	public static readonly bool[] EMPTY_BOOLEAN_ARRAY = new bool[] {  };
 
-	/*
-	 * A value indicating a {@code null} value - to be used as a placeholder where {@code null}s are not allowed
-	 */
+	/// <summary>
+	/// A value indicating a <c>null</c> value - to be used as a placeholder where <c>null</c>s are not allowed
+	/// </summary>
 	public static readonly object NULL = new object();
 
-	/*
-	 * The complement of {@link String#CASE_INSENSITIVE_ORDER}
-	 */
+	/// <summary>The complement of <c>String.CASE_INSENSITIVE_ORDER</c></summary>
 	public static readonly Comparator<string> CASE_SENSITIVE_ORDER = new ComparatorLambda<string>((s1, s2) => {
 		if (ReferenceEquals(s1, s2)) {
 			return 0;
@@ -73,22 +68,16 @@ public sealed class GenericUtils {
 		return TrimToEmpty(s);
 	}
 
-	/*
-	 * <p>
-	 * Replace a String with another String inside a larger String, for the first <code>max</code> values of the search
-	 * String.
-	 * </p>
-	 *
-	 * <p>
-	 * A {@code null} reference passed to this method is a no-op.
-	 * </p>
-	 *
-	 * @param  text text to search and replace in
-	 * @param  repl String to search for
-	 * @param  with String to replace with
-	 * @param  max  maximum number of values to replace, or <code>-1</code> if no maximum
-	 * @return      the text with any replacements processed
-	 */
+	/// <summary>
+	/// Replace a String with another String inside a larger String, for the first <c>max</c> values of the search
+	/// String.
+	/// </summary>
+	/// <param name="text">text to search and replace in</param>
+	/// <param name="repl">String to search for</param>
+	/// <param name="with">String to replace with</param>
+	/// <param name="max">maximum number of values to replace, or <c>-1</c> if no maximum</param>
+	/// <returns>the text with any replacements processed</returns>
+	/// <remarks>A <c>null</c> reference passed to this method is a no-op.</remarks>
 	public static string Replace(string text, string repl, string with, int max) {
 		if ((text == null) || (repl == null) || (with == null) || (repl.Length == 0)) {
 			return text;
@@ -106,27 +95,29 @@ public sealed class GenericUtils {
 		return buf.ToString();
 	}
 
-	/*
-	 * @param  s The {@link String} value to calculate the hash code on - may be {@code null}/empty in which case a
-	 *           value of zero is returned
-	 * @return   The calculated hash code
-	 * @see      #hashCode(String, Boolean)
-	 */
+	/// <param name="s">
+	/// The <c>String</c> value to calculate the hash code on - may be <c>null</c>/empty in which case a
+	///           value of zero is returned
+	/// </param>
+	/// <returns>The calculated hash code</returns>
+	/// <seealso cref="GenericUtils.HashCode"/>
 	public static int HashCode(string s) {
 		return HashCode(s, null);
 	}
 
-	/*
-	 * @param  s            The {@link String} value to calculate the hash code on - may be {@code null}/empty in which
-	 *                      case a value of zero is returned
-	 * @param  useUppercase Whether to convert the string to uppercase, lowercase or not at all:
-	 *                      <UL>
-	 *                      <LI>{@code null} - no conversion</LI>
-	 *                      <LI>{@link Boolean#TRUE} - get hash code of uppercase</LI>
-	 *                      <LI>{@link Boolean#FALSE} - get hash code of lowercase</LI>
-	 *                      </UL>
-	 * @return              The calculated hash code
-	 */
+	/// <param name="s">
+	/// The <c>String</c> value to calculate the hash code on - may be <c>null</c>/empty in which
+	///                      case a value of zero is returned
+	/// </param>
+	/// <param name="useUppercase">
+	/// Whether to convert the string to uppercase, lowercase or not at all:
+	///                      <list type="bullet">
+	///                      <item><description><c>null</c> - no conversion</description></item>
+	///                      <item><description><c>Boolean.TRUE</c> - get hash code of uppercase</description></item>
+	///                      <item><description><c>Boolean.FALSE</c> - get hash code of lowercase</description></item>
+	///                      </list>
+	/// </param>
+	/// <returns>The calculated hash code</returns>
 	public static int HashCode(string s, bool? useUppercase) {
 		if (IsEmpty(Strings.Chars(s))) {
 			return 0;
@@ -174,26 +165,22 @@ public sealed class GenericUtils {
 		return !IsEmpty(cs);
 	}
 
-	/*
-	 * <p>
-	 * Checks if a CharSequence is empty (""), null or whitespace only.
-	 * </p>
-	 *
-	 * <p>
-	 * Whitespace is defined by {@link Character#isWhitespace(char)}.
-	 * </p>
-	 *
-	 * <pre>
-	 * GenericUtils.isBlank(null)      = true
-	 * GenericUtils.isBlank("")        = true
-	 * GenericUtils.isBlank(" ")       = true
-	 * GenericUtils.isBlank("bob")     = false
-	 * GenericUtils.isBlank("  bob  ") = false
-	 * </pre>
-	 *
-	 * @param  cs the CharSequence to check, may be null
-	 * @return    {@code true} if the CharSequence is null, empty or whitespace only
-	 */
+	/// <summary>Checks if a CharSequence is empty (""), null or whitespace only.</summary>
+	/// <param name="cs">the CharSequence to check, may be null</param>
+	/// <returns><c>true</c> if the CharSequence is null, empty or whitespace only</returns>
+	/// <remarks>
+	/// <para>
+	/// Whitespace is defined by <c>Character.isWhitespace(char)</c>.
+	/// </para>
+	///
+	/// <code>
+	/// GenericUtils.isBlank(null)      = true
+	/// GenericUtils.isBlank("")        = true
+	/// GenericUtils.isBlank(" ")       = true
+	/// GenericUtils.isBlank("bob")     = false
+	/// GenericUtils.isBlank("  bob  ") = false
+	/// </code>
+	/// </remarks>
 	public static bool IsBlank(CharSequence cs) {
 		int strLen = cs != null ? cs.Length() : 0;
 		if (cs == null || strLen == 0) {
@@ -330,18 +317,17 @@ public sealed class GenericUtils {
 		return !IsEmpty(c);
 	}
 
-	/*
-	 *
-	 * @param  <T> Generic element type
-	 * @param  c1  First collection
-	 * @param  c2  Second collection
-	 * @return     {@code true} if the following holds:
-	 *             <UL>
-	 *             <LI>Same size - <B>Note:</B> {@code null} collections are consider equal to empty ones</LI>
-	 *
-	 *             <LI>First collection contains all elements of second one and vice versa</LI>
-	 *             </UL>
-	 */
+	/// <typeparam name="T">Generic element type</typeparam>
+	/// <param name="c1">First collection</param>
+	/// <param name="c2">Second collection</param>
+	/// <returns>
+	/// <c>true</c> if the following holds:
+	///             <list type="bullet">
+	///             <item><description>Same size - Note: <c>null</c> collections are consider equal to empty ones</description></item>
+	///
+	///             <item><description>First collection contains all elements of second one and vice versa</description></item>
+	///             </list>
+	/// </returns>
 	public static bool Equals<T>(Collection<T> c1, Collection<T> c2) {
 		if (IsEmpty(c1)) {
 			return IsEmpty(c2);
@@ -392,14 +378,13 @@ public sealed class GenericUtils {
 		return Length(chars) <= 0;
 	}
 
-	/*
-	 * Compares 2 character arrays - <B>Note:</B> {@code null} and empty are considered <U>equal</U>
-	 *
-	 * @param  c1 1st array
-	 * @param  c2 2nd array
-	 * @return    Negative is 1st array comes first in lexicographical order, positive if 2nd array comes first and zero
-	 *            if equal
-	 */
+	/// <summary>Compares 2 character arrays - Note: <c>null</c> and empty are considered equal</summary>
+	/// <param name="c1">1st array</param>
+	/// <param name="c2">2nd array</param>
+	/// <returns>
+	/// Negative is 1st array comes first in lexicographical order, positive if 2nd array comes first and zero
+	///            if equal
+	/// </returns>
 	public static int Compare(char[] c1, char[] c2) {
 		int l1 = Length(c1);
 		int l2 = Length(c2);
@@ -584,22 +569,18 @@ public sealed class GenericUtils {
 		return AsSortedSet<V>((Comparator<V>)(null), values);
 	}
 
-	/*
-	 * @param  <V>    The element type
-	 * @param  comp   The (non-{@code null}) {@link Comparator} to use
-	 * @param  values The values to be added (ignored if {@code null})
-	 * @return        A {@link NavigableSet} containing the values (if any) sorted using the provided comparator
-	 */
+	/// <typeparam name="V">The element type</typeparam>
+	/// <param name="comp">The (non-<c>null</c>) <c>Comparator</c> to use</param>
+	/// <param name="values">The values to be added (ignored if <c>null</c>)</param>
+	/// <returns>A <c>NavigableSet</c> containing the values (if any) sorted using the provided comparator</returns>
 	public static NavigableSet<V> AsSortedSet<V>(Comparator<V> comp, params V[] values) {
 		return AsSortedSet<V>(comp, IsEmpty<V>(values) ? Collections.EmptyList<V>() : Arrays.AsList<V>(values));
 	}
 
-	/*
-	 * @param  <V>    The element type
-	 * @param  comp   The (non-{@code null}) {@link Comparator} to use
-	 * @param  values The values to be added (ignored if {@code null}/empty)
-	 * @return        A {@link NavigableSet} containing the values (if any) sorted using the provided comparator
-	 */
+	/// <typeparam name="V">The element type</typeparam>
+	/// <param name="comp">The (non-<c>null</c>) <c>Comparator</c> to use</param>
+	/// <param name="values">The values to be added (ignored if <c>null</c>/empty)</param>
+	/// <returns>A <c>NavigableSet</c> containing the values (if any) sorted using the provided comparator</returns>
 	public static NavigableSet<V> AsSortedSet<V>(Comparator<V> comp, Collection<V> values) {
 		NavigableSet<V> set = new TreeSet<V>(comp);
 		if (Size(values) > 0) {
@@ -617,36 +598,30 @@ public sealed class GenericUtils {
 		return IsEmpty(matches) ? default : matches.Get(0);
 	}
 
-	/*
-	 * Returns a list of all the values that were accepted by a predicate
-	 *
-	 * @param  <T>      The type of value being evaluated
-	 * @param  acceptor The {@link Predicate} to consult whether a member is selected
-	 * @param  values   The values to be scanned
-	 * @return          A {@link List} of all the values that were accepted by the predicate
-	 */
+	/// <summary>Returns a list of all the values that were accepted by a predicate</summary>
+	/// <typeparam name="T">The type of value being evaluated</typeparam>
+	/// <param name="acceptor">The <c>Predicate</c> to consult whether a member is selected</param>
+	/// <param name="values">The values to be scanned</param>
+	/// <returns>A <c>List</c> of all the values that were accepted by the predicate</returns>
 	public static List<T> SelectMatchingMembers<T>(Predicate<T> acceptor, params T[] values) {
 		return SelectMatchingMembers<T>(acceptor, IsEmpty<T>(values) ? Collections.EmptyList<T>() : Arrays.AsList<T>(values));
 	}
 
-	/*
-	 * Returns a list of all the values that were accepted by a predicate
-	 *
-	 * @param  <T>      The type of value being evaluated
-	 * @param  acceptor The {@link Predicate} to consult whether a member is selected
-	 * @param  values   The values to be scanned
-	 * @return          A {@link List} of all the values that were accepted by the predicate
-	 */
+	/// <summary>Returns a list of all the values that were accepted by a predicate</summary>
+	/// <typeparam name="T">The type of value being evaluated</typeparam>
+	/// <param name="acceptor">The <c>Predicate</c> to consult whether a member is selected</param>
+	/// <param name="values">The values to be scanned</param>
+	/// <returns>A <c>List</c> of all the values that were accepted by the predicate</returns>
 	public static List<T> SelectMatchingMembers<T>(Predicate<T> acceptor, Collection<T> values) {
 		return Stream<T>(values).Filter(acceptor).Collect<List<T>, object>(Collectors.ToList<T>());
 	}
 
-	/*
-	 * @param  s The {@link CharSequence} to be checked
-	 * @return   If the sequence contains any of the {@link #QUOTES} on <U>both</U> ends, then they are stripped,
-	 *           otherwise nothing is done
-	 * @see      #stripDelimiters(CharSequence, char)
-	 */
+	/// <param name="s">The <c>CharSequence</c> to be checked</param>
+	/// <returns>
+	/// If the sequence contains any of the <see cref="GenericUtils.QUOTES"/> on both ends, then they are stripped,
+	///           otherwise nothing is done
+	/// </returns>
+	/// <seealso cref="GenericUtils.StripDelimiters"/>
 	public static CharSequence StripQuotes(CharSequence s) {
 		if (IsEmpty(s)) {
 			return s;
@@ -662,12 +637,12 @@ public sealed class GenericUtils {
 		return s;
 	}
 
-	/*
-	 * @param  s     The {@link CharSequence} to be checked
-	 * @param  delim The expected delimiter
-	 * @return       If the sequence contains the delimiter on <U>both</U> ends, then it is are stripped, otherwise
-	 *               nothing is done
-	 */
+	/// <param name="s">The <c>CharSequence</c> to be checked</param>
+	/// <param name="delim">The expected delimiter</param>
+	/// <returns>
+	/// If the sequence contains the delimiter on both ends, then it is are stripped, otherwise
+	///               nothing is done
+	/// </returns>
 	public static CharSequence StripDelimiters(CharSequence s, char delim) {
 		if (IsEmpty(s) || (s.Length() < 2)) {
 			return s;
@@ -681,47 +656,40 @@ public sealed class GenericUtils {
 		}
 	}
 
-	/*
-	 * Wraps a value into a {@link Supplier}
-	 *
-	 * @param  <T>   Type of value being supplied
-	 * @param  value The value to be supplied
-	 * @return       The supplier wrapper
-	 */
+	/// <summary>Wraps a value into a <c>Supplier</c></summary>
+	/// <typeparam name="T">Type of value being supplied</typeparam>
+	/// <param name="value">The value to be supplied</param>
+	/// <returns>The supplier wrapper</returns>
 	public static Supplier<T> SupplierOf<T>(T value) {
 		return new SupplierLambda<T>(() => value);
 	}
 
-	/*
-	 * Resolves to an always non-{@code null} iterator
-	 *
-	 * @param  <T>      Type of value being iterated
-	 * @param  iterable The {@link Iterable} instance
-	 * @return          A non-{@code null} iterator which may be empty if no iterable instance or no iterator returned
-	 *                  from it
-	 * @see             #iteratorOf(Iterator)
-	 */
+	/// <summary>Resolves to an always non-<c>null</c> iterator</summary>
+	/// <typeparam name="T">Type of value being iterated</typeparam>
+	/// <param name="iterable">The <c>Iterable</c> instance</param>
+	/// <returns>
+	/// A non-<c>null</c> iterator which may be empty if no iterable instance or no iterator returned
+	///                  from it
+	/// </returns>
+	/// <seealso cref="GenericUtils.IteratorOf"/>
 	public static Iterator<T> IteratorOf<T>(Iterable<T> iterable) {
 		return IteratorOf<T>((iterable == null) ? null : iterable.Iterator());
 	}
 
-	/*
-	 * @param  <B> Generic base class
-	 * @param  <D> Generic child class
-	 * @return     An identity {@link Function} that returns its input child class as a base class
-	 */
+	/// <typeparam name="B">Generic base class</typeparam>
+	/// <typeparam name="D">Generic child class</typeparam>
+	/// <returns>An identity <c>Function</c> that returns its input child class as a base class</returns>
 	public static Function<D, B> Downcast<B, D>() where D : B {
 		return new FunctionLambda<D, B>((t) => t);
 	}
 
-	/*
-	 * Returns the first element in iterable - it has some optimization for {@link List}-s {@link Deque}-s and
-	 * {@link SortedSet}s.
-	 *
-	 * @param  <T> Type of element
-	 * @param  it  The {@link Iterable} instance - ignored if {@code null}/empty
-	 * @return     first element by iteration or {@code null} if none available
-	 */
+	/// <summary>
+	/// Returns the first element in iterable - it has some optimization for <c>List</c>-s <c>Deque</c>-s and
+	/// <c>SortedSet</c>s.
+	/// </summary>
+	/// <typeparam name="T">Type of element</typeparam>
+	/// <param name="it">The <c>Iterable</c> instance - ignored if <c>null</c>/empty</param>
+	/// <returns>first element by iteration or <c>null</c> if none available</returns>
 	public static T Head<T>(Iterable<T> it) {
 		if (it == null) {
 			return default;
@@ -745,14 +713,10 @@ public sealed class GenericUtils {
 		}
 	}
 
-	/*
-	 * Resolves to an always non-{@code null} iterator
-	 *
-	 * @param  <T>  Type of value being iterated
-	 * @param  iter The {@link Iterator} instance
-	 * @return      A non-{@code null} iterator which may be empty if no iterator instance
-	 * @see         Collections#emptyIterator()
-	 */
+	/// <summary>Resolves to an always non-<c>null</c> iterator</summary>
+	/// <typeparam name="T">Type of value being iterated</typeparam>
+	/// <param name="iter">The <c>Iterator</c> instance</param>
+	/// <returns>A non-<c>null</c> iterator which may be empty if no iterator instance</returns>
 	public static Iterator<T> IteratorOf<T>(Iterator<T> iter) {
 		return (iter == null) ? Collections.EmptyIterator<T>() : iter;
 	}
@@ -790,13 +754,13 @@ public sealed class GenericUtils {
 		return new Iterator_1<U, V>(iterator, mapper);
 	}
 
-	/*
-	 * @param  <T>    Generic return type
-	 * @param  values The source values - ignored if {@code null}
-	 * @param  type   The (never @code null) type of values to select - any value whose type is assignable to this type
-	 *                will be selected by the iterator.
-	 * @return        The first value that matches the specified type - {@code null} if none found
-	 */
+	/// <typeparam name="T">Generic return type</typeparam>
+	/// <param name="values">The source values - ignored if <c>null</c></param>
+	/// <param name="type">
+	/// The (never @code null) type of values to select - any value whose type is assignable to this type
+	///                will be selected by the iterator.
+	/// </param>
+	/// <returns>The first value that matches the specified type - <c>null</c> if none found</returns>
 	public static T SelectNextMatchingValue<T>(Iterator<object> values, System.Type type) {
 		Objects.RequireNonNull<System.Type>(type, "No type selector specified");
 		if (values == null) {
@@ -815,26 +779,22 @@ public sealed class GenericUtils {
 		return default;
 	}
 
-	/*
-	 * Wraps a group of {@link Supplier}s of {@link Iterable} instances into a &quot;unified&quot; {@link Iterable} of
-	 * their values, in the same order as the suppliers - i.e., once the values from a specific supplier are exhausted,
-	 * the next one is consulted, and so on, until all suppliers have been consulted
-	 *
-	 * @param  <T>       Type of value being iterated
-	 * @param  providers The providers - ignored if {@code null} (i.e., return an empty iterable instance)
-	 * @return           The wrapping instance
-	 */
+	/// <summary>
+	/// Wraps a group of <c>Supplier</c>s of <c>Iterable</c> instances into a &quot;unified&quot; <c>Iterable</c> of
+	/// their values, in the same order as the suppliers - i.e., once the values from a specific supplier are exhausted,
+	/// the next one is consulted, and so on, until all suppliers have been consulted
+	/// </summary>
+	/// <typeparam name="T">Type of value being iterated</typeparam>
+	/// <param name="providers">The providers - ignored if <c>null</c> (i.e., return an empty iterable instance)</param>
+	/// <returns>The wrapping instance</returns>
 	public static Iterable<T> MultiIterableSuppliers<T>(Iterable<Supplier<Iterable<T>>> providers) {
 		return new IterableLambda<T>(() => Stream<Supplier<Iterable<T>>>(providers).FlatMap<T>(new FunctionLambda<Supplier<Iterable<T>>, global::Sharpen.Stream<T>>((s) => Stream<T>(s.Get()))).Map<T>(Function.Identity<T>()).Iterator());
 	}
 
-	/*
-	 * The delegate Suppliers get() method is called exactly once and the result is cached.
-	 *
-	 * @param  <T>      Generic type of supplied value
-	 * @param  delegate The actual Supplier
-	 * @return          The memoized Supplier
-	 */
+	/// <summary>The delegate Suppliers get() method is called exactly once and the result is cached.</summary>
+	/// <typeparam name="T">Generic type of supplied value</typeparam>
+	/// <param name="delegate">The actual Supplier</param>
+	/// <returns>The memoized Supplier</returns>
 	public static Supplier<T> MemoizeLock<T>(Supplier<T> @delegate) {
 		AtomicReference<T> value = new AtomicReference<T>();
 		return new SupplierLambda<T>(() => {
@@ -852,22 +812,16 @@ public sealed class GenericUtils {
 		});
 	}
 
-	/*
-	 * Check if a duration is positive
-	 *
-	 * @param  d the duration
-	 * @return   <code>true</code> if the duration is greater than zero
-	 */
+	/// <summary>Check if a duration is positive</summary>
+	/// <param name="d">the duration</param>
+	/// <returns><c>true</c> if the duration is greater than zero</returns>
 	public static bool IsPositive(Duration d) {
 		return !IsNegativeOrNull(d);
 	}
 
-	/*
-	 * Check if a duration is negative or zero
-	 *
-	 * @param  d the duration
-	 * @return   <code>true</code> if the duration is negative or zero
-	 */
+	/// <summary>Check if a duration is negative or zero</summary>
+	/// <param name="d">the duration</param>
+	/// <returns><c>true</c> if the duration is negative or zero</returns>
 	public static bool IsNegativeOrNull(Duration d) {
 		return d.IsNegative() || d.IsZero();
 	}

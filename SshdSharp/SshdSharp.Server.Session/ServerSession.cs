@@ -26,65 +26,67 @@ using ServerAuthenticationManager = SshdSharp.Server.ServerAuthenticationManager
 using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ServerSession : Session, ServerProxyAcceptorHolder, ServerAuthenticationManager {
-	/*
-	 * @return The {@link ServerFactoryManager} for this session
-	 */
+	/// <summary>The <see cref="ServerFactoryManager"/> for this session</summary>
+	/// <value>The <see cref="ServerFactoryManager"/> for this session</value>
 	ServerFactoryManager FactoryManager { get; }
 
-	/*
-	 * @return The {@link SocketAddress} of the remote client. If no proxy wrapping was used then this is the same as
-	 *         the {@code IoSession#getRemoteAddress()}. Otherwise, it indicates the real client's address that was
-	 *         somehow transmitted via the proxy meta-data
-	 */
+	/// <summary>
+	/// The <c>SocketAddress</c> of the remote client. If no proxy wrapping was used then this is the same as
+	///         the <c>IoSession#getRemoteAddress()</c>. Otherwise, it indicates the real client's address that was
+	///         somehow transmitted via the proxy meta-data
+	/// </summary>
+	/// <value>
+	/// The <c>SocketAddress</c> of the remote client. If no proxy wrapping was used then this is the same as
+	///         the <c>IoSession#getRemoteAddress()</c>. Otherwise, it indicates the real client's address that was
+	///         somehow transmitted via the proxy meta-data
+	/// </value>
 	SocketAddress ClientAddress { get; }
 
-	/*
-	 * @return The {@link KeyPair} representing the current session's used keys on KEX - {@code null} if not negotiated
-	 *         yet
-	 */
+	/// <summary>
+	/// The <c>KeyPair</c> representing the current session's used keys on KEX - <c>null</c> if not negotiated
+	///         yet
+	/// </summary>
+	/// <value>
+	/// The <c>KeyPair</c> representing the current session's used keys on KEX - <c>null</c> if not negotiated
+	///         yet
+	/// </value>
 	KeyPair HostKey { get; }
 
-	/*
-	 * Retrieves the name of the currently active service.
-	 *
-	 * @return the service name, or {@code null} if no service is active
-	 */
+	/// <summary>Retrieves the name of the currently active service.</summary>
+	/// <value>the service name, or <c>null</c> if no service is active</value>
 	string CurrentServiceName { get; }
 
-	/*
-	 * Retrieve the current number of sessions active for a given username.
-	 *
-	 * @param  userName The name of the user - ignored if {@code null}/empty
-	 * @return          The current number of live <code>SshSession</code> objects associated with the user
-	 */
+	/// <summary>Retrieve the current number of sessions active for a given username.</summary>
+	/// <param name="userName">The name of the user - ignored if <c>null</c>/empty</param>
+	/// <returns>The current number of live <c>SshSession</c> objects associated with the user</returns>
 	int GetActiveSessionCountForUser(string userName);
 
-	/*
-	 * <UL>
-	 * <P>
-	 * <LI>Marks the session as authenticated.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Starts the specified service.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Sends the {@code SSH_MSG_USERAUTH_SUCCESS} message.</LI>
-	 * </P>
-	 * </UL>
-	 *
-	 * @param  username    The authenticated username
-	 * @param  authService The service to start
-	 * @param  buffer      Any extra data received to use to start the service
-	 * @return             An {@link IoWriteFuture} that can be used to wait for the {@code SSH_MSG_USERAUTH_SUCCESS}
-	 *                     message send result
-	 * @throws Exception   if cannot handle the request
-	 */
+	/// <summary>
+	/// <list type="bullet">
+	/// </list>
+	/// </summary>
+	/// <param name="username">The authenticated username</param>
+	/// <param name="authService">The service to start</param>
+	/// <param name="buffer">Any extra data received to use to start the service</param>
+	/// <returns>
+	/// An <see cref="IoWriteFuture"/> that can be used to wait for the <c>SSH_MSG_USERAUTH_SUCCESS</c>
+	///                     message send result
+	/// </returns>
+	/// <exception cref="System.Exception">if cannot handle the request</exception>
+	/// <remarks>
+	/// <para>
+	/// Marks the session as authenticated.
+	/// </para>
+	///
+	/// <para>
+	/// Starts the specified service.
+	/// </para>
+	///
+	/// <para>
+	/// Sends the <c>SSH_MSG_USERAUTH_SUCCESS</c> message.
+	/// </para>
+	/// </remarks>
 	IoWriteFuture SignalAuthenticationSuccess(string username, string authService, Buffer buffer);
 
 	global::SshdSharp.Common.FactoryManager FactoryManagerHolder.FactoryManager => FactoryManager;

@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface SessionDisconnectHandlerManager {
 	global::SshdSharp.Common.Session.SessionDisconnectHandler SessionDisconnectHandler { get; set; }
 }

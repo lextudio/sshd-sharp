@@ -23,13 +23,11 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * This host key provider loads private keys from the specified files. The loading is <U>lazy</U> - i.e., a file is not
- * loaded until it is actually required. Once required though, its loaded {@link KeyPair} result is <U>cached</U> and
- * not re-loaded.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// This host key provider loads private keys from the specified files. The loading is lazy - i.e., a file is not
+/// loaded until it is actually required. Once required though, its loaded <c>KeyPair</c> result is cached and
+/// not re-loaded.
+/// </summary>
 public class FileKeyPairProvider : AbstractResourceKeyPairProvider<Path> {
 	private Collection<Path> files;
 

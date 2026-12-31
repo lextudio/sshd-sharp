@@ -20,44 +20,34 @@ namespace SshdSharp.Client.Channel;
 
 using Sharpen;
 
-/*
- * Various events used by {@link ClientChannel#waitFor(java.util.Collection, long)}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Various events used by <see cref="ClientChannel.WaitFor"/></summary>
 public class ClientChannelEvent : Sharpen.Enum {
-	/*
-	 * Timeout while waiting for other events - <B>Note:</B> meaningful only as a member of the <U>returned</U> events
-	 **/
+	/// <summary>
+	/// Timeout while waiting for other events - Note: meaningful only as a member of the returned events
+	/// </summary>
 	public static readonly ClientChannelEvent TIMEOUT = (ClientChannelEvent)new ClientChannelEvent().Init("TIMEOUT", 0);
 
-	/* Channel has been marked as closed **/
+	/// <summary>Channel has been marked as closed *</summary>
 	public static readonly ClientChannelEvent CLOSED = (ClientChannelEvent)new ClientChannelEvent().Init("CLOSED", 1);
 
-	/* Received STDOUT (a.k.a. channel) data **/
+	/// <summary>Received STDOUT (a.k.a. channel) data *</summary>
 	public static readonly ClientChannelEvent STDOUT_DATA = (ClientChannelEvent)new ClientChannelEvent().Init("STDOUT_DATA", 2);
 
-	/* Received STDERR (a.k.a. extended) data **/
+	/// <summary>Received STDERR (a.k.a. extended) data *</summary>
 	public static readonly ClientChannelEvent STDERR_DATA = (ClientChannelEvent)new ClientChannelEvent().Init("STDERR_DATA", 3);
 
-	/* Received EOF signal from remote peer **/
+	/// <summary>Received EOF signal from remote peer *</summary>
 	public static readonly ClientChannelEvent EOF = (ClientChannelEvent)new ClientChannelEvent().Init("EOF", 4);
 
-	/*
-	 * Received exit status from remote peer
-	 *
-	 * @see ClientChannel#getExitStatus()
-	 **/
+	/// <summary>Received exit status from remote peer</summary>
+	/// <seealso cref="ClientChannel.ExitStatus"/>
 	public static readonly ClientChannelEvent EXIT_STATUS = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_STATUS", 5);
 
-	/*
-	 * Received exit signal from remote peer
-	 *
-	 * @see ClientChannel#getExitSignal()
-	 */
+	/// <summary>Received exit signal from remote peer</summary>
+	/// <seealso cref="ClientChannel.ExitSignal"/>
 	public static readonly ClientChannelEvent EXIT_SIGNAL = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_SIGNAL", 6);
 
-	/* Channel has been successfully opened */
+	/// <summary>Channel has been successfully opened</summary>
 	public static readonly ClientChannelEvent OPENED = (ClientChannelEvent)new ClientChannelEvent().Init("OPENED", 7);
 
 	private static readonly ClientChannelEvent[] values_ = { TIMEOUT, CLOSED, STDOUT_DATA, STDERR_DATA, EOF, EXIT_STATUS, EXIT_SIGNAL, OPENED };

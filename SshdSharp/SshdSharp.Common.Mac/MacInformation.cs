@@ -21,20 +21,14 @@ namespace SshdSharp.Common.Mac;
 using Sharpen;
 using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 
-/*
- * The reported algorithm name refers to the MAC being used
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>The reported algorithm name refers to the MAC being used</summary>
 public interface MacInformation : AlgorithmNameProvider {
-	/*
-	 * @return MAC output block size in bytes - may be less than the default - e.g., MD5-96
-	 */
+	/// <summary>MAC output block size in bytes - may be less than the default - e.g., MD5-96</summary>
+	/// <value>MAC output block size in bytes - may be less than the default - e.g., MD5-96</value>
 	int BlockSize { get; }
 
-	/*
-	 * @return The &quot;natural&quot; MAC block size in bytes
-	 */
+	/// <summary>The &quot;natural&quot; MAC block size in bytes</summary>
+	/// <value>The &quot;natural&quot; MAC block size in bytes</value>
 	int DefaultBlockSize { get; }
 
 	bool IsEncryptThenMac => false;

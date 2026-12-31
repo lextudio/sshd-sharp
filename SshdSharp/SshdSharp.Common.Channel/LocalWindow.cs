@@ -23,15 +23,13 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
-/*
- * A {@link Window} that describes how much data this side is prepared to receive from the peer. Initialized when the
- * channel is created. This side reduces the window by the amount of data received on reception; if it receives more
- * data than allowed, it closes the channel. Once the data received has been processed, for instance, passed on, this
- * side checks the current window size and if it is low, increases it and sends an SSH_MSG_CHANNEL_WINDOW_ADJUST message
- * to the peer, who then is allowed to send more data again.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A <see cref="Window"/> that describes how much data this side is prepared to receive from the peer. Initialized when the
+/// channel is created. This side reduces the window by the amount of data received on reception; if it receives more
+/// data than allowed, it closes the channel. Once the data received has been processed, for instance, passed on, this
+/// side checks the current window size and if it is low, increases it and sends an SSH_MSG_CHANNEL_WINDOW_ADJUST message
+/// to the peer, who then is allowed to send more data again.
+/// </summary>
 public class LocalWindow : Window {
 	private readonly AbstractChannel channel;
 
@@ -46,11 +44,10 @@ public class LocalWindow : Window {
 	// Co-variant override
 	public override AbstractChannel Channel => channel;
 
-	/*
-	 * Initializes the {@link LocalWindow} with the packet and window sizes from the {@code resolver}.
-	 *
-	 * @param resolver {@PropertyResolver} to access properties
-	 */
+	/// <summary>
+	/// Initializes the <see cref="LocalWindow"/> with the packet and window sizes from the <c>resolver</c>.
+	/// </summary>
+	/// <param name="resolver">to access properties</param>
 	public virtual void Init(PropertyResolver resolver) {
 		Init(CoreModuleProperties.WINDOW_SIZE.GetRequired(resolver).Value, CoreModuleProperties.MAX_PACKET_SIZE.GetRequired(resolver).Value, resolver);
 		released = 0;
@@ -74,13 +71,12 @@ public class LocalWindow : Window {
 		}
 	}
 
-	/*
-	 * Updates the window once data that has arrived in a channel has been read, making available room for the sender
-	 * too send more data, sending a window adjust message if necessary.
-	 *
-	 * @param  len         length of data read from the channel
-	 * @throws IOException if sending a window adjust message fails
-	 */
+	/// <summary>
+	/// Updates the window once data that has arrived in a channel has been read, making available room for the sender
+	/// too send more data, sending a window adjust message if necessary.
+	/// </summary>
+	/// <param name="len">length of data read from the channel</param>
+	/// <exception cref="System.IO.IOException">if sending a window adjust message fails</exception>
 	public virtual void Release(long len) {
 		CheckInitialized("check");
 		if (len < 0) {

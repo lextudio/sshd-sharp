@@ -26,11 +26,7 @@ using OsUtils = SshdSharp.Common.Util.OsUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Native file system factory. It uses the OS file system.
- *
- * @author <a href="http://mina.apache.org">Apache MINA Project</a>
- */
+/// <summary>Native file system factory. It uses the OS file system.</summary>
 public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 	public static readonly string DEFAULT_USERS_HOME = OsUtils.IsWin32() ? "C:\\Users" : OsUtils.IsOSX() ? "/Users" : "/home";
 
@@ -47,39 +43,23 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 		this.createHome = createHome;
 	}
 
-	/*
-	 * @return The root location where users home is to be created - never {@code null}/empty.
-	 */
+	/// <summary>The root location where users home is to be created - never <c>null</c>/empty.</summary>
+	/// <value>The root location where users home is to be created - never <c>null</c>/empty.</value>
 	public virtual string UsersHomeDir {
 		get {
 			return usersHomeDir;
 		}
-		/*
-		 * Set the root location where users home is to be created
-		 *
-		 * @param usersHomeDir The root location where users home is to be created - never {@code null}/empty.
-		 * @see                #isCreateHome()
-		 */
 		set {
 			this.usersHomeDir = ValidateUtils.HasContent(value, "No users home dir");
 		}
 	}
 
-	/*
-	 * Should the home directories be created automatically
-	 *
-	 * @return {@code true} if the file system will create the home directory if not available
-	 */
+	/// <summary>Should the home directories be created automatically</summary>
+	/// <value><c>true</c> if the file system will create the home directory if not available</value>
 	public virtual bool CreateHome {
 		get {
 			return createHome;
 		}
-		/*
-		 * Set if the home directories be created automatically
-		 *
-		 * @param createHome {@code true} if the file system should create the home directory automatically if not available
-		 * @see              #getUsersHomeDir()
-		 */
 		set {
 			this.createHome = value;
 		}

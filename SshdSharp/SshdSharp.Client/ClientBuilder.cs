@@ -34,13 +34,12 @@ using DefaultClientKexExtensionHandler = SshdSharp.Common.Kex.Extension.DefaultC
 using DefaultConfigFileHostEntryResolver = SshdSharp.Client.Config.Hosts.DefaultConfigFileHostEntryResolver;
 using ForwardedTcpipFactory = SshdSharp.Server.Forward.ForwardedTcpipFactory;
 using KeepAliveHandler = SshdSharp.Common.Global.KeepAliveHandler;
+using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using OpenSshHostKeysHandler = SshdSharp.Client.Global.OpenSshHostKeysHandler;
 using Signature = SshdSharp.Common.Signature.Signature;
 
-/*
- * SshClient builder
- */
+/// <summary>SshClient builder</summary>
 public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, ClientBuilder> {
 	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXClient.NewFactory(factory) : DHGClient.NewFactory(factory));
 
@@ -149,16 +148,18 @@ public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, Cli
 		return new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<CompressionFactory>(ignoreUnsupported, DEFAULT_COMPRESSION_FACTORIES)));
 	}
 
-	/*
-	 * @param  ignoreUnsupported If {@code true} then all the default key exchanges are included, regardless of whether
-	 *                           they are currently supported by the JCE. Otherwise, only the supported ones out of the
-	 *                           list are included
-	 * @return                   A {@link List} of the default {@link NamedFactory} instances of the
-	 *                           {@link KeyExchange}s according to the preference order defined by
-	 *                           {@link #DEFAULT_KEX_PREFERENCE}. <B>Note:</B> the list may be filtered to exclude
-	 *                           unsupported JCE key exchanges according to the <tt>ignoreUnsupported</tt> parameter
-	 * @see                      org.apache.sshd.common.kex.BuiltinDHFactories#isSupported()
-	 */
+	/// <param name="ignoreUnsupported">
+	/// If <c>true</c> then all the default key exchanges are included, regardless of whether
+	///                           they are currently supported by the JCE. Otherwise, only the supported ones out of the
+	///                           list are included
+	/// </param>
+	/// <returns>
+	/// A <c>List</c> of the default <see cref="global::SshdSharp.Common.NamedFactory{T}"/> instances of the
+	///                           <see cref="KeyExchange"/>s according to the preference order defined by
+	///                           <see cref="global::SshdSharp.Common.BaseBuilder.DEFAULT_KEX_PREFERENCE"/>. Note: the list may be filtered to exclude
+	///                           unsupported JCE key exchanges according to the <c>ignoreUnsupported</c> parameter
+	/// </returns>
+	/// <seealso cref="BuiltinDHFactories.IsSupported"/>
 	public static List<KeyExchangeFactory> SetUpDefaultKeyExchanges(bool ignoreUnsupported) {
 		return global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<BuiltinDHFactories, KeyExchangeFactory>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DEFAULT_KEX_PREFERENCE, DH2KEX);
 	}

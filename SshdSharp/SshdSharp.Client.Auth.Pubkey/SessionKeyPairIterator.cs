@@ -21,9 +21,6 @@ namespace SshdSharp.Client.Auth.Pubkey;
 using Sharpen;
 using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SessionKeyPairIterator : AbstractKeyPairIterator<KeyPairIdentity> {
 	private readonly SignatureFactoriesManager signatureFactories;
 

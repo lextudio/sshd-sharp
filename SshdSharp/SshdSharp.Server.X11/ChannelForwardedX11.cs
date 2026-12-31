@@ -32,9 +32,6 @@ using SshException = SshdSharp.Common.SshException;
 using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ChannelForwardedX11 : AbstractClientChannel {
 	private readonly IoSession serverSession;
 

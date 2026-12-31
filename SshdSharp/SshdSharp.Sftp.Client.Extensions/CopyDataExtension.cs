@@ -21,12 +21,7 @@ namespace SshdSharp.Sftp.Client.Extensions;
 using Sharpen;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * Implements the &quot;copy-data&quot; extension
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://tools.ietf.org/id/draft-ietf-secsh-filexfer-extensions-00.txt">DRAFT 00 section 7</A>
- */
+/// <summary>Implements the &quot;copy-data&quot; extension</summary>
 public interface CopyDataExtension : SftpClientExtension {
 	void CopyData(SftpClient.Handle readHandle, long readOffset, long readLength, SftpClient.Handle writeHandle, long writeOffset);
 }

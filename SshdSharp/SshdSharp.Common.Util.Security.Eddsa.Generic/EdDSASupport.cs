@@ -27,148 +27,111 @@ using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using Signature = SshdSharp.Common.Signature.Signature;
 
-/*
- * Provides generic operations required of a security provider to support EdDSA and Ed25519.
- *
- * @param  <PUB> type of the public key supported by the security provider
- * @param  <PRV> type of the private key supported by the security provider
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides generic operations required of a security provider to support EdDSA and Ed25519.</summary>
+/// <typeparam name="PUB">type of the public key supported by the security provider</typeparam>
+/// <typeparam name="PRV">type of the private key supported by the security provider</typeparam>
 public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV : PrivateKey {
-	/*
-	 * @return the public key entry decoder implementation associated with the security provider.
-	 */
+	/// <summary>The public key entry decoder implementation associated with the security provider.</summary>
+	/// <value>the public key entry decoder implementation associated with the security provider.</value>
 	global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PUB, PRV> EDDSAPublicKeyEntryDecoder { get; }
 
-	/*
-	 * @return the private key entry decoder implementation associated with the security provider.
-	 */
+	/// <summary>The private key entry decoder implementation associated with the security provider.</summary>
+	/// <value>the private key entry decoder implementation associated with the security provider.</value>
 	global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> OpenSSHEDDSAPrivateKeyEntryDecoder { get; }
 
-	/*
-	 * @return the signature implementation associated with the security provider.
-	 */
+	/// <summary>The signature implementation associated with the security provider.</summary>
+	/// <value>the signature implementation associated with the security provider.</value>
 	Signature EDDSASigner { get; }
 
-	/*
-	 * @param  key the key to get the size of.
-	 * @return     the size of the key if it is an EdDSA key, -1 otherwise.
-	 */
+	/// <param name="key">the key to get the size of.</param>
+	/// <returns>the size of the key if it is an EdDSA key, -1 otherwise.</returns>
 	int GetEDDSAKeySize(Key key);
 
-	/*
-	 * @return the public key class type associated with the security provider.
-	 */
+	/// <summary>The public key class type associated with the security provider.</summary>
+	/// <value>the public key class type associated with the security provider.</value>
 	System.Type EDDSAPublicKeyType { get; }
 
-	/*
-	 * @return the private key class type associated with the security provider.
-	 */
+	/// <summary>The private key class type associated with the security provider.</summary>
+	/// <value>the private key class type associated with the security provider.</value>
 	System.Type EDDSAPrivateKeyType { get; }
 
-	/*
-	 * @param  k1 the first key
-	 * @param  k2 the second key
-	 * @return    {@code true} if both keys are instances of the public key type associated with the security provider
-	 *            and they are equal.
-	 */
+	/// <param name="k1">the first key</param>
+	/// <param name="k2">the second key</param>
+	/// <returns>
+	/// <c>true</c> if both keys are instances of the public key type associated with the security provider
+	///            and they are equal.
+	/// </returns>
 	bool CompareEDDSAPPublicKeys(PublicKey k1, PublicKey k2);
 
-	/*
-	 * @param  k1 the first key
-	 * @param  k2 the second key
-	 * @return    {@code true} if both keys are instances of the private key type associated with the security provider
-	 *            and they are equal.
-	 */
+	/// <param name="k1">the first key</param>
+	/// <param name="k2">the second key</param>
+	/// <returns>
+	/// <c>true</c> if both keys are instances of the private key type associated with the security provider
+	///            and they are equal.
+	/// </returns>
 	bool CompareEDDSAPrivateKeys(PrivateKey k1, PrivateKey k2);
 
-	/*
-	 * @param  key the private key
-	 * @return     the public key associated with the private key.
-	 */
+	/// <param name="key">the private key</param>
+	/// <returns>the public key associated with the private key.</returns>
 	PUB RecoverEDDSAPublicKey(PrivateKey key);
 
-	/*
-	 * @param  seed the raw public key bytes
-	 * @return      the associated public key
-	 */
+	/// <param name="seed">the raw public key bytes</param>
+	/// <returns>the associated public key</returns>
 	PUB GenerateEDDSAPublicKey(byte[] seed);
 
-	/*
-	 * @param  seed the raw private key bytes
-	 * @return      the associated private key
-	 */
+	/// <param name="seed">the raw private key bytes</param>
+	/// <returns>the associated private key</returns>
 	PRV GenerateEDDSAPrivateKey(byte[] seed);
 
-	/*
-	 * @param  buffer the buffer to insert the public key into
-	 * @param  key    the public key to be inserted into the buffer
-	 * @return        the buffer that was passed in
-	 * @param  <B>    type of the buffer
-	 */
+	/// <param name="buffer">the buffer to insert the public key into</param>
+	/// <param name="key">the public key to be inserted into the buffer</param>
+	/// <returns>the buffer that was passed in</returns>
+	/// <typeparam name="B">type of the buffer</typeparam>
 	B PutRawEDDSAPublicKey<B>(B buffer, PublicKey key) where B : Buffer;
 
-	/*
-	 * @param  buffer the buffer to insert the keys into
-	 * @param  pubKey the public key to be inserted into the buffer
-	 * @param  prvKey the private key to be inserted into the buffer
-	 * @return        the buffer that was passed in
-	 * @param  <B>    type of the buffer
-	 */
+	/// <param name="buffer">the buffer to insert the keys into</param>
+	/// <param name="pubKey">the public key to be inserted into the buffer</param>
+	/// <param name="prvKey">the private key to be inserted into the buffer</param>
+	/// <returns>the buffer that was passed in</returns>
+	/// <typeparam name="B">type of the buffer</typeparam>
 	B PutEDDSAKeyPair<B>(B buffer, PublicKey pubKey, PrivateKey prvKey) where B : Buffer;
 
-	/*
-	 * @param  publicKey the public key
-	 * @return           a key spec from the public key
-	 */
+	/// <param name="publicKey">the public key</param>
+	/// <returns>a key spec from the public key</returns>
 	KeySpec CreatePublicKeySpec(PublicKey publicKey);
 
-	/*
-	 * @param  privateKey the private key
-	 * @return            a key spec from the private key
-	 */
+	/// <param name="privateKey">the private key</param>
+	/// <returns>a key spec from the private key</returns>
 	KeySpec CreatePrivateKeySpec(PrivateKey privateKey);
 
-	/*
-	 * @param  publicKey the public key
-	 * @return           the raw public key bytes associated with the key
-	 */
+	/// <param name="publicKey">the public key</param>
+	/// <returns>the raw public key bytes associated with the key</returns>
 	byte[] GetPublicKeyData(PublicKey publicKey);
 
-	/*
-	 * @param  privateKey the private key
-	 * @return            the raw private key bytes associated with the key
-	 */
+	/// <param name="privateKey">the private key</param>
+	/// <returns>the raw private key bytes associated with the key</returns>
 	byte[] GetPrivateKeyData(PrivateKey privateKey);
 
-	/*
-	 * @return the algorithm name used by the provider's {@link java.security.KeyFactory}.
-	 */
+	/// <summary>The algorithm name used by the provider's <c>java.security.KeyFactory</c>.</summary>
+	/// <value>the algorithm name used by the provider's <c>java.security.KeyFactory</c>.</value>
 	string KeyFactoryAlgorithm { get; }
 }
 
 public static class EdDSASupport {
 	public const int KEY_SIZE = 256;
 
-	/*
-	 * @see <A HREF="https://tools.ietf.org/html/rfc8410#section-3">RFC8412 section 3</A>
-	 */
 	public const string ED25519_OID = "1.3.101.112";
 
-	/*
-	 * @param  keyData the raw private key bytes.
-	 * @return         a {@link KeyPair} from the given raw private key data.
-	 */
+	/// <param name="keyData">the raw private key bytes.</param>
+	/// <returns>a <c>KeyPair</c> from the given raw private key data.</returns>
 	public static KeyPair DecodeEd25519KeyPair(byte[] keyData) {
 		PrivateKey privateKey = EdDSASupport.DecodeEdDSAPrivateKey(keyData);
 		PublicKey publicKey = SecurityUtils.RecoverEDDSAPublicKey(privateKey);
 		return new KeyPair(publicKey, privateKey);
 	}
 
-	/*
-	 * @param  keyData the raw private key bytes.
-	 * @return         the associated private key.
-	 */
+	/// <param name="keyData">the raw private key bytes.</param>
+	/// <returns>the associated private key.</returns>
 	public static PrivateKey DecodeEdDSAPrivateKey(byte[] keyData) {
 		using (DERParser parser = new DERParser(keyData))
 		{

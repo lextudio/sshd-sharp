@@ -20,9 +20,7 @@ namespace SshdSharp.Common.Net;
 
 using Sharpen;
 
-/*
- * Describes a range of IP addresses specified in CIDR notation.
- */
+/// <summary>Describes a range of IP addresses specified in CIDR notation.</summary>
 public sealed class InetAddressRange {
 	private const string IP4_BYTE = "(\\d{1,3})";
 
@@ -58,23 +56,17 @@ public sealed class InetAddressRange {
 		this.networkZoneBits = bits;
 	}
 
-	/*
-	 * Creates an {@link InetAddressRange} for a CIDR.
-	 *
-	 * @param  cidr                     the CIDR
-	 * @return                          an {@link InetAddressRange}
-	 * @throws IllegalArgumentException if the {@code cidr} cannot be parsed as a CIDR.
-	 */
+	/// <summary>Creates an <see cref="InetAddressRange"/> for a CIDR.</summary>
+	/// <param name="cidr">the CIDR</param>
+	/// <returns>an <see cref="InetAddressRange"/></returns>
+	/// <exception cref="System.ArgumentException">if the <c>cidr</c> cannot be parsed as a CIDR.</exception>
 	public static InetAddressRange FromCIDR(string cidr) {
 		return InetAddressRange.Builder.Build(cidr);
 	}
 
-	/*
-	 * Tests whether a given string is a valid CIDR.
-	 *
-	 * @param  cidr the string to test
-	 * @return      {@code true} if the string can be parsed as a CIDR; {@code false} otherwise
-	 */
+	/// <summary>Tests whether a given string is a valid CIDR.</summary>
+	/// <param name="cidr">the string to test</param>
+	/// <returns><c>true</c> if the string can be parsed as a CIDR; <c>false</c> otherwise</returns>
 	public static bool IsCIDR(string cidr) {
 		try {
 			return FromCIDR(cidr) != null;
@@ -84,30 +76,18 @@ public sealed class InetAddressRange {
 		}
 	}
 
-	/*
-	 * Tells whether this is an IPv4 address range.
-	 *
-	 * @return {@code true} if this is an IPv4 address range, {@code false} otherwise
-	 */
+	/// <summary>Tells whether this is an IPv4 address range.</summary>
+	/// <value><c>true</c> if this is an IPv4 address range, <c>false</c> otherwise</value>
 	public bool IsIpV4 => @base.Length == 4;
 
-	/*
-	 * Tells whether this is an IPv6 address range.
-	 *
-	 * @return {@code true} if this is an IPv6 address range, {@code false} otherwise
-	 */
+	/// <summary>Tells whether this is an IPv6 address range.</summary>
+	/// <value><c>true</c> if this is an IPv6 address range, <c>false</c> otherwise</value>
 	public bool IsIpV6 => @base.Length == 16;
 
-	/*
-	 * Retrieves the first address of this range as a MSB-first byte array.
-	 *
-	 * <p>
-	 * If {@code subnetBits() <= 1}, the address returned is always the zeroth address.
-	 * </p>
-	 *
-	 * @param  inclusive whether to consider the zeroth address the first.
-	 * @return           the first address of the range
-	 */
+	/// <summary>Retrieves the first address of this range as a MSB-first byte array.</summary>
+	/// <param name="inclusive">whether to consider the zeroth address the first.</param>
+	/// <returns>the first address of the range</returns>
+	/// <remarks>If <c>subnetBits() &lt;= 1</c>, the address returned is always the zeroth address.</remarks>
 	public byte[] First(bool inclusive) {
 		if (inclusive || networkZoneBits + 1 >= @base.Length * 8) {
 			return ((byte[])@base.Clone());
@@ -117,16 +97,12 @@ public sealed class InetAddressRange {
 		return result;
 	}
 
-	/*
-	 * Retrieves the last address of this range as a MSB-first byte array.
-	 *
-	 * <p>
-	 * If {@code subnetBits() <= 1}, the address returned is always the {@link #broadcastAddress()}.
-	 * </p>
-	 *
-	 * @param  inclusive whether to consider the direct broadcast address the last.
-	 * @return           the last address of the range
-	 */
+	/// <summary>Retrieves the last address of this range as a MSB-first byte array.</summary>
+	/// <param name="inclusive">whether to consider the direct broadcast address the last.</param>
+	/// <returns>the last address of the range</returns>
+	/// <remarks>
+	/// If <c>subnetBits() &lt;= 1</c>, the address returned is always the <see cref="InetAddressRange.BroadcastAddress"/>.
+	/// </remarks>
 	public byte[] Last(bool inclusive) {
 		if (inclusive || networkZoneBits + 1 >= @base.Length * 8) {
 			return ((byte[])broadcast.Clone());
@@ -136,31 +112,22 @@ public sealed class InetAddressRange {
 		return result;
 	}
 
-	/*
-	 * Retrieves the broadcast address of this range as a MSB-first byte array.
-	 *
-	 * @return the broadcast address of the range
-	 */
+	/// <summary>Retrieves the broadcast address of this range as a MSB-first byte array.</summary>
+	/// <returns>the broadcast address of the range</returns>
 	public byte[] BroadcastAddress() {
 		return ((byte[])broadcast.Clone());
 	}
 
-	/*
-	 * Tests whether this range contains the given {@link InetAddress}.
-	 *
-	 * @param  address {@link InetAddress} to test
-	 * @return         {@code true} if the address is in the range; {@code false} otherwise
-	 */
+	/// <summary>Tests whether this range contains the given <c>InetAddress</c>.</summary>
+	/// <param name="address"><c>InetAddress</c> to test</param>
+	/// <returns><c>true</c> if the address is in the range; <c>false</c> otherwise</returns>
 	public bool Contains(InetAddress address) {
 		return Contains(address.GetAddress());
 	}
 
-	/*
-	 * Tests whether this range contains the given IP address.
-	 *
-	 * @param  address the IP address to test, as an MSB-first byte array
-	 * @return         {@code true} if the address is in the range; {@code false} otherwise
-	 */
+	/// <summary>Tests whether this range contains the given IP address.</summary>
+	/// <param name="address">the IP address to test, as an MSB-first byte array</param>
+	/// <returns><c>true</c> if the address is in the range; <c>false</c> otherwise</returns>
 	public bool Contains(byte[] address) {
 		if (address.Length != mask.Length) {
 			return false;
@@ -168,54 +135,36 @@ public sealed class InetAddressRange {
 		return Arrays.Equals(@base, InetAddressRange.Builder.And(address, mask));
 	}
 
-	/*
-	 * Tests whether this range completely contains a given other range.
-	 *
-	 * @param  other {@link InetAddressRange} to test
-	 * @return       {@code true} if the other range is completely contained in this range; {@code false} otherwise
-	 */
+	/// <summary>Tests whether this range completely contains a given other range.</summary>
+	/// <param name="other"><see cref="InetAddressRange"/> to test</param>
+	/// <returns><c>true</c> if the other range is completely contained in this range; <c>false</c> otherwise</returns>
 	public bool Contains(InetAddressRange other) {
 		return Contains(other.First(true)) && Contains(other.Last(true));
 	}
 
-	/*
-	 * Tests whether this range overlaps a given other range.
-	 *
-	 * @param  other {@link InetAddressRange} to test
-	 * @return       {@code true} if this range overlaps with the other range; {@code false} otherwise
-	 */
+	/// <summary>Tests whether this range overlaps a given other range.</summary>
+	/// <param name="other"><see cref="InetAddressRange"/> to test</param>
+	/// <returns><c>true</c> if this range overlaps with the other range; <c>false</c> otherwise</returns>
 	public bool Overlaps(InetAddressRange other) {
 		return Contains(other.First(true)) || Contains(other.Last(true));
 	}
 
-	/*
-	 * Retrieves the number of bits for the network zone.
-	 *
-	 * @return the number of bits for the network zone
-	 */
+	/// <summary>Retrieves the number of bits for the network zone.</summary>
+	/// <returns>the number of bits for the network zone</returns>
 	public int NetworkZoneBits() {
 		return networkZoneBits;
 	}
 
-	/*
-	 * Retrieves the number of bits for the subnet.
-	 *
-	 * @return the number of bits for the subnet
-	 */
+	/// <summary>Retrieves the number of bits for the subnet.</summary>
+	/// <returns>the number of bits for the subnet</returns>
 	public int SubnetBits() {
 		return @base.Length * 8 - networkZoneBits;
 	}
 
-	/*
-	 * Determines the number of IP addresses in the range.
-	 *
-	 * <p>
-	 * If {@code subnetBits() <= 1}, the count always includes the first and last address.
-	 * </p>
-	 *
-	 * @param  inclusive whether to include the first and last (broadcast) addresses in the count
-	 * @return           the number of addresses in the subnet
-	 */
+	/// <summary>Determines the number of IP addresses in the range.</summary>
+	/// <param name="inclusive">whether to include the first and last (broadcast) addresses in the count</param>
+	/// <returns>the number of addresses in the subnet</returns>
+	/// <remarks>If <c>subnetBits() &lt;= 1</c>, the count always includes the first and last address.</remarks>
 	public long NumberOfAddresses(bool inclusive) {
 		long n = 1L << SubnetBits();
 		return (inclusive || n <= 2) ? n : n - 2;

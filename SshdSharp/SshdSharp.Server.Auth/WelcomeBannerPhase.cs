@@ -20,32 +20,30 @@ namespace SshdSharp.Server.Auth;
 
 using Sharpen;
 
-/*
- * Used to indicate at which authentication phase to send the welcome banner (if any configured)
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc4252#section-5.4">RFC-4252 section 5.4</a>
- */
+/// <summary>
+/// Used to indicate at which authentication phase to send the welcome banner (if any configured)
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4252#section-5.4"/>
 public class WelcomeBannerPhase : Sharpen.Enum {
-	/* Immediately after receiving &quot;ssh-userauth&quot; request */
+	/// <summary>Immediately after receiving &quot;ssh-userauth&quot; request</summary>
 	public static readonly WelcomeBannerPhase IMMEDIATE = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("IMMEDIATE", 0);
 
-	/* On first {@code SSH_MSG_USERAUTH_REQUEST} */
+	/// <summary>On first <c>SSH_MSG_USERAUTH_REQUEST</c></summary>
 	public static readonly WelcomeBannerPhase FIRST_REQUEST = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_REQUEST", 1);
 
-	/* On first {@code SSH_MSG_USERAUTH_XXX} extension command */
+	/// <summary>On first <c>SSH_MSG_USERAUTH_XXX</c> extension command</summary>
 	public static readonly WelcomeBannerPhase FIRST_AUTHCMD = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_AUTHCMD", 2);
 
-	/* On first {@code SSH_MSG_USERAUTH_FAILURE} */
+	/// <summary>On first <c>SSH_MSG_USERAUTH_FAILURE</c></summary>
 	public static readonly WelcomeBannerPhase FIRST_FAILURE = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_FAILURE", 3);
 
-	/* After user successfully authenticates */
+	/// <summary>After user successfully authenticates</summary>
 	public static readonly WelcomeBannerPhase POST_SUCCESS = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("POST_SUCCESS", 4);
 
-	/*
-	 * Do not send a welcome banner even if one is configured. <B>Note:</B> this option is useful when a global welcome
-	 * banner has been configured but we want to disable it for a specific session.
-	 */
+	/// <summary>
+	/// Do not send a welcome banner even if one is configured. Note: this option is useful when a global welcome
+	/// banner has been configured but we want to disable it for a specific session.
+	/// </summary>
 	public static readonly WelcomeBannerPhase NEVER = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("NEVER", 5);
 
 	private static readonly WelcomeBannerPhase[] values_ = { IMMEDIATE, FIRST_REQUEST, FIRST_AUTHCMD, FIRST_FAILURE, POST_SUCCESS, NEVER };

@@ -20,9 +20,6 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ClientProxyConnectorHolder {
 	global::SshdSharp.Client.Session.ClientProxyConnector ClientProxyConnector { get; set; }
 }

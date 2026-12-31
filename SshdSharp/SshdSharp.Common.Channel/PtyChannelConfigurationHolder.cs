@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface PtyChannelConfigurationHolder {
 	public const int DEFAULT_COLUMNS_COUNT = 80;
 

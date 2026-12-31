@@ -30,10 +30,7 @@ using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc5915">RFC 5915</a>
- */
+/// <seealso href="https://tools.ietf.org/html/rfc5915"/>
 public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	public const string BEGIN_MARKER = "BEGIN EC PRIVATE KEY";
 
@@ -43,9 +40,6 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 
 	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(END_MARKER));
 
-	/*
-	 * @see <A HREF="https://tools.ietf.org/html/rfc3279#section-2.3.5">RFC-3279 section 2.3.5</A>
-	 */
 	public const string ECDSA_OID = "1.2.840.10045.2.1";
 
 	public static readonly ECDSAPEMResourceKeyPairParser INSTANCE = new ECDSAPEMResourceKeyPairParser();
@@ -65,15 +59,15 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		}
 	}
 
-	/*
-	 * @param  curve                    The {@link ECCurves curve} represented by this data (in case it was optional and
-	 *                                  somehow known externally) if {@code null} then it is assumed to be part of the
-	 *                                  parsed data. then it is assumed to be part of the data.
-	 * @param  parser                   The {@link DERParser} for the data
-	 * @return                          The parsed {@link KeyPair}
-	 * @throws IOException              If failed to parse the data
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <param name="curve">
+	/// The <see cref="ECCurves">curve</see> represented by this data (in case it was optional and
+	///                                  somehow known externally) if <c>null</c> then it is assumed to be part of the
+	///                                  parsed data. then it is assumed to be part of the data.
+	/// </param>
+	/// <param name="parser">The <see cref="DERParser"/> for the data</param>
+	/// <returns>The parsed <c>KeyPair</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to parse the data</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	public static KeyPair ParseECKeyPair(ECCurves curve, DERParser parser) {
 		ASN1Object sequence = parser.ReadObject();
 		Map.Entry<ECPublicKeySpec, ECPrivateKeySpec> spec = DecodeECPrivateKeySpec(curve, sequence);
@@ -86,44 +80,38 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		return new KeyPair(pubKey, prvKey);
 	}
 
-	/*
-	 * <P>
-	 * ASN.1 syntax according to <A HREF="https://tools.ietf.org/html/rfc5915">RFC 5915</A> is:
-	 * </P>
-	 * </BR>
-	 *
-	 * <PRE>
-	 * <CODE>
-	 * ECPrivateKey ::= SEQUENCE {
-	 *      version        INTEGER { ecPrivkeyVer1(1) } (ecPrivkeyVer1),
-	 *      privateKey     OCTET STRING,
-	 *      parameters [0] ECParameters {{ NamedCurve }} OPTIONAL,
-	 *      publicKey  [1] BIT STRING OPTIONAL
-	 * }
-	 * </CODE>
-	 * </PRE>
-	 * <P>
-	 * <I>ECParameters</I> syntax according to RFC5480:
-	 * </P>
-	 * </BR>
-	 *
-	 * <PRE>
-	 * <CODE>
-	 * ECParameters ::= CHOICE {
-	 *      namedCurve         OBJECT IDENTIFIER
-	 *      -- implicitCurve   NULL
-	 *      -- specifiedCurve  SpecifiedECDomain
-	 * }
-	 * </CODE>
-	 * </PRE>
-	 *
-	 * @param  curve       The {@link ECCurves curve} represented by this data (in case it was optional and somehow
-	 *                     known externally) if {@code null} then it is assumed to be part of the parsed data.
-	 * @param  sequence    The {@link ASN1Object} sequence containing the DER encoded data
-	 * @return             The decoded {@link SimpleImmutableEntry} of {@link ECPublicKeySpec} and
-	 *                     {@link ECPrivateKeySpec}
-	 * @throws IOException If failed to to decode the DER stream
-	 */
+	/// <summary>ASN.1 syntax according to RFC 5915 is:</summary>
+	/// <param name="curve">
+	/// The <see cref="ECCurves">curve</see> represented by this data (in case it was optional and somehow
+	///                     known externally) if <c>null</c> then it is assumed to be part of the parsed data.
+	/// </param>
+	/// <param name="sequence">The <see cref="ASN1Object"/> sequence containing the DER encoded data</param>
+	/// <returns>
+	/// The decoded <c>SimpleImmutableEntry</c> of <c>ECPublicKeySpec</c> and
+	///                     <c>ECPrivateKeySpec</c>
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to to decode the DER stream</exception>
+	/// <remarks>
+	/// <code>
+	/// ECPrivateKey ::= SEQUENCE {
+	///      version        INTEGER { ecPrivkeyVer1(1) } (ecPrivkeyVer1),
+	///      privateKey     OCTET STRING,
+	///      parameters [0] ECParameters {{ NamedCurve }} OPTIONAL,
+	///      publicKey  [1] BIT STRING OPTIONAL
+	/// }
+	/// </code>
+	/// <para>
+	/// ECParameters syntax according to RFC5480:
+	/// </para>
+	///
+	/// <code>
+	/// ECParameters ::= CHOICE {
+	///      namedCurve         OBJECT IDENTIFIER
+	///      -- implicitCurve   NULL
+	///      -- specifiedCurve  SpecifiedECDomain
+	/// }
+	/// </code>
+	/// </remarks>
 	public static Map.Entry<ECPublicKeySpec, ECPrivateKeySpec> DecodeECPrivateKeySpec(ECCurves curve, ASN1Object sequence) {
 		ASN1Type objType = (sequence == null) ? null : sequence.ObjType;
 		if (!ASN1Type.SEQUENCE.Equals(objType)) {
@@ -237,22 +225,15 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		return new AbstractMap.SimpleImmutableEntry<ECCurves, ASN1Object>(curve, null);
 	}
 
-	/*
-	 * <P>
-	 * ASN.1 syntax according to rfc5915 is:
-	 * </P>
-	 * </BR>
-	 *
-	 * <pre>
-	 * <code>
-	 *      publicKey  [1] BIT STRING OPTIONAL
-	 * </code>
-	 * </pre>
-	 *
-	 * @param  parser      The {@link DERParser} assumed to be positioned at the start of the data
-	 * @return             The encoded {@link ECPoint}
-	 * @throws IOException If failed to create the point
-	 */
+	/// <summary>ASN.1 syntax according to rfc5915 is:</summary>
+	/// <param name="parser">The <see cref="DERParser"/> assumed to be positioned at the start of the data</param>
+	/// <returns>The encoded <c>ECPoint</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the point</exception>
+	/// <remarks>
+	/// <code>
+	///      publicKey  [1] BIT STRING OPTIONAL
+	/// </code>
+	/// </remarks>
 	public static ECPoint DecodeECPublicKeyValue(DERParser parser) {
 		return DecodeECPublicKeyValue(parser.ReadObject());
 	}

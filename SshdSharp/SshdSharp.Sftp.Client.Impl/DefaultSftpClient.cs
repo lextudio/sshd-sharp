@@ -45,9 +45,6 @@ using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using VersionsParser = SshdSharp.Sftp.Common.Extensions.VersionsParser;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultSftpClient : AbstractSftpClient {
 	private readonly global::SshdSharp.Client.Session.ClientSession clientSession;
 
@@ -73,14 +70,16 @@ public class DefaultSftpClient : AbstractSftpClient {
 
 	private volatile Charset nameDecodingCharset;
 
-	/*
-	 * @param  clientSession          The {@link ClientSession}
-	 * @param  initialVersionSelector The initial {@link SftpVersionSelector} - if {@code null} then version 6 is
-	 *                                assumed.
-	 * @param  errorDataHandler       The {@link SftpErrorDataHandler} to handle incoming data through the error stream
-	 *                                - if {@code null} the data is silently ignored
-	 * @throws IOException            If failed to initialize
-	 */
+	/// <param name="clientSession">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="initialVersionSelector">
+	/// The initial <see cref="SftpVersionSelector"/> - if <c>null</c> then version 6 is
+	///                                assumed.
+	/// </param>
+	/// <param name="errorDataHandler">
+	/// The <see cref="SftpErrorDataHandler"/> to handle incoming data through the error stream
+	///                                - if <c>null</c> the data is silently ignored
+	/// </param>
+	/// <exception cref="System.IO.IOException">If failed to initialize</exception>
 	public DefaultSftpClient(global::SshdSharp.Client.Session.ClientSession clientSession, SftpVersionSelector initialVersionSelector, SftpErrorDataHandler errorDataHandler) : base(errorDataHandler) {
 		Init_();
 		this.nameDecodingCharset = SftpModuleProperties.NAME_DECODING_CHARSET.GetRequired(clientSession);
@@ -143,15 +142,12 @@ public class DefaultSftpClient : AbstractSftpClient {
 		lastMessage.Set(null);
 	}
 
-	/*
-	 * Receive binary data from server main stream
-	 *
-	 * @param  buf         The buffer containing the incoming data
-	 * @param  start       Offset in buffer to read the data
-	 * @param  len         Available data in buffer
-	 * @return             Actual size of received data
-	 * @throws IOException If failed to receive incoming data
-	 */
+	/// <summary>Receive binary data from server main stream</summary>
+	/// <param name="buf">The buffer containing the incoming data</param>
+	/// <param name="start">Offset in buffer to read the data</param>
+	/// <param name="len">Available data in buffer</param>
+	/// <returns>Actual size of received data</returns>
+	/// <exception cref="System.IO.IOException">If failed to receive incoming data</exception>
 	protected internal virtual int Data(byte[] buf, int start, int len) {
 		Buffer incoming = new ByteArrayBuffer(buf, start, len);
 		// If we already have partial data, we need to append it to the buffer and use it
@@ -176,14 +172,11 @@ public class DefaultSftpClient : AbstractSftpClient {
 		return read;
 	}
 
-	/*
-	 * Read SFTP packets from buffer
-	 *
-	 * @param  incoming    The received {@link Buffer}
-	 * @return             {@code true} if data from incoming buffer was processed
-	 * @throws IOException if failed to process the buffer
-	 * @see                #process(Buffer)
-	 */
+	/// <summary>Read SFTP packets from buffer</summary>
+	/// <param name="incoming">The received <see cref="Buffer"/></param>
+	/// <returns><c>true</c> if data from incoming buffer was processed</returns>
+	/// <exception cref="System.IO.IOException">if failed to process the buffer</exception>
+	/// <seealso cref="DefaultSftpClient.Process"/>
 	protected internal virtual bool Receive(Buffer incoming) {
 		int rpos = incoming.Rpos();
 		int wpos = incoming.Wpos();
@@ -210,12 +203,9 @@ public class DefaultSftpClient : AbstractSftpClient {
 		return false;
 	}
 
-	/*
-	 * Process an SFTP packet
-	 *
-	 * @param  incoming    The received {@link Buffer}
-	 * @throws IOException if failed to process the buffer
-	 */
+	/// <summary>Process an SFTP packet</summary>
+	/// <param name="incoming">The received <see cref="Buffer"/></param>
+	/// <exception cref="System.IO.IOException">if failed to process the buffer</exception>
 	protected internal virtual void Process(Buffer incoming) {
 		// create a copy of the buffer in case it is being re-used
 		Buffer buffer = new ByteArrayBuffer(incoming.Available() + Long.SIZE, false);
@@ -480,11 +470,9 @@ public class DefaultSftpClient : AbstractSftpClient {
 		}
 	}
 
-	/*
-	 * @param  selector    The {@link SftpVersionSelector} to use - ignored if {@code null}
-	 * @return             The selected version (may be same as current)
-	 * @throws IOException If failed to negotiate
-	 */
+	/// <param name="selector">The <see cref="SftpVersionSelector"/> to use - ignored if <c>null</c></param>
+	/// <returns>The selected version (may be same as current)</returns>
+	/// <exception cref="System.IO.IOException">If failed to negotiate</exception>
 	public virtual int NegotiateVersion(SftpVersionSelector selector) {
 		bool debugEnabled = log.IsDebugEnabled();
 		global::SshdSharp.Client.Channel.ClientChannel clientChannel = ClientChannel;

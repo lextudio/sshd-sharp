@@ -20,26 +20,21 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 using Cancellable = SshdSharp.Common.Future.Cancellable;
+using HasException = SshdSharp.Common.Future.HasException;
 
 public interface IoConnectFuture : global::SshdSharp.Common.Future.SshFuture<IoConnectFuture>, Cancellable {
-	/*
-	 * @return The current {@link IoSession} - may be {@code null} if connect operation not finished yet or attempt has
-	 *         failed
-	 * @see    #getException()
-	 */
-	IoSession Session {
-		get;
-		/*
-		 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
-		 * internally. Please do not call this method directly.
-		 *
-		 * @param session The connected {@link IoSession}
-		 */
-		set;
-	}
+	/// <summary>
+	/// The current <see cref="IoSession"/> - may be <c>null</c> if connect operation not finished yet or attempt has
+	///         failed
+	/// </summary>
+	/// <value>
+	/// The current <see cref="IoSession"/> - may be <c>null</c> if connect operation not finished yet or attempt has
+	///         failed
+	/// </value>
+	/// <seealso cref="HasException.Exception"/>
+	IoSession Session { get; set; }
 
-	/*
-	 * @return <tt>true</tt> if the connect operation is finished successfully.
-	 */
+	/// <summary><c>true</c> if the connect operation is finished successfully.</summary>
+	/// <value><c>true</c> if the connect operation is finished successfully.</value>
 	bool IsConnected { get; }
 }

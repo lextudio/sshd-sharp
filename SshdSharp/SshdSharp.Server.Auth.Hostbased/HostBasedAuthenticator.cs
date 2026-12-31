@@ -21,22 +21,15 @@ namespace SshdSharp.Server.Auth.Hostbased;
 using Sharpen;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Invoked when &quot;hostbased&quot; authentication is used
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc4252#section-9">RFC 4252 - section 9</A>
- */
+/// <summary>Invoked when &quot;hostbased&quot; authentication is used</summary>
 public interface HostBasedAuthenticator {
-	/*
-	 * @param  session        The {@link ServerSession} through which the request was received
-	 * @param  username       The username attempting to login
-	 * @param  clientHostKey  The remote client's host {@link PublicKey}
-	 * @param  clientHostName The reported remote client's host name
-	 * @param  clientUsername The remote client username
-	 * @param  certificates   Associated {@link X509Certificate}s - may be {@code null}/empty
-	 * @return                {@code true} whether authentication is allowed to proceed
-	 */
+	/// <param name="session">The <see cref="ServerSession"/> through which the request was received</param>
+	/// <param name="username">The username attempting to login</param>
+	/// <param name="clientHostKey">The remote client's host <c>PublicKey</c></param>
+	/// <param name="clientHostName">The reported remote client's host name</param>
+	/// <param name="clientUsername">The remote client username</param>
+	/// <param name="certificates">Associated <c>X509Certificate</c>s - may be <c>null</c>/empty</param>
+	/// <returns><c>true</c> whether authentication is allowed to proceed</returns>
 	bool Authenticate(ServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates);
 }
 

@@ -20,12 +20,10 @@ namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
 
-/*
- * Calls the actual writing method only when LF detected in the written stream. <B>Note:</B> it strips CR if found
- * before the LF
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Calls the actual writing method only when LF detected in the written stream. Note: it strips CR if found
+/// before the LF
+/// </summary>
 public abstract class LineOutputStream : OutputStream {
 	protected internal readonly byte[] oneByte = new byte[1];
 

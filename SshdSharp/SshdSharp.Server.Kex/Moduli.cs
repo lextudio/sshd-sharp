@@ -21,15 +21,9 @@ namespace SshdSharp.Server.Kex;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Helper class to load DH group primes from a file.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Helper class to load DH group primes from a file.</summary>
 public sealed class Moduli {
-	/*
-	 * Resource path of internal moduli file
-	 */
+	/// <summary>Resource path of internal moduli file</summary>
 	public const string INTERNAL_MODULI_RESPATH = "/org/apache/sshd/moduli";
 
 	public const int MODULI_TYPE_SAFE = 2;

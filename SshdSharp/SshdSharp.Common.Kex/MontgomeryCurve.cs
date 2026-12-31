@@ -23,14 +23,13 @@ using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * Provides implementation details for Montgomery curves and their key exchange algorithms Curve25519/X25519 and
- * Curve448/X448 specified in RFC 7748 and RFC 8731. Montgomery curves provide improved security and flexibility over
- * Weierstrass curves used in ECDH.
- *
- * @see <a href="https://tools.ietf.org/html/rfc7748">RFC 7748</a>
- * @see <a href="https://tools.ietf.org/html/rfc8731">RFC 8731</a>
- */
+/// <summary>
+/// Provides implementation details for Montgomery curves and their key exchange algorithms Curve25519/X25519 and
+/// Curve448/X448 specified in RFC 7748 and RFC 8731. Montgomery curves provide improved security and flexibility over
+/// Weierstrass curves used in ECDH.
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc7748"/>
+/// <seealso href="https://tools.ietf.org/html/rfc8731"/>
 public class MontgomeryCurve : Sharpen.Enum, KeySizeIndicator, CurveSizeIndicator, OptionalFeature {
 	/*
 	 * The "magic" bytes below are the beginning of a DER encoding of the ASN.1 of the SubjectPublicKeyInfo as specified
@@ -73,14 +72,10 @@ public class MontgomeryCurve : Sharpen.Enum, KeySizeIndicator, CurveSizeIndicato
 	 * The OID for x25519 is { 1 3 101 110 }, for x448 { 1 3 101 111 }.
 	 * </p>
 	 */
-	/*
-	 * X25519 uses Curve25519 and SHA-256 with a 32-byte key size.
-	 */
+	/// <summary>X25519 uses Curve25519 and SHA-256 with a 32-byte key size.</summary>
 	public static readonly MontgomeryCurve x25519 = (MontgomeryCurve)new MontgomeryCurve("X25519", 32, new byte[] { 0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6e, 0x03, 0x21, 0x00 }).Init("x25519", 0);
 
-	/*
-	 * X448 uses Curve448 and SHA-512 with a 56-byte key size.
-	 */
+	/// <summary>X448 uses Curve448 and SHA-512 with a 56-byte key size.</summary>
 	public static readonly MontgomeryCurve x448 = (MontgomeryCurve)new MontgomeryCurve("X448", 56, new byte[] { 0x30, 0x42, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x6f, 0x03, 0x39, 0x00 }).Init("x448", 1);
 
 	private static readonly MontgomeryCurve[] values_ = { x25519, x448 };

@@ -20,13 +20,13 @@ namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ClientIdentityLoaderHolder {
-	/*
-	 * @return The {@link ClientIdentityLoader} to use in order to load client key pair identities - never {@code null}
-	 */
+	/// <summary>
+	/// The <see cref="global::SshdSharp.Client.Config.Keys.ClientIdentityLoader"/> to use in order to load client key pair identities - never <c>null</c>
+	/// </summary>
+	/// <value>
+	/// The <see cref="global::SshdSharp.Client.Config.Keys.ClientIdentityLoader"/> to use in order to load client key pair identities - never <c>null</c>
+	/// </value>
 	global::SshdSharp.Client.Config.Keys.ClientIdentityLoader ClientIdentityLoader { get; }
 
 	public static ClientIdentityLoaderHolder LoaderHolderOf(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader) {

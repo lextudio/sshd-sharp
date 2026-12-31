@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Channel.Exception;
 using Sharpen;
 using ChannelIdentifier = SshdSharp.Common.Channel.ChannelIdentifier;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class SshChannelException : System.IO.IOException, ChannelIdentifier {
 	private readonly long channelId;
 

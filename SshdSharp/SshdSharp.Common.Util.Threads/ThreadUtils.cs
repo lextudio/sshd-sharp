@@ -21,31 +21,24 @@ namespace SshdSharp.Common.Util.Threads;
 using Sharpen;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
-/*
- * Utility class for thread pools.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Utility class for thread pools.</summary>
 public sealed class ThreadUtils {
-	/*
-	 * Marks framework-internal threads.
-	 */
+	/// <summary>Marks framework-internal threads.</summary>
 	private static readonly ThreadLocal<bool?> IS_INTERNAL_THREAD = new ThreadLocal<bool?>();
 
 	private ThreadUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * Runs a piece of code given as a {@link Callable} with a flag set indicating that the executing thread is an
-	 * Apache MINA sshd framework-internal thread.
-	 *
-	 * @param  <V>       return type
-	 * @param  code      code to run
-	 * @return           the result of {@code code}
-	 * @throws Exception propagated from {@code code.call()}
-	 * @see              #isInternalThread()
-	 */
+	/// <summary>
+	/// Runs a piece of code given as a <c>Callable</c> with a flag set indicating that the executing thread is an
+	/// Apache MINA sshd framework-internal thread.
+	/// </summary>
+	/// <typeparam name="V">return type</typeparam>
+	/// <param name="code">code to run</param>
+	/// <returns>the result of <c>code</c></returns>
+	/// <exception cref="System.Exception">propagated from <c>code.call()</c></exception>
+	/// <seealso cref="ThreadUtils.IsInternalThread"/>
 	public static V RunAsInternal<V>(Callable<V> code) {
 		if (IsInternalThread()) {
 			return code.Call();
@@ -59,18 +52,17 @@ public sealed class ThreadUtils {
 		}
 	}
 
-	/*
-	 * Runs an {@link IOFunction} with a flag set indicating that the executing thread is an Apache MINA sshd
-	 * framework-internal thread.
-	 *
-	 * @param  <T>         parameter type
-	 * @param  <V>         return type
-	 * @param  param       parameter for the function
-	 * @param  code        function to run
-	 * @return             the result of {@code code}
-	 * @throws IOException propagated from {@code code.apply()}
-	 * @see                #isInternalThread()
-	 */
+	/// <summary>
+	/// Runs an <see cref="global::SshdSharp.Common.Util.Io.Functors.IOFunction{T,R}"/> with a flag set indicating that the executing thread is an Apache MINA sshd
+	/// framework-internal thread.
+	/// </summary>
+	/// <typeparam name="T">parameter type</typeparam>
+	/// <typeparam name="V">return type</typeparam>
+	/// <param name="param">parameter for the function</param>
+	/// <param name="code">function to run</param>
+	/// <returns>the result of <c>code</c></returns>
+	/// <exception cref="System.IO.IOException">propagated from <c>code.apply()</c></exception>
+	/// <seealso cref="ThreadUtils.IsInternalThread"/>
 	public static V RunAsInternal<T, V>(T param, global::SshdSharp.Common.Util.Io.Functors.IOFunction<T, V> code) {
 		if (IsInternalThread()) {
 			return code.Apply(param);
@@ -84,27 +76,25 @@ public sealed class ThreadUtils {
 		}
 	}
 
-	/*
-	 * Tells whether the calling thread is an Apache MINA sshd framework-internal thread.
-	 *
-	 * @return {@code true} if the thread is considered internal to the framework; {@code false} if not
-	 * @see    #runAsInternal(Callable)
-	 */
+	/// <summary>Tells whether the calling thread is an Apache MINA sshd framework-internal thread.</summary>
+	/// <returns><c>true</c> if the thread is considered internal to the framework; <c>false</c> if not</returns>
+	/// <seealso cref="ThreadUtils.RunAsInternal"/>
 	public static bool IsInternalThread() {
 		return Boolean.TRUE.Equals(IS_INTERNAL_THREAD.Get());
 	}
 
-	/*
-	 * Wraps an {@link CloseableExecutorService} in such a way as to &quot;protect&quot; it for calls to the
-	 * {@link CloseableExecutorService#shutdown()} or {@link CloseableExecutorService#shutdownNow()}. All other calls
-	 * are delegated as-is to the original service. <B>Note:</B> the exposed wrapped proxy will answer correctly the
-	 * {@link CloseableExecutorService#isShutdown()} query if indeed one of the {@code shutdown} methods was invoked.
-	 *
-	 * @param  executorService The original service - ignored if {@code null}
-	 * @param  shutdownOnExit  If {@code true} then it is OK to shutdown the executor so no wrapping takes place.
-	 * @return                 Either the original service or a wrapped one - depending on the value of the
-	 *                         <tt>shutdownOnExit</tt> parameter
-	 */
+	/// <summary>
+	/// Wraps an <see cref="CloseableExecutorService"/> in such a way as to &quot;protect&quot; it for calls to the
+	/// <c>CloseableExecutorService.shutdown()</c> or <c>CloseableExecutorService.shutdownNow()</c>. All other calls
+	/// are delegated as-is to the original service. Note: the exposed wrapped proxy will answer correctly the
+	/// <c>CloseableExecutorService.isShutdown()</c> query if indeed one of the <c>shutdown</c> methods was invoked.
+	/// </summary>
+	/// <param name="executorService">The original service - ignored if <c>null</c></param>
+	/// <param name="shutdownOnExit">If <c>true</c> then it is OK to shutdown the executor so no wrapping takes place.</param>
+	/// <returns>
+	/// Either the original service or a wrapped one - depending on the value of the
+	///                         <c>shutdownOnExit</c> parameter
+	/// </returns>
 	public static CloseableExecutorService ProtectExecutorServiceShutdown(CloseableExecutorService executorService, bool shutdownOnExit) {
 		if (executorService == null || shutdownOnExit || executorService is NoCloseExecutor) {
 			return executorService;
@@ -165,36 +155,36 @@ public sealed class ThreadUtils {
 		throw new ClassNotFoundException(className);
 	}
 
-	/*
-	 * <P>
-	 * Attempts to find the most suitable {@link ClassLoader} as follows:
-	 * </P>
-	 * <UL>
-	 * <LI>
-	 * <P>
-	 * Check the {@link Thread#getContextClassLoader()} value
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * If no thread context class loader then check the anchor class (if given) for its class loader
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * If still no loader available, then use {@link ClassLoader#getSystemClassLoader()}
-	 * </P>
-	 * </LI>
-	 * </UL>
-	 *
-	 * @param  anchor The anchor {@link Class} to use if no current thread context class loader - ignored if
-	 *                {@code null}
-	 *
-	 * @return        The resolved {@link ClassLoader} - <B>Note:</B> might still be {@code null} if went all the way
-	 *                &quot;down&quot; to the system class loader and it was also {@code null}.
-	 */
+	/// <summary>Attempts to find the most suitable <c>ClassLoader</c> as follows:</summary>
+	/// <param name="anchor">
+	/// The anchor <c>Class</c> to use if no current thread context class loader - ignored if
+	///                <c>null</c>
+	/// </param>
+	/// <returns>
+	/// The resolved <c>ClassLoader</c> - Note: might still be <c>null</c> if went all the way
+	///                &quot;down&quot; to the system class loader and it was also <c>null</c>.
+	/// </returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>
+	/// <para>
+	/// Check the <c>Thread.getContextClassLoader()</c> value
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// If no thread context class loader then check the anchor class (if given) for its class loader
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// If still no loader available, then use <c>ClassLoader.getSystemClassLoader()</c>
+	/// </para>
+	/// </description></item>
+	/// </list>
+	/// </remarks>
 	public static ClassLoader ResolveDefaultClassLoader(System.Type anchor) {
 		Thread thread = Thread.CurrentThread();
 		ClassLoader cl = thread.GetContextClassLoader();

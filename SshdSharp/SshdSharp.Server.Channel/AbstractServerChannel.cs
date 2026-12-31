@@ -29,11 +29,7 @@ using FactoryManager = SshdSharp.Common.FactoryManager;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
 	protected internal readonly AtomicBoolean exitStatusSent = new AtomicBoolean(false);
 

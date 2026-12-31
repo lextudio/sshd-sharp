@@ -24,9 +24,13 @@ using AbstractSession = SshdSharp.Common.Session.Helpers.AbstractSession;
 using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
+using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
 using IoSession = SshdSharp.Common.Io.IoSession;
+using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using PasswordAuthenticator = SshdSharp.Server.Auth.Password.PasswordAuthenticator;
+using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using ServerConnectionServiceFactory = SshdSharp.Server.Session.ServerConnectionServiceFactory;
 using ServerUserAuthServiceFactory = SshdSharp.Server.Session.ServerUserAuthServiceFactory;
 using ServiceFactory = SshdSharp.Common.ServiceFactory;
@@ -34,30 +38,25 @@ using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
 using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * <p>
- * The SshServer class is the main entry point for the server side of the SSH protocol.
- * </p>
- *
- * <p>
- * The SshServer has to be configured before being started. Such configuration can be done either using a dependency
- * injection mechanism (such as the Spring framework) or programmatically. Basic setup is usually done using the
- * {@link #setUpDefaultServer()} method, which will known ciphers, macs, channels, etc... Besides this basic setup, a
- * few things have to be manually configured such as the port number, {@link Factory}, the
- * {@link org.apache.sshd.common.keyprovider.KeyPairProvider} and the {@link PasswordAuthenticator}.
- * </p>
- *
- * <p>
- * Some properties can also be configured using the {@link PropertyResolverUtils} {@code updateProperty} methods.
- * </p>
- *
- * Once the SshServer instance has been configured, it can be started using the {@link #start()} method and stopped
- * using the {@link #stop()} method.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    ServerFactoryManager
- * @see    org.apache.sshd.common.FactoryManager
- */
+/// <summary>The SshServer class is the main entry point for the server side of the SSH protocol.</summary>
+/// <seealso cref="ServerFactoryManager"/>
+/// <seealso cref="FactoryManager"/>
+/// <remarks>
+/// <para>
+/// The SshServer has to be configured before being started. Such configuration can be done either using a dependency
+/// injection mechanism (such as the Spring framework) or programmatically. Basic setup is usually done using the
+/// <see cref="SshServer.SetUpDefaultServer"/> method, which will known ciphers, macs, channels, etc... Besides this basic setup, a
+/// few things have to be manually configured such as the port number, <see cref="global::SshdSharp.Common.Factory{T}"/>, the
+/// <see cref="KeyPairProvider"/> and the <see cref="PasswordAuthenticator"/>.
+/// </para>
+///
+/// <para>
+/// Some properties can also be configured using the <see cref="PropertyResolverUtils"/> <c>updateProperty</c> methods.
+/// </para>
+///
+/// Once the SshServer instance has been configured, it can be started using the <see cref="SshServer.Start"/> method and stopped
+/// using the <see cref="SshServer.Stop"/> method.
+/// </remarks>
 public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 	public static readonly global::SshdSharp.Common.Factory<SshServer> DEFAULT_SSH_SERVER_FACTORY = new global::SshdSharp.Common.FactoryLambda<SshServer>(() => new SshServer());
 
@@ -107,24 +106,24 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
+	/// <summary>Configure the port number to use for this SSH server.</summary>
 	public virtual int Port {
 		get {
 			return port;
 		}
-		/*
-		 * Configure the port number to use for this SSH server.
-		 *
-		 * @param port the port number for this SSH server
-		 */
 		set {
 			this.port = value;
 		}
 	}
 
-	/*
-	 * @return The currently bound addresses - valid only after server {@link #start() started} and while not
-	 *         {@link #stop() stopped}
-	 */
+	/// <summary>
+	/// The currently bound addresses - valid only after server <see cref="SshServer.Start">started</see> and while not
+	///         <see cref="SshServer.Stop">stopped</see>
+	/// </summary>
+	/// <value>
+	/// The currently bound addresses - valid only after server <see cref="SshServer.Start">started</see> and while not
+	///         <see cref="SshServer.Stop">stopped</see>
+	/// </value>
 	public virtual Set<SocketAddress> BoundAddresses => (acceptor == null) ? Collections.EmptySet<SocketAddress>() : acceptor.BoundAddresses;
 
 	public virtual List<UserAuthFactory> UserAuthFactories {
@@ -241,12 +240,11 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 
 	public virtual bool IsStarted => started.Get();
 
-	/*
-	 * Start the SSH server and accept incoming exceptions on the configured port. Ignored if already
-	 * {@link #isStarted() started}
-	 *
-	 * @throws IOException If failed to start
-	 */
+	/// <summary>
+	/// Start the SSH server and accept incoming exceptions on the configured port. Ignored if already
+	/// <see cref="SshServer.IsStarted">started</see>
+	/// </summary>
+	/// <exception cref="System.IO.IOException">If failed to start</exception>
 	public virtual void Start() {
 		if (IsClosed) {
 			throw new System.InvalidOperationException("Can not start the server again");
@@ -292,11 +290,8 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		started.Set(true);
 	}
 
-	/*
-	 * Stop the SSH server. This method will block until all resources are actually disposed.
-	 *
-	 * @throws IOException if stopping failed somehow
-	 */
+	/// <summary>Stop the SSH server. This method will block until all resources are actually disposed.</summary>
+	/// <exception cref="System.IO.IOException">if stopping failed somehow</exception>
 	public virtual void Stop() {
 		Stop(false);
 	}
@@ -338,11 +333,8 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		})).Build();
 	}
 
-	/*
-	 * Obtain the list of active sessions.
-	 *
-	 * @return A {@link List} of the currently active session
-	 */
+	/// <summary>Obtain the list of active sessions.</summary>
+	/// <value>A <c>List</c> of the currently active session</value>
 	public virtual List<AbstractSession> ActiveSessions {
 		get {
 			List<AbstractSession> sessions = new ArrayList<AbstractSession>();
@@ -370,11 +362,8 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		return this.GetType().GetSimpleName() + "[" + Integer.ToHexString(GetHashCode()) + "]" + "(port=" + Port + ")";
 	}
 
-	/*
-	 * Setup a default server
-	 *
-	 * @return a newly create {@link SshServer} with default configurations
-	 */
+	/// <summary>Setup a default server</summary>
+	/// <returns>a newly create <see cref="SshServer"/> with default configurations</returns>
 	public static SshServer SetUpDefaultServer() {
 		ServerBuilder builder = ServerBuilder.Builder();
 		return builder.Build();

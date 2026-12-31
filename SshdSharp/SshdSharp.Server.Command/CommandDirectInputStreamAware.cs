@@ -20,15 +20,9 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface CommandDirectInputStreamAware {
-	/*
-	 * Set the input stream that can be used by the shell to read input.
-	 *
-	 * @param in The {@link InputStream} used by the shell to read input.
-	 */
+	/// <summary>Set the input stream that can be used by the shell to read input.</summary>
+	/// <param name="in">The <c>InputStream</c> used by the shell to read input.</param>
 	void SetInputStream(InputStream @in);
 }
 

@@ -23,11 +23,7 @@ using CancelFuture = SshdSharp.Common.Future.CancelFuture;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * A default implementation of {@link AuthFuture}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of <see cref="AuthFuture"/>.</summary>
 public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<AuthFuture>, AuthFuture {
 	private readonly CancelFuture cancellation;
 
@@ -81,15 +77,14 @@ public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancella
 	// request if it has not received a response from the server for a previous request." This implies
 	// that an authentication is only cancellable if we're not potentially expecting an SSH_MSG_USERAUTH_SUCCESS,
 	// and cancellation can take only effect once we have received an outstanding intermediate reply.
-	/*
-	 * {@inheritDoc}
-	 *
-	 * Note that returned {@link CancelFuture} may also be fulfilled unsuccessfully (i.e., ({@link #isDone()}
-	 * {@code && !}{@link #isCanceled()}{@code ) == true}.
-	 *
-	 * @return A {@link CancelFuture} that can be used to wait until the cancellation has been effected or the
-	 *         {@link AuthFuture} has been fulfilled; never {@code null}.
-	 */
+	/// <summary>
+	/// Note that returned <see cref="CancelFuture"/> may also be fulfilled unsuccessfully (i.e., (<see cref="global::SshdSharp.Common.Future.DefaultSshFuture{T}.IsDone"/>
+	/// <c>&amp;&amp; !</c><see cref="global::SshdSharp.Common.Future.DefaultCancellableSshFuture{T}.IsCanceled"/><c>) == true</c>.
+	/// </summary>
+	/// <returns>
+	/// A <see cref="CancelFuture"/> that can be used to wait until the cancellation has been effected or the
+	///         <see cref="AuthFuture"/> has been fulfilled; never <c>null</c>.
+	/// </returns>
 	public override CancelFuture Cancel() {
 		cancellation.BackTrace = new CancellationException("Programmatically canceled");
 		if (cancellable.Get()) {

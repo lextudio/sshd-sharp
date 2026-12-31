@@ -20,13 +20,9 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * A dummy map that ignores all {@code put/remove} calls
- *
- * @param  <K> Key type
- * @param  <V> Value type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A dummy map that ignores all <c>put/remove</c> calls</summary>
+/// <typeparam name="K">Key type</typeparam>
+/// <typeparam name="V">Value type</typeparam>
 public class IgnoringEmptyMap<K, V> : AbstractMap<K, V> {
 	public IgnoringEmptyMap() {
 	}

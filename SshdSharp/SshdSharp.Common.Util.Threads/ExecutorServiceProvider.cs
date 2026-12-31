@@ -20,14 +20,11 @@ namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ExecutorServiceProvider {
-	/*
-	 * @return A {@link Supplier} of {@link CloseableExecutorService} to be used when asynchronous execution required.
-	 *         If {@code null} then a single-threaded ad-hoc service is used.
-	 */
+	/// <returns>
+	/// A <c>Supplier</c> of <see cref="CloseableExecutorService"/> to be used when asynchronous execution required.
+	///         If <c>null</c> then a single-threaded ad-hoc service is used.
+	/// </returns>
 	Supplier<CloseableExecutorService> GetExecutorServiceProvider();
 
 	CloseableExecutorService ResolveExecutorService() {

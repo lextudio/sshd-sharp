@@ -20,16 +20,9 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Something that may carry a failure exception.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Something that may carry a failure exception.</summary>
 public interface WithException : HasException {
-	/*
-	 * Sets the exception that caused the operation to fail.
-	 *
-	 * @param exception The {@link Throwable} to set; must be non-{@code null}
-	 */
+	/// <summary>Sets the exception that caused the operation to fail.</summary>
+	/// <param name="exception">The <c>Throwable</c> to set; must be non-<c>null</c></param>
 	void SetException(System.Exception exception);
 }

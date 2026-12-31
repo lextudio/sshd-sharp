@@ -20,112 +20,94 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Represents an asynchronous operation whose successful result can be verified somehow. The contract guarantees that if
- * the {@code verifyXXX} method returns without an exception then the operation was completed <U>successfully</U>
- *
- * @param  <T> Type of verification result
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Represents an asynchronous operation whose successful result can be verified somehow. The contract guarantees that if
+/// the <c>verifyXXX</c> method returns without an exception then the operation was completed successfully
+/// </summary>
+/// <typeparam name="T">Type of verification result</typeparam>
 public interface VerifiableFuture<out T> {
-	/*
-	 * Wait {@link Long#MAX_VALUE} msec. and verify that the operation was successful
-	 *
-	 * @return             The (same) future instance
-	 * @throws IOException If failed to verify successfully on time
-	 * @see                #verify(long, CancelOption[])
-	 */
+	/// <summary>Wait <c>Long.MAX_VALUE</c> msec. and verify that the operation was successful</summary>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
+	/// <seealso cref="VerifiableFuture{T}.Verify"/>
 	T Verify() {
 		return Verify(Long.MAX_VALUE, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait {@link Long#MAX_VALUE} msec. and verify that the operation was successful
-	 *
-	 * @param  options     Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if the
-	 *                     future is not {@link Cancellable}.
-	 * @return             The (same) future instance
-	 * @throws IOException If failed to verify successfully on time
-	 * @see                #verify(long, CancelOption[])
-	 */
+	/// <summary>Wait <c>Long.MAX_VALUE</c> msec. and verify that the operation was successful</summary>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
+	///                     future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
+	/// <seealso cref="VerifiableFuture{T}.Verify"/>
 	T Verify(params CancelOption[] options) {
 		return Verify(Long.MAX_VALUE, options);
 	}
 
-	/*
-	 * Wait and verify that the operation was successful
-	 *
-	 * @param  timeout     The number of time units to wait
-	 * @param  unit        The wait {@link TimeUnit}
-	 * @return             The (same) future instance
-	 * @throws IOException If failed to verify successfully on time
-	 * @see                #verify(long, CancelOption[])
-	 */
+	/// <summary>Wait and verify that the operation was successful</summary>
+	/// <param name="timeout">The number of time units to wait</param>
+	/// <param name="unit">The wait <c>TimeUnit</c></param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
+	/// <seealso cref="VerifiableFuture{T}.Verify"/>
 	T Verify(long timeout, TimeUnit unit) {
 		return Verify(timeout, unit, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait and verify that the operation was successful
-	 *
-	 * @param  timeout     The number of time units to wait
-	 * @param  unit        The wait {@link TimeUnit}
-	 * @param  options     Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if the
-	 *                     future is not {@link Cancellable}.
-	 * @return             The (same) future instance
-	 * @throws IOException If failed to verify successfully on time
-	 * @see                #verify(long, CancelOption[])
-	 */
+	/// <summary>Wait and verify that the operation was successful</summary>
+	/// <param name="timeout">The number of time units to wait</param>
+	/// <param name="unit">The wait <c>TimeUnit</c></param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
+	///                     future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
+	/// <seealso cref="VerifiableFuture{T}.Verify"/>
 	T Verify(long timeout, TimeUnit unit, params CancelOption[] options) {
 		return Verify(unit.ToMillis(timeout), options);
 	}
 
-	/*
-	 * Wait and verify that the operation was successful
-	 *
-	 * @param  timeout     The maximum duration to wait, <code>null</code> to wait forever
-	 * @return             The (same) future instance
-	 * @throws IOException If failed to verify successfully on time
-	 * @see                #verify(long, CancelOption[])
-	 */
+	/// <summary>Wait and verify that the operation was successful</summary>
+	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
+	/// <seealso cref="VerifiableFuture{T}.Verify"/>
 	T Verify(Duration timeout) {
 		return Verify(timeout, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait and verify that the operation was successful
-	 *
-	 * @param  timeout     The maximum duration to wait, <code>null</code> to wait forever
-	 * @param  options     Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if the
-	 *                     future is not {@link Cancellable}.
-	 * @return             The (same) future instance
-	 * @throws IOException If failed to verify successfully on time
-	 * @see                #verify(long, CancelOption[])
-	 */
+	/// <summary>Wait and verify that the operation was successful</summary>
+	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
+	///                     future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
+	/// <seealso cref="VerifiableFuture{T}.Verify"/>
 	T Verify(Duration timeout, params CancelOption[] options) {
 		return timeout != null ? Verify(timeout.ToMillis(), options) : Verify(options);
 	}
 
-	/*
-	 * Wait and verify that the operation was successful
-	 *
-	 * @param  timeoutMillis Wait timeout in milliseconds
-	 * @return               The (same) future instance
-	 * @throws IOException   If failed to verify successfully on time
-	 */
+	/// <summary>Wait and verify that the operation was successful</summary>
+	/// <param name="timeoutMillis">Wait timeout in milliseconds</param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
 	T Verify(long timeoutMillis) {
 		return Verify(timeoutMillis, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait and verify that the operation was successful
-	 *
-	 * @param  timeoutMillis Wait timeout in milliseconds
-	 * @param  options       Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if
-	 *                       the future is not {@link Cancellable}.
-	 * @return               The (same) future instance
-	 * @throws IOException   If failed to verify successfully on time
-	 */
+	/// <summary>Wait and verify that the operation was successful</summary>
+	/// <param name="timeoutMillis">Wait timeout in milliseconds</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if
+	///                       the future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns>The (same) future instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
 	T Verify(long timeoutMillis, params CancelOption[] options);
 }
 

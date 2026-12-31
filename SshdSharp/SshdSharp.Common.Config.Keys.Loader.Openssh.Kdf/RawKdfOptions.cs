@@ -27,11 +27,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using OpenSSHKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHKdfOptions;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Generic options
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Generic options</summary>
 public class RawKdfOptions : OpenSSHKdfOptions {
 	private string name;
 

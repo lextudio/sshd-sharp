@@ -24,9 +24,6 @@ using Nio2ServiceFactoryFactory = SshdSharp.Common.Io.Nio2.Nio2ServiceFactoryFac
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<IoServiceFactoryFactory>, OptionalFeature {
 	public static readonly BuiltinIoServiceFactoryFactories NIO2 = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories(typeof(Nio2ServiceFactoryFactory)).Init("NIO2", 0);
 

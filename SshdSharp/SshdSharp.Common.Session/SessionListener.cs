@@ -20,30 +20,25 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
+using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
 
-/*
- * Represents an interface receiving session events.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents an interface receiving session events.</summary>
 public interface SessionListener : SshdEventListener {
 	public class Event : Sharpen.Enum {
-		/*
-		 * Fired at the end of a key exchange once both parties have updated the message encoding/decoding; i.e., when
-		 * both parties have handled the peer's SSH_MSG_NEWKEY message.
-		 */
+		/// <summary>
+		/// Fired at the end of a key exchange once both parties have updated the message encoding/decoding; i.e., when
+		/// both parties have handled the peer's SSH_MSG_NEWKEY message.
+		/// </summary>
 		public static readonly Event KeyEstablished = (Event)new Event().Init("KeyEstablished", 0);
 
-		/*
-		 * Fired when the session is fully authenticated.
-		 */
+		/// <summary>Fired when the session is fully authenticated.</summary>
 		public static readonly Event Authenticated = (Event)new Event().Init("Authenticated", 1);
 
-		/*
-		 * Fired at the end of KEX negotiation, i.e., when both proposals have been handled and the
-		 * {@link org.apache.sshd.common.kex.KeyExchange} is initialized.
-		 */
+		/// <summary>
+		/// Fired at the end of KEX negotiation, i.e., when both proposals have been handled and the
+		/// <see cref="KeyExchange"/> is initialized.
+		/// </summary>
 		public static readonly Event KexCompleted = (Event)new Event().Init("KexCompleted", 2);
 
 		private static readonly Event[] values_ = { KeyEstablished, Authenticated, KexCompleted };
@@ -57,144 +52,114 @@ public interface SessionListener : SshdEventListener {
 		}
 	}
 
-	/*
-	 * An initial session connection has been established - <B>Caveat emptor:</B> the main difference between this
-	 * callback and {@link #sessionCreated(Session)} is that when this callback is called, the session is not yet fully
-	 * initialized so not all API(s) will respond as expected. The main purpose of this callback is to allow the user to
-	 * customize some session properties based on the peer's address and/or any provided connection context.
-	 *
-	 * @param session The established {@code Session}
-	 */
+	/// <summary>
+	/// An initial session connection has been established - Caveat emptor: the main difference between this
+	/// callback and <see cref="SessionListener.SessionCreated"/> is that when this callback is called, the session is not yet fully
+	/// initialized so not all API(s) will respond as expected. The main purpose of this callback is to allow the user to
+	/// customize some session properties based on the peer's address and/or any provided connection context.
+	/// </summary>
+	/// <param name="session">The established <c>Session</c></param>
 	void SessionEstablished(Session session) {
 		// ignored
 	}
 
-	/*
-	 * A new session just been created
-	 *
-	 * @param session The created {@link Session}
-	 */
+	/// <summary>A new session just been created</summary>
+	/// <param name="session">The created <see cref="Session"/></param>
 	void SessionCreated(Session session) {
 		// ignored
 	}
 
-	/*
-	 * About to send identification to peer
-	 *
-	 * @param session    The {@link Session} instance
-	 * @param version    The resolved identification version
-	 * @param extraLines Extra data preceding the identification to be sent. <B>Note:</B> the list is modifiable only if
-	 *                   this is a server session. The user may modify it based on the peer.
-	 * @see              <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2 - Protocol
-	 *                   Version Exchange</A>
-	 */
+	/// <summary>About to send identification to peer</summary>
+	/// <param name="session">The <see cref="Session"/> instance</param>
+	/// <param name="version">The resolved identification version</param>
+	/// <param name="extraLines">
+	/// Extra data preceding the identification to be sent. Note: the list is modifiable only if
+	///                   this is a server session. The user may modify it based on the peer.
+	/// </param>
 	void SessionPeerIdentificationSend(Session session, string version, List<string> extraLines) {
 		// ignored
 	}
 
-	/*
-	 * Successfully read a line as part of the initial peer identification
-	 *
-	 * @param session    The {@link Session} instance
-	 * @param line       The data that was read so far - <B>Note:</B> might not be a full line if more packets are
-	 *                   required for full identification data. Furthermore, it may be <U>repeated</U> data due to
-	 *                   packets segmentation and re-assembly mechanism
-	 * @param extraLines Previous lines that were before this one - <B>Note:</B> it may be <U>repeated</U> data due to
-	 *                   packets segmentation and re-assembly mechanism
-	 * @see              <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2 - Protocol
-	 *                   Version Exchange</A>
-	 */
+	/// <summary>Successfully read a line as part of the initial peer identification</summary>
+	/// <param name="session">The <see cref="Session"/> instance</param>
+	/// <param name="line">
+	/// The data that was read so far - Note: might not be a full line if more packets are
+	///                   required for full identification data. Furthermore, it may be repeated data due to
+	///                   packets segmentation and re-assembly mechanism
+	/// </param>
+	/// <param name="extraLines">
+	/// Previous lines that were before this one - Note: it may be repeated data due to
+	///                   packets segmentation and re-assembly mechanism
+	/// </param>
 	void SessionPeerIdentificationLine(Session session, string line, List<string> extraLines) {
 		// ignored
 	}
 
-	/*
-	 * The peer's identification version was received
-	 *
-	 * @param session    The {@link Session} instance
-	 * @param version    The retrieved identification version
-	 * @param extraLines Extra data preceding the identification
-	 * @see              <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2 - Protocol
-	 *                   Version Exchange</A>
-	 */
+	/// <summary>The peer's identification version was received</summary>
+	/// <param name="session">The <see cref="Session"/> instance</param>
+	/// <param name="version">The retrieved identification version</param>
+	/// <param name="extraLines">Extra data preceding the identification</param>
 	void SessionPeerIdentificationReceived(Session session, string version, List<string> extraLines) {
 		// ignored
 	}
 
-	/*
-	 *
-	 * @param session  The referenced {@link Session}
-	 * @param proposal The proposals that will be sent to the peer - <B>Caveat emptor:</B> the proposal is
-	 *                 <U>modifiable</U> i.e., the handler can modify it before being sent
-	 */
+	/// <param name="session">The referenced <see cref="Session"/></param>
+	/// <param name="proposal">
+	/// The proposals that will be sent to the peer - Caveat emptor: the proposal is
+	///                 modifiable i.e., the handler can modify it before being sent
+	/// </param>
 	void SessionNegotiationOptionsCreated(Session session, Map<KexProposalOption, string> proposal) {
 		// ignored
 	}
 
-	/*
-	 * Signals the start of the negotiation options handling
-	 *
-	 * @param session        The referenced {@link Session}
-	 * @param clientProposal The client proposal options (un-modifiable)
-	 * @param serverProposal The server proposal options (un-modifiable)
-	 */
+	/// <summary>Signals the start of the negotiation options handling</summary>
+	/// <param name="session">The referenced <see cref="Session"/></param>
+	/// <param name="clientProposal">The client proposal options (un-modifiable)</param>
+	/// <param name="serverProposal">The server proposal options (un-modifiable)</param>
 	void SessionNegotiationStart(Session session, Map<KexProposalOption, string> clientProposal, Map<KexProposalOption, string> serverProposal) {
 		// ignored
 	}
 
-	/*
-	 * Signals the end of the negotiation options handling
-	 *
-	 * @param session           The referenced {@link Session}
-	 * @param clientProposal    The client proposal options (un-modifiable)
-	 * @param serverProposal    The server proposal options (un-modifiable)
-	 * @param negotiatedOptions The successfully negotiated options so far - even if exception occurred (un-modifiable)
-	 * @param reason            Negotiation end reason - {@code null} if successful
-	 */
+	/// <summary>Signals the end of the negotiation options handling</summary>
+	/// <param name="session">The referenced <see cref="Session"/></param>
+	/// <param name="clientProposal">The client proposal options (un-modifiable)</param>
+	/// <param name="serverProposal">The server proposal options (un-modifiable)</param>
+	/// <param name="negotiatedOptions">The successfully negotiated options so far - even if exception occurred (un-modifiable)</param>
+	/// <param name="reason">Negotiation end reason - <c>null</c> if successful</param>
 	void SessionNegotiationEnd(Session session, Map<KexProposalOption, string> clientProposal, Map<KexProposalOption, string> serverProposal, Map<KexProposalOption, string> negotiatedOptions, System.Exception reason) {
 		// ignored
 	}
 
-	/*
-	 * An event has been triggered
-	 *
-	 * @param session The referenced {@link Session}
-	 * @param event   The generated {@link Event}
-	 */
+	/// <summary>An event has been triggered</summary>
+	/// <param name="session">The referenced <see cref="Session"/></param>
+	/// <param name="event">The generated <see cref="SessionListener.Event"/></param>
 	void SessionEvent(Session session, SessionListener.Event @event) {
 		// ignored
 	}
 
-	/*
-	 * An exception was caught and the session will be closed (if not already so). <B>Note:</B> the code makes no
-	 * guarantee that at this stage {@link #sessionClosed(Session)} will be called or perhaps has already been called
-	 *
-	 * @param session The referenced {@link Session}
-	 * @param t       The caught exception
-	 */
+	/// <summary>
+	/// An exception was caught and the session will be closed (if not already so). Note: the code makes no
+	/// guarantee that at this stage <see cref="SessionListener.SessionClosed"/> will be called or perhaps has already been called
+	/// </summary>
+	/// <param name="session">The referenced <see cref="Session"/></param>
+	/// <param name="t">The caught exception</param>
 	void SessionException(Session session, System.Exception t) {
 		// ignored
 	}
 
-	/*
-	 * Invoked when {@code SSH_MSG_DISCONNECT} message was sent/received
-	 *
-	 * @param session   The referenced {@link Session}
-	 * @param reason    The signaled reason code
-	 * @param msg       The provided description message (may be empty)
-	 * @param language  The language tag indicator (may be empty)
-	 * @param initiator Whether the session is the sender or recipient of the message
-	 * @see             <a href="https://tools.ietf.org/html/rfc4253#section-11.1">RFC 4253 - section 11.1</a>
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_DISCONNECT</c> message was sent/received</summary>
+	/// <param name="session">The referenced <see cref="Session"/></param>
+	/// <param name="reason">The signaled reason code</param>
+	/// <param name="msg">The provided description message (may be empty)</param>
+	/// <param name="language">The language tag indicator (may be empty)</param>
+	/// <param name="initiator">Whether the session is the sender or recipient of the message</param>
+	/// <seealso href="https://tools.ietf.org/html/rfc4253#section-11.1"/>
 	void SessionDisconnect(Session session, int reason, string msg, string language, bool initiator) {
 		// ignored
 	}
 
-	/*
-	 * A session has been closed
-	 *
-	 * @param session The closed {@link Session}
-	 */
+	/// <summary>A session has been closed</summary>
+	/// <param name="session">The closed <see cref="Session"/></param>
 	void SessionClosed(Session session) {
 		// ignored
 	}

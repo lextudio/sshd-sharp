@@ -26,10 +26,10 @@ using Session = SshdSharp.Common.Session.Session;
 using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentServer = SshdSharp.Agent.SshAgentServer;
 
-/*
- * The server side fake agent, acting as an agent, but actually forwarding the requests to the auth channel on the
- * client side.
- */
+/// <summary>
+/// The server side fake agent, acting as an agent, but actually forwarding the requests to the auth channel on the
+/// client side.
+/// </summary>
 public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
 	private readonly ConnectionService service;
 

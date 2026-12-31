@@ -32,9 +32,6 @@ using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesM
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 	public const string NAME = "hostbased";
 

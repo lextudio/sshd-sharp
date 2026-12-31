@@ -22,79 +22,58 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 
-/*
- * Interface providing access to the environment map and allowing the registration of listeners for certain signals.
- *
- * @see org.apache.sshd.server.Signal
- */
+/// <summary>
+/// Interface providing access to the environment map and allowing the registration of listeners for certain signals.
+/// </summary>
+/// <seealso cref="Signal"/>
 public interface Environment {
-	/*
-	 * Key for the user environment variable
-	 */
+	/// <summary>Key for the user environment variable</summary>
 	public const string ENV_USER = "USER";
 
-	/*
-	 * Key for the lines environment variable. Specifies the number of lines visible on the client side.
-	 * {@link #ENV_LINES} and {@link #ENV_COLUMNS} make up the console screen size.
-	 */
+	/// <summary>
+	/// Key for the lines environment variable. Specifies the number of lines visible on the client side.
+	/// <see cref="Environment.ENV_LINES"/> and <see cref="Environment.ENV_COLUMNS"/> make up the console screen size.
+	/// </summary>
 	public const string ENV_LINES = "LINES";
 
-	/*
-	 * Key for the columns environment variable. Specifies the number of columns visible on the client side.
-	 * {@link #ENV_LINES} and {@link #ENV_COLUMNS} make up the console screen size.
-	 */
+	/// <summary>
+	/// Key for the columns environment variable. Specifies the number of columns visible on the client side.
+	/// <see cref="Environment.ENV_LINES"/> and <see cref="Environment.ENV_COLUMNS"/> make up the console screen size.
+	/// </summary>
 	public const string ENV_COLUMNS = "COLUMNS";
 
-	/*
-	 * Key for the term environment variable. Describes the terminal or terminal emulation which is in use.
-	 */
+	/// <summary>
+	/// Key for the term environment variable. Describes the terminal or terminal emulation which is in use.
+	/// </summary>
 	public const string ENV_TERM = "TERM";
 
-	/*
-	 * Retrieve the environment map
-	 *
-	 * @return the environment {@link Map} - never {@code null}
-	 */
+	/// <summary>Retrieve the environment map</summary>
+	/// <value>the environment <c>Map</c> - never <c>null</c></value>
 	Map<string, string> Env { get; }
 
-	/*
-	 * Retrieve the PTY modes settings
-	 *
-	 * @return the {@link Map} of {@link PtyMode}s - never {@code null}
-	 */
+	/// <summary>Retrieve the PTY modes settings</summary>
+	/// <value>the <c>Map</c> of <see cref="PtyMode"/>s - never <c>null</c></value>
 	Map<PtyMode, int?> PtyModes { get; }
 
-	/*
-	 * Add a qualified listener for the specific signals
-	 *
-	 * @param listener the {@link SignalListener} to register
-	 * @param signals  The (never {@code null}/empty) {@link Signal}s the listener is interested in
-	 */
+	/// <summary>Add a qualified listener for the specific signals</summary>
+	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
+	/// <param name="signals">The (never <c>null</c>/empty) <see cref="Signal"/>s the listener is interested in</param>
 	void AddSignalListener(SignalListener listener, params Signal[] signals) {
 		AddSignalListener(listener, GenericUtils.Of<Signal>(signals));
 	}
 
-	/*
-	 * Add a global listener for all signals
-	 *
-	 * @param listener the {@link SignalListener} to register
-	 */
+	/// <summary>Add a global listener for all signals</summary>
+	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
 	void AddSignalListener(SignalListener listener) {
 		AddSignalListener(listener, Signal.SIGNALS);
 	}
 
-	/*
-	 * Add a qualified listener for the specific signals
-	 *
-	 * @param listener the {@link SignalListener} to register
-	 * @param signals  the {@link Signal}s the listener is interested in
-	 */
+	/// <summary>Add a qualified listener for the specific signals</summary>
+	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
+	/// <param name="signals">the <see cref="Signal"/>s the listener is interested in</param>
 	void AddSignalListener(SignalListener listener, Collection<Signal> signals);
 
-	/*
-	 * Remove a previously registered listener for all the signals it was registered
-	 *
-	 * @param listener the {@link SignalListener} to remove
-	 */
+	/// <summary>Remove a previously registered listener for all the signals it was registered</summary>
+	/// <param name="listener">the <see cref="SignalListener"/> to remove</param>
 	void RemoveSignalListener(SignalListener listener);
 }

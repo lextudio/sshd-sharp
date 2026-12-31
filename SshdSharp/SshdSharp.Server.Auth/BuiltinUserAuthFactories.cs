@@ -26,11 +26,7 @@ using UserAuthKeyboardInteractiveFactory = SshdSharp.Server.Auth.Keyboard.UserAu
 using UserAuthPasswordFactory = SshdSharp.Server.Auth.Password.UserAuthPasswordFactory;
 using UserAuthPublicKeyFactory = SshdSharp.Server.Auth.Pubkey.UserAuthPublicKeyFactory;
 
-/*
- * Provides a centralized location for the default built-in authentication factories
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides a centralized location for the default built-in authentication factories</summary>
 public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<UserAuthFactory> {
 	public static readonly BuiltinUserAuthFactories PASSWORD = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPasswordFactory.INSTANCE).Init("PASSWORD", 0);
 
@@ -64,10 +60,8 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 
 	public virtual string Name => factory.Name;
 
-	/*
-	 * @param  name The factory name (case <U>insensitive</U>) - ignored if {@code null}/empty
-	 * @return      The matching factory instance - {@code null} if no match found
-	 */
+	/// <param name="name">The factory name (case insensitive) - ignored if <c>null</c>/empty</param>
+	/// <returns>The matching factory instance - <c>null</c> if no match found</returns>
 	public static UserAuthFactory FromFactoryName(string name) {
 		global::SshdSharp.Common.Factory<UserAuthFactory> factory = NamedResource.FindByName<BuiltinUserAuthFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 		if (factory == null) {
@@ -76,11 +70,11 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 		return factory.Create();
 	}
 
-	/*
-	 * @param  factories A comma-separated list of factories' names - ignored if {@code null}/empty
-	 * @return           A {@link ParseResult} containing the successfully parsed factories and the unknown ones.
-	 *                   <B>Note:</B> it is up to caller to ensure that the lists do not contain duplicates
-	 */
+	/// <param name="factories">A comma-separated list of factories' names - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <see cref="BuiltinUserAuthFactories.ParseResult"/> containing the successfully parsed factories and the unknown ones.
+	///                   Note: it is up to caller to ensure that the lists do not contain duplicates
+	/// </returns>
 	public static BuiltinUserAuthFactories.ParseResult ParseFactoriesList(string factories) {
 		return ParseFactoriesList(GenericUtils.Split(factories, ','));
 	}
@@ -118,11 +112,7 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 		return FromFactoryName(name);
 	}
 
-	/*
-	 * Holds the result of {@link BuiltinUserAuthFactories#parseFactoriesList(String)}
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>Holds the result of <see cref="BuiltinUserAuthFactories.ParseFactoriesList"/></summary>
 	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<UserAuth, UserAuthFactory> {
 		public static readonly BuiltinUserAuthFactories.ParseResult EMPTY = new BuiltinUserAuthFactories.ParseResult(Collections.EmptyList<UserAuthFactory>(), Collections.EmptyList<string>());
 

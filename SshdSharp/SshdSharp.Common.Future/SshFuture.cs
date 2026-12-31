@@ -20,28 +20,24 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Represents the completion of an asynchronous SSH operation on a given object (it may be an SSH session or an SSH
- * channel). Can be listened for completion using a {@link SshFutureListener}.
- *
- * @param  <T> Type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Represents the completion of an asynchronous SSH operation on a given object (it may be an SSH session or an SSH
+/// channel). Can be listened for completion using a <see cref="SshFutureListener{T}"/>.
+/// </summary>
+/// <typeparam name="T">Type of future</typeparam>
 public interface SshFuture<T> : WaitableFuture where T : SshFuture<T> {
-	/*
-	 * Adds an event <tt>listener</tt> which is notified when this future is completed. If the listener is added after
-	 * the completion, the listener is directly notified.
-	 *
-	 * @param  listener The {@link SshFutureListener} instance to add
-	 * @return          The future instance
-	 */
+	/// <summary>
+	/// Adds an event <c>listener</c> which is notified when this future is completed. If the listener is added after
+	/// the completion, the listener is directly notified.
+	/// </summary>
+	/// <param name="listener">The <see cref="SshFutureListener{T}"/> instance to add</param>
+	/// <returns>The future instance</returns>
 	T AddListener(SshFutureListener<T> listener);
 
-	/*
-	 * Removes an existing event <tt>listener</tt> so it won't be notified when the future is completed.
-	 *
-	 * @param  listener The {@link SshFutureListener} instance to remove
-	 * @return          The future instance
-	 */
+	/// <summary>
+	/// Removes an existing event <c>listener</c> so it won't be notified when the future is completed.
+	/// </summary>
+	/// <param name="listener">The <see cref="SshFutureListener{T}"/> instance to remove</param>
+	/// <returns>The future instance</returns>
 	T RemoveListener(SshFutureListener<T> listener);
 }

@@ -22,23 +22,19 @@ using Sharpen;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 
-/*
- * Provides some default implementations for managing channel/connection open/close state
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides some default implementations for managing channel/connection open/close state</summary>
 public abstract class AbstractCloseable : IoBaseCloseable {
 	public class State : Sharpen.Enum {
-		/* Connection is open */
+		/// <summary>Connection is open</summary>
 		public static readonly State Opened = (State)new State().Init("Opened", 0);
 
-		/* Connection is being closed gracefully */
+		/// <summary>Connection is being closed gracefully</summary>
 		public static readonly State Graceful = (State)new State().Init("Graceful", 1);
 
-		/* Connection is being terminated immediately */
+		/// <summary>Connection is being terminated immediately</summary>
 		public static readonly State Immediate = (State)new State().Init("Immediate", 2);
 
-		/* Connection is closed */
+		/// <summary>Connection is closed</summary>
 		public static readonly State Closed = (State)new State().Init("Closed", 3);
 
 		private static readonly State[] values_ = { Opened, Graceful, Immediate, Closed };
@@ -52,19 +48,13 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 		}
 	}
 
-	/*
-	 * Lock object for {@code Future}-s based on this closeable instance
-	 */
+	/// <summary>Lock object for <c>Future</c>-s based on this closeable instance</summary>
 	protected internal readonly object futureLock = new object();
 
-	/*
-	 * State of this object
-	 */
+	/// <summary>State of this object</summary>
 	protected internal readonly AtomicReference<AbstractCloseable.State> state = new AtomicReference<AbstractCloseable.State>(AbstractCloseable.State.Opened);
 
-	/*
-	 * A future that will be set 'closed' when the object is actually closed
-	 */
+	/// <summary>A future that will be set 'closed' when the object is actually closed</summary>
 	protected internal readonly CloseFuture closeFuture;
 
 	protected internal AbstractCloseable() : this("") {
@@ -134,10 +124,10 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 
 	public sealed override bool IsClosing => state.Get() != AbstractCloseable.State.Opened;
 
-	/*
-	 * preClose is guaranteed to be called before doCloseGracefully or doCloseImmediately. When preClose() is called,
-	 * isClosing() == true
-	 */
+	/// <summary>
+	/// preClose is guaranteed to be called before doCloseGracefully or doCloseImmediately. When preClose() is called,
+	/// isClosing() == true
+	/// </summary>
 	protected internal virtual void PreClose() {
 		// nothing
 	}
@@ -146,16 +136,11 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 		return null;
 	}
 
-	/*
-	 * <P>
-	 * doCloseImmediately is called once and only once with state == Immediate
-	 * </P>
-	 *
-	 * <P>
-	 * Overriding methods should always call the base implementation. It may be called concurrently while preClose() or
-	 * doCloseGracefully is executing
-	 * </P>
-	 */
+	/// <summary>doCloseImmediately is called once and only once with state == Immediate</summary>
+	/// <remarks>
+	/// Overriding methods should always call the base implementation. It may be called concurrently while preClose() or
+	/// doCloseGracefully is executing
+	/// </remarks>
 	protected internal virtual void DoCloseImmediately() {
 		state.Set(AbstractCloseable.State.Closed);
 		closeFuture.SetClosed();

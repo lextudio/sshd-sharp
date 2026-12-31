@@ -21,9 +21,7 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 using Sharpen;
 using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 
-/*
- * Implements the &quot;posix-rename@openssh.com&quot; extension
- */
+/// <summary>Implements the &quot;posix-rename@openssh.com&quot; extension</summary>
 public interface OpenSSHPosixRenameExtension : SftpClientExtension {
 	void PosixRename(string oldPath, string newPath);
 }

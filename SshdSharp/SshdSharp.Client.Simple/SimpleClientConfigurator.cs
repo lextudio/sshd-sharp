@@ -21,43 +21,26 @@ namespace SshdSharp.Client.Simple;
 using Sharpen;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SimpleClientConfigurator {
-	/*
-	 * Default connect timeout (msec.) unless {@link #setConnectTimeout(long)} is used
-	 */
+	/// <summary>
+	/// Default connect timeout (msec.) unless <see cref="SimpleClientConfigurator.ConnectTimeout"/> is used
+	/// </summary>
 	public const long DEFAULT_CONNECT_TIMEOUT = Long.MAX_VALUE;
 
 	// virtually infinite
-	/*
-	 * Default authentication timeout (msec.) unless {@link #setAuthenticationTimeout(long)} is used
-	 */
+	/// <summary>
+	/// Default authentication timeout (msec.) unless <see cref="SimpleClientConfigurator.AuthenticationTimeout"/> is used
+	/// </summary>
 	public const long DEFAULT_AUTHENTICATION_TIMEOUT = Long.MAX_VALUE;
 
 	// virtually infinite
 	public const int DEFAULT_PORT = SshConstants.DEFAULT_PORT;
 
-	/*
-	 * @return Current connect timeout (msec.) - always positive
-	 */
-	long ConnectTimeout {
-		get;
-		/*
-		 * @param timeout Requested connect timeout (msec.) - always positive
-		 */
-		set;
-	}
+	/// <summary>Current connect timeout (msec.) - always positive</summary>
+	/// <value>Current connect timeout (msec.) - always positive</value>
+	long ConnectTimeout { get; set; }
 
-	/*
-	 * @return Current authentication timeout (msec.) - always positive
-	 */
-	long AuthenticationTimeout {
-		get;
-		/*
-		 * @param timeout Requested authentication timeout (msec.) - always positive
-		 */
-		set;
-	}
+	/// <summary>Current authentication timeout (msec.) - always positive</summary>
+	/// <value>Current authentication timeout (msec.) - always positive</value>
+	long AuthenticationTimeout { get; set; }
 }

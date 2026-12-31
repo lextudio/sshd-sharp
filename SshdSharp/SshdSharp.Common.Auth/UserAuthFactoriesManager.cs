@@ -23,18 +23,12 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @param  <S> Type of session being managed
- * @param  <M> Type of {@code UserAuth} being used
- * @param  <F> Type of user authentication mechanism factory
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="S">Type of session being managed</typeparam>
+/// <typeparam name="M">Type of <c>UserAuth</c> being used</typeparam>
+/// <typeparam name="F">Type of user authentication mechanism factory</typeparam>
 public interface UserAuthFactoriesManager<S, M, F> where S : SessionContext where M : UserAuthInstance<S> where F : UserAuthMethodFactory<S, M> {
-	/*
-	 * Retrieve the list of named factories for <code>UserAuth</code> objects.
-	 *
-	 * @return a list of named <code>UserAuth</code> factories, never {@code null}/empty
-	 */
+	/// <summary>Retrieve the list of named factories for <c>UserAuth</c> objects.</summary>
+	/// <value>a list of named <c>UserAuth</c> factories, never <c>null</c>/empty</value>
 	List<F> UserAuthFactories { get; set; }
 
 	string UserAuthFactoriesNameList {

@@ -26,9 +26,6 @@ using JceRandom = SshdSharp.Common.Random.JceRandom;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 	private readonly string algName;
 

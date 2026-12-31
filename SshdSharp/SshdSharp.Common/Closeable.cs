@@ -21,53 +21,48 @@ namespace SshdSharp.Common;
 using Sharpen;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 
-/*
- * A {@code Closeable} is a resource that can be closed. The close method is invoked to release resources that the
- * object is holding. The user can pre-register listeners to be notified when resource close is completed (successfully
- * or otherwise)
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A <c>Closeable</c> is a resource that can be closed. The close method is invoked to release resources that the
+/// object is holding. The user can pre-register listeners to be notified when resource close is completed (successfully
+/// or otherwise)
+/// </summary>
 public interface Closeable : global::Sharpen.Channel {
-	/*
-	 * Close this resource asynchronously and return a future. Resources support two closing modes: a graceful mode
-	 * which will cleanly close the resource and an immediate mode which will close the resources abruptly.
-	 *
-	 * @param  immediately <code>true</code> if the resource should be shut down abruptly, <code>false</code> for a
-	 *                     graceful close
-	 * @return             a {@link CloseFuture} representing the close request
-	 */
+	/// <summary>
+	/// Close this resource asynchronously and return a future. Resources support two closing modes: a graceful mode
+	/// which will cleanly close the resource and an immediate mode which will close the resources abruptly.
+	/// </summary>
+	/// <param name="immediately">
+	/// <c>true</c> if the resource should be shut down abruptly, <c>false</c> for a
+	///                     graceful close
+	/// </param>
+	/// <returns>a <see cref="CloseFuture"/> representing the close request</returns>
 	CloseFuture Close(bool immediately);
 
-	/*
-	 * Pre-register a listener to be informed when resource is closed. If resource is already closed, the listener will
-	 * be invoked immediately and not registered for future notification
-	 *
-	 * @param listener The notification {@link SshFutureListener} - never {@code null}
-	 */
+	/// <summary>
+	/// Pre-register a listener to be informed when resource is closed. If resource is already closed, the listener will
+	/// be invoked immediately and not registered for future notification
+	/// </summary>
+	/// <param name="listener">
+	/// The notification <see cref="global::SshdSharp.Common.Future.SshFutureListener{T}"/> - never <c>null</c>
+	/// </param>
 	void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener);
 
-	/*
-	 * Remove a pre-registered close event listener
-	 *
-	 * @param listener The register {@link SshFutureListener} - never {@code null}. Ignored if not registered or
-	 *                 resource already closed
-	 */
+	/// <summary>Remove a pre-registered close event listener</summary>
+	/// <param name="listener">
+	/// The register <see cref="global::SshdSharp.Common.Future.SshFutureListener{T}"/> - never <c>null</c>. Ignored if not registered or
+	///                 resource already closed
+	/// </param>
 	void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener);
 
-	/*
-	 * Returns <code>true</code> if this object has been closed.
-	 *
-	 * @return <code>true</code> if closing
-	 */
+	/// <summary>Returns <c>true</c> if this object has been closed.</summary>
+	/// <value><c>true</c> if closing</value>
 	bool IsClosed { get; }
 
-	/*
-	 * Returns <code>true</code> if the {@link #close(boolean)} method has been called. Note that this method will
-	 * return <code>true</code> even if this {@link #isClosed()} returns <code>true</code>.
-	 *
-	 * @return <code>true</code> if closing
-	 */
+	/// <summary>
+	/// Returns <c>true</c> if the <see cref="Closeable.Close"/> method has been called. Note that this method will
+	/// return <c>true</c> even if this <see cref="Closeable.IsClosed"/> returns <c>true</c>.
+	/// </summary>
+	/// <value><c>true</c> if closing</value>
 	bool IsClosing { get; }
 
 	bool IsOpen() {

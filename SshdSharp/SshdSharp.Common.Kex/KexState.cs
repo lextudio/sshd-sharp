@@ -20,33 +20,23 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 
-/*
- * Used to track the key-exchange (KEX) protocol progression.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Used to track the key-exchange (KEX) protocol progression.</summary>
 public class KexState : Sharpen.Enum {
 	public static readonly KexState UNKNOWN = (KexState)new KexState().Init("UNKNOWN", 0);
 
-	/*
-	 * A key exchange has been initiated by this party.
-	 */
+	/// <summary>A key exchange has been initiated by this party.</summary>
 	public static readonly KexState INIT = (KexState)new KexState().Init("INIT", 1);
 
-	/*
-	 * A key exchange is running. Both sides have received the peer's SSH_MSG_KEX_INIT.
-	 */
+	/// <summary>A key exchange is running. Both sides have received the peer's SSH_MSG_KEX_INIT.</summary>
 	public static readonly KexState RUN = (KexState)new KexState().Init("RUN", 2);
 
-	/*
-	 * Keys have been exchanged; this party has sent its SSH_MSG_NEW_KEYS.
-	 */
+	/// <summary>Keys have been exchanged; this party has sent its SSH_MSG_NEW_KEYS.</summary>
 	public static readonly KexState KEYS = (KexState)new KexState().Init("KEYS", 3);
 
-	/*
-	 * The key exchange is done; both parties have received the peer's SSH:MSG_NEW_KEYS, and there is no ongoing key
-	 * exchange.
-	 */
+	/// <summary>
+	/// The key exchange is done; both parties have received the peer's SSH:MSG_NEW_KEYS, and there is no ongoing key
+	/// exchange.
+	/// </summary>
 	public static readonly KexState DONE = (KexState)new KexState().Init("DONE", 4);
 
 	private static readonly KexState[] values_ = { UNKNOWN, INIT, RUN, KEYS, DONE };

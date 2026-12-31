@@ -22,9 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class LocalForwardingEntry {
 	private readonly SshdSocketAddress local;
 
@@ -41,31 +38,28 @@ public class LocalForwardingEntry {
 		this.combined = ResolveCombinedBoundAddress(local, bound);
 	}
 
-	/*
-	 * @return The original requested local address for binding
-	 */
+	/// <summary>The original requested local address for binding</summary>
+	/// <value>The original requested local address for binding</value>
 	public virtual SshdSocketAddress LocalAddress => local;
 
-	/*
-	 * @return The actual bound address
-	 */
+	/// <summary>The actual bound address</summary>
+	/// <value>The actual bound address</value>
 	public virtual SshdSocketAddress BoundAddress => bound;
 
-	/*
-	 * A combined address using the following logic:
-	 * <UL>
-	 * <LI>If original requested local binding has a specific port and non-wildcard address then use the local binding
-	 * as-is</LI>
-	 *
-	 * <LI>If original requested local binding has a specific address but no specific port, then combine its address
-	 * with the actual auto-allocated port at binding.</LI>
-	 *
-	 * <LI>If original requested local binding has neither a specific address nor a specific port then use the effective
-	 * bound address.</LI>
-	 * <UL>
-	 *
-	 * @return Combined result
-	 */
+	/// <summary>A combined address using the following logic:</summary>
+	/// <value>Combined result</value>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>If original requested local binding has a specific port and non-wildcard address then use the local binding
+	/// as-is</description></item>
+	///
+	/// <item><description>If original requested local binding has a specific address but no specific port, then combine its address
+	/// with the actual auto-allocated port at binding.</description></item>
+	///
+	/// <item><description>If original requested local binding has neither a specific address nor a specific port then use the effective
+	/// bound address.</description></item>
+	/// <list type="bullet"></list></list>
+	/// </remarks>
 	public virtual SshdSocketAddress CombinedBoundAddress => combined;
 
 	public override bool Equals(object o) {
@@ -116,17 +110,23 @@ public class LocalForwardingEntry {
 		return FindMatchingEntry(host, SshdSocketAddress.IsWildcardAddress(host), port, entries);
 	}
 
-	/*
-	 * @param  host            The host - ignored if {@code null}/empty and not wildcard address match - i.e., no match
-	 *                         reported
-	 * @param  anyLocalAddress Is host the wildcard address - in which case, we try an exact match first for the host,
-	 *                         and if that fails then only the port is matched
-	 * @param  port            The port - ignored if non-positive - i.e., no match reported
-	 * @param  entries         The {@link Collection} of {@link LocalForwardingEntry} to check - ignored if
-	 *                         {@code null}/empty - i.e., no match reported
-	 * @return                 The <U>first</U> entry whose local or bound address matches the host name - case
-	 *                         <U>insensitive</U> <B>and</B> has a matching bound port - {@code null} if no match found
-	 */
+	/// <param name="host">
+	/// The host - ignored if <c>null</c>/empty and not wildcard address match - i.e., no match
+	///                         reported
+	/// </param>
+	/// <param name="anyLocalAddress">
+	/// Is host the wildcard address - in which case, we try an exact match first for the host,
+	///                         and if that fails then only the port is matched
+	/// </param>
+	/// <param name="port">The port - ignored if non-positive - i.e., no match reported</param>
+	/// <param name="entries">
+	/// The <c>Collection</c> of <see cref="LocalForwardingEntry"/> to check - ignored if
+	///                         <c>null</c>/empty - i.e., no match reported
+	/// </param>
+	/// <returns>
+	/// The first entry whose local or bound address matches the host name - case
+	///                         insensitive and has a matching bound port - <c>null</c> if no match found
+	/// </returns>
 	public static LocalForwardingEntry FindMatchingEntry<T0_>(string host, bool anyLocalAddress, int port, Collection<T0_> entries) where T0_ : LocalForwardingEntry {
 		if ((port <= 0) || (GenericUtils.IsEmpty(entries))) {
 			return null;

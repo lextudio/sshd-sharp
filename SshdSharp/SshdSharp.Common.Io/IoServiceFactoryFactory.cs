@@ -22,9 +22,6 @@ using Sharpen;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoServiceFactoryFactory {
 	IoServiceFactory Create(FactoryManager manager);
 

@@ -33,13 +33,11 @@ using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A shell implementation that wraps an instance of {@link InvertedShell} as a {@link Command}. This is useful when
- * using external processes. When starting the shell, this wrapper will also create a thread used to pump the streams
- * and also to check if the shell is alive.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A shell implementation that wraps an instance of <see cref="InvertedShell"/> as a <see cref="Command"/>. This is useful when
+/// using external processes. When starting the shell, this wrapper will also create a thread used to pump the streams
+/// and also to check if the shell is alive.
+/// </summary>
 public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionAware {
 	private readonly InvertedShell shell;
 
@@ -65,34 +63,32 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 
 	private bool shutdownExecutor;
 
-	/*
-	 * Auto-allocates an {@link Executor} in order to create the streams pump thread and uses the default
-	 * {@link CoreModuleProperties#BUFFER_SIZE}
-	 *
-	 * @param shell The {@link InvertedShell}
-	 * @see         #InvertedShellWrapper(InvertedShell, int)
-	 */
+	/// <summary>
+	/// Auto-allocates an <c>Executor</c> in order to create the streams pump thread and uses the default
+	/// <see cref="CoreModuleProperties.BUFFER_SIZE"/>
+	/// </summary>
+	/// <param name="shell">The <see cref="InvertedShell"/></param>
+	/// <seealso cref="InvertedShellWrapper"/>
 	public InvertedShellWrapper(InvertedShell shell) : this(shell, CoreModuleProperties.BUFFER_SIZE.RequiredDefault.Value) {
 	}
 
-	/*
-	 * Auto-allocates an {@link Executor} in order to create the streams pump thread
-	 *
-	 * @param shell      The {@link InvertedShell}
-	 * @param bufferSize Buffer size to use - must be above min. size ({@link Byte#SIZE})
-	 * @see              #InvertedShellWrapper(InvertedShell, Executor, boolean, int)
-	 */
+	/// <summary>Auto-allocates an <c>Executor</c> in order to create the streams pump thread</summary>
+	/// <param name="shell">The <see cref="InvertedShell"/></param>
+	/// <param name="bufferSize">Buffer size to use - must be above min. size (<c>Byte.SIZE</c>)</param>
+	/// <seealso cref="InvertedShellWrapper"/>
 	public InvertedShellWrapper(InvertedShell shell, int bufferSize) : this(shell, null, true, bufferSize) {
 	}
 
-	/*
-	 * @param shell            The {@link InvertedShell}
-	 * @param executor         The {@link Executor} to use in order to create the streams pump thread. If {@code null}
-	 *                         one is auto-allocated and shutdown when wrapper is {@code destroy()}-ed.
-	 * @param shutdownExecutor If {@code true} the executor is shut down when shell wrapper is {@code destroy()}-ed.
-	 *                         Ignored if executor service auto-allocated
-	 * @param bufferSize       Buffer size to use - must be above min. size ({@link Byte#SIZE})
-	 */
+	/// <param name="shell">The <see cref="InvertedShell"/></param>
+	/// <param name="executor">
+	/// The <c>Executor</c> to use in order to create the streams pump thread. If <c>null</c>
+	///                         one is auto-allocated and shutdown when wrapper is <c>destroy()</c>-ed.
+	/// </param>
+	/// <param name="shutdownExecutor">
+	/// If <c>true</c> the executor is shut down when shell wrapper is <c>destroy()</c>-ed.
+	///                         Ignored if executor service auto-allocated
+	/// </param>
+	/// <param name="bufferSize">Buffer size to use - must be above min. size (<c>Byte.SIZE</c>)</param>
 	public InvertedShellWrapper(InvertedShell shell, Executor executor, bool shutdownExecutor, int bufferSize) {
 		this.shell = Objects.RequireNonNull<InvertedShell>(shell, "No shell");
 		this.executor = (executor == null) ? ThreadUtils.NewSingleThreadExecutor("shell[0x" + Integer.ToHexString(shell.GetHashCode()) + "]") : executor;

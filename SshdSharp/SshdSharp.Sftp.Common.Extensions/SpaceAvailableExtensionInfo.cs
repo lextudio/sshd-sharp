@@ -22,11 +22,6 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         section 9.2</A>
- */
 public class SpaceAvailableExtensionInfo {
 	// CHECKSTYLE:OFF
 	public long bytesOnDevice;

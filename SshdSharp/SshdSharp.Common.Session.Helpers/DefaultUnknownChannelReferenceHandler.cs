@@ -29,9 +29,6 @@ using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using UnknownChannelReferenceHandler = SshdSharp.Common.Session.UnknownChannelReferenceHandler;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, UnknownChannelReferenceHandler {
 	public static readonly DefaultUnknownChannelReferenceHandler INSTANCE = new DefaultUnknownChannelReferenceHandler();
 

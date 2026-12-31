@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder {
 	void SetPtyType(string ptyType);
 
@@ -50,15 +47,12 @@ public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder 
 		return dst;
 	}
 
-	/*
-	 * Uses O/S detection to initialize some default PTY related values
-	 *
-	 * @param  <M>                  Generic {@link PtyChannelConfigurationMutator} instance
-	 * @param  mutator              The mutator to update - ignored if {@code null}
-	 * @return                      The updated mutator
-	 * @throws IOException          If failed to access some O/S related configuration
-	 * @throws InterruptedException If interrupted during access of O/S related configuration
-	 */
+	/// <summary>Uses O/S detection to initialize some default PTY related values</summary>
+	/// <typeparam name="M">Generic <see cref="PtyChannelConfigurationMutator"/> instance</typeparam>
+	/// <param name="mutator">The mutator to update - ignored if <c>null</c></param>
+	/// <returns>The updated mutator</returns>
+	/// <exception cref="System.IO.IOException">If failed to access some O/S related configuration</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">If interrupted during access of O/S related configuration</exception>
 	public static M SetupSensitiveDefaultPtyConfiguration<M>(M mutator) where M : PtyChannelConfigurationMutator {
 		if (mutator == null) {
 			return default;

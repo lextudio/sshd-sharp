@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Util.Io.Der;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ASN1Class : Sharpen.Enum {
 	// NOTE: order is crucial, so DON'T change it
 	public static readonly ASN1Class UNIVERSAL = (ASN1Class)new ASN1Class(unchecked((byte)(0x00))).Init("UNIVERSAL", 0);
@@ -66,31 +63,25 @@ public class ASN1Class : Sharpen.Enum {
 		return null;
 	}
 
-	/*
-	 * <P>
-	 * The first byte in DER encoding is made of following fields
-	 * </P>
-	 *
-	 * <pre>
-	 *-------------------------------------------------
-	 *|Bit 8|Bit 7|Bit 6|Bit 5|Bit 4|Bit 3|Bit 2|Bit 1|
-	 *-------------------------------------------------
-	 *|  Class    | CF  |        Type                 |
-	 *-------------------------------------------------
-	 * </pre>
-	 *
-	 * @param  value The original DER encoded byte
-	 * @return       The {@link ASN1Class} value - {@code null} if no match found
-	 * @see          #fromTypeValue(int)
-	 */
+	/// <summary>The first byte in DER encoding is made of following fields</summary>
+	/// <param name="value">The original DER encoded byte</param>
+	/// <returns>The <see cref="ASN1Class"/> value - <c>null</c> if no match found</returns>
+	/// <seealso cref="ASN1Class.FromTypeValue"/>
+	/// <remarks>
+	/// <code>
+	/// -------------------------------------------------
+	/// |Bit 8|Bit 7|Bit 6|Bit 5|Bit 4|Bit 3|Bit 2|Bit 1|
+	/// -------------------------------------------------
+	/// |  Class    | CF  |        Type                 |
+	/// -------------------------------------------------
+	/// </code>
+	/// </remarks>
 	public static ASN1Class FromDERValue(int value) {
 		return FromTypeValue((value >> 6) & 0x03);
 	}
 
-	/*
-	 * @param  value The &quot;pure&quot; value - unshifted and with no extras
-	 * @return       The {@link ASN1Class} value - {@code null} if no match found
-	 */
+	/// <param name="value">The &quot;pure&quot; value - unshifted and with no extras</param>
+	/// <returns>The <see cref="ASN1Class"/> value - <c>null</c> if no match found</returns>
 	public static ASN1Class FromTypeValue(int value) {
 		// all 4 values are defined
 		if ((value < 0) || (value >= VALUES.Size())) {

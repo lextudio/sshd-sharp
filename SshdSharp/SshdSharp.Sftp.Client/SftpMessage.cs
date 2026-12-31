@@ -21,11 +21,7 @@ namespace SshdSharp.Sftp.Client;
 using Sharpen;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 
-/*
- * A representation of a written SFTP message.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A representation of a written SFTP message.</summary>
 public class SftpMessage {
 	private readonly int id;
 
@@ -33,46 +29,35 @@ public class SftpMessage {
 
 	private readonly Duration timeout;
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param id      SFTP message id
-	 * @param future  {@link IoWriteFuture} of the SFTP message; can be used to wait until the message has been actually
-	 *                sent
-	 * @param timeout the configured SFTP write timeout
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="id">SFTP message id</param>
+	/// <param name="future">
+	/// <see cref="IoWriteFuture"/> of the SFTP message; can be used to wait until the message has been actually
+	///                sent
+	/// </param>
+	/// <param name="timeout">the configured SFTP write timeout</param>
 	public SftpMessage(int id, IoWriteFuture future, Duration timeout) {
 		this.id = id;
 		this.future = Objects.RequireNonNull<IoWriteFuture>(future);
 		this.timeout = Objects.RequireNonNull<Duration>(timeout);
 	}
 
-	/*
-	 * Retrieves the SFTP message id.
-	 *
-	 * @return the SFTP message id
-	 */
+	/// <summary>Retrieves the SFTP message id.</summary>
+	/// <value>the SFTP message id</value>
 	public virtual int Id => id;
 
-	/*
-	 * Retrieves the {@link IoWriteFuture} of the message; can be used to wait until the message has been actually sent.
-	 *
-	 * @return the {@link IoWriteFuture}, never {@code null}
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="IoWriteFuture"/> of the message; can be used to wait until the message has been actually sent.
+	/// </summary>
+	/// <value>the <see cref="IoWriteFuture"/>, never <c>null</c></value>
 	public virtual IoWriteFuture Future => future;
 
-	/*
-	 * Retrieves the write timeout configured when the message was sent.
-	 *
-	 * @return the timeout, never {@code null}
-	 */
+	/// <summary>Retrieves the write timeout configured when the message was sent.</summary>
+	/// <value>the timeout, never <c>null</c></value>
 	public virtual Duration Timeout => timeout;
 
-	/*
-	 * Waits with the configured timeout until the message has been sent.
-	 *
-	 * @throws IOException if the message could not be sent, or waiting is interrupted.
-	 */
+	/// <summary>Waits with the configured timeout until the message has been sent.</summary>
+	/// <exception cref="System.IO.IOException">if the message could not be sent, or waiting is interrupted.</exception>
 	public virtual void WaitUntilSent() {
 		Future.Verify(Timeout);
 	}

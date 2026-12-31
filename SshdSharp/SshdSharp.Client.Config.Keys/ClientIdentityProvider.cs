@@ -21,31 +21,28 @@ namespace SshdSharp.Client.Config.Keys;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ClientIdentityProvider {
-	/*
-	 * Provides a {@link KeyPair} representing the client identity
-	 *
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool).
-	 * @return                          The client identities - may be {@code null}/empty if no currently available
-	 *                                  identity from this provider. <B>Note:</B> the provider may return a
-	 *                                  <U>different</U> value every time this method is called - e.g., if it is
-	 *                                  (re-)loading contents from a file.
-	 * @throws IOException              If failed to load the identity
-	 * @throws GeneralSecurityException If failed to parse the identity
-	 */
+	/// <summary>Provides a <c>KeyPair</c> representing the client identity</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool).
+	/// </param>
+	/// <returns>
+	/// The client identities - may be <c>null</c>/empty if no currently available
+	///                                  identity from this provider. Note: the provider may return a
+	///                                  different value every time this method is called - e.g., if it is
+	///                                  (re-)loading contents from a file.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to load the identity</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to parse the identity</remarks>
 	Iterable<KeyPair> GetClientIdentities(SessionContext session);
 
-	/*
-	 * Wraps a {@link KeyPair} into a {@link ClientIdentityProvider} that simply returns this value as it
-	 * {@link #getClientIdentities(SessionContext)}.
-	 *
-	 * @param  kp The {@link KeyPair} instance (including {@code null})
-	 * @return    The wrapping provider
-	 */
+	/// <summary>
+	/// Wraps a <c>KeyPair</c> into a <see cref="ClientIdentityProvider"/> that simply returns this value as it
+	/// <see cref="ClientIdentityProvider.GetClientIdentities"/>.
+	/// </summary>
+	/// <param name="kp">The <c>KeyPair</c> instance (including <c>null</c>)</param>
+	/// <returns>The wrapping provider</returns>
 	public static ClientIdentityProvider Of(KeyPair kp) {
 		return new ClientIdentityProviderLambda((session) => Collections.SingletonList<KeyPair>(kp));
 	}
@@ -72,22 +69,27 @@ public interface ClientIdentityProvider {
 		internal readonly Predicate<KeyPair> val_filter;
 	}
 
-	/*
-	 * Wraps several {@link ClientIdentityProvider} into a {@link KeyPair} {@link Iterable} that invokes each provider
-	 * &quot;lazily&quot; - i.e., only when {@link Iterator#hasNext()} is invoked. This prevents password protected
-	 * private keys to be decrypted until they are actually needed.
-	 *
-	 * @param  providers   The providers - ignored if {@code null}
-	 * @param  kpExtractor The (never {@code null}) extractor of the {@link KeyPair} from the
-	 *                     {@link ClientIdentityProvider} argument. If returned pair is {@code null} then next provider
-	 *                     is queried.
-	 * @param  filter      Any further filter to apply on (non-{@code null}) key pairs before returning it as the
-	 *                     {@link Iterator#next()} result.
-	 * @return             The wrapper {@link Iterable}. <b>Note:</b> a <u>new</u> {@link Iterator} instance is returned
-	 *                     on each {@link Iterable#iterator()} call - i.e., any encrypted private key may require the
-	 *                     user to re-enter the relevant password. If the default {@code ClientIdentityFileWatcher} is
-	 *                     used, this is not a problem since it caches the decoded result (unless the file has changed).
-	 */
+	/// <summary>
+	/// Wraps several <see cref="ClientIdentityProvider"/> into a <c>KeyPair</c> <c>Iterable</c> that invokes each provider
+	/// &quot;lazily&quot; - i.e., only when <c>Iterator.hasNext()</c> is invoked. This prevents password protected
+	/// private keys to be decrypted until they are actually needed.
+	/// </summary>
+	/// <param name="providers">The providers - ignored if <c>null</c></param>
+	/// <param name="kpExtractor">
+	/// The (never <c>null</c>) extractor of the <c>KeyPair</c> from the
+	///                     <see cref="ClientIdentityProvider"/> argument. If returned pair is <c>null</c> then next provider
+	///                     is queried.
+	/// </param>
+	/// <param name="filter">
+	/// Any further filter to apply on (non-<c>null</c>) key pairs before returning it as the
+	///                     <c>Iterator.next()</c> result.
+	/// </param>
+	/// <returns>
+	/// The wrapper <c>Iterable</c>. Note: a new <c>Iterator</c> instance is returned
+	///                     on each <c>Iterable.iterator()</c> call - i.e., any encrypted private key may require the
+	///                     user to re-enter the relevant password. If the default <c>ClientIdentityFileWatcher</c> is
+	///                     used, this is not a problem since it caches the decoded result (unless the file has changed).
+	/// </returns>
 	public static Iterable<KeyPair> LazyKeysLoader(Iterable<ClientIdentityProvider> providers, Function<ClientIdentityProvider, Iterable<KeyPair>> kpExtractor, Predicate<KeyPair> filter) {
 		Objects.RequireNonNull<Function<ClientIdentityProvider, Iterable<KeyPair>>>(kpExtractor, "No key pair extractor provided");
 		if (providers == null) {
@@ -96,19 +98,22 @@ public interface ClientIdentityProvider {
 		return new Iterable_1(providers, kpExtractor, filter);
 	}
 
-	/*
-	 * Wraps several {@link ClientIdentityProvider} into a {@link KeyPair} {@link Iterator} that invokes each provider
-	 * &quot;lazily&quot; - i.e., only when {@link Iterator#hasNext()} is invoked. This prevents password protected
-	 * private keys to be decrypted until they are actually needed.
-	 *
-	 * @param  providers   The providers - ignored if {@code null}
-	 * @param  kpExtractor The (never {@code null}) extractor of the {@link KeyPair} from the
-	 *                     {@link ClientIdentityProvider} argument. If returned pair is {@code null} then next provider
-	 *                     is queried.
-	 * @param  filter      Any further filter to apply on (non-{@code null}) key pairs before returning it as the
-	 *                     {@link Iterator#next()} result.
-	 * @return             The wrapper {@link Iterator}
-	 */
+	/// <summary>
+	/// Wraps several <see cref="ClientIdentityProvider"/> into a <c>KeyPair</c> <c>Iterator</c> that invokes each provider
+	/// &quot;lazily&quot; - i.e., only when <c>Iterator.hasNext()</c> is invoked. This prevents password protected
+	/// private keys to be decrypted until they are actually needed.
+	/// </summary>
+	/// <param name="providers">The providers - ignored if <c>null</c></param>
+	/// <param name="kpExtractor">
+	/// The (never <c>null</c>) extractor of the <c>KeyPair</c> from the
+	///                     <see cref="ClientIdentityProvider"/> argument. If returned pair is <c>null</c> then next provider
+	///                     is queried.
+	/// </param>
+	/// <param name="filter">
+	/// Any further filter to apply on (non-<c>null</c>) key pairs before returning it as the
+	///                     <c>Iterator.next()</c> result.
+	/// </param>
+	/// <returns>The wrapper <c>Iterator</c></returns>
 	public static Iterator<KeyPair> LazyKeysIterator(Iterator<ClientIdentityProvider> providers, Function<ClientIdentityProvider, Iterable<KeyPair>> kpExtractor, Predicate<KeyPair> filter) {
 		Objects.RequireNonNull<Function<ClientIdentityProvider, Iterable<KeyPair>>>(kpExtractor, "No key pair extractor provided");
 		return (providers == null) ? Collections.EmptyIterator<KeyPair>() : new LazyClientIdentityIterator(providers, kpExtractor, filter);

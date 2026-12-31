@@ -24,9 +24,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class OpenSshCertificateImpl : OpenSshCertificate {
 	private string keyType;
 
@@ -177,11 +174,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.validAfter = validAfter;
 	}
 
-	/*
-	 * If null, uses {@link OpenSshCertificate#MIN_EPOCH}
-	 *
-	 * @param validAfter {@link Instant} to use for validAfter
-	 */
+	/// <summary>If null, uses <see cref="OpenSshCertificate.MIN_EPOCH"/></summary>
+	/// <param name="validAfter"><c>Instant</c> to use for validAfter</param>
 	public virtual void SetValidAfter(Instant validAfter) {
 		if (validAfter == null) {
 			SetValidAfter(OpenSshCertificate.MIN_EPOCH);
@@ -198,11 +192,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.validBefore = validBefore;
 	}
 
-	/*
-	 * If null, uses {@link OpenSshCertificate#INFINITY}
-	 *
-	 * @param validBefore {@link Instant} to use for validBefore
-	 */
+	/// <summary>If null, uses <see cref="OpenSshCertificate.INFINITY"/></summary>
+	/// <param name="validBefore"><c>Instant</c> to use for validBefore</param>
 	public virtual void SetValidBefore(Instant validBefore) {
 		if (validBefore == null) {
 			SetValidBefore(OpenSshCertificate.INFINITY);
@@ -215,11 +206,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		}
 	}
 
-	/*
-	 * Sets the critical options of the certificate, overriding any options set earlier.
-	 *
-	 * @param criticalOptions to set; may be {@code null} or empty to remove all previously set options
-	 */
+	/// <summary>Sets the critical options of the certificate, overriding any options set earlier.</summary>
+	/// <param name="criticalOptions">to set; may be <c>null</c> or empty to remove all previously set options</param>
 	public virtual void SetCriticalOptions(List<OpenSshCertificate.CertificateOption> criticalOptions) {
 		if (criticalOptions == null || criticalOptions.IsEmpty()) {
 			this.criticalOptions = null;
@@ -233,11 +221,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		}
 	}
 
-	/*
-	 * Sets the critical options of the certificate, overriding any options set earlier.
-	 *
-	 * @param criticalOptions to set; may be {@code null} or empty to remove all previously set options
-	 */
+	/// <summary>Sets the critical options of the certificate, overriding any options set earlier.</summary>
+	/// <param name="criticalOptions">to set; may be <c>null</c> or empty to remove all previously set options</param>
 	public virtual void SetCriticalOptions(Map<string, string> criticalOptions) {
 		if (criticalOptions == null || criticalOptions.IsEmpty()) {
 			this.criticalOptions = null;
@@ -251,14 +236,13 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		}
 	}
 
-	/*
-	 * Adds a critical option to the certificate, or removes it if {@code value == null}. To add an option with an empty
-	 * value, use an empty string as value. If the certificate already has an option with the given name it is replaced.
-	 *
-	 * @param  name  of the option to set
-	 * @param  value of the option
-	 * @return       {@code true} if the map did not contain the name; {@code false} if it did
-	 */
+	/// <summary>
+	/// Adds a critical option to the certificate, or removes it if <c>value == null</c>. To add an option with an empty
+	/// value, use an empty string as value. If the certificate already has an option with the given name it is replaced.
+	/// </summary>
+	/// <param name="name">of the option to set</param>
+	/// <param name="value">of the option</param>
+	/// <returns><c>true</c> if the map did not contain the name; <c>false</c> if it did</returns>
 	public virtual bool AddCriticalOption(string name, string value) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "Critical option name must be set");
 		if (value == null) {
@@ -273,11 +257,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		return criticalOptions.Put(key, value) == null;
 	}
 
-	/*
-	 * Sets the extensions of the certificate, overriding any extensions set earlier.
-	 *
-	 * @param extensions to set; may be {@code null} or empty to remove all previously set extensions
-	 */
+	/// <summary>Sets the extensions of the certificate, overriding any extensions set earlier.</summary>
+	/// <param name="extensions">to set; may be <c>null</c> or empty to remove all previously set extensions</param>
 	public virtual void SetExtensions(List<OpenSshCertificate.CertificateOption> extensions) {
 		if (extensions == null || extensions.IsEmpty()) {
 			this.extensions = null;
@@ -291,11 +272,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		}
 	}
 
-	/*
-	 * Sets the extensions of the certificate, overriding any extensions set earlier.
-	 *
-	 * @param extensions to set; may be {@code null} or empty to remove all previously set extensions
-	 */
+	/// <summary>Sets the extensions of the certificate, overriding any extensions set earlier.</summary>
+	/// <param name="extensions">to set; may be <c>null</c> or empty to remove all previously set extensions</param>
 	public virtual void SetExtensions(Map<string, string> extensions) {
 		if (extensions == null || extensions.IsEmpty()) {
 			this.extensions = null;
@@ -309,15 +287,14 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		}
 	}
 
-	/*
-	 * Adds an extension to the certificate, or removes it if {@code value == null}. To add an extension with an empty
-	 * value, use an empty string as value. If the certificate already has an extension with the given name it is
-	 * replaced.
-	 *
-	 * @param  name  of the extension to set
-	 * @param  value of the extension
-	 * @return       {@code true} if the map did not contain the name; {@code false} if it did
-	 */
+	/// <summary>
+	/// Adds an extension to the certificate, or removes it if <c>value == null</c>. To add an extension with an empty
+	/// value, use an empty string as value. If the certificate already has an extension with the given name it is
+	/// replaced.
+	/// </summary>
+	/// <param name="name">of the extension to set</param>
+	/// <param name="value">of the extension</param>
+	/// <returns><c>true</c> if the map did not contain the name; <c>false</c> if it did</returns>
 	public virtual bool AddExtension(string name, string value) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "Extension name must be set");
 		if (value == null) {

@@ -20,14 +20,9 @@ namespace SshdSharp.Common.Util.Io.Resource;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ResourceStreamProvider {
-	/*
-	 * @return             an {@link InputStream} for the resource's data
-	 * @throws IOException If failed to open the stream
-	 */
+	/// <returns>an <c>InputStream</c> for the resource's data</returns>
+	/// <exception cref="System.IO.IOException">If failed to open the stream</exception>
 	InputStream OpenInputStream();
 }
 

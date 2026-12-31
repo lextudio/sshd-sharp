@@ -21,11 +21,9 @@ namespace SshdSharp.Common.Util.Threads;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 
-/*
- * Default {@link ThreadFactory} used by {@link ThreadUtils} to create thread pools if user did provide one
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Default <c>ThreadFactory</c> used by <see cref="ThreadUtils"/> to create thread pools if user did provide one
+/// </summary>
 public class SshdThreadFactory : AbstractLoggingBean, ThreadFactory {
 	private readonly ThreadGroup group;
 

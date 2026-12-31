@@ -23,79 +23,71 @@ using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Signature interface for SSH used to sign or verify packets. Usually wraps a {@code javax.crypto.Signature} object.
- * The reported algorithm name refers to the signature type being applied.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Signature interface for SSH used to sign or verify packets. Usually wraps a <c>javax.crypto.Signature</c> object.
+/// The reported algorithm name refers to the signature type being applied.
+/// </summary>
 public interface Signature : AlgorithmNameProvider {
-	/*
-	 * @param  session   The {@link SessionContext} for calling this method - may be {@code null} if not called within a
-	 *                   session context
-	 * @param  key       The {@link PublicKey} to be used for verifying signatures
-	 * @throws Exception If failed to initialize
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	///                   session context
+	/// </param>
+	/// <param name="key">The <c>PublicKey</c> to be used for verifying signatures</param>
+	/// <exception cref="System.Exception">If failed to initialize</exception>
 	void InitVerifier(SessionContext session, PublicKey key);
 
-	/*
-	 * @param  session   The {@link SessionContext} for calling this method - may be {@code null} if not called within a
-	 *                   session context
-	 * @param  key       The {@link PrivateKey} to be used for signing
-	 * @throws Exception If failed to initialize
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	///                   session context
+	/// </param>
+	/// <param name="key">The <c>PrivateKey</c> to be used for signing</param>
+	/// <exception cref="System.Exception">If failed to initialize</exception>
 	void InitSigner(SessionContext session, PrivateKey key);
 
-	/*
-	 * Update the computed signature with the given data
-	 *
-	 * @param  session   The {@link SessionContext} for calling this method - may be {@code null} if not called within a
-	 *                   session context
-	 * @param  hash      The hash data buffer
-	 * @throws Exception If failed to update
-	 * @see              #update(SessionContext, byte[], int, int)
-	 */
+	/// <summary>Update the computed signature with the given data</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	///                   session context
+	/// </param>
+	/// <param name="hash">The hash data buffer</param>
+	/// <exception cref="System.Exception">If failed to update</exception>
+	/// <seealso cref="Signature.Update"/>
 	void Update(SessionContext session, byte[] hash) {
 		Update(session, hash, 0, NumberUtils.Length(hash));
 	}
 
-	/*
-	 * Update the computed signature with the given data
-	 *
-	 * @param  session   The {@link SessionContext} for calling this method - may be {@code null} if not called within a
-	 *                   session context
-	 * @param  hash      The hash data buffer
-	 * @param  off       Offset of hash data in buffer
-	 * @param  len       Length of hash data
-	 * @throws Exception If failed to update
-	 */
+	/// <summary>Update the computed signature with the given data</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	///                   session context
+	/// </param>
+	/// <param name="hash">The hash data buffer</param>
+	/// <param name="off">Offset of hash data in buffer</param>
+	/// <param name="len">Length of hash data</param>
+	/// <exception cref="System.Exception">If failed to update</exception>
 	void Update(SessionContext session, byte[] hash, int off, int len);
 
-	/*
-	 * Verify against the given signature
-	 *
-	 * @param  session   The {@link SessionContext} for calling this method - may be {@code null} if not called within a
-	 *                   session context
-	 * @param  sig       The signed data
-	 * @return           {@code true} if signature is valid
-	 * @throws Exception If failed to extract signed data for validation
-	 */
+	/// <summary>Verify against the given signature</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	///                   session context
+	/// </param>
+	/// <param name="sig">The signed data</param>
+	/// <returns><c>true</c> if signature is valid</returns>
+	/// <exception cref="System.Exception">If failed to extract signed data for validation</exception>
 	bool Verify(SessionContext session, byte[] sig);
 
-	/*
-	 * Compute the signature
-	 *
-	 * @param  session   The {@link SessionContext} for calling this method - may be {@code null} if not called within a
-	 *                   session context
-	 * @return           The signature value
-	 * @throws Exception If failed to calculate the signature
-	 */
+	/// <summary>Compute the signature</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	///                   session context
+	/// </param>
+	/// <returns>The signature value</returns>
+	/// <exception cref="System.Exception">If failed to calculate the signature</exception>
 	byte[] Sign(SessionContext session);
 
-	/*
-	 * @param  algo - the negotiated value
-	 * @return      The original ssh name of the signature algorithm
-	 */
+	/// <param name="algo">- the negotiated value</param>
+	/// <returns>The original ssh name of the signature algorithm</returns>
 	string GetSshAlgorithmName(string algo) {
 		return algo;
 	}

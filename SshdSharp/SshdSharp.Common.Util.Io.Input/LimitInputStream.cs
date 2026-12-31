@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Util.Io.Input;
 
 using Sharpen;
 
-/*
- * Reads from another {@link InputStream} up to specified max. length
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Reads from another <c>InputStream</c> up to specified max. length</summary>
 public class LimitInputStream : FilterInputStream, Channel {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 

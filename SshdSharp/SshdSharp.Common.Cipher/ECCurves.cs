@@ -32,11 +32,7 @@ using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Utilities for working with elliptic curves.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Utilities for working with elliptic curves.</summary>
 public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedResource, OptionalFeature {
 	// See RFC 5656: https://datatracker.ietf.org/doc/html/rfc5656#section-10.1
 	public static readonly ECCurves nistp256 = (ECCurves)new ECCurves(ECCurves.Constants.NISTP256, "secp256r1", new int[] { 1, 2, 840, 10045, 3, 1, 7 }, 32, BuiltinDigests.sha256).Init("nistp256", 0);
@@ -55,19 +51,13 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		return (ECCurves)Sharpen.Enum.ValueOf(typeof(ECCurves), name);
 	}
 
-	/*
-	 * A {@link Set} of all the known curves
-	 */
+	/// <summary>A <c>Set</c> of all the known curves</summary>
 	public static readonly Set<ECCurves> VALUES = Collections.UnmodifiableSet<ECCurves>(EnumSet.AllOf<ECCurves>(typeof(ECCurves)));
 
-	/*
-	 * A {@link Set} of all the known curves names
-	 */
+	/// <summary>A <c>Set</c> of all the known curves names</summary>
 	public static readonly NavigableSet<string> NAMES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.Name), Strings.CASE_INSENSITIVE_ORDER));
 
-	/*
-	 * A {@link Set} of all the known curves key types
-	 */
+	/// <summary>A <c>Set</c> of all the known curves key types</summary>
 	public static readonly NavigableSet<string> KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType), Strings.CASE_INSENSITIVE_ORDER));
 
 	public static readonly Comparator<ECCurves> BY_KEY_SIZE = new ComparatorLambda<ECCurves>((o1, o2) => {
@@ -156,20 +146,18 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		}
 	}
 
-	/*
-	 * @return The number of octets used to represent the point(s) for the curve
-	 */
+	/// <summary>The number of octets used to represent the point(s) for the curve</summary>
+	/// <value>The number of octets used to represent the point(s) for the curve</value>
 	public int NumPointOctets => numOctets;
 
-	/*
-	 * @return The {@link Digest} to use when hashing the curve's parameters
-	 */
+	/// <summary>The <see cref="Digest"/> to use when hashing the curve's parameters</summary>
+	/// <value>The <see cref="Digest"/> to use when hashing the curve's parameters</value>
 	public Digest DigestForParams => digestFactory.Create();
 
-	/*
-	 * @param  type The key type value - ignored if {@code null}/empty
-	 * @return      The matching {@link ECCurves} constant - {@code null} if no match found case <U>insensitive</U>
-	 */
+	/// <param name="type">The key type value - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="ECCurves"/> constant - <c>null</c> if no match found case insensitive
+	/// </returns>
 	public static ECCurves FromKeyType(string type) {
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			return null;
@@ -182,28 +170,22 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		return null;
 	}
 
-	/*
-	 * @param  name The curve name (case <U>insensitive</U> - ignored if {@code null}/empty
-	 * @return      The matching {@link ECCurves} instance - {@code null} if no match found
-	 */
+	/// <param name="name">The curve name (case insensitive - ignored if <c>null</c>/empty</param>
+	/// <returns>The matching <see cref="ECCurves"/> instance - <c>null</c> if no match found</returns>
 	public static ECCurves FromCurveName(string name) {
 		return NamedResource.FindByName<ECCurves>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  key The {@link ECKey} - ignored if {@code null}
-	 * @return     The matching {@link ECCurves} instance - {@code null} if no match found
-	 */
+	/// <param name="key">The <c>ECKey</c> - ignored if <c>null</c></param>
+	/// <returns>The matching <see cref="ECCurves"/> instance - <c>null</c> if no match found</returns>
 	public static ECCurves FromECKey(ECKey key) {
 		return FromCurveParameters((key == null) ? null : key.GetParams());
 	}
 
-	/*
-	 * @param  params The curve's {@link ECParameterSpec} - ignored if {@code null}
-	 * @return        The matching {@link ECCurves} value - {@code null} if no match found
-	 * @see           #getCurveSize(ECParameterSpec)
-	 * @see           #fromCurveSize(int)
-	 */
+	/// <param name="params">The curve's <c>ECParameterSpec</c> - ignored if <c>null</c></param>
+	/// <returns>The matching <see cref="ECCurves"/> value - <c>null</c> if no match found</returns>
+	/// <seealso cref="ECCurves.GetCurveSize"/>
+	/// <seealso cref="ECCurves.FromCurveSize"/>
 	public static ECCurves FromCurveParameters(ECParameterSpec @params) {
 		if (@params == null) {
 			return null;
@@ -213,10 +195,8 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		}
 	}
 
-	/*
-	 * @param  keySize The key size (in bits)
-	 * @return         The matching {@link ECCurves} value - {@code null} if no match found
-	 */
+	/// <param name="keySize">The key size (in bits)</param>
+	/// <returns>The matching <see cref="ECCurves"/> value - <c>null</c> if no match found</returns>
 	public static ECCurves FromCurveSize(int keySize) {
 		if (keySize <= 0) {
 			return null;
@@ -266,11 +246,9 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		return null;
 	}
 
-	/*
-	 * @param  params                   The curve's {@link ECParameterSpec}
-	 * @return                          The curve's key size in bits
-	 * @throws IllegalArgumentException if invalid parameters provided
-	 */
+	/// <param name="params">The curve's <c>ECParameterSpec</c></param>
+	/// <returns>The curve's key size in bits</returns>
+	/// <exception cref="System.ArgumentException">if invalid parameters provided</exception>
 	public static int GetCurveSize(ECParameterSpec @params) {
 		EllipticCurve curve = Objects.RequireNonNull<ECParameterSpec>(@params, "No EC params").GetCurve();
 		ECField field = Objects.RequireNonNull<EllipticCurve>(curve, "No EC curve").GetField();
@@ -307,14 +285,13 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		return output;
 	}
 
-	/*
-	 * Converts the given octet string (defined by ASN.1 specifications) to a {@link BigInteger} As octet strings always
-	 * represent positive integers, a zero-byte is prepended to the given array if necessary (if is MSB equal to 1),
-	 * then this is converted to BigInteger The conversion is defined in the Section 2.3.8
-	 *
-	 * @param  octets - octet string bytes to be converted
-	 * @return        The {@link BigInteger} representation of the octet string
-	 */
+	/// <summary>
+	/// Converts the given octet string (defined by ASN.1 specifications) to a <c>BigInteger</c> As octet strings always
+	/// represent positive integers, a zero-byte is prepended to the given array if necessary (if is MSB equal to 1),
+	/// then this is converted to BigInteger The conversion is defined in the Section 2.3.8
+	/// </summary>
+	/// <param name="octets">- octet string bytes to be converted</param>
+	/// <returns>The <c>BigInteger</c> representation of the octet string</returns>
 	public static BigInteger OctetStringToInteger(params byte[] octets) {
 		if (octets == null) {
 			return null;
@@ -358,9 +335,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 	}
 
 	public sealed class Constants {
-		/*
-		 * Standard prefix of NISTP key types when encoded
-		 */
+		/// <summary>Standard prefix of NISTP key types when encoded</summary>
 		public const string ECDSA_SHA2_PREFIX = "ecdsa-sha2-";
 
 		public const string NISTP256 = "nistp256";
@@ -374,12 +349,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		}
 	}
 
-	/*
-	 * The various {@link ECPoint} representation compression indicators
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 * @see    <A HREF="https://tools.ietf.org/html/rfc5480#section-2.2">RFC-5480 - section 2.2</A>
-	 */
+	/// <summary>The various <c>ECPoint</c> representation compression indicators</summary>
 	public abstract class ECPointCompression : Sharpen.Enum {
 		internal sealed class ECPointCompression_1 : ECCurves.ECPointCompression {
 			internal ECPointCompression_1(byte base0_) : base(base0_) {

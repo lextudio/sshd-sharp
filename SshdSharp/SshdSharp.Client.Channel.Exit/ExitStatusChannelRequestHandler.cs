@@ -22,10 +22,6 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Channel = SshdSharp.Common.Channel.Channel;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc4254#section-6.10">RFC4254 section 6.10</A>
- */
 public class ExitStatusChannelRequestHandler : AbstractChannelExitRequestHandler<int?> {
 	public const string NAME = "exit-status";
 

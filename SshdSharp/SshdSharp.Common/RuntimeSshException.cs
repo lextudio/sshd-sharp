@@ -20,11 +20,7 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-/*
- * Exception used in the SSH client or server.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Exception used in the SSH client or server.</summary>
 public class RuntimeSshException : Sharpen.RuntimeException {
 	public RuntimeSshException() : this(null, null) {
 	}

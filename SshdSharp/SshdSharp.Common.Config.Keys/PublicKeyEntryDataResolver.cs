@@ -22,11 +22,7 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface PublicKeyEntryDataResolver {
 	internal sealed class PublicKeyEntryDataResolver_1 : PublicKeyEntryDataResolver {
 		internal PublicKeyEntryDataResolver_1() {
@@ -39,13 +35,12 @@ public interface PublicKeyEntryDataResolver {
 
 	public static readonly PublicKeyEntryDataResolver DEFAULT = new PublicKeyEntryDataResolver_1();
 
-	/*
-	 * Decodes the public key entry data bytes from their string representation - by default it assume {@link Base64}
-	 * encoding.
-	 *
-	 * @param  encData The encoded data - ignored if {@code null}/empty
-	 * @return         The decoded data bytes
-	 */
+	/// <summary>
+	/// Decodes the public key entry data bytes from their string representation - by default it assume <c>Base64</c>
+	/// encoding.
+	/// </summary>
+	/// <param name="encData">The encoded data - ignored if <c>null</c>/empty</param>
+	/// <returns>The decoded data bytes</returns>
 	byte[] DecodeEntryKeyData(string encData) {
 		if (GenericUtils.IsEmpty(Strings.Chars(encData))) {
 			return GenericUtils.EMPTY_BYTE_ARRAY;
@@ -54,13 +49,12 @@ public interface PublicKeyEntryDataResolver {
 		return decoder.Decode(encData);
 	}
 
-	/*
-	 * Encodes the public key entry data bytes into their string representation - by default it assume {@link Base64}
-	 * encoding.
-	 *
-	 * @param  keyData The key data bytes - ignored if {@code null}/empty
-	 * @return         The encoded data bytes
-	 */
+	/// <summary>
+	/// Encodes the public key entry data bytes into their string representation - by default it assume <c>Base64</c>
+	/// encoding.
+	/// </summary>
+	/// <param name="keyData">The key data bytes - ignored if <c>null</c>/empty</param>
+	/// <returns>The encoded data bytes</returns>
 	string EncodeEntryKeyData(byte[] keyData) {
 		if (NumberUtils.IsEmpty(keyData)) {
 			return "";

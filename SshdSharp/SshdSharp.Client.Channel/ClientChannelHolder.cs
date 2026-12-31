@@ -21,17 +21,12 @@ namespace SshdSharp.Client.Channel;
 using Sharpen;
 using ChannelHolder = SshdSharp.Common.Channel.ChannelHolder;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface ClientChannelHolder : ChannelHolder {
 	global::SshdSharp.Common.Channel.Channel Channel => ClientChannel;
 
-	/*
-	 * @return The underlying {@link ClientChannel} used
-	 */
+	/// <summary>The underlying <see cref="global::SshdSharp.Client.Channel.ClientChannel"/> used</summary>
+	/// <value>The underlying <see cref="global::SshdSharp.Client.Channel.ClientChannel"/> used</value>
 	global::SshdSharp.Client.Channel.ClientChannel ClientChannel { get; }
 
 	global::SshdSharp.Common.Channel.Channel ChannelHolder.Channel => Channel;

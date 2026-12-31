@@ -22,9 +22,6 @@ using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Server.Auth.AbstractUserAuthFactory;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UserAuthPasswordFactory : AbstractUserAuthFactory {
 	public const string NAME = "password";
 

@@ -21,15 +21,9 @@ namespace SshdSharp.Server.Command;
 using Sharpen;
 using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AsyncCommandErrorStreamAware {
-	/*
-	 * Set the error stream that can be used by the shell to write its errors.
-	 *
-	 * @param err The {@link IoOutputStream} used by the shell to write its errors
-	 */
+	/// <summary>Set the error stream that can be used by the shell to write its errors.</summary>
+	/// <param name="err">The <see cref="IoOutputStream"/> used by the shell to write its errors</param>
 	void SetIoErrorStream(IoOutputStream err);
 }
 

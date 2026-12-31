@@ -22,27 +22,21 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-/*
- * A wrapper that exposes a read-only {@link Map} access to the system properties. Any attempt to modify it will throw
- * {@link UnsupportedOperationException}. The mapper uses the {@link #SYSPROPS_MAPPED_PREFIX} to filter and access' only
- * these properties, ignoring all others
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A wrapper that exposes a read-only <c>Map</c> access to the system properties. Any attempt to modify it will throw
+/// <see cref="System.NotSupportedException"/>. The mapper uses the <see cref="SyspropsMapWrapper.SYSPROPS_MAPPED_PREFIX"/> to filter and access' only
+/// these properties, ignoring all others
+/// </summary>
 public sealed class SyspropsMapWrapper : Map<string, object> {
-	/*
-	 * Prefix of properties used by the mapper to identify SSHD related settings
-	 */
+	/// <summary>Prefix of properties used by the mapper to identify SSHD related settings</summary>
 	public const string SYSPROPS_MAPPED_PREFIX = "org.apache.sshd.config";
 
-	/*
-	 * Exposes the &quot;raw&quot; system properties as a {@link PropertyResolver} without any further filtering
-	 */
+	/// <summary>
+	/// Exposes the &quot;raw&quot; system properties as a <see cref="PropertyResolver"/> without any further filtering
+	/// </summary>
 	public static readonly PropertyResolver RAW_PROPS_RESOLVER = PropertyResolverUtils.ToPropertyResolver(JavaSystem.GetProperties());
 
-	/*
-	 * The one and only wrapper instance
-	 */
+	/// <summary>The one and only wrapper instance</summary>
 	public static readonly SyspropsMapWrapper INSTANCE = new SyspropsMapWrapper();
 
 	internal sealed class PropertyResolver_1 : PropertyResolver {
@@ -58,9 +52,7 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 		}
 	}
 
-	/*
-	 * A {@link PropertyResolver} with no parent that exposes the system properties
-	 */
+	/// <summary>A <see cref="PropertyResolver"/> with no parent that exposes the system properties</summary>
 	public static readonly PropertyResolver SYSPROPS_RESOLVER = new PropertyResolver_1();
 
 	private SyspropsMapWrapper() {
@@ -145,30 +137,26 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 		return Objects.ToString(EntrySet(), null);
 	}
 
-	/*
-	 * @param  key Key to be tested
-	 * @return     {@code true} if key starts with {@link #SYSPROPS_MAPPED_PREFIX} and continues with a dot followed by
-	 *             some characters
-	 */
+	/// <param name="key">Key to be tested</param>
+	/// <returns>
+	/// <c>true</c> if key starts with <see cref="SyspropsMapWrapper.SYSPROPS_MAPPED_PREFIX"/> and continues with a dot followed by
+	///             some characters
+	/// </returns>
 	public static bool IsMappedSyspropKey(string key) {
 		return (GenericUtils.Length(Strings.Chars(key)) > (SYSPROPS_MAPPED_PREFIX.Length + 1)) && key.StartsWithOrdinal(SYSPROPS_MAPPED_PREFIX) && (key[SYSPROPS_MAPPED_PREFIX.Length] == '.');
 	}
 
-	/*
-	 * @param  key Key to be transformed
-	 * @return     The &quot;pure&quot; key name if a mapped one, same as input otherwise
-	 * @see        #isMappedSyspropKey(String)
-	 */
+	/// <param name="key">Key to be transformed</param>
+	/// <returns>The &quot;pure&quot; key name if a mapped one, same as input otherwise</returns>
+	/// <seealso cref="SyspropsMapWrapper.IsMappedSyspropKey"/>
 	public static string GetUnmappedSyspropKey(object key) {
 		string s = Objects.ToString(key);
 		return IsMappedSyspropKey(s) ? s.Substring(SYSPROPS_MAPPED_PREFIX.Length + 1) : s;
 	}
 
-	/*
-	 * @param  key The original key
-	 * @return     A key prefixed by {@link #SYSPROPS_MAPPED_PREFIX}
-	 * @see        #isMappedSyspropKey(String)
-	 */
+	/// <param name="key">The original key</param>
+	/// <returns>A key prefixed by <see cref="SyspropsMapWrapper.SYSPROPS_MAPPED_PREFIX"/></returns>
+	/// <seealso cref="SyspropsMapWrapper.IsMappedSyspropKey"/>
 	public static string GetMappedSyspropKey(object key) {
 		return SYSPROPS_MAPPED_PREFIX + "." + key;
 	}

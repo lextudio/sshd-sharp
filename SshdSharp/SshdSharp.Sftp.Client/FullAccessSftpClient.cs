@@ -20,10 +20,6 @@ namespace SshdSharp.Sftp.Client;
 
 using Sharpen;
 
-/*
- * Provides both structured and raw SFTP access
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides both structured and raw SFTP access</summary>
 public interface FullAccessSftpClient : SftpClient, RawSftpClient {
 }

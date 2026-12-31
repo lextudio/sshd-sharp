@@ -24,10 +24,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @param  <PUB> Type of {@link PublicKey} being extracted
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">Type of <c>PublicKey</c> being extracted</typeparam>
 public abstract class AbstractBufferPublicKeyParser<PUB> : BufferPublicKeyParser<PUB> where PUB : PublicKey {
 	internal readonly System.Type keyClass;
 

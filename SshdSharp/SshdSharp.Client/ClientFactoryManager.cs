@@ -25,16 +25,18 @@ using ClientSessionCreator = SshdSharp.Client.Session.ClientSessionCreator;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 
-/*
- * The <code>ClientFactoryManager</code> enable the retrieval of additional configuration needed specifically for the
- * client side.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The <c>ClientFactoryManager</c> enable the retrieval of additional configuration needed specifically for the
+/// client side.
+/// </summary>
 public interface ClientFactoryManager : FactoryManager, ClientSessionCreator, ClientProxyConnectorHolder, FilePasswordProviderManager, ClientIdentityLoaderManager, ClientAuthenticationManager {
-	/*
-	 * @return The {@link HostConfigEntryResolver} to use in order to resolve the effective session parameters - never
-	 *         {@code null}
-	 */
+	/// <summary>
+	/// The <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver"/> to use in order to resolve the effective session parameters - never
+	///         <c>null</c>
+	/// </summary>
+	/// <value>
+	/// The <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver"/> to use in order to resolve the effective session parameters - never
+	///         <c>null</c>
+	/// </value>
 	global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver HostConfigEntryResolver { get; set; }
 }

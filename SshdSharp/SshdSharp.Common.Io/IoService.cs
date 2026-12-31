@@ -21,20 +21,14 @@ namespace SshdSharp.Common.Io;
 using Sharpen;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoService : Closeable, IoServiceEventListenerManager {
-	/*
-	 * Socket reuse address. See {@link java.net.StandardSocketOptions#SO_REUSEADDR}
-	 */
+	/// <summary>Socket reuse address. See <c>java.net.StandardSocketOptions.SO_REUSEADDR</c></summary>
 	public const bool DEFAULT_REUSE_ADDRESS = true;
 
-	/*
-	 * Returns the map of all sessions which are currently managed by this service. The key of map is the
-	 * {@link IoSession#getId() ID} of the session.
-	 *
-	 * @return the sessions. An empty collection if there's no session.
-	 */
+	/// <summary>
+	/// Returns the map of all sessions which are currently managed by this service. The key of map is the
+	/// <see cref="IoSession.Id">ID</see> of the session.
+	/// </summary>
+	/// <value>the sessions. An empty collection if there's no session.</value>
 	Map<long?, IoSession> ManagedSessions { get; }
 }

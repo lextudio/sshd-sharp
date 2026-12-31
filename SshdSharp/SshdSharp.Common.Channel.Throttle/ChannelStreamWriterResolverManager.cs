@@ -21,11 +21,7 @@ namespace SshdSharp.Common.Channel.Throttle;
 using Sharpen;
 using Channel = SshdSharp.Common.Channel.Channel;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface ChannelStreamWriterResolverManager : global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver {
 	global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ChannelStreamWriterResolver { get; set; }
 

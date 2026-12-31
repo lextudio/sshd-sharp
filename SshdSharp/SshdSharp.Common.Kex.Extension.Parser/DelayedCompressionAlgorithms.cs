@@ -21,10 +21,6 @@ namespace SshdSharp.Common.Kex.Extension.Parser;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc8308#section-3.2">RFC-8308 - section 3.2</A>
- */
 public class DelayedCompressionAlgorithms {
 	private List<string> client2server;
 

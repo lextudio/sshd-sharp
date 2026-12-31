@@ -20,24 +20,19 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 using ExitCallback = SshdSharp.Server.ExitCallback;
+using InvertedShellWrapper = SshdSharp.Server.Shell.InvertedShellWrapper;
 
-/*
- * <p>
- * Represents a command, shell or subsystem that can be used to send command.
- * </p>
- *
- * <p>
- * This command have direct streams, meaning those streams will be provided by the ssh server for the shell to use
- * directly. This interface is suitable for implementing commands in java, rather than using external processes. For
- * wrapping such processes or using inverted streams,
- * </p>
- * see {@link org.apache.sshd.server.shell.InvertedShellWrapper}.
- */
+/// <summary>Represents a command, shell or subsystem that can be used to send command.</summary>
+/// <remarks>
+/// <para>
+/// This command have direct streams, meaning those streams will be provided by the ssh server for the shell to use
+/// directly. This interface is suitable for implementing commands in java, rather than using external processes. For
+/// wrapping such processes or using inverted streams,
+/// </para>
+/// see <see cref="InvertedShellWrapper"/>.
+/// </remarks>
 public interface Command : CommandLifecycle, CommandDirectStreamsAware {
-	/*
-	 * Set the callback that the shell has to call when it is closed.
-	 *
-	 * @param callback The {@link ExitCallback} to call when shell is closed
-	 */
+	/// <summary>Set the callback that the shell has to call when it is closed.</summary>
+	/// <param name="callback">The <see cref="ExitCallback"/> to call when shell is closed</param>
 	void SetExitCallback(ExitCallback callback);
 }

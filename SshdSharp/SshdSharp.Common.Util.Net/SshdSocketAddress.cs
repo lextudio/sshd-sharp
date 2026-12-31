@@ -24,29 +24,27 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * <P>
- * A simple socket address holding the host name and port number. The reason it does not extend
- * {@link InetSocketAddress} is twofold:
- * </P>
- * <OL>
- * <LI>
- * <P>
- * The {@link InetSocketAddress} performs a DNS resolution on the provided host name - which we don't want do use until
- * we want to create a connection using this address (thus the {@link #toInetSocketAddress()} call which executes this
- * query
- * </P>
- * </LI>
- *
- * <LI>
- * <P>
- * If empty host name is provided we replace it with the <I>any</I> address of 0.0.0.0
- * </P>
- * </LI>
- * </OL>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A simple socket address holding the host name and port number. The reason it does not extend
+/// <c>InetSocketAddress</c> is twofold:
+/// </summary>
+/// <remarks>
+/// <list type="number">
+/// <item><description>
+/// <para>
+/// The <c>InetSocketAddress</c> performs a DNS resolution on the provided host name - which we don't want do use until
+/// we want to create a connection using this address (thus the <see cref="SshdSocketAddress.ToInetSocketAddress"/> call which executes this
+/// query
+/// </para>
+/// </description></item>
+///
+/// <item><description>
+/// <para>
+/// If empty host name is provided we replace it with the any address of 0.0.0.0
+/// </para>
+/// </description></item>
+/// </list>
+/// </remarks>
 public class SshdSocketAddress : SocketAddress {
 	public const string LOCALHOST_NAME = "localhost";
 
@@ -71,10 +69,10 @@ public class SshdSocketAddress : SocketAddress {
 	// The IPv4 broadcast address
 	public const string BROADCAST_ADDRESS = "255.255.255.255";
 
-	/* Max. number of hex groups (separated by &quot;:&quot;) in an IPV6 address */
+	/// <summary>Max. number of hex groups (separated by &quot;:&quot;) in an IPV6 address</summary>
 	public const int IPV6_MAX_HEX_GROUPS = 8;
 
-	/* Max. hex digits in each IPv6 group */
+	/// <summary>Max. hex digits in each IPv6 group</summary>
 	public const int IPV6_MAX_HEX_DIGITS_PER_GROUP = 4;
 
 	public const string IPV6_LONG_ANY_ADDRESS = "0:0:0:0:0:0:0:0";
@@ -87,30 +85,26 @@ public class SshdSocketAddress : SocketAddress {
 
 	public static readonly Set<string> WELL_KNOWN_IPV6_ADDRESSES = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(IPV6_LONG_LOCALHOST, IPV6_SHORT_LOCALHOST, IPV6_LONG_ANY_ADDRESS, IPV6_SHORT_ANY_ADDRESS)));
 
-	/*
-	 * A dummy placeholder that can be used instead of {@code null}s
-	 */
+	/// <summary>A dummy placeholder that can be used instead of <c>null</c>s</summary>
 	public static readonly SshdSocketAddress LOCALHOST_ADDRESS = new SshdSocketAddress(LOCALHOST_IPV4, 0);
 
-	/*
-	 * Compares {@link InetAddress}-es according to their {@link InetAddress#getHostAddress()} value case
-	 * <U>insensitive</U>
-	 *
-	 * @see #toAddressString(InetAddress)
-	 */
+	/// <summary>
+	/// Compares <c>InetAddress</c>-es according to their <c>InetAddress.getHostAddress()</c> value case
+	/// insensitive
+	/// </summary>
+	/// <seealso cref="SshdSocketAddress.ToAddressString"/>
 	public static readonly Comparator<InetAddress> BY_HOST_ADDRESS = new ComparatorLambda<InetAddress>((a1, a2) => {
 		string n1 = GenericUtils.TrimToEmpty(ToAddressString(a1));
 		string n2 = GenericUtils.TrimToEmpty(ToAddressString(a2));
 		return Strings.CASE_INSENSITIVE_ORDER.Compare(n1, n2);
 	});
 
-	/*
-	 * Compares {@link SocketAddress}-es according to their host case <U>insensitive</U> and if equals, then according
-	 * to their port value (if any)
-	 *
-	 * @see #toAddressString(SocketAddress)
-	 * @see #toAddressPort(SocketAddress)
-	 */
+	/// <summary>
+	/// Compares <c>SocketAddress</c>-es according to their host case insensitive and if equals, then according
+	/// to their port value (if any)
+	/// </summary>
+	/// <seealso cref="SshdSocketAddress.ToAddressString"/>
+	/// <seealso cref="SshdSocketAddress.ToAddressPort"/>
 	public static readonly Comparator<SocketAddress> BY_HOST_AND_PORT = new ComparatorLambda<SocketAddress>((a1, a2) => {
 		string n1 = GenericUtils.TrimToEmpty(ToAddressString(a1));
 		string n2 = GenericUtils.TrimToEmpty(ToAddressString(a2));
@@ -187,21 +181,22 @@ public class SshdSocketAddress : SocketAddress {
 		return GenericUtils.HashCode(HostName, Boolean.FALSE) + 31 * Integer.HashCode(Port);
 	}
 
-	/*
-	 * Returns the first external network address assigned to this machine or null if one is not found.
-	 *
-	 * @return Inet4Address associated with an external interface DevNote: We actually return InetAddress here, as
-	 *         Inet4Addresses are final and cannot be mocked.
-	 */
+	/// <summary>
+	/// Returns the first external network address assigned to this machine or null if one is not found.
+	/// </summary>
+	/// <returns>
+	/// Inet4Address associated with an external interface DevNote: We actually return InetAddress here, as
+	///         Inet4Addresses are final and cannot be mocked.
+	/// </returns>
 	public static InetAddress GetFirstExternalNetwork4Address() {
 		List<InetAddress> addresses = GetExternalNetwork4Addresses();
 		return (GenericUtils.Size(addresses) > 0) ? addresses.Get(0) : null;
 	}
 
-	/*
-	 * @return a {@link List} of local network addresses which are not multicast or localhost sorted according to
-	 *         {@link #BY_HOST_ADDRESS}
-	 */
+	/// <returns>
+	/// a <c>List</c> of local network addresses which are not multicast or localhost sorted according to
+	///         <see cref="SshdSocketAddress.BY_HOST_ADDRESS"/>
+	/// </returns>
 	public static List<InetAddress> GetExternalNetwork4Addresses() {
 		List<InetAddress> addresses = new ArrayList<InetAddress>();
 		try {
@@ -228,24 +223,20 @@ public class SshdSocketAddress : SocketAddress {
 		return addresses;
 	}
 
-	/*
-	 * @param  addr The {@link InetAddress} to be verified
-	 * @return
-	 *              <P>
-	 *              <code>true</code> if the address is:
-	 *              </P>
-	 *              </BR>
-	 *              <UL>
-	 *              <LI>Not {@code null}</LI>
-	 *              <LI>An {@link Inet4Address}</LI>
-	 *              <LI>Not link local</LI>
-	 *              <LI>Not a multicast</LI>
-	 *              <LI>Not a loopback</LI>
-	 *              </UL>
-	 * @see         InetAddress#isLinkLocalAddress()
-	 * @see         InetAddress#isMulticastAddress()
-	 * @see         InetAddress#isMulticastAddress()
-	 */
+	/// <param name="addr">The <c>InetAddress</c> to be verified</param>
+	/// <returns>
+	/// <para>
+	///              <c>true</c> if the address is:
+	///              </para>
+	///
+	///              <list type="bullet">
+	///              <item><description>Not <c>null</c></description></item>
+	///              <item><description>An <c>Inet4Address</c></description></item>
+	///              <item><description>Not link local</description></item>
+	///              <item><description>Not a multicast</description></item>
+	///              <item><description>Not a loopback</description></item>
+	///              </list>
+	/// </returns>
 	public static bool IsValidHostAddress(InetAddress addr) {
 		if (addr == null) {
 			return false;
@@ -263,14 +254,14 @@ public class SshdSocketAddress : SocketAddress {
 		return !IsLoopback(addr);
 	}
 
-	/*
-	 * @param  addr The {@link InetAddress} to be considered
-	 * @return      <code>true</code> if the address is a loopback one. <B>Note:</B> if
-	 *              {@link InetAddress#isLoopbackAddress()} returns <code>false</code> the address <U>string</U> is
-	 *              checked
-	 * @see         #toAddressString(InetAddress)
-	 * @see         #isLoopback(String)
-	 */
+	/// <param name="addr">The <c>InetAddress</c> to be considered</param>
+	/// <returns>
+	/// <c>true</c> if the address is a loopback one. Note: if
+	///              <c>InetAddress.isLoopbackAddress()</c> returns <c>false</c> the address string is
+	///              checked
+	/// </returns>
+	/// <seealso cref="SshdSocketAddress.ToAddressString"/>
+	/// <seealso cref="SshdSocketAddress.IsLoopback"/>
 	public static bool IsLoopback(InetAddress addr) {
 		if (addr == null) {
 			return false;
@@ -282,10 +273,8 @@ public class SshdSocketAddress : SocketAddress {
 		return IsLoopback(ip);
 	}
 
-	/*
-	 * @param  ip IP value to be tested
-	 * @return    <code>true</code> if the IP is &quot;localhost&quot; or &quot;127.x.x.x&quot;.
-	 */
+	/// <param name="ip">IP value to be tested</param>
+	/// <returns><c>true</c> if the IP is &quot;localhost&quot; or &quot;127.x.x.x&quot;.</returns>
 	public static bool IsLoopback(string ip) {
 		if (GenericUtils.IsEmpty(Strings.Chars(ip))) {
 			return false;
@@ -377,12 +366,9 @@ public class SshdSocketAddress : SocketAddress {
 		}
 	}
 
-	/*
-	 * Attempts to resolve the port value
-	 *
-	 * @param  addr The {@link SocketAddress} to examine
-	 * @return      The associated port value - negative if failed to resolve
-	 */
+	/// <summary>Attempts to resolve the port value</summary>
+	/// <param name="addr">The <c>SocketAddress</c> to examine</param>
+	/// <returns>The associated port value - negative if failed to resolve</returns>
 	public static int ToAddressPort(SocketAddress addr) {
 		if (addr is InetSocketAddress) {
 			return ((InetSocketAddress)addr).GetPort();
@@ -395,21 +381,16 @@ public class SshdSocketAddress : SocketAddress {
 		}
 	}
 
-	/*
-	 * <P>
-	 * Converts a {@code SocketAddress} into an {@link InetSocketAddress} if possible:
-	 * </P>
-	 * </BR>
-	 * <UL>
-	 * <LI>If already an {@link InetSocketAddress} then cast it as such</LI>
-	 * <LI>If an {@code SshdSocketAddress} then invoke {@link #toInetSocketAddress()}</LI>
-	 * <LI>Otherwise, throw an exception</LI>
-	 * </UL>
-	 *
-	 * @param  remoteAddress      The {@link SocketAddress} - ignored if {@code null}
-	 * @return                    The {@link InetSocketAddress} instance
-	 * @throws ClassCastException if argument is not already an {@code InetSocketAddress} or a {@code SshdSocketAddress}
-	 */
+	/// <summary>Converts a <c>SocketAddress</c> into an <c>InetSocketAddress</c> if possible:</summary>
+	/// <param name="remoteAddress">The <c>SocketAddress</c> - ignored if <c>null</c></param>
+	/// <returns>The <c>InetSocketAddress</c> instance</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>If already an <c>InetSocketAddress</c> then cast it as such</description></item>
+	/// <item><description>If an <c>SshdSocketAddress</c> then invoke <see cref="SshdSocketAddress.ToInetSocketAddress"/></description></item>
+	/// <item><description>Otherwise, throw an exception</description></item>
+	/// </list><para>Throws <c>ClassCastException</c> if argument is not already an <c>InetSocketAddress</c> or a <c>SshdSocketAddress</c></para>
+	/// </remarks>
 	public static InetSocketAddress ToInetSocketAddress(SocketAddress remoteAddress) {
 		if (remoteAddress == null) {
 			return null;
@@ -455,18 +436,16 @@ public class SshdSocketAddress : SocketAddress {
 		return true;
 	}
 
-	/*
-	 * Checks if the address is one of the allocated private blocks
-	 *
-	 * @param  addr The address string
-	 * @return      {@code true} if this is one of the allocated private blocks. <B>Note:</B> it assumes that the
-	 *              address string is indeed an IPv4 address
-	 * @see         #isIPv4Address(String)
-	 * @see         #PRIVATE_CLASS_A_PREFIX
-	 * @see         #PRIVATE_CLASS_B_PREFIX
-	 * @see         #PRIVATE_CLASS_C_PREFIX
-	 * @see         <A HREF="http://en.wikipedia.org/wiki/Private_network#Private_IPv4_address_spaces">Wiki page</A>
-	 */
+	/// <summary>Checks if the address is one of the allocated private blocks</summary>
+	/// <param name="addr">The address string</param>
+	/// <returns>
+	/// <c>true</c> if this is one of the allocated private blocks. Note: it assumes that the
+	///              address string is indeed an IPv4 address
+	/// </returns>
+	/// <seealso cref="SshdSocketAddress.IsIPv4Address"/>
+	/// <seealso cref="SshdSocketAddress.PRIVATE_CLASS_A_PREFIX"/>
+	/// <seealso cref="SshdSocketAddress.PRIVATE_CLASS_B_PREFIX"/>
+	/// <seealso cref="SshdSocketAddress.PRIVATE_CLASS_C_PREFIX"/>
 	public static bool IsPrivateIPv4Address(string addr) {
 		if (GenericUtils.IsEmpty(Strings.Chars(addr))) {
 			return false;
@@ -490,11 +469,8 @@ public class SshdSocketAddress : SocketAddress {
 		return (v >= 16) && (v <= 31);
 	}
 
-	/*
-	 * @param  addr The address to be checked
-	 * @return      {@code true} if the address is in the 100.64.0.0/10 range
-	 * @see         <A HREF="http://tools.ietf.org/html/rfc6598">RFC6598</A>
-	 */
+	/// <param name="addr">The address to be checked</param>
+	/// <returns><c>true</c> if the address is in the 100.64.0.0/10 range</returns>
 	public static bool IsCarrierGradeNatIPv4Address(string addr) {
 		if (GenericUtils.IsEmpty(Strings.Chars(addr))) {
 			return false;
@@ -514,20 +490,16 @@ public class SshdSocketAddress : SocketAddress {
 		return (v >= 64) && (v <= 127);
 	}
 
-	/*
-	 * <P>
-	 * Checks if the provided argument is a valid IPv4 address component:
-	 * </P>
-	 * </BR>
-	 * <UL>
-	 * <LI>Not {@code null}/empty</LI>
-	 * <LI>Has at most 3 <U>digits</U></LI>
-	 * <LI>Its value is &le; 255</LI>
-	 * </UL>
-	 *
-	 * @param  c The {@link CharSequence} to be validate
-	 * @return   {@code true} if valid IPv4 address component
-	 */
+	/// <summary>Checks if the provided argument is a valid IPv4 address component:</summary>
+	/// <param name="c">The <c>CharSequence</c> to be validate</param>
+	/// <returns><c>true</c> if valid IPv4 address component</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>Not <c>null</c>/empty</description></item>
+	/// <item><description>Has at most 3 digits</description></item>
+	/// <item><description>Its value is &amp;le; 255</description></item>
+	/// </list>
+	/// </remarks>
 	public static bool IsValidIPv4AddressComponent(CharSequence c) {
 		if (GenericUtils.IsEmpty(c) || (c.Length() > 3)) {
 			return false;

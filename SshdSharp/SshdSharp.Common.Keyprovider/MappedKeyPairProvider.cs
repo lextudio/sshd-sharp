@@ -24,17 +24,15 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Holds a {@link Map} of {@link String}-&gt;{@link KeyPair} where the map key is the type and value is the associated
- * {@link KeyPair}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Holds a <c>Map</c> of <c>String</c>-&gt;<c>KeyPair</c> where the map key is the type and value is the associated
+/// <c>KeyPair</c>
+/// </summary>
 public class MappedKeyPairProvider : KeyPairProvider {
-	/*
-	 * Transforms a {@link Map} of {@link String}-&gt;{@link KeyPair} to a {@link KeyPairProvider} where map key is the
-	 * type and value is the associated {@link KeyPair}
-	 */
+	/// <summary>
+	/// Transforms a <c>Map</c> of <c>String</c>-&gt;<c>KeyPair</c> to a <see cref="KeyPairProvider"/> where map key is the
+	/// type and value is the associated <c>KeyPair</c>
+	/// </summary>
 	public static readonly Function<Map<string, KeyPair>, KeyPairProvider> MAP_TO_KEY_PAIR_PROVIDER = new FunctionLambda<Map<string, KeyPair>, KeyPairProvider>((a0_) => new MappedKeyPairProvider(a0_));
 
 	private readonly Map<string, KeyPair> pairsMap;

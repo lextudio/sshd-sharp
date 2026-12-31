@@ -21,34 +21,26 @@ namespace SshdSharp.Common;
 using Sharpen;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AttributeRepository {
-	/*
-	 * <P>
-	 * Type safe key for storage of user attributes. Typically it is used as a static variable that is shared between
-	 * the producer and the consumer. To further restrict access the setting or getting it from the store one can add
-	 * static {@code get/set methods} e.g:
-	 * </P>
-	 *
-	 * <pre>
-	 * <code>
-	 * public static final AttributeKey&lt;MyValue&gt; MY_KEY = new AttributeKey&lt;MyValue&gt;();
-	 *
-	 * public static MyValue getMyValue(Session s) {
-	 *   return s.getAttribute(MY_KEY);
-	 * }
-	 *
-	 * public static void setMyValue(Session s, MyValue value) {
-	 *   s.setAttribute(MY_KEY, value);
-	 * }
-	 * </code>
-	 * </pre>
-	 *
-	 * @param  <T> type of value stored in the attribute.
-	 * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>
+	/// Type safe key for storage of user attributes. Typically it is used as a static variable that is shared between
+	/// the producer and the consumer. To further restrict access the setting or getting it from the store one can add
+	/// static <c>get/set methods</c> e.g:
+	/// </summary>
+	/// <typeparam name="T">type of value stored in the attribute.</typeparam>
+	/// <remarks>
+	/// <code>
+	/// public static final AttributeKey&lt;MyValue&gt; MY_KEY = new AttributeKey&lt;MyValue&gt;();
+	///
+	/// public static MyValue getMyValue(Session s) {
+	///   return s.getAttribute(MY_KEY);
+	/// }
+	///
+	/// public static void setMyValue(Session s, MyValue value) {
+	///   s.setAttribute(MY_KEY, value);
+	/// }
+	/// </code>
+	/// </remarks>
 	// CHECKSTYLE:OFF
 	public class AttributeKey<T> {
 		public AttributeKey() {
@@ -56,35 +48,28 @@ public interface AttributeRepository {
 	}
 
 	// CHECKSTYLE:ON
-	/*
-	 * @return Current number of user-defined attributes stored in the repository
-	 */
+	/// <summary>Current number of user-defined attributes stored in the repository</summary>
+	/// <value>Current number of user-defined attributes stored in the repository</value>
 	int AttributesCount { get; }
 
-	/*
-	 * Returns the value of the user-defined attribute.
-	 *
-	 * @param  <T> The generic attribute type
-	 * @param  key The key of the attribute; must not be {@code null}.
-	 * @return     {@code null} if there is no value associated with the specified key
-	 */
+	/// <summary>Returns the value of the user-defined attribute.</summary>
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
+	/// <returns><c>null</c> if there is no value associated with the specified key</returns>
 	T GetAttribute<T>(AttributeRepository.AttributeKey<T> key);
 
-	/*
-	 * Attempts to resolve the associated value by going up the store's hierarchy (if any)
-	 *
-	 * @param  <T> The generic attribute type
-	 * @param  key The key of the attribute; must not be {@code null}.
-	 * @return     {@code null} if there is no value associated with the specified key either in this repository or any
-	 *             of its ancestors (if any available)
-	 */
+	/// <summary>Attempts to resolve the associated value by going up the store's hierarchy (if any)</summary>
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
+	/// <returns>
+	/// <c>null</c> if there is no value associated with the specified key either in this repository or any
+	///             of its ancestors (if any available)
+	/// </returns>
 	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
 		return GetAttribute<T>(key);
 	}
 
-	/*
-	 * @return A {@link Collection} <u>snapshot</u> of all the currently registered attributes in the repository
-	 */
+	/// <returns>A <c>Collection</c> snapshot of all the currently registered attributes in the repository</returns>
 	Collection<object> AttributeKeys();
 
 	public static AttributeRepository OfKeyValuePair<A>(AttributeRepository.AttributeKey<A> key, A value) {

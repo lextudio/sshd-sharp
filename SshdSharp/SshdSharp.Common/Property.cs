@@ -21,67 +21,57 @@ namespace SshdSharp.Common;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Property definition.
- *
- * @param  <T> The generic property type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Property definition.</summary>
+/// <typeparam name="T">The generic property type</typeparam>
 public interface Property<T> : NamedResource {
-	/*
-	 * @return Property type - <B>Note:</B> for primitive types the wrapper equivalent is returned
-	 */
+	/// <summary>Property type - Note: for primitive types the wrapper equivalent is returned</summary>
+	/// <value>Property type - Note: for primitive types the wrapper equivalent is returned</value>
 	System.Type Type { get; }
 
-	/*
-	 * @return The {@link Optional} pre-defined default value
-	 */
+	/// <summary>The <c>Optional</c> pre-defined default value</summary>
+	/// <value>The <c>Optional</c> pre-defined default value</value>
 	Optional<T> Default { get; }
 
 	T RequiredDefault => Default.Get();
 
-	/*
-	 * @param  resolver The {@link PropertyResolver} to query for the property value.
-	 * @return          The {@link Optional} result - if resolver contains a value then the resolver's value, otherwise
-	 *                  the pre-defined {@link #getDefault() default}
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <returns>
+	/// The <c>Optional</c> result - if resolver contains a value then the resolver's value, otherwise
+	///                  the pre-defined <see cref="Property{T}.Default">default</see>
+	/// </returns>
 	Optional<T> Get(PropertyResolver resolver);
 
-	/*
-	 * @param  resolver               The {@link PropertyResolver} to query for the property value.
-	 * @return                        The resolved value
-	 * @throws NoSuchElementException if resolver contains no value and no {@link #getDefault()} defined
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <returns>The resolved value</returns>
+	/// <remarks>
+	/// Throws <c>NoSuchElementException</c> if resolver contains no value and no <see cref="Property{T}.Default"/> defined
+	/// </remarks>
 	T GetRequired(PropertyResolver resolver) {
 		return Get(resolver).Get();
 	}
 
-	/*
-	 * @param  resolver The {@link PropertyResolver} to query for the property value.
-	 * @return          The resolver's value or {@code null} if no specific value found in the resolver - regardless of
-	 *                  whether there is a default value
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <returns>
+	/// The resolver's value or <c>null</c> if no specific value found in the resolver - regardless of
+	///                  whether there is a default value
+	/// </returns>
 	T GetOrNull(PropertyResolver resolver) {
 		return GetOrCustomDefault(resolver, default);
 	}
 
-	/*
-	 * @param  resolver     The {@link PropertyResolver} to query for the property value.
-	 * @param  defaultValue The default value to return if no specific value found in resolver
-	 * @return              The resolver's value or specified default if no specific value found in the resolver -
-	 *                      regardless of whether there is a default value
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <param name="defaultValue">The default value to return if no specific value found in resolver</param>
+	/// <returns>
+	/// The resolver's value or specified default if no specific value found in the resolver -
+	///                      regardless of whether there is a default value
+	/// </returns>
 	T GetOrCustomDefault(PropertyResolver resolver, T defaultValue);
 
-	/*
-	 * @param resolver The {@link PropertyResolver} to update with the property value.
-	 * @param value    The value to set
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to update with the property value.</param>
+	/// <param name="value">The value to set</param>
 	void Set(PropertyResolver resolver, T value);
 
-	/*
-	 * @param resolver The {@link PropertyResolver} to remove the property from
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to remove the property from</param>
 	void Remove(PropertyResolver resolver) {
 		PropertyResolverUtils.UpdateProperty(resolver, Name, null);
 	}

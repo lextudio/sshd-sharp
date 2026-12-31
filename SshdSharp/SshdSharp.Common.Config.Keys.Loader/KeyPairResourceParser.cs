@@ -25,9 +25,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeyPairResourceParser : KeyPairResourceLoader {
 	internal sealed class KeyPairResourceParser_1 : KeyPairResourceParser {
 		internal KeyPairResourceParser_1() {
@@ -46,30 +43,29 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 		}
 	}
 
-	/*
-	 * An empty parser that never fails, but always report that it cannot extract key pairs and returns empty list if
-	 * asked to load
-	 */
+	/// <summary>
+	/// An empty parser that never fails, but always report that it cannot extract key pairs and returns empty list if
+	/// asked to load
+	/// </summary>
 	public static readonly KeyPairResourceParser EMPTY = new KeyPairResourceParser_1();
 
-	/*
-	 * @param  resourceKey              A hint as to the origin of the text lines
-	 * @param  lines                    The resource lines
-	 * @return                          {@code true} if the parser can extract some key pairs from the lines
-	 * @throws IOException              If failed to process the lines
-	 * @throws GeneralSecurityException If failed to extract information regarding the possibility to extract the key
-	 *                                  pairs
-	 */
+	/// <param name="resourceKey">A hint as to the origin of the text lines</param>
+	/// <param name="lines">The resource lines</param>
+	/// <returns><c>true</c> if the parser can extract some key pairs from the lines</returns>
+	/// <exception cref="System.IO.IOException">If failed to process the lines</exception>
+	/// <remarks>
+	/// Throws <c>GeneralSecurityException</c> If failed to extract information regarding the possibility to extract the key
+	///                                  pairs
+	/// </remarks>
 	bool CanExtractKeyPairs(NamedResource resourceKey, List<string> lines);
 
-	/*
-	 * Converts the lines assumed to contain BASE-64 encoded data into the actual content bytes.
-	 *
-	 * @param  lines The data lines - empty lines and spaces are automatically deleted <U>before</U> BASE-64 decoding
-	 *               takes place.
-	 * @return       The decoded data bytes
-	 * @see          #joinDataLines(Collection)
-	 */
+	/// <summary>Converts the lines assumed to contain BASE-64 encoded data into the actual content bytes.</summary>
+	/// <param name="lines">
+	/// The data lines - empty lines and spaces are automatically deleted before BASE-64 decoding
+	///               takes place.
+	/// </param>
+	/// <returns>The decoded data bytes</returns>
+	/// <seealso cref="KeyPairResourceParser.JoinDataLines"/>
 	public static byte[] ExtractDataBytes(Collection<string> lines) {
 		string data = KeyPairResourceParser.JoinDataLines(lines);
 		Base64.Decoder decoder = Base64.GetDecoder();
@@ -91,28 +87,26 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 		return KeyPairResourceParser.FindMarkerLine(lines, markers) != null;
 	}
 
-	/*
-	 * Attempts to locate a line that contains one of the markers
-	 *
-	 * @param  lines   The list of lines to scan - ignored if {@code null}/empty
-	 * @param  markers The markers to match - ignored if {@code null}/empty
-	 * @return         A {@link SimpleImmutableEntry} whose key is the <U>first</U> line index that matched and value
-	 *                 the matched marker index - {@code null} if no match found
-	 * @see            #findMarkerLine(List, int, List)
-	 */
+	/// <summary>Attempts to locate a line that contains one of the markers</summary>
+	/// <param name="lines">The list of lines to scan - ignored if <c>null</c>/empty</param>
+	/// <param name="markers">The markers to match - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <c>SimpleImmutableEntry</c> whose key is the first line index that matched and value
+	///                 the matched marker index - <c>null</c> if no match found
+	/// </returns>
+	/// <seealso cref="KeyPairResourceParser.FindMarkerLine"/>
 	public static AbstractMap.SimpleImmutableEntry<int?, int?> FindMarkerLine(List<string> lines, List<string> markers) {
 		return KeyPairResourceParser.FindMarkerLine(lines, 0, markers);
 	}
 
-	/*
-	 * Attempts to locate a line that contains one of the markers
-	 *
-	 * @param  lines     The list of lines to scan - ignored if {@code null}/empty
-	 * @param  startLine The scan start line index
-	 * @param  markers   The markers to match - ignored if {@code null}/empty
-	 * @return           A {@link SimpleImmutableEntry} whose key is the <U>first</U> line index that matched and value
-	 *                   the matched marker index - {@code null} if no match found
-	 */
+	/// <summary>Attempts to locate a line that contains one of the markers</summary>
+	/// <param name="lines">The list of lines to scan - ignored if <c>null</c>/empty</param>
+	/// <param name="startLine">The scan start line index</param>
+	/// <param name="markers">The markers to match - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <c>SimpleImmutableEntry</c> whose key is the first line index that matched and value
+	///                   the matched marker index - <c>null</c> if no match found
+	/// </returns>
 	public static AbstractMap.SimpleImmutableEntry<int?, int?> FindMarkerLine(List<string> lines, int startLine, List<string> markers) {
 		if (GenericUtils.IsEmpty(lines) || GenericUtils.IsEmpty(markers)) {
 			return null;

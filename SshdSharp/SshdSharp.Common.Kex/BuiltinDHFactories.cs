@@ -27,9 +27,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	internal sealed class BuiltinDHFactories_1 : BuiltinDHFactories {
 		internal BuiltinDHFactories_1(string base0_) : base(base0_) {
@@ -46,10 +43,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(1024) && BuiltinDigests.sha1.IsSupported;
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinDHFactories dhg1 = (BuiltinDHFactories)new BuiltinDHFactories_1(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP1_SHA1).Init("dhg1", 0);
 
 	internal sealed class BuiltinDHFactories_2 : BuiltinDHFactories {
@@ -67,10 +61,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(2048) && BuiltinDigests.sha1.IsSupported;
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinDHFactories dhg14 = (BuiltinDHFactories)new BuiltinDHFactories_2(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP14_SHA1).Init("dhg14", 1);
 
 	internal sealed class BuiltinDHFactories_3 : BuiltinDHFactories {
@@ -180,10 +171,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinDHFactories dhgex = (BuiltinDHFactories)new BuiltinDHFactories_8(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA1).Init("dhgex", 7);
 
 	internal sealed class BuiltinDHFactories_9 : BuiltinDHFactories {
@@ -282,9 +270,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => MontgomeryCurve.x25519.IsSupported && BuiltinDigests.sha256.IsSupported;
 	}
 
-	/*
-	 * @see <a href="https://www.rfc-editor.org/info/rfc8731">RFC 8731</a>
-	 */
+	/// <seealso href="https://www.rfc-editor.org/info/rfc8731"/>
 	public static readonly BuiltinDHFactories curve25519 = (BuiltinDHFactories)new BuiltinDHFactories_13(BuiltinDHFactories.Constants.CURVE25519_SHA256).Init("curve25519", 12);
 
 	internal sealed class BuiltinDHFactories_15 : BuiltinDHFactories {
@@ -324,9 +310,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => MontgomeryCurve.x448.IsSupported && BuiltinDigests.sha512.IsSupported;
 	}
 
-	/*
-	 * @see <a href="https://www.rfc-editor.org/info/rfc8731">RFC 8731</a>
-	 */
+	/// <seealso href="https://www.rfc-editor.org/info/rfc8731"/>
 	public static readonly BuiltinDHFactories curve448 = (BuiltinDHFactories)new BuiltinDHFactories_16(BuiltinDHFactories.Constants.CURVE448_SHA512).Init("curve448", 14);
 
 	internal sealed class BuiltinDHFactories_18 : BuiltinDHFactories {
@@ -355,10 +339,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => MontgomeryCurve.x25519.IsSupported && BuiltinDigests.sha256.IsSupported && BuiltinKEM.mlkem768.IsSupported;
 	}
 
-	/*
-	 * @see <a href= "https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04">PQ/T Hybrid Key
-	 *      Exchange in SSH</a>
-	 */
+	/// <seealso href="https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04"/>
 	public static readonly BuiltinDHFactories mlkem768x25519 = (BuiltinDHFactories)new BuiltinDHFactories_18(BuiltinDHFactories.Constants.MLKEM768_25519_SHA256).Init("mlkem768x25519", 15);
 
 	internal sealed class BuiltinDHFactories_20 : BuiltinDHFactories {
@@ -385,10 +366,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => ECCurves.nistp256.IsSupported && BuiltinKEM.mlkem768.IsSupported;
 	}
 
-	/*
-	 * @see <a href= "https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04">PQ/T Hybrid Key
-	 *      Exchange in SSH</a>
-	 */
+	/// <seealso href="https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04"/>
 	public static readonly BuiltinDHFactories mlkem768nistp256 = (BuiltinDHFactories)new BuiltinDHFactories_20(BuiltinDHFactories.Constants.MLKEM768_NISTP256_SHA256).Init("mlkem768nistp256", 16);
 
 	internal sealed class BuiltinDHFactories_22 : BuiltinDHFactories {
@@ -415,10 +393,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => ECCurves.nistp384.IsSupported && BuiltinKEM.mlkem1024.IsSupported;
 	}
 
-	/*
-	 * @see <a href= "https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04">PQ/T Hybrid Key
-	 *      Exchange in SSH</a>
-	 */
+	/// <seealso href="https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04"/>
 	public static readonly BuiltinDHFactories mlkem1024nistp384 = (BuiltinDHFactories)new BuiltinDHFactories_22(BuiltinDHFactories.Constants.MLKEM1024_NISTP384_SHA384).Init("mlkem1024nistp384", 17);
 
 	internal sealed class BuiltinDHFactories_24 : BuiltinDHFactories {
@@ -447,10 +422,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => MontgomeryCurve.x25519.IsSupported && BuiltinDigests.sha512.IsSupported && BuiltinKEM.sntrup761.IsSupported;
 	}
 
-	/*
-	 * @see <a href=
-	 *      "https://www.ietf.org/archive/id/draft-josefsson-ntruprime-ssh-02.html">draft-josefsson-ntruprime-ssh-02.html</a>
-	 */
+	/// <seealso href="https://www.ietf.org/archive/id/draft-josefsson-ntruprime-ssh-02.html"/>
 	public static readonly BuiltinDHFactories sntrup761x25519 = (BuiltinDHFactories)new BuiltinDHFactories_24(BuiltinDHFactories.Constants.SNTRUP761_25519_SHA512).Init("sntrup761x25519", 18);
 
 	internal sealed class BuiltinDHFactories_26 : BuiltinDHFactories {
@@ -464,10 +436,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => sntrup761x25519.IsSupported;
 	}
 
-	/*
-	 * @see <a href=
-	 *      "https://www.ietf.org/archive/id/draft-josefsson-ntruprime-ssh-02.html">draft-josefsson-ntruprime-ssh-02.html</a>
-	 */
+	/// <seealso href="https://www.ietf.org/archive/id/draft-josefsson-ntruprime-ssh-02.html"/>
 	public static readonly BuiltinDHFactories sntrup761x25519_openssh = (BuiltinDHFactories)new BuiltinDHFactories_26(BuiltinDHFactories.Constants.SNTRUP761_25519_SHA512_OPENSSH).Init("sntrup761x25519_openssh", 19);
 
 	private static readonly BuiltinDHFactories[] values_ = { dhg1, dhg14, dhg14_256, dhg15_512, dhg16_512, dhg17_512, dhg18_512, dhgex, dhgex256, ecdhp256, ecdhp384, ecdhp521, curve25519, curve25519_libssh, curve448, mlkem768x25519, mlkem768nistp256, mlkem1024nistp384, sntrup761x25519, sntrup761x25519_openssh };
@@ -498,14 +467,15 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		return Name;
 	}
 
-	/*
-	 * Registered a {@link org.apache.sshd.common.NamedFactory} to be available besides the built-in ones when parsing
-	 * configuration
-	 *
-	 * @param  extension                The factory to register
-	 * @throws IllegalArgumentException if factory instance is {@code null}, or overrides a built-in one or overrides
-	 *                                  another registered factory with the same name (case <U>insensitive</U>).
-	 */
+	/// <summary>
+	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing
+	/// configuration
+	/// </summary>
+	/// <param name="extension">The factory to register</param>
+	/// <exception cref="System.ArgumentException">
+	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
+	///                                  another registered factory with the same name (case insensitive).
+	/// </exception>
 	public static void RegisterExtension(DHFactory extension) {
 		string name = Objects.RequireNonNull<DHFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
@@ -515,22 +485,19 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		}
 	}
 
-	/*
-	 * @return A {@link NavigableSet} of the currently registered extensions, sorted according to the factory name (case
-	 *         <U>insensitive</U>)
-	 */
+	/// <returns>
+	/// A <c>NavigableSet</c> of the currently registered extensions, sorted according to the factory name (case
+	///         insensitive)
+	/// </returns>
 	public static NavigableSet<DHFactory> GetRegisteredExtensions() {
 		lock (EXTENSIONS) {
 			return GenericUtils.AsSortedSet<DHFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
 		}
 	}
 
-	/*
-	 * Unregisters specified extension
-	 *
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The registered extension - {@code null} if not found
-	 */
+	/// <summary>Unregisters specified extension</summary>
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>The registered extension - <c>null</c> if not found</returns>
 	public static DHFactory UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -540,23 +507,23 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		}
 	}
 
-	/*
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The matching {@link BuiltinDHFactories} (case <U>insensitive</U>) or {@code null} if no match found
-	 */
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinDHFactories"/> (case insensitive) or <c>null</c> if no match found
+	/// </returns>
 	public static BuiltinDHFactories FromFactoryName(string name) {
 		return NamedResource.FindByName<BuiltinDHFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	public virtual bool IsGroupExchange => false;
 
-	/*
-	 * @param  dhList A comma-separated list of ciphers' names - ignored if {@code null}/empty
-	 * @return        A {@link ParseResult} of all the {@link DHFactory}-ies whose name appears in the string and
-	 *                represent a built-in value. Any unknown name is <U>ignored</U>. The order of the returned result
-	 *                is the same as the original order - bar the unknown ones. <B>Note:</B> it is up to caller to
-	 *                ensure that the list does not contain duplicates
-	 */
+	/// <param name="dhList">A comma-separated list of ciphers' names - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <see cref="BuiltinDHFactories.ParseResult"/> of all the <see cref="DHFactory"/>-ies whose name appears in the string and
+	///                represent a built-in value. Any unknown name is ignored. The order of the returned result
+	///                is the same as the original order - bar the unknown ones. Note: it is up to caller to
+	///                ensure that the list does not contain duplicates
+	/// </returns>
 	public static BuiltinDHFactories.ParseResult ParseDHFactoriesList(string dhList) {
 		return ParseDHFactoriesList(GenericUtils.Split(dhList, ','));
 	}
@@ -587,10 +554,8 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		return new BuiltinDHFactories.ParseResult(factories, unknown);
 	}
 
-	/*
-	 * @param  name The factory name
-	 * @return      The factory or {@code null} if it is neither a built-in one or a registered extension
-	 */
+	/// <param name="name">The factory name</param>
+	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
 	public static DHFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -604,11 +569,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		}
 	}
 
-	/*
-	 * Represents the result of {@link BuiltinDHFactories#parseDHFactoriesList(String)}
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>Represents the result of <see cref="BuiltinDHFactories.ParseDHFactoriesList"/></summary>
 	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedResourceListParseResult<DHFactory> {
 		public static readonly BuiltinDHFactories.ParseResult EMPTY = new BuiltinDHFactories.ParseResult(Collections.EmptyList<DHFactory>(), Collections.EmptyList<string>());
 

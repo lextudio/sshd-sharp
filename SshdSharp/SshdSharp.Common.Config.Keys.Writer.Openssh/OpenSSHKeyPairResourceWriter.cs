@@ -36,10 +36,10 @@ using Random = SshdSharp.Common.Random.Random;
 using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteArrayOutputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * A {@link KeyPairResourceWriter} for writing keys in the modern OpenSSH format, using the OpenBSD bcrypt KDF for
- * passphrase-protected encrypted private keys.
- */
+/// <summary>
+/// A <see cref="global::SshdSharp.Common.Config.Keys.Writer.KeyPairResourceWriter{OPTIONS}"/> for writing keys in the modern OpenSSH format, using the OpenBSD bcrypt KDF for
+/// passphrase-protected encrypted private keys.
+/// </summary>
 public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys.Writer.KeyPairResourceWriter<OpenSSHKeyEncryptionContext> {
 	public const string DASHES = "-----";
 
@@ -187,12 +187,10 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * Writes the public key in the single-line OpenSSH format "key-type pub-key comment" without terminating line
-	 * ending. If the comment has multiple lines, only the first line is written.
-	 */
+	/// <summary>
+	/// Writes the public key in the single-line OpenSSH format "key-type pub-key comment" without terminating line
+	/// ending. If the comment has multiple lines, only the first line is written.
+	/// </summary>
 	public virtual void WritePublicKey(PublicKey key, string comment, OutputStream @out) {
 		StringBuilder b = new StringBuilder(82);
 		PublicKeyEntry.AppendPublicKeyEntry<StringBuilder>(b, key);
@@ -218,9 +216,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		@out.Write(s.GetBytes(StandardCharsets.UTF_8));
 	}
 
-	/*
-	 * A key encryptor for modern-style OpenSSH private keys using the bcrypt KDF.
-	 */
+	/// <summary>A key encryptor for modern-style OpenSSH private keys using the bcrypt KDF.</summary>
 	public class KeyEncryptor : AESPrivateKeyObfuscator {
 		public const int BCRYPT_SALT_LENGTH = 16;
 
@@ -232,23 +228,23 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 			this.options = Objects.RequireNonNull<OpenSSHKeyEncryptionContext>(options);
 		}
 
-		/*
-		 * Retrieves the KDF options used. Valid only after
-		 * {@link #deriveEncryptionKey(PrivateKeyEncryptionContext, int)} has been called.
-		 *
-		 * @return the number of KDF rounds applied
-		 */
+		/// <summary>
+		/// Retrieves the KDF options used. Valid only after
+		/// <see cref="OpenSSHKeyPairResourceWriter.KeyEncryptor.DeriveEncryptionKey"/> has been called.
+		/// </summary>
+		/// <value>the number of KDF rounds applied</value>
 		public virtual byte[] KdfOptions => kdfOptions;
 
-		/*
-		 * Derives an encryption key and set the IV on the {@code context} from the passphase provided by the context
-		 * using the OpenBSD {@link BCrypt} KDF.
-		 *
-		 * @param  context   for the encryption, provides the passphrase and transports other encryption-related
-		 *                   information including the IV
-		 * @param  keyLength number of key bytes to generate
-		 * @return           {@code keyLength} bytes to use as encryption key
-		 */
+		/// <summary>
+		/// Derives an encryption key and set the IV on the <c>context</c> from the passphase provided by the context
+		/// using the OpenBSD <see cref="BCrypt"/> KDF.
+		/// </summary>
+		/// <param name="context">
+		/// for the encryption, provides the passphrase and transports other encryption-related
+		///                   information including the IV
+		/// </param>
+		/// <param name="keyLength">number of key bytes to generate</param>
+		/// <returns><c>keyLength</c> bytes to use as encryption key</returns>
 		protected internal override byte[] DeriveEncryptionKey(PrivateKeyEncryptionContext context, int keyLength) {
 			if (SecurityUtils.IsFipsMode()) {
 				throw new NoSuchAlgorithmException(BCryptKdfOptions.NAME + " is disabled in FIPS mode");

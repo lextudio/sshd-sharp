@@ -22,19 +22,14 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * Represents a stream that can be written asynchronously.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents a stream that can be written asynchronously.</summary>
 public interface IoOutputStream : Closeable {
-	/*
-	 * Write the given buffer.
-	 *
-	 * @param  buffer      the data to write. <B>NOTE:</B> the buffer must not be touched until the returned write
-	 *                     future is completed.
-	 * @return             An {@code IoWriteFuture} that can be used to check when the data has actually been written.
-	 * @throws IOException if an error occurred when writing the data
-	 */
+	/// <summary>Write the given buffer.</summary>
+	/// <param name="buffer">
+	/// the data to write. NOTE: the buffer must not be touched until the returned write
+	///                     future is completed.
+	/// </param>
+	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the data has actually been written.</returns>
+	/// <exception cref="System.IO.IOException">if an error occurred when writing the data</exception>
 	IoWriteFuture WriteBuffer(Buffer buffer);
 }

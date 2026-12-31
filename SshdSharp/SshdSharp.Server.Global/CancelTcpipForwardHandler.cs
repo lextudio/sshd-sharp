@@ -28,18 +28,11 @@ using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * Handler for &quot;cancel-tcpip-forward&quot; global request.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc4254#section-7">RFC4254 section 7</A>
- */
+/// <summary>Handler for &quot;cancel-tcpip-forward&quot; global request.</summary>
 public class CancelTcpipForwardHandler : AbstractConnectionServiceRequestHandler {
 	public const string REQUEST = "cancel-tcpip-forward";
 
-	/*
-	 * Default growth factor function used to resize response buffers
-	 */
+	/// <summary>Default growth factor function used to resize response buffers</summary>
 	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
 
 	public static readonly CancelTcpipForwardHandler INSTANCE = new CancelTcpipForwardHandler();

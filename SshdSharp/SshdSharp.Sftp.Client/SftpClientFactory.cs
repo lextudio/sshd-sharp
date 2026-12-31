@@ -22,71 +22,60 @@ using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using DefaultSftpClientFactory = SshdSharp.Sftp.Client.Impl.DefaultSftpClientFactory;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface SftpClientFactory {
 	public static SftpClientFactory Instance() {
 		return DefaultSftpClientFactory.INSTANCE;
 	}
 
-	/*
-	 * Create an SFTP client from this session.
-	 *
-	 * @param  session     The {@link ClientSession} to be used for creating the SFTP client
-	 * @return             The created {@link SftpClient}
-	 * @throws IOException if failed to create the client
-	 */
+	/// <summary>Create an SFTP client from this session.</summary>
+	/// <param name="session">The <see cref="ClientSession"/> to be used for creating the SFTP client</param>
+	/// <returns>The created <see cref="SftpClient"/></returns>
+	/// <exception cref="System.IO.IOException">if failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session) {
 		return CreateSftpClient(session, SftpVersionSelector.CURRENT);
 	}
 
-	/*
-	 * Creates an SFTP client using the specified version
-	 *
-	 * @param  session     The {@link ClientSession} to be used for creating the SFTP client
-	 * @param  version     The version to use - <B>Note:</B> if the specified version is not supported by the server
-	 *                     then an exception will occur
-	 * @return             The created {@link SftpClient}
-	 * @throws IOException If failed to create the client or use the specified version
-	 */
+	/// <summary>Creates an SFTP client using the specified version</summary>
+	/// <param name="session">The <see cref="ClientSession"/> to be used for creating the SFTP client</param>
+	/// <param name="version">
+	/// The version to use - Note: if the specified version is not supported by the server
+	///                     then an exception will occur
+	/// </param>
+	/// <returns>The created <see cref="SftpClient"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to create the client or use the specified version</exception>
 	SftpClient CreateSftpClient(ClientSession session, int version) {
 		return CreateSftpClient(session, SftpVersionSelector.FixedVersionSelector(version));
 	}
 
-	/*
-	 * @param  session     The {@link ClientSession} to which the SFTP client should be attached
-	 * @param  selector    The {@link SftpVersionSelector} to use in order to negotiate the SFTP version
-	 * @return             The created {@link SftpClient} instance
-	 * @throws IOException If failed to create the client
-	 */
+	/// <param name="session">The <see cref="ClientSession"/> to which the SFTP client should be attached</param>
+	/// <param name="selector">The <see cref="SftpVersionSelector"/> to use in order to negotiate the SFTP version</param>
+	/// <returns>The created <see cref="SftpClient"/> instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session, SftpVersionSelector selector) {
 		return CreateSftpClient(session, selector, SftpErrorDataHandler.EMPTY);
 	}
 
-	/*
-	 * Create an SFTP client from this session.
-	 *
-	 * @param  session          The {@link ClientSession} to be used for creating the SFTP client
-	 * @param  errorDataHandler The {@link SftpErrorDataHandler} to handle incoming data through the error stream - if
-	 *                          {@code null} the data is silently ignored
-	 * @return                  The created {@link SftpClient}
-	 * @throws IOException      if failed to create the client
-	 */
+	/// <summary>Create an SFTP client from this session.</summary>
+	/// <param name="session">The <see cref="ClientSession"/> to be used for creating the SFTP client</param>
+	/// <param name="errorDataHandler">
+	/// The <see cref="SftpErrorDataHandler"/> to handle incoming data through the error stream - if
+	///                          <c>null</c> the data is silently ignored
+	/// </param>
+	/// <returns>The created <see cref="SftpClient"/></returns>
+	/// <exception cref="System.IO.IOException">if failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session, SftpErrorDataHandler errorDataHandler) {
 		return CreateSftpClient(session, SftpVersionSelector.CURRENT, errorDataHandler);
 	}
 
-	/*
-	 * @param  session          The {@link ClientSession} to which the SFTP client should be attached
-	 * @param  selector         The {@link SftpVersionSelector} to use in order to negotiate the SFTP version
-	 * @param  errorDataHandler The {@link SftpErrorDataHandler} to handle incoming data through the error stream - if
-	 *                          {@code null} the data is silently ignored
-	 * @return                  The created {@link SftpClient} instance
-	 * @throws IOException      If failed to create the client
-	 */
+	/// <param name="session">The <see cref="ClientSession"/> to which the SFTP client should be attached</param>
+	/// <param name="selector">The <see cref="SftpVersionSelector"/> to use in order to negotiate the SFTP version</param>
+	/// <param name="errorDataHandler">
+	/// The <see cref="SftpErrorDataHandler"/> to handle incoming data through the error stream - if
+	///                          <c>null</c> the data is silently ignored
+	/// </param>
+	/// <returns>The created <see cref="SftpClient"/> instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session, SftpVersionSelector selector, SftpErrorDataHandler errorDataHandler);
 }
 

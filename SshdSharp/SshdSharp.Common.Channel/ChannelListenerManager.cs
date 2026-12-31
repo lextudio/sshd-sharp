@@ -20,27 +20,22 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ChannelListenerManager {
-	/*
-	 * Add a channel listener
-	 *
-	 * @param listener The {@link ChannelListener} to add - not {@code null}
-	 */
+	/// <summary>Add a channel listener</summary>
+	/// <param name="listener">The <see cref="ChannelListener"/> to add - not <c>null</c></param>
 	void AddChannelListener(ChannelListener listener);
 
-	/*
-	 * Remove a channel listener
-	 *
-	 * @param listener The {@link ChannelListener} to remove
-	 */
+	/// <summary>Remove a channel listener</summary>
+	/// <param name="listener">The <see cref="ChannelListener"/> to remove</param>
 	void RemoveChannelListener(ChannelListener listener);
 
-	/*
-	 * @return A (never {@code null} proxy {@link ChannelListener} that represents all the currently registered
-	 *         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
-	 */
+	/// <summary>
+	/// A (never <c>null</c> proxy <see cref="ChannelListener"/> that represents all the currently registered
+	///         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
+	/// </summary>
+	/// <value>
+	/// A (never <c>null</c> proxy <see cref="ChannelListener"/> that represents all the currently registered
+	///         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
+	/// </value>
 	ChannelListener ChannelListenerProxy { get; }
 }

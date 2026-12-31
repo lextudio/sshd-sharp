@@ -62,48 +62,38 @@ using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 
-/*
- * <P>
- * The AbstractSession handles all the basic SSH protocol such as key exchange, authentication, encoding and decoding.
- * Both server side and client side sessions should inherit from this abstract class. Some basic packet processing
- * methods are defined but the actual call to these methods should be done from the {@link #handleMessage(Buffer)}
- * method, which is dependent on the state and side of this session.
- * </P>
- *
- * TODO: if there is any very big packet, decoderBuffer and uncompressBuffer will get quite big and they won't be
- * resized down at any time. Though the packet size is really limited by the channel max packet size
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// <para>
+/// The AbstractSession handles all the basic SSH protocol such as key exchange, authentication, encoding and decoding.
+/// Both server side and client side sessions should inherit from this abstract class. Some basic packet processing
+/// methods are defined but the actual call to these methods should be done from the <see cref="AbstractSession.HandleMessage"/>
+/// method, which is dependent on the state and side of this session.
+/// </para>
+///
+/// TODO: if there is any very big packet, decoderBuffer and uncompressBuffer will get quite big and they won't be
+/// resized down at any time. Though the packet size is really limited by the channel max packet size
+/// </summary>
 public abstract class AbstractSession : SessionHelper {
-	/*
-	 * Name of the property where this session is stored in the attributes of the underlying MINA session. See
-	 * {@link #getSession(IoSession, boolean)} and {@link #attachSession(IoSession, AbstractSession)}.
-	 */
+	/// <summary>
+	/// Name of the property where this session is stored in the attributes of the underlying MINA session. See
+	/// <see cref="AbstractSession.GetSession"/> and <see cref="AbstractSession.AttachSession"/>.
+	/// </summary>
 	public const string SESSION = "org.apache.sshd.session";
 
-	/*
-	 * The pseudo random generator
-	 */
+	/// <summary>The pseudo random generator</summary>
 	protected internal readonly Random random;
 
-	/*
-	 * Session listeners container
-	 */
+	/// <summary>Session listeners container</summary>
 	protected internal readonly Collection<SessionListener> sessionListeners = new CopyOnWriteArraySet<SessionListener>();
 
 	protected internal readonly SessionListener sessionListenerProxy;
 
-	/*
-	 * Channel events listener container
-	 */
+	/// <summary>Channel events listener container</summary>
 	protected internal readonly Collection<ChannelListener> channelListeners = new CopyOnWriteArraySet<ChannelListener>();
 
 	protected internal readonly ChannelListener channelListenerProxy;
 
-	/*
-	 * Port forwarding events listener container
-	 */
+	/// <summary>Port forwarding events listener container</summary>
 	protected internal readonly Collection<PortForwardingEventListener> tunnelListeners = new CopyOnWriteArraySet<PortForwardingEventListener>();
 
 	protected internal readonly PortForwardingEventListener tunnelListenerProxy;
@@ -136,9 +126,7 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal bool initialKexDone;
 
-	/*
-	 * Holds the current key exchange state.
-	 */
+	/// <summary>Holds the current key exchange state.</summary>
 	protected internal readonly AtomicReference<global::SshdSharp.Common.Kex.KexState> kexState = new AtomicReference<global::SshdSharp.Common.Kex.KexState>(global::SshdSharp.Common.Kex.KexState.UNKNOWN);
 
 	protected internal readonly AtomicReference<DefaultKeyExchangeFuture> kexFutureHolder = new AtomicReference<DefaultKeyExchangeFuture>(null);
@@ -172,10 +160,10 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal Compression inCompression;
 
-	/* Input packet sequence number. */
+	/// <summary>Input packet sequence number.</summary>
 	protected internal long seqi;
 
-	/* Output packet sequence number. */
+	/// <summary>Output packet sequence number.</summary>
 	protected internal long seqo;
 
 	protected internal SessionWorkBuffer uncompressBuffer;
@@ -194,27 +182,29 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal readonly object requestLock = new object();
 
-	/*
-	 * "Strict KEX" is a mitigation for the "Terrapin attack". The KEX protocol is modified as follows:
-	 * <ol>
-	 * <li>During the initial (unencrypted) KEX, no extra messages not strictly necessary for KEX are allowed. The
-	 * KEX_INIT message must be the first one after the version identification, and no IGNORE or DEBUG messages are
-	 * allowed until the KEX is completed. If a party receives such a message, it terminates the connection.</li>
-	 * <li>Message sequence numbers are reset to zero after a key exchange (initial or later). When the NEW_KEYS message
-	 * has been sent, the outgoing message number is reset; after a NEW_KEYS message has been received, the incoming
-	 * message number is reset.</li>
-	 * </ol>
-	 * Strict KEX is negotiated in the original KEX proposal; it is active if and only if both parties indicate that
-	 * they support strict KEX.
-	 */
+	/// <summary>
+	/// "Strict KEX" is a mitigation for the "Terrapin attack". The KEX protocol is modified as follows:
+	/// </summary>
+	/// <remarks>
+	/// <list type="number">
+	/// <item><description>During the initial (unencrypted) KEX, no extra messages not strictly necessary for KEX are allowed. The
+	/// KEX_INIT message must be the first one after the version identification, and no IGNORE or DEBUG messages are
+	/// allowed until the KEX is completed. If a party receives such a message, it terminates the connection.</description></item>
+	/// <item><description>Message sequence numbers are reset to zero after a key exchange (initial or later). When the NEW_KEYS message
+	/// has been sent, the outgoing message number is reset; after a NEW_KEYS message has been received, the incoming
+	/// message number is reset.</description></item>
+	/// </list>
+	/// Strict KEX is negotiated in the original KEX proposal; it is active if and only if both parties indicate that
+	/// they support strict KEX.
+	/// </remarks>
 	protected internal bool strictKex;
 
 	protected internal long initialKexInitSequenceNumber = -1;
 
-	/*
-	 * The {@link KeyExchangeMessageHandler} instance also serves as lock protecting {@link #kexState} changes from DONE
-	 * to INIT or RUN, and from KEYS to DONE.
-	 */
+	/// <summary>
+	/// The <see cref="KeyExchangeMessageHandler"/> instance also serves as lock protecting <see cref="AbstractSession.kexState"/> changes from DONE
+	/// to INIT or RUN, and from KEYS to DONE.
+	/// </summary>
 	protected internal readonly KeyExchangeMessageHandler kexHandler;
 
 	/*
@@ -241,20 +231,14 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal Duration maxRekeyInterval;
 
-	/*
-	 * Resulting message coding settings at the end of a key exchange for incoming messages.
-	 *
-	 * @see #prepareNewKeys()
-	 * @see #setInputEncoding()
-	 */
+	/// <summary>Resulting message coding settings at the end of a key exchange for incoming messages.</summary>
+	/// <seealso cref="AbstractSession.PrepareNewKeys"/>
+	/// <seealso cref="AbstractSession.SetInputEncoding"/>
 	protected internal AbstractSession.MessageCodingSettings inSettings;
 
-	/*
-	 * Resulting message coding settings at the end of a key exchange for outgoing messages.
-	 *
-	 * @see #prepareNewKeys()
-	 * @see #setOutputEncoding()
-	 */
+	/// <summary>Resulting message coding settings at the end of a key exchange for outgoing messages.</summary>
+	/// <seealso cref="AbstractSession.PrepareNewKeys"/>
+	/// <seealso cref="AbstractSession.SetOutputEncoding"/>
 	protected internal AbstractSession.MessageCodingSettings outSettings;
 
 	protected internal readonly CurrentService currentService;
@@ -270,39 +254,40 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal readonly AtomicLong ignorePacketsCount = new AtomicLong(CoreModuleProperties.IGNORE_MESSAGE_FREQUENCY.RequiredDefault.Value);
 
-	/*
-	 * Used to wait for results of global requests sent with {@code want-reply = true}. Note that per RFC 4254, global
-	 * requests may be sent at any time, but success/failure replies MUST come in the order the requests were sent. Some
-	 * implementations may also reply with SSH_MSG_UNIMPLEMENTED, on which RFC 4253 says they must be sent in the order
-	 * the message was received.
-	 * <p>
-	 * This implies that it is legal to send "nested" global requests: a client or server may send two (or more) global
-	 * requests, and then receives two (or more) replies in the correct order: first reply for the first request sent;
-	 * second reply for the second request sent.
-	 * </p>
-	 * <p>
-	 * We keep a FIFO list of pending global requests for which we expect a reply. We always add new global requests at
-	 * the head. For success and failure replies, which don't identify the message sequence number of the global
-	 * request, we apply the reply to the tail of the list. For unimplemented messages, we apply it to the request
-	 * identified by the message sequence number, which normally also should be the tail.
-	 * </p>
-	 * <p>
-	 * When a reply is received, the corresponding global request is removed from the list.
-	 * </p>
-	 * <p>
-	 * Global requests sent with {@code want-reply = false} are never added to this list; they are fire-and-forget.
-	 * According to the SSH RFCs, the peer MUST not reply on a message with {@code want-reply = false}. If it does so
-	 * all the same, it is broken. We might then apply the result to the wrong pending global request if we have any.
-	 * </p>
-	 *
-	 * @see <a href="https://tools.ietf.org/html/rfc4254#section-4">RFC 4254: Global Requests</a>
-	 * @see <a href="https://tools.ietf.org/html/rfc4253#section-11.4">RFC 4254: Reserved Messages</a>
-	 * @see #request(Buffer, String, org.apache.sshd.common.future.GlobalRequestFuture.ReplyHandler)
-	 * @see #requestSuccess(Buffer)
-	 * @see #requestFailure(Buffer)
-	 * @see #doInvokeUnimplementedMessageHandler(int, Buffer)
-	 * @see #preClose()
-	 */
+	/// <summary>
+	/// Used to wait for results of global requests sent with <c>want-reply = true</c>. Note that per RFC 4254, global
+	/// requests may be sent at any time, but success/failure replies MUST come in the order the requests were sent. Some
+	/// implementations may also reply with SSH_MSG_UNIMPLEMENTED, on which RFC 4253 says they must be sent in the order
+	/// the message was received.
+	/// </summary>
+	/// <seealso href="https://tools.ietf.org/html/rfc4254#section-4"/>
+	/// <seealso href="https://tools.ietf.org/html/rfc4253#section-11.4"/>
+	/// <seealso cref="AbstractSession.Request"/>
+	/// <seealso cref="AbstractSession.RequestSuccess"/>
+	/// <seealso cref="AbstractSession.RequestFailure"/>
+	/// <seealso cref="AbstractSession.DoInvokeUnimplementedMessageHandler"/>
+	/// <seealso cref="AbstractSession.PreClose"/>
+	/// <remarks>
+	/// <para>
+	/// This implies that it is legal to send "nested" global requests: a client or server may send two (or more) global
+	/// requests, and then receives two (or more) replies in the correct order: first reply for the first request sent;
+	/// second reply for the second request sent.
+	/// </para>
+	/// <para>
+	/// We keep a FIFO list of pending global requests for which we expect a reply. We always add new global requests at
+	/// the head. For success and failure replies, which don't identify the message sequence number of the global
+	/// request, we apply the reply to the tail of the list. For unimplemented messages, we apply it to the request
+	/// identified by the message sequence number, which normally also should be the tail.
+	/// </para>
+	/// <para>
+	/// When a reply is received, the corresponding global request is removed from the list.
+	/// </para>
+	/// <para>
+	/// Global requests sent with <c>want-reply = false</c> are never added to this list; they are fire-and-forget.
+	/// According to the SSH RFCs, the peer MUST not reply on a message with <c>want-reply = false</c>. If it does so
+	/// all the same, it is broken. We might then apply the result to the wrong pending global request if we have any.
+	/// </para>
+	/// </remarks>
 	private readonly Deque<GlobalRequestFuture> pendingGlobalRequests = new ConcurrentLinkedDeque<GlobalRequestFuture>();
 
 	private readonly Map<Buffer, LongConsumer> globalSequenceNumbers = new ConcurrentHashMap<Buffer, LongConsumer>();
@@ -313,13 +298,10 @@ public abstract class AbstractSession : SessionHelper {
 	private byte[] serverKexData;
 
 	// the payload of the server's SSH_MSG_KEXINIT
-	/*
-	 * Create a new session.
-	 *
-	 * @param serverSession  {@code true} if this is a server session, {@code false} if client one
-	 * @param factoryManager the factory manager
-	 * @param ioSession      the underlying I/O session
-	 */
+	/// <summary>Create a new session.</summary>
+	/// <param name="serverSession"><c>true</c> if this is a server session, <c>false</c> if client one</param>
+	/// <param name="factoryManager">the factory manager</param>
+	/// <param name="ioSession">the underlying I/O session</param>
 	protected internal AbstractSession(bool serverSession, global::SshdSharp.Common.FactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(serverSession, factoryManager, ioSession) {
 		Init_();
 		this.decoderBuffer = new SessionWorkBuffer(this);
@@ -343,46 +325,41 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Starts the SSH protocol. Invoked by the framework after the session object was fully created, and after
-	 * {@link SessionListener#sessionCreated(org.apache.sshd.common.session.Session)} has been invoked.
-	 *
-	 * @throws Exception on errors
-	 */
+	/// <summary>
+	/// Starts the SSH protocol. Invoked by the framework after the session object was fully created, and after
+	/// <see cref="SessionListener.SessionCreated"/> has been invoked.
+	/// </summary>
+	/// <exception cref="System.Exception">on errors</exception>
 	public abstract void Start();
 
-	/*
-	 * Creates a new {@link KeyExchangeMessageHandler} instance managing packet sending for this session.
-	 * <p>
-	 * This initialization method is invoked once from the {@link AbstractSession} constructor. Do not rely on subclass
-	 * fields being initialized.
-	 * </p>
-	 *
-	 * @return a new {@link KeyExchangeMessageHandler} instance for the session
-	 */
+	/// <summary>
+	/// Creates a new <see cref="KeyExchangeMessageHandler"/> instance managing packet sending for this session.
+	/// </summary>
+	/// <returns>a new <see cref="KeyExchangeMessageHandler"/> instance for the session</returns>
+	/// <remarks>
+	/// This initialization method is invoked once from the <see cref="AbstractSession"/> constructor. Do not rely on subclass
+	/// fields being initialized.
+	/// </remarks>
 	protected internal virtual KeyExchangeMessageHandler InitializeKeyExchangeMessageHandler() {
 		return new KeyExchangeMessageHandler(this, log);
 	}
 
-	/*
-	 * Creates a new {@link CurrentService} instance managing this session's current SSH service.
-	 * <p>
-	 * This initialization method is invoked once from the {@link AbstractSession} constructor. Do not rely on subclass
-	 * fields being initialized.
-	 * </p>
-	 *
-	 * @return a new {@link CurrentService} instance for the session
-	 */
+	/// <summary>
+	/// Creates a new <see cref="CurrentService"/> instance managing this session's current SSH service.
+	/// </summary>
+	/// <returns>a new <see cref="CurrentService"/> instance for the session</returns>
+	/// <remarks>
+	/// This initialization method is invoked once from the <see cref="AbstractSession"/> constructor. Do not rely on subclass
+	/// fields being initialized.
+	/// </remarks>
 	protected internal virtual CurrentService InitializeCurrentService() {
 		return new CurrentService(this);
 	}
 
-	/*
-	 * @param  len       The packet payload size
-	 * @param  blockSize The cipher block size
-	 * @param  etmMode   Whether using &quot;encrypt-then-MAC&quot; mode
-	 * @return           The required padding length
-	 */
+	/// <param name="len">The packet payload size</param>
+	/// <param name="blockSize">The cipher block size</param>
+	/// <param name="etmMode">Whether using &quot;encrypt-then-MAC&quot; mode</param>
+	/// <returns>The required padding length</returns>
 	public static int CalculatePadLength(int len, int blockSize, bool etmMode) {
 		/*
 		 * Note: according to RFC-4253 section 6:
@@ -457,19 +434,13 @@ public abstract class AbstractSession : SessionHelper {
 		return incoming ? inMac : outMac;
 	}
 
-	/*
-	 * <P>
-	 * Main input point for the MINA framework.
-	 * </P>
-	 *
-	 * <P>
-	 * This method will be called each time new data is received on the socket and will append it to the input buffer
-	 * before calling the {@link #decode()} method.
-	 * </P>
-	 *
-	 * @param  buffer    the new buffer received
-	 * @throws Exception if an error occurs while decoding or handling the data
-	 */
+	/// <summary>Main input point for the MINA framework.</summary>
+	/// <param name="buffer">the new buffer received</param>
+	/// <exception cref="System.Exception">if an error occurs while decoding or handling the data</exception>
+	/// <remarks>
+	/// This method will be called each time new data is received on the socket and will append it to the input buffer
+	/// before calling the <see cref="AbstractSession.Decode"/> method.
+	/// </remarks>
 	public virtual void MessageReceived(Readable buffer) {
 		decodeLock.Lock();
 		try {
@@ -491,9 +462,7 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Refresh whatever internal configuration is not {@code final}
-	 */
+	/// <summary>Refresh whatever internal configuration is not <c>final</c></summary>
 	protected internal virtual void RefreshConfiguration() {
 		lock (random) {
 			// re-keying configuration
@@ -512,15 +481,16 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Abstract method for processing incoming decoded packets. The given buffer will hold the decoded packet, starting
-	 * from the command byte at the read position.
-	 *
-	 * @param  buffer    The {@link Buffer} containing the packet - it may be re-used to generate the response once
-	 *                   request has been decoded
-	 * @throws Exception if an exception occurs while handling this packet.
-	 * @see              #doHandleMessage(Buffer)
-	 */
+	/// <summary>
+	/// Abstract method for processing incoming decoded packets. The given buffer will hold the decoded packet, starting
+	/// from the command byte at the read position.
+	/// </summary>
+	/// <param name="buffer">
+	/// The <see cref="Buffer"/> containing the packet - it may be re-used to generate the response once
+	///                   request has been decoded
+	/// </param>
+	/// <exception cref="System.Exception">if an exception occurs while handling this packet.</exception>
+	/// <seealso cref="AbstractSession.DoHandleMessage"/>
 	protected internal virtual void HandleMessage(Buffer buffer) {
 		try {
 			ThreadUtils.RunAsInternal<object>(new CallableLambda<object>(() => {
@@ -660,13 +630,12 @@ public abstract class AbstractSession : SessionHelper {
 		return true;
 	}
 
-	/*
-	 * Compares the specified {@link KexProposalOption} option value for client vs. server
-	 *
-	 * @param  option The option to check
-	 * @return        {@code null} if option is equal, otherwise a key/value pair where key=client option value and
-	 *                value=the server-side one
-	 */
+	/// <summary>Compares the specified <see cref="KexProposalOption"/> option value for client vs. server</summary>
+	/// <param name="option">The option to check</param>
+	/// <returns>
+	/// <c>null</c> if option is equal, otherwise a key/value pair where key=client option value and
+	///                value=the server-side one
+	/// </returns>
 	protected internal virtual Map.Entry<string, string> ComparePreferredKexProposalOption(KexProposalOption option) {
 		string[] clientPreferences = GenericUtils.Split(clientProposal.Get(option), ',');
 		string clientValue = GenericUtils.IsEmpty<string>(clientPreferences) ? null : clientPreferences[0];
@@ -678,12 +647,11 @@ public abstract class AbstractSession : SessionHelper {
 		return null;
 	}
 
-	/*
-	 * Send a message to put new keys into use.
-	 *
-	 * @return           An {@link IoWriteFuture} that can be used to wait and check the result of sending the packet
-	 * @throws Exception if an error occurs sending the message
-	 */
+	/// <summary>Send a message to put new keys into use.</summary>
+	/// <returns>
+	/// An <see cref="IoWriteFuture"/> that can be used to wait and check the result of sending the packet
+	/// </returns>
+	/// <exception cref="System.Exception">if an error occurs sending the message</exception>
 	protected internal virtual IoWriteFuture SendNewKeys() {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendNewKeys({}) Send SSH_MSG_NEWKEYS", this);
@@ -1367,16 +1335,15 @@ public abstract class AbstractSession : SessionHelper {
 		return buffer;
 	}
 
-	/*
-	 * Makes sure that the buffer used for output is not {@code null} or one of the session's internal ones used for
-	 * decoding and uncompressing
-	 *
-	 * @param  <B>                      The {@link Buffer} type being validated
-	 * @param  cmd                      The most likely command this buffer refers to (not guaranteed to be correct)
-	 * @param  buffer                   The buffer to be examined
-	 * @return                          The validated target instance - default same as input
-	 * @throws IllegalArgumentException if any of the conditions is violated
-	 */
+	/// <summary>
+	/// Makes sure that the buffer used for output is not <c>null</c> or one of the session's internal ones used for
+	/// decoding and uncompressing
+	/// </summary>
+	/// <typeparam name="B">The <see cref="Buffer"/> type being validated</typeparam>
+	/// <param name="cmd">The most likely command this buffer refers to (not guaranteed to be correct)</param>
+	/// <param name="buffer">The buffer to be examined</param>
+	/// <returns>The validated target instance - default same as input</returns>
+	/// <exception cref="System.ArgumentException">if any of the conditions is violated</exception>
 	protected internal virtual B ValidateTargetBuffer<B>(int cmd, B buffer) where B : Buffer {
 		ValidateUtils.CheckNotNull<B>(buffer, "No target buffer to examine for command=%d", cmd);
 		ValidateUtils.CheckTrue((object)buffer != (object)decoderBuffer, "Not allowed to use the internal decoder buffer for command=%d", cmd);
@@ -1384,16 +1351,17 @@ public abstract class AbstractSession : SessionHelper {
 		return buffer;
 	}
 
-	/*
-	 * Encode a buffer into the SSH protocol. <B>Note:</B> This method must be called inside a {@code synchronized}
-	 * block using {@code encodeLock}.
-	 *
-	 * @param  buffer      the buffer to encode
-	 * @return             The encoded buffer - may be different than original if input buffer does not have enough room
-	 *                     for {@link SshConstants#SSH_PACKET_HEADER_LEN}, in which case a substitute buffer will be
-	 *                     created and used.
-	 * @throws IOException if an exception occurs during the encoding process
-	 */
+	/// <summary>
+	/// Encode a buffer into the SSH protocol. Note: This method must be called inside a <c>synchronized</c>
+	/// block using <c>encodeLock</c>.
+	/// </summary>
+	/// <param name="buffer">the buffer to encode</param>
+	/// <returns>
+	/// The encoded buffer - may be different than original if input buffer does not have enough room
+	///                     for <see cref="SshConstants.SSH_PACKET_HEADER_LEN"/>, in which case a substitute buffer will be
+	///                     created and used.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an exception occurs during the encoding process</exception>
 	protected internal virtual Buffer Encode(Buffer buffer) {
 		try {
 			// Check that the packet has some free space for the header
@@ -1514,11 +1482,8 @@ public abstract class AbstractSession : SessionHelper {
 		outBlocksCount.AddAndGet(JavaMath.Max(1, blocksCount));
 	}
 
-	/*
-	 * Decode the incoming buffer and handle packets as needed.
-	 *
-	 * @throws Exception If failed to decode
-	 */
+	/// <summary>Decode the incoming buffer and handle packets as needed.</summary>
+	/// <exception cref="System.Exception">If failed to decode</exception>
 	protected internal virtual void Decode() {
 		// Decoding loop
 		for (; ; ) {
@@ -1691,24 +1656,24 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Read the other side identification. This method is specific to the client or server side, but both should call
-	 * {@link #doReadIdentification(Buffer, boolean)} and store the result in the needed property.
-	 *
-	 * @param  buffer    The {@link Buffer} containing the remote identification
-	 * @return           <code>true</code> if the identification has been fully read or <code>false</code> if more data
-	 *                   is needed
-	 * @throws Exception if an error occurs such as a bad protocol version or unsuccessful KEX was involved
-	 */
+	/// <summary>
+	/// Read the other side identification. This method is specific to the client or server side, but both should call
+	/// <see cref="SessionHelper.DoReadIdentification"/> and store the result in the needed property.
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> containing the remote identification</param>
+	/// <returns>
+	/// <c>true</c> if the identification has been fully read or <c>false</c> if more data
+	///                   is needed
+	/// </returns>
+	/// <exception cref="System.Exception">if an error occurs such as a bad protocol version or unsuccessful KEX was involved</exception>
 	protected internal abstract bool ReadIdentification(Buffer buffer);
 
-	/*
-	 * Send the key exchange initialization packet. This packet contains random data along with our proposal.
-	 *
-	 * @param  proposal  our proposal for key exchange negotiation
-	 * @return           the sent packet data which must be kept for later use when deriving the session keys
-	 * @throws Exception if an error occurred sending the packet
-	 */
+	/// <summary>
+	/// Send the key exchange initialization packet. This packet contains random data along with our proposal.
+	/// </summary>
+	/// <param name="proposal">our proposal for key exchange negotiation</param>
+	/// <returns>the sent packet data which must be kept for later use when deriving the session keys</returns>
+	/// <exception cref="System.Exception">if an error occurred sending the packet</exception>
 	protected internal virtual byte[] SendKexInit(Map<KexProposalOption, string> proposal) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
@@ -1749,14 +1714,11 @@ public abstract class AbstractSession : SessionHelper {
 		return data;
 	}
 
-	/*
-	 * Receive the remote key exchange init message. The packet data is returned for later use.
-	 *
-	 * @param  buffer    the {@link Buffer} containing the key exchange init packet
-	 * @param  proposal  the remote proposal to fill
-	 * @return           the packet data
-	 * @throws Exception If failed to handle the message
-	 */
+	/// <summary>Receive the remote key exchange init message. The packet data is returned for later use.</summary>
+	/// <param name="buffer">the <see cref="Buffer"/> containing the key exchange init packet</param>
+	/// <param name="proposal">the remote proposal to fill</param>
+	/// <returns>the packet data</returns>
+	/// <exception cref="System.Exception">If failed to handle the message</exception>
 	protected internal virtual byte[] ReceiveKexInit(Buffer buffer, Map<KexProposalOption, string> proposal) {
 		// Recreate the packet payload which will be needed at a later time
 		byte[] d = buffer.Array();
@@ -1810,13 +1772,12 @@ public abstract class AbstractSession : SessionHelper {
 		return dataShrinked;
 	}
 
-	/*
-	 * Prepares the new ciphers, macs and compression algorithms according to the negotiated server and client proposals
-	 * and stores them in {@link #inSettings} and {@link #outSettings}. The new settings do not take effect yet; use
-	 * {@link #setInputEncoding()} or {@link #setOutputEncoding()} for that.
-	 *
-	 * @throws Exception if an error occurs
-	 */
+	/// <summary>
+	/// Prepares the new ciphers, macs and compression algorithms according to the negotiated server and client proposals
+	/// and stores them in <see cref="AbstractSession.inSettings"/> and <see cref="AbstractSession.outSettings"/>. The new settings do not take effect yet; use
+	/// <see cref="AbstractSession.SetInputEncoding"/> or <see cref="AbstractSession.SetOutputEncoding"/> for that.
+	/// </summary>
+	/// <exception cref="System.Exception">if an error occurs</exception>
 	protected internal virtual void PrepareNewKeys() {
 		byte[] k = kex.K;
 		byte[] h = kex.H;
@@ -1906,12 +1867,11 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Installs the current prepared {@link #outSettings} so that they are effective and will be applied to any future
-	 * outgoing packet. Clears {@link #outSettings}.
-	 *
-	 * @throws Exception on errors
-	 */
+	/// <summary>
+	/// Installs the current prepared <see cref="AbstractSession.outSettings"/> so that they are effective and will be applied to any future
+	/// outgoing packet. Clears <see cref="AbstractSession.outSettings"/>.
+	/// </summary>
+	/// <exception cref="System.Exception">on errors</exception>
 	protected internal virtual void SetOutputEncoding() {
 		if (strictKex) {
 			if (log.IsDebugEnabled()) {
@@ -1938,12 +1898,11 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Installs the current prepared {@link #inSettings} so that they are effective and will be applied to any future
-	 * incoming packet. Clears {@link #inSettings}.
-	 *
-	 * @throws Exception on errors
-	 */
+	/// <summary>
+	/// Installs the current prepared <see cref="AbstractSession.inSettings"/> so that they are effective and will be applied to any future
+	/// incoming packet. Clears <see cref="AbstractSession.inSettings"/>.
+	/// </summary>
+	/// <exception cref="System.Exception">on errors</exception>
 	protected internal virtual void SetInputEncoding() {
 		if (strictKex) {
 			if (log.IsDebugEnabled()) {
@@ -1971,14 +1930,11 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Compute the number of blocks after which we should re-key again. See RFC 4344.
-	 *
-	 * @param  inCipherBlockSize  block size of the input cipher
-	 * @param  outCipherBlockSize block size of the output cipher
-	 * @return                    the number of block after which re-keying occur at the latest
-	 * @see                       <a href= "https://tools.ietf.org/html/rfc4344#section-3.2">RFC 4344, section 3.2</a>
-	 */
+	/// <summary>Compute the number of blocks after which we should re-key again. See RFC 4344.</summary>
+	/// <param name="inCipherBlockSize">block size of the input cipher</param>
+	/// <param name="outCipherBlockSize">block size of the output cipher</param>
+	/// <returns>the number of block after which re-keying occur at the latest</returns>
+	/// <seealso href="https://tools.ietf.org/html/rfc4344#section-3.2"/>
 	protected internal virtual long DetermineRekeyBlockLimit(int inCipherBlockSize, int outCipherBlockSize) {
 		// see https://tools.ietf.org/html/rfc4344#section-3.2
 		// select the lowest cipher size
@@ -2010,18 +1966,21 @@ public abstract class AbstractSession : SessionHelper {
 		return rekeyBlocksLimit;
 	}
 
-	/*
-	 * Send a {@code SSH_MSG_UNIMPLEMENTED} packet. This packet should contain the sequence id of the unsupported
-	 * packet: this number is assumed to be the last packet received.
-	 *
-	 * @param  cmd       The un-implemented command value
-	 * @param  buffer    The {@link Buffer} that contains the command. <b>Note:</b> the buffer's read position is just
-	 *                   beyond the command.
-	 * @return           An {@link IoWriteFuture} that can be used to wait for packet write completion - {@code null} if
-	 *                   the registered {@link ReservedSessionMessagesHandler} decided to handle the command internally
-	 * @throws Exception if an error occurred while handling the packet.
-	 * @see              #sendNotImplemented(long)
-	 */
+	/// <summary>
+	/// Send a <c>SSH_MSG_UNIMPLEMENTED</c> packet. This packet should contain the sequence id of the unsupported
+	/// packet: this number is assumed to be the last packet received.
+	/// </summary>
+	/// <param name="cmd">The un-implemented command value</param>
+	/// <param name="buffer">
+	/// The <see cref="Buffer"/> that contains the command. Note: the buffer's read position is just
+	///                   beyond the command.
+	/// </param>
+	/// <returns>
+	/// An <see cref="IoWriteFuture"/> that can be used to wait for packet write completion - <c>null</c> if
+	///                   the registered <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler"/> decided to handle the command internally
+	/// </returns>
+	/// <exception cref="System.Exception">if an error occurred while handling the packet.</exception>
+	/// <seealso cref="SessionHelper.SendNotImplemented"/>
 	protected internal virtual IoWriteFuture NotImplemented(int cmd, Buffer buffer) {
 		if (DoInvokeUnimplementedMessageHandler(cmd, buffer)) {
 			return null;
@@ -2029,15 +1988,14 @@ public abstract class AbstractSession : SessionHelper {
 		return SendNotImplemented(seqi - 1L);
 	}
 
-	/*
-	 * Given a KEX proposal and a {@link KexProposalOption}, removes all occurrences of a value from a comma-separated
-	 * value list.
-	 *
-	 * @param  options  {@link Map} holding the Kex proposal
-	 * @param  option   {@link KexProposalOption} to modify
-	 * @param  toRemove value to remove
-	 * @return          {@code true} if the option contained the value (and it was removed); {@code false} otherwise
-	 */
+	/// <summary>
+	/// Given a KEX proposal and a <see cref="KexProposalOption"/>, removes all occurrences of a value from a comma-separated
+	/// value list.
+	/// </summary>
+	/// <param name="options"><c>Map</c> holding the Kex proposal</param>
+	/// <param name="option"><see cref="KexProposalOption"/> to modify</param>
+	/// <param name="toRemove">value to remove</param>
+	/// <returns><c>true</c> if the option contained the value (and it was removed); <c>false</c> otherwise</returns>
 	protected internal virtual bool RemoveValue(Map<KexProposalOption, string> options, KexProposalOption option, string toRemove) {
 		string val = options.Get(option);
 		Set<string> algorithms = new LinkedHashSet<string>(Arrays.AsList<string>(val.SplitRegex(",")));
@@ -2048,13 +2006,12 @@ public abstract class AbstractSession : SessionHelper {
 		return result;
 	}
 
-	/*
-	 * Compute the negotiated proposals by merging the client and server proposal. The negotiated proposal will also be
-	 * stored in the {@link #negotiationResult} property.
-	 *
-	 * @return           The negotiated options {@link Map}
-	 * @throws Exception If negotiation failed
-	 */
+	/// <summary>
+	/// Compute the negotiated proposals by merging the client and server proposal. The negotiated proposal will also be
+	/// stored in the <see cref="AbstractSession.negotiationResult"/> property.
+	/// </summary>
+	/// <returns>The negotiated options <c>Map</c></returns>
+	/// <exception cref="System.Exception">If negotiation failed</exception>
 	protected internal virtual Map<KexProposalOption, string> Negotiate() {
 		Map<KexProposalOption, string> c2sOptions = ClientKexProposals;
 		Map<KexProposalOption, string> s2cOptions = ServerKexProposals;
@@ -2217,12 +2174,9 @@ public abstract class AbstractSession : SessionHelper {
 		return guess;
 	}
 
-	/*
-	 * Indicates the reception of a {@code SSH_MSG_REQUEST_SUCCESS} message
-	 *
-	 * @param  buffer    The {@link Buffer} containing the message data
-	 * @throws Exception If failed to handle the message
-	 */
+	/// <summary>Indicates the reception of a <c>SSH_MSG_REQUEST_SUCCESS</c> message</summary>
+	/// <param name="buffer">The <see cref="Buffer"/> containing the message data</param>
+	/// <exception cref="System.Exception">If failed to handle the message</exception>
 	protected internal virtual void RequestSuccess(Buffer buffer) {
 		ResetIdleTimeout();
 		// Remove at end
@@ -2240,12 +2194,9 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Indicates the reception of a {@code SSH_MSG_REQUEST_FAILURE} message
-	 *
-	 * @param  buffer    The {@link Buffer} containing the message data
-	 * @throws Exception If failed to handle the message
-	 */
+	/// <summary>Indicates the reception of a <c>SSH_MSG_REQUEST_FAILURE</c> message</summary>
+	/// <param name="buffer">The <see cref="Buffer"/> containing the message data</param>
+	/// <exception cref="System.Exception">If failed to handle the message</exception>
 	protected internal virtual void RequestFailure(Buffer buffer) {
 		ResetIdleTimeout();
 		// Remove at end
@@ -2392,26 +2343,24 @@ public abstract class AbstractSession : SessionHelper {
 		return ValidateUtils.CheckNotNull<DefaultKeyExchangeFuture>(kexFutureHolder.Get(), "No current KEX future on state=%s", kexState);
 	}
 
-	/*
-	 * Checks if a re-keying is required and if so initiates it
-	 *
-	 * @return           A {@link KeyExchangeFuture} to wait for the initiated exchange or {@code null} if no need to
-	 *                   re-key or an exchange is already in progress
-	 * @throws Exception If failed load/generate the keys or send the request
-	 * @see              #isRekeyRequired()
-	 * @see              #requestNewKeysExchange()
-	 */
+	/// <summary>Checks if a re-keying is required and if so initiates it</summary>
+	/// <returns>
+	/// A <see cref="KeyExchangeFuture"/> to wait for the initiated exchange or <c>null</c> if no need to
+	///                   re-key or an exchange is already in progress
+	/// </returns>
+	/// <exception cref="System.Exception">If failed load/generate the keys or send the request</exception>
+	/// <seealso cref="AbstractSession.IsRekeyRequired"/>
+	/// <seealso cref="AbstractSession.RequestNewKeysExchange"/>
 	protected internal virtual KeyExchangeFuture CheckRekey() {
 		return IsRekeyRequired ? RequestNewKeysExchange() : null;
 	}
 
-	/*
-	 * Initiates a new keys exchange if one not already in progress
-	 *
-	 * @return           A {@link KeyExchangeFuture} to wait for the initiated exchange or {@code null} if an exchange
-	 *                   is already in progress
-	 * @throws Exception If failed to load/generate the keys or send the request
-	 */
+	/// <summary>Initiates a new keys exchange if one not already in progress</summary>
+	/// <returns>
+	/// A <see cref="KeyExchangeFuture"/> to wait for the initiated exchange or <c>null</c> if an exchange
+	///                   is already in progress
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to load/generate the keys or send the request</exception>
 	protected internal virtual KeyExchangeFuture RequestNewKeysExchange() {
 		bool kexRunning = kexHandler.UpdateState<bool?>(new SupplierLambda<bool?>(() => {
 			bool isRunning = !kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.DONE, global::SshdSharp.Common.Kex.KexState.INIT);
@@ -2611,17 +2560,14 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * @param seed The result of the KEXINIT handshake - required for correct session key establishment
-	 */
+	/// <param name="seed">The result of the KEXINIT handshake - required for correct session key establishment</param>
 	protected internal abstract void SetKexSeed(params byte[] seed);
 
-	/*
-	 * Indicates the the key exchange is completed and the exchanged keys can now be verified - e.g., client can verify
-	 * the server's key
-	 *
-	 * @throws IOException If validation failed
-	 */
+	/// <summary>
+	/// Indicates the the key exchange is completed and the exchanged keys can now be verified - e.g., client can verify
+	/// the server's key
+	/// </summary>
+	/// <exception cref="System.IO.IOException">If validation failed</exception>
 	protected internal abstract void CheckKeys();
 
 	protected internal virtual byte[] ReceiveKexInit(Buffer buffer) {
@@ -2642,25 +2588,21 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal abstract void ReceiveKexInit(Map<KexProposalOption, string> proposal, byte[] seed);
 
-	/*
-	 * Retrieve the SSH session from the I/O session. If the session has not been attached, an exception will be thrown
-	 *
-	 * @param  ioSession                       The {@link IoSession}
-	 * @return                                 The SSH session attached to the I/O session
-	 * @see                                    #getSession(IoSession, boolean)
-	 * @throws MissingAttachedSessionException if no attached SSH session
-	 */
+	/// <summary>
+	/// Retrieve the SSH session from the I/O session. If the session has not been attached, an exception will be thrown
+	/// </summary>
+	/// <param name="ioSession">The <see cref="global::SshdSharp.Common.Io.IoSession"/></param>
+	/// <returns>The SSH session attached to the I/O session</returns>
+	/// <seealso cref="AbstractSession.GetSession"/>
+	/// <exception cref="MissingAttachedSessionException">if no attached SSH session</exception>
 	public static AbstractSession GetSession(global::SshdSharp.Common.Io.IoSession ioSession) {
 		return GetSession(ioSession, false);
 	}
 
-	/*
-	 * Attach an SSH {@link AbstractSession} to the I/O session
-	 *
-	 * @param  ioSession                        The {@link IoSession}
-	 * @param  session                          The SSH session to attach
-	 * @throws MultipleAttachedSessionException If a previous session already attached
-	 */
+	/// <summary>Attach an SSH <see cref="AbstractSession"/> to the I/O session</summary>
+	/// <param name="ioSession">The <see cref="global::SshdSharp.Common.Io.IoSession"/></param>
+	/// <param name="session">The SSH session to attach</param>
+	/// <exception cref="MultipleAttachedSessionException">If a previous session already attached</exception>
 	public static void AttachSession(global::SshdSharp.Common.Io.IoSession ioSession, AbstractSession session) {
 		Objects.RequireNonNull<global::SshdSharp.Common.Io.IoSession>(ioSession, "No I/O session");
 		Objects.RequireNonNull<AbstractSession>(session, "No SSH session");
@@ -2670,16 +2612,17 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	/*
-	 * Retrieve the session SSH from the I/O session. If the session has not been attached and <tt>allowNull</tt> is
-	 * <code>false</code>, an exception will be thrown, otherwise a {@code null} will be returned.
-	 *
-	 * @param  ioSession                       The {@link IoSession}
-	 * @param  allowNull                       If <code>true</code>, a {@code null} value may be returned if no session
-	 *                                         is attached
-	 * @return                                 the session attached to the I/O session or {@code null}
-	 * @throws MissingAttachedSessionException if no attached session and <tt>allowNull=false</tt>
-	 */
+	/// <summary>
+	/// Retrieve the session SSH from the I/O session. If the session has not been attached and <c>allowNull</c> is
+	/// <c>false</c>, an exception will be thrown, otherwise a <c>null</c> will be returned.
+	/// </summary>
+	/// <param name="ioSession">The <see cref="global::SshdSharp.Common.Io.IoSession"/></param>
+	/// <param name="allowNull">
+	/// If <c>true</c>, a <c>null</c> value may be returned if no session
+	///                                         is attached
+	/// </param>
+	/// <returns>the session attached to the I/O session or <c>null</c></returns>
+	/// <exception cref="MissingAttachedSessionException">if no attached session and <c>allowNull=false</c></exception>
 	public static AbstractSession GetSession(global::SshdSharp.Common.Io.IoSession ioSession, bool allowNull) {
 		AbstractSession session = (AbstractSession)ioSession.GetAttribute(SESSION);
 		if ((session == null) && (!allowNull)) {
@@ -2688,9 +2631,7 @@ public abstract class AbstractSession : SessionHelper {
 		return session;
 	}
 
-	/*
-	 * Message encoding or decoding settings as determined at the end of a key exchange.
-	 */
+	/// <summary>Message encoding or decoding settings as determined at the end of a key exchange.</summary>
 	protected internal class MessageCodingSettings {
 		internal readonly Cipher cipher;
 
@@ -2723,14 +2664,13 @@ public abstract class AbstractSession : SessionHelper {
 			}
 		}
 
-		/*
-		 * Get the {@link Cipher}.
-		 *
-		 * @param  packetSequenceNumber SSH packet sequence number for initializing the cipher. Pass {@link #seqo} if
-		 *                              the cipher is to be used for output, {@link #seqi} otherwise.
-		 * @return                      the fully initialized cipher
-		 * @throws Exception            if the cipher cannot be initialized
-		 */
+		/// <summary>Get the <see cref="Cipher"/>.</summary>
+		/// <param name="packetSequenceNumber">
+		/// SSH packet sequence number for initializing the cipher. Pass <see cref="AbstractSession.seqo"/> if
+		///                              the cipher is to be used for output, <see cref="AbstractSession.seqi"/> otherwise.
+		/// </param>
+		/// <returns>the fully initialized cipher</returns>
+		/// <exception cref="System.Exception">if the cipher cannot be initialized</exception>
 		public virtual Cipher GetCipher(long packetSequenceNumber) {
 			InitCipher(packetSequenceNumber);
 			return cipher;

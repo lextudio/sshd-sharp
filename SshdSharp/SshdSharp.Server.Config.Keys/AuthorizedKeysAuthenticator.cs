@@ -29,17 +29,13 @@ using PublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticat
 using RejectAllPublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.RejectAllPublickeyAuthenticator;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Uses the authorized keys file to implement {@link PublickeyAuthenticator} while automatically re-loading the keys if
- * the file has changed when a new authentication request is received. <B>Note:</B> by default, the only validation of
- * the username is that it is not {@code null}/empty - see {@link #isValidUsername(String, ServerSession)}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Uses the authorized keys file to implement <see cref="PublickeyAuthenticator"/> while automatically re-loading the keys if
+/// the file has changed when a new authentication request is received. Note: by default, the only validation of
+/// the username is that it is not <c>null</c>/empty - see <see cref="AuthorizedKeysAuthenticator.IsValidUsername"/>
+/// </summary>
 public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthenticator {
-	/*
-	 * Standard OpenSSH authorized keys file name
-	 */
+	/// <summary>Standard OpenSSH authorized keys file name</summary>
 	public const string STD_AUTHORIZED_KEYS_FILENAME = "authorized_keys";
 
 	internal sealed class LazyDefaultAuthorizedKeysFileHolder {
@@ -119,21 +115,18 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 		return entries;
 	}
 
-	/*
-	 * @return The default {@link Path} location of the OpenSSH authorized keys file
-	 */
+	/// <returns>The default <c>Path</c> location of the OpenSSH authorized keys file</returns>
 	public static global::Sharpen.Path GetDefaultAuthorizedKeysFile() {
 		return AuthorizedKeysAuthenticator.LazyDefaultAuthorizedKeysFileHolder.KEYS_FILE;
 	}
 
-	/*
-	 * Reads read the contents of the default OpenSSH <code>authorized_keys</code> file
-	 *
-	 * @param  options     The {@link OpenOption}s to use when reading the file
-	 * @return             A {@link List} of all the {@link AuthorizedKeyEntry}-ies found there - or empty if file does
-	 *                     not exist
-	 * @throws IOException If failed to read keys from file
-	 */
+	/// <summary>Reads read the contents of the default OpenSSH <c>authorized_keys</c> file</summary>
+	/// <param name="options">The <c>OpenOption</c>s to use when reading the file</param>
+	/// <returns>
+	/// A <c>List</c> of all the <see cref="AuthorizedKeyEntry"/>-ies found there - or empty if file does
+	///                     not exist
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to read keys from file</exception>
 	public static List<AuthorizedKeyEntry> ReadDefaultAuthorizedKeys(params OpenOption[] options) {
 		global::Sharpen.Path keysFile = GetDefaultAuthorizedKeysFile();
 		if (Files.Exists(keysFile, IoUtils.EMPTY_LINK_OPTIONS)) {

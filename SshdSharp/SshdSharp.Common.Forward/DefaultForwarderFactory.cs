@@ -22,11 +22,7 @@ using Sharpen;
 using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
 
-/*
- * The default {@link ForwarderFactory} implementation.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>The default <see cref="ForwarderFactory"/> implementation.</summary>
 public class DefaultForwarderFactory : ForwarderFactory, PortForwardingEventListenerManager {
 	internal sealed class DefaultForwarderFactory_1 : DefaultForwarderFactory {
 		internal DefaultForwarderFactory_1() {

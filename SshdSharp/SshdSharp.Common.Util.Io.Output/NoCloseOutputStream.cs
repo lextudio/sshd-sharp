@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class NoCloseOutputStream : FilterOutputStream {
 	public NoCloseOutputStream(OutputStream @out) : base(@out) {
 	}

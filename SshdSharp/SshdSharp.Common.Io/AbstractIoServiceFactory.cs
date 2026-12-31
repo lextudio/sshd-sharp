@@ -25,9 +25,6 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
 using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFactory, FactoryManagerHolder, ExecutorServiceCarrier {
 	private global::SshdSharp.Common.Io.IoServiceEventListener eventListener;
 

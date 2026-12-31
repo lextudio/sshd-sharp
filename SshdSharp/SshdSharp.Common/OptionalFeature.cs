@@ -21,9 +21,6 @@ namespace SshdSharp.Common;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface OptionalFeature {
 	internal sealed class OptionalFeature_1 : OptionalFeature {
 		internal OptionalFeature_1() {

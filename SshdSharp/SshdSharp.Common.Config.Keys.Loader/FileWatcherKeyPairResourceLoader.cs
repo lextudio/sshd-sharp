@@ -28,12 +28,10 @@ using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Tracks a file containing {@link KeyPair}-s an re-loads it whenever a change has been sensed in the monitored file (if
- * it exists)
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Tracks a file containing <c>KeyPair</c>-s an re-loads it whenever a change has been sensed in the monitored file (if
+/// it exists)
+/// </summary>
 public class FileWatcherKeyPairResourceLoader : ModifiableFileWatcher, global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader {
 	protected internal readonly AtomicReference<Collection<KeyPair>> keysHolder = new AtomicReference<Collection<KeyPair>>(Collections.EmptyList<KeyPair>());
 

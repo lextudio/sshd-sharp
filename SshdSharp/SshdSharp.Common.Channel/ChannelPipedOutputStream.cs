@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class ChannelPipedOutputStream : OutputStream, global::Sharpen.Channel {
 	private readonly ChannelPipedSink sink;
 

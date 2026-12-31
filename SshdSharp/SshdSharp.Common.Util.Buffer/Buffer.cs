@@ -33,82 +33,62 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPublicKey;
 
-/*
- * Provides an abstract message buffer for encoding SSH messages
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides an abstract message buffer for encoding SSH messages</summary>
 public abstract class Buffer : Readable {
 	protected internal readonly byte[] workBuf = new byte[Long.BYTES];
 
 	protected internal Buffer() {
 	}
 
-	/*
-	 * @return Current reading position
-	 */
+	/// <returns>Current reading position</returns>
 	public abstract int Rpos();
 
-	/*
-	 * @param rpos Set current reading position
-	 */
+	/// <param name="rpos">Set current reading position</param>
 	public abstract void Rpos(int rpos);
 
-	/*
-	 * @return Current writing position
-	 */
+	/// <returns>Current writing position</returns>
 	public abstract int Wpos();
 
-	/*
-	 * @param wpos Set current writing position - <B>Note:</B> if necessary, the underlying data buffer will be
-	 *             increased so as to allow writing from the new position
-	 */
+	/// <param name="wpos">
+	/// Set current writing position - Note: if necessary, the underlying data buffer will be
+	///             increased so as to allow writing from the new position
+	/// </param>
 	public abstract void Wpos(int wpos);
 
-	/*
-	 * @return Number of bytes that can still be written without re-sizing the internal buffer
-	 */
+	/// <returns>Number of bytes that can still be written without re-sizing the internal buffer</returns>
 	public abstract int Capacity();
 
-	/*
-	 * @return The <U>raw</U> underlying data bytes
-	 */
+	/// <returns>The raw underlying data bytes</returns>
 	public abstract byte[] Array();
 
-	/*
-	 * @return The bytes consumed so far
-	 */
+	/// <summary>The bytes consumed so far</summary>
+	/// <value>The bytes consumed so far</value>
 	public abstract byte[] BytesConsumed { get; }
 
-	/*
-	 * @return The bytes consumed since the given position
-	 */
+	/// <returns>The bytes consumed since the given position</returns>
 	public abstract byte[] GetBytesConsumed(int from);
 
-	/*
-	 * @param  pos A position in the <U>raw</U> underlying data bytes
-	 * @return     The byte at the specified position without changing the current {@link #rpos() read position}.
-	 *             <B>Note:</B> no validation is made whether the position lies within array boundaries
-	 */
+	/// <param name="pos">A position in the raw underlying data bytes</param>
+	/// <returns>
+	/// The byte at the specified position without changing the current <see cref="Buffer.Rpos">read position</see>.
+	///             Note: no validation is made whether the position lies within array boundaries
+	/// </returns>
 	public virtual byte RawByte(int pos) {
 		byte[] data = Array();
 		return data[pos];
 	}
 
-	/*
-	 * @param  pos A position in the <U>raw</U> underlying data bytes
-	 * @return     The unsigned 32 bit integer at the specified position without changing the current {@link #rpos()
-	 *             read position}. <B>Note:</B> no validation is made whether the position and the required extra 4
-	 *             bytes lie within array boundaries
-	 */
+	/// <param name="pos">A position in the raw underlying data bytes</param>
+	/// <returns>
+	/// The unsigned 32 bit integer at the specified position without changing the current <see cref="Buffer.Rpos">read position</see>. Note: no validation is made whether the position and the required extra 4
+	///             bytes lie within array boundaries
+	/// </returns>
 	public virtual long RawUInt(int pos) {
 		byte[] data = Array();
 		return BufferUtils.GetUInt(data, pos, Integer.BYTES);
 	}
 
-	/*
-	 * &quot;Shift&quot; the internal data so that reading starts from position zero.
-	 */
+	/// <summary>&quot;Shift&quot; the internal data so that reading starts from position zero.</summary>
 	public abstract void Compact();
 
 	public virtual byte[] CompactData {
@@ -125,22 +105,16 @@ public abstract class Buffer : Readable {
 		}
 	}
 
-	/*
-	 * Reset read/write positions to zero - <B>Note:</B> zeroes any previously existing data
-	 *
-	 * @return Reference to this buffer
-	 * @see    #clear(boolean)
-	 */
+	/// <summary>Reset read/write positions to zero - Note: zeroes any previously existing data</summary>
+	/// <returns>Reference to this buffer</returns>
+	/// <seealso cref="Buffer.Clear"/>
 	public virtual Buffer Clear() {
 		return Clear(true);
 	}
 
-	/*
-	 * Reset read/write positions to zero
-	 *
-	 * @param  wipeData Whether to zero any previously existing data
-	 * @return          Reference to this buffer
-	 */
+	/// <summary>Reset read/write positions to zero</summary>
+	/// <param name="wipeData">Whether to zero any previously existing data</param>
+	/// <returns>Reference to this buffer</returns>
 	public abstract Buffer Clear(bool wipeData);
 
 	public virtual bool IsValidMessageStructure(params System.Type[] fieldTypes) {
@@ -286,21 +260,18 @@ public abstract class Buffer : Readable {
 		return GetByte() != 0;
 	}
 
-	/*
-	 * @return Reads a UTF-8 encoded string
-	 */
+	/// <returns>Reads a UTF-8 encoded string</returns>
 	public virtual string GetString() {
 		return GetString(StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * According to <A HREF="https://tools.ietf.org/html/rfc4251#page-10">RFC 4251</A>:
-	 *
-	 * A name-list is represented as a uint32 containing its length (number of bytes that follow) followed by a
-	 * comma-separated list of zero or more names.
-	 *
-	 * @return The parsed result
-	 */
+	/// <summary>
+	/// According to RFC 4251:
+	///
+	/// A name-list is represented as a uint32 containing its length (number of bytes that follow) followed by a
+	/// comma-separated list of zero or more names.
+	/// </summary>
+	/// <returns>The parsed result</returns>
 	public virtual List<string> GetNameList() {
 		return GetNameList(StandardCharsets.UTF_8);
 	}
@@ -313,13 +284,10 @@ public abstract class Buffer : Readable {
 		return GetNameList(StandardCharsets.UTF_8, separator);
 	}
 
-	/*
-	 * Parses a string that contains values separated by a delimiter
-	 *
-	 * @param  charset   The {@link Charset} to use to read the string
-	 * @param  separator The separator
-	 * @return           A {@link List} of the parsed values
-	 */
+	/// <summary>Parses a string that contains values separated by a delimiter</summary>
+	/// <param name="charset">The <c>Charset</c> to use to read the string</param>
+	/// <param name="separator">The separator</param>
+	/// <returns>A <c>List</c> of the parsed values</returns>
 	public virtual List<string> GetNameList(Charset charset, char separator) {
 		string list = GetString(charset);
 		string[] values = GenericUtils.Split(list, separator);
@@ -330,21 +298,19 @@ public abstract class Buffer : Readable {
 		return GetCertificateOptions(StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * According to <A HREF=
-	 * "https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.certkeys#L221-L319">PROTOCOL.certkeys</A>:
-	 *
-	 * Critical Options is a set of bytes that is
-	 *
-	 * [overall length][name(string)][[length of buffer][[length of string][data(string)]]]...
-	 *
-	 * Where each Certificate Option is encoded as a name (string) and buffer of data (string packed in a buffer)
-	 *
-	 * Then the entire name (string) + data (buffer) are added as bytes (which will get a length prefix)
-	 *
-	 * @param  charset {@link Charset} to use for converting bytes to characters
-	 * @return         the parsed result, never {@code null}, but possibly empty
-	 */
+	/// <summary>
+	/// According to PROTOCOL.certkeys:
+	///
+	/// Critical Options is a set of bytes that is
+	///
+	/// [overall length][name(string)][[length of buffer][[length of string][data(string)]]]...
+	///
+	/// Where each Certificate Option is encoded as a name (string) and buffer of data (string packed in a buffer)
+	///
+	/// Then the entire name (string) + data (buffer) are added as bytes (which will get a length prefix)
+	/// </summary>
+	/// <param name="charset"><c>Charset</c> to use for converting bytes to characters</param>
+	/// <returns>the parsed result, never <c>null</c>, but possibly empty</returns>
 	public virtual List<OpenSshCertificate.CertificateOption> GetCertificateOptions(Charset charset) {
 		List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>();
 		if (Available() > 0) {
@@ -364,26 +330,26 @@ public abstract class Buffer : Readable {
 		return list;
 	}
 
-	/*
-	 * @param  usePrependedLength If {@code true} then there is a 32-bit value indicating the number of strings to read.
-	 *                            Otherwise, the method will use a &quot;greedy&quot; reading of strings while more data
-	 *                            available.
-	 * @return                    A {@link Collection} of the read strings
-	 * @see                       #getStringList(boolean, Charset)
-	 */
+	/// <param name="usePrependedLength">
+	/// If <c>true</c> then there is a 32-bit value indicating the number of strings to read.
+	///                            Otherwise, the method will use a &quot;greedy&quot; reading of strings while more data
+	///                            available.
+	/// </param>
+	/// <returns>A <c>Collection</c> of the read strings</returns>
+	/// <seealso cref="Buffer.GetStringList"/>
 	public virtual Collection<string> GetStringList(bool usePrependedLength) {
 		return GetStringList(usePrependedLength, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  usePrependedLength If {@code true} then there is a 32-bit value indicating the number of strings to read.
-	 *                            Otherwise, the method will use a &quot;greedy&quot; reading of strings while more data
-	 *                            available.
-	 * @param  charset            The {@link Charset} to use for the strings
-	 * @return                    A {@link Collection} of the read strings
-	 * @see                       #getStringList(int, Charset)
-	 * @see                       #getAvailableStrings()
-	 */
+	/// <param name="usePrependedLength">
+	/// If <c>true</c> then there is a 32-bit value indicating the number of strings to read.
+	///                            Otherwise, the method will use a &quot;greedy&quot; reading of strings while more data
+	///                            available.
+	/// </param>
+	/// <param name="charset">The <c>Charset</c> to use for the strings</param>
+	/// <returns>A <c>Collection</c> of the read strings</returns>
+	/// <seealso cref="Buffer.GetStringList"/>
+	/// <seealso cref="Buffer.GetAvailableStrings"/>
 	public virtual Collection<string> GetStringList(bool usePrependedLength, Charset charset) {
 		if (usePrependedLength) {
 			int count = GetInt();
@@ -394,20 +360,16 @@ public abstract class Buffer : Readable {
 		}
 	}
 
-	/*
-	 * @return The remaining data as a list of strings
-	 * @see    #getAvailableStrings(Charset)
-	 */
+	/// <returns>The remaining data as a list of strings</returns>
+	/// <seealso cref="Buffer.GetAvailableStrings"/>
 	public virtual Collection<string> GetAvailableStrings() {
 		return GetAvailableStrings(StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  charset The {@link Charset} to use for the strings
-	 * @return         The remaining data as a list of strings
-	 * @see            #available()
-	 * @see            #getString(Charset)
-	 */
+	/// <param name="charset">The <c>Charset</c> to use for the strings</param>
+	/// <returns>The remaining data as a list of strings</returns>
+	/// <seealso cref="Readable.Available"/>
+	/// <seealso cref="Buffer.GetString"/>
 	public virtual Collection<string> GetAvailableStrings(Charset charset) {
 		Collection<string> list = new LinkedList<string>();
 		while (Available() > 0) {
@@ -417,21 +379,17 @@ public abstract class Buffer : Readable {
 		return list;
 	}
 
-	/*
-	 * @param  count The <U>exact</U> number of strings to read - can be zero
-	 * @return       A {@link List} with the specified number of strings
-	 * @see          #getStringList(int, Charset)
-	 */
+	/// <param name="count">The exact number of strings to read - can be zero</param>
+	/// <returns>A <c>List</c> with the specified number of strings</returns>
+	/// <seealso cref="Buffer.GetStringList"/>
 	public virtual List<string> GetStringList(int count) {
 		return GetStringList(count, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  count   The <U>exact</U> number of strings to read - can be zero
-	 * @param  charset The {@link Charset} of the strings
-	 * @return         A {@link List} with the specified number of strings
-	 * @see            #getString(Charset)
-	 */
+	/// <param name="count">The exact number of strings to read - can be zero</param>
+	/// <param name="charset">The <c>Charset</c> of the strings</param>
+	/// <returns>A <c>List</c> with the specified number of strings</returns>
+	/// <seealso cref="Buffer.GetString"/>
 	public virtual List<string> GetStringList(int count, Charset charset) {
 		if ((count < 0) || (count > SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT)) {
 			throw new System.IndexOutOfRangeException("Illogical string list length: " + count);
@@ -447,12 +405,9 @@ public abstract class Buffer : Readable {
 		return list;
 	}
 
-	/*
-	 * Reads a string using a given charset.
-	 *
-	 * @param  charset The {@link Charset} to use for the string bytes
-	 * @return         The read string
-	 */
+	/// <summary>Reads a string using a given charset.</summary>
+	/// <param name="charset">The <c>Charset</c> to use for the string bytes</param>
+	/// <returns>The read string</returns>
 	public abstract string GetString(Charset charset);
 
 	public virtual BigInteger GetMPInt() {
@@ -484,12 +439,12 @@ public abstract class Buffer : Readable {
 		return GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.DEFAULT);
 	}
 
-	/*
-	 * @param  parser       A {@link BufferPublicKeyParser} to extract the key from the buffer - never {@code null}
-	 * @return              The extracted {@link PublicKey} - may be {@code null} if the parser so decided
-	 * @throws SshException If failed to extract the key
-	 * @see                 #getRawPublicKey(BufferPublicKeyParser)
-	 */
+	/// <param name="parser">
+	/// A <see cref="global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser{PUB}"/> to extract the key from the buffer - never <c>null</c>
+	/// </param>
+	/// <returns>The extracted <c>PublicKey</c> - may be <c>null</c> if the parser so decided</returns>
+	/// <exception cref="SshException">If failed to extract the key</exception>
+	/// <seealso cref="Buffer.GetRawPublicKey"/>
 	public virtual PublicKey GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) {
 		int ow = Wpos();
 		int len = EnsureAvailable(GetInt());
@@ -509,11 +464,11 @@ public abstract class Buffer : Readable {
 		return GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.DEFAULT);
 	}
 
-	/*
-	 * @param  parser       A {@link BufferPublicKeyParser} to extract the key from the buffer - never {@code null}
-	 * @return              The extracted {@link PublicKey} - may be {@code null} if the parser so decided
-	 * @throws SshException If failed to extract the key
-	 */
+	/// <param name="parser">
+	/// A <see cref="global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser{PUB}"/> to extract the key from the buffer - never <c>null</c>
+	/// </param>
+	/// <returns>The extracted <c>PublicKey</c> - may be <c>null</c> if the parser so decided</returns>
+	/// <exception cref="SshException">If failed to extract the key</exception>
 	public virtual PublicKey GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) {
 		Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey>>(parser, "No key data parser");
 		try {
@@ -598,13 +553,10 @@ public abstract class Buffer : Readable {
 		return new KeyPair(pubKey, privKey);
 	}
 
-	/*
-	 * Makes sure the buffer contains enough data to accommodate the requested length
-	 *
-	 * @param  reqLen          Requested data in bytes
-	 * @return                 Same as input if validation successful
-	 * @throws BufferException If negative length or beyond available requested
-	 */
+	/// <summary>Makes sure the buffer contains enough data to accommodate the requested length</summary>
+	/// <param name="reqLen">Requested data in bytes</param>
+	/// <returns>Same as input if validation successful</returns>
+	/// <exception cref="BufferException">If negative length or beyond available requested</exception>
 	public virtual int EnsureAvailable(int reqLen) {
 		if (reqLen < 0) {
 			throw new BufferException("Bad item length: " + reqLen);
@@ -625,13 +577,12 @@ public abstract class Buffer : Readable {
 		PutRawBytes(workBuf, 0, Byte.BYTES);
 	}
 
-	/*
-	 * Checks if the <tt>buffer</tt> argument is an array of bytes, a {@link Readable} instance or a {@link ByteBuffer}
-	 * and invokes the appropriate {@code putXXX} method. If {@code null} then puts an empty byte array value
-	 *
-	 * @param buffer The buffered data object to inspect
-	 * @see          #putBufferedData(Object)
-	 */
+	/// <summary>
+	/// Checks if the <c>buffer</c> argument is an array of bytes, a <see cref="Readable"/> instance or a <c>ByteBuffer</c>
+	/// and invokes the appropriate <c>putXXX</c> method. If <c>null</c> then puts an empty byte array value
+	/// </summary>
+	/// <param name="buffer">The buffered data object to inspect</param>
+	/// <seealso cref="Buffer.PutBufferedData"/>
 	public virtual void PutOptionalBufferedData(object buffer) {
 		if (buffer == null) {
 			PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
@@ -641,13 +592,12 @@ public abstract class Buffer : Readable {
 		}
 	}
 
-	/*
-	 * Checks if the <tt>buffer</tt> argument is an array of bytes, a {@link Readable} instance or a {@link ByteBuffer}
-	 * and invokes the appropriate {@code putXXX} method.
-	 *
-	 * @param  buffer                   The (never {@code null}) buffer object to put
-	 * @throws IllegalArgumentException If <tt>buffer</tt> is none of the supported types
-	 */
+	/// <summary>
+	/// Checks if the <c>buffer</c> argument is an array of bytes, a <see cref="Readable"/> instance or a <c>ByteBuffer</c>
+	/// and invokes the appropriate <c>putXXX</c> method.
+	/// </summary>
+	/// <param name="buffer">The (never <c>null</c>) buffer object to put</param>
+	/// <exception cref="System.ArgumentException">If <c>buffer</c> is none of the supported types</exception>
 	public virtual void PutBufferedData(object buffer) {
 		Objects.RequireNonNull<object>(buffer, "No buffered data to encode");
 		if (buffer is byte[]) {
@@ -672,11 +622,8 @@ public abstract class Buffer : Readable {
 
 	public abstract void PutBuffer(ByteBuffer buffer);
 
-	/*
-	 * Writes 16 bits
-	 *
-	 * @param i The 16-bit value
-	 */
+	/// <summary>Writes 16 bits</summary>
+	/// <param name="i">The 16-bit value</param>
 	public virtual void PutShort(int i) {
 		EnsureCapacity(Short.BYTES);
 		workBuf[0] = (byte)(i >> 8);
@@ -691,11 +638,8 @@ public abstract class Buffer : Readable {
 		PutRawBytes(workBuf, 0, Integer.BYTES);
 	}
 
-	/*
-	 * Writes 32 bits
-	 *
-	 * @param i The 32-bit value
-	 */
+	/// <summary>Writes 32 bits</summary>
+	/// <param name="i">The 32-bit value</param>
 	public virtual void PutUInt(long i) {
 		BufferUtils.ValidateUint32Value(i, "Invalid UINT32 value: %d");
 		EnsureCapacity(Integer.BYTES);
@@ -703,11 +647,8 @@ public abstract class Buffer : Readable {
 		PutRawBytes(workBuf, 0, Integer.BYTES);
 	}
 
-	/*
-	 * Writes 64 bits
-	 *
-	 * @param i The 64-bit value
-	 */
+	/// <summary>Writes 64 bits</summary>
+	/// <param name="i">The 64-bit value</param>
 	public virtual void PutLong(long i) {
 		EnsureCapacity(Long.BYTES);
 		workBuf[0] = (byte)(i >> 56);
@@ -725,12 +666,11 @@ public abstract class Buffer : Readable {
 		PutByte(b ? unchecked((byte)(1)) : unchecked((byte)(0)));
 	}
 
-	/*
-	 * Adds the bytes to the buffer and wipes the data from the input buffer <U>after</U> having added it - useful for
-	 * sensitive information such as password
-	 *
-	 * @param b The buffer to add - OK if {@code null}
-	 */
+	/// <summary>
+	/// Adds the bytes to the buffer and wipes the data from the input buffer after having added it - useful for
+	/// sensitive information such as password
+	/// </summary>
+	/// <param name="b">The buffer to add - OK if <c>null</c></param>
 	public virtual void PutAndWipeBytes(byte[] b) {
 		PutAndWipeBytes(b, 0, NumberUtils.Length(b));
 	}
@@ -751,27 +691,25 @@ public abstract class Buffer : Readable {
 		PutRawBytes(b, off, len);
 	}
 
-	/*
-	 * Encodes the {@link Objects#toString(Object, String) toString} value of each member.
-	 *
-	 * @param objects       The objects to be encoded in the buffer - OK if {@code null}/empty
-	 * @param prependLength If {@code true} then the list is preceded by a 32-bit count of the number of members in the
-	 *                      list
-	 * @see                 #putStringList(Collection, Charset, boolean)
-	 */
+	/// <summary>Encodes the <c>toString</c> value of each member.</summary>
+	/// <param name="objects">The objects to be encoded in the buffer - OK if <c>null</c>/empty</param>
+	/// <param name="prependLength">
+	/// If <c>true</c> then the list is preceded by a 32-bit count of the number of members in the
+	///                      list
+	/// </param>
+	/// <seealso cref="Buffer.PutStringList"/>
 	public virtual void PutStringList<T0_>(Collection<T0_> objects, bool prependLength) {
 		PutStringList(objects, StandardCharsets.UTF_8, prependLength);
 	}
 
-	/*
-	 * Encodes the {@link Objects#toString(Object, String) toString} value of each member
-	 *
-	 * @param objects       The objects to be encoded in the buffer - OK if {@code null}/empty
-	 * @param charset       The {@link Charset} to use for encoding
-	 * @param prependLength If {@code true} then the list is preceded by a 32-bit count of the number of members in the
-	 *                      list
-	 * @see                 #putString(String, Charset)
-	 */
+	/// <summary>Encodes the <c>toString</c> value of each member</summary>
+	/// <param name="objects">The objects to be encoded in the buffer - OK if <c>null</c>/empty</param>
+	/// <param name="charset">The <c>Charset</c> to use for encoding</param>
+	/// <param name="prependLength">
+	/// If <c>true</c> then the list is preceded by a 32-bit count of the number of members in the
+	///                      list
+	/// </param>
+	/// <seealso cref="Buffer.PutString"/>
 	public virtual void PutStringList<T0_>(Collection<T0_> objects, Charset charset, bool prependLength) {
 		int numObjects = GenericUtils.Size(objects);
 		if (prependLength) {
@@ -790,21 +728,21 @@ public abstract class Buffer : Readable {
 		PutCertificateOptions(options, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * According to <A HREF=
-	 * "https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.certkeys#L221-L319">PROTOCOL.certkeys</A>:
-	 *
-	 * Certificate Options is a set of bytes that is
-	 *
-	 * [overall length][name(string)][[length of buffer][[length of string][data(string)]]]...
-	 *
-	 * Where each Certificate Option is encoded as a name (string) and data (string packed in a buffer)
-	 *
-	 * Then the entire name (string) + data (buffer) are added as bytes (which will get a length prefix)
-	 *
-	 * @param options to write into the buffer, may be {@code null} or empty but must not contain {@code null} elements
-	 * @param charset The {@link Charset} to use for string options
-	 */
+	/// <summary>
+	/// According to PROTOCOL.certkeys:
+	///
+	/// Certificate Options is a set of bytes that is
+	///
+	/// [overall length][name(string)][[length of buffer][[length of string][data(string)]]]...
+	///
+	/// Where each Certificate Option is encoded as a name (string) and data (string packed in a buffer)
+	///
+	/// Then the entire name (string) + data (buffer) are added as bytes (which will get a length prefix)
+	/// </summary>
+	/// <param name="options">
+	/// to write into the buffer, may be <c>null</c> or empty but must not contain <c>null</c> elements
+	/// </param>
+	/// <param name="charset">The <c>Charset</c> to use for string options</param>
 	public virtual void PutCertificateOptions(List<OpenSshCertificate.CertificateOption> options, Charset charset) {
 		int numObjects = GenericUtils.Size(options);
 		if (numObjects <= 0) {
@@ -826,14 +764,13 @@ public abstract class Buffer : Readable {
 		PutBytes(optionBuffer.CompactData);
 	}
 
-	/*
-	 * According to <A HREF="https://tools.ietf.org/html/rfc4251#page-10">RFC 4251</A>: <CODE>
-	 *      A name-list is represented as a uint32 containing its length (number of bytes
-	 *      that follow) followed by a comma-separated list of zero or more names.
-	 * </CODE>
-	 *
-	 * @param names The name list to put
-	 */
+	/// <summary>
+	/// According to RFC 4251: <c>
+	///      A name-list is represented as a uint32 containing its length (number of bytes
+	///      that follow) followed by a comma-separated list of zero or more names.
+	/// </c>
+	/// </summary>
+	/// <param name="names">The name list to put</param>
 	public virtual void PutNameList(Collection<string> names) {
 		PutNameList(names, StandardCharsets.UTF_8);
 	}
@@ -846,13 +783,10 @@ public abstract class Buffer : Readable {
 		PutNameList(names, StandardCharsets.UTF_8, separator);
 	}
 
-	/*
-	 * Adds a string that contains values separated by a delimiter
-	 *
-	 * @param names     The names to set
-	 * @param charset   The {@link Charset} to use to encode the string
-	 * @param separator The separator
-	 */
+	/// <summary>Adds a string that contains values separated by a delimiter</summary>
+	/// <param name="names">The names to set</param>
+	/// <param name="charset">The <c>Charset</c> to use to encode the string</param>
+	/// <param name="separator">The separator</param>
 	public virtual void PutNameList(Collection<string> names, Charset charset, char separator) {
 		string list = GenericUtils.Join<string>(names, separator);
 		PutString(list, charset);
@@ -872,14 +806,13 @@ public abstract class Buffer : Readable {
 		}
 	}
 
-	/*
-	 * Zeroes the input array <U>after</U> having put the characters in the buffer - useful for sensitive information
-	 * such as passwords
-	 *
-	 * @param chars The characters to put in the buffer - may be {@code null}/empty
-	 * @see         #putAndWipeChars(char[], Charset)
-	 * @see         #putChars(char[], Charset)
-	 */
+	/// <summary>
+	/// Zeroes the input array after having put the characters in the buffer - useful for sensitive information
+	/// such as passwords
+	/// </summary>
+	/// <param name="chars">The characters to put in the buffer - may be <c>null</c>/empty</param>
+	/// <seealso cref="Buffer.PutAndWipeChars"/>
+	/// <seealso cref="Buffer.PutChars"/>
 	public virtual void PutAndWipeChars(char[] chars) {
 		PutAndWipeChars(chars, 0, GenericUtils.Length(chars));
 	}
@@ -1076,18 +1009,16 @@ public abstract class Buffer : Readable {
 		return EnsureCapacity(capacity, BufferUtils.DEFAULT_BUFFER_GROWTH_FACTOR);
 	}
 
-	/*
-	 * @param  capacity     The required capacity
-	 * @param  growthFactor An {@link IntUnaryOperator} that is invoked if the current capacity is insufficient. The
-	 *                      argument is the minimum required new data length, the function result should be the
-	 *                      effective new data length to be allocated - if less than minimum then an exception is thrown
-	 * @return              This buffer instance
-	 */
+	/// <param name="capacity">The required capacity</param>
+	/// <param name="growthFactor">
+	/// An <c>IntUnaryOperator</c> that is invoked if the current capacity is insufficient. The
+	///                      argument is the minimum required new data length, the function result should be the
+	///                      effective new data length to be allocated - if less than minimum then an exception is thrown
+	/// </param>
+	/// <returns>This buffer instance</returns>
 	public abstract Buffer EnsureCapacity(int capacity, IntUnaryOperator growthFactor);
 
-	/*
-	 * @return Current size of underlying backing data bytes array
-	 */
+	/// <returns>Current size of underlying backing data bytes array</returns>
 	protected internal abstract int Size();
 
 	public override string ToString() {

@@ -23,22 +23,12 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides easy access to the currently implemented macs
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides easy access to the currently implemented macs</summary>
 public class BuiltinMacs : Sharpen.Enum, MacFactory {
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinMacs hmacmd5 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_MD5, "HmacMD5", 16, 16).Init("hmacmd5", 0);
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinMacs hmacmd596 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_MD5_96, "HmacMD5", 12, 16).Init("hmacmd596", 1);
 
 	public static readonly BuiltinMacs hmacsha1 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA1, "HmacSHA1", 20, 20).Init("hmacsha1", 2);
@@ -52,13 +42,10 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 
 	public static readonly BuiltinMacs hmacsha1etm = (BuiltinMacs)new BuiltinMacs_1(BuiltinMacs.Constants.ETM_HMAC_SHA1, "HmacSHA1", 20, 20).Init("hmacsha1etm", 3);
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinMacs hmacsha196 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA1_96, "HmacSHA1", 12, 20).Init("hmacsha196", 4);
 
-	/* See <A HREF="https://tools.ietf.org/html/rfc6668">RFC 6668</A> */
+	/// <summary>See RFC 6668</summary>
 	public static readonly BuiltinMacs hmacsha256 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA2_256, "HmacSHA256", 32, 32).Init("hmacsha256", 5);
 
 	internal sealed class BuiltinMacs_2 : BuiltinMacs, MacInformation {
@@ -70,7 +57,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 
 	public static readonly BuiltinMacs hmacsha256etm = (BuiltinMacs)new BuiltinMacs_2(BuiltinMacs.Constants.ETM_HMAC_SHA2_256, "HmacSHA256", 32, 32).Init("hmacsha256etm", 6);
 
-	/* See <A HREF="https://tools.ietf.org/html/rfc6668">RFC 6668</A> */
+	/// <summary>See RFC 6668</summary>
 	public static readonly BuiltinMacs hmacsha512 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA2_512, "HmacSHA512", 64, 64).Init("hmacsha512", 7);
 
 	internal sealed class BuiltinMacs_3 : BuiltinMacs, MacInformation {
@@ -129,13 +116,14 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		return Name;
 	}
 
-	/*
-	 * Registered a {@link NamedFactory} to be available besides the built-in ones when parsing configuration
-	 *
-	 * @param  extension                The factory to register
-	 * @throws IllegalArgumentException if factory instance is {@code null}, or overrides a built-in one or overrides
-	 *                                  another registered factory with the same name (case <U>insensitive</U>).
-	 */
+	/// <summary>
+	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing configuration
+	/// </summary>
+	/// <param name="extension">The factory to register</param>
+	/// <exception cref="System.ArgumentException">
+	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
+	///                                  another registered factory with the same name (case insensitive).
+	/// </exception>
 	public static void RegisterExtension(MacFactory extension) {
 		string name = Objects.RequireNonNull<MacFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
@@ -145,22 +133,19 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		}
 	}
 
-	/*
-	 * @return A {@link NavigableSet} of the currently registered extensions, sorted according to the factory name (case
-	 *         <U>insensitive</U>)
-	 */
+	/// <returns>
+	/// A <c>NavigableSet</c> of the currently registered extensions, sorted according to the factory name (case
+	///         insensitive)
+	/// </returns>
 	public static NavigableSet<MacFactory> GetRegisteredExtensions() {
 		lock (EXTENSIONS) {
 			return GenericUtils.AsSortedSet<MacFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
 		}
 	}
 
-	/*
-	 * Unregisters specified extension
-	 *
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The registered extension - {@code null} if not found
-	 */
+	/// <summary>Unregisters specified extension</summary>
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>The registered extension - <c>null</c> if not found</returns>
 	public static MacFactory UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -170,11 +155,11 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		}
 	}
 
-	/*
-	 * @param  s The {@link Enum}'s name - ignored if {@code null}/empty
-	 * @return   The matching {@link org.apache.sshd.common.mac.BuiltinMacs} whose {@link Enum#name()} matches (case
-	 *           <U>insensitive</U>) the provided argument - {@code null} if no match
-	 */
+	/// <param name="s">The <c>Enum</c>'s name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinMacs"/> whose <c>Enum.name()</c> matches (case
+	///           insensitive) the provided argument - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinMacs FromString(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
@@ -187,12 +172,14 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		return null;
 	}
 
-	/*
-	 * @param  factory The {@link org.apache.sshd.common.NamedFactory} for the MAC - ignored if {@code null}
-	 * @return         The matching {@link org.apache.sshd.common.mac.BuiltinMacs} whose factory name matches (case
-	 *                 <U>insensitive</U>) the digest factory name
-	 * @see            #fromFactoryName(String)
-	 */
+	/// <param name="factory">
+	/// The <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the MAC - ignored if <c>null</c>
+	/// </param>
+	/// <returns>
+	/// The matching <see cref="BuiltinMacs"/> whose factory name matches (case
+	///                 insensitive) the digest factory name
+	/// </returns>
+	/// <seealso cref="BuiltinMacs.FromFactoryName"/>
 	public static BuiltinMacs FromFactory(global::SshdSharp.Common.NamedFactory<Mac> factory) {
 		if (factory == null) {
 			return null;
@@ -202,20 +189,20 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		}
 	}
 
-	/*
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The matching {@link BuiltinMacs} whose factory name matches (case <U>insensitive</U>) the provided
-	 *              name - {@code null} if no match
-	 */
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinMacs"/> whose factory name matches (case insensitive) the provided
+	///              name - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinMacs FromFactoryName(string name) {
 		return NamedResource.FindByName<BuiltinMacs>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  macs A comma-separated list of MACs' names - ignored if {@code null}/empty
-	 * @return      A {@link ParseResult} containing the successfully parsed factories and the unknown ones.
-	 *              <B>Note:</B> it is up to caller to ensure that the lists do not contain duplicates
-	 */
+	/// <param name="macs">A comma-separated list of MACs' names - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <see cref="BuiltinMacs.ParseResult"/> containing the successfully parsed factories and the unknown ones.
+	///              Note: it is up to caller to ensure that the lists do not contain duplicates
+	/// </returns>
 	public static BuiltinMacs.ParseResult ParseMacsList(string macs) {
 		return ParseMacsList(GenericUtils.Split(macs, ','));
 	}
@@ -246,10 +233,8 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		return new BuiltinMacs.ParseResult(factories, unknown);
 	}
 
-	/*
-	 * @param  name The factory name
-	 * @return      The factory or {@code null} if it is neither a built-in one or a registered extension
-	 */
+	/// <param name="name">The factory name</param>
+	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
 	public static MacFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;

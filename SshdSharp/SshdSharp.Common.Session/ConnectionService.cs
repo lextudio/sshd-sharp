@@ -24,33 +24,20 @@ using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardi
 using PortForwardingEventListenerManagerHolder = SshdSharp.Common.Forward.PortForwardingEventListenerManagerHolder;
 using Service = SshdSharp.Common.Service;
 
-/*
- * Interface implementing ssh-connection service.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Interface implementing ssh-connection service.</summary>
 public interface ConnectionService : Service, SessionHeartbeatController, UnknownChannelReferenceHandlerManager, PortForwardingEventListenerManager, PortForwardingEventListenerManagerHolder {
-	/*
-	 * Register a newly created channel with a new unique identifier
-	 *
-	 * @param  channel     The {@link Channel} to register
-	 * @return             The assigned id of this channel - a UINT32 represented as a {@code long}
-	 * @throws IOException If failed to initialize and register the channel
-	 */
+	/// <summary>Register a newly created channel with a new unique identifier</summary>
+	/// <param name="channel">The <see cref="Channel"/> to register</param>
+	/// <returns>The assigned id of this channel - a UINT32 represented as a <c>long</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to initialize and register the channel</exception>
 	long RegisterChannel(Channel channel);
 
-	/*
-	 * Remove this channel from the list of managed channels
-	 *
-	 * @param channel The {@link Channel} instance
-	 */
+	/// <summary>Remove this channel from the list of managed channels</summary>
+	/// <param name="channel">The <see cref="Channel"/> instance</param>
 	void UnregisterChannel(Channel channel);
 
-	/*
-	 * Retrieve the forwarder instance
-	 *
-	 * @return The {@link Forwarder}
-	 */
+	/// <summary>Retrieve the forwarder instance</summary>
+	/// <value>The <see cref="global::SshdSharp.Common.Forward.Forwarder"/></value>
 	global::SshdSharp.Common.Forward.Forwarder Forwarder { get; }
 
 	// TODO: remove from interface, it's server side only

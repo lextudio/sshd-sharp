@@ -27,27 +27,23 @@ using ServerSession = SshdSharp.Server.Session.ServerSession;
 using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Monitors the {@code ~/.ssh/authorized_keys} file of the user currently running the server, re-loading it if
- * necessary. It also (optionally) enforces the same permissions regime as {@code OpenSSH} does for the file
- * permissions. By default also compares the current username with the authenticated one.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Monitors the <c>~/.ssh/authorized_keys</c> file of the user currently running the server, re-loading it if
+/// necessary. It also (optionally) enforces the same permissions regime as <c>OpenSSH</c> does for the file
+/// permissions. By default also compares the current username with the authenticated one.
+/// </summary>
 public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, UsernameHolder {
-	/*
-	 * The default instance that enforces the same permissions regime as {@code OpenSSH}
-	 */
+	/// <summary>The default instance that enforces the same permissions regime as <c>OpenSSH</c></summary>
 	public static readonly DefaultAuthorizedKeysAuthenticator INSTANCE = new DefaultAuthorizedKeysAuthenticator(true);
 
 	private readonly bool strict;
 
 	private readonly string user;
 
-	/*
-	 * @param strict If {@code true} then makes sure that the containing folder has 0700 access and the file 0600.
-	 *               <B>Note:</B> for <I>Windows</I> it does not check these permissions
-	 */
+	/// <param name="strict">
+	/// If <c>true</c> then makes sure that the containing folder has 0700 access and the file 0600.
+	///               Note: for Windows it does not check these permissions
+	/// </param>
 	public DefaultAuthorizedKeysAuthenticator(bool strict) : this(OsUtils.GetCurrentUser(), strict) {
 	}
 
@@ -89,13 +85,11 @@ public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, U
 		return base.ReloadAuthorizedKeys(path, username, session);
 	}
 
-	/*
-	 * @param  path        The {@link Path} to be validated
-	 * @param  perms       The current {@link PosixFilePermission}s
-	 * @param  excluded    The permissions <U>not</U> allowed to exist
-	 * @return             The original path
-	 * @throws IOException If an excluded permission appears in the current ones
-	 */
+	/// <param name="path">The <c>Path</c> to be validated</param>
+	/// <param name="perms">The current <c>PosixFilePermission</c>s</param>
+	/// <param name="excluded">The permissions not allowed to exist</param>
+	/// <returns>The original path</returns>
+	/// <exception cref="System.IO.IOException">If an excluded permission appears in the current ones</exception>
 	protected internal virtual global::Sharpen.Path ValidateFilePath(global::Sharpen.Path path, Collection<PosixFilePermission> perms, Collection<PosixFilePermission> excluded) {
 		PosixFilePermission p = IoUtils.ValidateExcludedPermissions(perms, excluded);
 		if (p != null) {

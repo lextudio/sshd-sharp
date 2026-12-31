@@ -23,24 +23,22 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class LoggingUtils {
 	private LoggingUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * Scans using reflection API for all fields that are {@code public static final} that start with the given common
-	 * prefix (case <U>sensitive</U>) and are of type {@link Number}.
-	 *
-	 * @param  clazz        The {@link Class} to query
-	 * @param  commonPrefix The expected common prefix
-	 * @return              A {@link NavigableMap} of all the matching fields, where key=the field's {@link Integer}
-	 *                      value and mapping=the field's name
-	 * @see                 #generateMnemonicMap(Class, Predicate)
-	 */
+	/// <summary>
+	/// Scans using reflection API for all fields that are <c>public static final</c> that start with the given common
+	/// prefix (case sensitive) and are of type <c>Number</c>.
+	/// </summary>
+	/// <param name="clazz">The <c>Class</c> to query</param>
+	/// <param name="commonPrefix">The expected common prefix</param>
+	/// <returns>
+	/// A <c>NavigableMap</c> of all the matching fields, where key=the field's <c>Integer</c>
+	///                      value and mapping=the field's name
+	/// </returns>
+	/// <seealso cref="LoggingUtils.GenerateMnemonicMap"/>
 	public static NavigableMap<int?, string> GenerateMnemonicMap(System.Type clazz, string commonPrefix) {
 		return GenerateMnemonicMap(clazz, new PredicateLambda<Field>((f) => {
 			string name = f.GetName();
@@ -48,18 +46,21 @@ public sealed class LoggingUtils {
 		}));
 	}
 
-	/*
-	 * Scans using reflection API for all <U>numeric {@code public static final}</U> fields that are also accepted by
-	 * the predicate. Any field that is not such or fail to retrieve its value, or has a duplicate value is
-	 * <U>silently</U> skipped.
-	 *
-	 * @param  clazz    The {@link Class} to query
-	 * @param  acceptor The {@link Predicate} used to decide whether to process the {@link Field} (besides being a
-	 *                  {@link Number} and {@code public static final}).
-	 * @return          A {@link NavigableMap} of all the matching fields, where key=the field's {@link Integer} value
-	 *                  and mapping=the field's name
-	 * @see             #getMnemonicFields(Class, Predicate)
-	 */
+	/// <summary>
+	/// Scans using reflection API for all numeric <c>public static final</c> fields that are also accepted by
+	/// the predicate. Any field that is not such or fail to retrieve its value, or has a duplicate value is
+	/// silently skipped.
+	/// </summary>
+	/// <param name="clazz">The <c>Class</c> to query</param>
+	/// <param name="acceptor">
+	/// The <c>Predicate</c> used to decide whether to process the <c>Field</c> (besides being a
+	///                  <c>Number</c> and <c>public static final</c>).
+	/// </param>
+	/// <returns>
+	/// A <c>NavigableMap</c> of all the matching fields, where key=the field's <c>Integer</c> value
+	///                  and mapping=the field's name
+	/// </returns>
+	/// <seealso cref="LoggingUtils.GetMnemonicFields"/>
 	public static NavigableMap<int?, string> GenerateMnemonicMap(System.Type clazz, Predicate<Field> acceptor) {
 		Collection<Field> fields = GetMnemonicFields(clazz, acceptor);
 		if (GenericUtils.IsEmpty(fields)) {
@@ -86,16 +87,17 @@ public sealed class LoggingUtils {
 		return result;
 	}
 
-	/*
-	 * Scans using reflection API for all <U>numeric {@code public static final}</U> fields that have a common prefix
-	 * and whose value is used by several of the other matching fields
-	 *
-	 * @param  clazz        The {@link Class} to query
-	 * @param  commonPrefix The expected common prefix
-	 * @return              A {@link Map} of all the mnemonic fields names whose value is the same as other fields in
-	 *                      this map. The key is the field's name and value is its associated opcode.
-	 * @see                 #getAmbiguousMenmonics(Class, Predicate)
-	 */
+	/// <summary>
+	/// Scans using reflection API for all numeric <c>public static final</c> fields that have a common prefix
+	/// and whose value is used by several of the other matching fields
+	/// </summary>
+	/// <param name="clazz">The <c>Class</c> to query</param>
+	/// <param name="commonPrefix">The expected common prefix</param>
+	/// <returns>
+	/// A <c>Map</c> of all the mnemonic fields names whose value is the same as other fields in
+	///                      this map. The key is the field's name and value is its associated opcode.
+	/// </returns>
+	/// <seealso cref="LoggingUtils.GetAmbiguousMenmonics"/>
 	public static Map<string, int?> GetAmbiguousMenmonics(System.Type clazz, string commonPrefix) {
 		return GetAmbiguousMenmonics(clazz, new PredicateLambda<Field>((f) => {
 			string name = f.GetName();
@@ -103,17 +105,20 @@ public sealed class LoggingUtils {
 		}));
 	}
 
-	/*
-	 * Scans using reflection API for all <U>numeric {@code public static final}</U> fields that are also accepted by
-	 * the predicate and whose value is used by several of the other matching fields
-	 *
-	 * @param  clazz    The {@link Class} to query
-	 * @param  acceptor The {@link Predicate} used to decide whether to process the {@link Field} (besides being a
-	 *                  {@link Number} and {@code public static final}).
-	 * @return          A {@link Map} of all the mnemonic fields names whose value is the same as other fields in this
-	 *                  map. The key is the field's name and value is its associated opcode.
-	 * @see             #getMnemonicFields(Class, Predicate)
-	 */
+	/// <summary>
+	/// Scans using reflection API for all numeric <c>public static final</c> fields that are also accepted by
+	/// the predicate and whose value is used by several of the other matching fields
+	/// </summary>
+	/// <param name="clazz">The <c>Class</c> to query</param>
+	/// <param name="acceptor">
+	/// The <c>Predicate</c> used to decide whether to process the <c>Field</c> (besides being a
+	///                  <c>Number</c> and <c>public static final</c>).
+	/// </param>
+	/// <returns>
+	/// A <c>Map</c> of all the mnemonic fields names whose value is the same as other fields in this
+	///                  map. The key is the field's name and value is its associated opcode.
+	/// </returns>
+	/// <seealso cref="LoggingUtils.GetMnemonicFields"/>
 	public static Map<string, int?> GetAmbiguousMenmonics(System.Type clazz, Predicate<Field> acceptor) {
 		Collection<Field> fields = GetMnemonicFields(clazz, acceptor);
 		if (GenericUtils.IsEmpty(fields)) {
@@ -149,15 +154,16 @@ public sealed class LoggingUtils {
 		return result;
 	}
 
-	/*
-	 * Scans using reflection API for all <U>numeric {@code public static final}</U> fields that are also accepted by
-	 * the predicate.
-	 *
-	 * @param  clazz    The {@link Class} to query
-	 * @param  acceptor The {@link Predicate} used to decide whether to process the {@link Field} (besides being a
-	 *                  {@link Number} and {@code public static final}).
-	 * @return          A {@link Collection} of all the fields that have satisfied all conditions
-	 */
+	/// <summary>
+	/// Scans using reflection API for all numeric <c>public static final</c> fields that are also accepted by
+	/// the predicate.
+	/// </summary>
+	/// <param name="clazz">The <c>Class</c> to query</param>
+	/// <param name="acceptor">
+	/// The <c>Predicate</c> used to decide whether to process the <c>Field</c> (besides being a
+	///                  <c>Number</c> and <c>public static final</c>).
+	/// </param>
+	/// <returns>A <c>Collection</c> of all the fields that have satisfied all conditions</returns>
 	public static Collection<Field> GetMnemonicFields(System.Type clazz, Predicate<Field> acceptor) {
 		return ReflectionUtils.GetMatchingFields(clazz, new PredicateLambda<Field>((f) => {
 			int mods = f.GetModifiers();
@@ -221,23 +227,22 @@ public sealed class LoggingUtils {
 		}
 	}
 
-	/*
-	 * @param  logger The {@link Logger} instance - ignored if {@code null}
-	 * @param  level  The validate log {@link Level} - ignored if {@code null}
-	 * @return
-	 *                <P>
-	 *                {@code true} if the level is enabled for the logger. The mapping of the level to the logger is as
-	 *                follows:
-	 *                </P>
-	 *                <UL>
-	 *                <LI>{@link Level#OFF} always returns {@code false}</LI>
-	 *                <LI>{@link Level#SEVERE} returns {@link Logger#isErrorEnabled()}</LI>
-	 *                <LI>{@link Level#WARNING} returns {@link Logger#isWarnEnabled()}</LI>
-	 *                <LI>{@link Level#INFO} and {@link Level#ALL} returns {@link Logger#isInfoEnabled()}</LI>
-	 *                <LI>{@link Level#CONFIG} and {@link Level#FINE} returns {@link Logger#isDebugEnabled()}</LI>
-	 *                <LI>All other levels return {@link Logger#isTraceEnabled()}</LI>
-	 *                </UL>
-	 */
+	/// <param name="logger">The <c>Logger</c> instance - ignored if <c>null</c></param>
+	/// <param name="level">The validate log <c>Level</c> - ignored if <c>null</c></param>
+	/// <returns>
+	/// <para>
+	///                <c>true</c> if the level is enabled for the logger. The mapping of the level to the logger is as
+	///                follows:
+	///                </para>
+	///                <list type="bullet">
+	///                <item><description><c>Level.OFF</c> always returns <c>false</c></description></item>
+	///                <item><description><c>Level.SEVERE</c> returns <c>Logger.isErrorEnabled()</c></description></item>
+	///                <item><description><c>Level.WARNING</c> returns <c>Logger.isWarnEnabled()</c></description></item>
+	///                <item><description><c>Level.INFO</c> and <c>Level.ALL</c> returns <c>Logger.isInfoEnabled()</c></description></item>
+	///                <item><description><c>Level.CONFIG</c> and <c>Level.FINE</c> returns <c>Logger.isDebugEnabled()</c></description></item>
+	///                <item><description>All other levels return <c>Logger.isTraceEnabled()</c></description></item>
+	///                </list>
+	/// </returns>
 	public static bool IsLoggable(Logger logger, Level level) {
 		if ((logger == null) || (level == null) || Level.OFF.Equals(level)) {
 			return false;
@@ -259,22 +264,24 @@ public sealed class LoggingUtils {
 		}
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @param  level  The log {@link Level} mapped as follows:</BR>
-	 *
-	 *                <UL>
-	 *                <LI>{@link Level#OFF} - {@link #nologClosure(Logger)}</LI>
-	 *                <LI>{@link Level#SEVERE} - {@link #errorClosure(Logger)}</LI>
-	 *                <LI>{@link Level#WARNING} - {@link #warnClosure(Logger)}</LI>
-	 *                <LI>{@link Level#INFO}/{@link Level#ALL} - {@link #infoClosure(Logger)}</LI>
-	 *                <LI>{@link Level#CONFIG}/{@link Level#FINE} - {@link #debugClosure(Logger)}</LI>
-	 *                <LI>All others - {@link #traceClosure(Logger)}</LI>
-	 *                </UL>
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if the specific level is enabled
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <param name="level">
+	/// The log <c>Level</c> mapped as follows:
+	///
+	///                <list type="bullet">
+	///                <item><description><c>Level.OFF</c> - <see cref="LoggingUtils.NologClosure"/></description></item>
+	///                <item><description><c>Level.SEVERE</c> - <see cref="LoggingUtils.ErrorClosure"/></description></item>
+	///                <item><description><c>Level.WARNING</c> - <see cref="LoggingUtils.WarnClosure"/></description></item>
+	///                <item><description><c>Level.INFO</c>/<c>Level.ALL</c> - <see cref="LoggingUtils.InfoClosure"/></description></item>
+	///                <item><description><c>Level.CONFIG</c>/<c>Level.FINE</c> - <see cref="LoggingUtils.DebugClosure"/></description></item>
+	///                <item><description>All others - <see cref="LoggingUtils.TraceClosure"/></description></item>
+	///                </list>
+	/// </param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if the specific level is enabled
+	/// </returns>
 	public static Consumer<T> LoggingClosure<T>(Logger logger, Level level) {
 		return LoggingClosure<T>(logger, level, null);
 	}
@@ -301,11 +308,9 @@ public sealed class LoggingUtils {
 		}
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs nothing when invoked
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <returns>A consumer whose <c>Consumer.accept(Object)</c> method logs nothing when invoked</returns>
 	public static Consumer<T> NologClosure<T>(Logger logger) {
 		Objects.RequireNonNull<Logger>(logger, "No logger provided");
 		return new ConsumerLambda<T>((t) => {
@@ -313,12 +318,12 @@ public sealed class LoggingUtils {
 		});
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isErrorEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isErrorEnabled()</c>
+	/// </returns>
 	public static Consumer<T> ErrorClosure<T>(Logger logger) {
 		return ErrorClosure<T>(logger, null);
 	}
@@ -350,24 +355,24 @@ public sealed class LoggingUtils {
 		internal readonly System.Exception val_thrown;
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @param  thrown A {@link Throwable} to attach to the message - ignored if {@code null}
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isErrorEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <param name="thrown">A <c>Throwable</c> to attach to the message - ignored if <c>null</c></param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isErrorEnabled()</c>
+	/// </returns>
 	public static Consumer<T> ErrorClosure<T>(Logger logger, System.Exception thrown) {
 		Objects.RequireNonNull<Logger>(logger, "No logger provided");
 		return new Consumer_2<T>(logger, thrown);
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isWarnEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isWarnEnabled()</c>
+	/// </returns>
 	public static Consumer<T> WarnClosure<T>(Logger logger) {
 		return WarnClosure<T>(logger, null);
 	}
@@ -399,24 +404,24 @@ public sealed class LoggingUtils {
 		internal readonly System.Exception val_thrown;
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @param  thrown A {@link Throwable} to attach to the message - ignored if {@code null}
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isWarnEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <param name="thrown">A <c>Throwable</c> to attach to the message - ignored if <c>null</c></param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isWarnEnabled()</c>
+	/// </returns>
 	public static Consumer<T> WarnClosure<T>(Logger logger, System.Exception thrown) {
 		Objects.RequireNonNull<Logger>(logger, "No logger provided");
 		return new Consumer_3<T>(logger, thrown);
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isInfoEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isInfoEnabled()</c>
+	/// </returns>
 	public static Consumer<T> InfoClosure<T>(Logger logger) {
 		return InfoClosure<T>(logger, null);
 	}
@@ -448,24 +453,24 @@ public sealed class LoggingUtils {
 		internal readonly System.Exception val_thrown;
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @param  thrown A {@link Throwable} to attach to the message - ignored if {@code null}
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isInfoEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <param name="thrown">A <c>Throwable</c> to attach to the message - ignored if <c>null</c></param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isInfoEnabled()</c>
+	/// </returns>
 	public static Consumer<T> InfoClosure<T>(Logger logger, System.Exception thrown) {
 		Objects.RequireNonNull<Logger>(logger, "No logger provided");
 		return new Consumer_4<T>(logger, thrown);
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isDebugEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isDebugEnabled()</c>
+	/// </returns>
 	public static Consumer<T> DebugClosure<T>(Logger logger) {
 		return DebugClosure<T>(logger, null);
 	}
@@ -497,24 +502,24 @@ public sealed class LoggingUtils {
 		internal readonly System.Exception val_thrown;
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @param  thrown A {@link Throwable} to attach to the message - ignored if {@code null}
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isDebugEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <param name="thrown">A <c>Throwable</c> to attach to the message - ignored if <c>null</c></param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isDebugEnabled()</c>
+	/// </returns>
 	public static Consumer<T> DebugClosure<T>(Logger logger, System.Exception thrown) {
 		Objects.RequireNonNull<Logger>(logger, "No logger provided");
 		return new Consumer_5<T>(logger, thrown);
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isTraceEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isTraceEnabled()</c>
+	/// </returns>
 	public static Consumer<T> TraceClosure<T>(Logger logger) {
 		return TraceClosure<T>(logger, null);
 	}
@@ -546,26 +551,25 @@ public sealed class LoggingUtils {
 		internal readonly System.Exception val_thrown;
 	}
 
-	/*
-	 * @param  <T>    Generic message type consumer
-	 * @param  logger The {@link Logger} instance to use
-	 * @param  thrown A {@link Throwable} to attach to the message - ignored if {@code null}
-	 * @return        A consumer whose {@link Consumer#accept(Object)} method logs the {@link String#valueOf(Object)}
-	 *                value of its argument if {@link Logger#isTraceEnabled()}
-	 */
+	/// <typeparam name="T">Generic message type consumer</typeparam>
+	/// <param name="logger">The <c>Logger</c> instance to use</param>
+	/// <param name="thrown">A <c>Throwable</c> to attach to the message - ignored if <c>null</c></param>
+	/// <returns>
+	/// A consumer whose <c>Consumer.accept(Object)</c> method logs the <c>String.valueOf(Object)</c>
+	///                value of its argument if <c>Logger.isTraceEnabled()</c>
+	/// </returns>
 	public static Consumer<T> TraceClosure<T>(Logger logger, System.Exception thrown) {
 		Objects.RequireNonNull<Logger>(logger, "No logger provided");
 		return new Consumer_6<T>(logger, thrown);
 	}
 
-	/*
-	 * Formats an {@code slf4j} message using its formatting structure - mainly the usage of <U>positional</U> arguments
-	 * - e.g., &quot;Value1={}, Value2={}, ...&quot;
-	 *
-	 * @param  format    The formatting instructions - ignored if {@code null}/empty
-	 * @param  arguments The formatting arguments - ignored if {@code null}/empty
-	 * @return           The formatted message - or the format itself if no arguments or no format string
-	 */
+	/// <summary>
+	/// Formats an <c>slf4j</c> message using its formatting structure - mainly the usage of positional arguments
+	/// - e.g., &quot;Value1={}, Value2={}, ...&quot;
+	/// </summary>
+	/// <param name="format">The formatting instructions - ignored if <c>null</c>/empty</param>
+	/// <param name="arguments">The formatting arguments - ignored if <c>null</c>/empty</param>
+	/// <returns>The formatted message - or the format itself if no arguments or no format string</returns>
 	public static string FormatMessage(string format, params object[] arguments) {
 		if (GenericUtils.IsEmpty(Strings.Chars(format)) || GenericUtils.IsEmpty<object>(arguments)) {
 			return format;

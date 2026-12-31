@@ -22,27 +22,22 @@ using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ShellFactorySelector {
-	/*
-	 *
-	 * @param  channelSession The {@link ChannelSession}
-	 * @return                The {@link ShellFactory} to use for the channel - {@code null} if none
-	 * @throws IOException    If failed the selection
-	 */
+	/// <param name="channelSession">The <see cref="ChannelSession"/></param>
+	/// <returns>The <see cref="ShellFactory"/> to use for the channel - <c>null</c> if none</returns>
+	/// <exception cref="System.IO.IOException">If failed the selection</exception>
 	ShellFactory SelectShellFactory(ChannelSession channelSession);
 
-	/*
-	 * Consults each selector whether it wants to provide a factory for the {@link ChannelSession}
-	 *
-	 * @param  selectors   The {@link ShellFactorySelector}-s to consult - ignored if {@code null}/empty
-	 * @param  channel     The {@link ChannelSession} instance
-	 * @return             The selected {@link ShellFactory} - {@code null} if no selector matched (in which case the
-	 *                     default factory is used)
-	 * @throws IOException if any selector threw it
-	 */
+	/// <summary>
+	/// Consults each selector whether it wants to provide a factory for the <see cref="ChannelSession"/>
+	/// </summary>
+	/// <param name="selectors">The <see cref="ShellFactorySelector"/>-s to consult - ignored if <c>null</c>/empty</param>
+	/// <param name="channel">The <see cref="ChannelSession"/> instance</param>
+	/// <returns>
+	/// The selected <see cref="ShellFactory"/> - <c>null</c> if no selector matched (in which case the
+	///                     default factory is used)
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if any selector threw it</exception>
 	public static ShellFactory SelectShellFactory<T0_>(Collection<T0_> selectors, ChannelSession channel) where T0_ : class, ShellFactorySelector {
 		if (GenericUtils.IsEmpty(selectors)) {
 			return null;

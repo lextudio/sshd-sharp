@@ -20,9 +20,6 @@ namespace SshdSharp.Server.Forward;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DirectTcpipFactory : TcpipServerChannel.TcpipFactory {
 	public static readonly DirectTcpipFactory INSTANCE = new DirectTcpipFactory();
 

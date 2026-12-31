@@ -22,9 +22,6 @@ using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractIoWriteFuture : global::SshdSharp.Common.Future.DefaultVerifiableSshFuture<IoWriteFuture>, IoWriteFuture {
 	protected internal AbstractIoWriteFuture(object id, object @lock) : base(id, @lock) {
 	}

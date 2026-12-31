@@ -20,14 +20,10 @@ namespace SshdSharp.Server.Auth.Password;
 
 using Sharpen;
 
-/*
- * A special exception that can be thrown by the {@link PasswordAuthenticator} to indicate that the password requires
- * changing or is not strong enough.
- *
- * @see    <A HREF="https://tools.ietf.org/html/rfc4252#section-8">RFC-4252 section 8 -
- *         SSH_MSG_USERAUTH_PASSWD_CHANGEREQ</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A special exception that can be thrown by the <see cref="PasswordAuthenticator"/> to indicate that the password requires
+/// changing or is not strong enough.
+/// </summary>
 public class PasswordChangeRequiredException : Sharpen.RuntimeException {
 	private readonly string prompt;
 
@@ -44,13 +40,11 @@ public class PasswordChangeRequiredException : Sharpen.RuntimeException {
 		this.lang = lang;
 	}
 
-	/*
-	 * @return The prompt to show to the user - may be {@code null}/empty
-	 */
+	/// <summary>The prompt to show to the user - may be <c>null</c>/empty</summary>
+	/// <value>The prompt to show to the user - may be <c>null</c>/empty</value>
 	public string Prompt => prompt;
 
-	/*
-	 * @return The language code for the prompt - may be {@code null}/empty
-	 */
+	/// <summary>The language code for the prompt - may be <c>null</c>/empty</summary>
+	/// <value>The language code for the prompt - may be <c>null</c>/empty</value>
 	public string Language => lang;
 }

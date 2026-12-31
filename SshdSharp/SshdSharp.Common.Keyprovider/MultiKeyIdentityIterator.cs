@@ -21,11 +21,9 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 using SessionContextHolder = SshdSharp.Common.Session.SessionContextHolder;
 
-/*
- * Iterates over several {@link KeyIdentityProvider}-s exhausting their keys one by one (lazily).
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Iterates over several <see cref="KeyIdentityProvider"/>-s exhausting their keys one by one (lazily).
+/// </summary>
 public class MultiKeyIdentityIterator : Iterator<KeyPair>, SessionContextHolder {
 	protected internal Iterator<KeyPair> currentProvider;
 

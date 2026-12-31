@@ -20,9 +20,6 @@ namespace SshdSharp.Server.Auth.Hostbased;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class RejectAllHostBasedAuthenticator : StaticHostBasedAuthenticator {
 	public static readonly RejectAllHostBasedAuthenticator INSTANCE = new RejectAllHostBasedAuthenticator();
 

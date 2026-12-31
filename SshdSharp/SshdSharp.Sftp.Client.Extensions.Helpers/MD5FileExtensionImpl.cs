@@ -24,13 +24,7 @@ using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * Implements &quot;md5-hash&quot; extension
- *
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         - section 9.1.1</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements &quot;md5-hash&quot; extension</summary>
 public class MD5FileExtensionImpl : AbstractMD5HashExtension, MD5FileExtension {
 	public MD5FileExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.EXT_MD5_HASH, client, raw, extra) {
 	}

@@ -22,32 +22,20 @@ using Sharpen;
 using Closeable = SshdSharp.Common.Closeable;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface Forwarder : PortForwardingManager, PortForwardingEventListenerManager, PortForwardingEventListenerManagerHolder, Closeable {
-	/*
-	 * @param  remotePort The remote port
-	 * @return            The local {@link SshdSocketAddress} that the remote port is forwarded to
-	 */
+	/// <param name="remotePort">The remote port</param>
+	/// <returns>The local <see cref="SshdSocketAddress"/> that the remote port is forwarded to</returns>
 	SshdSocketAddress GetForwardedPort(int remotePort);
 
-	/*
-	 * Called when the other side requested a remote port forward.
-	 *
-	 * @param  local       The request address
-	 * @return             The bound local {@link SshdSocketAddress} - {@code null} if not allowed to forward
-	 * @throws IOException If failed to handle request
-	 */
+	/// <summary>Called when the other side requested a remote port forward.</summary>
+	/// <param name="local">The request address</param>
+	/// <returns>The bound local <see cref="SshdSocketAddress"/> - <c>null</c> if not allowed to forward</returns>
+	/// <exception cref="System.IO.IOException">If failed to handle request</exception>
 	SshdSocketAddress LocalPortForwardingRequested(SshdSocketAddress local);
 
-	/*
-	 * Called when the other side cancelled a remote port forward.
-	 *
-	 * @param  local       The local {@link SshdSocketAddress}
-	 * @throws IOException If failed to handle request
-	 */
+	/// <summary>Called when the other side cancelled a remote port forward.</summary>
+	/// <param name="local">The local <see cref="SshdSocketAddress"/></param>
+	/// <exception cref="System.IO.IOException">If failed to handle request</exception>
 	void LocalPortForwardingCancelled(SshdSocketAddress local);
 }

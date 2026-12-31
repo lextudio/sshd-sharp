@@ -20,20 +20,13 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ChannelPipedSink : global::Sharpen.Channel {
-	/*
-	 * @param  bytes       Bytes to be sent to the sink
-	 * @param  off         Offset in buffer
-	 * @param  len         Number of bytes
-	 * @throws IOException If failed to send the data
-	 */
+	/// <param name="bytes">Bytes to be sent to the sink</param>
+	/// <param name="off">Offset in buffer</param>
+	/// <param name="len">Number of bytes</param>
+	/// <exception cref="System.IO.IOException">If failed to send the data</exception>
 	void Receive(byte[] bytes, int off, int len);
 
-	/*
-	 * Signal end of writing to the sink
-	 */
+	/// <summary>Signal end of writing to the sink</summary>
 	void Eof();
 }

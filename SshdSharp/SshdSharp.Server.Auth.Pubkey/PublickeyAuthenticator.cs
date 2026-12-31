@@ -21,41 +21,43 @@ namespace SshdSharp.Server.Auth.Pubkey;
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * The <code>PublickeyAuthenticator</code> is used on the server side to authenticate user public keys.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The <c>PublickeyAuthenticator</c> is used on the server side to authenticate user public keys.
+/// </summary>
 public interface PublickeyAuthenticator {
-	/*
-	 * Checks whether the given {@link PublicKey} is allowed to be used for authenticating user "username" in a session.
-	 * <p>
-	 * Note that the {@code key} may be a {@link org.apache.sshd.common.config.keys.OpenSshCertificate}. A typical
-	 * implementation for a certificate would check that the certificate's CA key is known to be trusted as a
-	 * certificate authority, and that the given user name is listed in the certificate's principals.
-	 * </p>
-	 *
-	 * @param  username the username
-	 * @param  key      the key
-	 * @param  session  the server session
-	 * @return          {@code true} if the key may be used; {@code false} otherwise
-	 */
+	/// <summary>
+	/// Checks whether the given <c>PublicKey</c> is allowed to be used for authenticating user "username" in a session.
+	/// </summary>
+	/// <param name="username">the username</param>
+	/// <param name="key">the key</param>
+	/// <param name="session">the server session</param>
+	/// <returns><c>true</c> if the key may be used; <c>false</c> otherwise</returns>
+	/// <remarks>
+	/// Note that the <c>key</c> may be a <see cref="OpenSshCertificate"/>. A typical
+	/// implementation for a certificate would check that the certificate's CA key is known to be trusted as a
+	/// certificate authority, and that the given user name is listed in the certificate's principals.
+	/// </remarks>
 	bool Authenticate(string username, PublicKey key, ServerSession session);
 
-	/*
-	 * @param  id                       Some kind of mnemonic identifier for the authenticator - used also in
-	 *                                  {@code toString()}
-	 * @param  session                  The {@link ServerSession} that triggered this call - may be {@code null} if
-	 *                                  invoked by offline tool (e.g., unit test) or session context unknown to caller.
-	 * @param  entries                  The entries to parse - ignored if {@code null}/empty
-	 * @param  fallbackResolver         The public key resolver to use if none of the default registered ones works
-	 * @return                          A wrapper with all the parsed keys
-	 * @throws IOException              If failed to parse the keys data
-	 * @throws GeneralSecurityException If failed to generate the relevant keys from the parsed data
-	 */
+	/// <param name="id">
+	/// Some kind of mnemonic identifier for the authenticator - used also in
+	///                                  <c>toString()</c>
+	/// </param>
+	/// <param name="session">
+	/// The <see cref="ServerSession"/> that triggered this call - may be <c>null</c> if
+	///                                  invoked by offline tool (e.g., unit test) or session context unknown to caller.
+	/// </param>
+	/// <param name="entries">The entries to parse - ignored if <c>null</c>/empty</param>
+	/// <param name="fallbackResolver">The public key resolver to use if none of the default registered ones works</param>
+	/// <returns>A wrapper with all the parsed keys</returns>
+	/// <exception cref="System.IO.IOException">If failed to parse the keys data</exception>
+	/// <remarks>
+	/// Throws <c>GeneralSecurityException</c> If failed to generate the relevant keys from the parsed data
+	/// </remarks>
 	public static PublickeyAuthenticator FromAuthorizedEntries<T0_>(object id, ServerSession session, Collection<T0_> entries, PublicKeyEntryResolver fallbackResolver) where T0_ : AuthorizedKeyEntry {
 		if (GenericUtils.IsEmpty(entries)) {
 			return RejectAllPublickeyAuthenticator.INSTANCE;

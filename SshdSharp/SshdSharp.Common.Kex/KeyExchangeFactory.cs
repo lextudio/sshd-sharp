@@ -22,14 +22,9 @@ using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeyExchangeFactory : NamedResource {
-	/*
-	 * @param  session   The {@link Session} for which the factory is invoked
-	 * @return           The {@link KeyExchange} instance to be used
-	 * @throws Exception If failed to create
-	 */
+	/// <param name="session">The <see cref="Session"/> for which the factory is invoked</param>
+	/// <returns>The <see cref="KeyExchange"/> instance to be used</returns>
+	/// <exception cref="System.Exception">If failed to create</exception>
 	KeyExchange CreateKeyExchange(Session session);
 }

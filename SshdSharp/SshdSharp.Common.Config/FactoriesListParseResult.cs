@@ -21,23 +21,23 @@ namespace SshdSharp.Common.Config;
 using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @param  <T> Result type
- * @param  <F> Factory type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Result type</typeparam>
+/// <typeparam name="F">Factory type</typeparam>
 public abstract class FactoriesListParseResult<T, F> : ListParseResult<F> where F : NamedResource {
 	protected internal FactoriesListParseResult(List<F> parsed, List<string> unsupported) : base(parsed, unsupported) {
 	}
 
-	/*
-	 * @return The {@link List} of successfully parsed {@link Factory} instances in the <U>same order</U> as they were
-	 *         encountered during parsing
-	 */
+	/// <summary>
+	/// The <c>List</c> of successfully parsed <see cref="global::SshdSharp.Common.Factory{T}"/> instances in the same order as they were
+	///         encountered during parsing
+	/// </summary>
+	/// <value>
+	/// The <c>List</c> of successfully parsed <see cref="global::SshdSharp.Common.Factory{T}"/> instances in the same order as they were
+	///         encountered during parsing
+	/// </value>
 	public List<F> ParsedFactories => ParsedValues;
 
-	/*
-	 * @return A {@link List} of unknown/unsupported configuration values for the factories
-	 */
+	/// <summary>A <c>List</c> of unknown/unsupported configuration values for the factories</summary>
+	/// <value>A <c>List</c> of unknown/unsupported configuration values for the factories</value>
 	public virtual List<string> UnsupportedFactories => UnsupportedValues;
 }

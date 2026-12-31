@@ -24,9 +24,11 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BuiltinSftpClientExtensions = SshdSharp.Sftp.Client.Extensions.BuiltinSftpClientExtensions;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using ClientChannelHolder = SshdSharp.Client.Channel.ClientChannelHolder;
+using FactoryManager = SshdSharp.Common.FactoryManager;
 using FullAccessSftpClient = SshdSharp.Sftp.Client.FullAccessSftpClient;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ParserUtils = SshdSharp.Sftp.Common.Extensions.ParserUtils;
+using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 using SftpClientExtensionFactory = SshdSharp.Sftp.Client.Extensions.SftpClientExtensionFactory;
@@ -40,16 +42,13 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSftpClient, SftpErrorDataHandler, ClientChannelHolder {
 	public const int INIT_COMMAND_SIZE = Byte.BYTES + Integer.BYTES;
 
-	/*
-	 * Property that can be used on the {@link org.apache.sshd.common.FactoryManager} to control the internal timeout
-	 * used by the client to complete the buffer sending in {@link #send(int, Buffer)}.
-	 */
+	/// <summary>
+	/// Property that can be used on the <see cref="FactoryManager"/> to control the internal timeout
+	/// used by the client to complete the buffer sending in <see cref="RawSftpClient.Send"/>.
+	/// </summary>
 	public static readonly global::SshdSharp.Common.Property<Duration> SFTP_CLIENT_CMD_TIMEOUT = global::SshdSharp.Common.Property.Duration("sftp-client-cmd-timeout", Duration.OfSeconds(30L));
 
 	protected internal readonly SftpErrorDataHandler errorDataHandler;
@@ -100,60 +99,54 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return parsed;
 	}
 
-	/*
-	 * @param  cmd       The command that was sent whose response contains the name to be decoded
-	 * @param  buf       The {@link Buffer} containing the encoded name
-	 * @param  nameIndex The zero-based order of the requested names for the command - e.g.,
-	 *                   <UL>
-	 *                   <LI>When listing a directory's contents each successive name will have an increasing index.
-	 *                   </LI>
-	 *
-	 *                   <LI>For SFTP version 3, when retrieving a single name, short name will have index=0 and the
-	 *                   long one index=1.</LI>
-	 *                   </UL>
-	 * @return           The decoded referenced name
-	 */
+	/// <param name="cmd">The command that was sent whose response contains the name to be decoded</param>
+	/// <param name="buf">The <see cref="Buffer"/> containing the encoded name</param>
+	/// <param name="nameIndex">
+	/// The zero-based order of the requested names for the command - e.g.,
+	///                   <list type="bullet">
+	///                   <item><description>When listing a directory's contents each successive name will have an increasing index.
+	///                   </description></item>
+	///
+	///                   <item><description>For SFTP version 3, when retrieving a single name, short name will have index=0 and the
+	///                   long one index=1.</description></item>
+	///                   </list>
+	/// </param>
+	/// <returns>The decoded referenced name</returns>
 	protected internal virtual string GetReferencedName(int cmd, Buffer buf, int nameIndex) {
 		Charset cs = NameDecodingCharset;
 		return buf.GetString(cs);
 	}
 
-	/*
-	 * @param  <B>       Type of {@link Buffer} being updated
-	 * @param  cmd       The command for which this name is being added
-	 * @param  buf       The buffer instance to update
-	 * @param  name      The name to place in the buffer
-	 * @param  nameIndex The zero-based order of the name for the specific command if more than one name required -
-	 *                   e.g., rename, link/symbolic link
-	 * @return           The updated buffer
-	 */
+	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
+	/// <param name="cmd">The command for which this name is being added</param>
+	/// <param name="buf">The buffer instance to update</param>
+	/// <param name="name">The name to place in the buffer</param>
+	/// <param name="nameIndex">
+	/// The zero-based order of the name for the specific command if more than one name required -
+	///                   e.g., rename, link/symbolic link
+	/// </param>
+	/// <returns>The updated buffer</returns>
 	protected internal virtual B PutReferencedName<B>(int cmd, B buf, string name, int nameIndex) where B : Buffer {
 		Charset cs = NameDecodingCharset;
 		buf.PutString(name, cs);
 		return buf;
 	}
 
-	/*
-	 * Perform an SFTP request and wait until the response has been received.
-	 *
-	 * @param  cmd         the SFTP command code
-	 * @param  request     a {@link Buffer} containing the request data
-	 * @return             the {@link SftpResponse} for the request
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Perform an SFTP request and wait until the response has been received.</summary>
+	/// <param name="cmd">the SFTP command code</param>
+	/// <param name="request">a <see cref="Buffer"/> containing the request data</param>
+	/// <returns>the <see cref="SftpResponse"/> for the request</returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	protected internal virtual SftpResponse Rpc(int cmd, Buffer request) {
 		int reqId = Send(cmd, request);
 		return Response(cmd, reqId);
 	}
 
-	/*
-	 * Receives a response buffer, validates and returns it as a {@link SftpResponse}.
-	 *
-	 * @param  cmd         the command of the request the response is for
-	 * @param  requestId   the id of the request
-	 * @return             the {@link SftpResponse}
-	 * @throws IOException if the received buffer is malformed
-	 */
+	/// <summary>Receives a response buffer, validates and returns it as a <see cref="SftpResponse"/>.</summary>
+	/// <param name="cmd">the command of the request the response is for</param>
+	/// <param name="requestId">the id of the request</param>
+	/// <returns>the <see cref="SftpResponse"/></returns>
+	/// <exception cref="System.IO.IOException">if the received buffer is malformed</exception>
 	protected internal virtual SftpResponse Response(int cmd, int requestId) {
 		SftpResponse result = SftpResponse.Parse(cmd, Receive(requestId));
 		if (log.IsDebugEnabled()) {
@@ -188,28 +181,26 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return result;
 	}
 
-	/*
-	 * Sends the specified command, waits for the response and then invokes {@link #checkResponseStatus(SftpResponse)}
-	 *
-	 * @param  cmd         The command to send
-	 * @param  request     The request {@link Buffer}
-	 * @throws IOException If failed to send, receive or check the returned status
-	 * @see                #send(int, Buffer)
-	 * @see                #receive(int)
-	 * @see                #checkResponseStatus(SftpResponse)
-	 */
+	/// <summary>
+	/// Sends the specified command, waits for the response and then invokes <see cref="AbstractSftpClient.CheckResponseStatus"/>
+	/// </summary>
+	/// <param name="cmd">The command to send</param>
+	/// <param name="request">The request <see cref="Buffer"/></param>
+	/// <exception cref="System.IO.IOException">If failed to send, receive or check the returned status</exception>
+	/// <seealso cref="RawSftpClient.Send"/>
+	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="AbstractSftpClient.CheckResponseStatus"/>
 	protected internal virtual void CheckCommandStatus(int cmd, Buffer request) {
 		CheckResponseStatus(Rpc(cmd, request));
 	}
 
-	/*
-	 * Checks if the incoming response is an {@code SSH_FXP_STATUS} one, and if so whether the substatus is
-	 * {@code SSH_FX_OK}.
-	 *
-	 * @param  response    The received {@link SftpResponse}
-	 * @throws IOException If response does not carry a status or carries a bad status code
-	 * @see                #checkResponseStatus(int, int, SftpStatus)
-	 */
+	/// <summary>
+	/// Checks if the incoming response is an <c>SSH_FXP_STATUS</c> one, and if so whether the substatus is
+	/// <c>SSH_FX_OK</c>.
+	/// </summary>
+	/// <param name="response">The received <see cref="SftpResponse"/></param>
+	/// <exception cref="System.IO.IOException">If response does not carry a status or carries a bad status code</exception>
+	/// <seealso cref="AbstractSftpClient.CheckResponseStatus"/>
 	protected internal virtual void CheckResponseStatus(SftpResponse response) {
 		if (response.Type == SftpConstants.SSH_FXP_STATUS) {
 			CheckResponseStatus(response.Cmd, response.Id, SftpStatus.Parse(response));
@@ -222,13 +213,11 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 	}
 
-	/*
-	 * @param  cmd         The sent command opcode
-	 * @param  id          The request id
-	 * @param  status      The {@link SftpStatus}
-	 * @throws IOException if {@code !status.isOk()}
-	 * @see                #throwStatusException(int, int, SftpStatus)
-	 */
+	/// <param name="cmd">The sent command opcode</param>
+	/// <param name="id">The request id</param>
+	/// <param name="status">The <see cref="SftpStatus"/></param>
+	/// <exception cref="System.IO.IOException">if <c>!status.isOk()</c></exception>
+	/// <seealso cref="AbstractSftpClient.ThrowStatusException"/>
 	protected internal virtual void CheckResponseStatus(int cmd, int id, SftpStatus status) {
 		if (!status.IsOk) {
 			ThrowStatusException(cmd, id, status);
@@ -242,15 +231,13 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		throw new SftpException(status.StatusCode, status.Message);
 	}
 
-	/*
-	 * @param  cmd         Command to be sent
-	 * @param  request     The {@link Buffer} containing the request
-	 * @return             The received handle identifier
-	 * @throws IOException If failed to send/receive or process the response
-	 * @see                #send(int, Buffer)
-	 * @see                #receive(int)
-	 * @see                #checkHandleResponse(SftpResponse)
-	 */
+	/// <param name="cmd">Command to be sent</param>
+	/// <param name="request">The <see cref="Buffer"/> containing the request</param>
+	/// <returns>The received handle identifier</returns>
+	/// <exception cref="System.IO.IOException">If failed to send/receive or process the response</exception>
+	/// <seealso cref="RawSftpClient.Send"/>
+	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="AbstractSftpClient.CheckHandleResponse"/>
 	protected internal virtual byte[] CheckHandle(int cmd, Buffer request) {
 		return CheckHandleResponse(Rpc(cmd, request));
 	}
@@ -275,15 +262,13 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		throw new SshException("No handling for unexpected handle packet id=" + response.Id + ", type=" + SftpConstants.GetCommandMessageName(response.Type) + ", length=" + response.Length);
 	}
 
-	/*
-	 * @param  cmd         Command to be sent
-	 * @param  request     Request {@link Buffer}
-	 * @return             The decoded response {@code Attributes}
-	 * @throws IOException If failed to send/receive or process the response
-	 * @see                #send(int, Buffer)
-	 * @see                #receive(int)
-	 * @see                #checkAttributesResponse(SftpResponse)
-	 */
+	/// <param name="cmd">Command to be sent</param>
+	/// <param name="request">Request <see cref="Buffer"/></param>
+	/// <returns>The decoded response <c>Attributes</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to send/receive or process the response</exception>
+	/// <seealso cref="RawSftpClient.Send"/>
+	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="AbstractSftpClient.CheckAttributesResponse"/>
 	protected internal virtual SftpClient.Attributes CheckAttributes(int cmd, Buffer request) {
 		return CheckAttributesResponse(Rpc(cmd, request));
 	}
@@ -308,15 +293,13 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return null;
 	}
 
-	/*
-	 * @param  cmd         Command to be sent
-	 * @param  request     The request {@link Buffer}
-	 * @return             The retrieved name
-	 * @throws IOException If failed to send/receive or process the response
-	 * @see                #send(int, Buffer)
-	 * @see                #receive(int)
-	 * @see                #checkOneNameResponse(SftpResponse)
-	 */
+	/// <param name="cmd">Command to be sent</param>
+	/// <param name="request">The request <see cref="Buffer"/></param>
+	/// <returns>The retrieved name</returns>
+	/// <exception cref="System.IO.IOException">If failed to send/receive or process the response</exception>
+	/// <seealso cref="RawSftpClient.Send"/>
+	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="AbstractSftpClient.CheckOneNameResponse"/>
 	protected internal virtual string CheckOneName(int cmd, Buffer request) {
 		return CheckOneNameResponse(Rpc(cmd, request));
 	}
@@ -635,16 +618,15 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return bytesRead;
 	}
 
-	/*
-	 * Processes a response to an SSH_FXP_READ request.
-	 *
-	 * @param  ack          describing the SSH_FXP_READ request
-	 * @param  response     SFTP response received
-	 * @param  eofSignalled if non-{@code null}, set to {@code true} if an EOF was received
-	 * @return              a {@link Buffer} containing the data received (may be empty), or {@code null} if the
-	 *                      response was an SSH_FXP_EOF status
-	 * @throws IOException  on errors
-	 */
+	/// <summary>Processes a response to an SSH_FXP_READ request.</summary>
+	/// <param name="ack">describing the SSH_FXP_READ request</param>
+	/// <param name="response">SFTP response received</param>
+	/// <param name="eofSignalled">if non-<c>null</c>, set to <c>true</c> if an EOF was received</param>
+	/// <returns>
+	/// a <see cref="Buffer"/> containing the data received (may be empty), or <c>null</c> if the
+	///                      response was an SSH_FXP_EOF status
+	/// </returns>
+	/// <exception cref="System.IO.IOException">on errors</exception>
 	protected internal virtual Buffer CheckDataResponse(SftpAckData ack, SftpResponse response, AtomicReference<bool?> eofSignalled) {
 		if (eofSignalled != null) {
 			eofSignalled.Set(null);
@@ -879,13 +861,13 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return Collections.EmptyList<SftpClient.DirEntry>();
 	}
 
-	/*
-	 * @param  expected    The expected packet type
-	 * @param  response    The actual {@link SftpResponse} received
-	 * @return             The exception to throw - if {@code null} then implementor assumed to handle the exception
-	 *                     internal. Otherwise, the exception is re-thrown
-	 * @throws IOException If failed to handle the exception internally
-	 */
+	/// <param name="expected">The expected packet type</param>
+	/// <param name="response">The actual <see cref="SftpResponse"/> received</param>
+	/// <returns>
+	/// The exception to throw - if <c>null</c> then implementor assumed to handle the exception
+	///                     internal. Otherwise, the exception is re-thrown
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to handle the exception internally</exception>
 	protected internal virtual System.IO.IOException HandleUnexpectedPacket(int expected, SftpResponse response) {
 		return new SshException("Unexpected SFTP packet received while awaiting " + SftpConstants.GetCommandMessageName(expected) + " response to " + SftpConstants.GetCommandMessageName(response.Cmd) + ": type=" + SftpConstants.GetCommandMessageName(response.Type) + ", id=" + response.Id + ", length=" + response.Length);
 	}

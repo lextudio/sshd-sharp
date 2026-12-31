@@ -19,32 +19,27 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
+using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoReadFuture : global::SshdSharp.Common.Future.SshFuture<IoReadFuture>, global::SshdSharp.Common.Future.VerifiableFuture<IoReadFuture> {
-	/*
-	 * Retrieves the buffer data was read into.
-	 *
-	 * @return the buffer, {@code null} if {@link #isDone()} {@code == false}
-	 */
+	/// <summary>Retrieves the buffer data was read into.</summary>
+	/// <value>the buffer, <c>null</c> if <see cref="WaitableFuture.IsDone"/> <c>== false</c></value>
 	global::SshdSharp.Common.Util.Buffer.Buffer Buffer { get; }
 
-	/*
-	 * Retrieves the number of bytes read.
-	 *
-	 * @return The number of bytes read, or -1 if the source of the read has been exhausted (is at EOF), or zero if the
-	 *         read is not done yet ({@link #isDone()} {@code == false})
-	 */
+	/// <summary>Retrieves the number of bytes read.</summary>
+	/// <value>
+	/// The number of bytes read, or -1 if the source of the read has been exhausted (is at EOF), or zero if the
+	///         read is not done yet (<see cref="WaitableFuture.IsDone"/> <c>== false</c>)
+	/// </value>
 	int Read { get; }
 
-	/*
-	 * Returns the cause of the read failure. An {@link java.io.EOFException} indicates that nothing was read because
-	 * the source of the read is exhausted.
-	 *
-	 * @return {@code null} if the read operation is not finished yet, or if the read attempt is successful (use
-	 *         {@link #isDone()} to distinguish between the two).
-	 */
+	/// <summary>
+	/// Returns the cause of the read failure. An <see cref="System.IO.EndOfStreamException"/> indicates that nothing was read because
+	/// the source of the read is exhausted.
+	/// </summary>
+	/// <value>
+	/// <c>null</c> if the read operation is not finished yet, or if the read attempt is successful (use
+	///         <see cref="WaitableFuture.IsDone"/> to distinguish between the two).
+	/// </value>
 	System.Exception Exception { get; }
 }

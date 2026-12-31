@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class ExceptionUtils {
 	private ExceptionUtils() {
 		throw new System.NotSupportedException("No instance");
@@ -43,17 +40,15 @@ public sealed class ExceptionUtils {
 		}
 	}
 
-	/*
-	 * Used to &quot;accumulate&quot; exceptions of the <U>same type</U>. If the current exception is {@code null} then
-	 * the new one becomes the current, otherwise the new one is added as a <U>suppressed</U> exception to the current
-	 * one
-	 *
-	 * @param  <T>     The exception type
-	 * @param  current The current exception
-	 * @param  extra   The extra/new exception
-	 * @return         The resolved exception
-	 * @see            Throwable#addSuppressed(Throwable)
-	 */
+	/// <summary>
+	/// Used to &quot;accumulate&quot; exceptions of the same type. If the current exception is <c>null</c> then
+	/// the new one becomes the current, otherwise the new one is added as a suppressed exception to the current
+	/// one
+	/// </summary>
+	/// <typeparam name="T">The exception type</typeparam>
+	/// <param name="current">The current exception</param>
+	/// <param name="extra">The extra/new exception</param>
+	/// <returns>The resolved exception</returns>
 	public static T AccumulateException<T>(T current, T extra) where T : System.Exception {
 		if (current == null) {
 			return extra;
@@ -65,11 +60,11 @@ public sealed class ExceptionUtils {
 		return current;
 	}
 
-	/*
-	 * @param  t The original {@link Throwable} - ignored if {@code null}
-	 * @return   If {@link Throwable#getCause()} is non-{@code null} then the cause, otherwise the original exception -
-	 *           {@code null} if the original exception was {@code null}
-	 */
+	/// <param name="t">The original <c>Throwable</c> - ignored if <c>null</c></param>
+	/// <returns>
+	/// If <c>Throwable.getCause()</c> is non-<c>null</c> then the cause, otherwise the original exception -
+	///           <c>null</c> if the original exception was <c>null</c>
+	/// </returns>
 	public static System.Exception ResolveExceptionCause(System.Exception t) {
 		if (t == null) {
 			return t;
@@ -83,13 +78,12 @@ public sealed class ExceptionUtils {
 		}
 	}
 
-	/*
-	 * Attempts to get to the &quot;effective&quot; exception being thrown, by taking care of some known exceptions that
-	 * wrap the original thrown one.
-	 *
-	 * @param  t The original {@link Throwable} - ignored if {@code null}
-	 * @return   The effective exception - same as input if not a wrapper
-	 */
+	/// <summary>
+	/// Attempts to get to the &quot;effective&quot; exception being thrown, by taking care of some known exceptions that
+	/// wrap the original thrown one.
+	/// </summary>
+	/// <param name="t">The original <c>Throwable</c> - ignored if <c>null</c></param>
+	/// <returns>The effective exception - same as input if not a wrapper</returns>
 	public static System.Exception PeelException(System.Exception t) {
 		// NOTE: check order is important - e.g., InvocationTargetException extends ReflectiveOperationException
 		if (t == null) {
@@ -121,15 +115,14 @@ public sealed class ExceptionUtils {
 		// no special handling required or available
 	}
 
-	/*
-	 * Converts a thrown generic exception to a {@link RuntimeException}
-	 *
-	 * @param  t             The original thrown exception
-	 * @param  peelThrowable Whether to determine the root cause by &quot;peeling&quot; any enclosing exceptions
-	 * @return               The thrown cause if already a runtime exception, otherwise a runtime exception of the
-	 *                       resolved exception as its cause
-	 * @see                  #peelException(Throwable)
-	 */
+	/// <summary>Converts a thrown generic exception to a <see cref="System.Exception"/></summary>
+	/// <param name="t">The original thrown exception</param>
+	/// <param name="peelThrowable">Whether to determine the root cause by &quot;peeling&quot; any enclosing exceptions</param>
+	/// <returns>
+	/// The thrown cause if already a runtime exception, otherwise a runtime exception of the
+	///                       resolved exception as its cause
+	/// </returns>
+	/// <seealso cref="ExceptionUtils.PeelException"/>
 	public static System.Exception ToRuntimeException(System.Exception t, bool peelThrowable) {
 		System.Exception e = peelThrowable ? PeelException(t) : t;
 		if (Sharpen.Throwables.IsRuntime(e)) {

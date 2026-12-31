@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class NoCloseWriter : FilterWriter {
 	public NoCloseWriter(Writer @out) : base(@out) {
 	}

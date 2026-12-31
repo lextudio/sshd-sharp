@@ -20,66 +20,35 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Cancellations may not always be effective immediately. While a cancelled {@link Cancellable} future is considered
- * canceled immediately, it may take some time until the underlying asynchronous operation is really canceled. A
- * cancellation through {@link Cancellable#cancel()} returns a {@code CancelFuture} that can be used to wait for the
- * cancellation to have been effected.
- * <p>
- * A {@code CancelFuture} is not cancellable itself.
- * </p>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    Cancellable
- */
+/// <summary>
+/// Cancellations may not always be effective immediately. While a cancelled <see cref="Cancellable"/> future is considered
+/// canceled immediately, it may take some time until the underlying asynchronous operation is really canceled. A
+/// cancellation through <see cref="Cancellable.Cancel"/> returns a <c>CancelFuture</c> that can be used to wait for the
+/// cancellation to have been effected.
+/// </summary>
+/// <seealso cref="Cancellable"/>
+/// <remarks>A <c>CancelFuture</c> is not cancellable itself.</remarks>
 public interface CancelFuture : SshFuture<CancelFuture>, VerifiableFuture<bool?> {
-	/*
-	 * Obtains an exception describing the stack trace of where the cancellation was initiated.
-	 *
-	 * @return a {@link CancellationException}
-	 */
-	CancellationException BackTrace {
-		get;
-		/*
-		 * Sets a {@link CancellationException} describing the stack trace of where the cancellation was initiated. Has no
-		 * effect if a backtrace was already set, or the given backtrace is {@code null}.
-		 * <p>
-		 * This is a framework-internal method.
-		 * </p>
-		 *
-		 * @param backTrace {@link CancellationException} to set
-		 */
-		set;
-	}
+	/// <summary>Obtains an exception describing the stack trace of where the cancellation was initiated.</summary>
+	/// <value>a <c>CancellationException</c></value>
+	CancellationException BackTrace { get; set; }
 
-	/*
-	 * Tells whether the cancellation has been effected. ({@link #isDone()} {@code && !isCanceled()}) means the
-	 * cancellation was not effected. In that case check the original operation for a success or failure value.
-	 *
-	 * @return {@code true} if the cancellation was done; {@code false} otherwise
-	 */
+	/// <summary>
+	/// Tells whether the cancellation has been effected. (<see cref="WaitableFuture.IsDone"/> <c>&amp;&amp; !isCanceled()</c>) means the
+	/// cancellation was not effected. In that case check the original operation for a success or failure value.
+	/// </summary>
+	/// <value><c>true</c> if the cancellation was done; <c>false</c> otherwise</value>
 	bool IsCanceled { get; }
 
-	/*
-	 * Marks this {@link CancelFuture} as the cancellation having been effected.
-	 * <p>
-	 * This is a framework-internal method.
-	 * </p>
-	 */
+	/// <summary>Marks this <see cref="CancelFuture"/> as the cancellation having been effected.</summary>
+	/// <remarks>This is a framework-internal method.</remarks>
 	void SetCanceled();
 
-	/*
-	 * Marks this {@link CancelFuture} as the cancellation having been effected.
-	 * <p>
-	 * This is a framework-internal method.
-	 * </p>
-	 *
-	 * @param error optional {@link Throwable}, if non-{@code null}, it'll be attached to the backtrace.
-	 */
+	/// <summary>Marks this <see cref="CancelFuture"/> as the cancellation having been effected.</summary>
+	/// <param name="error">optional <c>Throwable</c>, if non-<c>null</c>, it'll be attached to the backtrace.</param>
+	/// <remarks>This is a framework-internal method.</remarks>
 	void SetCanceled(System.Exception error);
 
-	/*
-	 * Completes this future with a value indicating that the cancellation was not done.
-	 */
+	/// <summary>Completes this future with a value indicating that the cancellation was not done.</summary>
 	void SetNotCanceled();
 }

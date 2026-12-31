@@ -25,10 +25,7 @@ using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using URLResource = SshdSharp.Common.Util.Io.Resource.URLResource;
 
-/*
- * @param  <PUB> The generic {@link PublicKey} type
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">The generic <c>PublicKey</c> type</typeparam>
 public interface PublicKeyRawDataReader<out PUB> where PUB : PublicKey {
 	PUB ReadPublicKey(SessionContext session, Path path, params OpenOption[] options) {
 		return ReadPublicKey(session, path, StandardCharsets.UTF_8, options);

@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class ValidateUtils {
 	private ValidateUtils() {
 		throw new System.NotSupportedException("No instance");

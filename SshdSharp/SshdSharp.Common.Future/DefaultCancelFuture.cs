@@ -20,22 +20,14 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * A default implementation of a {@link CancelFuture}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of a <see cref="CancelFuture"/>.</summary>
 public class DefaultCancelFuture : DefaultSshFuture<CancelFuture>, CancelFuture {
 	private CancellationException backTrace;
 
 	protected internal DefaultCancelFuture(object id) : base(id, null) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * @return the value of {@link #isCanceled()}
-	 */
+	/// <returns>the value of <see cref="DefaultCancelFuture.IsCanceled"/></returns>
 	public virtual bool? Verify(long timeoutMillis, params CancelOption[] options) {
 		return VerifyResult<bool?>(typeof(bool), timeoutMillis, options);
 	}

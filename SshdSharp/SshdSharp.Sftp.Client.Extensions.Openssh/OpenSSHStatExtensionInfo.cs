@@ -22,12 +22,9 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * Response for the &quot;statvfs@openssh.com&quot; and &quot;fstatvfs@openssh.com&quot; extension commands.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH - section 4.4</A>
- */
+/// <summary>
+/// Response for the &quot;statvfs@openssh.com&quot; and &quot;fstatvfs@openssh.com&quot; extension commands.
+/// </summary>
 public class OpenSSHStatExtensionInfo {
 	// The values of the f_flag bitmask
 	public const long SSH_FXE_STATVFS_ST_RDONLY = 0x1;

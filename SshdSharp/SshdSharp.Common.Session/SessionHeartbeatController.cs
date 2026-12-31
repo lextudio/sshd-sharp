@@ -23,18 +23,15 @@ using CommonModuleProperties = SshdSharp.Common.CommonModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SessionHeartbeatController : PropertyResolver {
 	public class HeartbeatType : Sharpen.Enum {
-		/* No heartbeat */
+		/// <summary>No heartbeat</summary>
 		public static readonly HeartbeatType NONE = (HeartbeatType)new HeartbeatType().Init("NONE", 0);
 
-		/* Use {@code SSH_MSG_IGNORE} packets */
+		/// <summary>Use <c>SSH_MSG_IGNORE</c> packets</summary>
 		public static readonly HeartbeatType IGNORE = (HeartbeatType)new HeartbeatType().Init("IGNORE", 1);
 
-		/* Custom mechanism via {@code ReservedSessionMessagesHandler} */
+		/// <summary>Custom mechanism via <c>ReservedSessionMessagesHandler</c></summary>
 		public static readonly HeartbeatType RESERVED = (HeartbeatType)new HeartbeatType().Init("RESERVED", 2);
 
 		private static readonly HeartbeatType[] values_ = { NONE, IGNORE, RESERVED };
@@ -58,9 +55,9 @@ public interface SessionHeartbeatController : PropertyResolver {
 
 	Duration SessionHeartbeatInterval => CommonModuleProperties.SESSION_HEARTBEAT_INTERVAL.GetRequired(this);
 
-	/*
-	 * Disables the session heartbeat feature - <B>Note:</B> if heartbeat already in progress then it may be ignored.
-	 */
+	/// <summary>
+	/// Disables the session heartbeat feature - Note: if heartbeat already in progress then it may be ignored.
+	/// </summary>
 	void DisableSessionHeartbeat() {
 		SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.NONE, Duration.ZERO);
 	}
@@ -70,12 +67,9 @@ public interface SessionHeartbeatController : PropertyResolver {
 		SetSessionHeartbeat(type, Duration.OfMillis(TimeUnit.MILLISECONDS.Convert(count, unit)));
 	}
 
-	/*
-	 * Set the session heartbeat
-	 *
-	 * @param type     The type of {@link HeartbeatType heartbeat} to use
-	 * @param interval The (never {@code null}) heartbeat interval - its milliseconds value is used
-	 */
+	/// <summary>Set the session heartbeat</summary>
+	/// <param name="type">The type of <see cref="SessionHeartbeatController.HeartbeatType">heartbeat</see> to use</param>
+	/// <param name="interval">The (never <c>null</c>) heartbeat interval - its milliseconds value is used</param>
 	void SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType type, Duration interval) {
 		Objects.RequireNonNull<SessionHeartbeatController.HeartbeatType>(type, "No heartbeat type specified");
 		Objects.RequireNonNull<Duration>(interval, "No heartbeat time interval provided");

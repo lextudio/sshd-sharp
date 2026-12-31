@@ -29,10 +29,7 @@ using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc3279#section-2.3.1">RFC-3279 section 2.3.1</a>
- */
+/// <seealso href="https://tools.ietf.org/html/rfc3279#section-2.3.1"/>
 public class RSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	// Not exactly according to standard but good enough
 	public const string BEGIN_MARKER = "BEGIN RSA PRIVATE KEY";
@@ -55,36 +52,31 @@ public class RSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		return Collections.SingletonList<KeyPair>(kp);
 	}
 
-	/*
-	 * <p>
-	 * The ASN.1 syntax for the private key as per RFC-3447 section A.1.2:
-	 * </P>
-	 *
-	 * <pre>
-	 * <code>
-	 * RSAPrivateKey ::= SEQUENCE {
-	 *   version           Version,
-	 *   modulus           INTEGER,  -- n
-	 *   publicExponent    INTEGER,  -- e
-	 *   privateExponent   INTEGER,  -- d
-	 *   prime1            INTEGER,  -- p
-	 *   prime2            INTEGER,  -- q
-	 *   exponent1         INTEGER,  -- d mod (p-1)
-	 *   exponent2         INTEGER,  -- d mod (q-1)
-	 *   coefficient       INTEGER,  -- (inverse of q) mod p
-	 *   otherPrimeInfos   OtherPrimeInfos OPTIONAL
-	 * }
-	 * </code>
-	 * </pre>
-	 *
-	 * @param  kf                       The {@link KeyFactory} To use to generate the keys
-	 * @param  s                        The {@link InputStream} containing the encoded bytes
-	 * @param  okToClose                <code>true</code> if the method may close the input stream regardless of success
-	 *                                  or failure
-	 * @return                          The recovered {@link KeyPair}
-	 * @throws IOException              If failed to read or decode the bytes
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <summary>The ASN.1 syntax for the private key as per RFC-3447 section A.1.2:</summary>
+	/// <param name="kf">The <c>KeyFactory</c> To use to generate the keys</param>
+	/// <param name="s">The <c>InputStream</c> containing the encoded bytes</param>
+	/// <param name="okToClose">
+	/// <c>true</c> if the method may close the input stream regardless of success
+	///                                  or failure
+	/// </param>
+	/// <returns>The recovered <c>KeyPair</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to read or decode the bytes</exception>
+	/// <remarks>
+	/// <code>
+	/// RSAPrivateKey ::= SEQUENCE {
+	///   version           Version,
+	///   modulus           INTEGER,  -- n
+	///   publicExponent    INTEGER,  -- e
+	///   privateExponent   INTEGER,  -- d
+	///   prime1            INTEGER,  -- p
+	///   prime2            INTEGER,  -- q
+	///   exponent1         INTEGER,  -- d mod (p-1)
+	///   exponent2         INTEGER,  -- d mod (q-1)
+	///   coefficient       INTEGER,  -- (inverse of q) mod p
+	///   otherPrimeInfos   OtherPrimeInfos OPTIONAL
+	/// }
+	/// </code><para>Throws <c>GeneralSecurityException</c> If failed to generate the keys</para>
+	/// </remarks>
 	public static KeyPair DecodeRSAKeyPair(KeyFactory kf, InputStream s, bool okToClose) {
 		ASN1Object sequence;
 		using (DERParser parser = new DERParser(NoCloseInputStream.ResolveInputStream(s, okToClose)))

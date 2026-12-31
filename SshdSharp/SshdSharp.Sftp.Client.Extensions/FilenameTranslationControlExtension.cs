@@ -20,12 +20,7 @@ namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
 
-/*
- * Implements &quot;filename-translation-control&quot; extension
- *
- * @see    <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16">DRAFT 13 - page 16</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements &quot;filename-translation-control&quot; extension</summary>
 public interface FilenameTranslationControlExtension : SftpClientExtension {
 	void SetFilenameTranslationControl(bool doTranslate);
 }

@@ -22,27 +22,22 @@ using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Commands are executed on the server side when an &quot;exec&quot; channel is requested by the SSH client.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Commands are executed on the server side when an &quot;exec&quot; channel is requested by the SSH client.
+/// </summary>
 public interface CommandFactory {
-	/*
-	 * Create a command with the given name. If the command is not known, a dummy command should be returned to allow
-	 * the display output to be sent back to the client.
-	 *
-	 * @param  channel     The {@link ChannelSession} through which the command has been received
-	 * @param  command     The command that will be run
-	 * @return             a non {@code null} {@link Command} instance
-	 * @throws IOException if failed to create the instance
-	 */
+	/// <summary>
+	/// Create a command with the given name. If the command is not known, a dummy command should be returned to allow
+	/// the display output to be sent back to the client.
+	/// </summary>
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
+	/// <param name="command">The command that will be run</param>
+	/// <returns>a non <c>null</c> <see cref="Command"/> instance</returns>
+	/// <exception cref="System.IO.IOException">if failed to create the instance</exception>
 	Command CreateCommand(ChannelSession channel, string command);
 
-	/*
-	 * @param  command The raw command - ignored if {@code null}/empty
-	 * @return         The parsed command elements while stripping quoted arguments
-	 */
+	/// <param name="command">The raw command - ignored if <c>null</c>/empty</param>
+	/// <returns>The parsed command elements while stripping quoted arguments</returns>
 	public static List<string> Split(string command) {
 		int len = GenericUtils.Length(Strings.Chars(command));
 		if (len <= 0) {

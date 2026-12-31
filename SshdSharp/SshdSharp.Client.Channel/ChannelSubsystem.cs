@@ -26,26 +26,17 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Client channel to run a subsystem
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Client channel to run a subsystem</summary>
 public class ChannelSubsystem : ChannelSession {
 	private readonly string subsystem;
 
-	/*
-	 * @param subsystem The subsystem name for the channel - never {@code null} or empty
-	 */
+	/// <param name="subsystem">The subsystem name for the channel - never <c>null</c> or empty</param>
 	public ChannelSubsystem(string subsystem) {
 		this.subsystem = ValidateUtils.CheckNotNullAndNotEmpty(subsystem, "Subsystem may not be null/empty");
 	}
 
-	/*
-	 * The subsystem name
-	 *
-	 * @return The subsystem name for the channel - never {@code null} or empty
-	 */
+	/// <summary>The subsystem name</summary>
+	/// <value>The subsystem name for the channel - never <c>null</c> or empty</value>
 	public string Subsystem => subsystem;
 
 	protected internal override void DoOpen() {

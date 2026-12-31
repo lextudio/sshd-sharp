@@ -24,13 +24,11 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * This provider loads private keys from the specified resources that are accessible via
- * {@link ClassLoader#getResourceAsStream(String)}. If no loader configured via {@link #setResourceLoader(ClassLoader)},
- * then {@link ThreadUtils#resolveDefaultClassLoader(Class)} is used
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// This provider loads private keys from the specified resources that are accessible via
+/// <c>ClassLoader.getResourceAsStream(String)</c>. If no loader configured via <see cref="ClassLoadableResourceKeyPairProvider.ResourceLoader"/>,
+/// then <see cref="ThreadUtils.ResolveDefaultClassLoader"/> is used
+/// </summary>
 public class ClassLoadableResourceKeyPairProvider : AbstractResourceKeyPairProvider<string> {
 	private ClassLoader classLoader;
 

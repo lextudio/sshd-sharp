@@ -37,11 +37,9 @@ using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Channel that sets up asynchronous streams, and that pumps an input stream if set via {@link #setIn(InputStream)}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Channel that sets up asynchronous streams, and that pumps an input stream if set via <see cref="AbstractClientChannel.SetIn"/>.
+/// </summary>
 public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 	protected internal readonly bool withErrorStream;
 

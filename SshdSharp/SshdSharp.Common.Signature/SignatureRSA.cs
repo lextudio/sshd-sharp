@@ -24,12 +24,7 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * RSA <code>Signature</code>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc4253#section-6.6">RFC4253 section 6.6</A>
- */
+/// <summary>RSA <c>Signature</c></summary>
 public abstract class SignatureRSA : AbstractSignature {
 	public static readonly NavigableSet<string> SUPPORTED_KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(Stream.Of<string>(KeyPairProvider.SSH_RSA, KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS, KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS).Collect<TreeSet<string>, object>(Collectors.ToCollection<string, TreeSet<string>>(new SupplierLambda<TreeSet<string>>(() => new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER)))));
 
@@ -38,10 +33,14 @@ public abstract class SignatureRSA : AbstractSignature {
 	protected internal SignatureRSA(string algorithm, string sshAlgorithmName) : base(algorithm, sshAlgorithmName) {
 	}
 
-	/*
-	 * @return The expected number of bytes in the signature - non-positive if not initialized or not intended to be
-	 *         used for verification
-	 */
+	/// <summary>
+	/// The expected number of bytes in the signature - non-positive if not initialized or not intended to be
+	///         used for verification
+	/// </summary>
+	/// <value>
+	/// The expected number of bytes in the signature - non-positive if not initialized or not intended to be
+	///         used for verification
+	/// </value>
 	protected internal virtual int VerifierSignatureSize => verifierSignatureSize;
 
 	public override void InitVerifier(SessionContext session, PublicKey key) {

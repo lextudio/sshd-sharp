@@ -27,6 +27,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using DefaultClientKexExtensionHandler = SshdSharp.Common.Kex.Extension.DefaultClientKexExtensionHandler;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using HostBoundPubkeyAuthentication = SshdSharp.Common.Kex.Extension.Parser.HostBoundPubkeyAuthentication;
+using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
@@ -38,25 +39,21 @@ using UserAuth = SshdSharp.Client.Auth.UserAuth;
 using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Implements the &quot;publickey&quot; authentication mechanism
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements the &quot;publickey&quot; authentication mechanism</summary>
 public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, UserAuth {
 	public const string NAME = "publickey";
 
-	/*
-	 * Is set on a {@link ClientSession} when it is created; if {@link Boolean#FALSE}, no default identities shall be
-	 * used.
-	 */
+	/// <summary>
+	/// Is set on a <see cref="global::SshdSharp.Client.Session.ClientSession"/> when it is created; if <c>Boolean.FALSE</c>, no default identities shall be
+	/// used.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<bool?> USE_DEFAULT_IDENTITIES = new AttributeRepository.AttributeKey<bool?>();
 
-	/*
-	 * Is set on a {@link ClientSession} when it is created; contains the value of the {@code IdentityAgent} SSH config
-	 * setting. May be the empty string if not specified in the
-	 * {@link org.apache.sshd.client.config.hosts.HostConfigEntry#IDENTITY_AGENT HostConfigEntry}.
-	 */
+	/// <summary>
+	/// Is set on a <see cref="global::SshdSharp.Client.Session.ClientSession"/> when it is created; contains the value of the <c>IdentityAgent</c> SSH config
+	/// setting. May be the empty string if not specified in the
+	/// <see cref="HostConfigEntry.IDENTITY_AGENT">HostConfigEntry</see>.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<string> IDENTITY_AGENT = new AttributeRepository.AttributeKey<string>();
 
 	protected internal readonly Deque<string> currentAlgorithms = new LinkedList<string>();
@@ -268,31 +265,34 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		return new KeyPairIdentity(this, session, kp);
 	}
 
-	/*
-	 * Determines a signature algorithm name to use for the authentication request if none could be determined from the
-	 * installed signature factories. If a non-{@code null} non-empty string is returned, it is used <em>as is</em> in
-	 * the authentication.
-	 * <p>
-	 * This is mainly intended for use with identities from an SSH agent, where the SSH agent may be able to sign the
-	 * request even if there is no appropriate signature factory present in Java. Whether it makes sense to allow this
-	 * depends on the application logic and how it handles e.g. SSH config {@code PubkeyAcceptedKeyTypes} (or
-	 * {@code PubkeyAcceptedAlgorithms}}.
-	 * </p>
-	 * <p>
-	 * This default implementation always returns {@code null}, skipping the key.
-	 * </p>
-	 *
-	 * @param  session   {@link ClientSession} trying to authenticate
-	 * @param  service   SSH service name
-	 * @param  identity  {@link PublicKeyIdentity} considered to be used for authentication
-	 * @param  keyPair   {@link KeyPair} from {@code identity}
-	 * @param  keyType   the key type of {@code keyPair}
-	 * @return           {@code null} or an empty string to skip this key and consider another key, if any, to use for
-	 *                   authentication, or a non-empty signature algorithm name to use for the authentication attempt
-	 *                   using the given {@code identity}
-	 * @throws Exception if an error occurs
-	 * @see              KeyAgentIdentity
-	 */
+	/// <summary>
+	/// Determines a signature algorithm name to use for the authentication request if none could be determined from the
+	/// installed signature factories. If a non-<c>null</c> non-empty string is returned, it is used as is in
+	/// the authentication.
+	/// </summary>
+	/// <param name="session"><see cref="global::SshdSharp.Client.Session.ClientSession"/> trying to authenticate</param>
+	/// <param name="service">SSH service name</param>
+	/// <param name="identity"><see cref="PublicKeyIdentity"/> considered to be used for authentication</param>
+	/// <param name="keyPair"><c>KeyPair</c> from <c>identity</c></param>
+	/// <param name="keyType">the key type of <c>keyPair</c></param>
+	/// <returns>
+	/// <c>null</c> or an empty string to skip this key and consider another key, if any, to use for
+	///                   authentication, or a non-empty signature algorithm name to use for the authentication attempt
+	///                   using the given <c>identity</c>
+	/// </returns>
+	/// <exception cref="System.Exception">if an error occurs</exception>
+	/// <seealso cref="KeyAgentIdentity"/>
+	/// <remarks>
+	/// <para>
+	/// This is mainly intended for use with identities from an SSH agent, where the SSH agent may be able to sign the
+	/// request even if there is no appropriate signature factory present in Java. Whether it makes sense to allow this
+	/// depends on the application logic and how it handles e.g. SSH config <c>PubkeyAcceptedKeyTypes</c> (or
+	/// <c>PubkeyAcceptedAlgorithms</c>}.
+	/// </para>
+	/// <para>
+	/// This default implementation always returns <c>null</c>, skipping the key.
+	/// </para>
+	/// </remarks>
 	protected internal virtual string GetDefaultSignatureAlgorithm(global::SshdSharp.Client.Session.ClientSession session, string service, PublicKeyIdentity identity, KeyPair keyPair, string keyType) {
 		return null;
 	}

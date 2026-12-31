@@ -25,19 +25,14 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class DigestUtils {
 	private DigestUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @param  algorithm The digest algorithm - never {@code null}/empty
-	 * @return           {@code true} if this digest algorithm is supported
-	 * @see              SecurityUtils#getMessageDigest(String)
-	 */
+	/// <param name="algorithm">The digest algorithm - never <c>null</c>/empty</param>
+	/// <returns><c>true</c> if this digest algorithm is supported</returns>
+	/// <seealso cref="SecurityUtils.GetMessageDigest"/>
 	public static bool CheckSupported(string algorithm) {
 		ValidateUtils.CheckNotNullAndNotEmpty(algorithm, "No algorithm");
 		try {
@@ -50,14 +45,14 @@ public sealed class DigestUtils {
 		}
 	}
 
-	/*
-	 * @param  <D>     The generic type of digest factory
-	 * @param  algo    The required algorithm name - ignored if {@code null}/empty
-	 * @param  comp    The {@link Comparator} to use to compare algorithm names
-	 * @param  digests The factories to check - ignored if {@code null}/empty
-	 * @return         The first {@link DigestFactory} whose algorithm matches the required one according to the
-	 *                 comparator - {@code null} if no match found
-	 */
+	/// <typeparam name="D">The generic type of digest factory</typeparam>
+	/// <param name="algo">The required algorithm name - ignored if <c>null</c>/empty</param>
+	/// <param name="comp">The <c>Comparator</c> to use to compare algorithm names</param>
+	/// <param name="digests">The factories to check - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The first <see cref="DigestFactory"/> whose algorithm matches the required one according to the
+	///                 comparator - <c>null</c> if no match found
+	/// </returns>
 	public static D FindDigestByAlgorithm<D>(string algo, Comparator<string> comp, Collection<D> digests) where D : Digest {
 		if (GenericUtils.IsEmpty(Strings.Chars(algo)) || GenericUtils.IsEmpty(digests)) {
 			return default;
@@ -70,14 +65,14 @@ public sealed class DigestUtils {
 		return default;
 	}
 
-	/*
-	 * @param  <F>       The generic type of digest factory
-	 * @param  algo      The required algorithm name - ignored if {@code null}/empty
-	 * @param  comp      The {@link Comparator} to use to compare algorithm names
-	 * @param  factories The factories to check - ignored if {@code null}/empty
-	 * @return           The first {@link DigestFactory} whose algorithm matches the required one according to the
-	 *                   comparator - {@code null} if no match found
-	 */
+	/// <typeparam name="F">The generic type of digest factory</typeparam>
+	/// <param name="algo">The required algorithm name - ignored if <c>null</c>/empty</param>
+	/// <param name="comp">The <c>Comparator</c> to use to compare algorithm names</param>
+	/// <param name="factories">The factories to check - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The first <see cref="DigestFactory"/> whose algorithm matches the required one according to the
+	///                   comparator - <c>null</c> if no match found
+	/// </returns>
 	public static F FindFactoryByAlgorithm<F>(string algo, Comparator<string> comp, Collection<F> factories) where F : DigestFactory {
 		if (GenericUtils.IsEmpty(Strings.Chars(algo)) || GenericUtils.IsEmpty(factories)) {
 			return default;
@@ -90,50 +85,54 @@ public sealed class DigestUtils {
 		return default;
 	}
 
-	/*
-	 * @param  f         The {@link Factory} to create the {@link Digest} to use
-	 * @param  s         The {@link String} to digest - ignored if {@code null}/empty, otherwise its UTF-8
-	 *                   representation is used as input for the fingerprint
-	 * @return           The fingerprint - {@code null} if {@code null}/empty input
-	 * @throws Exception If failed to calculate the digest
-	 * @see              #getFingerPrint(Digest, String, Charset)
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="s">
+	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8
+	///                   representation is used as input for the fingerprint
+	/// </param>
+	/// <returns>The fingerprint - <c>null</c> if <c>null</c>/empty input</returns>
+	/// <exception cref="System.Exception">If failed to calculate the digest</exception>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, string s) {
 		return GetFingerPrint(f, s, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  f         The {@link Factory} to create the {@link Digest} to use
-	 * @param  s         The {@link String} to digest - ignored if {@code null}/empty
-	 * @param  charset   The {@link Charset} to use in order to convert the string to its byte representation to use as
-	 *                   input for the fingerprint
-	 * @return           The fingerprint - {@code null} if {@code null}/empty input
-	 * @throws Exception If failed to calculate the digest
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="s">The <c>String</c> to digest - ignored if <c>null</c>/empty</param>
+	/// <param name="charset">
+	/// The <c>Charset</c> to use in order to convert the string to its byte representation to use as
+	///                   input for the fingerprint
+	/// </param>
+	/// <returns>The fingerprint - <c>null</c> if <c>null</c>/empty input</returns>
+	/// <exception cref="System.Exception">If failed to calculate the digest</exception>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, string s, Charset charset) {
 		return GetFingerPrint(Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No factory").Create(), s, charset);
 	}
 
-	/*
-	 * @param  d         The {@link Digest} to use
-	 * @param  s         The {@link String} to digest - ignored if {@code null}/empty, otherwise its UTF-8
-	 *                   representation is used as input for the fingerprint
-	 * @return           The fingerprint - {@code null} if {@code null}/empty input
-	 * @throws Exception If failed to calculate the digest
-	 * @see              #getFingerPrint(Digest, String, Charset)
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="s">
+	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8
+	///                   representation is used as input for the fingerprint
+	/// </param>
+	/// <returns>The fingerprint - <c>null</c> if <c>null</c>/empty input</returns>
+	/// <exception cref="System.Exception">If failed to calculate the digest</exception>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(Digest d, string s) {
 		return GetFingerPrint(d, s, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  d         The {@link Digest} to use
-	 * @param  s         The {@link String} to digest - ignored if {@code null}/empty
-	 * @param  charset   The {@link Charset} to use in order to convert the string to its byte representation to use as
-	 *                   input for the fingerprint
-	 * @return           The fingerprint - {@code null} if {@code null}/empty input
-	 * @throws Exception If failed to calculate the digest
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="s">The <c>String</c> to digest - ignored if <c>null</c>/empty</param>
+	/// <param name="charset">
+	/// The <c>Charset</c> to use in order to convert the string to its byte representation to use as
+	///                   input for the fingerprint
+	/// </param>
+	/// <returns>The fingerprint - <c>null</c> if <c>null</c>/empty input</returns>
+	/// <exception cref="System.Exception">If failed to calculate the digest</exception>
 	public static string GetFingerPrint(Digest d, string s, Charset charset) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
@@ -143,49 +142,45 @@ public sealed class DigestUtils {
 		}
 	}
 
-	/*
-	 * @param  f         The {@link Factory} to create the {@link Digest} to use
-	 * @param  buf       The data buffer to be fingerprint-ed
-	 * @return           The fingerprint - {@code null} if empty data buffer
-	 * @throws Exception If failed to calculate the fingerprint
-	 * @see              #getFingerPrint(Factory, byte[], int, int)
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="buf">The data buffer to be fingerprint-ed</param>
+	/// <returns>The fingerprint - <c>null</c> if empty data buffer</returns>
+	/// <exception cref="System.Exception">If failed to calculate the fingerprint</exception>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, params byte[] buf) {
 		return GetFingerPrint(f, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * @param  f         The {@link Factory} to create the {@link Digest} to use
-	 * @param  buf       The data buffer to be fingerprint-ed
-	 * @param  offset    The offset of the data in the buffer
-	 * @param  len       The length of data - ignored if non-positive
-	 * @return           The fingerprint - {@code null} if non-positive length
-	 * @throws Exception If failed to calculate the fingerprint
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="buf">The data buffer to be fingerprint-ed</param>
+	/// <param name="offset">The offset of the data in the buffer</param>
+	/// <param name="len">The length of data - ignored if non-positive</param>
+	/// <returns>The fingerprint - <c>null</c> if non-positive length</returns>
+	/// <exception cref="System.Exception">If failed to calculate the fingerprint</exception>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, byte[] buf, int offset, int len) {
 		return GetFingerPrint(Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No factory").Create(), buf, offset, len);
 	}
 
-	/*
-	 * @param  d         The {@link Digest} to use
-	 * @param  buf       The data buffer to be fingerprint-ed
-	 * @return           The fingerprint - {@code null} if empty data buffer
-	 * @throws Exception If failed to calculate the fingerprint
-	 * @see              #getFingerPrint(Digest, byte[], int, int)
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="buf">The data buffer to be fingerprint-ed</param>
+	/// <returns>The fingerprint - <c>null</c> if empty data buffer</returns>
+	/// <exception cref="System.Exception">If failed to calculate the fingerprint</exception>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(Digest d, params byte[] buf) {
 		return GetFingerPrint(d, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * @param  d         The {@link Digest} to use
-	 * @param  buf       The data buffer to be fingerprint-ed
-	 * @param  offset    The offset of the data in the buffer
-	 * @param  len       The length of data - ignored if non-positive
-	 * @return           The fingerprint - {@code null} if non-positive length
-	 * @throws Exception If failed to calculate the fingerprint
-	 * @see              #getRawFingerprint(Digest, byte[], int, int)
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="buf">The data buffer to be fingerprint-ed</param>
+	/// <param name="offset">The offset of the data in the buffer</param>
+	/// <param name="len">The length of data - ignored if non-positive</param>
+	/// <returns>The fingerprint - <c>null</c> if non-positive length</returns>
+	/// <exception cref="System.Exception">If failed to calculate the fingerprint</exception>
+	/// <seealso cref="DigestUtils.GetRawFingerprint"/>
 	public static string GetFingerPrint(Digest d, byte[] buf, int offset, int len) {
 		if (len <= 0) {
 			return null;

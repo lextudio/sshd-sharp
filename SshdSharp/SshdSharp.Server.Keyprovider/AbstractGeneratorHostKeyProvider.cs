@@ -33,13 +33,11 @@ using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Holds a <U>single</U> {@link KeyPair} which is generated the 1st time {@link #loadKeys(SessionContext)} is called. If
- * there is a file backing it up and the file exists, the key is loaded from it. Otherwise a new key pair is generated
- * and saved (provided a path is configured and {@link #isOverwriteAllowed()}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Holds a single <c>KeyPair</c> which is generated the 1st time <see cref="AbstractGeneratorHostKeyProvider.LoadKeys"/> is called. If
+/// there is a file backing it up and the file exists, the key is loaded from it. Otherwise a new key pair is generated
+/// and saved (provided a path is configured and <see cref="AbstractGeneratorHostKeyProvider.IsOverwriteAllowed"/>
+/// </summary>
 public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider, AlgorithmNameProvider, KeySizeIndicator {
 	public const string DEFAULT_ALGORITHM = "EC";
 
@@ -105,12 +103,11 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		return enforceFilePermissions;
 	}
 
-	/*
-	 * Sets whether this {@link AbstractGeneratorHostKeyProvider} shall enforce that a newly created host key file has
-	 * file access permissions that allow only the owner to access it. By default {@code true}.
-	 *
-	 * @param strict whether to restrict file permissions to owner-only access
-	 */
+	/// <summary>
+	/// Sets whether this <see cref="AbstractGeneratorHostKeyProvider"/> shall enforce that a newly created host key file has
+	/// file access permissions that allow only the owner to access it. By default <c>true</c>.
+	/// </summary>
+	/// <param name="strict">whether to restrict file permissions to owner-only access</param>
 	public virtual void SetStrictFilePermissions(bool strict) {
 		this.enforceFilePermissions = strict;
 	}
@@ -266,12 +263,9 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		}
 	}
 
-	/*
-	 * Restricts the file permissions such that only the owner can access the file.
-	 *
-	 * @param  path        {@link Path} of a newly created (empty) host key file
-	 * @throws IOException on errors
-	 */
+	/// <summary>Restricts the file permissions such that only the owner can access the file.</summary>
+	/// <param name="path"><c>Path</c> of a newly created (empty) host key file</param>
+	/// <exception cref="System.IO.IOException">on errors</exception>
 	protected internal virtual void SetFilePermissions(global::Sharpen.Path path) {
 		System.Exception t = null;
 		if (OsUtils.IsWin32()) {

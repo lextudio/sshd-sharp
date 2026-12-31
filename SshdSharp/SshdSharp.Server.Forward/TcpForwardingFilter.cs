@@ -24,9 +24,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using Session = SshdSharp.Common.Session.Session;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface TcpForwardingFilter {
 	internal sealed class TcpForwardingFilter_1 : TcpForwardingFilter {
 		internal TcpForwardingFilter_1() {
@@ -48,27 +45,23 @@ public interface TcpForwardingFilter {
 	// According to http://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
 	public static readonly TcpForwardingFilter DEFAULT = new TcpForwardingFilter_1();
 
-	/*
-	 * <p>
-	 * Determine if the session may listen for inbound connections.
-	 * </p>
-	 *
-	 * <p>
-	 * This server process will open a new listen socket on the address given by the client (usually 127.0.0.1 but may
-	 * be any address). Any inbound connections to this socket will be tunneled over the session to the client, which
-	 * the client will then forward the connection to another host on the client's side of the network.
-	 * </p>
-	 *
-	 * @param  address address the client has requested this server listen for inbound connections on, and relay them
-	 *                 through the client.
-	 * @param  session The {@link Session} requesting permission to listen for connections.
-	 * @return         true if the socket is permitted; false if it must be denied.
-	 */
+	/// <summary>Determine if the session may listen for inbound connections.</summary>
+	/// <param name="address">
+	/// address the client has requested this server listen for inbound connections on, and relay them
+	///                 through the client.
+	/// </param>
+	/// <param name="session">The <see cref="Session"/> requesting permission to listen for connections.</param>
+	/// <returns>true if the socket is permitted; false if it must be denied.</returns>
+	/// <remarks>
+	/// This server process will open a new listen socket on the address given by the client (usually 127.0.0.1 but may
+	/// be any address). Any inbound connections to this socket will be tunneled over the session to the client, which
+	/// the client will then forward the connection to another host on the client's side of the network.
+	/// </remarks>
 	bool CanListen(SshdSocketAddress address, Session session);
 
-	/*
-	 * The type of requested connection forwarding. The type's {@link #getName()} method returns the SSH request type
-	 */
+	/// <summary>
+	/// The type of requested connection forwarding. The type's <see cref="TcpForwardingFilter.Type.Name"/> method returns the SSH request type
+	/// </summary>
 	public class Type : Sharpen.Enum, NamedResource {
 		public static readonly Type Direct = (Type)new Type("direct-tcpip").Init("Direct", 0);
 
@@ -94,12 +87,12 @@ public interface TcpForwardingFilter {
 
 		public string Name => name;
 
-		/*
-		 * @param  name Either the enum name or the request - ignored if {@code null}/empty
-		 * @return      The matching {@link Type} value - case <U>insensitive</U>, or {@code null} if no match found
-		 * @see         #fromName(String)
-		 * @see         #fromEnumName(String)
-		 */
+		/// <param name="name">Either the enum name or the request - ignored if <c>null</c>/empty</param>
+		/// <returns>
+		/// The matching <see cref="TcpForwardingFilter.Type"/> value - case insensitive, or <c>null</c> if no match found
+		/// </returns>
+		/// <seealso cref="TcpForwardingFilter.Type.FromName"/>
+		/// <seealso cref="TcpForwardingFilter.Type.FromEnumName"/>
 		public static TcpForwardingFilter.Type FromString(string name) {
 			if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 				return null;
@@ -111,18 +104,18 @@ public interface TcpForwardingFilter {
 			return t;
 		}
 
-		/*
-		 * @param  name The request name - ignored if {@code null}/empty
-		 * @return      The matching {@link Type} value - case <U>insensitive</U>, or {@code null} if no match found
-		 */
+		/// <param name="name">The request name - ignored if <c>null</c>/empty</param>
+		/// <returns>
+		/// The matching <see cref="TcpForwardingFilter.Type"/> value - case insensitive, or <c>null</c> if no match found
+		/// </returns>
 		public static TcpForwardingFilter.Type FromName(string name) {
 			return NamedResource.FindByName<TcpForwardingFilter.Type>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 		}
 
-		/*
-		 * @param  name The enum value name - ignored if {@code null}/empty
-		 * @return      The matching {@link Type} value - case <U>insensitive</U>, or {@code null} if no match found
-		 */
+		/// <param name="name">The enum value name - ignored if <c>null</c>/empty</param>
+		/// <returns>
+		/// The matching <see cref="TcpForwardingFilter.Type"/> value - case insensitive, or <c>null</c> if no match found
+		/// </returns>
 		public static TcpForwardingFilter.Type FromEnumName(string name) {
 			if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 				return null;
@@ -136,22 +129,18 @@ public interface TcpForwardingFilter {
 		}
 	}
 
-	/*
-	 * <p>
-	 * Determine if the session may create an outbound connection.
-	 * </p>
-	 *
-	 * <p>
-	 * This server process will connect to another server listening on the address specified by the client. Usually this
-	 * is to another port on the same host (127.0.0.1) but may be to any other system this server can reach on the
-	 * server's side of the network.
-	 * </p>
-	 *
-	 * @param  type    The {@link Type} of requested connection forwarding
-	 * @param  address address the client has requested this server listen for inbound connections on, and relay them
-	 *                 through the client.
-	 * @param  session session requesting permission to listen for connections.
-	 * @return         true if the socket is permitted; false if it must be denied.
-	 */
+	/// <summary>Determine if the session may create an outbound connection.</summary>
+	/// <param name="type">The <see cref="TcpForwardingFilter.Type"/> of requested connection forwarding</param>
+	/// <param name="address">
+	/// address the client has requested this server listen for inbound connections on, and relay them
+	///                 through the client.
+	/// </param>
+	/// <param name="session">session requesting permission to listen for connections.</param>
+	/// <returns>true if the socket is permitted; false if it must be denied.</returns>
+	/// <remarks>
+	/// This server process will connect to another server listening on the address specified by the client. Usually this
+	/// is to another port on the same host (127.0.0.1) but may be to any other system this server can reach on the
+	/// server's side of the network.
+	/// </remarks>
 	bool CanConnect(TcpForwardingFilter.Type type, SshdSocketAddress address, Session session);
 }

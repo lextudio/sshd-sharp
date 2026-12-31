@@ -21,11 +21,9 @@ namespace SshdSharp.Common.Random;
 using Sharpen;
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 
-/*
- * A random factory wrapper that uses a single random instance. The underlying random instance has to be thread safe.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A random factory wrapper that uses a single random instance. The underlying random instance has to be thread safe.
+/// </summary>
 public class SingletonRandomFactory : AbstractRandom, RandomFactory {
 	private readonly global::SshdSharp.Common.NamedFactory<Random> factory;
 

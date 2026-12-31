@@ -22,13 +22,11 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * Holds the result of parsing a list of {@link NamedFactory}ies
- *
- * @param  <T> Result type
- * @param  <F> Factory type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Holds the result of parsing a list of <see cref="global::SshdSharp.Common.NamedFactory{T}"/>ies
+/// </summary>
+/// <typeparam name="T">Result type</typeparam>
+/// <typeparam name="F">Factory type</typeparam>
 public abstract class NamedFactoriesListParseResult<T, F> : FactoriesListParseResult<T, F> where F : NamedResource {
 	protected internal NamedFactoriesListParseResult(List<F> parsed, List<string> unsupported) : base(parsed, unsupported) {
 	}

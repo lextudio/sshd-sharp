@@ -26,11 +26,7 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Client side channel session
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Client side channel session</summary>
 public class ChannelSession : AsyncCapableClientChannel {
 	protected internal CloseableExecutorService pumperService;
 
@@ -59,12 +55,12 @@ public class ChannelSession : AsyncCapableClientChannel {
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 
-	/*
-	 * @param  key   The (never {@code null}) key (Note: may be empty...)
-	 * @param  value The value to set - if {@code null} then the pre-existing value for the key (if any) is
-	 *               <U>removed</U>.
-	 * @return       The replaced/removed previous value - {@code null} if no previous value set for the key.
-	 */
+	/// <param name="key">The (never <c>null</c>) key (Note: may be empty...)</param>
+	/// <param name="value">
+	/// The value to set - if <c>null</c> then the pre-existing value for the key (if any) is
+	///               removed.
+	/// </param>
+	/// <returns>The replaced/removed previous value - <c>null</c> if no previous value set for the key.</returns>
 	public virtual object SetEnv(string key, object value) {
 		ValidateUtils.CheckNotNull<string>(key, "No key provided");
 		if (value == null) {

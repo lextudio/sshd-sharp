@@ -26,21 +26,12 @@ using NoCloseReader = SshdSharp.Common.Util.Io.Input.NoCloseReader;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Contains a representation of an entry in the <code>known_hosts</code> file
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://www.manpagez.com/man/8/sshd/">sshd(8) man page</A>
- */
+/// <summary>Contains a representation of an entry in the <c>known_hosts</c> file</summary>
 public class KnownHostEntry : HostPatternsHolder {
-	/*
-	 * Character that denotes that start of a marker
-	 */
+	/// <summary>Character that denotes that start of a marker</summary>
 	public const char MARKER_INDICATOR = '@';
 
-	/*
-	 * Standard OpenSSH config file name
-	 */
+	/// <summary>Standard OpenSSH config file name</summary>
 	public const string STD_HOSTS_FILENAME = "known_hosts";
 
 	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(KnownHostEntry));
@@ -64,16 +55,13 @@ public class KnownHostEntry : HostPatternsHolder {
 	public KnownHostEntry() {
 	}
 
-	/*
-	 * @param line The original line from which this entry was created
-	 */
+	/// <param name="line">The original line from which this entry was created</param>
 	public KnownHostEntry(string line) {
 		this.line = line;
 	}
 
-	/*
-	 * @return The original line from which this entry was created
-	 */
+	/// <summary>The original line from which this entry was created</summary>
+	/// <value>The original line from which this entry was created</value>
 	public virtual string ConfigLine {
 		get {
 			return line;
@@ -122,9 +110,7 @@ public class KnownHostEntry : HostPatternsHolder {
 		return ConfigLine;
 	}
 
-	/*
-	 * @return The default {@link Path} location of the OpenSSH known hosts file
-	 */
+	/// <returns>The default <c>Path</c> location of the OpenSSH known hosts file</returns>
 	public static Path GetDefaultKnownHostsFile() {
 		return KnownHostEntry.LazyDefaultConfigFileHolder.HOSTS_FILE;
 	}
@@ -157,13 +143,10 @@ public class KnownHostEntry : HostPatternsHolder {
 		}
 	}
 
-	/*
-	 * Reads configuration entries
-	 *
-	 * @param  rdr         The {@link BufferedReader} to use
-	 * @return             The {@link List} of read {@link KnownHostEntry}-ies
-	 * @throws IOException If failed to parse the read configuration
-	 */
+	/// <summary>Reads configuration entries</summary>
+	/// <param name="rdr">The <c>BufferedReader</c> to use</param>
+	/// <returns>The <c>List</c> of read <see cref="KnownHostEntry"/>-ies</returns>
+	/// <exception cref="System.IO.IOException">If failed to parse the read configuration</exception>
 	public static List<KnownHostEntry> ReadKnownHostEntries(BufferedReader rdr) {
 		List<KnownHostEntry> entries = null;
 		int lineNumber = 1;

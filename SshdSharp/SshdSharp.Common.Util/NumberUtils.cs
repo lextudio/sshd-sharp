@@ -20,24 +20,19 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class NumberUtils {
-	/*
-	 * A {@link List} of all the {@link Class} types used to represent the primitive numerical values
-	 */
+	/// <summary>A <c>List</c> of all the <c>Class</c> types used to represent the primitive numerical values</summary>
 	public static readonly List<System.Type> NUMERIC_PRIMITIVE_CLASSES = GenericUtils.UnmodifiableList<System.Type>(Byte.TYPE, Short.TYPE, Integer.TYPE, Long.TYPE, Float.TYPE, Double.TYPE);
 
 	private NumberUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @param  value The original (non-negative) value
-	 * @return       The closest <U>positive</U> power of 2 that is greater or equal to the value. If none can be found
-	 *               then returns the original value
-	 */
+	/// <param name="value">The original (non-negative) value</param>
+	/// <returns>
+	/// The closest positive power of 2 that is greater or equal to the value. If none can be found
+	///               then returns the original value
+	/// </returns>
 	public static int GetNextPowerOf2(int value) {
 		if (value < 0) {
 			throw new System.ArgumentException("Negative value N/A: " + value);
@@ -88,11 +83,9 @@ public sealed class NumberUtils {
 		return -1;
 	}
 
-	/*
-	 * @param  clazz The {@link Class} to examine - ignored if {@code null}
-	 * @return       If the class is a {@link Number} or one of the primitive numerical types
-	 * @see          #NUMERIC_PRIMITIVE_CLASSES
-	 */
+	/// <param name="clazz">The <c>Class</c> to examine - ignored if <c>null</c></param>
+	/// <returns>If the class is a <c>Number</c> or one of the primitive numerical types</returns>
+	/// <seealso cref="NumberUtils.NUMERIC_PRIMITIVE_CLASSES"/>
 	public static bool IsNumericClass(System.Type clazz) {
 		if (clazz == null) {
 			return false;
@@ -104,12 +97,9 @@ public sealed class NumberUtils {
 		return NUMERIC_PRIMITIVE_CLASSES.IndexOf(clazz) >= 0;
 	}
 
-	/*
-	 * Converts a {@link Number} into an {@link Integer} if not already such
-	 *
-	 * @param  n The {@link Number} - ignored if {@code null}
-	 * @return   The equivalent {@link Integer} value
-	 */
+	/// <summary>Converts a <c>Number</c> into an <c>Integer</c> if not already such</summary>
+	/// <param name="n">The <c>Number</c> - ignored if <c>null</c></param>
+	/// <returns>The equivalent <c>Integer</c> value</returns>
 	public static int? ToInteger(object n) {
 		if (n == null) {
 			return null;
@@ -246,12 +236,9 @@ public sealed class NumberUtils {
 		return l;
 	}
 
-	/*
-	 * Checks if optional sign and all others are '0'-'9'
-	 *
-	 * @param  cs The {@link CharSequence} to check
-	 * @return    {@code true} if valid integer number
-	 */
+	/// <summary>Checks if optional sign and all others are '0'-'9'</summary>
+	/// <param name="cs">The <c>CharSequence</c> to check</param>
+	/// <returns><c>true</c> if valid integer number</returns>
 	public static bool IsIntegerNumber(CharSequence cs) {
 		if (GenericUtils.IsEmpty(cs)) {
 			return false;

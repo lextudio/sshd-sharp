@@ -20,31 +20,25 @@ namespace SshdSharp.Common.Util.Security;
 
 using Sharpen;
 
-/*
- * Something that can decrypt encrypted data given a password.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Something that can decrypt encrypted data given a password.</summary>
 public interface Decryptor {
-	/*
-	 * Decrypts encrypted bytes, using the given password as decryption key.
-	 * <p>
-	 * The encrypted data must contain enough information about the encryption algorithm used so that it can be
-	 * decrypted at all.
-	 * </p>
-	 * <p>
-	 * If the password is wrong, the method may return wrongly decrypted data. If decryption fails, it may return
-	 * {@code null} or throw a {@link GeneralSecurityException}.
-	 * </p>
-	 * <p>
-	 * The caller is responsible for eventually clearing the {@code password} and the decrypted data returned.
-	 * </p>
-	 *
-	 * @param  encrypted                data to decrypt
-	 * @param  password                 decryption key
-	 * @return                          decrypted data, possibly {@code null} if decryption failed
-	 * @throws GeneralSecurityException may be thrown if decryption failed
-	 */
+	/// <summary>Decrypts encrypted bytes, using the given password as decryption key.</summary>
+	/// <param name="encrypted">data to decrypt</param>
+	/// <param name="password">decryption key</param>
+	/// <returns>decrypted data, possibly <c>null</c> if decryption failed</returns>
+	/// <remarks>
+	/// <para>
+	/// The encrypted data must contain enough information about the encryption algorithm used so that it can be
+	/// decrypted at all.
+	/// </para>
+	/// <para>
+	/// If the password is wrong, the method may return wrongly decrypted data. If decryption fails, it may return
+	/// <c>null</c> or throw a <c>GeneralSecurityException</c>.
+	/// </para>
+	/// <para>
+	/// The caller is responsible for eventually clearing the <c>password</c> and the decrypted data returned.
+	/// </para><para>Throws <c>GeneralSecurityException</c> may be thrown if decryption failed</para>
+	/// </remarks>
 	byte[] Decrypt(byte[] encrypted, char[] password);
 }
 

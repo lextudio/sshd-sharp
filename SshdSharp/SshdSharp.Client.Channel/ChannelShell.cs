@@ -25,11 +25,7 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Client channel to open a remote shell
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Client channel to open a remote shell</summary>
 public class ChannelShell : PtyCapableChannelSession {
 	public ChannelShell(PtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(true, configHolder, env) {
 	}

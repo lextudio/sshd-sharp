@@ -21,22 +21,18 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * An OpenSSH certificate key as specified by OpenSSH.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href= "https://cvsweb.openbsd.org/src/usr.bin/ssh/PROTOCOL.certkeys?annotate=HEAD">PROTOCOL.certkeys</a>
- */
+/// <summary>An OpenSSH certificate key as specified by OpenSSH.</summary>
+/// <seealso href="https://cvsweb.openbsd.org/src/usr.bin/ssh/PROTOCOL.certkeys?annotate=HEAD"/>
 public interface OpenSshCertificate : SshPublicKey, PrivateKey {
-	/*
-	 * {@link OpenSshCertificate}s have a type indicating whether the certificate if for a host key (certifying a host
-	 * identity) or for a user key (certifying a user identity). <B>Note:</B> values order is significant
-	 */
+	/// <summary>
+	/// <see cref="OpenSshCertificate"/>s have a type indicating whether the certificate if for a host key (certifying a host
+	/// identity) or for a user key (certifying a user identity). Note: values order is significant
+	/// </summary>
 	public class Type : Sharpen.Enum {
-		/* User key certificate. */
+		/// <summary>User key certificate.</summary>
 		public static readonly Type USER = (Type)new Type().Init("USER", 0);
 
-		/* Host key certificate. */
+		/// <summary>Host key certificate.</summary>
 		public static readonly Type HOST = (Type)new Type().Init("HOST", 1);
 
 		private static readonly Type[] values_ = { USER, HOST };
@@ -59,195 +55,141 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 		}
 	}
 
-	/*
-	 * The minimal {@link #getValidAfter()} or {@link #getValidBefore()} value, corresponding to {@code Instant#EPOCH}.
-	 */
+	/// <summary>
+	/// The minimal <see cref="OpenSshCertificate.ValidAfter"/> or <see cref="OpenSshCertificate.ValidBefore"/> value, corresponding to <c>Instant#EPOCH</c>.
+	/// </summary>
 	public const long MIN_EPOCH = 0L;
 
-	/*
-	 * The maximum {@link #getValidAfter()} or {@link #getValidBefore()} value.
-	 * <p>
-	 * Note that timestamps in OpenSSH certificates are <em>unsigned</em> 64-bit values.
-	 * </p>
-	 *
-	 * @see #isValidNow(OpenSshCertificate)
-	 */
+	/// <summary>
+	/// The maximum <see cref="OpenSshCertificate.ValidAfter"/> or <see cref="OpenSshCertificate.ValidBefore"/> value.
+	/// </summary>
+	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
+	/// <remarks>Note that timestamps in OpenSSH certificates are unsigned 64-bit values.</remarks>
 	public const long INFINITY = unchecked((long)0xffff_ffff_ffff_ffffUL);
 
-	/*
-	 * Critical option. If present, a signature made with the certified key must include the corresponding assertion.
-	 */
+	/// <summary>
+	/// Critical option. If present, a signature made with the certified key must include the corresponding assertion.
+	/// </summary>
 	public const string VERIFY_REQUIRED = "verify-required";
 
-	/*
-	 * Critical option: if present a string value giving the forced command for "exec" or "shell" channel sessions, or
-	 * for subsystems.
-	 */
+	/// <summary>
+	/// Critical option: if present a string value giving the forced command for "exec" or "shell" channel sessions, or
+	/// for subsystems.
+	/// </summary>
 	public const string FORCE_COMMAND = "force-command";
 
-	/*
-	 * Critical option. Comma-separated list of CIDRs for allowed peers.
-	 */
+	/// <summary>Critical option. Comma-separated list of CIDRs for allowed peers.</summary>
 	public const string SOURCE_ADDRESS = "source-address";
 
-	/*
-	 * Retrieves the raw SSH key type of this certificate.
-	 *
-	 * @return the key type, for instance "ssh-rsa" for a "ssh-rsa-cert-v01@openssh.com" certificate
-	 */
+	/// <summary>Retrieves the raw SSH key type of this certificate.</summary>
+	/// <value>the key type, for instance "ssh-rsa" for a "ssh-rsa-cert-v01@openssh.com" certificate</value>
 	string RawKeyType { get; }
 
-	/*
-	 * Retrieves the nonce of this certificate.
-	 *
-	 * @return the nonce.
-	 */
+	/// <summary>Retrieves the nonce of this certificate.</summary>
+	/// <value>the nonce.</value>
 	byte[] Nonce { get; }
 
-	/*
-	 * Retrieves the certified public key.
-	 *
-	 * @return the {@link PublicKey}
-	 */
+	/// <summary>Retrieves the certified public key.</summary>
+	/// <value>the <c>PublicKey</c></value>
 	PublicKey CertPubKey { get; }
 
-	/*
-	 * Retrieves the serial number of this certificate.
-	 *
-	 * @return the serial number
-	 */
+	/// <summary>Retrieves the serial number of this certificate.</summary>
+	/// <value>the serial number</value>
 	long Serial { get; }
 
-	/*
-	 * Retrieves the type of certificate.
-	 *
-	 * @return the {@link Type}
-	 */
+	/// <summary>Retrieves the type of certificate.</summary>
+	/// <returns>the <see cref="OpenSshCertificate.Type"/></returns>
 	OpenSshCertificate.Type GetType();
 
-	/*
-	 * Retrieves a free-form text set by the CA when the certificate was generated; intended to identify the identity
-	 * principal in log message.
-	 *
-	 * @return the id; never {@code null} but may be empty.
-	 */
+	/// <summary>
+	/// Retrieves a free-form text set by the CA when the certificate was generated; intended to identify the identity
+	/// principal in log message.
+	/// </summary>
+	/// <value>the id; never <c>null</c> but may be empty.</value>
 	string Id { get; }
 
-	/*
-	 * Retrieves the principals mentioned in the certificate.
-	 *
-	 * @return the collection of principals, never {@code null} but possibly empty
-	 */
+	/// <summary>Retrieves the principals mentioned in the certificate.</summary>
+	/// <value>the collection of principals, never <c>null</c> but possibly empty</value>
 	Collection<string> Principals { get; }
 
-	/*
-	 * Retrieves the time in number of seconds since the {@link java.time.Instant#EPOCH} at which this certificate
-	 * becomes or became valid.
-	 *
-	 * @return the number of seconds since the {@link java.time.Instant#EPOCH} <em>as an unsigned 64bit value</em>
-	 * @see    #isValidNow(OpenSshCertificate)
-	 */
+	/// <summary>
+	/// Retrieves the time in number of seconds since the <c>java.time.Instant.EPOCH</c> at which this certificate
+	/// becomes or became valid.
+	/// </summary>
+	/// <value>the number of seconds since the <c>java.time.Instant.EPOCH</c> as an unsigned 64bit value</value>
+	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
 	long ValidAfter { get; }
 
-	/*
-	 * Retrieves the time in number of seconds since the {@link java.time.Instant#EPOCH} at which this certificate
-	 * becomes or became invalid.
-	 *
-	 * @return the number of seconds since the {@link java.time.Instant#EPOCH} <em>as an unsigned 64bit value</em>
-	 * @see    #isValidNow(OpenSshCertificate)
-	 */
+	/// <summary>
+	/// Retrieves the time in number of seconds since the <c>java.time.Instant.EPOCH</c> at which this certificate
+	/// becomes or became invalid.
+	/// </summary>
+	/// <value>the number of seconds since the <c>java.time.Instant.EPOCH</c> as an unsigned 64bit value</value>
+	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
 	long ValidBefore { get; }
 
-	/*
-	 * Retrieves the critical options set in the certificate.
-	 *
-	 * @return the critical options as an unmodifiable list, never {@code null} but possibly empty
-	 * @see    #getCriticalOptionsMap()
-	 */
+	/// <summary>Retrieves the critical options set in the certificate.</summary>
+	/// <value>the critical options as an unmodifiable list, never <c>null</c> but possibly empty</value>
+	/// <seealso cref="OpenSshCertificate.CriticalOptionsMap"/>
 	List<OpenSshCertificate.CertificateOption> CriticalOptions { get; }
 
-	/*
-	 * Retrieves the critical options set in the certificate.
-	 *
-	 * @return the critical options as an unmodifiable map, never {@code null} but possibly empty
-	 */
+	/// <summary>Retrieves the critical options set in the certificate.</summary>
+	/// <value>the critical options as an unmodifiable map, never <c>null</c> but possibly empty</value>
 	SortedMap<string, string> CriticalOptionsMap { get; }
 
-	/*
-	 * Retrieves the extensions set in the certificate.
-	 *
-	 * @return the extensions as an unmodifiable list, never {@code null} but possibly empty
-	 * @see    #getExtensionsMap()
-	 */
+	/// <summary>Retrieves the extensions set in the certificate.</summary>
+	/// <value>the extensions as an unmodifiable list, never <c>null</c> but possibly empty</value>
+	/// <seealso cref="OpenSshCertificate.ExtensionsMap"/>
 	List<OpenSshCertificate.CertificateOption> Extensions { get; }
 
-	/*
-	 * Retrieves the extensions set in the certificate.
-	 *
-	 * @return the extensions as an unmodifiable map, never {@code null} but possibly empty
-	 */
+	/// <summary>Retrieves the extensions set in the certificate.</summary>
+	/// <value>the extensions as an unmodifiable map, never <c>null</c> but possibly empty</value>
 	SortedMap<string, string> ExtensionsMap { get; }
 
-	/*
-	 * Retrieves the "reserved" field of the certificate. OpenSSH currently doesn't use it and ignores it.
-	 *
-	 * @return the "reserved" field.
-	 */
+	/// <summary>
+	/// Retrieves the "reserved" field of the certificate. OpenSSH currently doesn't use it and ignores it.
+	/// </summary>
+	/// <value>the "reserved" field.</value>
 	string Reserved { get; }
 
-	/*
-	 * Retrieves the CA public key of this certificate.
-	 *
-	 * @return the {@link PublicKey}
-	 */
+	/// <summary>Retrieves the CA public key of this certificate.</summary>
+	/// <value>the <c>PublicKey</c></value>
 	PublicKey CaPubKey { get; }
 
-	/*
-	 * Retrieves the raw byte content of the certificate, minus the signature. This is the data that was signed.
-	 *
-	 * @return the part of the certificate raw data that was signed
-	 */
+	/// <summary>
+	/// Retrieves the raw byte content of the certificate, minus the signature. This is the data that was signed.
+	/// </summary>
+	/// <value>the part of the certificate raw data that was signed</value>
 	byte[] Message { get; }
 
-	/*
-	 * Retrieves the signature of the certificate, including the signature algorithm.
-	 *
-	 * @return the signature bytes
-	 * @see    #getRawSignature()
-	 */
+	/// <summary>Retrieves the signature of the certificate, including the signature algorithm.</summary>
+	/// <value>the signature bytes</value>
+	/// <seealso cref="OpenSshCertificate.RawSignature"/>
 	byte[] Signature { get; }
 
-	/*
-	 * Retrieves the signature algorithm used for the signature.
-	 *
-	 * @return the signature algorithm as recorded in the certificate
-	 */
+	/// <summary>Retrieves the signature algorithm used for the signature.</summary>
+	/// <value>the signature algorithm as recorded in the certificate</value>
 	string SignatureAlgorithm { get; }
 
-	/*
-	 * Retrieves the raw signature bytes, without the signature algorithm.
-	 *
-	 * @return the signature bytes
-	 * @see    #getSignature()
-	 */
+	/// <summary>Retrieves the raw signature bytes, without the signature algorithm.</summary>
+	/// <value>the signature bytes</value>
+	/// <seealso cref="OpenSshCertificate.Signature"/>
 	byte[] RawSignature { get; }
 
-	/*
-	 * Determines whether the given {@link OpenSshCertificate} is valid at the current local system time.
-	 *
-	 * @param  cert to check
-	 * @return      {@code true} if the certificate is valid according to its timestamps, {@code false} otherwise
-	 */
+	/// <summary>
+	/// Determines whether the given <see cref="OpenSshCertificate"/> is valid at the current local system time.
+	/// </summary>
+	/// <param name="cert">to check</param>
+	/// <returns><c>true</c> if the certificate is valid according to its timestamps, <c>false</c> otherwise</returns>
 	public static bool IsValidNow(OpenSshCertificate cert) {
 		return OpenSshCertificate.IsValidAt(cert, Instant.Now());
 	}
 
-	/*
-	 * Determines whether the given {@link OpenSshCertificate} is valid at the given {@link Instant}.
-	 *
-	 * @param  cert to check
-	 * @return      {@code true} if the certificate is valid according to its timestamps, {@code false} otherwise
-	 */
+	/// <summary>
+	/// Determines whether the given <see cref="OpenSshCertificate"/> is valid at the given <c>Instant</c>.
+	/// </summary>
+	/// <param name="cert">to check</param>
+	/// <returns><c>true</c> if the certificate is valid according to its timestamps, <c>false</c> otherwise</returns>
 	public static bool IsValidAt(OpenSshCertificate cert, Instant time) {
 		long at = time.GetEpochSecond();
 		if (at < 0) {
@@ -256,56 +198,43 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 		return Long.CompareUnsigned(cert.ValidAfter, at) <= 0 && Long.CompareUnsigned(at, cert.ValidBefore) < 0;
 	}
 
-	/*
-	 * Certificate Options are a set of bytes that is
-	 *
-	 * <pre>
-	 * [overall length][name(string)][[length of buffer][[length of string][data(string)]]]...
-	 * </pre>
-	 * <p>
-	 * Where each Certificate Option is encoded as a name (string) and data (string packed in a buffer). The entire name
-	 * (string) + data (buffer) are added as bytes (which will get a length prefix).
-	 * </p>
-	 *
-	 * @see <a href=
-	 *      "https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.certkeys#L221-L319">PROTOCOL.certkeys</a>
-	 */
+	/// <summary>Certificate Options are a set of bytes that is</summary>
+	/// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.certkeys#L221-L319"/>
+	/// <remarks>
+	/// <code>
+	/// [overall length][name(string)][[length of buffer][[length of string][data(string)]]]...
+	/// </code>
+	/// <para>
+	/// Where each Certificate Option is encoded as a name (string) and data (string packed in a buffer). The entire name
+	/// (string) + data (buffer) are added as bytes (which will get a length prefix).
+	/// </para>
+	/// </remarks>
 	public class CertificateOption {
 		internal readonly string name;
 
 		internal readonly string data;
 
-		/*
-		 * Creates a new {@link CertificateOption} with the given name and data.
-		 *
-		 * @param name of the option; must be neither {@code null} nor empty
-		 * @param data for the option; may be {@code null} or empty
-		 */
+		/// <summary>
+		/// Creates a new <see cref="OpenSshCertificate.CertificateOption"/> with the given name and data.
+		/// </summary>
+		/// <param name="name">of the option; must be neither <c>null</c> nor empty</param>
+		/// <param name="data">for the option; may be <c>null</c> or empty</param>
 		public CertificateOption(string name, string data) {
 			this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "CertificateOption name must be set");
 			this.data = data;
 		}
 
-		/*
-		 * Creates a new {@link CertificateOption} with a name without data.
-		 *
-		 * @param name of the option; must be neither {@code null} nor empty
-		 */
+		/// <summary>Creates a new <see cref="OpenSshCertificate.CertificateOption"/> with a name without data.</summary>
+		/// <param name="name">of the option; must be neither <c>null</c> nor empty</param>
 		public CertificateOption(string name) : this(name, null) {
 		}
 
-		/*
-		 * Retrieves the name.
-		 *
-		 * @return the name, never {@code null}
-		 */
+		/// <summary>Retrieves the name.</summary>
+		/// <value>the name, never <c>null</c></value>
 		public string Name => name;
 
-		/*
-		 * Retrieves the data.
-		 *
-		 * @return the data, may be{@code null} or empty
-		 */
+		/// <summary>Retrieves the data.</summary>
+		/// <value>the data, may be<c>null</c> or empty</value>
 		public string Data => data;
 
 		public override string ToString() {

@@ -22,11 +22,7 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * Provides easy access to the currently implemented digests
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides easy access to the currently implemented digests</summary>
 public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 	public static readonly BuiltinDigests md5 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.MD5, "MD5", 16).Init("md5", 0);
 
@@ -88,11 +84,11 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 
 	public bool IsSupported => supported;
 
-	/*
-	 * @param  s The {@link Enum}'s name - ignored if {@code null}/empty
-	 * @return   The matching {@link org.apache.sshd.common.digest.BuiltinDigests} whose {@link Enum#name()} matches
-	 *           (case <U>insensitive</U>) the provided argument - {@code null} if no match
-	 */
+	/// <param name="s">The <c>Enum</c>'s name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinDigests"/> whose <c>Enum.name()</c> matches
+	///           (case insensitive) the provided argument - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinDigests FromString(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
@@ -105,12 +101,14 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 		return null;
 	}
 
-	/*
-	 * @param  factory The {@link org.apache.sshd.common.NamedFactory} for the cipher - ignored if {@code null}
-	 * @return         The matching {@link org.apache.sshd.common.digest.BuiltinDigests} whose factory name matches
-	 *                 (case <U>insensitive</U>) the digest factory name
-	 * @see            #fromFactoryName(String)
-	 */
+	/// <param name="factory">
+	/// The <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the cipher - ignored if <c>null</c>
+	/// </param>
+	/// <returns>
+	/// The matching <see cref="BuiltinDigests"/> whose factory name matches
+	///                 (case insensitive) the digest factory name
+	/// </returns>
+	/// <seealso cref="BuiltinDigests.FromFactoryName"/>
 	public static BuiltinDigests FromFactory<T0_>(global::SshdSharp.Common.NamedFactory<T0_> factory) where T0_ : class, Digest {
 		if (factory == null) {
 			return null;
@@ -120,29 +118,29 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 		}
 	}
 
-	/*
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The matching {@link org.apache.sshd.common.digest.BuiltinDigests} whose factory name matches (case
-	 *              <U>insensitive</U>) the provided name - {@code null} if no match
-	 */
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinDigests"/> whose factory name matches (case
+	///              insensitive) the provided name - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinDigests FromFactoryName(string name) {
 		return NamedResource.FindByName<BuiltinDigests>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  d The {@link Digest} instance - ignored if {@code null}
-	 * @return   The matching {@link org.apache.sshd.common.digest.BuiltinDigests} whose algorithm matches (case
-	 *           <U>insensitive</U>) the digets's algorithm - {@code null} if no match
-	 */
+	/// <param name="d">The <see cref="Digest"/> instance - ignored if <c>null</c></param>
+	/// <returns>
+	/// The matching <see cref="BuiltinDigests"/> whose algorithm matches (case
+	///           insensitive) the digets's algorithm - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinDigests FromDigest(Digest d) {
 		return FromAlgorithm((d == null) ? null : d.Algorithm);
 	}
 
-	/*
-	 * @param  algo The algorithm to find - ignored if {@code null}/empty
-	 * @return      The matching {@link org.apache.sshd.common.digest.BuiltinDigests} whose algorithm matches (case
-	 *              <U>insensitive</U>) the provided name - {@code null} if no match
-	 */
+	/// <param name="algo">The algorithm to find - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinDigests"/> whose algorithm matches (case
+	///              insensitive) the provided name - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinDigests FromAlgorithm(string algo) {
 		return DigestUtils.FindFactoryByAlgorithm<BuiltinDigests>(algo, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}

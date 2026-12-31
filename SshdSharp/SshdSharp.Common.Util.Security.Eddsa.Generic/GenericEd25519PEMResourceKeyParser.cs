@@ -30,9 +30,6 @@ using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairParser {
 	// From an early draft of RFC 8410 (https://datatracker.ietf.org/doc/html/draft-ietf-curdle-pkix-eddsa-00).
 	// The final RFC 8410 dropped the "EDDSA" and moved to PKCS#8 using just "BEGIN PRIVATE KEY".

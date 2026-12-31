@@ -25,11 +25,7 @@ using ClientSession = SshdSharp.Client.Session.ClientSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 
-/*
- * A ServerKeyVerifier that accepts one server key (specified in the constructor)
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A ServerKeyVerifier that accepts one server key (specified in the constructor)</summary>
 public class RequiredServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier {
 	private readonly PublicKey requiredKey;
 

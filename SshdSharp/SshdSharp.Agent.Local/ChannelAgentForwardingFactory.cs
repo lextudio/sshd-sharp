@@ -24,9 +24,6 @@ using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ChannelAgentForwardingFactory : ChannelFactory {
 	public static readonly ChannelAgentForwardingFactory OPENSSH = new ChannelAgentForwardingFactory("auth-agent@openssh.com");
 

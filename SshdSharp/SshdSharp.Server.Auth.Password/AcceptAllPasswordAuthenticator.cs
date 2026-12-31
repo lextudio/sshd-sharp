@@ -20,9 +20,7 @@ namespace SshdSharp.Server.Auth.Password;
 
 using Sharpen;
 
-/*
- * Accepts all authentication attempts
- */
+/// <summary>Accepts all authentication attempts</summary>
 public sealed class AcceptAllPasswordAuthenticator : StaticPasswordAuthenticator {
 	public static readonly AcceptAllPasswordAuthenticator INSTANCE = new AcceptAllPasswordAuthenticator();
 

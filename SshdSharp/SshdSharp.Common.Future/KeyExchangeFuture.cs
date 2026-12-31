@@ -20,15 +20,11 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeyExchangeFuture : SshFuture<KeyExchangeFuture>, VerifiableFuture<KeyExchangeFuture> {
-	/*
-	 * Returns the cause of the exchange failure.
-	 *
-	 * @return {@code null} if the exchange operation is not finished yet, or if the connection attempt is successful
-	 *         (use {@link #isDone()} to distinguish between the two).
-	 */
+	/// <summary>Returns the cause of the exchange failure.</summary>
+	/// <value>
+	/// <c>null</c> if the exchange operation is not finished yet, or if the connection attempt is successful
+	///         (use <see cref="WaitableFuture.IsDone"/> to distinguish between the two).
+	/// </value>
 	System.Exception Exception { get; }
 }

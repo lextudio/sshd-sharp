@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Cipher;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 // CHECKSTYLE:OFF
 public interface CipherFactory : global::SshdSharp.Common.BuiltinFactory<Cipher>, CipherInformation {
 }

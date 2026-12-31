@@ -25,18 +25,16 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A {@link Channel} implements a sliding window flow control for data packets (SSH_MSG_CHANNEL_DATA and
- * SSH_MSG_CHANNEL_EXTENDED_DATA packets). Each channel has two windows, a local window describing how much data it is
- * prepared to receive (and the peer is allowed to send), and a remote window that reflects this side's view of the
- * peer's local window. When the local window size is zero, no data should be received; when the remote window size is
- * zero, no data should be sent. Peers update the other's remote window periodically, but at the latest when a window is
- * exhausted, by sending SSH_MSG_CHANNEL_WINDOW_ADJUST messages.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    LocalWindow
- * @see    RemoteWindow
- */
+/// <summary>
+/// A <see cref="Channel"/> implements a sliding window flow control for data packets (SSH_MSG_CHANNEL_DATA and
+/// SSH_MSG_CHANNEL_EXTENDED_DATA packets). Each channel has two windows, a local window describing how much data it is
+/// prepared to receive (and the peer is allowed to send), and a remote window that reflects this side's view of the
+/// peer's local window. When the local window size is zero, no data should be received; when the remote window size is
+/// zero, no data should be sent. Peers update the other's remote window periodically, but at the latest when a window is
+/// exhausted, by sending SSH_MSG_CHANNEL_WINDOW_ADJUST messages.
+/// </summary>
+/// <seealso cref="LocalWindow"/>
+/// <seealso cref="RemoteWindow"/>
 public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 	protected internal readonly object @lock = new object();
 

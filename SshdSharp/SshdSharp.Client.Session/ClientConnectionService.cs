@@ -30,11 +30,7 @@ using KexState = SshdSharp.Common.Kex.KexState;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * Client side <code>ssh-connection</code> service.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Client side <c>ssh-connection</c> service.</summary>
 public class ClientConnectionService : AbstractConnectionService, ClientSessionHolder {
 	protected internal volatile string heartbeatRequest;
 
@@ -44,7 +40,7 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 
 	protected internal readonly AtomicInteger outstandingHeartbeats = new AtomicInteger();
 
-	/* Non-null only if using the &quot;keep-alive&quot; request mechanism */
+	/// <summary>Non-null only if using the &quot;keep-alive&quot; request mechanism</summary>
 	protected internal ScheduledFuture<object> clientHeartbeat;
 
 	public ClientConnectionService(AbstractClientSession s) : base(s) {

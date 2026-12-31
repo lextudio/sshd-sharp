@@ -24,9 +24,6 @@ using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
 using PortForwardingEventListener = SshdSharp.Common.Forward.PortForwardingEventListener;
 using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardingEventListenerManager;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractConnectionServiceFactory : AbstractLoggingBean, PortForwardingEventListenerManager {
 	private readonly Collection<PortForwardingEventListener> listeners = new CopyOnWriteArraySet<PortForwardingEventListener>();
 

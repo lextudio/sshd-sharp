@@ -20,9 +20,6 @@ namespace SshdSharp.Server.Channel;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ServerChannelSessionHolder {
 	ChannelSession ServerChannelSession { get; }
 }

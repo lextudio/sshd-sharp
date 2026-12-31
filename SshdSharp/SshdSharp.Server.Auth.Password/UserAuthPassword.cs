@@ -26,11 +26,7 @@ using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Implements the server-side &quot;password&quot; authentication mechanism
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements the server-side &quot;password&quot; authentication mechanism</summary>
 public class UserAuthPassword : AbstractUserAuth {
 	public const string NAME = "password";
 
@@ -57,23 +53,26 @@ public class UserAuthPassword : AbstractUserAuth {
 		}
 	}
 
-	/*
-	 * Invokes the configured {@link PasswordAuthenticator} and returns the result. If
-	 * {@link PasswordChangeRequiredException} thrown by the authenticator then
-	 * {@link #handleServerPasswordChangeRequest(Buffer, ServerSession, String, String, PasswordChangeRequiredException)}
-	 * is invoked
-	 *
-	 * @param  buffer    The received {@link Buffer} to be re-used if need to send a password change request
-	 * @param  session   The {@link ServerSession} through which the request was received
-	 * @param  username  The username
-	 * @param  password  The password
-	 * @return           The authentication result - if {@code null} then exception was handled internally and
-	 *                   authentication is still in progress
-	 * @throws Exception If internal error during authentication (exception for {@link PasswordChangeRequiredException}
-	 *                   which is handled internally)
-	 * @see              #handleServerPasswordChangeRequest(Buffer, ServerSession, String, String,
-	 *                   PasswordChangeRequiredException)
-	 */
+	/// <summary>
+	/// Invokes the configured <see cref="PasswordAuthenticator"/> and returns the result. If
+	/// <see cref="PasswordChangeRequiredException"/> thrown by the authenticator then
+	/// <see cref="UserAuthPassword.HandleServerPasswordChangeRequest"/>
+	/// is invoked
+	/// </summary>
+	/// <param name="buffer">The received <see cref="Buffer"/> to be re-used if need to send a password change request</param>
+	/// <param name="session">
+	/// The <see cref="global::SshdSharp.Server.Session.ServerSession"/> through which the request was received
+	/// </param>
+	/// <param name="username">The username</param>
+	/// <param name="password">The password</param>
+	/// <returns>
+	/// The authentication result - if <c>null</c> then exception was handled internally and
+	///                   authentication is still in progress
+	/// </returns>
+	/// <exception cref="System.Exception">
+	/// If internal error during authentication (exception for <see cref="PasswordChangeRequiredException"/>
+	///                   which is handled internally)
+	/// </exception>
 	protected internal virtual bool? CheckPassword(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string password) {
 		bool debugEnabled = log.IsDebugEnabled();
 		PasswordAuthenticator auth = session.PasswordAuthenticator;
@@ -105,19 +104,20 @@ public class UserAuthPassword : AbstractUserAuth {
 		}
 	}
 
-	/*
-	 * Invoked when the client sends a {@code SSH_MSG_USERAUTH_REQUEST} indicating a password change. Throws
-	 * {@link UnsupportedOperationException} by default
-	 *
-	 * @param  buffer      The {@link Buffer} to re-use in order to respond
-	 * @param  session     The associated {@link ServerSession}
-	 * @param  username    The username
-	 * @param  oldPassword The old password
-	 * @param  newPassword The new password
-	 * @return             Password change and authentication result - {@code null} means authentication incomplete -
-	 *                     i.e., handler has sent some extra query.
-	 * @throws Exception   If failed to handle the request.
-	 */
+	/// <summary>
+	/// Invoked when the client sends a <c>SSH_MSG_USERAUTH_REQUEST</c> indicating a password change. Throws
+	/// <see cref="System.NotSupportedException"/> by default
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> to re-use in order to respond</param>
+	/// <param name="session">The associated <see cref="global::SshdSharp.Server.Session.ServerSession"/></param>
+	/// <param name="username">The username</param>
+	/// <param name="oldPassword">The old password</param>
+	/// <param name="newPassword">The new password</param>
+	/// <returns>
+	/// Password change and authentication result - <c>null</c> means authentication incomplete -
+	///                     i.e., handler has sent some extra query.
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to handle the request.</exception>
 	protected internal virtual bool? HandleClientPasswordChangeRequest(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string oldPassword, string newPassword) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport(session)) {
@@ -136,19 +136,20 @@ public class UserAuthPassword : AbstractUserAuth {
 		return auth.HandleClientPasswordChangeRequest(session, username, oldPassword, newPassword);
 	}
 
-	/*
-	 * Invoked by {@link #checkPassword(Buffer, ServerSession, String, String)} when a
-	 * {@link PasswordChangeRequiredException} was thrown by the authenticator. By default it re-throws the original
-	 * exception.
-	 *
-	 * @param  buffer    The received {@link Buffer} to be re-used if need to send a password change request
-	 * @param  session   The {@link ServerSession} through which the request was received
-	 * @param  username  The username
-	 * @param  password  The (rejected) password
-	 * @param  e         The original thrown exception
-	 * @return           {@code null} by default to indicate incomplete authentication
-	 * @throws Exception If failed to dispatch the message
-	 */
+	/// <summary>
+	/// Invoked by <see cref="UserAuthPassword.CheckPassword"/> when a
+	/// <see cref="PasswordChangeRequiredException"/> was thrown by the authenticator. By default it re-throws the original
+	/// exception.
+	/// </summary>
+	/// <param name="buffer">The received <see cref="Buffer"/> to be re-used if need to send a password change request</param>
+	/// <param name="session">
+	/// The <see cref="global::SshdSharp.Server.Session.ServerSession"/> through which the request was received
+	/// </param>
+	/// <param name="username">The username</param>
+	/// <param name="password">The (rejected) password</param>
+	/// <param name="e">The original thrown exception</param>
+	/// <returns><c>null</c> by default to indicate incomplete authentication</returns>
+	/// <exception cref="System.Exception">If failed to dispatch the message</exception>
 	protected internal virtual bool? HandleServerPasswordChangeRequest(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string password, PasswordChangeRequiredException e) {
 		string prompt = e.Prompt;
 		string lang = e.Language;

@@ -20,15 +20,9 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface CommandDirectOutputStreamAware {
-	/*
-	 * Set the output stream that can be used by the shell to write its output.
-	 *
-	 * @param out The {@link OutputStream} used by the shell to write its output
-	 */
+	/// <summary>Set the output stream that can be used by the shell to write its output.</summary>
+	/// <param name="out">The <c>OutputStream</c> used by the shell to write its output</param>
 	void SetOutputStream(OutputStream @out);
 }
 

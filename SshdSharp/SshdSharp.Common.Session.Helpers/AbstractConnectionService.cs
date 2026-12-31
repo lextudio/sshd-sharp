@@ -51,28 +51,18 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Base implementation of ConnectionService.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base implementation of ConnectionService.</summary>
 public abstract class AbstractConnectionService : AbstractInnerCloseable, ConnectionService {
-	/*
-	 * Default growth factor function used to resize response buffers
-	 */
+	/// <summary>Default growth factor function used to resize response buffers</summary>
 	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
 
-	/* Used in {@code SSH_MSH_IGNORE} messages for the keep-alive mechanism */
+	/// <summary>Used in <c>SSH_MSH_IGNORE</c> messages for the keep-alive mechanism</summary>
 	public const string DEFAULT_SESSION_IGNORE_HEARTBEAT_STRING = "ignore@sshd.apache.org";
 
-	/*
-	 * Map of channels keyed by the identifier
-	 */
+	/// <summary>Map of channels keyed by the identifier</summary>
 	protected internal readonly Map<long?, Channel> channels = new ConcurrentHashMap<long?, Channel>();
 
-	/*
-	 * Next channel identifier - a UINT32 represented as a long
-	 */
+	/// <summary>Next channel identifier - a UINT32 represented as a long</summary>
 	protected internal readonly AtomicLong nextChannelId = new AtomicLong(0L);
 
 	protected internal readonly AtomicLong heartbeatCount = new AtomicLong(0L);
@@ -169,11 +159,8 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	/*
-	 * Sends a heartbeat message/packet
-	 *
-	 * @return {@code true} if heartbeat successfully sent
-	 */
+	/// <summary>Sends a heartbeat message/packet</summary>
+	/// <returns><c>true</c> if heartbeat successfully sent</returns>
 	protected internal virtual bool SendHeartBeat() {
 		SessionHeartbeatController.HeartbeatType heartbeatType = ((SessionHeartbeatController)this).SessionHeartbeatType;
 		Duration interval = ((SessionHeartbeatController)this).SessionHeartbeatInterval;
@@ -365,11 +352,8 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		return channelId;
 	}
 
-	/*
-	 * Remove this channel from the list of managed channels
-	 *
-	 * @param channel the channel
-	 */
+	/// <summary>Remove this channel from the list of managed channels</summary>
+	/// <param name="channel">the channel</param>
 	public virtual void UnregisterChannel(Channel channel) {
 		long channelId = channel.ChannelId;
 		Channel result;
@@ -508,12 +492,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleOpenFailure(buffer);
 	}
 
-	/*
-	 * Process incoming data on a channel
-	 *
-	 * @param  buffer      the buffer containing the data
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Process incoming data on a channel</summary>
+	/// <param name="buffer">the buffer containing the data</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelData(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_DATA, buffer);
 		if (channel == null) {
@@ -523,12 +504,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleData(buffer);
 	}
 
-	/*
-	 * Process incoming extended data on a channel
-	 *
-	 * @param  buffer      the buffer containing the data
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Process incoming extended data on a channel</summary>
+	/// <param name="buffer">the buffer containing the data</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelExtendedData(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA, buffer);
 		if (channel == null) {
@@ -538,12 +516,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleExtendedData(buffer);
 	}
 
-	/*
-	 * Process a window adjust packet on a channel
-	 *
-	 * @param  buffer      the buffer containing the window adjustment parameters
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Process a window adjust packet on a channel</summary>
+	/// <param name="buffer">the buffer containing the window adjustment parameters</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelWindowAdjust(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_WINDOW_ADJUST, buffer);
 		if (channel == null) {
@@ -553,12 +528,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleWindowAdjust(buffer);
 	}
 
-	/*
-	 * Process end of file on a channel
-	 *
-	 * @param  buffer      the buffer containing the packet
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Process end of file on a channel</summary>
+	/// <param name="buffer">the buffer containing the packet</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelEof(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_EOF, buffer);
 		if (channel == null) {
@@ -568,12 +540,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleEof();
 	}
 
-	/*
-	 * Close a channel due to a close packet received
-	 *
-	 * @param  buffer      the buffer containing the packet
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Close a channel due to a close packet received</summary>
+	/// <param name="buffer">the buffer containing the packet</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelClose(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_CLOSE, buffer);
 		if (channel == null) {
@@ -583,12 +552,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleClose();
 	}
 
-	/*
-	 * Service a request on a channel
-	 *
-	 * @param  buffer      the buffer containing the request
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Service a request on a channel</summary>
+	/// <param name="buffer">the buffer containing the request</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelRequest(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_REQUEST, buffer);
 		if (channel == null) {
@@ -598,12 +564,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleRequest(buffer);
 	}
 
-	/*
-	 * Process a failure on a channel
-	 *
-	 * @param  buffer      the buffer containing the packet
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Process a failure on a channel</summary>
+	/// <param name="buffer">the buffer containing the packet</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelFailure(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_FAILURE, buffer);
 		if (channel == null) {
@@ -613,12 +576,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleFailure();
 	}
 
-	/*
-	 * Process a success on a channel
-	 *
-	 * @param  buffer      the buffer containing the packet
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Process a success on a channel</summary>
+	/// <param name="buffer">the buffer containing the packet</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelSuccess(Buffer buffer) {
 		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_SUCCESS, buffer);
 		if (channel == null) {
@@ -628,14 +588,11 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		channel.HandleSuccess();
 	}
 
-	/*
-	 * Retrieve the channel designated by the given packet
-	 *
-	 * @param  cmd         The command being processed for the channel
-	 * @param  buffer      the incoming packet
-	 * @return             the target channel
-	 * @throws IOException if the channel does not exists
-	 */
+	/// <summary>Retrieve the channel designated by the given packet</summary>
+	/// <param name="cmd">The command being processed for the channel</param>
+	/// <param name="buffer">the incoming packet</param>
+	/// <returns>the target channel</returns>
+	/// <exception cref="System.IO.IOException">if the channel does not exists</exception>
 	protected internal virtual Channel GetChannel(byte cmd, Buffer buffer) {
 		return GetChannel(cmd, buffer.GetUInt(), buffer);
 	}
@@ -780,15 +737,14 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		return session.WritePacket(buf);
 	}
 
-	/*
-	 * Process global requests
-	 *
-	 * @param  buffer    The request {@link Buffer}
-	 * @return           An {@link IoWriteFuture} representing the sent packet - <B>Note:</B> if no reply sent then an
-	 *                   &quot;empty&quot; future is returned - i.e., any added listeners are triggered immediately with
-	 *                   a synthetic &quot;success&quot;
-	 * @throws Exception If failed to process the request
-	 */
+	/// <summary>Process global requests</summary>
+	/// <param name="buffer">The request <see cref="Buffer"/></param>
+	/// <returns>
+	/// An <see cref="IoWriteFuture"/> representing the sent packet - Note: if no reply sent then an
+	///                   &quot;empty&quot; future is returned - i.e., any added listeners are triggered immediately with
+	///                   a synthetic &quot;success&quot;
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to process the request</exception>
 	protected internal virtual IoWriteFuture GlobalRequest(Buffer buffer) {
 		string req = buffer.GetString();
 		bool wantReply = buffer.GetBoolean();

@@ -22,11 +22,7 @@ using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Base class for various {@code XXX@openssh.com} extension data reports
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base class for various <c>XXX@openssh.com</c> extension data reports</summary>
 public abstract class AbstractOpenSSHExtensionParser : global::SshdSharp.Sftp.Common.Extensions.AbstractParser<AbstractOpenSSHExtensionParser.OpenSSHExtension> {
 	public class OpenSSHExtension : NamedResource {
 		internal readonly string name;

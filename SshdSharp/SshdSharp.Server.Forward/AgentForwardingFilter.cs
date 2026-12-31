@@ -20,28 +20,20 @@ namespace SshdSharp.Server.Forward;
 
 using Sharpen;
 using Session = SshdSharp.Common.Session.Session;
+using SshAgent = SshdSharp.Agent.SshAgent;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AgentForwardingFilter {
 	// According to https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
 	public static readonly AgentForwardingFilter DEFAULT = new AgentForwardingFilterLambda((session, requestType) => true);
 
-	/*
-	 * <p>
-	 * Determine if the session may arrange for agent forwarding.
-	 * </p>
-	 *
-	 * <p>
-	 * This server process will open a new listen socket locally and export the address in the
-	 * {@link org.apache.sshd.agent.SshAgent#SSH_AUTHSOCKET_ENV_NAME} environment variable.
-	 * </p>
-	 *
-	 * @param  session     The {@link Session} requesting permission to forward the agent.
-	 * @param  requestType The request type string that triggered this call
-	 * @return             true if the agent forwarding is permitted, false if denied.
-	 */
+	/// <summary>Determine if the session may arrange for agent forwarding.</summary>
+	/// <param name="session">The <see cref="Session"/> requesting permission to forward the agent.</param>
+	/// <param name="requestType">The request type string that triggered this call</param>
+	/// <returns>true if the agent forwarding is permitted, false if denied.</returns>
+	/// <remarks>
+	/// This server process will open a new listen socket locally and export the address in the
+	/// <see cref="SshAgent.SSH_AUTHSOCKET_ENV_NAME"/> environment variable.
+	/// </remarks>
 	bool CanForwardAgent(Session session, string requestType);
 
 	public static AgentForwardingFilter Of(bool enabled) {

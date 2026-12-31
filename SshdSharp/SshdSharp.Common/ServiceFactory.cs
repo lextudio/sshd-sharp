@@ -23,16 +23,15 @@ using Sharpen;
 public interface ServiceFactory : NamedResource {
 	Service Create(global::SshdSharp.Common.Session.Session session);
 
-	/*
-	 * Create an instance of the specified name by looking up the needed factory in the list (case <U>insensitive</U>.
-	 *
-	 * @param  factories   list of available factories
-	 * @param  name        the factory name to use
-	 * @param  session     the referenced {@link Session}
-	 * @return             a newly created object or {@code null} if the factory is not in the list
-	 * @throws IOException if session creation failed
-	 * @see                ServiceFactory#create(Session)
-	 */
+	/// <summary>
+	/// Create an instance of the specified name by looking up the needed factory in the list (case insensitive.
+	/// </summary>
+	/// <param name="factories">list of available factories</param>
+	/// <param name="name">the factory name to use</param>
+	/// <param name="session">the referenced <see cref="global::SshdSharp.Common.Session.Session"/></param>
+	/// <returns>a newly created object or <c>null</c> if the factory is not in the list</returns>
+	/// <exception cref="System.IO.IOException">if session creation failed</exception>
+	/// <seealso cref="ServiceFactory.Create"/>
 	public static Service Create<T0_>(Collection<T0_> factories, string name, global::SshdSharp.Common.Session.Session session) where T0_ : class, ServiceFactory {
 		ServiceFactory factory = NamedResource.FindByName<ServiceFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (factory == null) {

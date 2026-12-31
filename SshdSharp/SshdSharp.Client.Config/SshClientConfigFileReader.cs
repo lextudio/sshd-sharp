@@ -30,9 +30,6 @@ using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatCont
 using SshClient = SshdSharp.Client.SshClient;
 using SshConfigFileReader = SshdSharp.Common.Config.SshConfigFileReader;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class SshClientConfigFileReader {
 	public const string SETENV_PROP = "SetEnv";
 

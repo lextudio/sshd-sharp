@@ -25,9 +25,6 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SkED25519PublicKey = SshdSharp.Common.Config.Keys.U2f.SkED25519PublicKey;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED25519PublicKey, PrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<SkED25519PublicKey, PrivateKey> {
 	public const string KEY_TYPE = "sk-ssh-ed25519@openssh.com";
 

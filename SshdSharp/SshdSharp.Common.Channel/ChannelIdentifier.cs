@@ -20,13 +20,9 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ChannelIdentifier {
-	/*
-	 * @return Local channel UINT32 identifier
-	 */
+	/// <summary>Local channel UINT32 identifier</summary>
+	/// <value>Local channel UINT32 identifier</value>
 	long ChannelId { get; }
 }
 

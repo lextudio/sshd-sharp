@@ -20,13 +20,11 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 
-/*
- * Special exception thrown by
- * {@link AbstractSession#attachSession(org.apache.sshd.common.io.IoSession, AbstractSession)} in order to indicate an
- * already attached I/O session
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Special exception thrown by
+/// <see cref="AbstractSession.AttachSession"/> in order to indicate an
+/// already attached I/O session
+/// </summary>
 public class MultipleAttachedSessionException : System.InvalidOperationException {
 	public MultipleAttachedSessionException(string s) : base(s) {
 	}

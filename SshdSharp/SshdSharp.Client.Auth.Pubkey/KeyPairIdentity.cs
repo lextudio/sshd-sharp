@@ -29,11 +29,7 @@ using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesM
 using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Uses a {@link KeyPair} to generate the identity signature
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Uses a <c>KeyPair</c> to generate the identity signature</summary>
 public class KeyPairIdentity : PublicKeyIdentity, SignatureFactoriesHolder {
 	private readonly KeyPair pair;
 

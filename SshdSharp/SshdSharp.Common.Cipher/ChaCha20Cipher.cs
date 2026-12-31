@@ -24,11 +24,11 @@ using Mac = SshdSharp.Common.Mac.Mac;
 using Poly1305Mac = SshdSharp.Common.Mac.Poly1305Mac;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * AEAD cipher based on the
- * <a href="https://github.com/openbsd/src/blob/master/usr.bin/ssh/PROTOCOL.chacha20poly1305">OpenSSH
- * ChaCha20-Poly1305</a> cipher extension.
- */
+/// <summary>
+/// AEAD cipher based on the
+/// <see href="https://github.com/openbsd/src/blob/master/usr.bin/ssh/PROTOCOL.chacha20poly1305">OpenSSH
+/// ChaCha20-Poly1305</see> cipher extension.
+/// </summary>
 public class ChaCha20Cipher : Cipher {
 	protected internal readonly ChaCha20Cipher.ChaChaEngine headerEngine = new ChaCha20Cipher.ChaChaEngine();
 

@@ -20,14 +20,12 @@ namespace SshdSharp.Server.Session;
 
 using Sharpen;
 
-/*
- * Interface that can be implemented by a command to be able to access the server session in which this command will be
- * used.
- */
+/// <summary>
+/// Interface that can be implemented by a command to be able to access the server session in which this command will be
+/// used.
+/// </summary>
 public interface ServerSessionAware {
-	/*
-	 * @param session The {@link ServerSession} in which this shell will be executed.
-	 */
+	/// <param name="session">The <see cref="ServerSession"/> in which this shell will be executed.</param>
 	void SetSession(ServerSession session);
 }
 

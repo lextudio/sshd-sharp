@@ -21,24 +21,19 @@ namespace SshdSharp.Common;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * See RFC 4253 [SSH-TRANS] and the SSH_MSG_SERVICE_REQUEST packet. Examples include &quot;ssh-userauth&quot; and
- * &quot;ssh-connection&quot; but developers are also free to implement their own custom service.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// See RFC 4253 [SSH-TRANS] and the SSH_MSG_SERVICE_REQUEST packet. Examples include &quot;ssh-userauth&quot; and
+/// &quot;ssh-connection&quot; but developers are also free to implement their own custom service.
+/// </summary>
 public interface Service : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>, PropertyResolver, Closeable {
 	PropertyResolver ParentPropertyResolver => Session;
 
 	void Start();
 
-	/*
-	 * Service the request.
-	 *
-	 * @param  cmd       The incoming command type
-	 * @param  buffer    The {@link Buffer} containing optional command parameters
-	 * @throws Exception If failed to process the command
-	 */
+	/// <summary>Service the request.</summary>
+	/// <param name="cmd">The incoming command type</param>
+	/// <param name="buffer">The <see cref="Buffer"/> containing optional command parameters</param>
+	/// <exception cref="System.Exception">If failed to process the command</exception>
 	void Process(int cmd, Buffer buffer);
 
 	PropertyResolver PropertyResolver.ParentPropertyResolver => ParentPropertyResolver;

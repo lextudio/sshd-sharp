@@ -24,11 +24,7 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides easy access to the currently implemented ciphers
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides easy access to the currently implemented ciphers</summary>
 public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 	internal sealed class BuiltinCiphers_1 : BuiltinCiphers {
 		internal BuiltinCiphers_1(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
@@ -140,10 +136,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinCiphers arcfour128 = (BuiltinCiphers)new BuiltinCiphers_10(BuiltinCiphers.Constants.ARCFOUR128, 8, 0, "ARCFOUR", 128, "RC4", 8).Init("arcfour128", 9);
 
 	internal sealed class BuiltinCiphers_11 : BuiltinCiphers {
@@ -155,10 +148,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinCiphers arcfour256 = (BuiltinCiphers)new BuiltinCiphers_11(BuiltinCiphers.Constants.ARCFOUR256, 8, 0, "ARCFOUR", 256, "RC4", 8).Init("arcfour256", 10);
 
 	internal sealed class BuiltinCiphers_12 : BuiltinCiphers {
@@ -170,10 +160,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinCiphers blowfishcbc = (BuiltinCiphers)new BuiltinCiphers_12(BuiltinCiphers.Constants.BLOWFISH_CBC, 8, 0, "Blowfish", 128, "Blowfish/CBC/NoPadding", 8).Init("blowfishcbc", 11);
 
 	internal sealed class BuiltinCiphers_13 : BuiltinCiphers {
@@ -198,10 +185,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinCiphers tripledescbc = (BuiltinCiphers)new BuiltinCiphers_14(BuiltinCiphers.Constants.TRIPLE_DES_CBC, 8, 0, "DESede", 192, "DESede/CBC/NoPadding", 8).Init("tripledescbc", 13);
 
 	private static readonly BuiltinCiphers[] values_ = { none, aes128cbc, aes128ctr, aes128gcm, aes256gcm, aes192cbc, aes192ctr, aes256cbc, aes256ctr, arcfour128, arcfour256, blowfishcbc, cc20p1305_openssh, tripledescbc };
@@ -250,10 +234,14 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		return Name;
 	}
 
-	/*
-	 * @return {@code true} if the current JVM configuration supports this cipher - e.g., AES-256 requires the
-	 *         <A HREF="http://www.oracle.com/technetwork/java/javase/downloads/"> Java Cryptography Extension (JCE)</A>
-	 */
+	/// <summary>
+	/// <c>true</c> if the current JVM configuration supports this cipher - e.g., AES-256 requires the
+	///          Java Cryptography Extension (JCE)
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the current JVM configuration supports this cipher - e.g., AES-256 requires the
+	///          Java Cryptography Extension (JCE)
+	/// </value>
 	public virtual bool IsSupported {
 		get {
 			bool? value = supported.Get();
@@ -285,13 +273,14 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		return new BaseCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 	}
 
-	/*
-	 * Registered a {@link NamedFactory} to be available besides the built-in ones when parsing configuration
-	 *
-	 * @param  extension                The factory to register
-	 * @throws IllegalArgumentException if factory instance is {@code null}, or overrides a built-in one or overrides
-	 *                                  another registered factory with the same name (case <U>insensitive</U>).
-	 */
+	/// <summary>
+	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing configuration
+	/// </summary>
+	/// <param name="extension">The factory to register</param>
+	/// <exception cref="System.ArgumentException">
+	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
+	///                                  another registered factory with the same name (case insensitive).
+	/// </exception>
 	public static void RegisterExtension(CipherFactory extension) {
 		string name = Objects.RequireNonNull<CipherFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
@@ -301,22 +290,19 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @return A {@link SortedSet} of the currently registered extensions, sorted according to the factory name (case
-	 *         <U>insensitive</U>)
-	 */
+	/// <returns>
+	/// A <c>SortedSet</c> of the currently registered extensions, sorted according to the factory name (case
+	///         insensitive)
+	/// </returns>
 	public static NavigableSet<CipherFactory> GetRegisteredExtensions() {
 		lock (EXTENSIONS) {
 			return GenericUtils.AsSortedSet<CipherFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
 		}
 	}
 
-	/*
-	 * Unregisters specified extension
-	 *
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The registered extension - {@code null} if not found
-	 */
+	/// <summary>Unregisters specified extension</summary>
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>The registered extension - <c>null</c> if not found</returns>
 	public static global::SshdSharp.Common.NamedFactory<Cipher> UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -326,11 +312,11 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @param  s The {@link Enum}'s name - ignored if {@code null}/empty
-	 * @return   The matching {@link BuiltinCiphers} whose {@link Enum#name()} matches (case <U>insensitive</U>) the
-	 *           provided argument - {@code null} if no match
-	 */
+	/// <param name="s">The <c>Enum</c>'s name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinCiphers"/> whose <c>Enum.name()</c> matches (case insensitive) the
+	///           provided argument - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinCiphers FromString(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
@@ -343,12 +329,14 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		return null;
 	}
 
-	/*
-	 * @param  factory The {@link NamedFactory} for the cipher - ignored if {@code null}
-	 * @return         The matching {@link BuiltinCiphers} whose factory name matches (case <U>insensitive</U>) the
-	 *                 cipher factory name
-	 * @see            #fromFactoryName(String)
-	 */
+	/// <param name="factory">
+	/// The <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the cipher - ignored if <c>null</c>
+	/// </param>
+	/// <returns>
+	/// The matching <see cref="BuiltinCiphers"/> whose factory name matches (case insensitive) the
+	///                 cipher factory name
+	/// </returns>
+	/// <seealso cref="BuiltinCiphers.FromFactoryName"/>
 	public static BuiltinCiphers FromFactory(global::SshdSharp.Common.NamedFactory<Cipher> factory) {
 		if (factory == null) {
 			return null;
@@ -358,20 +346,20 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The matching {@link BuiltinCiphers} whose factory name matches (case <U>insensitive</U>) the
-	 *              provided name - {@code null} if no match
-	 */
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinCiphers"/> whose factory name matches (case insensitive) the
+	///              provided name - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinCiphers FromFactoryName(string name) {
 		return NamedResource.FindByName<BuiltinCiphers>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  ciphers A comma-separated list of ciphers' names - ignored if {@code null}/empty
-	 * @return         A {@link ParseResult} containing the successfully parsed factories and the unknown ones.
-	 *                 <B>Note:</B> it is up to caller to ensure that the lists do not contain duplicates
-	 */
+	/// <param name="ciphers">A comma-separated list of ciphers' names - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <see cref="BuiltinCiphers.ParseResult"/> containing the successfully parsed factories and the unknown ones.
+	///                 Note: it is up to caller to ensure that the lists do not contain duplicates
+	/// </returns>
 	public static BuiltinCiphers.ParseResult ParseCiphersList(string ciphers) {
 		return ParseCiphersList(GenericUtils.Split(ciphers, ','));
 	}
@@ -402,10 +390,8 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		return new BuiltinCiphers.ParseResult(factories, unknown);
 	}
 
-	/*
-	 * @param  name The factory name
-	 * @return      The factory or {@code null} if it is neither a built-in one or a registered extension
-	 */
+	/// <param name="name">The factory name</param>
+	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
 	public static CipherFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -419,11 +405,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 	}
 
-	/*
-	 * Holds the result of {@link BuiltinCiphers#parseCiphersList(String)}
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>Holds the result of <see cref="BuiltinCiphers.ParseCiphersList"/></summary>
 	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Cipher, CipherFactory> {
 		public static readonly BuiltinCiphers.ParseResult EMPTY = new BuiltinCiphers.ParseResult(Collections.EmptyList<CipherFactory>(), Collections.EmptyList<string>());
 
@@ -466,10 +448,8 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 			throw new System.NotSupportedException("No instance allowed");
 		}
 
-		/*
-		 * @param  s A comma-separated list of ciphers - ignored if {@code null}/empty
-		 * @return   {@code true} if the {@link #NONE} cipher name appears in it
-		 */
+		/// <param name="s">A comma-separated list of ciphers - ignored if <c>null</c>/empty</param>
+		/// <returns><c>true</c> if the <see cref="BuiltinCiphers.Constants.NONE"/> cipher name appears in it</returns>
 		public static bool IsNoneCipherIncluded(string s) {
 			if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 				return false;

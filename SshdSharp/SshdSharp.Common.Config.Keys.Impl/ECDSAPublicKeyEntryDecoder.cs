@@ -25,9 +25,6 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<ECPublicKey, ECPrivateKey> {
 	public const int MAX_ALLOWED_POINT_SIZE = global::SshdSharp.Common.Config.Keys.IdentityResourceLoader.MAX_BIGINT_OCTETS_COUNT;
 

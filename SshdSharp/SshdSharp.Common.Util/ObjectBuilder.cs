@@ -20,12 +20,8 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * A generic builder interface
- *
- * @param  <T> Type of object being built
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A generic builder interface</summary>
+/// <typeparam name="T">Type of object being built</typeparam>
 public interface ObjectBuilder<T> : Supplier<T> {
 	T Get() {
 		return Build();

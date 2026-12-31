@@ -22,65 +22,54 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 
-/*
- * Represents a user authentication mechanism
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents a user authentication mechanism</summary>
 public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<global::SshdSharp.Client.Session.ClientSession> {
-	/*
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @throws Exception If failed to initialize the mechanism
-	 */
+	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <exception cref="System.Exception">If failed to initialize the mechanism</exception>
 	void Init(global::SshdSharp.Client.Session.ClientSession session, string service);
 
-	/*
-	 * @param  buffer    The {@link Buffer} to process - {@code null} if not a response buffer, i.e., the underlying
-	 *                   authentication mechanism should initiate whatever challenge/response mechanism is required
-	 * @return           {@code true} if request handled - {@code false} if the next authentication mechanism should be
-	 *                   used
-	 * @throws Exception If failed to process the request
-	 */
+	/// <param name="buffer">
+	/// The <see cref="Buffer"/> to process - <c>null</c> if not a response buffer, i.e., the underlying
+	///                   authentication mechanism should initiate whatever challenge/response mechanism is required
+	/// </param>
+	/// <returns>
+	/// <c>true</c> if request handled - <c>false</c> if the next authentication mechanism should be
+	///                   used
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to process the request</exception>
 	bool Process(Buffer buffer);
 
-	/*
-	 * Signal reception of {@code SSH_MSG_USERAUTH_SUCCESS} message
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  buffer    The {@link Buffer} containing the success message (after having consumed the relevant data from
-	 *                   it)
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>Signal reception of <c>SSH_MSG_USERAUTH_SUCCESS</c> message</summary>
+	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="buffer">
+	/// The <see cref="Buffer"/> containing the success message (after having consumed the relevant data from
+	///                   it)
+	/// </param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthMethodSuccess(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		// ignored
 	}
 
-	/*
-	 * Signals reception of {@code SSH_MSG_USERAUTH_FAILURE} message
-	 *
-	 * @param  session       The {@link ClientSession}
-	 * @param  service       The requesting service name
-	 * @param  partial       {@code true} if some partial authentication success so far
-	 * @param  serverMethods The {@link List} of authentication methods that can continue
-	 * @param  buffer        The {@link Buffer} containing the failure message (after having consumed the relevant data
-	 *                       from it)
-	 * @throws Exception     If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>Signals reception of <c>SSH_MSG_USERAUTH_FAILURE</c> message</summary>
+	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="partial"><c>true</c> if some partial authentication success so far</param>
+	/// <param name="serverMethods">The <c>List</c> of authentication methods that can continue</param>
+	/// <param name="buffer">
+	/// The <see cref="Buffer"/> containing the failure message (after having consumed the relevant data
+	///                       from it)
+	/// </param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthMethodFailure(global::SshdSharp.Client.Session.ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
 		// ignored
 	}
 
-	/*
-	 * Tells whether the authentication protocol is cancellable currently.
-	 *
-	 * @return {@code true} if the protocol can be canceled at its current state; {@code false} if not.
-	 */
+	/// <summary>Tells whether the authentication protocol is cancellable currently.</summary>
+	/// <value><c>true</c> if the protocol can be canceled at its current state; <c>false</c> if not.</value>
 	bool IsCancellable => false;
 
-	/*
-	 * Called to release any allocated resources
-	 */
+	/// <summary>Called to release any allocated resources</summary>
 	void Destroy();
 }

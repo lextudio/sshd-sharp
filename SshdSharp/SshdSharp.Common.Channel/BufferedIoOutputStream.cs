@@ -29,9 +29,7 @@ using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using SshChannelBufferedOutputException = SshdSharp.Common.Channel.Exception.SshChannelBufferedOutputException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * An {@link IoOutputStream} capable of queuing write requests.
- */
+/// <summary>An <see cref="IoOutputStream"/> capable of queuing write requests.</summary>
 public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, ChannelIdentifier {
 	protected internal readonly object id;
 

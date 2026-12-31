@@ -19,10 +19,8 @@
 namespace SshdSharp.Common.Util;
 
 using Sharpen;
+using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class ReflectionUtils {
 	public static readonly Function<Field, string> FIELD_NAME_EXTRACTOR = new FunctionLambda<Field, string>((f) => (f == null) ? null : f.GetName());
 
@@ -38,16 +36,15 @@ public sealed class ReflectionUtils {
 		return GenericUtils.SelectMatchingMembers<Field>(acceptor, clazz.GetDeclaredFields());
 	}
 
-	/*
-	 * Checks whether a given {@link ClassLoader} can load a class.
-	 *
-	 * @param      cl        {@link ClassLoader} to use
-	 * @param      className to check
-	 * @return               {@code true} if the class loader can load the class, {@code false} otherwise
-	 * @deprecated           The preferred method is
-	 *                       {@link org.apache.sshd.common.util.threads.ThreadUtils#resolveDefaultClass(Class, String)}
-	 *                       which checks all possible ClassLoaders.
-	 */
+	/// <summary>Checks whether a given <c>ClassLoader</c> can load a class.</summary>
+	/// <param name="cl"><c>ClassLoader</c> to use</param>
+	/// <param name="className">to check</param>
+	/// <returns><c>true</c> if the class loader can load the class, <c>false</c> otherwise</returns>
+	/// <remarks>
+	/// Deprecated. The preferred method is
+	///                       <see cref="ThreadUtils.ResolveDefaultClass"/>
+	///                       which checks all possible ClassLoaders.
+	/// </remarks>
 	public static bool IsClassAvailable(ClassLoader cl, string className) {
 		try {
 			cl.LoadClass(className);

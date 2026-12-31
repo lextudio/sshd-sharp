@@ -44,11 +44,7 @@ using SshException = SshdSharp.Common.SshException;
 using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 	internal sealed class InputStream_1 : InputStream {
 		internal InputStream_1() {

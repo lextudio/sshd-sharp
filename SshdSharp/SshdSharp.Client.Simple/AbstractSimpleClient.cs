@@ -22,9 +22,6 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractSimpleClient : AbstractLoggingBean, SimpleClient {
 	protected internal AbstractSimpleClient() {
 	}

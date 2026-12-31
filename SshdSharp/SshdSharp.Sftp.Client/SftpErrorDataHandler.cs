@@ -20,24 +20,17 @@ namespace SshdSharp.Sftp.Client;
 
 using Sharpen;
 
-/*
- * Callback for any error stream data sent by the server
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Callback for any error stream data sent by the server</summary>
 public interface SftpErrorDataHandler {
 	public static readonly SftpErrorDataHandler EMPTY = new SftpErrorDataHandlerLambda((buf, start, len) => {
 		/* ignored */
 	});
 
-	/*
-	 * Receive binary data from server error stream
-	 *
-	 * @param  buf         The buffer of the incoming data
-	 * @param  start       Offset in buffer to read the data
-	 * @param  len         Available data in buffer
-	 * @throws IOException If failed to receive incoming data
-	 */
+	/// <summary>Receive binary data from server error stream</summary>
+	/// <param name="buf">The buffer of the incoming data</param>
+	/// <param name="start">Offset in buffer to read the data</param>
+	/// <param name="len">Available data in buffer</param>
+	/// <exception cref="System.IO.IOException">If failed to receive incoming data</exception>
 	void ErrorData(byte[] buf, int start, int len);
 }
 

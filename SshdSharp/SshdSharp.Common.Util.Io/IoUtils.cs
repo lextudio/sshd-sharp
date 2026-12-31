@@ -23,11 +23,7 @@ using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public sealed class IoUtils {
 	public static readonly OpenOption[] EMPTY_OPEN_OPTIONS = new OpenOption[0];
 
@@ -76,37 +72,29 @@ public sealed class IoUtils {
 
 	public const string EXTENDED_VIEW_ATTR = "extended";
 
-	/*
-	 * Size of preferred work buffer when reading / writing data to / from streams
-	 */
+	/// <summary>Size of preferred work buffer when reading / writing data to / from streams</summary>
 	public const int DEFAULT_COPY_SIZE = 8192;
 
-	/*
-	 * The local O/S line separator
-	 */
+	/// <summary>The local O/S line separator</summary>
 	public static readonly string EOL = JavaSystem.LineSeparator();
 
-	/*
-	 * A {@link Set} of {@link StandardOpenOption}-s that indicate an intent to create/modify a file
-	 */
+	/// <summary>A <c>Set</c> of <c>StandardOpenOption</c>-s that indicate an intent to create/modify a file</summary>
 	public static readonly Set<StandardOpenOption> WRITEABLE_OPEN_OPTIONS = Collections.UnmodifiableSet<StandardOpenOption>(EnumSet.Of<StandardOpenOption>(StandardOpenOption.APPEND, StandardOpenOption.CREATE, StandardOpenOption.CREATE_NEW, StandardOpenOption.DELETE_ON_CLOSE, StandardOpenOption.DSYNC, StandardOpenOption.SYNC, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE));
 
 	private static readonly byte[] EOL_BYTES = EOL.GetBytes(StandardCharsets.UTF_8);
 
 	private static readonly LinkOption[] NO_FOLLOW_OPTIONS = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
 
-	/*
-	 * Private Constructor
-	 */
+	/// <summary>Private Constructor</summary>
 	private IoUtils() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * @return The local platform line separator bytes as UTF-8. <B>Note:</B> each call returns a <U>new</U> instance in
-	 *         order to avoid inadvertent changes in shared objects
-	 * @see    #EOL
-	 */
+	/// <returns>
+	/// The local platform line separator bytes as UTF-8. Note: each call returns a new instance in
+	///         order to avoid inadvertent changes in shared objects
+	/// </returns>
+	/// <seealso cref="IoUtils.EOL"/>
 	public static byte[] GetEOLBytes() {
 		return ((byte[])EOL_BYTES.Clone());
 	}
@@ -135,27 +123,26 @@ public sealed class IoUtils {
 		return nread;
 	}
 
-	/*
-	 * Closes a bunch of resources suppressing any {@link IOException}s their {@link Closeable#close()} method may have
-	 * thrown
-	 *
-	 * @param  closeables The {@link Closeable}s to close
-	 * @return            The <U>first</U> {@link IOException} that occurred during closing of a resource - {@code null}
-	 *                    if not exception. If more than one exception occurred, they are added as suppressed exceptions
-	 *                    to the first one
-	 * @see               Throwable#getSuppressed()
-	 */
+	/// <summary>
+	/// Closes a bunch of resources suppressing any <see cref="System.IO.IOException"/>s their <c>Closeable.close()</c> method may have
+	/// thrown
+	/// </summary>
+	/// <param name="closeables">The <c>Closeable</c>s to close</param>
+	/// <returns>
+	/// The first <see cref="System.IO.IOException"/> that occurred during closing of a resource - <c>null</c>
+	///                    if not exception. If more than one exception occurred, they are added as suppressed exceptions
+	///                    to the first one
+	/// </returns>
 	public static System.IO.IOException CloseQuietly(params Closeable[] closeables) {
 		return CloseQuietly(GenericUtils.IsEmpty<Closeable>(closeables) ? Collections.EmptyList<Closeable>() : Arrays.AsList<Closeable>(closeables));
 	}
 
-	/*
-	 * Closes the specified {@link Closeable} resource
-	 *
-	 * @param  c The resource to close - ignored if {@code null}
-	 * @return   The thrown {@link IOException} when {@code close()} was called - {@code null} if no exception was
-	 *           thrown (or no resource to close to begin with)
-	 */
+	/// <summary>Closes the specified <c>Closeable</c> resource</summary>
+	/// <param name="c">The resource to close - ignored if <c>null</c></param>
+	/// <returns>
+	/// The thrown <see cref="System.IO.IOException"/> when <c>close()</c> was called - <c>null</c> if no exception was
+	///           thrown (or no resource to close to begin with)
+	/// </returns>
 	public static System.IO.IOException CloseQuietly(Closeable c) {
 		if (c != null) {
 			try {
@@ -168,16 +155,16 @@ public sealed class IoUtils {
 		return null;
 	}
 
-	/*
-	 * Closes a bunch of resources suppressing any {@link IOException}s their {@link Closeable#close()} method may have
-	 * thrown
-	 *
-	 * @param  closeables The {@link Closeable}s to close
-	 * @return            The <U>first</U> {@link IOException} that occurred during closing of a resource - {@code null}
-	 *                    if not exception. If more than one exception occurred, they are added as suppressed exceptions
-	 *                    to the first one
-	 * @see               Throwable#getSuppressed()
-	 */
+	/// <summary>
+	/// Closes a bunch of resources suppressing any <see cref="System.IO.IOException"/>s their <c>Closeable.close()</c> method may have
+	/// thrown
+	/// </summary>
+	/// <param name="closeables">The <c>Closeable</c>s to close</param>
+	/// <returns>
+	/// The first <see cref="System.IO.IOException"/> that occurred during closing of a resource - <c>null</c>
+	///                    if not exception. If more than one exception occurred, they are added as suppressed exceptions
+	///                    to the first one
+	/// </returns>
 	public static System.IO.IOException CloseQuietly<T0_>(Collection<T0_> closeables) where T0_ : class, Closeable {
 		if (GenericUtils.IsEmpty(closeables)) {
 			return null;
@@ -196,10 +183,10 @@ public sealed class IoUtils {
 		return err;
 	}
 
-	/*
-	 * @param  fileName The file name to be evaluated - ignored if {@code null}/empty
-	 * @return          {@code true} if the file ends in one of the {@link #WINDOWS_EXECUTABLE_EXTENSIONS}
-	 */
+	/// <param name="fileName">The file name to be evaluated - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// <c>true</c> if the file ends in one of the <see cref="IoUtils.WINDOWS_EXECUTABLE_EXTENSIONS"/>
+	/// </returns>
 	public static bool IsWindowsExecutable(string fileName) {
 		if ((fileName == null) || (fileName.Length <= 0)) {
 			return false;
@@ -212,16 +199,15 @@ public sealed class IoUtils {
 		return false;
 	}
 
-	/*
-	 * If the &quot;posix&quot; view is supported, then it returns
-	 * {@link Files#getPosixFilePermissions(Path, LinkOption...)}, otherwise uses the
-	 * {@link #getPermissionsFromFile(File)} method
-	 *
-	 * @param  path        The {@link Path}
-	 * @param  options     The {@link LinkOption}s to use when querying the permissions
-	 * @return             A {@link Set} of {@link PosixFilePermission}
-	 * @throws IOException If failed to access the file system in order to retrieve the permissions
-	 */
+	/// <summary>
+	/// If the &quot;posix&quot; view is supported, then it returns
+	/// <c>Files.getPosixFilePermissions(Path, LinkOption...)</c>, otherwise uses the
+	/// <see cref="IoUtils.GetPermissionsFromFile"/> method
+	/// </summary>
+	/// <param name="path">The <c>Path</c></param>
+	/// <param name="options">The <c>LinkOption</c>s to use when querying the permissions</param>
+	/// <returns>A <c>Set</c> of <c>PosixFilePermission</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to access the file system in order to retrieve the permissions</exception>
 	public static Set<PosixFilePermission> GetPermissions(Path path, params LinkOption[] options) {
 		FileSystem fs = path.GetFileSystem();
 		Collection<string> views = fs.SupportedFileAttributeViews();
@@ -233,12 +219,12 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * @param  f The {@link File} to be checked
-	 * @return   A {@link Set} of {@link PosixFilePermission}s based on whether the file is
-	 *           readable/writable/executable. If so, then <U>all</U> the relevant permissions are set (i.e., owner,
-	 *           group and others)
-	 */
+	/// <param name="f">The <c>File</c> to be checked</param>
+	/// <returns>
+	/// A <c>Set</c> of <c>PosixFilePermission</c>s based on whether the file is
+	///           readable/writable/executable. If so, then all the relevant permissions are set (i.e., owner,
+	///           group and others)
+	/// </returns>
 	public static Set<PosixFilePermission> GetPermissionsFromFile(File f) {
 		Set<PosixFilePermission> perms = EnumSet.NoneOf<PosixFilePermission>(typeof(PosixFilePermission));
 		if (f.CanRead()) {
@@ -271,14 +257,13 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * If the &quot;posix&quot; view is supported, then it invokes {@link Files#setPosixFilePermissions(Path, Set)},
-	 * otherwise uses the {@link #setPermissionsToFile(File, Collection)} method
-	 *
-	 * @param  path        The {@link Path}
-	 * @param  perms       The {@link Set} of {@link PosixFilePermission}s
-	 * @throws IOException If failed to access the file system
-	 */
+	/// <summary>
+	/// If the &quot;posix&quot; view is supported, then it invokes <c>Files.setPosixFilePermissions(Path, Set)</c>,
+	/// otherwise uses the <see cref="IoUtils.SetPermissionsToFile"/> method
+	/// </summary>
+	/// <param name="path">The <c>Path</c></param>
+	/// <param name="perms">The <c>Set</c> of <c>PosixFilePermission</c>s</param>
+	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	public static void SetPermissions(Path path, Set<PosixFilePermission> perms) {
 		FileSystem fs = path.GetFileSystem();
 		Collection<string> views = fs.SupportedFileAttributeViews();
@@ -290,12 +275,12 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * @param f     The {@link File}
-	 * @param perms A {@link Collection} of {@link PosixFilePermission}s to set on it. <B>Note:</B> the file is set to
-	 *              readable/writable/executable not only by the owner if <U>any</U> of relevant the owner/group/others
-	 *              permission is set
-	 */
+	/// <param name="f">The <c>File</c></param>
+	/// <param name="perms">
+	/// A <c>Collection</c> of <c>PosixFilePermission</c>s to set on it. Note: the file is set to
+	///              readable/writable/executable not only by the owner if any of relevant the owner/group/others
+	///              permission is set
+	/// </param>
 	public static void SetPermissionsToFile(File f, Collection<PosixFilePermission> perms) {
 		bool havePermissions = GenericUtils.IsNotEmpty(perms);
 		bool readable = havePermissions && (perms.Contains(PosixFilePermission.OWNER_READ) || perms.Contains(PosixFilePermission.GROUP_READ) || perms.Contains(PosixFilePermission.OTHERS_READ));
@@ -306,18 +291,14 @@ public sealed class IoUtils {
 		f.SetExecutable(executable, false);
 	}
 
-	/*
-	 * <P>
-	 * Get file owner.
-	 * </P>
-	 *
-	 * @param  path        The {@link Path}
-	 * @param  options     The {@link LinkOption}s to use when querying the owner
-	 * @return             Owner of the file or null if unsupported. <B>Note:</B> for <I>Windows</I> it strips any
-	 *                     prepended domain or group name
-	 * @throws IOException If failed to access the file system
-	 * @see                Files#getOwner(Path, LinkOption...)
-	 */
+	/// <summary>Get file owner.</summary>
+	/// <param name="path">The <c>Path</c></param>
+	/// <param name="options">The <c>LinkOption</c>s to use when querying the owner</param>
+	/// <returns>
+	/// Owner of the file or null if unsupported. Note: for Windows it strips any
+	///                     prepended domain or group name
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	public static string GetFileOwner(Path path, params LinkOption[] options) {
 		try {
 			UserPrincipal principal = Files.GetOwner(path, options);
@@ -329,35 +310,35 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * <P>
-	 * Checks if a file exists - <B>Note:</B> according to the
-	 * <A HREF="http://docs.oracle.com/javase/tutorial/essential/io/check.html">Java tutorial - Checking a File or
-	 * Directory</A>:
-	 * </P>
-	 *
-	 * <PRE>
-	 * The methods in the Path class are syntactic, meaning that they operate
-	 * on the Path instance. But eventually you must access the file system
-	 * to verify that a particular Path exists, or does not exist. You can do
-	 * so with the exists(Path, LinkOption...) and the notExists(Path, LinkOption...)
-	 * methods. Note that !Files.exists(path) is not equivalent to Files.notExists(path).
-	 * When you are testing a file's existence, three results are possible:
-	 *
-	 * - The file is verified to exist.
-	 * - The file is verified to not exist.
-	 * - The file's status is unknown.
-	 *
-	 * This result can occur when the program does not have access to the file.
-	 * If both exists and notExists return false, the existence of the file cannot
-	 * be verified.
-	 * </PRE>
-	 *
-	 * @param  path    The {@link Path} to be tested
-	 * @param  options The {@link LinkOption}s to use
-	 * @return         {@link Boolean#TRUE}/{@link Boolean#FALSE} or {@code null} according to the file status as
-	 *                 explained above
-	 */
+	/// <summary>
+	/// Checks if a file exists - Note: according to the
+	/// Java tutorial - Checking a File or
+	/// Directory:
+	/// </summary>
+	/// <param name="path">The <c>Path</c> to be tested</param>
+	/// <param name="options">The <c>LinkOption</c>s to use</param>
+	/// <returns>
+	/// <c>Boolean.TRUE</c>/<c>Boolean.FALSE</c> or <c>null</c> according to the file status as
+	///                 explained above
+	/// </returns>
+	/// <remarks>
+	/// <code>
+	/// The methods in the Path class are syntactic, meaning that they operate
+	/// on the Path instance. But eventually you must access the file system
+	/// to verify that a particular Path exists, or does not exist. You can do
+	/// so with the exists(Path, LinkOption...) and the notExists(Path, LinkOption...)
+	/// methods. Note that !Files.exists(path) is not equivalent to Files.notExists(path).
+	/// When you are testing a file's existence, three results are possible:
+	///
+	/// - The file is verified to exist.
+	/// - The file is verified to not exist.
+	/// - The file's status is unknown.
+	///
+	/// This result can occur when the program does not have access to the file.
+	/// If both exists and notExists return false, the existence of the file cannot
+	/// be verified.
+	/// </code>
+	/// </remarks>
 	public static bool? CheckFileExists(Path path, params LinkOption[] options) {
 		bool followLinks = FollowLinks(options);
 		try {
@@ -377,14 +358,13 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * Checks that a file exists with or without following any symlinks.
-	 *
-	 * @param  path                the path to check
-	 * @param  neverFollowSymlinks whether to follow symlinks
-	 * @return                     true if the file exists with the symlink semantics, false if it doesn't exist, null
-	 *                             if symlinks were found, or it is unknown if whether the file exists
-	 */
+	/// <summary>Checks that a file exists with or without following any symlinks.</summary>
+	/// <param name="path">the path to check</param>
+	/// <param name="neverFollowSymlinks">whether to follow symlinks</param>
+	/// <returns>
+	/// true if the file exists with the symlink semantics, false if it doesn't exist, null
+	///                             if symlinks were found, or it is unknown if whether the file exists
+	/// </returns>
 	public static bool? CheckFileExistsAnySymlinks(Path path, bool neverFollowSymlinks) {
 		try {
 			if (!neverFollowSymlinks) {
@@ -411,16 +391,15 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * Extracts the first n parts of the path. For example <br>
-	 * ("/home/test/test12", 1) returns "/home", <br>
-	 * ("/home/test", 1) returns "/home/test" <br>
-	 * etc.
-	 *
-	 * @param  path           the path to extract parts of
-	 * @param  partsToExtract the number of parts to extract
-	 * @return                the extracted path
-	 */
+	/// <summary>
+	/// Extracts the first n parts of the path. For example
+	/// ("/home/test/test12", 1) returns "/home",
+	/// ("/home/test", 1) returns "/home/test"
+	/// etc.
+	/// </summary>
+	/// <param name="path">the path to extract parts of</param>
+	/// <param name="partsToExtract">the number of parts to extract</param>
+	/// <returns>the extracted path</returns>
 	public static Path GetFirstPartsOfPath(Path path, int partsToExtract) {
 		string firstName = path.GetName(0).ToString();
 		string[] names = new string[partsToExtract - 1];
@@ -436,28 +415,22 @@ public sealed class IoUtils {
 		return checkForSymLink;
 	}
 
-	/*
-	 * Read the requested number of bytes or fail if there are not enough left.
-	 *
-	 * @param  input        where to read input from
-	 * @param  buffer       destination
-	 * @throws IOException  if there is a problem reading the file
-	 * @throws EOFException if the number of bytes read was incorrect
-	 */
+	/// <summary>Read the requested number of bytes or fail if there are not enough left.</summary>
+	/// <param name="input">where to read input from</param>
+	/// <param name="buffer">destination</param>
+	/// <exception cref="System.IO.IOException">if there is a problem reading the file</exception>
+	/// <exception cref="System.IO.EndOfStreamException">if the number of bytes read was incorrect</exception>
 	public static void ReadFully(InputStream input, byte[] buffer) {
 		ReadFully(input, buffer, 0, buffer.Length);
 	}
 
-	/*
-	 * Read the requested number of bytes or fail if there are not enough left.
-	 *
-	 * @param  input        where to read input from
-	 * @param  buffer       destination
-	 * @param  offset       initial offset into buffer
-	 * @param  length       length to read, must be &ge; 0
-	 * @throws IOException  if there is a problem reading the file
-	 * @throws EOFException if the number of bytes read was incorrect
-	 */
+	/// <summary>Read the requested number of bytes or fail if there are not enough left.</summary>
+	/// <param name="input">where to read input from</param>
+	/// <param name="buffer">destination</param>
+	/// <param name="offset">initial offset into buffer</param>
+	/// <param name="length">length to read, must be &amp;ge; 0</param>
+	/// <exception cref="System.IO.IOException">if there is a problem reading the file</exception>
+	/// <exception cref="System.IO.EndOfStreamException">if the number of bytes read was incorrect</exception>
 	public static void ReadFully(InputStream input, byte[] buffer, int offset, int length) {
 		int actual = Read(input, buffer, offset, length);
 		if (actual != length) {
@@ -465,28 +438,22 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * Read as many bytes as possible until EOF or achieved required length
-	 *
-	 * @param  input       where to read input from
-	 * @param  buffer      destination
-	 * @return             actual length read; may be less than requested if EOF was reached
-	 * @throws IOException if a read error occurs
-	 */
+	/// <summary>Read as many bytes as possible until EOF or achieved required length</summary>
+	/// <param name="input">where to read input from</param>
+	/// <param name="buffer">destination</param>
+	/// <returns>actual length read; may be less than requested if EOF was reached</returns>
+	/// <exception cref="System.IO.IOException">if a read error occurs</exception>
 	public static int Read(InputStream input, byte[] buffer) {
 		return Read(input, buffer, 0, buffer.Length);
 	}
 
-	/*
-	 * Read as many bytes as possible until EOF or achieved required length
-	 *
-	 * @param  input       where to read input from
-	 * @param  buffer      destination
-	 * @param  offset      initial offset into buffer
-	 * @param  length      length to read - ignored if non-positive
-	 * @return             actual length read; may be less than requested if EOF was reached
-	 * @throws IOException if a read error occurs
-	 */
+	/// <summary>Read as many bytes as possible until EOF or achieved required length</summary>
+	/// <param name="input">where to read input from</param>
+	/// <param name="buffer">destination</param>
+	/// <param name="offset">initial offset into buffer</param>
+	/// <param name="length">length to read - ignored if non-positive</param>
+	/// <returns>actual length read; may be less than requested if EOF was reached</returns>
+	/// <exception cref="System.IO.IOException">if a read error occurs</exception>
 	public static int Read(InputStream input, byte[] buffer, int offset, int length) {
 		for (int remaining = length, curOffset = offset; remaining > 0; ) {
 			int count = input.Read(buffer, curOffset, remaining);
@@ -500,11 +467,9 @@ public sealed class IoUtils {
 		return length;
 	}
 
-	/*
-	 * @param  perms    The current {@link PosixFilePermission}s - ignored if {@code null}/empty
-	 * @param  excluded The permissions <U>not</U> allowed to exist - ignored if {@code null}/empty
-	 * @return          The violating {@link PosixFilePermission} - {@code null} if no violating permission found
-	 */
+	/// <param name="perms">The current <c>PosixFilePermission</c>s - ignored if <c>null</c>/empty</param>
+	/// <param name="excluded">The permissions not allowed to exist - ignored if <c>null</c>/empty</param>
+	/// <returns>The violating <c>PosixFilePermission</c> - <c>null</c> if no violating permission found</returns>
 	public static PosixFilePermission ValidateExcludedPermissions(Collection<PosixFilePermission> perms, Collection<PosixFilePermission> excluded) {
 		if (GenericUtils.IsEmpty(perms) || GenericUtils.IsEmpty(excluded)) {
 			return null;
@@ -517,12 +482,10 @@ public sealed class IoUtils {
 		return null;
 	}
 
-	/*
-	 * @param  path                          The {@link Path} to check
-	 * @param  options                       The {@link LinkOption}s to use when checking if path is a directory
-	 * @return                               The same input path if it is a directory
-	 * @throws UnsupportedOperationException if input path not a directory
-	 */
+	/// <param name="path">The <c>Path</c> to check</param>
+	/// <param name="options">The <c>LinkOption</c>s to use when checking if path is a directory</param>
+	/// <returns>The same input path if it is a directory</returns>
+	/// <exception cref="System.NotSupportedException">if input path not a directory</exception>
 	public static Path EnsureDirectory(Path path, params LinkOption[] options) {
 		if (!Files.IsDirectory(path, options)) {
 			throw new System.NotSupportedException("Not a directory: " + path);
@@ -530,12 +493,12 @@ public sealed class IoUtils {
 		return path;
 	}
 
-	/*
-	 * @param  options The {@link LinkOption}s - OK if {@code null}/empty
-	 * @return         {@code true} if the link options are {@code null}/empty or do not contain
-	 *                 {@link LinkOption#NOFOLLOW_LINKS}, {@code false} otherwise (i.e., the array is not empty and
-	 *                 contains the special value)
-	 */
+	/// <param name="options">The <c>LinkOption</c>s - OK if <c>null</c>/empty</param>
+	/// <returns>
+	/// <c>true</c> if the link options are <c>null</c>/empty or do not contain
+	///                 <c>LinkOption.NOFOLLOW_LINKS</c>, <c>false</c> otherwise (i.e., the array is not empty and
+	///                 contains the special value)
+	/// </returns>
 	public static bool FollowLinks(params LinkOption[] options) {
 		if (GenericUtils.IsEmpty<LinkOption>(options)) {
 			return true;
@@ -581,14 +544,11 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * Reads all lines until no more available
-	 *
-	 * @param  url         The {@link URL} to read from
-	 * @return             The {@link List} of lines in the same <U>order</U> as it was read
-	 * @throws IOException If failed to read the lines
-	 * @see                #readAllLines(InputStream)
-	 */
+	/// <summary>Reads all lines until no more available</summary>
+	/// <param name="url">The <c>URL</c> to read from</param>
+	/// <returns>The <c>List</c> of lines in the same order as it was read</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the lines</exception>
+	/// <seealso cref="IoUtils.ReadAllLines"/>
 	public static List<string> ReadAllLines(URL url) {
 		using (InputStream stream = Objects.RequireNonNull<URL>(url, "No URL").OpenStream())
 		{
@@ -596,14 +556,11 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * Reads all lines until no more available
-	 *
-	 * @param  stream      The {@link InputStream} - <B>Note:</B> assumed to contain {@code UTF-8} encoded data
-	 * @return             The {@link List} of lines in the same <U>order</U> as it was read
-	 * @throws IOException If failed to read the lines
-	 * @see                #readAllLines(Reader)
-	 */
+	/// <summary>Reads all lines until no more available</summary>
+	/// <param name="stream">The <c>InputStream</c> - Note: assumed to contain <c>UTF-8</c> encoded data</param>
+	/// <returns>The <c>List</c> of lines in the same order as it was read</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the lines</exception>
+	/// <seealso cref="IoUtils.ReadAllLines"/>
 	public static List<string> ReadAllLines(InputStream stream) {
 		using (Reader reader = new InputStreamReader(Objects.RequireNonNull<InputStream>(stream, "No stream instance"), StandardCharsets.UTF_8))
 		{
@@ -618,27 +575,23 @@ public sealed class IoUtils {
 		}
 	}
 
-	/*
-	 * Reads all lines until no more available
-	 *
-	 * @param  reader      The {@link BufferedReader} to read all lines
-	 * @return             The {@link List} of lines in the same <U>order</U> as it was read
-	 * @throws IOException If failed to read the lines
-	 * @see                #readAllLines(BufferedReader, int)
-	 */
+	/// <summary>Reads all lines until no more available</summary>
+	/// <param name="reader">The <c>BufferedReader</c> to read all lines</param>
+	/// <returns>The <c>List</c> of lines in the same order as it was read</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the lines</exception>
+	/// <seealso cref="IoUtils.ReadAllLines"/>
 	public static List<string> ReadAllLines(BufferedReader reader) {
 		return ReadAllLines(reader, -1);
 	}
 
-	/*
-	 * Reads all lines until no more available
-	 *
-	 * @param  reader        The {@link BufferedReader} to read all lines
-	 * @param  lineCountHint A hint as to the expected number of lines - non-positive means unknown - in which case some
-	 *                       initial default value will be used to initialize the list used to accumulate the lines.
-	 * @return               The {@link List} of lines in the same <U>order</U> as it was read
-	 * @throws IOException   If failed to read the lines
-	 */
+	/// <summary>Reads all lines until no more available</summary>
+	/// <param name="reader">The <c>BufferedReader</c> to read all lines</param>
+	/// <param name="lineCountHint">
+	/// A hint as to the expected number of lines - non-positive means unknown - in which case some
+	///                       initial default value will be used to initialize the list used to accumulate the lines.
+	/// </param>
+	/// <returns>The <c>List</c> of lines in the same order as it was read</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the lines</exception>
 	public static List<string> ReadAllLines(BufferedReader reader, int lineCountHint) {
 		List<string> result = new ArrayList<string>(JavaMath.Max(lineCountHint, Short.SIZE));
 		for (string line = reader.ReadLine(); line != null; line = reader.ReadLine()) {
@@ -647,13 +600,10 @@ public sealed class IoUtils {
 		return result;
 	}
 
-	/*
-	 * Chroot a path under the new root
-	 *
-	 * @param  newRoot    the new root
-	 * @param  toSanitize the path to sanitize and chroot
-	 * @return            the chrooted path under the newRoot filesystem
-	 */
+	/// <summary>Chroot a path under the new root</summary>
+	/// <param name="newRoot">the new root</param>
+	/// <param name="toSanitize">the path to sanitize and chroot</param>
+	/// <returns>the chrooted path under the newRoot filesystem</returns>
 	public static Path Chroot(Path newRoot, Path toSanitize) {
 		Objects.RequireNonNull<Path>(newRoot);
 		Objects.RequireNonNull<Path>(toSanitize);
@@ -661,12 +611,9 @@ public sealed class IoUtils {
 		return BuildPath(newRoot, newRoot.GetFileSystem(), sanitized);
 	}
 
-	/*
-	 * Remove any extra directory ups from the Path
-	 *
-	 * @param  toSanitize the path to sanitize
-	 * @return            the sanitized path
-	 */
+	/// <summary>Remove any extra directory ups from the Path</summary>
+	/// <param name="toSanitize">the path to sanitize</param>
+	/// <returns>the sanitized path</returns>
 	public static Path RemoveCdUpAboveRoot(Path toSanitize) {
 		List<string> sanitized = RemoveExtraCdUps(toSanitize);
 		return BuildPath(toSanitize.GetRoot(), toSanitize.GetFileSystem(), sanitized);
@@ -697,14 +644,11 @@ public sealed class IoUtils {
 		return newNames;
 	}
 
-	/*
-	 * Build a path from the list of path parts
-	 *
-	 * @param  root      the root path
-	 * @param  fs        the filesystem
-	 * @param  namesList the parts of the path to build
-	 * @return           the built path
-	 */
+	/// <summary>Build a path from the list of path parts</summary>
+	/// <param name="root">the root path</param>
+	/// <param name="fs">the filesystem</param>
+	/// <param name="namesList">the parts of the path to build</param>
+	/// <returns>the built path</returns>
 	public static Path BuildPath(Path root, FileSystem fs, List<string> namesList) {
 		Objects.RequireNonNull<FileSystem>(fs);
 		if (namesList == null) {
@@ -717,13 +661,10 @@ public sealed class IoUtils {
 		return root == null ? cleanedPathToResolve : root.Resolve(cleanedPathToResolve);
 	}
 
-	/*
-	 * Build a relative path on the filesystem fs from the path parts in the namesList
-	 *
-	 * @param  fs        the filesystem for the path
-	 * @param  namesList the names list
-	 * @return           the built path
-	 */
+	/// <summary>Build a relative path on the filesystem fs from the path parts in the namesList</summary>
+	/// <param name="fs">the filesystem for the path</param>
+	/// <param name="namesList">the names list</param>
+	/// <returns>the built path</returns>
 	public static Path BuildRelativePath(FileSystem fs, List<string> namesList) {
 		string[] names = new string[namesList.Size() - 1];
 		Iterator<string> it = namesList.Iterator();

@@ -21,12 +21,10 @@ namespace SshdSharp.Server.Auth.Keyboard;
 using Sharpen;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Provides pluggable authentication using the &quot;keyboard-interactive&quot; method as specified by
- * <A HREF="https://tools.ietf.org/html/rfc4256">RFC-4256</A>?
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides pluggable authentication using the &quot;keyboard-interactive&quot; method as specified by
+/// RFC-4256?
+/// </summary>
 public interface KeyboardInteractiveAuthenticator {
 	internal sealed class KeyboardInteractiveAuthenticator_1 : KeyboardInteractiveAuthenticator {
 		internal KeyboardInteractiveAuthenticator_1() {
@@ -45,34 +43,30 @@ public interface KeyboardInteractiveAuthenticator {
 		}
 	}
 
-	/*
-	 * An authenticator that rejects any attempt to use it
-	 */
+	/// <summary>An authenticator that rejects any attempt to use it</summary>
 	public static readonly KeyboardInteractiveAuthenticator NONE = new KeyboardInteractiveAuthenticator_1();
 
-	/*
-	 * Generates the interactive &quot;challenge&quot; to send to the client
-	 *
-	 * @param  session    The {@link ServerSession} through which the request was received
-	 * @param  username   The username
-	 * @param  lang       The language tag
-	 * @param  subMethods Sub-methods hints sent by the client
-	 * @return            The {@link InteractiveChallenge} - if {@code null} then authentication attempt via
-	 *                    &quot;keyboard-interactive&quot; method is rejected
-	 * @throws Exception  If unable to generate the challenge
-	 */
+	/// <summary>Generates the interactive &quot;challenge&quot; to send to the client</summary>
+	/// <param name="session">The <see cref="ServerSession"/> through which the request was received</param>
+	/// <param name="username">The username</param>
+	/// <param name="lang">The language tag</param>
+	/// <param name="subMethods">Sub-methods hints sent by the client</param>
+	/// <returns>
+	/// The <see cref="InteractiveChallenge"/> - if <c>null</c> then authentication attempt via
+	///                    &quot;keyboard-interactive&quot; method is rejected
+	/// </returns>
+	/// <exception cref="System.Exception">If unable to generate the challenge</exception>
 	InteractiveChallenge GenerateChallenge(ServerSession session, string username, string lang, string subMethods);
 
-	/*
-	 * Called to authenticate the response to the challenge(s) sent previously
-	 *
-	 * @param  session   The {@link ServerSession} through which the response was received
-	 * @param  username  The username
-	 * @param  responses The received responses - <B>Note:</B> it is up to the authenticator to make sure that the
-	 *                   number of responses matches the number of prompts sent in the initial challenge. The
-	 *                   <U>order</U> of the responses matches the order of the prompts sent to the client
-	 * @return           {@code true} if responses have been validated
-	 * @throws Exception if bad responses and server should terminate the connection
-	 */
+	/// <summary>Called to authenticate the response to the challenge(s) sent previously</summary>
+	/// <param name="session">The <see cref="ServerSession"/> through which the response was received</param>
+	/// <param name="username">The username</param>
+	/// <param name="responses">
+	/// The received responses - Note: it is up to the authenticator to make sure that the
+	///                   number of responses matches the number of prompts sent in the initial challenge. The
+	///                   order of the responses matches the order of the prompts sent to the client
+	/// </param>
+	/// <returns><c>true</c> if responses have been validated</returns>
+	/// <exception cref="System.Exception">if bad responses and server should terminate the connection</exception>
 	bool Authenticate(ServerSession session, string username, List<string> responses);
 }

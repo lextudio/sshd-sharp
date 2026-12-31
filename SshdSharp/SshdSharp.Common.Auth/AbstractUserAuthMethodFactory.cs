@@ -23,11 +23,8 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @param  <S> The type of {@link SessionContext} being provided
- * @param  <M> Type of user authentication method
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="S">The type of <see cref="SessionContext"/> being provided</typeparam>
+/// <typeparam name="M">Type of user authentication method</typeparam>
 public abstract class AbstractUserAuthMethodFactory<S, M> : AbstractLoggingBean, UserAuthMethodFactory<S, M> where S : SessionContext where M : UserAuthInstance<S> {
 	internal readonly string name;
 

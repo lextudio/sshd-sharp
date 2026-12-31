@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Util.Io.Der;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ASN1Type : Sharpen.Enum {
 	public static readonly ASN1Type ANY = (ASN1Type)new ASN1Type(unchecked((byte)(0x00))).Init("ANY", 0);
 
@@ -107,31 +104,25 @@ public class ASN1Type : Sharpen.Enum {
 		return null;
 	}
 
-	/*
-	 * <P>
-	 * The first byte in DER encoding is made of following fields
-	 * </P>
-	 *
-	 * <pre>
-	 *-------------------------------------------------
-	 *|Bit 8|Bit 7|Bit 6|Bit 5|Bit 4|Bit 3|Bit 2|Bit 1|
-	 *-------------------------------------------------
-	 *|  Class    | CF  |        Type                 |
-	 *-------------------------------------------------
-	 * </pre>
-	 *
-	 * @param  value The original DER encoded byte
-	 * @return       The {@link ASN1Type} value - {@code null} if no match found
-	 * @see          #fromTypeValue(int)
-	 */
+	/// <summary>The first byte in DER encoding is made of following fields</summary>
+	/// <param name="value">The original DER encoded byte</param>
+	/// <returns>The <see cref="ASN1Type"/> value - <c>null</c> if no match found</returns>
+	/// <seealso cref="ASN1Type.FromTypeValue"/>
+	/// <remarks>
+	/// <code>
+	/// -------------------------------------------------
+	/// |Bit 8|Bit 7|Bit 6|Bit 5|Bit 4|Bit 3|Bit 2|Bit 1|
+	/// -------------------------------------------------
+	/// |  Class    | CF  |        Type                 |
+	/// -------------------------------------------------
+	/// </code>
+	/// </remarks>
 	public static ASN1Type FromDERValue(int value) {
 		return FromTypeValue(value & 0x1F);
 	}
 
-	/*
-	 * @param  value The &quot;pure&quot; type value - with no extra bits set
-	 * @return       The {@link ASN1Type} value - {@code null} if no match found
-	 */
+	/// <param name="value">The &quot;pure&quot; type value - with no extra bits set</param>
+	/// <returns>The <see cref="ASN1Type"/> value - <c>null</c> if no match found</returns>
 	public static ASN1Type FromTypeValue(int value) {
 		if ((value < 0) || (value > 0x1F)) {
 			// only 5 bits are used

@@ -22,12 +22,11 @@ using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * Poly1305 one-time message authentication code. This implementation is derived from the public domain C library
- * <a href="https://github.com/floodyberry/poly1305-donna">poly1305-donna</a>.
- *
- * @see <a href="http://cr.yp.to/mac/poly1305-20050329.pdf">The Poly1305-AES message-authentication code</a>
- */
+/// <summary>
+/// Poly1305 one-time message authentication code. This implementation is derived from the public domain C library
+/// <see href="https://github.com/floodyberry/poly1305-donna">poly1305-donna</see>.
+/// </summary>
+/// <seealso href="http://cr.yp.to/mac/poly1305-20050329.pdf"/>
 public class Poly1305Mac : Mac {
 	public const int KEY_BYTES = 32;
 

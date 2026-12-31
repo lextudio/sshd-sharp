@@ -25,83 +25,78 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SftpVersionSelector {
-	/*
-	 * An {@link SftpVersionSelector} that returns the current version
-	 */
+	/// <summary>An <see cref="SftpVersionSelector"/> that returns the current version</summary>
 	public static readonly SftpVersionSelector.NamedVersionSelector CURRENT = new SftpVersionSelector.NamedVersionSelector("CURRENT", new SftpVersionSelectorLambda((session, initial, current, available) => current));
 
-	/*
-	 * An {@link SftpVersionSelector} that returns the maximum available version
-	 */
+	/// <summary>An <see cref="SftpVersionSelector"/> that returns the maximum available version</summary>
 	public static readonly SftpVersionSelector.NamedVersionSelector MAXIMUM = new SftpVersionSelector.NamedVersionSelector("MAXIMUM", new SftpVersionSelectorLambda((session, initial, current, available) => GenericUtils.Stream<int?>(available).MapToInt(new ToIntFunctionLambda<int?>((a0_) => a0_.IntValue())).Max().OrElse(current)));
 
-	/*
-	 * An {@link SftpVersionSelector} that returns the minimum available version
-	 */
+	/// <summary>An <see cref="SftpVersionSelector"/> that returns the minimum available version</summary>
 	public static readonly SftpVersionSelector.NamedVersionSelector MINIMUM = new SftpVersionSelector.NamedVersionSelector("MINIMUM", new SftpVersionSelectorLambda((session, initial, current, available) => GenericUtils.Stream<int?>(available).MapToInt(new ToIntFunctionLambda<int?>((a0_) => a0_.IntValue())).Min().OrElse(current)));
 
-	/*
-	 * @param  session   The {@link ClientSession} through which the SFTP connection is made
-	 * @param  initial   If {@code true} then this is the initial version sent via {@code SSH_FXP_INIT} otherwise it is
-	 *                   a re-negotiation.
-	 * @param  current   The current version negotiated with the server
-	 * @param  available Extra versions available - may be empty and/or contain only the current one
-	 * @return           The new requested version - if same as current, then nothing is done
-	 */
+	/// <param name="session">The <see cref="ClientSession"/> through which the SFTP connection is made</param>
+	/// <param name="initial">
+	/// If <c>true</c> then this is the initial version sent via <c>SSH_FXP_INIT</c> otherwise it is
+	///                   a re-negotiation.
+	/// </param>
+	/// <param name="current">The current version negotiated with the server</param>
+	/// <param name="available">Extra versions available - may be empty and/or contain only the current one</param>
+	/// <returns>The new requested version - if same as current, then nothing is done</returns>
 	int SelectVersion(ClientSession session, bool initial, int current, List<int?> available);
 
-	/*
-	 * Creates a selector the always returns the requested (fixed version) regardless of what the current or reported
-	 * available versions are. If the requested version is not reported as available then an exception will be
-	 * eventually thrown by the client during re-negotiation phase.
-	 *
-	 * @param  version The requested version
-	 * @return         The {@link NamedVersionSelector} wrapping the requested version
-	 */
+	/// <summary>
+	/// Creates a selector the always returns the requested (fixed version) regardless of what the current or reported
+	/// available versions are. If the requested version is not reported as available then an exception will be
+	/// eventually thrown by the client during re-negotiation phase.
+	/// </summary>
+	/// <param name="version">The requested version</param>
+	/// <returns>The <see cref="SftpVersionSelector.NamedVersionSelector"/> wrapping the requested version</returns>
 	public static SftpVersionSelector.NamedVersionSelector FixedVersionSelector(int version) {
 		return new SftpVersionSelector.NamedVersionSelector(Integer.ToString(version), new SftpVersionSelectorLambda((session, initial, current, available) => version));
 	}
 
-	/*
-	 * Selects a version in order of preference - if none of the preferred versions is listed as available then an
-	 * exception is thrown when the {@link SftpVersionSelector#selectVersion(ClientSession, boolean, int, List)} method
-	 * is invoked
-	 *
-	 * @param  preferred The preferred versions in decreasing order of preference (i.e., most preferred is 1st) - may
-	 *                   not be {@code null}/empty
-	 * @return           A {@link NamedVersionSelector} that attempts to select the most preferred version that is also
-	 *                   listed as available.
-	 */
+	/// <summary>
+	/// Selects a version in order of preference - if none of the preferred versions is listed as available then an
+	/// exception is thrown when the <see cref="SftpVersionSelector.SelectVersion"/> method
+	/// is invoked
+	/// </summary>
+	/// <param name="preferred">
+	/// The preferred versions in decreasing order of preference (i.e., most preferred is 1st) - may
+	///                   not be <c>null</c>/empty
+	/// </param>
+	/// <returns>
+	/// A <see cref="SftpVersionSelector.NamedVersionSelector"/> that attempts to select the most preferred version that is also
+	///                   listed as available.
+	/// </returns>
 	public static SftpVersionSelector.NamedVersionSelector PreferredVersionSelector(params int[] preferred) {
 		return SftpVersionSelector.PreferredVersionSelector(NumberUtils.AsList(preferred));
 	}
 
-	/*
-	 * Selects a version in order of preference - if none of the preferred versions is listed as available then an
-	 * exception is thrown when the {@link SftpVersionSelector#selectVersion(ClientSession, boolean, int, List)} method
-	 * is invoked
-	 *
-	 * @param  preferred The preferred versions in decreasing order of preference (i.e., most preferred is 1st)
-	 * @return           A {@link NamedVersionSelector} that attempts to select the most preferred version that is also
-	 *                   listed as available.
-	 */
+	/// <summary>
+	/// Selects a version in order of preference - if none of the preferred versions is listed as available then an
+	/// exception is thrown when the <see cref="SftpVersionSelector.SelectVersion"/> method
+	/// is invoked
+	/// </summary>
+	/// <param name="preferred">The preferred versions in decreasing order of preference (i.e., most preferred is 1st)</param>
+	/// <returns>
+	/// A <see cref="SftpVersionSelector.NamedVersionSelector"/> that attempts to select the most preferred version that is also
+	///                   listed as available.
+	/// </returns>
 	public static SftpVersionSelector.NamedVersionSelector PreferredVersionSelector(Iterable<int?> preferred) {
 		ValidateUtils.CheckNotNullAndNotEmpty<int?, Collection<int?>>((Collection<int?>)(object)preferred, "Empty preferred versions");
 		return new SftpVersionSelector.NamedVersionSelector(GenericUtils.Join<int?>(preferred, ','), new SftpVersionSelectorLambda((session, initial, current, available) => StreamSupport.Stream<int?>(preferred.Spliterator(), false).MapToInt(new ToIntFunctionLambda<int?>((a0_) => Number.IntValue(a0_))).Filter(new IntPredicateLambda((v) => (v == current) || available.Contains(v))).FindFirst().OrElseThrow<System.InvalidOperationException>(new SupplierLambda<System.InvalidOperationException>(() => new System.InvalidOperationException("Preferred versions (" + preferred + ") not available: " + available)))));
 	}
 
-	/*
-	 * Parses the input string to see if it matches one of the &quot;known&quot; selectors names (case insensitive). If
-	 * not, then checks if it is a single number and uses it as a {@link #fixedVersionSelector(int) fixed} version.
-	 * Otherwise, assumes a comma separated list of versions in preferred order.
-	 *
-	 * @param  selector The selector value - if {@code null}/empty then returns {@link #CURRENT}
-	 * @return          Parsed {@link NamedVersionSelector}
-	 */
+	/// <summary>
+	/// Parses the input string to see if it matches one of the &quot;known&quot; selectors names (case insensitive). If
+	/// not, then checks if it is a single number and uses it as a <see cref="SftpVersionSelector.FixedVersionSelector">fixed</see> version.
+	/// Otherwise, assumes a comma separated list of versions in preferred order.
+	/// </summary>
+	/// <param name="selector">
+	/// The selector value - if <c>null</c>/empty then returns <see cref="SftpVersionSelector.CURRENT"/>
+	/// </param>
+	/// <returns>Parsed <see cref="SftpVersionSelector.NamedVersionSelector"/></returns>
 	public static SftpVersionSelector.NamedVersionSelector ResolveVersionSelector(string selector) {
 		if (GenericUtils.IsEmpty(Strings.Chars(selector))) {
 			return SftpVersionSelector.CURRENT;
@@ -125,12 +120,10 @@ public interface SftpVersionSelector {
 		}
 	}
 
-	/*
-	 * Wraps a {@link SftpVersionSelector} and assigns it a name. <B>Note:</B> {@link NamedVersionSelector} are
-	 * considered equal if they are assigned the same name - case <U>insensitive</U>
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>
+	/// Wraps a <see cref="SftpVersionSelector"/> and assigns it a name. Note: <see cref="SftpVersionSelector.NamedVersionSelector"/> are
+	/// considered equal if they are assigned the same name - case insensitive
+	/// </summary>
 	public class NamedVersionSelector : SftpVersionSelector, NamedResource {
 		protected internal readonly SftpVersionSelector selector;
 

@@ -21,9 +21,6 @@ namespace SshdSharp.Client.Auth;
 using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractUserAuthFactory : global::SshdSharp.Common.Auth.AbstractUserAuthMethodFactory<ClientSession, UserAuth>, UserAuthFactory {
 	protected internal AbstractUserAuthFactory(string name) : base(name) {
 	}

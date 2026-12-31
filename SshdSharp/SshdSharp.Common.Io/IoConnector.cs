@@ -21,17 +21,16 @@ namespace SshdSharp.Common.Io;
 using Sharpen;
 using AttributeRepository = SshdSharp.Common.AttributeRepository;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoConnector : IoService {
-	/*
-	 * @param  targetAddress The target address to connect to
-	 * @param  context       An optional &quot;context&quot; to be attached to the established session if successfully
-	 *                       connected
-	 * @param  localAddress  The local address to use - if {@code null} an automatic ephemeral port and bind address is
-	 *                       used
-	 * @return               The {@link IoConnectFuture future} representing the connection request
-	 */
+	/// <param name="targetAddress">The target address to connect to</param>
+	/// <param name="context">
+	/// An optional &quot;context&quot; to be attached to the established session if successfully
+	///                       connected
+	/// </param>
+	/// <param name="localAddress">
+	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
+	///                       used
+	/// </param>
+	/// <returns>The <see cref="IoConnectFuture">future</see> representing the connection request</returns>
 	IoConnectFuture Connect(SocketAddress targetAddress, AttributeRepository context, SocketAddress localAddress);
 }

@@ -23,43 +23,38 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class PropertyResolverUtils {
 	public const string NONE_VALUE = "none";
 
-	/*
-	 * Case <U>insensitive</U> {@link NavigableSet} of values considered {@code true} by {@link #parseBoolean(String)}
-	 */
+	/// <summary>
+	/// Case insensitive <c>NavigableSet</c> of values considered <c>true</c> by <see cref="PropertyResolverUtils.ParseBoolean"/>
+	/// </summary>
 	public static readonly NavigableSet<string> TRUE_VALUES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, "true", "t", "yes", "y", "on"));
 
-	/*
-	 * Case <U>insensitive</U> {@link NavigableSet} of values considered {@code false} by {@link #parseBoolean(String)}
-	 */
+	/// <summary>
+	/// Case insensitive <c>NavigableSet</c> of values considered <c>false</c> by <see cref="PropertyResolverUtils.ParseBoolean"/>
+	/// </summary>
 	public static readonly NavigableSet<string> FALSE_VALUES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, "false", "f", "no", "n", "off"));
 
 	private PropertyResolverUtils() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * @param  v Value to examine
-	 * @return   {@code true} if equals to {@value #NONE_VALUE} - case <U>insensitive</U>
-	 */
+	/// <param name="v">Value to examine</param>
+	/// <returns><c>true</c> if equals to <c>#NONE_VALUE</c> - case insensitive</returns>
 	public static bool IsNoneValue(string v) {
 		return NONE_VALUE.EqualsIgnoreCase(v);
 	}
 
-	/*
-	 * @param  resolver              The {@link PropertyResolver} instance - ignored if {@code null}
-	 * @param  name                  The property name
-	 * @param  defaultValue          The default value to return if the specified property does not exist in the
-	 *                               properties map
-	 * @return                       The resolved property
-	 * @throws NumberFormatException if malformed value
-	 * @see                          #toLong(Object, long)
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> instance - ignored if <c>null</c></param>
+	/// <param name="name">The property name</param>
+	/// <param name="defaultValue">
+	/// The default value to return if the specified property does not exist in the
+	///                               properties map
+	/// </param>
+	/// <returns>The resolved property</returns>
+	/// <seealso cref="PropertyResolverUtils.ToLong"/>
+	/// <remarks>Throws <c>NumberFormatException</c> if malformed value</remarks>
 	public static long GetLongProperty(PropertyResolver resolver, string name, long defaultValue) {
 		return ToLong(ResolvePropertyValue(resolver, name), defaultValue);
 	}
@@ -68,22 +63,19 @@ public sealed class PropertyResolverUtils {
 		return ToLong(ResolvePropertyValue(props, name), defaultValue);
 	}
 
-	/*
-	 * Converts a generic object value to a {@code long} if possible:
-	 * <UL>
-	 * <LI>If value is {@code null} the default is returned</LI>
-	 *
-	 * <LI>If value is a {@link Number} then its {@link Number#longValue()} is returned</LI>
-	 *
-	 * <LI>Otherwise, the value's {@code toString()} is parsed as a {@code long}</LI>
-	 * </UL>
-	 *
-	 * @param  value                 The resolved value - may be {@code null}
-	 * @param  defaultValue          The default to use if {@code null} resolved value
-	 * @return                       The resolved value
-	 * @throws NumberFormatException if malformed value
-	 * @see                          Long#parseLong(String)
-	 */
+	/// <summary>Converts a generic object value to a <c>long</c> if possible:</summary>
+	/// <param name="value">The resolved value - may be <c>null</c></param>
+	/// <param name="defaultValue">The default to use if <c>null</c> resolved value</param>
+	/// <returns>The resolved value</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>If value is <c>null</c> the default is returned</description></item>
+	///
+	/// <item><description>If value is a <c>Number</c> then its <c>Number.longValue()</c> is returned</description></item>
+	///
+	/// <item><description>Otherwise, the value's <c>toString()</c> is parsed as a <c>long</c></description></item>
+	/// </list><para>Throws <c>NumberFormatException</c> if malformed value</para>
+	/// </remarks>
 	public static long ToLong(object value, long defaultValue) {
 		if (value == null) {
 			return defaultValue;
@@ -97,13 +89,11 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	/*
-	 * @param  resolver              The {@link PropertyResolver} instance - ignored if {@code null}
-	 * @param  name                  The property name
-	 * @return                       The {@link Long} value or {@code null} if property not found
-	 * @throws NumberFormatException if malformed value
-	 * @see                          #toLong(Object)
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> instance - ignored if <c>null</c></param>
+	/// <param name="name">The property name</param>
+	/// <returns>The <c>Long</c> value or <c>null</c> if property not found</returns>
+	/// <seealso cref="PropertyResolverUtils.ToLong"/>
+	/// <remarks>Throws <c>NumberFormatException</c> if malformed value</remarks>
 	public static long? GetLong(PropertyResolver resolver, string name) {
 		return ToLong(ResolvePropertyValue(resolver, name));
 	}
@@ -112,24 +102,20 @@ public sealed class PropertyResolverUtils {
 		return ToLong(ResolvePropertyValue(props, name));
 	}
 
-	/*
-	 * Converts a generic object into a {@link Long}:
-	 * <UL>
-	 * <LI>If the value is {@code null} then returns {@code null}.</LI>
-	 *
-	 * <LI>If the value is already a {@link Long} then it is returned as such.</LI>
-	 *
-	 * <LI>If value is a {@link Number} then its {@link Number#longValue()} is wrapped as a {@link Long}</LI>
-	 *
-	 * <LI>Otherwise, the value's {@code toString()} is parsed as a {@link Long}</LI>
-	 * </UL>
-	 *
-	 * @param  value                 The resolved value - may be {@code null}
-	 * @return                       The {@link Long} value or {@code null} if property not found
-	 * @throws NumberFormatException if malformed value
-	 * @see                          Long#valueOf(long)
-	 * @see                          Long#valueOf(String)
-	 */
+	/// <summary>Converts a generic object into a <c>Long</c>:</summary>
+	/// <param name="value">The resolved value - may be <c>null</c></param>
+	/// <returns>The <c>Long</c> value or <c>null</c> if property not found</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>If the value is <c>null</c> then returns <c>null</c>.</description></item>
+	///
+	/// <item><description>If the value is already a <c>Long</c> then it is returned as such.</description></item>
+	///
+	/// <item><description>If value is a <c>Number</c> then its <c>Number.longValue()</c> is wrapped as a <c>Long</c></description></item>
+	///
+	/// <item><description>Otherwise, the value's <c>toString()</c> is parsed as a <c>Long</c></description></item>
+	/// </list><para>Throws <c>NumberFormatException</c> if malformed value</para>
+	/// </remarks>
 	public static long? ToLong(object value) {
 		if (value == null) {
 			return null;
@@ -146,34 +132,34 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	/*
-	 * Converts an enumerated configuration value:
-	 * <UL>
-	 * <P>
-	 * <LI>If value is {@code null} then return {@code null}</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>If value already of the expected type then simply cast and return it.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>If value is a {@link CharSequence} then convert it to a string and look for a matching enumerated value name
-	 * - case <U>insensitive</U>.</LI>
-	 * </P>
-	 * >
-	 * </UL>
-	 *
-	 * @param  <E>                      Type of enumerated value
-	 * @param  enumType                 The enumerated class type
-	 * @param  value                    The configured value - ignored if {@code null}
-	 * @param  failIfNoMatch            Whether to fail if no matching name found
-	 * @param  available                The available values to compare the name
-	 * @return                          The matching enumerated value - {@code null} if no match found
-	 * @throws IllegalArgumentException If value is neither {@code null}, nor the enumerated type nor a
-	 *                                  {@link CharSequence}
-	 * @throws NoSuchElementException   If no matching string name found and <tt>failIfNoMatch</tt> is {@code true}
-	 */
+	/// <summary>Converts an enumerated configuration value:</summary>
+	/// <typeparam name="E">Type of enumerated value</typeparam>
+	/// <param name="enumType">The enumerated class type</param>
+	/// <param name="value">The configured value - ignored if <c>null</c></param>
+	/// <param name="failIfNoMatch">Whether to fail if no matching name found</param>
+	/// <param name="available">The available values to compare the name</param>
+	/// <returns>The matching enumerated value - <c>null</c> if no match found</returns>
+	/// <exception cref="System.ArgumentException">
+	/// If value is neither <c>null</c>, nor the enumerated type nor a
+	///                                  <c>CharSequence</c>
+	/// </exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <para>
+	/// <item><description>If value is <c>null</c> then return <c>null</c></description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>If value already of the expected type then simply cast and return it.</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>If value is a <c>CharSequence</c> then convert it to a string and look for a matching enumerated value name
+	/// - case insensitive.</description></item>
+	/// </para>
+	/// &gt;
+	/// </list><para>Throws <c>NoSuchElementException</c> If no matching string name found and <c>failIfNoMatch</c> is <c>true</c></para>
+	/// </remarks>
 	public static E ToEnum<E>(System.Type enumType, object value, bool failIfNoMatch, Collection<E> available) where E : Sharpen.Enum {
 		if (value == null) {
 			return default;
@@ -269,13 +255,13 @@ public sealed class PropertyResolverUtils {
 		return ToBoolean(GetObject(props, name), defaultValue);
 	}
 
-	/*
-	 * @param  value        The value to convert
-	 * @param  defaultValue The default value to return if value is {@code null} or and empty string, then returns the
-	 *                      default value.
-	 * @return              The resolved value
-	 * @see                 #toBoolean(Object)
-	 */
+	/// <param name="value">The value to convert</param>
+	/// <param name="defaultValue">
+	/// The default value to return if value is <c>null</c> or and empty string, then returns the
+	///                      default value.
+	/// </param>
+	/// <returns>The resolved value</returns>
+	/// <seealso cref="PropertyResolverUtils.ToBoolean"/>
 	public static bool ToBoolean(object value, bool defaultValue) {
 		bool? @bool = ToBoolean(value);
 		if (@bool == null) {
@@ -296,34 +282,30 @@ public sealed class PropertyResolverUtils {
 		return ToBoolean(propValue);
 	}
 
-	/*
-	 * <P>
-	 * Attempts to convert the object into a {@link Boolean} value as follows:
-	 * </P>
-	 * </BR>
-	 * <UL>
-	 * <P>
-	 * <LI>If {@code null} or an empty string then return {@code null}.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>If already a {@link Boolean} then return as-is</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>If a {@link CharSequence} then invoke {@link #parseBoolean(String)}</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Otherwise, throws an {@link UnsupportedOperationException}</LI>
-	 * </P>
-	 * </UL>
-	 *
-	 * @param  value                         The value to be converted
-	 * @return                               The result - {@code null} if {@code null} or an empty string
-	 * @throws UnsupportedOperationException If value cannot be converted to a boolean - e.g., a number.
-	 * @see                                  #parseBoolean(String)
-	 */
+	/// <summary>Attempts to convert the object into a <c>Boolean</c> value as follows:</summary>
+	/// <param name="value">The value to be converted</param>
+	/// <returns>The result - <c>null</c> if <c>null</c> or an empty string</returns>
+	/// <exception cref="System.NotSupportedException">If value cannot be converted to a boolean - e.g., a number.</exception>
+	/// <seealso cref="PropertyResolverUtils.ParseBoolean"/>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <para>
+	/// <item><description>If <c>null</c> or an empty string then return <c>null</c>.</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>If already a <c>Boolean</c> then return as-is</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>If a <c>CharSequence</c> then invoke <see cref="PropertyResolverUtils.ParseBoolean"/></description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>Otherwise, throws an <see cref="System.NotSupportedException"/></description></item>
+	/// </para>
+	/// </list>
+	/// </remarks>
 	public static bool? ToBoolean(object value) {
 		if (value == null) {
 			return null;
@@ -339,15 +321,16 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	/*
-	 * Converts a string to a {@link Boolean} value by looking for it in either the {@link #TRUE_VALUES} or
-	 * {@link #FALSE_VALUES}
-	 *
-	 * @param  value                    The value to parse
-	 * @return                          The result - {@code null} if value is {@code null}/empty
-	 * @throws IllegalArgumentException If non-empty string that does not match (case <U>insensitive</U>) either of the
-	 *                                  known values for boolean.
-	 */
+	/// <summary>
+	/// Converts a string to a <c>Boolean</c> value by looking for it in either the <see cref="PropertyResolverUtils.TRUE_VALUES"/> or
+	/// <see cref="PropertyResolverUtils.FALSE_VALUES"/>
+	/// </summary>
+	/// <param name="value">The value to parse</param>
+	/// <returns>The result - <c>null</c> if value is <c>null</c>/empty</returns>
+	/// <exception cref="System.ArgumentException">
+	/// If non-empty string that does not match (case insensitive) either of the
+	///                                  known values for boolean.
+	/// </exception>
 	public static bool? ParseBoolean(string value) {
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			return null;
@@ -371,12 +354,10 @@ public sealed class PropertyResolverUtils {
 		return UpdateProperty(props, name, Boolean.ValueOf(value));
 	}
 
-	/*
-	 * @param  resolver     The {@link PropertyResolver} to use - ignored if {@code null}
-	 * @param  name         The property name
-	 * @param  defaultValue The default value to return if property not set or empty
-	 * @return              The set value (if not {@code null}/empty) or default one
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to use - ignored if <c>null</c></param>
+	/// <param name="name">The property name</param>
+	/// <param name="defaultValue">The default value to return if property not set or empty</param>
+	/// <returns>The set value (if not <c>null</c>/empty) or default one</returns>
 	public static string GetStringProperty(PropertyResolver resolver, string name, string defaultValue) {
 		string value = GetString(resolver, name);
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
@@ -451,12 +432,10 @@ public sealed class PropertyResolverUtils {
 		return (props != null) ? props.Get(key) : null;
 	}
 
-	/*
-	 * @param  resolver The {@link PropertyResolver} instance
-	 * @param  name     The property name
-	 * @param  value    The new value - if {@code null} or an empty {@link CharSequence} the property is <U>removed</U>
-	 * @return          The previous value - {@code null} if none
-	 */
+	/// <param name="resolver">The <see cref="PropertyResolver"/> instance</param>
+	/// <param name="name">The property name</param>
+	/// <param name="value">The new value - if <c>null</c> or an empty <c>CharSequence</c> the property is removed</param>
+	/// <returns>The previous value - <c>null</c> if none</returns>
 	public static object UpdateProperty(PropertyResolver resolver, string name, object value) {
 		return UpdateProperty(resolver.Properties, name, value);
 	}
@@ -471,15 +450,14 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	/*
-	 * Unwinds the resolvers hierarchy until found one with a non-{@code null} value for the requested property or
-	 * reached top. If still no value found and the key starts with &quot;org.apache.sshd&quot; then the system
-	 * properties are also consulted
-	 *
-	 * @param  resolver The {@link PropertyResolver} to start from - ignored if {@code null}
-	 * @param  name     The requested property name
-	 * @return          The found value or {@code null}
-	 */
+	/// <summary>
+	/// Unwinds the resolvers hierarchy until found one with a non-<c>null</c> value for the requested property or
+	/// reached top. If still no value found and the key starts with &quot;org.apache.sshd&quot; then the system
+	/// properties are also consulted
+	/// </summary>
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to start from - ignored if <c>null</c></param>
+	/// <param name="name">The requested property name</param>
+	/// <returns>The found value or <c>null</c></returns>
 	public static object ResolvePropertyValue(PropertyResolver resolver, string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		for (PropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
@@ -492,14 +470,13 @@ public sealed class PropertyResolverUtils {
 		return null;
 	}
 
-	/*
-	 * Unwinds the resolvers hierarchy until found one with a non-{@code null} value for the requested property or
-	 * reached top.
-	 *
-	 * @param  resolver The {@link PropertyResolver} to start from - ignored if {@code null}
-	 * @param  name     The requested property name
-	 * @return          The found properties {@link Map} or {@code null}
-	 */
+	/// <summary>
+	/// Unwinds the resolvers hierarchy until found one with a non-<c>null</c> value for the requested property or
+	/// reached top.
+	/// </summary>
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to start from - ignored if <c>null</c></param>
+	/// <param name="name">The requested property name</param>
+	/// <returns>The found properties <c>Map</c> or <c>null</c></returns>
 	public static Map<string, object> ResolvePropertiesSource(PropertyResolver resolver, string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		for (PropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
@@ -528,12 +505,11 @@ public sealed class PropertyResolverUtils {
 		return ToPropertyResolver(propsMap);
 	}
 
-	/*
-	 * Wraps a {@link Map} into a {@link PropertyResolver} so it can be used with these utilities
-	 *
-	 * @param  props The properties map - may be {@code null}/empty if no properties are updated
-	 * @return       The resolver wrapper
-	 */
+	/// <summary>
+	/// Wraps a <c>Map</c> into a <see cref="PropertyResolver"/> so it can be used with these utilities
+	/// </summary>
+	/// <param name="props">The properties map - may be <c>null</c>/empty if no properties are updated</param>
+	/// <returns>The resolver wrapper</returns>
 	public static PropertyResolver ToPropertyResolver(Map<string, object> props) {
 		return ToPropertyResolver(props, null);
 	}

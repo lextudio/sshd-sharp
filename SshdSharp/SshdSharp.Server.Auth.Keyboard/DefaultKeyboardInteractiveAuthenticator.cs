@@ -27,11 +27,9 @@ using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * Provides a default implementation for {@link KeyboardInteractiveAuthenticator} where it prompts for the password.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a default implementation for <see cref="KeyboardInteractiveAuthenticator"/> where it prompts for the password.
+/// </summary>
 public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, KeyboardInteractiveAuthenticator {
 	public static readonly DefaultKeyboardInteractiveAuthenticator INSTANCE = new DefaultKeyboardInteractiveAuthenticator();
 

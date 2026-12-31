@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Config.Keys.Loader;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	public const int DEFAULT_KEY_LENGTH = 24;
 

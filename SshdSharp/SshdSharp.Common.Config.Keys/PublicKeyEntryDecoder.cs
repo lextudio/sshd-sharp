@@ -24,13 +24,9 @@ using KeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.KeyPairResourc
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Represents a decoder of an {@code OpenSSH} encoded key data
- *
- * @param  <PUB> Type of {@link PublicKey}
- * @param  <PRV> Type of {@link PrivateKey}
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents a decoder of an <c>OpenSSH</c> encoded key data</summary>
+/// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
+/// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
 public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB, PRV>, PublicKeyRawDataDecoder<PUB>, PublicKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
 	PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
@@ -54,15 +50,14 @@ public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB,
 		return DecodePublicKey(session, type, keyData, headers);
 	}
 
-	/*
-	 * Encodes the {@link PublicKey} using the {@code OpenSSH} format - same one used by the {@code decodePublicKey}
-	 * method(s)
-	 *
-	 * @param  s           The {@link OutputStream} to write the data to
-	 * @param  key         The {@link PublicKey} - may not be {@code null}
-	 * @return             The key type value - one of the {@link #getSupportedKeyTypes()}
-	 * @throws IOException If failed to generate the encoding
-	 */
+	/// <summary>
+	/// Encodes the <c>PublicKey</c> using the <c>OpenSSH</c> format - same one used by the <c>decodePublicKey</c>
+	/// method(s)
+	/// </summary>
+	/// <param name="s">The <c>OutputStream</c> to write the data to</param>
+	/// <param name="key">The <c>PublicKey</c> - may not be <c>null</c></param>
+	/// <returns>The key type value - one of the <see cref="KeyTypeNamesSupport.SupportedKeyTypes"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to generate the encoding</exception>
 	string EncodePublicKey(OutputStream s, PublicKey key);
 
 	PUB PublicKeyRawDataDecoder<PUB>.DecodePublicKeyByType(SessionContext a0, string a1, InputStream a2, Map<string, string> a3) {

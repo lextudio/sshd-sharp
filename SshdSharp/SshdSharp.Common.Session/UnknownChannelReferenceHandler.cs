@@ -22,23 +22,20 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Channel = SshdSharp.Common.Channel.Channel;
 
-/*
- * @see    <A HREF="https://tools.ietf.org/html/rfc4254">RFC 4254</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface UnknownChannelReferenceHandler {
-	/*
-	 * Invoked when the connection service responsible for handling channel messages receives a message intended for an
-	 * unknown channel.
-	 *
-	 * @param  service     The {@link ConnectionService} instance through which the message was received
-	 * @param  cmd         The requested command identifier
-	 * @param  channelId   The (unknown) target channel identifier
-	 * @param  buffer      The message {@link Buffer} containing the rest of the message
-	 * @return             The resolved {@link Channel} - if {@code null} then the message for the unknown channel is
-	 *                     ignored.
-	 * @throws IOException If failed to handle the request
-	 */
+	/// <summary>
+	/// Invoked when the connection service responsible for handling channel messages receives a message intended for an
+	/// unknown channel.
+	/// </summary>
+	/// <param name="service">The <see cref="ConnectionService"/> instance through which the message was received</param>
+	/// <param name="cmd">The requested command identifier</param>
+	/// <param name="channelId">The (unknown) target channel identifier</param>
+	/// <param name="buffer">The message <see cref="Buffer"/> containing the rest of the message</param>
+	/// <returns>
+	/// The resolved <see cref="Channel"/> - if <c>null</c> then the message for the unknown channel is
+	///                     ignored.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to handle the request</exception>
 	Channel HandleUnknownChannelCommand(ConnectionService service, byte cmd, long channelId, Buffer buffer);
 }
 

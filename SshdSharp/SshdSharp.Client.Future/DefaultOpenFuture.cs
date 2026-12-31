@@ -22,11 +22,7 @@ using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * A default implementation of {@link OpenFuture}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of <see cref="OpenFuture"/>.</summary>
 public class DefaultOpenFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<OpenFuture>, OpenFuture {
 	public DefaultOpenFuture(object id, object @lock) : base(id, @lock) {
 	}

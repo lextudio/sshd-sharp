@@ -20,12 +20,8 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * A default {@link Cancellable} future implementation.
- *
- * @param  <T> Type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default <see cref="Cancellable"/> future implementation.</summary>
+/// <typeparam name="T">Type of future</typeparam>
 public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFuture<T>, Cancellable where T : SshFuture<T> {
 	protected internal DefaultCancellableSshFuture(object id, object @lock) : base(id, @lock) {
 	}
@@ -60,12 +56,10 @@ public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFutur
 		}
 	}
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * If the {@code exception} cannot be set but the future is already canceled, the exception will be reported through
-	 * this future's {@link CancelFuture}.
-	 */
+	/// <summary>
+	/// If the <c>exception</c> cannot be set but the future is already canceled, the exception will be reported through
+	/// this future's <see cref="CancelFuture"/>.
+	/// </summary>
 	public virtual void SetException(System.Exception exception) {
 		Value = Objects.RequireNonNull<System.Exception>(exception, "No exception provided");
 		if (Exception == null) {

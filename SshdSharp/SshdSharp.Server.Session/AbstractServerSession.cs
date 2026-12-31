@@ -47,11 +47,7 @@ using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using WelcomeBannerPhase = SshdSharp.Server.Auth.WelcomeBannerPhase;
 
-/*
- * Provides default implementations for {@link ServerSession} related methods
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides default implementations for <see cref="ServerSession"/> related methods</summary>
 public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	private global::SshdSharp.Server.Session.ServerProxyAcceptor proxyAcceptor;
 
@@ -165,16 +161,16 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		}
 	}
 
-	/*
-	 * Sends the server identification + any extra header lines
-	 *
-	 * @param  headerLines Extra header lines to be prepended to the actual identification string - ignored if
-	 *                     {@code null}/empty
-	 * @return             An {@link IoWriteFuture} that can be used to be notified of identification data being written
-	 *                     successfully or failing
-	 * @throws Exception   If failed to send identification
-	 * @see                <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2</A>
-	 */
+	/// <summary>Sends the server identification + any extra header lines</summary>
+	/// <param name="headerLines">
+	/// Extra header lines to be prepended to the actual identification string - ignored if
+	///                     <c>null</c>/empty
+	/// </param>
+	/// <returns>
+	/// An <see cref="IoWriteFuture"/> that can be used to be notified of identification data being written
+	///                     successfully or failing
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to send identification</exception>
 	protected internal virtual IoWriteFuture SendServerIdentification(List<string> headerLines) {
 		serverVersion = ResolveIdentificationString(CoreModuleProperties.SERVER_IDENTIFICATION.Name);
 		SignalSendIdentification(serverVersion, headerLines);
@@ -370,14 +366,13 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		}
 	}
 
-	/*
-	 * Called by {@link #resolveAvailableSignaturesProposal(FactoryManager)} if none of the provided keys is supported -
-	 * last chance for the derived implementation to do something
-	 *
-	 * @param  supported The supported key types - may be {@code null}/empty
-	 * @param  provided  The available signature types - may be {@code null}/empty
-	 * @return           The resolved proposal - {@code null} by default
-	 */
+	/// <summary>
+	/// Called by <see cref="AbstractServerSession.ResolveAvailableSignaturesProposal"/> if none of the provided keys is supported -
+	/// last chance for the derived implementation to do something
+	/// </summary>
+	/// <param name="supported">The supported key types - may be <c>null</c>/empty</param>
+	/// <param name="provided">The available signature types - may be <c>null</c>/empty</param>
+	/// <returns>The resolved proposal - <c>null</c> by default</returns>
 	protected internal virtual string ResolveEmptySignaturesProposal(Iterable<string> supported, Iterable<string> provided) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("resolveEmptySignaturesProposal({})[{}] none of the keys appears in supported list: {}", this, provided, supported);
@@ -512,9 +507,8 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		return totalCount;
 	}
 
-	/*
-	 * @return The underlying {@link IoSession} id.
-	 */
+	/// <summary>The underlying <see cref="global::SshdSharp.Common.Io.IoSession"/> id.</summary>
+	/// <value>The underlying <see cref="global::SshdSharp.Common.Io.IoSession"/> id.</value>
 	public virtual long Id {
 		get {
 			global::SshdSharp.Common.Io.IoSession networkSession = IoSession;

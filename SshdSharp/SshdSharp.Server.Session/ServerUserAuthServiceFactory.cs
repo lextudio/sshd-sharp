@@ -23,9 +23,6 @@ using AbstractUserAuthServiceFactory = SshdSharp.Common.Auth.AbstractUserAuthSer
 using Service = SshdSharp.Common.Service;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ServerUserAuthServiceFactory : AbstractUserAuthServiceFactory {
 	public static readonly ServerUserAuthServiceFactory INSTANCE = new ServerUserAuthServiceFactory();
 

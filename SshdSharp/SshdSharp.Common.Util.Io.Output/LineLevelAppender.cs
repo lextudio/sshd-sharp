@@ -21,13 +21,8 @@ namespace SshdSharp.Common.Util.Io.Output;
 using Sharpen;
 using LineDataConsumer = SshdSharp.Common.Util.Io.LineDataConsumer;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface LineLevelAppender : LineDataConsumer, Closeable {
-	/*
-	 * A typical line length used in many textual standards
-	 */
+	/// <summary>A typical line length used in many textual standards</summary>
 	public const int TYPICAL_LINE_LENGTH = 80;
 
 	internal sealed class LineLevelAppender_1 : LineLevelAppender {
@@ -51,21 +46,17 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 
 	public static readonly LineLevelAppender EMPTY = new LineLevelAppender_1();
 
-	/*
-	 * @return {@code true} if OK to accumulate data in work buffer
-	 */
+	/// <summary><c>true</c> if OK to accumulate data in work buffer</summary>
+	/// <value><c>true</c> if OK to accumulate data in work buffer</value>
 	bool IsWriteEnabled { get; }
 
 	void Consume(CharSequence lineData) {
 		WriteLineData(lineData);
 	}
 
-	/*
-	 * Called by the implementation once end-of-line is detected.
-	 *
-	 * @param  lineData    The &quot;pure&quot; line data - excluding any CR/LF(s).
-	 * @throws IOException If failed to write the data
-	 */
+	/// <summary>Called by the implementation once end-of-line is detected.</summary>
+	/// <param name="lineData">The &quot;pure&quot; line data - excluding any CR/LF(s).</param>
+	/// <exception cref="System.IO.IOException">If failed to write the data</exception>
 	void WriteLineData(CharSequence lineData);
 
 	public static LineLevelAppender Wrap(Appendable appendable) {
@@ -78,9 +69,7 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 			this.val_writeEnabled = val_writeEnabled;
 		}
 
-		/*
-		 * indicates whether a line has been written
-		 */
+		/// <summary>indicates whether a line has been written</summary>
 		internal bool writtenFirstLine;
 
 		public void Close() {

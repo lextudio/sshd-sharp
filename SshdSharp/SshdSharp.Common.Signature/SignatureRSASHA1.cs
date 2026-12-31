@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Signature;
 using Sharpen;
 using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SignatureRSASHA1 : SignatureRSA {
 	public const string ALGORITHM = "SHA1withRSA";
 

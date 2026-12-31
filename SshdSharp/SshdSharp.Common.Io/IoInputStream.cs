@@ -22,17 +22,10 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * Represents a stream that can be read asynchronously.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents a stream that can be read asynchronously.</summary>
 public interface IoInputStream : Closeable {
-	/*
-	 * NOTE: the buffer must not be touched until the returned read future is completed.
-	 *
-	 * @param  buffer the {@link Buffer} to use
-	 * @return        The {@link IoReadFuture} for the operation
-	 */
+	/// <summary>NOTE: the buffer must not be touched until the returned read future is completed.</summary>
+	/// <param name="buffer">the <see cref="Buffer"/> to use</param>
+	/// <returns>The <see cref="IoReadFuture"/> for the operation</returns>
 	IoReadFuture Read(Buffer buffer);
 }

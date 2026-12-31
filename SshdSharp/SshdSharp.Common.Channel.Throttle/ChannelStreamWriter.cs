@@ -21,24 +21,24 @@ namespace SshdSharp.Common.Channel.Throttle;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * The ChannelStreamWriter is used when writing to the channel data stream. This data is encoded and sent with the
- * {@link org.apache.sshd.common.SshConstants#SSH_MSG_CHANNEL_DATA} and
- * {@link org.apache.sshd.common.SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA} commands.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The ChannelStreamWriter is used when writing to the channel data stream. This data is encoded and sent with the
+/// <see cref="SshConstants.SSH_MSG_CHANNEL_DATA"/> and
+/// <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> commands.
+/// </summary>
 public interface ChannelStreamWriter : Channel {
-	/*
-	 * Encode and send the given data packet buffer. <B>Note:</B> the buffer has to have 5 bytes free at the beginning
-	 * to allow the encoding to take place. Also, the write position of the buffer has to be set to the position of the
-	 * last byte to write.
-	 *
-	 * @param  buffer      the buffer to encode and send. <B>NOTE:</B> the buffer must not be touched until the returned
-	 *                     write future is completed.
-	 * @return             An {@code IoWriteFuture} that can be used to check when the packet has actually been sent
-	 * @throws IOException if an error occurred when encoding or sending the packet
-	 */
+	/// <summary>
+	/// Encode and send the given data packet buffer. Note: the buffer has to have 5 bytes free at the beginning
+	/// to allow the encoding to take place. Also, the write position of the buffer has to be set to the position of the
+	/// last byte to write.
+	/// </summary>
+	/// <param name="buffer">
+	/// the buffer to encode and send. NOTE: the buffer must not be touched until the returned
+	///                     write future is completed.
+	/// </param>
+	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
+	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
 	IoWriteFuture WriteData(Buffer buffer);
 }

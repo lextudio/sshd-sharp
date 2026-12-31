@@ -42,51 +42,38 @@ using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED255
 using SkEcdsaPublicKey = SshdSharp.Common.Config.Keys.U2f.SkEcdsaPublicKey;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Utility class for keys
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Utility class for keys</summary>
 public sealed class KeyUtils {
-	/*
-	 * Name of algorithm for RSA keys to be used when calling security provider
-	 */
+	/// <summary>Name of algorithm for RSA keys to be used when calling security provider</summary>
 	public const string RSA_ALGORITHM = "RSA";
 
-	/*
-	 * The most commonly used RSA public key exponent
-	 */
+	/// <summary>The most commonly used RSA public key exponent</summary>
 	public static readonly BigInteger DEFAULT_RSA_PUBLIC_EXPONENT;
 
-	/*
-	 * Name of algorithm for DSS keys to be used when calling security provider
-	 */
+	/// <summary>Name of algorithm for DSS keys to be used when calling security provider</summary>
 	public const string DSS_ALGORITHM = "DSA";
 
-	/*
-	 * Name of algorithm for EC keys to be used when calling security provider
-	 */
+	/// <summary>Name of algorithm for EC keys to be used when calling security provider</summary>
 	public const string EC_ALGORITHM = "EC";
 
-	/*
-	 * The {@link Set} of {@link PosixFilePermission} <U>not</U> allowed if strict permissions are enforced on key files
-	 */
+	/// <summary>
+	/// The <c>Set</c> of <c>PosixFilePermission</c> not allowed if strict permissions are enforced on key files
+	/// </summary>
 	public static readonly Set<PosixFilePermission> STRICTLY_PROHIBITED_FILE_PERMISSION;
 
-	/*
-	 * System property that can be used to control the default fingerprint factory used for keys. If not set the
-	 * {@link #DEFAULT_FINGERPRINT_DIGEST_FACTORY} is used
-	 */
+	/// <summary>
+	/// System property that can be used to control the default fingerprint factory used for keys. If not set the
+	/// <see cref="KeyUtils.DEFAULT_FINGERPRINT_DIGEST_FACTORY"/> is used
+	/// </summary>
 	public const string KEY_FINGERPRINT_FACTORY_PROP = "org.apache.sshd.keyFingerprintFactory";
 
-	/*
-	 * The default {@link Factory} of {@link Digest}s initialized as the value of
-	 * {@link #getDefaultFingerPrintFactory()} if not overridden by {@link #KEY_FINGERPRINT_FACTORY_PROP} or
-	 * {@link #setDefaultFingerPrintFactory(DigestFactory)}
-	 */
+	/// <summary>
+	/// The default <see cref="global::SshdSharp.Common.Factory{T}"/> of <see cref="Digest"/>s initialized as the value of
+	/// <see cref="KeyUtils.GetDefaultFingerPrintFactory"/> if not overridden by <see cref="KeyUtils.KEY_FINGERPRINT_FACTORY_PROP"/> or
+	/// <see cref="KeyUtils.SetDefaultFingerPrintFactory"/>
+	/// </summary>
 	public static readonly DigestFactory DEFAULT_FINGERPRINT_DIGEST_FACTORY;
 
-	/* @see <A HREF="">https://tools.ietf.org/html/rfc8332#section-3</A> */
 	public const string RSA_SHA256_KEY_TYPE_ALIAS = "rsa-sha2-256";
 
 	public const string RSA_SHA512_KEY_TYPE_ALIAS = "rsa-sha2-512";
@@ -111,57 +98,56 @@ public sealed class KeyUtils {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * <P>
-	 * Checks if a path has strict permissions
-	 * </P>
-	 * <UL>
-	 * <LI>
-	 * <P>
-	 * The path may not have {@link PosixFilePermission#OTHERS_EXECUTE} permission
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * (For {@code Unix}) The path may not have group or others permissions
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * (For {@code Unix}) If the path is a file, then its folder may not have group or others permissions
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * The path must be owned by current user.
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * (For {@code Unix}) The path may be owned by root.
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * (For {@code Unix}) If the path is a file, then its folder must also have valid owner.
-	 * </P>
-	 * </LI>
-	 *
-	 * </UL>
-	 *
-	 * @param  path        The {@link Path} to be checked - ignored if {@code null} or does not exist
-	 * @param  options     The {@link LinkOption}s to use to query the file's permissions
-	 * @return             The violated permission as {@link SimpleImmutableEntry} where key is a message and value is
-	 *                     the offending object {@link PosixFilePermission} or {@link String} for owner - {@code null}
-	 *                     if no violations detected
-	 * @throws IOException If failed to retrieve the permissions
-	 * @see                #STRICTLY_PROHIBITED_FILE_PERMISSION
-	 */
+	/// <summary>Checks if a path has strict permissions</summary>
+	/// <param name="path">The <c>Path</c> to be checked - ignored if <c>null</c> or does not exist</param>
+	/// <param name="options">The <c>LinkOption</c>s to use to query the file's permissions</param>
+	/// <returns>
+	/// The violated permission as <c>SimpleImmutableEntry</c> where key is a message and value is
+	///                     the offending object <c>PosixFilePermission</c> or <c>String</c> for owner - <c>null</c>
+	///                     if no violations detected
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to retrieve the permissions</exception>
+	/// <seealso cref="KeyUtils.STRICTLY_PROHIBITED_FILE_PERMISSION"/>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>
+	/// <para>
+	/// The path may not have <c>PosixFilePermission.OTHERS_EXECUTE</c> permission
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// (For <c>Unix</c>) The path may not have group or others permissions
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// (For <c>Unix</c>) If the path is a file, then its folder may not have group or others permissions
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// The path must be owned by current user.
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// (For <c>Unix</c>) The path may be owned by root.
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// (For <c>Unix</c>) If the path is a file, then its folder must also have valid owner.
+	/// </para>
+	/// </description></item>
+	///
+	/// </list>
+	/// </remarks>
 	public static AbstractMap.SimpleImmutableEntry<string, object> ValidateStrictKeyFilePermissions(Path path, params LinkOption[] options) {
 		if ((path == null) || (!Files.Exists(path, options))) {
 			return null;
@@ -226,14 +212,13 @@ public sealed class KeyUtils {
 		return null;
 	}
 
-	/*
-	 * Reads a single {@link PublicKey} from a public key file.
-	 *
-	 * @param  path                     {@link Path} of the file to read; must not be {@code null}
-	 * @return                          the {@link PublicKey}, may be {@code null} if the file is empty
-	 * @throws IOException              if the file cannot be read or parsed
-	 * @throws GeneralSecurityException if the file contents cannot be read as a single {@link PublicKey}
-	 */
+	/// <summary>Reads a single <c>PublicKey</c> from a public key file.</summary>
+	/// <param name="path"><c>Path</c> of the file to read; must not be <c>null</c></param>
+	/// <returns>the <c>PublicKey</c>, may be <c>null</c> if the file is empty</returns>
+	/// <exception cref="System.IO.IOException">if the file cannot be read or parsed</exception>
+	/// <remarks>
+	/// Throws <c>GeneralSecurityException</c> if the file contents cannot be read as a single <c>PublicKey</c>
+	/// </remarks>
 	public static PublicKey LoadPublicKey(Path path) {
 		List<AuthorizedKeyEntry> keys = AuthorizedKeyEntry.ReadAuthorizedKeys(Objects.RequireNonNull<Path>(path));
 		if (GenericUtils.IsEmpty(keys)) {
@@ -245,14 +230,12 @@ public sealed class KeyUtils {
 		return keys.Get(0).ResolvePublicKey(null, PublicKeyEntryResolver.IGNORING);
 	}
 
-	/*
-	 * @param  keyType                  The key type - {@code OpenSSH} name - e.g., {@code ssh-rsa, ssh-dss}
-	 * @param  keySize                  The key size (in bits)
-	 * @return                          A {@link KeyPair} of the specified type and size
-	 * @throws GeneralSecurityException If failed to generate the key pair
-	 * @see                             #getPublicKeyEntryDecoder(String)
-	 * @see                             PublicKeyEntryDecoder#generateKeyPair(int)
-	 */
+	/// <param name="keyType">The key type - <c>OpenSSH</c> name - e.g., <c>ssh-rsa, ssh-dss</c></param>
+	/// <param name="keySize">The key size (in bits)</param>
+	/// <returns>A <c>KeyPair</c> of the specified type and size</returns>
+	/// <seealso cref="KeyUtils.GetPublicKeyEntryDecoder"/>
+	/// <seealso cref="KeyEntryResolver{PUB,PRV}.GenerateKeyPair"/>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key pair</remarks>
 	public static KeyPair GenerateKeyPair(string keyType, int keySize) {
 		PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPublicKeyEntryDecoder(keyType);
 		if (decoder == null) {
@@ -261,15 +244,14 @@ public sealed class KeyUtils {
 		return decoder.GenerateKeyPair(keySize);
 	}
 
-	/*
-	 * Performs a deep-clone of the original {@link KeyPair} - i.e., creates <U>new</U> public/private keys that are
-	 * clones of the original one
-	 *
-	 * @param  keyType                  The key type - {@code OpenSSH} name - e.g., {@code ssh-rsa, ssh-dss}
-	 * @param  kp                       The {@link KeyPair} to clone - ignored if {@code null}
-	 * @return                          The cloned instance
-	 * @throws GeneralSecurityException If failed to clone the pair
-	 */
+	/// <summary>
+	/// Performs a deep-clone of the original <c>KeyPair</c> - i.e., creates new public/private keys that are
+	/// clones of the original one
+	/// </summary>
+	/// <param name="keyType">The key type - <c>OpenSSH</c> name - e.g., <c>ssh-rsa, ssh-dss</c></param>
+	/// <param name="kp">The <c>KeyPair</c> to clone - ignored if <c>null</c></param>
+	/// <returns>The cloned instance</returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to clone the pair</remarks>
 	public static KeyPair CloneKeyPair(string keyType, KeyPair kp) {
 		PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPublicKeyEntryDecoder(keyType);
 		if (decoder == null) {
@@ -278,12 +260,10 @@ public sealed class KeyUtils {
 		return decoder.CloneKeyPair(kp);
 	}
 
-	/*
-	 * @param  decoder                  The decoder to register
-	 * @throws IllegalArgumentException if no decoder or not key type or no supported names for the decoder
-	 * @see                             PublicKeyEntryDecoder#getPublicKeyType()
-	 * @see                             PublicKeyEntryDecoder#getSupportedKeyTypes()
-	 */
+	/// <param name="decoder">The decoder to register</param>
+	/// <exception cref="System.ArgumentException">if no decoder or not key type or no supported names for the decoder</exception>
+	/// <seealso cref="IdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
+	/// <seealso cref="KeyTypeNamesSupport.SupportedKeyTypes"/>
 	public static void RegisterPublicKeyEntryDecoder(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
@@ -295,13 +275,11 @@ public sealed class KeyUtils {
 		RegisterPublicKeyEntryDecoderKeyTypes(decoder);
 	}
 
-	/*
-	 * Registers the specified decoder for all the types it {@link PublicKeyEntryDecoder#getSupportedKeyTypes()
-	 * supports}
-	 *
-	 * @param decoder The (never {@code null}) {@link PublicKeyEntryDecoder decoder} to register
-	 * @see           #registerPublicKeyEntryDecoderForKeyType(String, PublicKeyEntryDecoder)
-	 */
+	/// <summary>
+	/// Registers the specified decoder for all the types it <see cref="KeyTypeNamesSupport.SupportedKeyTypes">supports</see>
+	/// </summary>
+	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to register</param>
+	/// <seealso cref="KeyUtils.RegisterPublicKeyEntryDecoderForKeyType"/>
 	public static void RegisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key types");
@@ -315,11 +293,9 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  keyType The key (never {@code null}/empty) key type
-	 * @param  decoder The (never {@code null}) {@link PublicKeyEntryDecoder decoder} to register
-	 * @return         The previously registered decoder for this key type - {@code null} if none
-	 */
+	/// <param name="keyType">The key (never <c>null</c>/empty) key type</param>
+	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to register</param>
+	/// <returns>The previously registered decoder for this key type - <c>null</c> if none</returns>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> RegisterPublicKeyEntryDecoderForKeyType(string keyType, PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type specified");
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
@@ -328,12 +304,12 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  decoder The (never {@code null}) {@link PublicKeyEntryDecoder decoder} to unregister
-	 * @return         The case <U>insensitive</U> {@link NavigableSet} of all the effectively un-registered key types
-	 *                 out of all the {@link PublicKeyEntryDecoder#getSupportedKeyTypes() supported} ones.
-	 * @see            #unregisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder)
-	 */
+	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to unregister</param>
+	/// <returns>
+	/// The case insensitive <c>NavigableSet</c> of all the effectively un-registered key types
+	///                 out of all the <see cref="KeyTypeNamesSupport.SupportedKeyTypes">supported</see> ones.
+	/// </returns>
+	/// <seealso cref="KeyUtils.UnregisterPublicKeyEntryDecoderKeyTypes"/>
 	public static NavigableSet<string> UnregisterPublicKeyEntryDecoder(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
@@ -345,14 +321,13 @@ public sealed class KeyUtils {
 		return UnregisterPublicKeyEntryDecoderKeyTypes(decoder);
 	}
 
-	/*
-	 * Unregisters the specified decoder for all the types it supports
-	 *
-	 * @param  decoder The (never {@code null}) {@link PublicKeyEntryDecoder decoder} to unregister
-	 * @return         The case <U>insensitive</U> {@link NavigableSet} of all the effectively un-registered key types
-	 *                 out of all the {@link PublicKeyEntryDecoder#getSupportedKeyTypes() supported} ones.
-	 * @see            #unregisterPublicKeyEntryDecoderForKeyType(String)
-	 */
+	/// <summary>Unregisters the specified decoder for all the types it supports</summary>
+	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to unregister</param>
+	/// <returns>
+	/// The case insensitive <c>NavigableSet</c> of all the effectively un-registered key types
+	///                 out of all the <see cref="KeyTypeNamesSupport.SupportedKeyTypes">supported</see> ones.
+	/// </returns>
+	/// <seealso cref="KeyUtils.UnregisterPublicKeyEntryDecoderForKeyType"/>
 	public static NavigableSet<string> UnregisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key types");
@@ -374,13 +349,12 @@ public sealed class KeyUtils {
 		return removed;
 	}
 
-	/*
-	 * Unregister the decoder registered for the specified key type
-	 *
-	 * @param  keyType The key (never {@code null}/empty) key type
-	 * @return         The unregistered {@link PublicKeyEntryDecoder} - {@code null} if none registered for this key
-	 *                 type
-	 */
+	/// <summary>Unregister the decoder registered for the specified key type</summary>
+	/// <param name="keyType">The key (never <c>null</c>/empty) key type</param>
+	/// <returns>
+	/// The unregistered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> - <c>null</c> if none registered for this key
+	///                 type
+	/// </returns>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> UnregisterPublicKeyEntryDecoderForKeyType(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type specified");
 		lock (BY_KEY_TYPE_DECODERS_MAP) {
@@ -388,11 +362,11 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  keyType The {@code OpenSSH} key type string - e.g., {@code ssh-rsa, ssh-dss} - ignored if
-	 *                 {@code null}/empty
-	 * @return         The registered {@link PublicKeyEntryDecoder} or {code null} if not found
-	 */
+	/// <param name="keyType">
+	/// The <c>OpenSSH</c> key type string - e.g., <c>ssh-rsa, ssh-dss</c> - ignored if
+	///                 <c>null</c>/empty
+	/// </param>
+	/// <returns>The registered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> or {code null} if not found</returns>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(string keyType) {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return null;
@@ -402,12 +376,12 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  kp The {@link KeyPair} to examine - ignored if {@code null}
-	 * @return    The matching {@link PublicKeyEntryDecoder} provided <U>both</U> the public and private keys have the
-	 *            same decoder - {@code null} if no match found
-	 * @see       #getPublicKeyEntryDecoder(Key)
-	 */
+	/// <param name="kp">The <c>KeyPair</c> to examine - ignored if <c>null</c></param>
+	/// <returns>
+	/// The matching <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> provided both the public and private keys have the
+	///            same decoder - <c>null</c> if no match found
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetPublicKeyEntryDecoder"/>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(KeyPair kp) {
 		if (kp == null) {
 			return null;
@@ -423,11 +397,11 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  key The {@link Key} (public or private) - ignored if {@code null}
-	 * @return     The registered {@link PublicKeyEntryDecoder} for this key or {code null} if no match found
-	 * @see        #getPublicKeyEntryDecoder(Class)
-	 */
+	/// <param name="key">The <c>Key</c> (public or private) - ignored if <c>null</c></param>
+	/// <returns>
+	/// The registered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> for this key or {code null} if no match found
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetPublicKeyEntryDecoder"/>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(Key key) {
 		if (key == null) {
 			return null;
@@ -437,10 +411,8 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  keyType The key {@link Class} - ignored if {@code null} or not a {@link Key} compatible type
-	 * @return         The registered {@link PublicKeyEntryDecoder} or {code null} if no match found
-	 */
+	/// <param name="keyType">The key <c>Class</c> - ignored if <c>null</c> or not a <c>Key</c> compatible type</param>
+	/// <returns>The registered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> or {code null} if no match found</returns>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(System.Type keyType) {
 		if ((keyType == null) || (!(typeof(Key)).IsAssignableFrom(keyType))) {
 			return null;
@@ -462,12 +434,12 @@ public sealed class KeyUtils {
 		return null;
 	}
 
-	/*
-	 * @return The default {@link DigestFactory} by the {@link #getFingerPrint(PublicKey)} and
-	 *         {@link #getFingerPrint(String)} methods
-	 * @see    #KEY_FINGERPRINT_FACTORY_PROP
-	 * @see    #setDefaultFingerPrintFactory(DigestFactory)
-	 */
+	/// <returns>
+	/// The default <see cref="DigestFactory"/> by the <see cref="KeyUtils.GetFingerPrint"/> and
+	///         <see cref="KeyUtils.GetFingerPrint"/> methods
+	/// </returns>
+	/// <seealso cref="KeyUtils.KEY_FINGERPRINT_FACTORY_PROP"/>
+	/// <seealso cref="KeyUtils.SetDefaultFingerPrintFactory"/>
 	public static DigestFactory GetDefaultFingerPrintFactory() {
 		DigestFactory factory = null;
 		lock (DEFAULT_DIGEST_HOLDER) {
@@ -488,67 +460,71 @@ public sealed class KeyUtils {
 		return factory;
 	}
 
-	/*
-	 * @param f The {@link DigestFactory} of {@link Digest}s to be used - may not be {@code null}
-	 */
+	/// <param name="f">The <see cref="DigestFactory"/> of <see cref="Digest"/>s to be used - may not be <c>null</c></param>
 	public static void SetDefaultFingerPrintFactory(DigestFactory f) {
 		lock (DEFAULT_DIGEST_HOLDER) {
 			DEFAULT_DIGEST_HOLDER.Set(Objects.RequireNonNull<DigestFactory>(f, "No digest factory"));
 		}
 	}
 
-	/*
-	 * @param  key the public key - ignored if {@code null}
-	 * @return     the fingerprint or {@code null} if no key. <B>Note:</B> if exception encountered then returns the
-	 *             exception's simple class name
-	 * @see        #getFingerPrint(Factory, PublicKey)
-	 */
+	/// <param name="key">the public key - ignored if <c>null</c></param>
+	/// <returns>
+	/// the fingerprint or <c>null</c> if no key. Note: if exception encountered then returns the
+	///             exception's simple class name
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(PublicKey key) {
 		return GetFingerPrint(GetDefaultFingerPrintFactory(), key);
 	}
 
-	/*
-	 * @param  password The {@link String} to digest - ignored if {@code null}/empty, otherwise its UTF-8 representation
-	 *                  is used as input for the fingerprint
-	 * @return          The fingerprint - {@code null} if {@code null}/empty input. <B>Note:</B> if exception
-	 *                  encountered then returns the exception's simple class name
-	 * @see             #getFingerPrint(String, Charset)
-	 */
+	/// <param name="password">
+	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8 representation
+	///                  is used as input for the fingerprint
+	/// </param>
+	/// <returns>
+	/// The fingerprint - <c>null</c> if <c>null</c>/empty input. Note: if exception
+	///                  encountered then returns the exception's simple class name
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(string password) {
 		return GetFingerPrint(password, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  password The {@link String} to digest - ignored if {@code null}/empty
-	 * @param  charset  The {@link Charset} to use in order to convert the string to its byte representation to use as
-	 *                  input for the fingerprint
-	 * @return          The fingerprint - {@code null} if {@code null}/empty input. <B>Note:</B> if exception
-	 *                  encountered then returns the exception's simple class name
-	 * @see             #getFingerPrint(Factory, String, Charset)
-	 * @see             #getDefaultFingerPrintFactory()
-	 */
+	/// <param name="password">The <c>String</c> to digest - ignored if <c>null</c>/empty</param>
+	/// <param name="charset">
+	/// The <c>Charset</c> to use in order to convert the string to its byte representation to use as
+	///                  input for the fingerprint
+	/// </param>
+	/// <returns>
+	/// The fingerprint - <c>null</c> if <c>null</c>/empty input. Note: if exception
+	///                  encountered then returns the exception's simple class name
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetFingerPrint"/>
+	/// <seealso cref="KeyUtils.GetDefaultFingerPrintFactory"/>
 	public static string GetFingerPrint(string password, Charset charset) {
 		return GetFingerPrint(GetDefaultFingerPrintFactory(), password, charset);
 	}
 
-	/*
-	 * @param  f   The {@link Factory} to create the {@link Digest} to use
-	 * @param  key the public key - ignored if {@code null}
-	 * @return     the fingerprint or {@code null} if no key. <B>Note:</B> if exception encountered then returns the
-	 *             exception's simple class name
-	 * @see        #getFingerPrint(Digest, PublicKey)
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="key">the public key - ignored if <c>null</c></param>
+	/// <returns>
+	/// the fingerprint or <c>null</c> if no key. Note: if exception encountered then returns the
+	///             exception's simple class name
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, PublicKey key) {
 		return (key == null) ? null : GetFingerPrint(Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No digest factory").Create(), key);
 	}
 
-	/*
-	 * @param  d   The {@link Digest} to use
-	 * @param  key the public key - ignored if {@code null}
-	 * @return     the fingerprint or {@code null} if no key. <B>Note:</B> if exception encountered then returns the
-	 *             exception's simple class name
-	 * @see        DigestUtils#getFingerPrint(Digest, byte[], int, int)
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="key">the public key - ignored if <c>null</c></param>
+	/// <returns>
+	/// the fingerprint or <c>null</c> if no key. Note: if exception encountered then returns the
+	///             exception's simple class name
+	/// </returns>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(Digest d, PublicKey key) {
 		if (key == null) {
 			return null;
@@ -580,52 +556,64 @@ public sealed class KeyUtils {
 		return DigestUtils.GetRawFingerprint(d, buffer.Array(), 0, buffer.Wpos());
 	}
 
-	/*
-	 * @param  f The {@link Factory} to create the {@link Digest} to use
-	 * @param  s The {@link String} to digest - ignored if {@code null}/empty, otherwise its UTF-8 representation is
-	 *           used as input for the fingerprint
-	 * @return   The fingerprint - {@code null} if {@code null}/empty input. <B>Note:</B> if exception encountered then
-	 *           returns the exception's simple class name
-	 * @see      #getFingerPrint(Digest, String, Charset)
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="s">
+	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8 representation is
+	///           used as input for the fingerprint
+	/// </param>
+	/// <returns>
+	/// The fingerprint - <c>null</c> if <c>null</c>/empty input. Note: if exception encountered then
+	///           returns the exception's simple class name
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, string s) {
 		return GetFingerPrint(f, s, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  f       The {@link Factory} to create the {@link Digest} to use
-	 * @param  s       The {@link String} to digest - ignored if {@code null}/empty
-	 * @param  charset The {@link Charset} to use in order to convert the string to its byte representation to use as
-	 *                 input for the fingerprint
-	 * @return         The fingerprint - {@code null} if {@code null}/empty input <B>Note:</B> if exception encountered
-	 *                 then returns the exception's simple class name
-	 * @see            DigestUtils#getFingerPrint(Digest, String, Charset)
-	 */
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// </param>
+	/// <param name="s">The <c>String</c> to digest - ignored if <c>null</c>/empty</param>
+	/// <param name="charset">
+	/// The <c>Charset</c> to use in order to convert the string to its byte representation to use as
+	///                 input for the fingerprint
+	/// </param>
+	/// <returns>
+	/// The fingerprint - <c>null</c> if <c>null</c>/empty input Note: if exception encountered
+	///                 then returns the exception's simple class name
+	/// </returns>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, string s, Charset charset) {
 		return GetFingerPrint(f.Create(), s, charset);
 	}
 
-	/*
-	 * @param  d The {@link Digest} to use
-	 * @param  s The {@link String} to digest - ignored if {@code null}/empty, otherwise its UTF-8 representation is
-	 *           used as input for the fingerprint
-	 * @return   The fingerprint - {@code null} if {@code null}/empty input. <B>Note:</B> if exception encountered then
-	 *           returns the exception's simple class name
-	 * @see      DigestUtils#getFingerPrint(Digest, String, Charset)
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="s">
+	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8 representation is
+	///           used as input for the fingerprint
+	/// </param>
+	/// <returns>
+	/// The fingerprint - <c>null</c> if <c>null</c>/empty input. Note: if exception encountered then
+	///           returns the exception's simple class name
+	/// </returns>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(Digest d, string s) {
 		return GetFingerPrint(d, s, StandardCharsets.UTF_8);
 	}
 
-	/*
-	 * @param  d       The {@link Digest} to use to calculate the fingerprint
-	 * @param  s       The string to digest - ignored if {@code null}/empty
-	 * @param  charset The {@link Charset} to use in order to convert the string to its byte representation to use as
-	 *                 input for the fingerprint
-	 * @return         The fingerprint - {@code null} if {@code null}/empty input. <B>Note:</B> if exception encountered
-	 *                 then returns the exception's simple class name
-	 * @see            DigestUtils#getFingerPrint(Digest, String, Charset)
-	 */
+	/// <param name="d">The <see cref="Digest"/> to use to calculate the fingerprint</param>
+	/// <param name="s">The string to digest - ignored if <c>null</c>/empty</param>
+	/// <param name="charset">
+	/// The <c>Charset</c> to use in order to convert the string to its byte representation to use as
+	///                 input for the fingerprint
+	/// </param>
+	/// <returns>
+	/// The fingerprint - <c>null</c> if <c>null</c>/empty input. Note: if exception encountered
+	///                 then returns the exception's simple class name
+	/// </returns>
+	/// <seealso cref="DigestUtils.GetFingerPrint"/>
 	public static string GetFingerPrint(Digest d, string s, Charset charset) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
@@ -638,39 +626,47 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  expected The expected fingerprint if {@code null} or empty then returns a failure with the default
-	 *                  fingerprint.
-	 * @param  key      the {@link PublicKey} - if {@code null} then returns null.
-	 * @return          SimpleImmutableEntry&lt;Boolean, String> - key is success indicator, value is actual
-	 *                  fingerprint, {@code null} if no key.
-	 * @see             #getDefaultFingerPrintFactory()
-	 * @see             #checkFingerPrint(String, Factory, PublicKey)
-	 */
+	/// <param name="expected">
+	/// The expected fingerprint if <c>null</c> or empty then returns a failure with the default
+	///                  fingerprint.
+	/// </param>
+	/// <param name="key">the <c>PublicKey</c> - if <c>null</c> then returns null.</param>
+	/// <returns>
+	/// SimpleImmutableEntry&lt;Boolean, String&gt; - key is success indicator, value is actual
+	///                  fingerprint, <c>null</c> if no key.
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetDefaultFingerPrintFactory"/>
+	/// <seealso cref="KeyUtils.CheckFingerPrint"/>
 	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, PublicKey key) {
 		return CheckFingerPrint(expected, GetDefaultFingerPrintFactory(), key);
 	}
 
-	/*
-	 * @param  expected The expected fingerprint if {@code null} or empty then returns a failure with the default
-	 *                  fingerprint.
-	 * @param  f        The {@link Factory} to be used to generate the default {@link Digest} for the key
-	 * @param  key      the {@link PublicKey} - if {@code null} then returns null.
-	 * @return          SimpleImmutableEntry&lt;Boolean, String> - key is success indicator, value is actual
-	 *                  fingerprint, {@code null} if no key.
-	 */
+	/// <param name="expected">
+	/// The expected fingerprint if <c>null</c> or empty then returns a failure with the default
+	///                  fingerprint.
+	/// </param>
+	/// <param name="f">
+	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to be used to generate the default <see cref="Digest"/> for the key
+	/// </param>
+	/// <param name="key">the <c>PublicKey</c> - if <c>null</c> then returns null.</param>
+	/// <returns>
+	/// SimpleImmutableEntry&lt;Boolean, String&gt; - key is success indicator, value is actual
+	///                  fingerprint, <c>null</c> if no key.
+	/// </returns>
 	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, global::SshdSharp.Common.Factory<Digest> f, PublicKey key) {
 		return CheckFingerPrint(expected, Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No digest factory").Create(), key);
 	}
 
-	/*
-	 * @param  expected The expected fingerprint if {@code null} or empty then returns a failure with the default
-	 *                  fingerprint.
-	 * @param  d        The {@link Digest} to be used to generate the default fingerprint for the key
-	 * @param  key      the {@link PublicKey} - if {@code null} then returns null.
-	 * @return          SimpleImmutableEntry&lt;Boolean, String> - key is success indicator, value is actual
-	 *                  fingerprint, {@code null} if no key.
-	 */
+	/// <param name="expected">
+	/// The expected fingerprint if <c>null</c> or empty then returns a failure with the default
+	///                  fingerprint.
+	/// </param>
+	/// <param name="d">The <see cref="Digest"/> to be used to generate the default fingerprint for the key</param>
+	/// <param name="key">the <c>PublicKey</c> - if <c>null</c> then returns null.</param>
+	/// <returns>
+	/// SimpleImmutableEntry&lt;Boolean, String&gt; - key is success indicator, value is actual
+	///                  fingerprint, <c>null</c> if no key.
+	/// </returns>
 	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, Digest d, PublicKey key) {
 		if (key == null) {
 			return null;
@@ -703,12 +699,12 @@ public sealed class KeyUtils {
 		return new AbstractMap.SimpleImmutableEntry<bool?, string>(matches, fingerprint);
 	}
 
-	/*
-	 * @param  kp a key pair - ignored if {@code null}. If the private key is non-{@code null} then it is used to
-	 *            determine the type, otherwise the public one is used.
-	 * @return    the key type or {@code null} if cannot determine it
-	 * @see       #getKeyType(Key)
-	 */
+	/// <param name="kp">
+	/// a key pair - ignored if <c>null</c>. If the private key is non-<c>null</c> then it is used to
+	///            determine the type, otherwise the public one is used.
+	/// </param>
+	/// <returns>the key type or <c>null</c> if cannot determine it</returns>
+	/// <seealso cref="KeyUtils.GetKeyType"/>
 	public static string GetKeyType(KeyPair kp) {
 		if (kp == null) {
 			return null;
@@ -722,10 +718,8 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  key a public or private key
-	 * @return     the key type or {@code null} if cannot determine it
-	 */
+	/// <param name="key">a public or private key</param>
+	/// <returns>the key type or <c>null</c> if cannot determine it</returns>
 	public static string GetKeyType(Key key) {
 		if (key == null) {
 			return null;
@@ -757,11 +751,9 @@ public sealed class KeyUtils {
 		return null;
 	}
 
-	/*
-	 * @param  keyType A key type name - ignored if {@code null}/empty
-	 * @return         A {@link List} of they canonical key name and all its aliases
-	 * @see            #getCanonicalKeyType(String)
-	 */
+	/// <param name="keyType">A key type name - ignored if <c>null</c>/empty</param>
+	/// <returns>A <c>List</c> of they canonical key name and all its aliases</returns>
+	/// <seealso cref="KeyUtils.GetCanonicalKeyType"/>
 	public static List<string> GetAllEquivalentKeyTypes(string keyType) {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return Collections.EmptyList<string>();
@@ -781,12 +773,10 @@ public sealed class KeyUtils {
 		return equivalents;
 	}
 
-	/*
-	 * @param  keyType The available key-type - ignored if {@code null}/empty
-	 * @return         The canonical key type - same as input if no alias registered for the provided key type
-	 * @see            #RSA_SHA256_KEY_TYPE_ALIAS
-	 * @see            #RSA_SHA512_KEY_TYPE_ALIAS
-	 */
+	/// <param name="keyType">The available key-type - ignored if <c>null</c>/empty</param>
+	/// <returns>The canonical key type - same as input if no alias registered for the provided key type</returns>
+	/// <seealso cref="KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS"/>
+	/// <seealso cref="KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS"/>
 	public static string GetCanonicalKeyType(string keyType) {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return keyType;
@@ -801,23 +791,20 @@ public sealed class KeyUtils {
 		return canonicalName;
 	}
 
-	/*
-	 * @return A case insensitive {@link NavigableSet} of the currently registered key type &quot;aliases&quot;.
-	 * @see    #getCanonicalKeyType(String)
-	 */
+	/// <returns>
+	/// A case insensitive <c>NavigableSet</c> of the currently registered key type &quot;aliases&quot;.
+	/// </returns>
+	/// <seealso cref="KeyUtils.GetCanonicalKeyType"/>
 	public static NavigableSet<string> GetRegisteredKeyTypeAliases() {
 		lock (KEY_TYPE_ALIASES) {
 			return KEY_TYPE_ALIASES.IsEmpty() ? Collections.EmptyNavigableSet<string>() : GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, KEY_TYPE_ALIASES.KeySet());
 		}
 	}
 
-	/*
-	 * Registers a collection of aliases to a canonical key type
-	 *
-	 * @param  keyType The (never {@code null}/empty) canonical name
-	 * @param  aliases The (never {@code null}/empty) aliases
-	 * @return         A {@link List} of the replaced aliases - empty if no previous aliases for the canonical name
-	 */
+	/// <summary>Registers a collection of aliases to a canonical key type</summary>
+	/// <param name="keyType">The (never <c>null</c>/empty) canonical name</param>
+	/// <param name="aliases">The (never <c>null</c>/empty) aliases</param>
+	/// <returns>A <c>List</c> of the replaced aliases - empty if no previous aliases for the canonical name</returns>
 	public static List<string> RegisterCanonicalKeyTypes(string keyType, Collection<string> aliases) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type value");
 		ValidateUtils.CheckNotNullAndNotEmpty<string, Collection<string>>(aliases, "No aliases provided");
@@ -838,10 +825,8 @@ public sealed class KeyUtils {
 		return replaced;
 	}
 
-	/*
-	 * @param  alias The alias to unregister (ignored if {@code null}/empty)
-	 * @return       The associated canonical key type - {@code null} if alias not registered
-	 */
+	/// <param name="alias">The alias to unregister (ignored if <c>null</c>/empty)</param>
+	/// <returns>The associated canonical key type - <c>null</c> if alias not registered</returns>
 	public static string UnregisterCanonicalKeyTypeAlias(string alias) {
 		if (GenericUtils.IsEmpty(Strings.Chars(alias))) {
 			return alias;
@@ -851,12 +836,9 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * Determines the key size in bits
-	 *
-	 * @param  key The {@link Key} to examine - ignored if {@code null}
-	 * @return     The key size - non-positive value if cannot determine it
-	 */
+	/// <summary>Determines the key size in bits</summary>
+	/// <param name="key">The <c>Key</c> to examine - ignored if <c>null</c></param>
+	/// <returns>The key size - non-positive value if cannot determine it</returns>
 	public static int GetKeySize(Key key) {
 		if (key == null) {
 			return -1;
@@ -883,12 +865,10 @@ public sealed class KeyUtils {
 		return -1;
 	}
 
-	/*
-	 * @param  key    The {@link PublicKey} to be checked - ignored if {@code null}
-	 * @param  keySet The keys to be searched - ignored if {@code null}/empty
-	 * @return        The matching {@link PublicKey} from the keys or {@code null} if no match found
-	 * @see           #compareKeys(PublicKey, PublicKey)
-	 */
+	/// <param name="key">The <c>PublicKey</c> to be checked - ignored if <c>null</c></param>
+	/// <param name="keySet">The keys to be searched - ignored if <c>null</c>/empty</param>
+	/// <returns>The matching <c>PublicKey</c> from the keys or <c>null</c> if no match found</returns>
+	/// <seealso cref="KeyUtils.CompareKeys"/>
 	public static PublicKey FindMatchingKey(PublicKey key, params PublicKey[] keySet) {
 		if (key == null || GenericUtils.IsEmpty<PublicKey>(keySet)) {
 			return null;
@@ -898,12 +878,10 @@ public sealed class KeyUtils {
 		}
 	}
 
-	/*
-	 * @param  key    The {@link PublicKey} to be checked - ignored if {@code null}
-	 * @param  keySet The keys to be searched - ignored if {@code null}/empty
-	 * @return        The matching {@link PublicKey} from the keys or {@code null} if no match found
-	 * @see           #compareKeys(PublicKey, PublicKey)
-	 */
+	/// <param name="key">The <c>PublicKey</c> to be checked - ignored if <c>null</c></param>
+	/// <param name="keySet">The keys to be searched - ignored if <c>null</c>/empty</param>
+	/// <returns>The matching <c>PublicKey</c> from the keys or <c>null</c> if no match found</returns>
+	/// <seealso cref="KeyUtils.CompareKeys"/>
 	public static PublicKey FindMatchingKey<T0_>(PublicKey key, Collection<T0_> keySet) where T0_ : class, PublicKey {
 		if (key == null || GenericUtils.IsEmpty(keySet)) {
 			return null;

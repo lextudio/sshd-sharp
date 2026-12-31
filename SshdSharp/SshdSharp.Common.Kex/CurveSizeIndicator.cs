@@ -20,15 +20,9 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface CurveSizeIndicator {
-	/*
-	 * Retrieves the length of a point coordinate in bytes.
-	 *
-	 * @return the length
-	 */
+	/// <summary>Retrieves the length of a point coordinate in bytes.</summary>
+	/// <value>the length</value>
 	int ByteLength { get; }
 }
 

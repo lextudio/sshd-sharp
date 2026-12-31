@@ -59,31 +59,29 @@ using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Contains split code in order to make {@link AbstractSession} class smaller
- */
+/// <summary>Contains split code in order to make <see cref="AbstractSession"/> class smaller</summary>
 public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	// Session timeout measurements
 	protected internal Instant authStart = Instant.Now();
 
 	protected internal Instant idleStart = Instant.Now();
 
-	/*
-	 * Stores the initial KEX proposal after it has been run through the hooks allowing client code to modify it; see
-	 * {@link #getKexProposal()}. The same proposal is then used for the initial KEX and for any re-KEX.
-	 */
+	/// <summary>
+	/// Stores the initial KEX proposal after it has been run through the hooks allowing client code to modify it; see
+	/// <see cref="SessionHelper.KexProposal"/>. The same proposal is then used for the initial KEX and for any re-KEX.
+	/// </summary>
 	protected internal Map<KexProposalOption, string> initialKexProposal;
 
-	/* Client or server side */
+	/// <summary>Client or server side</summary>
 	private readonly bool serverSession;
 
-	/* The underlying network session */
+	/// <summary>The underlying network session</summary>
 	private readonly global::SshdSharp.Common.Io.IoSession ioSession;
 
-	/* The session specific properties */
+	/// <summary>The session specific properties</summary>
 	private readonly Map<string, object> properties = new ConcurrentHashMap<string, object>();
 
-	/* Session specific attributes */
+	/// <summary>Session specific attributes</summary>
 	private readonly Map<object, object> attributes = new ConcurrentHashMap<object, object>();
 
 	// Session timeout measurements
@@ -97,23 +95,16 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	private global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver channelStreamPacketWriterResolver;
 
-	/*
-	 * The name of the authenticated user
-	 */
+	/// <summary>The name of the authenticated user</summary>
 	private volatile string username;
 
-	/*
-	 * Boolean indicating if this session has been authenticated or not
-	 */
+	/// <summary>Boolean indicating if this session has been authenticated or not</summary>
 	private volatile bool authed;
 
-	/*
-	 * Create a new session.
-	 *
-	 * @param serverSession  {@code true} if this is a server session, {@code false} if client one
-	 * @param factoryManager the factory manager
-	 * @param ioSession      the underlying I/O session
-	 */
+	/// <summary>Create a new session.</summary>
+	/// <param name="serverSession"><c>true</c> if this is a server session, <c>false</c> if client one</param>
+	/// <param name="factoryManager">the factory manager</param>
+	/// <param name="ioSession">the underlying I/O session</param>
 	protected internal SessionHelper(bool serverSession, global::SshdSharp.Common.FactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(Objects.RequireNonNull<global::SshdSharp.Common.FactoryManager>(factoryManager, "No factory manager provided")) {
 		this.serverSession = serverSession;
 		this.ioSession = Objects.RequireNonNull<global::SshdSharp.Common.Io.IoSession>(ioSession, "No IoSession provided");
@@ -173,15 +164,14 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	/*
-	 * Checks whether the session has timed out (both authentication and idle timeouts are checked). If the session has
-	 * timed out, a DISCONNECT message will be sent.
-	 *
-	 * @return             An indication whether timeout has been detected
-	 * @throws IOException If failed to check
-	 * @see                #checkAuthenticationTimeout(Instant, Duration)
-	 * @see                #checkIdleTimeout(Instant, Duration)
-	 */
+	/// <summary>
+	/// Checks whether the session has timed out (both authentication and idle timeouts are checked). If the session has
+	/// timed out, a DISCONNECT message will be sent.
+	/// </summary>
+	/// <returns>An indication whether timeout has been detected</returns>
+	/// <exception cref="System.IO.IOException">If failed to check</exception>
+	/// <seealso cref="SessionHelper.CheckAuthenticationTimeout"/>
+	/// <seealso cref="SessionHelper.CheckIdleTimeout"/>
 	protected internal virtual TimeoutIndicator CheckForTimeouts() {
 		bool debugEnabled = log.IsDebugEnabled();
 		if ((!((Closeable)this).IsOpen()) || IsClosing || IsClosed) {
@@ -254,15 +244,14 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		return value;
 	}
 
-	/*
-	 * Checks if authentication timeout expired
-	 *
-	 * @param  now         The current time in millis
-	 * @param  authTimeout The configured timeout - if non-positive then no timeout
-	 * @return             A {@link TimeoutIndicator} specifying the timeout status and disconnect reason message if
-	 *                     timeout expired, {@code null} or {@code NoTimeout} if no timeout occurred
-	 * @see                #getAuthTimeout()
-	 */
+	/// <summary>Checks if authentication timeout expired</summary>
+	/// <param name="now">The current time in millis</param>
+	/// <param name="authTimeout">The configured timeout - if non-positive then no timeout</param>
+	/// <returns>
+	/// A <see cref="TimeoutIndicator"/> specifying the timeout status and disconnect reason message if
+	///                     timeout expired, <c>null</c> or <c>NoTimeout</c> if no timeout occurred
+	/// </returns>
+	/// <seealso cref="SessionHelper.AuthTimeout"/>
 	protected internal virtual TimeoutIndicator CheckAuthenticationTimeout(Instant now, Duration authTimeout) {
 		Duration d = Duration.Between(authStart, now);
 		if ((!IsAuthenticated) && GenericUtils.IsPositive(authTimeout) && (d.CompareTo(authTimeout) > 0)) {
@@ -275,15 +264,14 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	public virtual Instant IdleTimeoutStart => idleStart;
 
-	/*
-	 * Checks if idle timeout expired
-	 *
-	 * @param  now         The current time in millis
-	 * @param  idleTimeout The configured timeout - if non-positive then no timeout
-	 * @return             A {@link TimeoutIndicator} specifying the timeout status and disconnect reason message if
-	 *                     timeout expired, {@code null} or {@code NoTimeout} if no timeout occurred
-	 * @see                #getIdleTimeout()
-	 */
+	/// <summary>Checks if idle timeout expired</summary>
+	/// <param name="now">The current time in millis</param>
+	/// <param name="idleTimeout">The configured timeout - if non-positive then no timeout</param>
+	/// <returns>
+	/// A <see cref="TimeoutIndicator"/> specifying the timeout status and disconnect reason message if
+	///                     timeout expired, <c>null</c> or <c>NoTimeout</c> if no timeout occurred
+	/// </returns>
+	/// <seealso cref="SessionHelper.IdleTimeout"/>
 	protected internal virtual TimeoutIndicator CheckIdleTimeout(Instant now, Duration idleTimeout) {
 		Duration d = Duration.Between(idleStart, now);
 		if (IsAuthenticated && GenericUtils.IsPositive(idleTimeout) && (d.CompareTo(idleTimeout) > 0)) {
@@ -332,27 +320,22 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		DoInvokeIgnoreMessageHandler(buffer);
 	}
 
-	/*
-	 * Invoked by {@link #handleDebug(Buffer)} after validating that the buffer structure seems well-formed and also
-	 * resetting the idle timeout. By default, retrieves the {@link #resolveReservedSessionMessagesHandler()
-	 * ReservedSessionMessagesHandler} and invokes its
-	 * {@link ReservedSessionMessagesHandler#handleIgnoreMessage(Session, Buffer) handleIgnoreMessage} method.
-	 *
-	 * @param  buffer    The input {@link Buffer}
-	 * @throws Exception if failed to handle the message
-	 */
+	/// <summary>
+	/// Invoked by <see cref="SessionHelper.HandleDebug"/> after validating that the buffer structure seems well-formed and also
+	/// resetting the idle timeout. By default, retrieves the <see cref="SessionHelper.ResolveReservedSessionMessagesHandler">ReservedSessionMessagesHandler</see> and invokes its
+	/// <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler.HandleIgnoreMessage">handleIgnoreMessage</see> method.
+	/// </summary>
+	/// <param name="buffer">The input <see cref="Buffer"/></param>
+	/// <exception cref="System.Exception">if failed to handle the message</exception>
 	protected internal virtual void DoInvokeIgnoreMessageHandler(Buffer buffer) {
 		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
 		handler.HandleIgnoreMessage(this, buffer);
 	}
 
-	/*
-	 * Sends a {@code SSH_MSG_UNIMPLEMENTED} message
-	 *
-	 * @param  seqNoValue  The referenced sequence number
-	 * @return             An {@link IoWriteFuture} that can be used to wait for packet write completion
-	 * @throws IOException if an error occurred sending the packet
-	 */
+	/// <summary>Sends a <c>SSH_MSG_UNIMPLEMENTED</c> message</summary>
+	/// <param name="seqNoValue">The referenced sequence number</param>
+	/// <returns>An <see cref="IoWriteFuture"/> that can be used to wait for packet write completion</returns>
+	/// <exception cref="System.IO.IOException">if an error occurred sending the packet</exception>
 	protected internal virtual IoWriteFuture SendNotImplemented(long seqNoValue) {
 		Buffer buffer = CreateBuffer(SshConstants.SSH_MSG_UNIMPLEMENTED, Byte.SIZE);
 		buffer.PutUInt(seqNoValue);
@@ -370,14 +353,13 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		DoInvokeUnimplementedMessageHandler((sbyte)SshConstants.SSH_MSG_UNIMPLEMENTED, buffer);
 	}
 
-	/*
-	 * @param  cmd       The unimplemented command
-	 * @param  buffer    The input {@link Buffer}
-	 * @return           Result of invoking
-	 *                   {@link ReservedSessionMessagesHandler#handleUnimplementedMessage(Session, int, Buffer)
-	 *                   handleUnimplementedMessage}
-	 * @throws Exception if failed to handle the message
-	 */
+	/// <param name="cmd">The unimplemented command</param>
+	/// <param name="buffer">The input <see cref="Buffer"/></param>
+	/// <returns>
+	/// Result of invoking
+	///                   <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler.HandleUnimplementedMessage">handleUnimplementedMessage</see>
+	/// </returns>
+	/// <exception cref="System.Exception">if failed to handle the message</exception>
 	protected internal virtual bool DoInvokeUnimplementedMessageHandler(int cmd, Buffer buffer) {
 		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
 		return handler.HandleUnimplementedMessage(this, cmd, buffer);
@@ -405,15 +387,13 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		DoInvokeDebugMessageHandler(buffer);
 	}
 
-	/*
-	 * Invoked by {@link #handleDebug(Buffer)} after validating that the buffer structure seems well-formed and also
-	 * resetting the idle timeout. By default, retrieves the {@link #resolveReservedSessionMessagesHandler()
-	 * ReservedSessionMessagesHandler} and invokes its
-	 * {@link ReservedSessionMessagesHandler#handleDebugMessage(Session, Buffer) handleDebugMessage} method.
-	 *
-	 * @param  buffer    The input {@link Buffer}
-	 * @throws Exception if failed to handle the message
-	 */
+	/// <summary>
+	/// Invoked by <see cref="SessionHelper.HandleDebug"/> after validating that the buffer structure seems well-formed and also
+	/// resetting the idle timeout. By default, retrieves the <see cref="SessionHelper.ResolveReservedSessionMessagesHandler">ReservedSessionMessagesHandler</see> and invokes its
+	/// <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler.HandleDebugMessage">handleDebugMessage</see> method.
+	/// </summary>
+	/// <param name="buffer">The input <see cref="Buffer"/></param>
+	/// <exception cref="System.Exception">if failed to handle the message</exception>
 	protected internal virtual void DoInvokeDebugMessageHandler(Buffer buffer) {
 		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
 		handler.HandleDebugMessage(this, buffer);
@@ -596,12 +576,9 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		listener.SessionPeerIdentificationReceived(this, version, extraLines);
 	}
 
-	/*
-	 * Sends a session event to all currently registered session listeners
-	 *
-	 * @param  event     The event to send
-	 * @throws Exception If any of the registered listeners threw an exception.
-	 */
+	/// <summary>Sends a session event to all currently registered session listeners</summary>
+	/// <param name="event">The event to send</param>
+	/// <exception cref="System.Exception">If any of the registered listeners threw an exception.</exception>
 	protected internal virtual void SignalSessionEvent(SessionListener.Event @event) {
 		try {
 			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
@@ -648,18 +625,17 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	/*
-	 * Method used while putting new keys into use that will resize the key used to initialize the cipher to the needed
-	 * length.
-	 *
-	 * @param  e         the key to resize
-	 * @param  kdfSize   the cipher key-derivation-factor (in bytes)
-	 * @param  hash      the hash algorithm
-	 * @param  k         the key exchange k parameter
-	 * @param  h         the key exchange h parameter
-	 * @return           the resized key
-	 * @throws Exception if a problem occur while resizing the key
-	 */
+	/// <summary>
+	/// Method used while putting new keys into use that will resize the key used to initialize the cipher to the needed
+	/// length.
+	/// </summary>
+	/// <param name="e">the key to resize</param>
+	/// <param name="kdfSize">the cipher key-derivation-factor (in bytes)</param>
+	/// <param name="hash">the hash algorithm</param>
+	/// <param name="k">the key exchange k parameter</param>
+	/// <param name="h">the key exchange h parameter</param>
+	/// <returns>the resized key</returns>
+	/// <exception cref="System.Exception">if a problem occur while resizing the key</exception>
 	protected internal virtual byte[] ResizeKey(byte[] e, int kdfSize, Digest hash, byte[] k, byte[] h) {
 		for (Buffer buffer = null; kdfSize > e.Length; buffer = BufferUtils.Clear<Buffer>(buffer)) {
 			if (buffer == null) {
@@ -678,10 +654,8 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		return e;
 	}
 
-	/*
-	 * @param  knownAddress Any externally set peer address - e.g., due to some proxy mechanism meta-data
-	 * @return              The external address if not {@code null} otherwise, the {@code IoSession} peer address
-	 */
+	/// <param name="knownAddress">Any externally set peer address - e.g., due to some proxy mechanism meta-data</param>
+	/// <returns>The external address if not <c>null</c> otherwise, the <c>IoSession</c> peer address</returns>
 	protected internal virtual SocketAddress ResolvePeerAddress(SocketAddress knownAddress) {
 		if (knownAddress != null) {
 			return knownAddress;
@@ -705,30 +679,28 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		return count;
 	}
 
-	/*
-	 * Resolves the identification to send to the peer session by consulting the associated {@link FactoryManager}. If a
-	 * value is set, then it is <U>appended</U> to the standard {@link SessionContext#DEFAULT_SSH_VERSION_PREFIX}.
-	 * Otherwise a default value is returned consisting of the prefix and the core artifact name + version in
-	 * <U>uppercase</U> - e.g.,' &quot;SSH-2.0-APACHE-SSHD-1.2.3.4&quot;
-	 *
-	 * @param  configPropName The property used to query the factory manager
-	 * @return                The resolved identification value
-	 */
+	/// <summary>
+	/// Resolves the identification to send to the peer session by consulting the associated <see cref="global::SshdSharp.Common.FactoryManager"/>. If a
+	/// value is set, then it is appended to the standard <see cref="SessionContext.DEFAULT_SSH_VERSION_PREFIX"/>.
+	/// Otherwise a default value is returned consisting of the prefix and the core artifact name + version in
+	/// uppercase - e.g.,' &quot;SSH-2.0-APACHE-SSHD-1.2.3.4&quot;
+	/// </summary>
+	/// <param name="configPropName">The property used to query the factory manager</param>
+	/// <returns>The resolved identification value</returns>
 	protected internal virtual string ResolveIdentificationString(string configPropName) {
 		global::SshdSharp.Common.FactoryManager manager = FactoryManager;
 		string ident = manager.GetString(configPropName);
 		return SessionContext.DEFAULT_SSH_VERSION_PREFIX + (GenericUtils.IsEmpty(Strings.Chars(ident)) ? manager.Version : ident);
 	}
 
-	/*
-	 * Send our identification.
-	 *
-	 * @param  version    our identification to send
-	 * @param  extraLines Extra lines to send - used only by server sessions
-	 * @return            {@link IoWriteFuture} that can be used to wait for notification that identification has been
-	 *                    send
-	 * @throws Exception  If failed to send the packet
-	 */
+	/// <summary>Send our identification.</summary>
+	/// <param name="version">our identification to send</param>
+	/// <param name="extraLines">Extra lines to send - used only by server sessions</param>
+	/// <returns>
+	/// <see cref="IoWriteFuture"/> that can be used to wait for notification that identification has been
+	///                    send
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to send the packet</exception>
 	protected internal virtual IoWriteFuture SendIdentification(string version, List<string> extraLines) {
 		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
 		IoWriteFuture future = (handler == null) ? null : handler.SendIdentification(this, version, extraLines);
@@ -751,17 +723,18 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		return networkSession.WriteBuffer(new ByteArrayBuffer(data));
 	}
 
-	/*
-	 * Read the remote identification from this buffer. If more data is needed, the buffer will be reset to its original
-	 * state and a {@code null} value will be returned. Else the identification string will be returned and the data
-	 * read will be consumed from the buffer.
-	 *
-	 * @param  buffer    the buffer containing the identification string
-	 * @param  server    {@code true} if it is called by the server session, {@code false} if by the client session
-	 * @return           A {@link List} of all received remote identification lines until the version line was read or
-	 *                   {@code null} if more data is needed. The identification line is the <U>last</U> one in the list
-	 * @throws Exception if malformed identification found
-	 */
+	/// <summary>
+	/// Read the remote identification from this buffer. If more data is needed, the buffer will be reset to its original
+	/// state and a <c>null</c> value will be returned. Else the identification string will be returned and the data
+	/// read will be consumed from the buffer.
+	/// </summary>
+	/// <param name="buffer">the buffer containing the identification string</param>
+	/// <param name="server"><c>true</c> if it is called by the server session, <c>false</c> if by the client session</param>
+	/// <returns>
+	/// A <c>List</c> of all received remote identification lines until the version line was read or
+	///                   <c>null</c> if more data is needed. The identification line is the last one in the list
+	/// </returns>
+	/// <exception cref="System.Exception">if malformed identification found</exception>
 	protected internal virtual List<string> DoReadIdentification(Buffer buffer, bool server) {
 		// See RFC 4253, section 4.2.
 		//
@@ -873,39 +846,36 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		return NamedResource.GetNames<KeyExchangeFactory>(ValidateUtils.CheckNotNullAndNotEmpty<KeyExchangeFactory, List<KeyExchangeFactory>>(KeyExchangeFactories, "No KEX factories"));
 	}
 
-	/*
-	 * Computes the list of available host key signature algorithms supported.
-	 *
-	 * @return                          A comma-separated list of all the signature protocols to be included in the
-	 *                                  proposal - {@code null}/empty if no proposal
-	 * @throws IOException              If failed to read/parse the keys data
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 * @see                             #getFactoryManager()
-	 * @see                             #resolveAvailableSignaturesProposal(FactoryManager)
-	 */
+	/// <summary>Computes the list of available host key signature algorithms supported.</summary>
+	/// <returns>
+	/// A comma-separated list of all the signature protocols to be included in the
+	///                                  proposal - <c>null</c>/empty if no proposal
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
+	/// <seealso cref="SessionHelper.FactoryManager"/>
+	/// <seealso cref="SessionHelper.ResolveAvailableSignaturesProposal"/>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	protected internal virtual string ResolveAvailableSignaturesProposal() {
 		return ResolveAvailableSignaturesProposal(FactoryManager);
 	}
 
-	/*
-	 * Computes the list of available host key signature algorithms supported.
-	 *
-	 * @param  manager                  The {@link FactoryManager}
-	 * @return                          A comma-separated list of all the signature protocols to be included in the
-	 *                                  proposal - {@code null}/empty if no proposal
-	 * @throws IOException              If failed to read/parse the keys data
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <summary>Computes the list of available host key signature algorithms supported.</summary>
+	/// <param name="manager">The <see cref="global::SshdSharp.Common.FactoryManager"/></param>
+	/// <returns>
+	/// A comma-separated list of all the signature protocols to be included in the
+	///                                  proposal - <c>null</c>/empty if no proposal
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	protected internal abstract string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager manager);
 
-	/*
-	 * Retrieves this side's initial proposal for KEX negotiation. If no proposal exists yet, one is created and passed
-	 * though the {@link KexExtensionHandler} and the {@link SessionListener} for customization, otherwise the
-	 * previously created proposal for the session is returned.
-	 *
-	 * @return           the proposal {@link Map}
-	 * @throws Exception when no proposal can be created
-	 */
+	/// <summary>
+	/// Retrieves this side's initial proposal for KEX negotiation. If no proposal exists yet, one is created and passed
+	/// though the <see cref="global::SshdSharp.Common.Kex.Extension.KexExtensionHandler"/> and the <see cref="SessionListener"/> for customization, otherwise the
+	/// previously created proposal for the session is returned.
+	/// </summary>
+	/// <value>the proposal <c>Map</c></value>
+	/// <exception cref="System.Exception">when no proposal can be created</exception>
 	protected internal virtual Map<KexProposalOption, string> KexProposal {
 		get {
 			if (initialKexProposal == null) {
@@ -932,13 +902,10 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	/*
-	 * Create our proposal for SSH negotiation
-	 *
-	 * @param  hostKeyTypes The comma-separated list of supported host key types
-	 * @return              The proposal {@link Map}
-	 * @throws IOException  If internal problem - e.g., KEX extensions negotiation issue
-	 */
+	/// <summary>Create our proposal for SSH negotiation</summary>
+	/// <param name="hostKeyTypes">The comma-separated list of supported host key types</param>
+	/// <returns>The proposal <c>Map</c></returns>
+	/// <exception cref="System.IO.IOException">If internal problem - e.g., KEX extensions negotiation issue</exception>
 	protected internal virtual Map<KexProposalOption, string> CreateProposal(string hostKeyTypes) {
 		Map<KexProposalOption, string> proposal = new EnumMap<KexProposalOption, string>(typeof(KexProposalOption));
 		string kexProposal = ResolveSessionKexProposal(hostKeyTypes);
@@ -1065,19 +1032,22 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		listener.SessionNegotiationEnd(this, c2sOptions, s2cOptions, negotiatedGuess, reason);
 	}
 
-	/*
-	 * Invoked by the session before encoding the buffer in order to make sure that it is at least of size
-	 * {@link SshConstants#SSH_PACKET_HEADER_LEN SSH_PACKET_HEADER_LEN}. This is required in order to efficiently handle
-	 * the encoding. If necessary, it re-allocates a new buffer and returns it instead.
-	 *
-	 * @param  cmd         The command stored in the buffer
-	 * @param  buffer      The original {@link Buffer} - assumed to be properly formatted and be of at least the
-	 *                     required minimum length.
-	 * @return             The adjusted {@link Buffer}. <B>Note:</B> users may use this method to totally alter the
-	 *                     contents of the buffer being sent but it is highly discouraged as it may have unexpected
-	 *                     results.
-	 * @throws IOException If failed to process the buffer
-	 */
+	/// <summary>
+	/// Invoked by the session before encoding the buffer in order to make sure that it is at least of size
+	/// <see cref="SshConstants.SSH_PACKET_HEADER_LEN">SSH_PACKET_HEADER_LEN</see>. This is required in order to efficiently handle
+	/// the encoding. If necessary, it re-allocates a new buffer and returns it instead.
+	/// </summary>
+	/// <param name="cmd">The command stored in the buffer</param>
+	/// <param name="buffer">
+	/// The original <see cref="Buffer"/> - assumed to be properly formatted and be of at least the
+	///                     required minimum length.
+	/// </param>
+	/// <returns>
+	/// The adjusted <see cref="Buffer"/>. Note: users may use this method to totally alter the
+	///                     contents of the buffer being sent but it is highly discouraged as it may have unexpected
+	///                     results.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to process the buffer</exception>
 	protected internal virtual Buffer PreProcessEncodeBuffer(int cmd, Buffer buffer) {
 		int curPos = buffer.Rpos();
 		if (curPos >= SshConstants.SSH_PACKET_HEADER_LEN) {
@@ -1176,12 +1146,11 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		listener.SessionDisconnect(this, code, msg, lang, initiator);
 	}
 
-	/*
-	 * Handle any exceptions that occurred on this session. The session will be closed and a disconnect packet will be
-	 * sent before if the given exception is an {@link SshException}.
-	 *
-	 * @param t the exception to process
-	 */
+	/// <summary>
+	/// Handle any exceptions that occurred on this session. The session will be closed and a disconnect packet will be
+	/// sent before if the given exception is an <see cref="SshException"/>.
+	/// </summary>
+	/// <param name="t">the exception to process</param>
 	public virtual void ExceptionCaught(System.Exception t) {
 		AbstractCloseable.State curState = state.Get();
 		// Ignore exceptions that happen while closing immediately

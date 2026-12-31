@@ -21,10 +21,7 @@ namespace SshdSharp.Sftp.Common.Extensions;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @param  <T> Parse result type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Parse result type</typeparam>
 public abstract class AbstractParser<T> : ExtensionParser<T> {
 	internal readonly string name;
 

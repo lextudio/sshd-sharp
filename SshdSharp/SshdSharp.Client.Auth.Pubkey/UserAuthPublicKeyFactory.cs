@@ -25,9 +25,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UserAuthPublicKeyFactory : AbstractUserAuthFactory, SignatureFactoriesManager {
 	public const string NAME = "publickey";
 

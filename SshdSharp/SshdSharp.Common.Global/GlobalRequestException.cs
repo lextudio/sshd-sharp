@@ -19,30 +19,29 @@
 namespace SshdSharp.Common.Global;
 
 using Sharpen;
+using GlobalRequestFuture = SshdSharp.Common.Future.GlobalRequestFuture;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * An exception that can be set on a {@link org.apache.sshd.common.future.GlobalRequestFuture} to indicate that the
- * server sent back a failure reply.
- */
+/// <summary>
+/// An exception that can be set on a <see cref="GlobalRequestFuture"/> to indicate that the
+/// server sent back a failure reply.
+/// </summary>
 public class GlobalRequestException : System.Exception {
 	private readonly int code;
 
-	/*
-	 * Creates a new {@link GlobalRequestException} with the given SSH message code.
-	 *
-	 * @param code SSH message code to set; normally {@link SshConstants#SSH_MSG_UNIMPLEMENTED} or
-	 *             {@link SshConstants#SSH_MSG_REQUEST_FAILURE}
-	 */
+	/// <summary>Creates a new <see cref="GlobalRequestException"/> with the given SSH message code.</summary>
+	/// <param name="code">
+	/// SSH message code to set; normally <see cref="SshConstants.SSH_MSG_UNIMPLEMENTED"/> or
+	///             <see cref="SshConstants.SSH_MSG_REQUEST_FAILURE"/>
+	/// </param>
 	public GlobalRequestException(int code) : base(SshConstants.GetCommandMessageName(code)) {
 		this.code = code;
 	}
 
-	/*
-	 * Retrieves the SSH message code.
-	 *
-	 * @return the code, normally {@link SshConstants#SSH_MSG_UNIMPLEMENTED} or
-	 *         {@link SshConstants#SSH_MSG_REQUEST_FAILURE}
-	 */
+	/// <summary>Retrieves the SSH message code.</summary>
+	/// <value>
+	/// the code, normally <see cref="SshConstants.SSH_MSG_UNIMPLEMENTED"/> or
+	///         <see cref="SshConstants.SSH_MSG_REQUEST_FAILURE"/>
+	/// </value>
 	public virtual int Code => code;
 }

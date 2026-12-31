@@ -20,47 +20,32 @@ namespace SshdSharp.Server;
 
 using Sharpen;
 
-/*
- * Callback used by the shell to notify the SSH server is has exited
- */
+/// <summary>Callback used by the shell to notify the SSH server is has exited</summary>
 public interface ExitCallback {
-	/*
-	 * Informs the SSH server that the shell has exited
-	 *
-	 * @param exitValue the exit value
-	 */
+	/// <summary>Informs the SSH server that the shell has exited</summary>
+	/// <param name="exitValue">the exit value</param>
 	void OnExit(int exitValue) {
 		OnExit(exitValue, false);
 	}
 
-	/*
-	 * Informs the SSH server that the shell has exited
-	 *
-	 * @param exitValue        the exit value
-	 * @param closeImmediately whether to also terminate the channel immediately or do a graceful close.
-	 */
+	/// <summary>Informs the SSH server that the shell has exited</summary>
+	/// <param name="exitValue">the exit value</param>
+	/// <param name="closeImmediately">whether to also terminate the channel immediately or do a graceful close.</param>
 	void OnExit(int exitValue, bool closeImmediately) {
 		OnExit(exitValue, "", closeImmediately);
 	}
 
-	/*
-	 * Informs the SSH client/server that the shell has exited
-	 *
-	 * @param exitValue   the exit value
-	 * @param exitMessage exit value description
-	 */
+	/// <summary>Informs the SSH client/server that the shell has exited</summary>
+	/// <param name="exitValue">the exit value</param>
+	/// <param name="exitMessage">exit value description</param>
 	void OnExit(int exitValue, string exitMessage) {
 		OnExit(exitValue, exitMessage, false);
 	}
 
-	/*
-	 *
-	 * Informs the SSH client/server that the shell has exited
-	 *
-	 * @param exitValue        the exit value
-	 * @param exitMessage      exit value description
-	 * @param closeImmediately whether to also terminate the channel immediately or do a graceful close.
-	 */
+	/// <summary>Informs the SSH client/server that the shell has exited</summary>
+	/// <param name="exitValue">the exit value</param>
+	/// <param name="exitMessage">exit value description</param>
+	/// <param name="closeImmediately">whether to also terminate the channel immediately or do a graceful close.</param>
 	void OnExit(int exitValue, string exitMessage, bool closeImmediately);
 }
 

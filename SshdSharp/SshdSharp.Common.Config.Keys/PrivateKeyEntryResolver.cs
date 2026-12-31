@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface PrivateKeyEntryResolver {
 	internal sealed class PrivateKeyEntryResolver_1 : PrivateKeyEntryResolver {
 		internal PrivateKeyEntryResolver_1() {
@@ -38,9 +35,7 @@ public interface PrivateKeyEntryResolver {
 		}
 	}
 
-	/*
-	 * A resolver that ignores all input
-	 */
+	/// <summary>A resolver that ignores all input</summary>
 	public static readonly PrivateKeyEntryResolver IGNORING = new PrivateKeyEntryResolver_1();
 
 	internal sealed class PrivateKeyEntryResolver_2 : PrivateKeyEntryResolver {
@@ -56,20 +51,18 @@ public interface PrivateKeyEntryResolver {
 		}
 	}
 
-	/*
-	 * A resolver that fails on all input
-	 */
+	/// <summary>A resolver that fails on all input</summary>
 	public static readonly PrivateKeyEntryResolver FAILING = new PrivateKeyEntryResolver_2();
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  keyType                  The {@code OpenSSH} reported key type
-	 * @param  keyData                  The {@code OpenSSH} encoded key data
-	 * @return                          The extracted {@link PrivateKey} - ignored if {@code null}
-	 * @throws IOException              If failed to parse the key data
-	 * @throws GeneralSecurityException If failed to generate the key
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="keyType">The <c>OpenSSH</c> reported key type</param>
+	/// <param name="keyData">The <c>OpenSSH</c> encoded key data</param>
+	/// <returns>The extracted <c>PrivateKey</c> - ignored if <c>null</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to parse the key data</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	PrivateKey Resolve(SessionContext session, string keyType, byte[] keyData);
 }
 

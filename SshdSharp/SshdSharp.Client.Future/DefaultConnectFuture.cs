@@ -24,22 +24,15 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 
-/*
- * A default implementation of {@link ConnectFuture}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of <see cref="ConnectFuture"/>.</summary>
 public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<ConnectFuture>, ConnectFuture {
 	public DefaultConnectFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	/*
-	 * {@inheritDoc}
-	 * <p>
-	 * If no {@link CancelOption}s are given, this behaves as if {@link CancelOption#CANCEL_ON_TIMEOUT} and
-	 * {@link CancelOption#CANCEL_ON_INTERRUPT} were set.
-	 * </p>
-	 */
+	/// <summary>
+	/// If no <see cref="CancelOption"/>s are given, this behaves as if <see cref="CancelOption.CANCEL_ON_TIMEOUT"/> and
+	/// <see cref="CancelOption.CANCEL_ON_INTERRUPT"/> were set.
+	/// </summary>
 	public override ConnectFuture Verify(long timeout, params CancelOption[] options) {
 		CancelOption[] cancellation = options;
 		if (GenericUtils.IsEmpty<CancelOption>(cancellation)) {

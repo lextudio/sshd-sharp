@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class IoWriteFutureImpl : AbstractIoWriteFuture {
 	private readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 

@@ -22,9 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SftpSubsystemEnvironment {
 	public const int LOWER_SFTP_IMPL = SftpConstants.SFTP_V3;
 

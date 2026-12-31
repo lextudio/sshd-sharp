@@ -21,12 +21,10 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Aggregates several {@link KeyIdentityProvider}-s into a single logical one that (lazily) exposes the keys from each
- * aggregated provider
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Aggregates several <see cref="KeyIdentityProvider"/>-s into a single logical one that (lazily) exposes the keys from each
+/// aggregated provider
+/// </summary>
 public class MultiKeyIdentityProvider : KeyIdentityProvider {
 	protected internal readonly Iterable<KeyIdentityProvider> providers;
 

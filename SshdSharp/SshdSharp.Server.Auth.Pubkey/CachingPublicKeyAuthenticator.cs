@@ -26,17 +26,15 @@ using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Caches the result per session - compensates for {@code OpenSSH} behavior where it sends 2 requests with the same key
- * (see {@code SSHD-300}).
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Caches the result per session - compensates for <c>OpenSSH</c> behavior where it sends 2 requests with the same key
+/// (see <c>SSHD-300</c>).
+/// </summary>
 public class CachingPublicKeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
-	/*
-	 * The {@link org.apache.sshd.common.AttributeRepository.AttributeKey AttributeKey} used to store the cached
-	 * authentication results on the session instance
-	 */
+	/// <summary>
+	/// The <see cref="AttributeRepository.AttributeKey{T}">AttributeKey</see> used to store the cached
+	/// authentication results on the session instance
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<Map<PublicKey, bool?>> CACHE_ATTRIBUTE = new AttributeRepository.AttributeKey<Map<PublicKey, bool?>>();
 
 	protected internal readonly PublickeyAuthenticator authenticator;

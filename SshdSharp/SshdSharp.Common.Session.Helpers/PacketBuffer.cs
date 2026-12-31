@@ -21,9 +21,7 @@ namespace SshdSharp.Common.Session.Helpers;
 using Sharpen;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 
-/*
- * A {@link ByteArrayBuffer} that will be prepared with the SSH header (5 bytes).
- */
+/// <summary>A <see cref="ByteArrayBuffer"/> that will be prepared with the SSH header (5 bytes).</summary>
 public class PacketBuffer : ByteArrayBuffer {
 	public PacketBuffer() {
 	}

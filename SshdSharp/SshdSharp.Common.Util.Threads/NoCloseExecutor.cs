@@ -23,12 +23,10 @@ using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Wraps an {@link ExecutorService} as a {@link CloseableExecutorService} and avoids calling its {@code shutdown}
- * methods when the wrapper is shut down
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Wraps an <c>ExecutorService</c> as a <see cref="CloseableExecutorService"/> and avoids calling its <c>shutdown</c>
+/// methods when the wrapper is shut down
+/// </summary>
 public class NoCloseExecutor : CloseableExecutorService {
 	protected internal readonly ExecutorService executor;
 

@@ -22,68 +22,67 @@ using Sharpen;
 using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoServiceEventListener : SshdEventListener {
-	/*
-	 * Called when a new connection has been created to a remote peer - <u>before</u> it was converted into a session
-	 *
-	 * @param  connector   The {@link IoConnector} through which the connection was established
-	 * @param  local       The local connection endpoint
-	 * @param  context     An optional &quot;context&quot; provided by the user when connection was requested
-	 * @param  remote      The remote connection endpoint
-	 * @throws IOException If failed to handle the event - in which case connection will be aborted
-	 */
+	/// <summary>
+	/// Called when a new connection has been created to a remote peer - before it was converted into a session
+	/// </summary>
+	/// <param name="connector">The <see cref="IoConnector"/> through which the connection was established</param>
+	/// <param name="local">The local connection endpoint</param>
+	/// <param name="context">An optional &quot;context&quot; provided by the user when connection was requested</param>
+	/// <param name="remote">The remote connection endpoint</param>
+	/// <exception cref="System.IO.IOException">If failed to handle the event - in which case connection will be aborted</exception>
 	void ConnectionEstablished(IoConnector connector, SocketAddress local, AttributeRepository context, SocketAddress remote) {
 		// Do nothing
 	}
 
-	/*
-	 * Called when a previously established connection has been abnormally terminated before it could be turned into a
-	 * session
-	 *
-	 * @param  connector   The {@link IoConnector} through which the connection was established
-	 * @param  local       The local connection endpoint
-	 * @param  context     An optional &quot;context&quot; provided by the user when connection was requested
-	 * @param  remote      The remote connection endpoint
-	 * @param  reason      The reason for aborting - may be an exception thrown by
-	 *                     {@link #connectionEstablished(IoConnector, SocketAddress, AttributeRepository, SocketAddress)
-	 *                     connectionEstablished}
-	 * @throws IOException If failed to handle the event - the exception is logged but does not prevent further
-	 *                     connections from being accepted
-	 */
+	/// <summary>
+	/// Called when a previously established connection has been abnormally terminated before it could be turned into a
+	/// session
+	/// </summary>
+	/// <param name="connector">The <see cref="IoConnector"/> through which the connection was established</param>
+	/// <param name="local">The local connection endpoint</param>
+	/// <param name="context">An optional &quot;context&quot; provided by the user when connection was requested</param>
+	/// <param name="remote">The remote connection endpoint</param>
+	/// <param name="reason">
+	/// The reason for aborting - may be an exception thrown by
+	///                     <see cref="IoServiceEventListener.ConnectionEstablished">connectionEstablished</see>
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to handle the event - the exception is logged but does not prevent further
+	///                     connections from being accepted
+	/// </exception>
 	void AbortEstablishedConnection(IoConnector connector, SocketAddress local, AttributeRepository context, SocketAddress remote, System.Exception reason) {
 		// Do nothing
 	}
 
-	/*
-	 * Called when a new connection has been accepted from a remote peer - <u>before</u> it was converted into a session
-	 *
-	 * @param  acceptor    The {@link IoAcceptor} through which the connection was accepted
-	 * @param  local       The local connection endpoint
-	 * @param  remote      The remote connection endpoint
-	 * @param  service     The service listen endpoint through which the connection was accepted
-	 * @throws IOException If failed to handle the event - in which case connection will be aborted
-	 */
+	/// <summary>
+	/// Called when a new connection has been accepted from a remote peer - before it was converted into a session
+	/// </summary>
+	/// <param name="acceptor">The <see cref="IoAcceptor"/> through which the connection was accepted</param>
+	/// <param name="local">The local connection endpoint</param>
+	/// <param name="remote">The remote connection endpoint</param>
+	/// <param name="service">The service listen endpoint through which the connection was accepted</param>
+	/// <exception cref="System.IO.IOException">If failed to handle the event - in which case connection will be aborted</exception>
 	void ConnectionAccepted(IoAcceptor acceptor, SocketAddress local, SocketAddress remote, SocketAddress service) {
 		// Do nothing
 	}
 
-	/*
-	 * Called when a previously accepted connection has been abnormally terminated before it could be turned into a
-	 * session
-	 *
-	 * @param  acceptor    The {@link IoAcceptor} through which the connection was accepted
-	 * @param  local       The local connection endpoint
-	 * @param  remote      The remote connection endpoint
-	 * @param  service     The service listen endpoint through which the connection was accepted
-	 * @param  reason      The reason for aborting - may be an exception thrown by
-	 *                     {@link #connectionAccepted(IoAcceptor, SocketAddress, SocketAddress, SocketAddress)
-	 *                     connectionAccepted}
-	 * @throws IOException If failed to handle the event - the exception is logged but does not prevent further
-	 *                     connections from being accepted
-	 */
+	/// <summary>
+	/// Called when a previously accepted connection has been abnormally terminated before it could be turned into a
+	/// session
+	/// </summary>
+	/// <param name="acceptor">The <see cref="IoAcceptor"/> through which the connection was accepted</param>
+	/// <param name="local">The local connection endpoint</param>
+	/// <param name="remote">The remote connection endpoint</param>
+	/// <param name="service">The service listen endpoint through which the connection was accepted</param>
+	/// <param name="reason">
+	/// The reason for aborting - may be an exception thrown by
+	///                     <see cref="IoServiceEventListener.ConnectionAccepted">connectionAccepted</see>
+	/// </param>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to handle the event - the exception is logged but does not prevent further
+	///                     connections from being accepted
+	/// </exception>
 	void AbortAcceptedConnection(IoAcceptor acceptor, SocketAddress local, SocketAddress remote, SocketAddress service, System.Exception reason) {
 		// Do nothing
 	}

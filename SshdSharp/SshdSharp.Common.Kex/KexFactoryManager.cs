@@ -34,24 +34,14 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Holds KEX negotiation stage configuration
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Holds KEX negotiation stage configuration</summary>
 public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHandlerManager {
-	/*
-	 * Retrieve the list of named factories for <code>KeyExchange</code>.
-	 *
-	 * @return a list of named <code>KeyExchange</code> factories, never {@code null}
-	 */
+	/// <summary>Retrieve the list of named factories for <c>KeyExchange</c>.</summary>
+	/// <value>a list of named <c>KeyExchange</c> factories, never <c>null</c></value>
 	List<KeyExchangeFactory> KeyExchangeFactories { get; set; }
 
-	/*
-	 * Retrieve the list of named factories for <code>Cipher</code>.
-	 *
-	 * @return a list of named <code>Cipher</code> factories, never {@code null}
-	 */
+	/// <summary>Retrieve the list of named factories for <c>Cipher</c>.</summary>
+	/// <value>a list of named <c>Cipher</c> factories, never <c>null</c></value>
 	List<global::SshdSharp.Common.NamedFactory<Cipher>> CipherFactories { get; set; }
 
 	string CipherFactoriesNameList {
@@ -77,11 +67,8 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 		CipherFactories = factories;
 	}
 
-	/*
-	 * Retrieve the list of named factories for <code>Compression</code>.
-	 *
-	 * @return a list of named <code>Compression</code> factories, never {@code null}
-	 */
+	/// <summary>Retrieve the list of named factories for <c>Compression</c>.</summary>
+	/// <value>a list of named <c>Compression</c> factories, never <c>null</c></value>
 	List<global::SshdSharp.Common.NamedFactory<Compression>> CompressionFactories { get; set; }
 
 	string CompressionFactoriesNameList {
@@ -107,11 +94,8 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 		CompressionFactories = factories;
 	}
 
-	/*
-	 * Retrieve the list of named factories for <code>Mac</code>.
-	 *
-	 * @return a list of named <code>Mac</code> factories, never {@code null}
-	 */
+	/// <summary>Retrieve the list of named factories for <c>Mac</c>.</summary>
+	/// <value>a list of named <c>Mac</c> factories, never <c>null</c></value>
 	List<global::SshdSharp.Common.NamedFactory<Mac>> MacFactories { get; set; }
 
 	string MacFactoriesNameList {

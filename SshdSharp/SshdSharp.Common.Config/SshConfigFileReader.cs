@@ -31,6 +31,7 @@ using Compression = SshdSharp.Common.Compression.Compression;
 using CompressionFactory = SshdSharp.Common.Compression.CompressionFactory;
 using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using Mac = SshdSharp.Common.Mac.Mac;
 using MacFactory = SshdSharp.Common.Mac.MacFactory;
@@ -39,103 +40,104 @@ using Signature = SshdSharp.Common.Signature.Signature;
 using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Reads and interprets some useful configurations from an OpenSSH configuration file.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&sektion=5">ssh_config(5)</a>
- */
+/// <summary>Reads and interprets some useful configurations from an OpenSSH configuration file.</summary>
+/// <seealso href="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&amp;sektion=5"/>
 public sealed class SshConfigFileReader {
 	private SshConfigFileReader() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * @param  props The {@link PropertyResolver} - ignored if {@code null}/empty
-	 * @return       A {@code ParseResult} of all the {@link NamedFactory}-ies whose name appears in the string and
-	 *               represent a built-in cipher. Any unknown name is <U>ignored</U>. The order of the returned result
-	 *               is the same as the original order - bar the unknown ciphers. <B>Note:</B> it is up to caller to
-	 *               ensure that the lists do not contain duplicates
-	 * @see          ConfigFileReaderSupport#CIPHERS_CONFIG_PROP CIPHERS_CONFIG_PROP
-	 * @see          BuiltinCiphers#parseCiphersList(String)
-	 */
+	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <c>ParseResult</c> of all the <see cref="global::SshdSharp.Common.NamedFactory{T}"/>-ies whose name appears in the string and
+	///               represent a built-in cipher. Any unknown name is ignored. The order of the returned result
+	///               is the same as the original order - bar the unknown ciphers. Note: it is up to caller to
+	///               ensure that the lists do not contain duplicates
+	/// </returns>
+	/// <seealso cref="ConfigFileReaderSupport.CIPHERS_CONFIG_PROP"/>
+	/// <seealso cref="BuiltinCiphers.ParseCiphersList"/>
 	public static BuiltinCiphers.ParseResult GetCiphers(PropertyResolver props) {
 		return BuiltinCiphers.ParseCiphersList((props == null) ? null : props.GetString(ConfigFileReaderSupport.CIPHERS_CONFIG_PROP));
 	}
 
-	/*
-	 * @param  props The {@link PropertyResolver} - ignored if {@code null}/empty
-	 * @return       A {@code ParseResult} of all the {@link NamedFactory}-ies whose name appears in the string and
-	 *               represent a built-in MAC. Any unknown name is <U>ignored</U>. The order of the returned result is
-	 *               the same as the original order - bar the unknown MACs. <B>Note:</B> it is up to caller to ensure
-	 *               that the list does not contain duplicates
-	 * @see          ConfigFileReaderSupport#MACS_CONFIG_PROP MACS_CONFIG_PROP
-	 * @see          BuiltinMacs#parseMacsList(String)
-	 */
+	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <c>ParseResult</c> of all the <see cref="global::SshdSharp.Common.NamedFactory{T}"/>-ies whose name appears in the string and
+	///               represent a built-in MAC. Any unknown name is ignored. The order of the returned result is
+	///               the same as the original order - bar the unknown MACs. Note: it is up to caller to ensure
+	///               that the list does not contain duplicates
+	/// </returns>
+	/// <seealso cref="ConfigFileReaderSupport.MACS_CONFIG_PROP"/>
+	/// <seealso cref="BuiltinMacs.ParseMacsList"/>
 	public static BuiltinMacs.ParseResult GetMacs(PropertyResolver props) {
 		return BuiltinMacs.ParseMacsList((props == null) ? null : props.GetString(ConfigFileReaderSupport.MACS_CONFIG_PROP));
 	}
 
-	/*
-	 * @param  props The {@link PropertyResolver} - ignored if {@code null}/empty
-	 * @return       A {@code ParseResult} of all the {@link NamedFactory} whose name appears in the string and
-	 *               represent a built-in signature. Any unknown name is <U>ignored</U>. The order of the returned
-	 *               result is the same as the original order - bar the unknown signatures. <B>Note:</B> it is up to
-	 *               caller to ensure that the list does not contain duplicates
-	 * @see          ConfigFileReaderSupport#HOST_KEY_ALGORITHMS_CONFIG_PROP HOST_KEY_ALGORITHMS_CONFIG_PROP
-	 * @see          BuiltinSignatures#parseSignatureList(String)
-	 */
+	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <c>ParseResult</c> of all the <see cref="global::SshdSharp.Common.NamedFactory{T}"/> whose name appears in the string and
+	///               represent a built-in signature. Any unknown name is ignored. The order of the returned
+	///               result is the same as the original order - bar the unknown signatures. Note: it is up to
+	///               caller to ensure that the list does not contain duplicates
+	/// </returns>
+	/// <seealso cref="ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP"/>
+	/// <seealso cref="BuiltinSignatures.ParseSignatureList"/>
 	public static BuiltinSignatures.ParseResult GetSignatures(PropertyResolver props) {
 		return BuiltinSignatures.ParseSignatureList((props == null) ? null : props.GetString(ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP));
 	}
 
-	/*
-	 * @param  props The {@link PropertyResolver} - ignored if {@code null}/empty
-	 * @return       A {@code ParseResult} of all the {@link DHFactory}-ies whose name appears in the string and
-	 *               represent a built-in value. Any unknown name is <U>ignored</U>. The order of the returned result is
-	 *               the same as the original order - bar the unknown ones. <B>Note:</B> it is up to caller to ensure
-	 *               that the list does not contain duplicates
-	 * @see          ConfigFileReaderSupport#KEX_ALGORITHMS_CONFIG_PROP KEX_ALGORITHMS_CONFIG_PROP
-	 * @see          BuiltinDHFactories#parseDHFactoriesList(String)
-	 */
+	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <c>ParseResult</c> of all the <see cref="DHFactory"/>-ies whose name appears in the string and
+	///               represent a built-in value. Any unknown name is ignored. The order of the returned result is
+	///               the same as the original order - bar the unknown ones. Note: it is up to caller to ensure
+	///               that the list does not contain duplicates
+	/// </returns>
+	/// <seealso cref="ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP"/>
+	/// <seealso cref="BuiltinDHFactories.ParseDHFactoriesList"/>
 	public static BuiltinDHFactories.ParseResult GetKexFactories(PropertyResolver props) {
 		return BuiltinDHFactories.ParseDHFactoriesList((props == null) ? null : props.GetString(ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP));
 	}
 
-	/*
-	 * @param  props The {@link PropertyResolver} - ignored if {@code null}/empty
-	 * @return       The matching {@link NamedFactory} for the configured value. {@code null} if no configuration or
-	 *               unknown name specified
-	 * @see          ConfigFileReaderSupport#COMPRESSION_PROP COMPRESSION_PROP
-	 */
+	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the configured value. <c>null</c> if no configuration or
+	///               unknown name specified
+	/// </returns>
+	/// <seealso cref="ConfigFileReaderSupport.COMPRESSION_PROP"/>
 	public static CompressionFactory GetCompression(PropertyResolver props) {
 		return CompressionConfigValue.FromName((props == null) ? null : props.GetString(ConfigFileReaderSupport.COMPRESSION_PROP));
 	}
 
-	/*
-	 * <P>
-	 * Configures an {@link AbstractFactoryManager} with the values read from some configuration. Currently it
-	 * configures:
-	 * </P>
-	 * <UL>
-	 * <LI>The {@link Cipher}s - via the {@link ConfigFileReaderSupport#CIPHERS_CONFIG_PROP}</LI>
-	 * <LI>The {@link Mac}s - via the {@link ConfigFileReaderSupport#MACS_CONFIG_PROP}</LI>
-	 * <LI>The {@link Signature}s - via the {@link ConfigFileReaderSupport#HOST_KEY_ALGORITHMS_CONFIG_PROP}</LI>
-	 * <LI>The {@link Compression} - via the {@link ConfigFileReaderSupport#COMPRESSION_PROP}</LI>
-	 * </UL>
-	 *
-	 * @param  <M>               The generic factory manager
-	 * @param  manager           The {@link AbstractFactoryManager} to configure
-	 * @param  props             The {@link PropertyResolver} to use for configuration - <B>Note:</B> if any known
-	 *                           configuration value has a default and does not appear in the properties, the default is
-	 *                           used
-	 * @param  lenient           If {@code true} then any unknown configuration values are ignored. Otherwise an
-	 *                           {@link IllegalArgumentException} is thrown
-	 * @param  ignoreUnsupported filter out unsupported configuration values (e.g., ciphers, key exchanges, etc..).
-	 *                           <B>Note:</B> if after filtering out all the unknown or unsupported values there is an
-	 *                           empty configuration exception is thrown
-	 * @return                   The configured manager
-	 */
+	/// <summary>
+	/// Configures an <see cref="AbstractFactoryManager"/> with the values read from some configuration. Currently it
+	/// configures:
+	/// </summary>
+	/// <typeparam name="M">The generic factory manager</typeparam>
+	/// <param name="manager">The <see cref="AbstractFactoryManager"/> to configure</param>
+	/// <param name="props">
+	/// The <see cref="PropertyResolver"/> to use for configuration - Note: if any known
+	///                           configuration value has a default and does not appear in the properties, the default is
+	///                           used
+	/// </param>
+	/// <param name="lenient">
+	/// If <c>true</c> then any unknown configuration values are ignored. Otherwise an
+	///                           <see cref="System.ArgumentException"/> is thrown
+	/// </param>
+	/// <param name="ignoreUnsupported">
+	/// filter out unsupported configuration values (e.g., ciphers, key exchanges, etc..).
+	///                           Note: if after filtering out all the unknown or unsupported values there is an
+	///                           empty configuration exception is thrown
+	/// </param>
+	/// <returns>The configured manager</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>The <see cref="Cipher"/>s - via the <see cref="ConfigFileReaderSupport.CIPHERS_CONFIG_PROP"/></description></item>
+	/// <item><description>The <see cref="Mac"/>s - via the <see cref="ConfigFileReaderSupport.MACS_CONFIG_PROP"/></description></item>
+	/// <item><description>The <see cref="Signature"/>s - via the <see cref="ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP"/></description></item>
+	/// <item><description>The <see cref="Compression"/> - via the <see cref="ConfigFileReaderSupport.COMPRESSION_PROP"/></description></item>
+	/// </list>
+	/// </remarks>
 	public static M Configure<M>(M manager, PropertyResolver props, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		ConfigureCiphers<M>(manager, props, lenient, ignoreUnsupported);
 		ConfigureSignatures<M>(manager, props, lenient, ignoreUnsupported);
@@ -198,20 +200,24 @@ public sealed class SshConfigFileReader {
 		return manager;
 	}
 
-	/*
-	 * @param  <M>               The generic factory manager
-	 * @param  manager           The {@link AbstractFactoryManager} to set up (may not be {@code null})
-	 * @param  props             The (non-{@code null}) {@link PropertyResolver} containing the configuration
-	 * @param  lenient           If {@code true} then any unknown/unsupported configuration values are ignored.
-	 *                           Otherwise an {@link IllegalArgumentException} is thrown
-	 * @param  xformer           A {@link Function} to convert the configured {@link DHFactory}-ies to
-	 *                           {@link NamedFactory}-ies of {@link KeyExchange}
-	 * @param  ignoreUnsupported Filter out any un-supported configurations - <B>Note:</B> if after ignoring the unknown
-	 *                           and un-supported values the result is an empty list of factories and exception is
-	 *                           thrown
-	 * @return                   The configured manager
-	 * @see                      ConfigFileReaderSupport#KEX_ALGORITHMS_CONFIG_PROP KEX_ALGORITHMS_CONFIG_PROP
-	 */
+	/// <typeparam name="M">The generic factory manager</typeparam>
+	/// <param name="manager">The <see cref="AbstractFactoryManager"/> to set up (may not be <c>null</c>)</param>
+	/// <param name="props">The (non-<c>null</c>) <see cref="PropertyResolver"/> containing the configuration</param>
+	/// <param name="lenient">
+	/// If <c>true</c> then any unknown/unsupported configuration values are ignored.
+	///                           Otherwise an <see cref="System.ArgumentException"/> is thrown
+	/// </param>
+	/// <param name="xformer">
+	/// A <c>Function</c> to convert the configured <see cref="DHFactory"/>-ies to
+	///                           <see cref="global::SshdSharp.Common.NamedFactory{T}"/>-ies of <see cref="KeyExchange"/>
+	/// </param>
+	/// <param name="ignoreUnsupported">
+	/// Filter out any un-supported configurations - Note: if after ignoring the unknown
+	///                           and un-supported values the result is an empty list of factories and exception is
+	///                           thrown
+	/// </param>
+	/// <returns>The configured manager</returns>
+	/// <seealso cref="ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP"/>
 	public static M ConfigureKeyExchanges<M>(M manager, PropertyResolver props, bool lenient, Function<DHFactory, KeyExchangeFactory> xformer, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<PropertyResolver>(props, "No properties to configure");
 		return ConfigureKeyExchanges<M>(manager, props.GetString(ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP), lenient, xformer, ignoreUnsupported);
@@ -231,17 +237,16 @@ public sealed class SshConfigFileReader {
 		return manager;
 	}
 
-	/*
-	 * Configure the factory manager using one of the known {@link CompressionConfigValue}s.
-	 *
-	 * @param  <M>               The generic factory manager
-	 * @param  manager           The {@link AbstractFactoryManager} to configure
-	 * @param  props             The configuration {@link Properties}
-	 * @param  lenient           If {@code true} and an unknown value is provided then it is ignored
-	 * @param  ignoreUnsupported If {@code false} then check if the compression is currently supported before setting it
-	 * @return                   The configured manager - <B>Note:</B> if the result of filtering due to lenient mode or
-	 *                           ignored unsupported value is empty then no factories are set
-	 */
+	/// <summary>Configure the factory manager using one of the known <see cref="CompressionConfigValue"/>s.</summary>
+	/// <typeparam name="M">The generic factory manager</typeparam>
+	/// <param name="manager">The <see cref="AbstractFactoryManager"/> to configure</param>
+	/// <param name="props">The configuration <c>Properties</c></param>
+	/// <param name="lenient">If <c>true</c> and an unknown value is provided then it is ignored</param>
+	/// <param name="ignoreUnsupported">If <c>false</c> then check if the compression is currently supported before setting it</param>
+	/// <returns>
+	/// The configured manager - Note: if the result of filtering due to lenient mode or
+	///                           ignored unsupported value is empty then no factories are set
+	/// </returns>
 	public static M ConfigureCompression<M>(M manager, PropertyResolver props, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<M>(manager, "No manager to configure");
 		Objects.RequireNonNull<PropertyResolver>(props, "No properties to configure");

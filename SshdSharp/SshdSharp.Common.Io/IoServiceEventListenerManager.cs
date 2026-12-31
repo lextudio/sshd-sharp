@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoServiceEventListenerManager {
 	global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener { get; set; }
 }

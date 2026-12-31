@@ -22,40 +22,33 @@ using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Interface used by the ssh client to communicate with the end user.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc4256">RFC 4256</A>
- */
+/// <summary>Interface used by the ssh client to communicate with the end user.</summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4256"/>
 public interface UserInteraction {
-	/*
-	 * Whether to auto-detect password challenge prompt
-	 *
-	 * @see #INTERACTIVE_PASSWORD_PROMPT
-	 * @see #CHECK_INTERACTIVE_PASSWORD_DELIM
-	 */
+	/// <summary>Whether to auto-detect password challenge prompt</summary>
+	/// <seealso cref="UserInteraction.INTERACTIVE_PASSWORD_PROMPT"/>
+	/// <seealso cref="UserInteraction.CHECK_INTERACTIVE_PASSWORD_DELIM"/>
 	public const string AUTO_DETECT_PASSWORD_PROMPT = "user-interaction-auto-detect-password-prompt";
 
-	/* Default value for {@value #AUTO_DETECT_PASSWORD_PROMPT} */
+	/// <summary>Default value for <c>#AUTO_DETECT_PASSWORD_PROMPT</c></summary>
 	public const bool DEFAULT_AUTO_DETECT_PASSWORD_PROMPT = true;
 
-	/*
-	 * Comma separated list of values used to detect request for a password in interactive mode. <B>Note:</B> the
-	 * matched prompt is assumed to be <U>lowercase</U>.
-	 */
+	/// <summary>
+	/// Comma separated list of values used to detect request for a password in interactive mode. Note: the
+	/// matched prompt is assumed to be lowercase.
+	/// </summary>
 	public const string INTERACTIVE_PASSWORD_PROMPT = "user-interaction-password-prompt";
 
-	/* Default value for {@value #INTERACTIVE_PASSWORD_PROMPT} */
+	/// <summary>Default value for <c>#INTERACTIVE_PASSWORD_PROMPT</c></summary>
 	public const string DEFAULT_INTERACTIVE_PASSWORD_PROMPT = "password";
 
-	/*
-	 * If password prompt detected then check it ends with <U>any</U> of the comma separated list of these values. Use
-	 * &quot;none&quot; to disable this extra check. <B>Note:</B> the matched prompt is assumed to be <U>lowercase</U>.
-	 */
+	/// <summary>
+	/// If password prompt detected then check it ends with any of the comma separated list of these values. Use
+	/// &quot;none&quot; to disable this extra check. Note: the matched prompt is assumed to be lowercase.
+	/// </summary>
 	public const string CHECK_INTERACTIVE_PASSWORD_DELIM = "user-interaction-check-password-delimiter";
 
-	/* Default value of {@value #CHECK_INTERACTIVE_PASSWORD_DELIM} */
+	/// <summary>Default value of <c>#CHECK_INTERACTIVE_PASSWORD_DELIM</c></summary>
 	public const string DEFAULT_CHECK_INTERACTIVE_PASSWORD_DELIM = ":";
 
 	internal sealed class UserInteraction_1 : UserInteraction {
@@ -79,98 +72,83 @@ public interface UserInteraction {
 		}
 	}
 
-	/*
-	 * A useful &quot;placeholder&quot; that indicates that no interaction is expected. <B>Note:</B> throws
-	 * {@link IllegalStateException} is any of the interaction methods is called
-	 */
+	/// <summary>
+	/// A useful &quot;placeholder&quot; that indicates that no interaction is expected. Note: throws
+	/// <see cref="System.InvalidOperationException"/> is any of the interaction methods is called
+	/// </summary>
 	public static readonly UserInteraction NONE = new UserInteraction_1();
 
-	/*
-	 * @param  session The {@link ClientSession}
-	 * @return         {@code true} if user interaction allowed for this session (default)
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <returns><c>true</c> if user interaction allowed for this session (default)</returns>
 	bool IsInteractionAllowed(ClientSession session) {
 		return true;
 	}
 
-	/*
-	 * Called if the server sent any extra information beyond the standard version line
-	 *
-	 * @param session The {@link ClientSession} through which this information was received
-	 * @param lines   The sent extra lines - <U>without</U> the server version
-	 * @see           <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2</A>
-	 */
+	/// <summary>Called if the server sent any extra information beyond the standard version line</summary>
+	/// <param name="session">The <see cref="ClientSession"/> through which this information was received</param>
+	/// <param name="lines">The sent extra lines - without the server version</param>
 	void ServerVersionInfo(ClientSession session, List<string> lines) {
 		// do nothing
 	}
 
-	/*
-	 * Displays the welcome banner to the user.
-	 *
-	 * @param session The {@link ClientSession} through which the banner was received
-	 * @param banner  The welcome banner
-	 * @param lang    The banner language code - may be empty
-	 */
+	/// <summary>Displays the welcome banner to the user.</summary>
+	/// <param name="session">The <see cref="ClientSession"/> through which the banner was received</param>
+	/// <param name="banner">The welcome banner</param>
+	/// <param name="lang">The banner language code - may be empty</param>
 	void Welcome(ClientSession session, string banner, string lang) {
 		// do nothing
 	}
 
-	/*
-	 * Invoked when &quot;keyboard-interactive&quot; authentication mechanism is used in order to provide responses for
-	 * the server's challenges (a.k.a. prompts)
-	 *
-	 * @param  session     The {@link ClientSession} through which the request was received
-	 * @param  name        The interaction name (may be empty)
-	 * @param  instruction The instruction (may be empty)
-	 * @param  lang        The language for the data (may be empty)
-	 * @param  prompt      The prompts to be displayed (may be empty)
-	 * @param  echo        For each prompt whether to echo the user's response
-	 * @return             The replies - <B>Note:</B> the protocol states that the number of replies should be
-	 *                     <U>exactly</U> the same as the number of prompts, however we do not enforce it since it is
-	 *                     defined as the <U>server's</U> job to check and manage this violation.
-	 */
+	/// <summary>
+	/// Invoked when &quot;keyboard-interactive&quot; authentication mechanism is used in order to provide responses for
+	/// the server's challenges (a.k.a. prompts)
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <param name="name">The interaction name (may be empty)</param>
+	/// <param name="instruction">The instruction (may be empty)</param>
+	/// <param name="lang">The language for the data (may be empty)</param>
+	/// <param name="prompt">The prompts to be displayed (may be empty)</param>
+	/// <param name="echo">For each prompt whether to echo the user's response</param>
+	/// <returns>
+	/// The replies - Note: the protocol states that the number of replies should be
+	///                     exactly the same as the number of prompts, however we do not enforce it since it is
+	///                     defined as the server's job to check and manage this violation.
+	/// </returns>
 	string[] Interactive(ClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo);
 
-	/*
-	 * Invoked when the server returns an {@code SSH_MSG_USERAUTH_PASSWD_CHANGEREQ} response indicating that the
-	 * password should be changed - e.g., expired or not strong enough (as per the server's policy).
-	 *
-	 * @param  session The {@link ClientSession} through which the request was received
-	 * @param  prompt  The server's prompt (may be empty)
-	 * @param  lang    The prompt's language (may be empty)
-	 * @return         The password to use - if {@code null}/empty then no updated password was provided - thus failing
-	 *                 the authentication via passwords (<B>Note:</B> authentication might still succeed via some other
-	 *                 means - be it other passwords, public keys, etc...)
-	 */
+	/// <summary>
+	/// Invoked when the server returns an <c>SSH_MSG_USERAUTH_PASSWD_CHANGEREQ</c> response indicating that the
+	/// password should be changed - e.g., expired or not strong enough (as per the server's policy).
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <param name="prompt">The server's prompt (may be empty)</param>
+	/// <param name="lang">The prompt's language (may be empty)</param>
+	/// <returns>
+	/// The password to use - if <c>null</c>/empty then no updated password was provided - thus failing
+	///                 the authentication via passwords (Note: authentication might still succeed via some other
+	///                 means - be it other passwords, public keys, etc...)
+	/// </returns>
 	string GetUpdatedPassword(ClientSession session, string prompt, string lang);
 
-	/*
-	 * Invoked during password authentication when no more pre-registered passwords are available
-	 *
-	 * @param  session   The {@link ClientSession} through which the request was received
-	 * @return           The password to use - {@code null} signals no more passwords available
-	 * @throws Exception if failed to handle the request - <B>Note:</B> may cause session termination
-	 */
+	/// <summary>Invoked during password authentication when no more pre-registered passwords are available</summary>
+	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <returns>The password to use - <c>null</c> signals no more passwords available</returns>
+	/// <exception cref="System.Exception">if failed to handle the request - Note: may cause session termination</exception>
 	string ResolveAuthPasswordAttempt(ClientSession session) {
 		return null;
 	}
 
-	/*
-	 * Invoked during public key authentication when no more pre-registered keys are available
-	 *
-	 * @param  session   The {@link ClientSession} through which the request was received
-	 * @return           The {@link KeyPair} to use - {@code null} signals no more keys available
-	 * @throws Exception if failed to handle the request - <B>Note:</B> may cause session termination
-	 */
+	/// <summary>Invoked during public key authentication when no more pre-registered keys are available</summary>
+	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <returns>The <c>KeyPair</c> to use - <c>null</c> signals no more keys available</returns>
+	/// <exception cref="System.Exception">if failed to handle the request - Note: may cause session termination</exception>
 	KeyPair ResolveAuthPublicKeyIdentityAttempt(ClientSession session) {
 		return null;
 	}
 
-	/*
-	 * @param  prompt     The user interaction prompt
-	 * @param  tokensList A comma-separated list of tokens whose <U>last</U> index is prompt is sought.
-	 * @return            The position of any token in the prompt - negative if not found
-	 */
+	/// <param name="prompt">The user interaction prompt</param>
+	/// <param name="tokensList">A comma-separated list of tokens whose last index is prompt is sought.</param>
+	/// <returns>The position of any token in the prompt - negative if not found</returns>
 	public static int FindPromptComponentLastPosition(string prompt, string tokensList) {
 		if (GenericUtils.IsEmpty(Strings.Chars(prompt)) || GenericUtils.IsEmpty(Strings.Chars(tokensList))) {
 			return -1;

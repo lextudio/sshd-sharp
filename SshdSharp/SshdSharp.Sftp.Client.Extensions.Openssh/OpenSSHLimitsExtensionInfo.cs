@@ -25,33 +25,28 @@ using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using SftpModuleProperties = SshdSharp.Sftp.SftpModuleProperties;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Response for the &quot;limits@openssh.com&quot; request
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH - section 4.8</A>
- */
+/// <summary>Response for the &quot;limits@openssh.com&quot; request</summary>
 public class OpenSSHLimitsExtensionInfo {
 	// CHECKSTYLE:OFF
-	/* The total number of bytes in a single SFTP packet. */
+	/// <summary>The total number of bytes in a single SFTP packet.</summary>
 	public long maxPacketLength;
 
-	/*
-	 * The largest length in a SSH_FXP_READ packet. Even if the client requests a larger size,\
-	 * servers will usually respond with a shorter SSH_FXP_DATA packet
-	 */
+	/// <summary>
+	/// The largest length in a SSH_FXP_READ packet. Even if the client requests a larger size,\
+	/// servers will usually respond with a shorter SSH_FXP_DATA packet
+	/// </summary>
 	public long maxReadLength;
 
-	/* The largest length in a SSH_FXP_WRITE packet the server will accept */
+	/// <summary>The largest length in a SSH_FXP_WRITE packet the server will accept</summary>
 	public long maxWriteLength;
 
-	/*
-	 * The maximum number of active handles that the server allows (e.g. handles created
-	 * by SSH_FXP_OPEN and SSH_FXP_OPENDIR packets). If the server doesn't enforce a
-	 * specific limit, then the field may be set to 0. This implies the server relies on
-	 * the OS to enforce limits (e.g. available memory or file handles), and such limits
-	 * might be dynamic. The client SHOULD take care to not try to exceed reasonable limits.
-	 */
+	/// <summary>
+	/// The maximum number of active handles that the server allows (e.g. handles created
+	/// by SSH_FXP_OPEN and SSH_FXP_OPENDIR packets). If the server doesn't enforce a
+	/// specific limit, then the field may be set to 0. This implies the server relies on
+	/// the OS to enforce limits (e.g. available memory or file handles), and such limits
+	/// might be dynamic. The client SHOULD take care to not try to exceed reasonable limits.
+	/// </summary>
 	public long maxOpenHandles;
 
 	// CHECKSTYLE:ON

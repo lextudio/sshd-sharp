@@ -26,39 +26,32 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Signature> {
-	/*
-	 * ECC signature types in ascending order of preference (i.e., most preferred 1st)
-	 */
+	/// <summary>ECC signature types in ascending order of preference (i.e., most preferred 1st)</summary>
 	public static readonly List<string> ECC_SIGNATURE_TYPE_PREFERENCES = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.ECDSA_SHA2_NISTP521, KeyPairProvider.ECDSA_SHA2_NISTP384, KeyPairProvider.ECDSA_SHA2_NISTP256));
 
-	/*
-	 * RSA signature types in ascending order of preference (i.e., most preferred 1st)
-	 */
+	/// <summary>RSA signature types in ascending order of preference (i.e., most preferred 1st)</summary>
 	public static readonly List<string> RSA_SIGNATURE_TYPE_PREFERENCES = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS, KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS, KeyPairProvider.SSH_RSA));
 
-	/*
-	 * @param  provided  The provided signature key types
-	 * @param  factories The available signature factories
-	 * @return           A {@link List} of the matching available factories names that are also listed as provided ones
-	 *                   - in the same <U>order</U> of preference as they appear in the available listing. May be empty
-	 *                   if no provided signature key types, or no available ones or no match found.
-	 * @see              #resolveSignatureFactoryNamesProposal(Iterable, Collection)
-	 */
+	/// <param name="provided">The provided signature key types</param>
+	/// <param name="factories">The available signature factories</param>
+	/// <returns>
+	/// A <c>List</c> of the matching available factories names that are also listed as provided ones
+	///                   - in the same order of preference as they appear in the available listing. May be empty
+	///                   if no provided signature key types, or no available ones or no match found.
+	/// </returns>
+	/// <seealso cref="SignatureFactory.ResolveSignatureFactoryNamesProposal"/>
 	public static List<string> ResolveSignatureFactoriesProposal<T0_>(Iterable<string> provided, Collection<T0_> factories) where T0_ : class, global::SshdSharp.Common.NamedFactory<Signature> {
 		return SignatureFactory.ResolveSignatureFactoryNamesProposal(provided, NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(factories));
 	}
 
-	/*
-	 * @param  provided  The provided signature key types
-	 * @param  available The available signature factories names
-	 * @return           A {@link List} of the matching available factories names that are also listed as provided ones
-	 *                   - in the same <U>order</U> of preference as they appear in the available listing. May be empty
-	 *                   if no provided signature key types, or no available ones or no match found.
-	 */
+	/// <param name="provided">The provided signature key types</param>
+	/// <param name="available">The available signature factories names</param>
+	/// <returns>
+	/// A <c>List</c> of the matching available factories names that are also listed as provided ones
+	///                   - in the same order of preference as they appear in the available listing. May be empty
+	///                   if no provided signature key types, or no available ones or no match found.
+	/// </returns>
 	public static List<string> ResolveSignatureFactoryNamesProposal(Iterable<string> provided, Collection<string> available) {
 		if ((provided == null) || GenericUtils.IsEmpty(available)) {
 			return Collections.EmptyList<string>();
@@ -173,14 +166,16 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 		}
 	}
 
-	/*
-	 * @param  pubKey                  The intended {@link PublicKey} - ignored if {@code null}
-	 * @param  algo                    The intended signature algorithm - if {@code null}/empty and multiple signatures
-	 *                                 available for the key type then a default will be used. Otherwise, it is
-	 *                                 validated to make sure it matches the public key type
-	 * @return                         The {@link Signature} factory or {@code null} if no match found
-	 * @throws InvalidKeySpecException If specified algorithm does not match the selected public key
-	 */
+	/// <param name="pubKey">The intended <c>PublicKey</c> - ignored if <c>null</c></param>
+	/// <param name="algo">
+	/// The intended signature algorithm - if <c>null</c>/empty and multiple signatures
+	///                                 available for the key type then a default will be used. Otherwise, it is
+	///                                 validated to make sure it matches the public key type
+	/// </param>
+	/// <returns>The <see cref="Signature"/> factory or <c>null</c> if no match found</returns>
+	/// <remarks>
+	/// Throws <c>InvalidKeySpecException</c> If specified algorithm does not match the selected public key
+	/// </remarks>
 	public static global::SshdSharp.Common.NamedFactory<Signature> ResolveSignatureFactoryByPublicKey(PublicKey pubKey, string algo) {
 		if (pubKey == null) {
 			return null;

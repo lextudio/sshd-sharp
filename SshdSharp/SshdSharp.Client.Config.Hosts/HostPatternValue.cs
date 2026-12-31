@@ -21,14 +21,7 @@ namespace SshdSharp.Client.Config.Hosts;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Represents a pattern definition in the <U>known_hosts</U> file
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF=
- *         "https://en.wikibooks.org/wiki/OpenSSH/Client_Configuration_Files#About_the_Contents_of_the_known_hosts_Files">
- *         OpenSSH cookbook - About the Contents of the known hosts Files</A>
- */
+/// <summary>Represents a pattern definition in the known_hosts file</summary>
 public class HostPatternValue {
 	private global::Sharpen.Pattern pattern;
 

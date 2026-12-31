@@ -21,10 +21,6 @@ namespace SshdSharp.Common.Kex.Extension.Parser;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc8308#section-3.4">RFC-8308 - section 3.4</A>
- */
 public class Elevation : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<string> {
 	public const string NAME = "elevation";
 

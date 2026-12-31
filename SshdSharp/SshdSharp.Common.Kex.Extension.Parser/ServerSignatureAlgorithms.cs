@@ -22,10 +22,6 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc8308#section-3.1">RFC-8308 - section 3.1</A>
- */
 public class ServerSignatureAlgorithms : AbstractKexExtensionParser<List<string>>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<List<string>> {
 	public const string NAME = "server-sig-algs";
 

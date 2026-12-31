@@ -28,6 +28,7 @@ using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader;
+using KeyTypeNamesSupport = SshdSharp.Common.Config.Keys.KeyTypeNamesSupport;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using RawKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.RawKdfOptions;
@@ -35,13 +36,10 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Basic support for <A HREF=
- * "http://cvsweb.openbsd.org/cgi-bin/cvsweb/src/usr.bin/ssh/PROTOCOL.key?rev=1.1&content-type=text/x-cvsweb-markup">OpenSSH
- * key file(s)</A>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Basic support for OpenSSH
+/// key file(s)
+/// </summary>
 public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 	public const string BEGIN_MARKER = "BEGIN OPENSSH PRIVATE KEY";
 
@@ -250,12 +248,10 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 		return stream;
 	}
 
-	/*
-	 * @param  decoder                  The decoder to register
-	 * @throws IllegalArgumentException if no decoder or not key type or no supported names for the decoder
-	 * @see                             PrivateKeyEntryDecoder#getPublicKeyType()
-	 * @see                             PrivateKeyEntryDecoder#getSupportedKeyTypes()
-	 */
+	/// <param name="decoder">The decoder to register</param>
+	/// <exception cref="System.ArgumentException">if no decoder or not key type or no supported names for the decoder</exception>
+	/// <seealso cref="global::SshdSharp.Common.Config.Keys.IdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
+	/// <seealso cref="KeyTypeNamesSupport.SupportedKeyTypes"/>
 	public static void RegisterPrivateKeyEntryDecoder(global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
@@ -277,11 +273,13 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 		}
 	}
 
-	/*
-	 * @param  keyType The {@code OpenSSH} key type string - e.g., {@code ssh-rsa, ssh-dss} - ignored if
-	 *                 {@code null}/empty
-	 * @return         The registered {@link PrivateKeyEntryDecoder} or {code null} if not found
-	 */
+	/// <param name="keyType">
+	/// The <c>OpenSSH</c> key type string - e.g., <c>ssh-rsa, ssh-dss</c> - ignored if
+	///                 <c>null</c>/empty
+	/// </param>
+	/// <returns>
+	/// The registered <see cref="global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder{PUB,PRV}"/> or {code null} if not found
+	/// </returns>
 	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(string keyType) {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return null;
@@ -291,12 +289,12 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 		}
 	}
 
-	/*
-	 * @param  kp The {@link KeyPair} to examine - ignored if {@code null}
-	 * @return    The matching {@link PrivateKeyEntryDecoder} provided <U>both</U> the public and private keys have the
-	 *            same decoder - {@code null} if no match found
-	 * @see       #getPrivateKeyEntryDecoder(Key)
-	 */
+	/// <param name="kp">The <c>KeyPair</c> to examine - ignored if <c>null</c></param>
+	/// <returns>
+	/// The matching <see cref="global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder{PUB,PRV}"/> provided both the public and private keys have the
+	///            same decoder - <c>null</c> if no match found
+	/// </returns>
+	/// <seealso cref="OpenSSHKeyPairResourceParser.GetPrivateKeyEntryDecoder"/>
 	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(KeyPair kp) {
 		if (kp == null) {
 			return null;
@@ -312,11 +310,11 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 		}
 	}
 
-	/*
-	 * @param  key The {@link Key} (public or private) - ignored if {@code null}
-	 * @return     The registered {@link PrivateKeyEntryDecoder} for this key or {code null} if no match found
-	 * @see        #getPrivateKeyEntryDecoder(Class)
-	 */
+	/// <param name="key">The <c>Key</c> (public or private) - ignored if <c>null</c></param>
+	/// <returns>
+	/// The registered <see cref="global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder{PUB,PRV}"/> for this key or {code null} if no match found
+	/// </returns>
+	/// <seealso cref="OpenSSHKeyPairResourceParser.GetPrivateKeyEntryDecoder"/>
 	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(Key key) {
 		if (key == null) {
 			return null;
@@ -326,10 +324,10 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 		}
 	}
 
-	/*
-	 * @param  keyType The key {@link Class} - ignored if {@code null} or not a {@link Key} compatible type
-	 * @return         The registered {@link PrivateKeyEntryDecoder} or {code null} if no match found
-	 */
+	/// <param name="keyType">The key <c>Class</c> - ignored if <c>null</c> or not a <c>Key</c> compatible type</param>
+	/// <returns>
+	/// The registered <see cref="global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder{PUB,PRV}"/> or {code null} if no match found
+	/// </returns>
 	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetPrivateKeyEntryDecoder(System.Type keyType) {
 		if ((keyType == null) || (!(typeof(Key)).IsAssignableFrom(keyType))) {
 			return null;

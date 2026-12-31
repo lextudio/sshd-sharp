@@ -21,13 +21,12 @@ namespace SshdSharp.Server.Session;
 using Sharpen;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
+using SshServer = SshdSharp.Server.SshServer;
 
-/*
- * A factory of server sessions. This class can be used as a way to customize the creation of server sessions.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    org.apache.sshd.server.SshServer#setSessionFactory(SessionFactory)
- */
+/// <summary>
+/// A factory of server sessions. This class can be used as a way to customize the creation of server sessions.
+/// </summary>
+/// <seealso cref="SshServer.SessionFactory"/>
 public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractSessionFactory<ServerFactoryManager, ServerSessionImpl> {
 	public SessionFactory(ServerFactoryManager server) : base(server) {
 	}

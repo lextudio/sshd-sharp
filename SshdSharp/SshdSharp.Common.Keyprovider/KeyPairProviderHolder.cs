@@ -20,15 +20,11 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeyPairProviderHolder {
-	/*
-	 * Retrieve the <code>KeyPairProvider</code> that will be used to find the host key to use on the server side or the
-	 * user key on the client side.
-	 *
-	 * @return the <code>KeyPairProvider</code>, never {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the <c>KeyPairProvider</c> that will be used to find the host key to use on the server side or the
+	/// user key on the client side.
+	/// </summary>
+	/// <value>the <c>KeyPairProvider</c>, never <c>null</c></value>
 	global::SshdSharp.Common.Keyprovider.KeyPairProvider KeyPairProvider { get; set; }
 }

@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Digest;
 using Sharpen;
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 // CHECKSTYLE:OFF
 public interface DigestFactory : DigestInformation, global::SshdSharp.Common.NamedFactory<Digest>, OptionalFeature {
 }

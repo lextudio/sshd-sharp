@@ -23,9 +23,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class SftpConstants {
 	public const string SFTP_SUBSYSTEM_NAME = "sftp";
 
@@ -521,13 +518,12 @@ public sealed class SftpConstants {
 		}
 	}
 
-	/*
-	 * Converts a command value to a user-friendly name
-	 *
-	 * @param  cmd The command value
-	 * @return     The user-friendly name - if not one of the defined {@code SSH_FXP_XXX} values then returns the string
-	 *             representation of the command's value
-	 */
+	/// <summary>Converts a command value to a user-friendly name</summary>
+	/// <param name="cmd">The command value</param>
+	/// <returns>
+	/// The user-friendly name - if not one of the defined <c>SSH_FXP_XXX</c> values then returns the string
+	///             representation of the command's value
+	/// </returns>
 	public static string GetCommandMessageName(int cmd) {
 		string name = SftpConstants.LazyCommandNameHolder.NAMES_MAP.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
@@ -546,13 +542,12 @@ public sealed class SftpConstants {
 		}
 	}
 
-	/*
-	 * Converts a return status value to a user-friendly name
-	 *
-	 * @param  status The status value
-	 * @return        The user-friendly name - if not one of the defined {@code SSH_FX_XXX} values then returns the
-	 *                string representation of the status value
-	 */
+	/// <summary>Converts a return status value to a user-friendly name</summary>
+	/// <param name="status">The status value</param>
+	/// <returns>
+	/// The user-friendly name - if not one of the defined <c>SSH_FX_XXX</c> values then returns the
+	///                string representation of the status value
+	/// </returns>
 	public static string GetStatusName(int status) {
 		string name = SftpConstants.LazyStatusNameHolder.STATUS_MAP.Get(status);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {

@@ -21,36 +21,23 @@ namespace SshdSharp.Common.Random;
 using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * A pseudo random number generator.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A pseudo random number generator.</summary>
 public interface Random : NamedResource {
-	/*
-	 * Fill the buffer with random values
-	 *
-	 * @param bytes The bytes to fill
-	 * @see         #fill(byte[], int, int)
-	 */
+	/// <summary>Fill the buffer with random values</summary>
+	/// <param name="bytes">The bytes to fill</param>
+	/// <seealso cref="Random.Fill"/>
 	void Fill(byte[] bytes) {
 		Fill(bytes, 0, bytes.Length);
 	}
 
-	/*
-	 * Fill part of bytes with random values.
-	 *
-	 * @param bytes byte array to be filled.
-	 * @param start index to start filling at.
-	 * @param len   length of segment to fill.
-	 */
+	/// <summary>Fill part of bytes with random values.</summary>
+	/// <param name="bytes">byte array to be filled.</param>
+	/// <param name="start">index to start filling at.</param>
+	/// <param name="len">length of segment to fill.</param>
 	void Fill(byte[] bytes, int start, int len);
 
-	/*
-	 * Returns a pseudo-random uniformly distributed {@code int} in the half-open range [0, n).
-	 *
-	 * @param  n The range upper limit
-	 * @return   The randomly selected value in the range
-	 */
+	/// <summary>Returns a pseudo-random uniformly distributed <c>int</c> in the half-open range [0, n).</summary>
+	/// <param name="n">The range upper limit</param>
+	/// <returns>The randomly selected value in the range</returns>
 	int DoRandom(int n);
 }

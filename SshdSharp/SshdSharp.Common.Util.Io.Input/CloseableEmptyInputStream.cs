@@ -20,12 +20,10 @@ namespace SshdSharp.Common.Util.Io.Input;
 
 using Sharpen;
 
-/*
- * A {@code /dev/null} stream that can be closed - in which case it will throw {@link IOException}s if invoked after
- * being closed
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A <c>/dev/null</c> stream that can be closed - in which case it will throw <see cref="System.IO.IOException"/>s if invoked after
+/// being closed
+/// </summary>
 public class CloseableEmptyInputStream : EmptyInputStream, Channel {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 

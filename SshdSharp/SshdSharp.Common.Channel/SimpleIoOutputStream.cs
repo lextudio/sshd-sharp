@@ -26,11 +26,9 @@ using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 
-/*
- * An implementation of {@link IoOutputStream} using a synchronous {@link ChannelOutputStream}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// An implementation of <see cref="IoOutputStream"/> using a synchronous <see cref="ChannelOutputStream"/>.
+/// </summary>
 public class SimpleIoOutputStream : AbstractCloseable, IoOutputStream {
 	protected internal readonly ChannelOutputStream os;
 

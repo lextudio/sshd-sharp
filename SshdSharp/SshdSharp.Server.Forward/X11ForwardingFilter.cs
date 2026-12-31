@@ -21,27 +21,18 @@ namespace SshdSharp.Server.Forward;
 using Sharpen;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface X11ForwardingFilter {
 	// According to https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
 	public static readonly X11ForwardingFilter DEFAULT = new X11ForwardingFilterLambda((session, request) => false);
 
-	/*
-	 * <p>
-	 * Determine if the session may arrange for X11 forwarding.
-	 * </p>
-	 *
-	 * <p>
-	 * This server process will open a new listen socket locally and export the address in the environment so X11
-	 * clients can be tunneled to the user's X11 display server.
-	 * </p>
-	 *
-	 * @param  session     The {@link Session} requesting permission to forward X11 connections.
-	 * @param  requestType The request type string that triggered this call
-	 * @return             true if the X11 forwarding is permitted, false if denied.
-	 */
+	/// <summary>Determine if the session may arrange for X11 forwarding.</summary>
+	/// <param name="session">The <see cref="Session"/> requesting permission to forward X11 connections.</param>
+	/// <param name="requestType">The request type string that triggered this call</param>
+	/// <returns>true if the X11 forwarding is permitted, false if denied.</returns>
+	/// <remarks>
+	/// This server process will open a new listen socket locally and export the address in the environment so X11
+	/// clients can be tunneled to the user's X11 display server.
+	/// </remarks>
 	bool CanForwardX11(Session session, string requestType);
 
 	public static X11ForwardingFilter Of(bool enabled) {

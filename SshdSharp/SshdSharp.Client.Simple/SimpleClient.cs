@@ -19,13 +19,12 @@
 namespace SshdSharp.Client.Simple;
 
 using Sharpen;
+using SshClient = SshdSharp.Client.SshClient;
 
-/*
- * Provides a simplified and <U>synchronous</U> view of the available SSH client functionality. If more fine-grained
- * control and configuration of the SSH client behavior and features is required then the
- * {@link org.apache.sshd.client.SshClient} object should be used
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a simplified and synchronous view of the available SSH client functionality. If more fine-grained
+/// control and configuration of the SSH client behavior and features is required then the
+/// <see cref="SshClient"/> object should be used
+/// </summary>
 public interface SimpleClient : SimpleSessionClient {
 }

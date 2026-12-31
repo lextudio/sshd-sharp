@@ -21,29 +21,25 @@ namespace SshdSharp.Common.File;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Interface that can be implemented by a command to be able to access the file system in which this command will be
- * used.
- */
+/// <summary>
+/// Interface that can be implemented by a command to be able to access the file system in which this command will be
+/// used.
+/// </summary>
 public interface FileSystemAware {
-	/*
-	 * Sets the {@link FileSystemFactory} used to create the {@link FileSystem} to be used by the session
-	 *
-	 * @param  factory     The factory instance
-	 * @param  session     The {@link SessionContext}
-	 * @throws IOException If failed to resolve/create the file system
-	 * @see                #setFileSystem(FileSystem)
-	 */
+	/// <summary>
+	/// Sets the <see cref="FileSystemFactory"/> used to create the <c>FileSystem</c> to be used by the session
+	/// </summary>
+	/// <param name="factory">The factory instance</param>
+	/// <param name="session">The <see cref="SessionContext"/></param>
+	/// <exception cref="System.IO.IOException">If failed to resolve/create the file system</exception>
+	/// <seealso cref="FileSystemAware.SetFileSystem"/>
 	void SetFileSystemFactory(FileSystemFactory factory, SessionContext session) {
 		FileSystem fs = factory.CreateFileSystem(session);
 		SetFileSystem(fs);
 	}
 
-	/*
-	 * Set the file system in which this shell will be executed.
-	 *
-	 * @param fileSystem the file system
-	 */
+	/// <summary>Set the file system in which this shell will be executed.</summary>
+	/// <param name="fileSystem">the file system</param>
 	void SetFileSystem(FileSystem fileSystem);
 }
 

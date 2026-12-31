@@ -21,9 +21,6 @@ namespace SshdSharp.Client.Subsystem;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractSubsystemClient : AbstractLoggingBean, SubsystemClient {
 	protected internal AbstractSubsystemClient() {
 	}

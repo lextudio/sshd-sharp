@@ -22,13 +22,11 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * A {@link ServerKeyVerifier} that delegates verification to the instance found in the {@link ClientSession} metadata
- * The verifier can be specified at the {@code SshClient} level, which may have connections to multiple hosts. This
- * technique lets each connection have its own verifier instance.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A <see cref="ServerKeyVerifier"/> that delegates verification to the instance found in the <see cref="ClientSession"/> metadata
+/// The verifier can be specified at the <c>SshClient</c> level, which may have connections to multiple hosts. This
+/// technique lets each connection have its own verifier instance.
+/// </summary>
 public class DelegatingServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier {
 	public DelegatingServerKeyVerifier() {
 	}

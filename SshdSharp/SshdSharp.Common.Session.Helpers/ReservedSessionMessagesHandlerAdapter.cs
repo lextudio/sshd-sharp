@@ -28,11 +28,9 @@ using ReservedSessionMessagesHandler = SshdSharp.Common.Session.ReservedSessionM
 using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Delegates the main interface methods to specific ones after having decoded each message buffer
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Delegates the main interface methods to specific ones after having decoded each message buffer
+/// </summary>
 public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, ReservedSessionMessagesHandler {
 	public static readonly ReservedSessionMessagesHandlerAdapter DEFAULT = new ReservedSessionMessagesHandlerAdapter();
 

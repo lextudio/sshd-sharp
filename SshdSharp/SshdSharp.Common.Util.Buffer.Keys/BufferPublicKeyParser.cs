@@ -22,25 +22,17 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Parses a raw {@link PublicKey} from a {@link Buffer}
- *
- * @param  <PUB> Type of {@link PublicKey} being extracted
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Parses a raw <c>PublicKey</c> from a <see cref="Buffer"/></summary>
+/// <typeparam name="PUB">Type of <c>PublicKey</c> being extracted</typeparam>
 public interface BufferPublicKeyParser<out PUB> where PUB : PublicKey {
-	/*
-	 * @param  keyType The key type - e.g., "ssh-rsa", "ssh-dss", etc
-	 * @return         {@code true} if this key type is supported by the parser
-	 */
+	/// <param name="keyType">The key type - e.g., "ssh-rsa", "ssh-dss", etc</param>
+	/// <returns><c>true</c> if this key type is supported by the parser</returns>
 	bool IsKeyTypeSupported(string keyType);
 
-	/*
-	 * @param  keyType                  The key type - e.g., "ssh-rsa", "ssh-dss", etc
-	 * @param  buffer                   The {@link Buffer} containing the encoded raw public key
-	 * @return                          The decoded {@link PublicKey}
-	 * @throws GeneralSecurityException If failed to generate the key
-	 */
+	/// <param name="keyType">The key type - e.g., "ssh-rsa", "ssh-dss", etc</param>
+	/// <param name="buffer">The <see cref="Buffer"/> containing the encoded raw public key</param>
+	/// <returns>The decoded <c>PublicKey</c></returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	PUB GetRawPublicKey(string keyType, Buffer buffer);
 }
 

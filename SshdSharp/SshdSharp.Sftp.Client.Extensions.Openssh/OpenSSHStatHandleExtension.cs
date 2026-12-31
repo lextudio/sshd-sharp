@@ -22,11 +22,7 @@ using Sharpen;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 
-/*
- * Implements the &quot;fstatvfs@openssh.com&quot; extension command
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements the &quot;fstatvfs@openssh.com&quot; extension command</summary>
 public interface OpenSSHStatHandleExtension : SftpClientExtension {
 	OpenSSHStatExtensionInfo Stat(SftpClient.Handle handle);
 }

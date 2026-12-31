@@ -20,11 +20,8 @@ namespace SshdSharp.Common.Config.Keys.Impl;
 
 using Sharpen;
 
-/*
- * @param  <PUB> Type of {@link PublicKey}
- * @param  <PRV> Type of {@link PrivateKey}
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
+/// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
 public abstract class AbstractKeyEntryResolver<PUB, PRV> : AbstractIdentityResourceLoader<PUB, PRV>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal AbstractKeyEntryResolver(System.Type pubType, System.Type prvType, Collection<string> names) : base(pubType, prvType, names) {
 	}

@@ -20,16 +20,10 @@ namespace SshdSharp.Common.Compression;
 
 using Sharpen;
 
-/*
- * ZLib delayed compression.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    Compression#isDelayed()
- */
+/// <summary>ZLib delayed compression.</summary>
+/// <seealso cref="CompressionInformation.IsDelayed"/>
 public class CompressionDelayedZlib : CompressionZlib {
-	/*
-	 * Create a new instance of a delayed ZLib compression
-	 */
+	/// <summary>Create a new instance of a delayed ZLib compression</summary>
 	public CompressionDelayedZlib() : base(BuiltinCompressions.Constants.DELAYED_ZLIB) {
 	}
 

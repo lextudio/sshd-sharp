@@ -21,11 +21,7 @@ namespace SshdSharp.Server.Auth;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class UserAuthNone : AbstractUserAuth {
 	public const string NAME = "none";
 

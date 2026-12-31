@@ -23,9 +23,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Digest = SshdSharp.Common.Digest.Digest;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * Base class for the Diffie-Hellman key agreement.
- */
+/// <summary>Base class for the Diffie-Hellman key agreement.</summary>
 public abstract class AbstractDH {
 	protected internal KeyAgreement myKeyAgree;
 
@@ -42,18 +40,14 @@ public abstract class AbstractDH {
 
 	public virtual bool IsPublicDataAvailable => e_array != null;
 
-	/*
-	 * Lazy-called by {@link #getE()} if the public key data has not been generated yet.
-	 *
-	 * @return           The calculated public key data
-	 * @throws Exception If failed to generate the relevant data
-	 */
+	/// <summary>Lazy-called by <see cref="AbstractDH.E"/> if the public key data has not been generated yet.</summary>
+	/// <returns>The calculated public key data</returns>
+	/// <exception cref="System.Exception">If failed to generate the relevant data</exception>
 	protected internal abstract byte[] CalculateE();
 
-	/*
-	 * @return           The local public key data
-	 * @throws Exception If failed to calculate it
-	 */
+	/// <summary>The local public key data</summary>
+	/// <value>The local public key data</value>
+	/// <exception cref="System.Exception">If failed to calculate it</exception>
 	public virtual byte[] E {
 		get {
 			if (e_array == null) {
@@ -76,18 +70,16 @@ public abstract class AbstractDH {
 
 	public virtual bool IsSharedSecretAvailable => k_array != null;
 
-	/*
-	 * Lazy-called by {@link #getK()} if the shared secret data has not been calculated yet
-	 *
-	 * @return           The shared secret data
-	 * @throws Exception If failed to calculate it
-	 */
+	/// <summary>
+	/// Lazy-called by <see cref="AbstractDH.K"/> if the shared secret data has not been calculated yet
+	/// </summary>
+	/// <returns>The shared secret data</returns>
+	/// <exception cref="System.Exception">If failed to calculate it</exception>
 	protected internal abstract byte[] CalculateK();
 
-	/*
-	 * @return           The shared secret key
-	 * @throws Exception If failed to calculate it
-	 */
+	/// <summary>The shared secret key</summary>
+	/// <value>The shared secret key</value>
+	/// <exception cref="System.Exception">If failed to calculate it</exception>
 	public virtual byte[] K {
 		get {
 			if (k_array == null) {
@@ -98,14 +90,13 @@ public abstract class AbstractDH {
 		}
 	}
 
-	/*
-	 * Called after either public or private parts have been calculated in order to check if the key-agreement mediator
-	 * is still required. By default, if both public and private parts have been calculated then key-agreement mediator
-	 * is null-ified to enable GC for it.
-	 *
-	 * @see #getE()
-	 * @see #getK()
-	 */
+	/// <summary>
+	/// Called after either public or private parts have been calculated in order to check if the key-agreement mediator
+	/// is still required. By default, if both public and private parts have been calculated then key-agreement mediator
+	/// is null-ified to enable GC for it.
+	/// </summary>
+	/// <seealso cref="AbstractDH.E"/>
+	/// <seealso cref="AbstractDH.K"/>
 	protected internal virtual void CheckKeyAgreementNecessity() {
 		if ((e_array == null) || (k_array == null)) {
 			return;
@@ -124,16 +115,14 @@ public abstract class AbstractDH {
 		return this.GetType().GetSimpleName() + "[publicDataAvailable=" + Strings.Of(IsPublicDataAvailable) + ", sharedSecretAvailable=" + Strings.Of(IsSharedSecretAvailable) + "]";
 	}
 
-	/*
-	 * The shared secret returned by {@link javax.crypto.KeyAgreement#generateSecret()} is a byte array, which can (by
-	 * chance, roughly 1 out of 256 times) begin with zero byte (some JCE providers might strip this, though). In SSH,
-	 * the shared secret is an integer, so we need to strip the leading zero(es).
-	 *
-	 * @param  x                        The original array
-	 * @return                          An (possibly) sub-array guaranteed to start with a non-zero byte
-	 * @throws IllegalArgumentException If all zeroes array
-	 * @see                             <A HREF="https://issues.apache.org/jira/browse/SSHD-330">SSHD-330</A>
-	 */
+	/// <summary>
+	/// The shared secret returned by <c>javax.crypto.KeyAgreement.generateSecret()</c> is a byte array, which can (by
+	/// chance, roughly 1 out of 256 times) begin with zero byte (some JCE providers might strip this, though). In SSH,
+	/// the shared secret is an integer, so we need to strip the leading zero(es).
+	/// </summary>
+	/// <param name="x">The original array</param>
+	/// <returns>An (possibly) sub-array guaranteed to start with a non-zero byte</returns>
+	/// <exception cref="System.ArgumentException">If all zeroes array</exception>
 	public static byte[] StripLeadingZeroes(byte[] x) {
 		int length = NumberUtils.Length(x);
 		for (int i = 0; i < x.Length; i++) {

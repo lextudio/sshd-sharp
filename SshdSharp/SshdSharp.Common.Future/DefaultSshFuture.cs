@@ -22,29 +22,22 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A default implementation of {@link SshFuture}.
- *
- * @param  <T> Type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of <see cref="SshFuture{T}"/>.</summary>
+/// <typeparam name="T">Type of future</typeparam>
 public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
-	/*
-	 * A lock used by the wait() method
-	 */
+	/// <summary>A lock used by the wait() method</summary>
 	internal readonly object @lock;
 
 	internal object listeners;
 
 	internal object result;
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param id   Some identifier useful as {@code toString()} value
-	 * @param lock A synchronization object for locking access - if {@code null} then synchronization occurs on
-	 *             {@code this} instance
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="id">Some identifier useful as <c>toString()</c> value</param>
+	/// <param name="lock">
+	/// A synchronization object for locking access - if <c>null</c> then synchronization occurs on
+	///             <c>this</c> instance
+	/// </param>
 	public DefaultSshFuture(object id, object @lock) : base(id) {
 		this.@lock = (@lock != null) ? @lock : this;
 	}
@@ -132,20 +125,14 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 		}
 	}
 
-	/*
-	 * @return The result of the asynchronous operation - or {@code null} if none set.
-	 */
+	/// <summary>The result of the asynchronous operation - or <c>null</c> if none set.</summary>
+	/// <value>The result of the asynchronous operation - or <c>null</c> if none set.</value>
 	public virtual object Value {
 		get {
 			lock (@lock) {
 				return (result == GenericUtils.NULL) ? null : result;
 			}
 		}
-		/*
-		 * Sets the result of the asynchronous operation, and mark it as finished.
-		 *
-		 * @param newValue The operation result
-		 */
 		set {
 			lock (@lock) {
 				// Allow only once.
@@ -264,32 +251,28 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 		}
 	}
 
-	/*
-	 * Creates a {@link CancelFuture} if this future can be canceled.
-	 * <p>
-	 * This doesn't cancel this future yet.
-	 * </p>
-	 *
-	 * @return A {@link CancelFuture} that can be used to wait for the cancellation to have been effected, or
-	 *         {@code null} if the future cannot be canceled.
-	 */
+	/// <summary>Creates a <see cref="CancelFuture"/> if this future can be canceled.</summary>
+	/// <returns>
+	/// A <see cref="CancelFuture"/> that can be used to wait for the cancellation to have been effected, or
+	///         <c>null</c> if the future cannot be canceled.
+	/// </returns>
+	/// <remarks>This doesn't cancel this future yet.</remarks>
 	protected internal virtual CancelFuture CreateCancellation() {
 		return null;
 	}
 
-	/*
-	 * Callback that is invoked under lock when the future's value is set.
-	 * <p>
-	 * As this is called under lock, subclasses should not do any elaborate processing. It is intended to give
-	 * subclasses a safe and convenient way to update local state before any listeners are invoked or callers waiting in
-	 * {@link #await0(long, boolean, CancelOption...)} are woken up.
-	 * </p>
-	 * <p>
-	 * The default implementation does nothing.
-	 * </p>
-	 *
-	 * @param value that was just set
-	 */
+	/// <summary>Callback that is invoked under lock when the future's value is set.</summary>
+	/// <param name="value">that was just set</param>
+	/// <remarks>
+	/// <para>
+	/// As this is called under lock, subclasses should not do any elaborate processing. It is intended to give
+	/// subclasses a safe and convenient way to update local state before any listeners are invoked or callers waiting in
+	/// <see cref="DefaultSshFuture{T}.Await0"/> are woken up.
+	/// </para>
+	/// <para>
+	/// The default implementation does nothing.
+	/// </para>
+	/// </remarks>
 	protected internal virtual void OnValueSet(object value) {
 		// Do nothing
 	}

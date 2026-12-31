@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Channel.Exception;
 
 using Sharpen;
 
-/*
- * Used by the {@code BufferedIoOutputStream} to signal a non-recoverable error
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Used by the <c>BufferedIoOutputStream</c> to signal a non-recoverable error</summary>
 public class SshChannelBufferedOutputException : SshChannelException {
 	public SshChannelBufferedOutputException(long channelId, string message) : this(channelId, message, null) {
 	}

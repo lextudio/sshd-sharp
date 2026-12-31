@@ -20,18 +20,12 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SshdEventListener : EventListener {
-	/*
-	 * Makes sure that the listener is neither {@code null} nor a proxy
-	 *
-	 * @param  <L>      Type of {@link SshdEventListener} being validation
-	 * @param  listener The listener instance
-	 * @param  prefix   Prefix text to be prepended to validation failure messages
-	 * @return          The validated instance
-	 */
+	/// <summary>Makes sure that the listener is neither <c>null</c> nor a proxy</summary>
+	/// <typeparam name="L">Type of <see cref="SshdEventListener"/> being validation</typeparam>
+	/// <param name="listener">The listener instance</param>
+	/// <param name="prefix">Prefix text to be prepended to validation failure messages</param>
+	/// <returns>The validated instance</returns>
 	public static L ValidateListener<L>(L listener, string prefix) where L : SshdEventListener {
 		Objects.RequireNonNull<L>(listener, prefix + ": no instance");
 		ValidateUtils.CheckTrue(!EventListenerUtils.IsFan(listener), prefix + ": proxies N/A");

@@ -25,11 +25,7 @@ using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using SimplifiedLog = SshdSharp.Common.Util.Logging.SimplifiedLog;
 
-/*
- * Dumps everything that is written to the stream to the logger
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Dumps everything that is written to the stream to the logger</summary>
 public class LoggingFilterOutputStream : FilterOutputStream {
 	private readonly string msg;
 

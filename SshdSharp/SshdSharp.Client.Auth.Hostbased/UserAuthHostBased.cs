@@ -33,9 +33,6 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using UserAuth = SshdSharp.Client.Auth.UserAuth;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, UserAuth {
 	public const string NAME = "hostbased";
 

@@ -27,12 +27,10 @@ using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Manages a &quot;keyboard-interactive&quot; exchange according to
- * <A HREF="https://tools.ietf.org/html/rfc4256">RFC4256</A>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Manages a &quot;keyboard-interactive&quot; exchange according to
+/// RFC4256
+/// </summary>
 public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	public const string NAME = "keyboard-interactive";
 
@@ -200,19 +198,19 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return nbTrials <= maxAllowed;
 	}
 
-	/*
-	 * @param  name        The interaction name - may be empty
-	 * @param  instruction The instruction - may be empty
-	 * @param  lang        The language tag - may be empty
-	 * @param  prompt      The prompts - may be empty
-	 * @param  echo        Whether to echo the response for the prompt or not - same length as the prompts
-	 * @return             The response for each prompt - if {@code null} then the assumption is that some internal
-	 *                     error occurred and no response is sent. <B>Note:</B> according to
-	 *                     <A HREF="https://tools.ietf.org/html/rfc4256">RFC4256</A> the number of responses should be
-	 *                     <U>exactly</U> the same as the number of prompts. However, since it is the <U>server's</U>
-	 *                     responsibility to enforce this we do not validate the response (other than logging it as a
-	 *                     warning...)
-	 */
+	/// <param name="name">The interaction name - may be empty</param>
+	/// <param name="instruction">The instruction - may be empty</param>
+	/// <param name="lang">The language tag - may be empty</param>
+	/// <param name="prompt">The prompts - may be empty</param>
+	/// <param name="echo">Whether to echo the response for the prompt or not - same length as the prompts</param>
+	/// <returns>
+	/// The response for each prompt - if <c>null</c> then the assumption is that some internal
+	///                     error occurred and no response is sent. Note: according to
+	///                     RFC4256 the number of responses should be
+	///                     exactly the same as the number of prompts. However, since it is the server's
+	///                     responsibility to enforce this we do not validate the response (other than logging it as a
+	///                     warning...)
+	/// </returns>
 	protected internal virtual string[] GetUserResponses(string name, string instruction, string lang, string[] prompt, bool[] echo) {
 		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
 		int num = GenericUtils.Length<string>(prompt);
@@ -256,21 +254,22 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return null;
 	}
 
-	/*
-	 * Checks if we have a candidate password and <U>exactly one</U> prompt is requested with no echo, and the prompt
-	 * matches a configurable pattern.
-	 *
-	 * @param  session     The {@link ClientSession} through which the request is received
-	 * @param  password    The current password candidate to use
-	 * @param  name        The service name
-	 * @param  instruction The request instruction
-	 * @param  lang        The reported language tag
-	 * @param  prompt      The requested prompts
-	 * @param  echo        The matching prompts echo flags
-	 * @return             Whether to use the password candidate as reply to the prompts
-	 * @see                UserInteraction#INTERACTIVE_PASSWORD_PROMPT INTERACTIVE_PASSWORD_PROMPT
-	 * @see                UserInteraction#CHECK_INTERACTIVE_PASSWORD_DELIM CHECK_INTERACTIVE_PASSWORD_DELIM
-	 */
+	/// <summary>
+	/// Checks if we have a candidate password and exactly one prompt is requested with no echo, and the prompt
+	/// matches a configurable pattern.
+	/// </summary>
+	/// <param name="session">
+	/// The <see cref="global::SshdSharp.Client.Session.ClientSession"/> through which the request is received
+	/// </param>
+	/// <param name="password">The current password candidate to use</param>
+	/// <param name="name">The service name</param>
+	/// <param name="instruction">The request instruction</param>
+	/// <param name="lang">The reported language tag</param>
+	/// <param name="prompt">The requested prompts</param>
+	/// <param name="echo">The matching prompts echo flags</param>
+	/// <returns>Whether to use the password candidate as reply to the prompts</returns>
+	/// <seealso cref="UserInteraction.INTERACTIVE_PASSWORD_PROMPT"/>
+	/// <seealso cref="UserInteraction.CHECK_INTERACTIVE_PASSWORD_DELIM"/>
 	protected internal virtual bool UseCurrentPassword(global::SshdSharp.Client.Session.ClientSession session, string password, string name, string instruction, string lang, string[] prompt, bool[] echo) {
 		int num = GenericUtils.Length<string>(prompt);
 		if ((num != 1) || (password == null) || echo[0]) {

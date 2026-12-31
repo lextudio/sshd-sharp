@@ -33,62 +33,44 @@ using SessionListenerManager = SshdSharp.Common.Session.SessionListenerManager;
 using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using UnknownChannelReferenceHandlerManager = SshdSharp.Common.Session.UnknownChannelReferenceHandlerManager;
 
-/*
- * This interface allows retrieving all the <code>NamedFactory</code> used in the SSH protocol.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>This interface allows retrieving all the <c>NamedFactory</c> used in the SSH protocol.</summary>
 public interface FactoryManager : KexFactoryManager, SessionListenerManager, ReservedSessionMessagesManager, SessionDisconnectHandlerManager, ChannelListenerManager, ChannelStreamWriterResolverManager, UnknownChannelReferenceHandlerManager, PortForwardingEventListenerManager, IoServiceEventListenerManager, AttributeStore, SessionHeartbeatController {
-	/*
-	 * The default {@code REPORTED_VERSION} of {@link FactoryManager#getVersion()} if the built-in version information
-	 * cannot be accessed
-	 */
+	/// <summary>
+	/// The default <c>REPORTED_VERSION</c> of <see cref="FactoryManager.Version"/> if the built-in version information
+	/// cannot be accessed
+	/// </summary>
 	public const string DEFAULT_VERSION = "SSHD-UNKNOWN";
 
-	/*
-	 * An upper case string identifying the version of the software used on client or server side. This version includes
-	 * the name and version of the software and usually looks like this: <code>SSHD-CORE-1.0</code>
-	 *
-	 * @return the version of the software
-	 */
+	/// <summary>
+	/// An upper case string identifying the version of the software used on client or server side. This version includes
+	/// the name and version of the software and usually looks like this: <c>SSHD-CORE-1.0</c>
+	/// </summary>
+	/// <value>the version of the software</value>
 	string Version { get; }
 
 	global::SshdSharp.Common.Io.IoServiceFactory IoServiceFactory { get; }
 
-	/*
-	 * Retrieve the <code>Random</code> factory to be used.
-	 *
-	 * @return The <code>Random</code> factory, never {@code null}
-	 */
+	/// <summary>Retrieve the <c>Random</c> factory to be used.</summary>
+	/// <value>The <c>Random</c> factory, never <c>null</c></value>
 	Factory<global::SshdSharp.Common.Random.Random> RandomFactory { get; }
 
-	/*
-	 * Retrieve the list of named factories for <code>Channel</code> objects.
-	 *
-	 * @return A list of {@link ChannelFactory}-ies, never {@code null}
-	 */
+	/// <summary>Retrieve the list of named factories for <c>Channel</c> objects.</summary>
+	/// <value>A list of <see cref="ChannelFactory"/>-ies, never <c>null</c></value>
 	List<ChannelFactory> ChannelFactories { get; }
 
-	/*
-	 * Retrieve the agent factory for creating <code>SshAgent</code> objects.
-	 *
-	 * @return The {@link SshAgentFactory}
-	 */
+	/// <summary>Retrieve the agent factory for creating <c>SshAgent</c> objects.</summary>
+	/// <value>The <see cref="SshAgentFactory"/></value>
 	SshAgentFactory AgentFactory { get; }
 
-	/*
-	 * Retrieve the <code>ScheduledExecutorService</code> to be used.
-	 *
-	 * @return The {@link ScheduledExecutorService}, never {@code null}
-	 */
+	/// <summary>Retrieve the <c>ScheduledExecutorService</c> to be used.</summary>
+	/// <value>The <c>ScheduledExecutorService</c>, never <c>null</c></value>
 	global::Sharpen.ScheduledExecutorService ScheduledExecutorService { get; }
 
-	/*
-	 * Retrieve the <code>ForwardingFilter</code> to be used by the SSH server. If no filter has been configured (i.e.
-	 * this method returns {@code null}), then all forwarding requests will be rejected.
-	 *
-	 * @return The {@link ForwardingFilter} or {@code null}
-	 */
+	/// <summary>
+	/// Retrieve the <c>ForwardingFilter</c> to be used by the SSH server. If no filter has been configured (i.e.
+	/// this method returns <c>null</c>), then all forwarding requests will be rejected.
+	/// </summary>
+	/// <value>The <see cref="global::SshdSharp.Server.Forward.ForwardingFilter"/> or <c>null</c></value>
 	global::SshdSharp.Server.Forward.ForwardingFilter ForwardingFilter { get; }
 
 	global::SshdSharp.Server.Forward.TcpForwardingFilter TcpForwardingFilter => ForwardingFilter;
@@ -97,45 +79,33 @@ public interface FactoryManager : KexFactoryManager, SessionListenerManager, Res
 
 	global::SshdSharp.Server.Forward.X11ForwardingFilter X11ForwardingFilter => ForwardingFilter;
 
-	/*
-	 * Retrieve the forwarder factory used to support forwarding.
-	 *
-	 * @return The {@link ForwarderFactory}
-	 */
+	/// <summary>Retrieve the forwarder factory used to support forwarding.</summary>
+	/// <value>The <see cref="global::SshdSharp.Common.Forward.ForwarderFactory"/></value>
 	global::SshdSharp.Common.Forward.ForwarderFactory ForwarderFactory { get; }
 
-	/*
-	 * Retrieve the <code>FileSystemFactory</code> to be used to traverse the file system.
-	 *
-	 * @return a valid {@link FileSystemFactory} instance or {@code null} if file based interactions are not supported
-	 *         on this server
-	 */
+	/// <summary>Retrieve the <c>FileSystemFactory</c> to be used to traverse the file system.</summary>
+	/// <value>
+	/// a valid <see cref="global::SshdSharp.Common.File.FileSystemFactory"/> instance or <c>null</c> if file based interactions are not supported
+	///         on this server
+	/// </value>
 	global::SshdSharp.Common.File.FileSystemFactory FileSystemFactory { get; }
 
-	/*
-	 * Retrieve the list of SSH <code>Service</code> factories.
-	 *
-	 * @return a list of named <code>Service</code> factories, never {@code null}
-	 */
+	/// <summary>Retrieve the list of SSH <c>Service</c> factories.</summary>
+	/// <value>a list of named <c>Service</c> factories, never <c>null</c></value>
 	List<ServiceFactory> ServiceFactories { get; }
 
-	/*
-	 * Retrieve the list of global request handlers.
-	 *
-	 * @return a list of named <code>GlobalRequestHandler</code>
-	 */
+	/// <summary>Retrieve the list of global request handlers.</summary>
+	/// <value>a list of named <c>GlobalRequestHandler</c></value>
 	List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> GlobalRequestHandlers { get; }
 
 	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
 		return FactoryManager.ResolveAttribute<T>(this, key);
 	}
 
-	/*
-	 * @param  <T>     The generic attribute type
-	 * @param  manager The {@link FactoryManager} - ignored if {@code null}
-	 * @param  key     The attribute key - never {@code null}
-	 * @return         Associated value - {@code null} if not found
-	 */
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="manager">The <see cref="FactoryManager"/> - ignored if <c>null</c></param>
+	/// <param name="key">The attribute key - never <c>null</c></param>
+	/// <returns>Associated value - <c>null</c> if not found</returns>
 	public static T ResolveAttribute<T>(FactoryManager manager, AttributeRepository.AttributeKey<T> key) {
 		Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key");
 		return (manager == null) ? default : manager.GetAttribute<T>(key);

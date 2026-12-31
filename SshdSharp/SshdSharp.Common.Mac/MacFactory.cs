@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Mac;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 // CHECKSTYLE:OFF
 public interface MacFactory : MacInformation, global::SshdSharp.Common.BuiltinFactory<Mac> {
 }

@@ -20,9 +20,7 @@ namespace SshdSharp.Common.Random;
 
 using Sharpen;
 
-/*
- * Named factory for the JCE <code>Random</code>
- */
+/// <summary>Named factory for the JCE <c>Random</c></summary>
 public class JceRandomFactory : AbstractRandomFactory {
 	public const string NAME = "default";
 

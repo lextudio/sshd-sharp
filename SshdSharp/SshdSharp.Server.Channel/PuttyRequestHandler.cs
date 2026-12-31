@@ -28,15 +28,13 @@ using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using Session = SshdSharp.Common.Session.Session;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Handles Putty specific channel requests as indicated by
- * <A HREF="http://tartarus.org/~simon/putty-snapshots/htmldoc/AppendixF.html">Appendix F: SSH-2 names specified for
- * PuTTY</A>
- */
+/// <summary>
+/// Handles Putty specific channel requests as indicated by
+/// Appendix F: SSH-2 names specified for
+/// PuTTY
+/// </summary>
 public class PuttyRequestHandler : AbstractChannelRequestHandler {
-	/*
-	 * Suffix of all PUTTY related channel requests
-	 */
+	/// <summary>Suffix of all PUTTY related channel requests</summary>
 	public const string REQUEST_SUFFIX = "@putty.projects.tartarus.org";
 
 	public static readonly Set<PtyMode> PUTTY_OPTIONS = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.ECHO, PtyMode.ICRNL, PtyMode.ONLCR));
@@ -69,30 +67,26 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 	}
 
-	/*
-	 * @param  request The channel request value - ignored if {@code null}/empty
-	 * @return         {@code true} if the request ends in {@link #REQUEST_SUFFIX}
-	 */
+	/// <param name="request">The channel request value - ignored if <c>null</c>/empty</param>
+	/// <returns><c>true</c> if the request ends in <see cref="PuttyRequestHandler.REQUEST_SUFFIX"/></returns>
 	public static bool IsPuttyRequest(string request) {
 		return (GenericUtils.Length(Strings.Chars(request)) > REQUEST_SUFFIX.Length) && request.EndsWithOrdinal(REQUEST_SUFFIX);
 	}
 
-	/*
-	 * @param  session The current {@link Session} - ignored if {@code null}
-	 * @return         {@code true} if it is a PUTTY session
-	 * @see            Session#getClientVersion()
-	 * @see            #isPuttyClient(String)
-	 */
+	/// <param name="session">The current <see cref="Session"/> - ignored if <c>null</c></param>
+	/// <returns><c>true</c> if it is a PUTTY session</returns>
+	/// <seealso cref="SessionContext.ClientVersion"/>
+	/// <seealso cref="PuttyRequestHandler.IsPuttyClient"/>
 	public static bool IsPuttyClient(Session session) {
 		return IsPuttyClient((session == null) ? null : session.ClientVersion);
 	}
 
-	/*
-	 * @param  clientVersion The client identification string - ignored if {@code null}/empty
-	 * @return               {@code true} if the identification starts with the
-	 *                       {@link SessionContext#DEFAULT_SSH_VERSION_PREFIX} and it contains the &quot;putty&quot;
-	 *                       string (case insensitive)
-	 */
+	/// <param name="clientVersion">The client identification string - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// <c>true</c> if the identification starts with the
+	///                       <see cref="SessionContext.DEFAULT_SSH_VERSION_PREFIX"/> and it contains the &quot;putty&quot;
+	///                       string (case insensitive)
+	/// </returns>
 	public static bool IsPuttyClient(string clientVersion) {
 		return (GenericUtils.Length(Strings.Chars(clientVersion)) > SessionContext.DEFAULT_SSH_VERSION_PREFIX.Length) && clientVersion.StartsWithOrdinal(SessionContext.DEFAULT_SSH_VERSION_PREFIX) && clientVersion.ToLowerCase().Contains("putty");
 	}

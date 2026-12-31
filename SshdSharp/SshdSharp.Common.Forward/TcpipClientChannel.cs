@@ -38,15 +38,11 @@ using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpointsProvider {
-	/*
-	 * Type of channel being created. The type's {@link #getName()} method returns the SSH request type
-	 */
+	/// <summary>
+	/// Type of channel being created. The type's <see cref="TcpipClientChannel.Type.Name"/> method returns the SSH request type
+	/// </summary>
 	public class Type : Sharpen.Enum, NamedResource {
 		public static readonly Type Direct = (Type)new Type("direct-tcpip").Init("Direct", 0);
 

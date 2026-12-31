@@ -26,26 +26,24 @@ using ServerSignatureAlgorithms = SshdSharp.Common.Kex.Extension.Parser.ServerSi
 using Session = SshdSharp.Common.Session.Session;
 using Signature = SshdSharp.Common.Signature.Signature;
 
-/*
- * Detects if the server sends a
- * <A HREF="https://tools.ietf.org/html/rfc8308#section-3.1">&quot;server-sig-algs&quot;</A> and updates the client
- * session by adding the <A HREF="https://tools.ietf.org/html/rfc8332">&quot;rsa-sha2-256/512&quot;</A> signature
- * factories (if not already added).
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Detects if the server sends a
+/// &quot;server-sig-algs&quot; and updates the client
+/// session by adding the &quot;rsa-sha2-256/512&quot; signature
+/// factories (if not already added).
+/// </summary>
 public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensionHandler {
-	/* Default singleton instance. */
+	/// <summary>Default singleton instance.</summary>
 	public static readonly DefaultClientKexExtensionHandler INSTANCE = new DefaultClientKexExtensionHandler();
 
-	/*
-	 * Session {@link AttributeKey} storing the algorithms announced by the server as known.
-	 */
+	/// <summary>
+	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing the algorithms announced by the server as known.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<Set<string>> SERVER_ALGORITHMS = new AttributeRepository.AttributeKey<Set<string>>();
 
-	/*
-	 * Session {@link AttributeKey} storing the version if the server supports host-bound public key authentication.
-	 */
+	/// <summary>
+	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing the version if the server supports host-bound public key authentication.
+	/// </summary>
 	public static readonly AttributeRepository.AttributeKey<int?> HOSTBOUND_AUTHENTICATION = new AttributeRepository.AttributeKey<int?>();
 
 	public DefaultClientKexExtensionHandler() {
@@ -78,13 +76,12 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 		return true;
 	}
 
-	/*
-	 * Perform updates after a server-sig-algs extension has been received. The set of algorithms announced by the
-	 * server is set as attribute {@link #SERVER_ALGORITHMS} of the {@code session}.
-	 *
-	 * @param session          the message was received for
-	 * @param serverAlgorithms signature algorithm names announced by the server
-	 */
+	/// <summary>
+	/// Perform updates after a server-sig-algs extension has been received. The set of algorithms announced by the
+	/// server is set as attribute <see cref="DefaultClientKexExtensionHandler.SERVER_ALGORITHMS"/> of the <c>session</c>.
+	/// </summary>
+	/// <param name="session">the message was received for</param>
+	/// <param name="serverAlgorithms">signature algorithm names announced by the server</param>
 	protected internal virtual void HandleServerSignatureAlgorithms(Session session, Collection<string> serverAlgorithms) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleServerSignatureAlgorithms({}): {}", session, serverAlgorithms);

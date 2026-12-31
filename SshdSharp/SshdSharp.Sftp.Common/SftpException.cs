@@ -20,9 +20,6 @@ namespace SshdSharp.Sftp.Common;
 
 using Sharpen;
 
-/*
- * @author <a href="http://mina.apache.org">Apache MINA Project</a>
- */
 public class SftpException : System.IO.IOException {
 	private readonly int status;
 

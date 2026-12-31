@@ -23,9 +23,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SecurityProviderChoice : NamedResource {
 	internal sealed class SecurityProviderChoice_1 : SecurityProviderChoice {
 		internal SecurityProviderChoice_1() {
@@ -44,17 +41,18 @@ public interface SecurityProviderChoice : NamedResource {
 
 	public static readonly SecurityProviderChoice EMPTY = new SecurityProviderChoice_1();
 
-	/*
-	 * @return {@code true} if to use the provider's name rather than its {@link Provider} instance -
-	 *         default={@code true}.
-	 */
+	/// <summary>
+	/// <c>true</c> if to use the provider's name rather than its <c>Provider</c> instance -
+	///         default=<c>true</c>.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if to use the provider's name rather than its <c>Provider</c> instance -
+	///         default=<c>true</c>.
+	/// </value>
 	bool IsNamedProviderUsed => true;
 
-	/*
-	 * Retrieves the underlying {@link Provider}'s name.
-	 *
-	 * @return the {@link Provider}'s name
-	 */
+	/// <summary>Retrieves the underlying <c>Provider</c>'s name.</summary>
+	/// <value>the <c>Provider</c>'s name</value>
 	string ProviderName {
 		get {
 			// By default, assume choice name and provider name are the same. For a SecurityProviderRegistrar, these may be
@@ -63,10 +61,14 @@ public interface SecurityProviderChoice : NamedResource {
 		}
 	}
 
-	/*
-	 * @return The security {@link Provider} to use in case {@link #isNamedProviderUsed()} is {@code false}. Can be
-	 *         {@code null} if {@link #isNamedProviderUsed()} is {@code true}, but not recommended.
-	 */
+	/// <summary>
+	/// The security <c>Provider</c> to use in case <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>false</c>. Can be
+	///         <c>null</c> if <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>true</c>, but not recommended.
+	/// </summary>
+	/// <value>
+	/// The security <c>Provider</c> to use in case <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>false</c>. Can be
+	///         <c>null</c> if <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>true</c>, but not recommended.
+	/// </value>
 	Provider SecurityProvider { get; }
 
 	internal sealed class SecurityProviderChoice_2 : SecurityProviderChoice {

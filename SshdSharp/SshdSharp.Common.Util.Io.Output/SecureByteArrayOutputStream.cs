@@ -20,10 +20,9 @@ namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
 
-/*
- * A {@link ByteArrayOutputStream} that clears its internal buffer after resizing and when it is {@link #close()
- * closed}.
- */
+/// <summary>
+/// A <c>ByteArrayOutputStream</c> that clears its internal buffer after resizing and when it is <see cref="SecureByteArrayOutputStream.Close">closed</see>.
+/// </summary>
 public sealed class SecureByteArrayOutputStream : ByteArrayOutputStream {
 	public SecureByteArrayOutputStream() {
 	}

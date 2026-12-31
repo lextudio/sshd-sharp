@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * Support for stty command on unix
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Support for stty command on unix</summary>
 public sealed class SttySupport {
 	public const int DEFAULT_TERMINAL_WIDTH = 80;
 
@@ -129,18 +125,12 @@ public sealed class SttySupport {
 		return -1;
 	}
 
-	/*
-	 * <P>
-	 * Returns the value of "stty size" width param.
-	 * </P>
-	 *
-	 * <P>
-	 * <strong>Note</strong>: this method caches the value from the first time it is called in order to increase speed,
-	 * which means that changing to size of the terminal will not be reflected in the console.
-	 * </P>
-	 *
-	 * @return The terminal width
-	 */
+	/// <summary>Returns the value of "stty size" width param.</summary>
+	/// <returns>The terminal width</returns>
+	/// <remarks>
+	/// Note: this method caches the value from the first time it is called in order to increase speed,
+	/// which means that changing to size of the terminal will not be reflected in the console.
+	/// </remarks>
 	public static int GetTerminalWidth() {
 		try {
 			int val = GetTerminalProperty("columns");
@@ -155,18 +145,12 @@ public sealed class SttySupport {
 		}
 	}
 
-	/*
-	 * <P>
-	 * Returns the value of "stty size" height param.
-	 * </P>
-	 *
-	 * <P>
-	 * <strong>Note</strong>: this method caches the value from the first time it is called in order to increase speed,
-	 * which means that changing to size of the terminal will not be reflected in the console.
-	 * </P>
-	 *
-	 * @return The terminal height
-	 */
+	/// <summary>Returns the value of "stty size" height param.</summary>
+	/// <returns>The terminal height</returns>
+	/// <remarks>
+	/// Note: this method caches the value from the first time it is called in order to increase speed,
+	/// which means that changing to size of the terminal will not be reflected in the console.
+	/// </remarks>
 	public static int GetTerminalHeight() {
 		try {
 			int val = GetTerminalProperty("rows");
@@ -211,40 +195,30 @@ public sealed class SttySupport {
 		return TTY_PROPS_HOLDER.Get();
 	}
 
-	/*
-	 * Execute the stty command with the specified arguments against the current active terminal.
-	 *
-	 * @param  args                 The command arguments
-	 * @return                      The execution result
-	 * @throws IOException          If failed to execute the command
-	 * @throws InterruptedException If interrupted while awaiting command execution
-	 * @see                         #exec(String)
-	 */
+	/// <summary>Execute the stty command with the specified arguments against the current active terminal.</summary>
+	/// <param name="args">The command arguments</param>
+	/// <returns>The execution result</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute the command</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">If interrupted while awaiting command execution</exception>
+	/// <seealso cref="SttySupport.Exec"/>
 	public static string Stty(string args) {
 		return Exec("stty " + args + " < /dev/tty").TrimAscii();
 	}
 
-	/*
-	 * Execute the specified command and return the output (both stdout and stderr).
-	 *
-	 * @param  cmd                  The command to execute
-	 * @return                      The execution result
-	 * @throws IOException          If failed to execute the command
-	 * @throws InterruptedException If interrupted while awaiting command execution
-	 * @see                         #exec(String[])
-	 */
+	/// <summary>Execute the specified command and return the output (both stdout and stderr).</summary>
+	/// <param name="cmd">The command to execute</param>
+	/// <returns>The execution result</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute the command</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">If interrupted while awaiting command execution</exception>
 	public static string Exec(string cmd) {
 		return Exec("sh", "-c", cmd);
 	}
 
-	/*
-	 * Execute the specified command and return the output (both stdout and stderr).
-	 *
-	 * @param  cmd                  The command components
-	 * @return                      The execution result
-	 * @throws IOException          If failed to execute the command
-	 * @throws InterruptedException If interrupted while awaiting command execution
-	 */
+	/// <summary>Execute the specified command and return the output (both stdout and stderr).</summary>
+	/// <param name="cmd">The command components</param>
+	/// <returns>The execution result</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute the command</exception>
+	/// <exception cref="System.Threading.ThreadInterruptedException">If interrupted while awaiting command execution</exception>
 	private static string Exec(params string[] cmd) {
 		using (ByteArrayOutputStream bout = new ByteArrayOutputStream())
 		{
@@ -269,18 +243,16 @@ public sealed class SttySupport {
 		}
 	}
 
-	/*
-	 * @return The command to use to set the terminal options.
-	 * @see    #setSttyCommand(String)
-	 */
+	/// <returns>The command to use to set the terminal options.</returns>
+	/// <seealso cref="SttySupport.SetSttyCommand"/>
 	public static string GetSttyCommand() {
 		return STTY_COMMAND_HOLDER.Get();
 	}
 
-	/*
-	 * @param cmd The command to use to set the terminal options. Defaults to {@link #DEFAULT_SSHD_STTY_COMMAND}, or the
-	 *            value of the {@link #SSHD_STTY_COMMAND_PROP} system property if not set via this method
-	 */
+	/// <param name="cmd">
+	/// The command to use to set the terminal options. Defaults to <see cref="SttySupport.DEFAULT_SSHD_STTY_COMMAND"/>, or the
+	///            value of the <see cref="SttySupport.SSHD_STTY_COMMAND_PROP"/> system property if not set via this method
+	/// </param>
 	public static void SetSttyCommand(string cmd) {
 		STTY_COMMAND_HOLDER.Set(cmd);
 	}

@@ -30,11 +30,7 @@ using IoSession = SshdSharp.Common.Io.IoSession;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class Nio2Connector : Nio2Service, IoConnector {
 	private readonly Nio2ServiceFactory nio2ServiceFactory;
 

@@ -22,11 +22,7 @@ using Sharpen;
 using Session = SshdSharp.Common.Session.Session;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * Determines if a forwarding request will be permitted.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Determines if a forwarding request will be permitted.</summary>
 public interface ForwardingFilter : AgentForwardingFilter, X11ForwardingFilter, TcpForwardingFilter {
 	internal sealed class ForwardingFilter_1 : ForwardingFilter {
 		internal ForwardingFilter_1(AgentForwardingFilter val_agentFilter, X11ForwardingFilter val_x11Filter, TcpForwardingFilter val_tcpFilter) {
@@ -58,14 +54,11 @@ public interface ForwardingFilter : AgentForwardingFilter, X11ForwardingFilter, 
 		internal readonly TcpForwardingFilter val_tcpFilter;
 	}
 
-	/*
-	 * Wraps separate filtering policies into one - any {@code null} one is assumed to be disabled
-	 *
-	 * @param  agentFilter The {@link AgentForwardingFilter}
-	 * @param  x11Filter   The {@link X11ForwardingFilter}
-	 * @param  tcpFilter   The {@link TcpForwardingFilter}
-	 * @return             The combined implementation
-	 */
+	/// <summary>Wraps separate filtering policies into one - any <c>null</c> one is assumed to be disabled</summary>
+	/// <param name="agentFilter">The <see cref="AgentForwardingFilter"/></param>
+	/// <param name="x11Filter">The <see cref="X11ForwardingFilter"/></param>
+	/// <param name="tcpFilter">The <see cref="TcpForwardingFilter"/></param>
+	/// <returns>The combined implementation</returns>
 	public static ForwardingFilter AsForwardingFilter(AgentForwardingFilter agentFilter, X11ForwardingFilter x11Filter, TcpForwardingFilter tcpFilter) {
 		if ((agentFilter == null) && (x11Filter == null) && (tcpFilter == null)) {
 			return RejectAllForwardingFilter.INSTANCE;

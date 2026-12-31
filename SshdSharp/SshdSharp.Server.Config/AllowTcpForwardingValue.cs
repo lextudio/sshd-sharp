@@ -24,10 +24,6 @@ using Session = SshdSharp.Common.Session.Session;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using TcpForwardingFilter = SshdSharp.Server.Forward.TcpForwardingFilter;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5">sshd_config(5) section</A>
- */
 public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilter {
 	internal sealed class AllowTcpForwardingValue_1 : AllowTcpForwardingValue {
 		internal AllowTcpForwardingValue_1() {

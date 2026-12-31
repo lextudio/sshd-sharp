@@ -23,15 +23,13 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Session = SshdSharp.Common.Session.Session;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * A {@link ForwardingFilter} implementation that returns the same &quot;static&quot; result for <U>all</U> the queries.
- */
+/// <summary>
+/// A <see cref="ForwardingFilter"/> implementation that returns the same &quot;static&quot; result for all the queries.
+/// </summary>
 public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFilter {
 	private readonly bool acceptance;
 
-	/*
-	 * @param acceptance The acceptance status for <U>all</U> the queries
-	 */
+	/// <param name="acceptance">The acceptance status for all the queries</param>
 	public StaticDecisionForwardingFilter(bool acceptance) {
 		this.acceptance = acceptance;
 	}
@@ -54,12 +52,12 @@ public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFil
 		return CheckAcceptance(type.Name, session, address);
 	}
 
-	/*
-	 * @param  request The SSH request that ultimately led to this filter being consulted
-	 * @param  session The requesting {@link Session}
-	 * @param  target  The request target - may be {@link SshdSocketAddress#LOCALHOST_ADDRESS} if no real target
-	 * @return         The (static) {@link #isAccepted()} flag
-	 */
+	/// <param name="request">The SSH request that ultimately led to this filter being consulted</param>
+	/// <param name="session">The requesting <see cref="Session"/></param>
+	/// <param name="target">
+	/// The request target - may be <see cref="SshdSocketAddress.LOCALHOST_ADDRESS"/> if no real target
+	/// </param>
+	/// <returns>The (static) <see cref="StaticDecisionForwardingFilter.IsAccepted"/> flag</returns>
 	protected internal virtual bool CheckAcceptance(string request, Session session, SshdSocketAddress target) {
 		bool accepted = IsAccepted;
 		if (log.IsDebugEnabled()) {

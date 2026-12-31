@@ -26,11 +26,7 @@ using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public abstract class AbstractSessionIoHandler : AbstractLoggingBean, IoHandler {
 	protected internal AbstractSessionIoHandler() {
 	}

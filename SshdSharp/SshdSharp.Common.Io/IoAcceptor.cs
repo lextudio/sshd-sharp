@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoAcceptor : IoService {
 	void Bind<T0_>(Collection<T0_> addresses) where T0_ : SocketAddress;
 

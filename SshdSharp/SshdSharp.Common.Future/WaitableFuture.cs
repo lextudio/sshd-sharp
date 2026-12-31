@@ -20,216 +20,193 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Represents an asynchronous operation which one can wait for its completion. <B>Note:</B> the only thing guaranteed is
- * that if {@code true} is returned from one of the {@code awaitXXX} methods then the operation has completed. However,
- * the <B>caller</B> has to determine whether it was a successful or failed completion.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Represents an asynchronous operation which one can wait for its completion. Note: the only thing guaranteed is
+/// that if <c>true</c> is returned from one of the <c>awaitXXX</c> methods then the operation has completed. However,
+/// the caller has to determine whether it was a successful or failed completion.
+/// </summary>
 public interface WaitableFuture {
-	/*
-	 * @return Some identifier useful as {@code toString()} value
-	 */
+	/// <summary>Some identifier useful as <c>toString()</c> value</summary>
+	/// <value>Some identifier useful as <c>toString()</c> value</value>
 	object Id { get; }
 
-	/*
-	 * Wait {@link Long#MAX_VALUE} msec. for the asynchronous operation to complete. The attached listeners will be
-	 * notified when the operation is completed.
-	 *
-	 * @return             {@code true} if the operation is completed.
-	 * @throws IOException if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 * @see                #await(long, CancelOption[])
-	 */
+	/// <summary>
+	/// Wait <c>Long.MAX_VALUE</c> msec. for the asynchronous operation to complete. The attached listeners will be
+	/// notified when the operation is completed.
+	/// </summary>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
+	/// <seealso cref="WaitableFuture.Await"/>
 	bool Await() {
 		return Await(new CancelOption[0]);
 	}
 
-	/*
-	 * Wait {@link Long#MAX_VALUE} msec. for the asynchronous operation to complete. The attached listeners will be
-	 * notified when the operation is completed.
-	 *
-	 * @param  options     Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if the
-	 *                     future is not {@link Cancellable}.
-	 * @return             {@code true} if the operation is completed.
-	 * @throws IOException if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 * @see                #await(long, CancelOption[])
-	 */
+	/// <summary>
+	/// Wait <c>Long.MAX_VALUE</c> msec. for the asynchronous operation to complete. The attached listeners will be
+	/// notified when the operation is completed.
+	/// </summary>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
+	///                     future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
+	/// <seealso cref="WaitableFuture.Await"/>
 	bool Await(params CancelOption[] options) {
 		return Await(Long.MAX_VALUE, options);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout.
-	 *
-	 * @param  timeout     The number of time units to wait
-	 * @param  unit        The {@link TimeUnit} for waiting
-	 * @return             {@code true} if the operation is completed.
-	 * @throws IOException if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 * @see                #await(long, CancelOption[])
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout.</summary>
+	/// <param name="timeout">The number of time units to wait</param>
+	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
+	/// <seealso cref="WaitableFuture.Await"/>
 	bool Await(long timeout, TimeUnit unit) {
 		return Await(timeout, unit, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout.
-	 *
-	 * @param  timeout     The number of time units to wait
-	 * @param  unit        The {@link TimeUnit} for waiting
-	 * @param  options     Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if the
-	 *                     future is not {@link Cancellable}.
-	 * @return             {@code true} if the operation is completed.
-	 * @throws IOException if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 * @see                #await(long, CancelOption[])
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout.</summary>
+	/// <param name="timeout">The number of time units to wait</param>
+	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
+	///                     future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
+	/// <seealso cref="WaitableFuture.Await"/>
 	bool Await(long timeout, TimeUnit unit, params CancelOption[] options) {
 		return Await(unit.ToMillis(timeout), options);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout.
-	 *
-	 * @param  timeout     The maximum duration to wait, <code>null</code> to wait forever
-	 * @return             {@code true} if the operation is completed.
-	 * @throws IOException if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 * @see                #await(long, CancelOption[])
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout.</summary>
+	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
+	/// <seealso cref="WaitableFuture.Await"/>
 	bool Await(Duration timeout) {
 		return Await(timeout, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout.
-	 *
-	 * @param  timeout     The maximum duration to wait, <code>null</code> to wait forever
-	 * @param  options     Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if the
-	 *                     future is not {@link Cancellable}.
-	 * @return             {@code true} if the operation is completed.
-	 * @throws IOException if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 * @see                #await(long, CancelOption[])
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout.</summary>
+	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
+	///                     future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
+	/// <seealso cref="WaitableFuture.Await"/>
 	bool Await(Duration timeout, params CancelOption[] options) {
 		return timeout != null ? Await(timeout.ToMillis(), options) : Await(options);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout.
-	 *
-	 * @param  timeoutMillis Wait time in milliseconds
-	 * @return               {@code true} if the operation is completed.
-	 * @throws IOException   if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout.</summary>
+	/// <param name="timeoutMillis">Wait time in milliseconds</param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
 	bool Await(long timeoutMillis) {
 		return Await(timeoutMillis, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout.
-	 *
-	 * @param  timeoutMillis Wait time in milliseconds
-	 * @param  options       Optional {@link CancelOption}s defining the behavior on time-out or interrupt; ignored if
-	 *                       the future is not {@link Cancellable}.
-	 * @return               {@code true} if the operation is completed.
-	 * @throws IOException   if failed - specifically {@link java.io.InterruptedIOException} if waiting was interrupted
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout.</summary>
+	/// <param name="timeoutMillis">Wait time in milliseconds</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if
+	///                       the future is not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
 	bool Await(long timeoutMillis, params CancelOption[] options);
 
-	/*
-	 * Wait {@link Long#MAX_VALUE} msec. for the asynchronous operation to complete uninterruptibly. The attached
-	 * listeners will be notified when the operation is completed.
-	 *
-	 * @return {@code true} if the operation is completed.
-	 * @see    #awaitUninterruptibly(long, CancelOption[])
-	 */
+	/// <summary>
+	/// Wait <c>Long.MAX_VALUE</c> msec. for the asynchronous operation to complete uninterruptibly. The attached
+	/// listeners will be notified when the operation is completed.
+	/// </summary>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly() {
 		return AwaitUninterruptibly(new CancelOption[0]);
 	}
 
-	/*
-	 * Wait {@link Long#MAX_VALUE} msec. for the asynchronous operation to complete uninterruptibly. The attached
-	 * listeners will be notified when the operation is completed.
-	 *
-	 * @param  options Optional {@link CancelOption}s defining the behavior on time-out; ignored if the future is not
-	 *                 {@link Cancellable}.
-	 * @return         {@code true} if the operation is completed.
-	 * @see            #awaitUninterruptibly(long, CancelOption[])
-	 */
+	/// <summary>
+	/// Wait <c>Long.MAX_VALUE</c> msec. for the asynchronous operation to complete uninterruptibly. The attached
+	/// listeners will be notified when the operation is completed.
+	/// </summary>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is not
+	///                 <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly(params CancelOption[] options) {
 		return AwaitUninterruptibly(Long.MAX_VALUE, options);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.
-	 *
-	 * @param  timeout The number of time units to wait
-	 * @param  unit    The {@link TimeUnit} for waiting
-	 * @return         {@code true} if the operation is completed.
-	 * @see            #awaitUninterruptibly(long, CancelOption[])
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.</summary>
+	/// <param name="timeout">The number of time units to wait</param>
+	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly(long timeout, TimeUnit unit) {
 		return AwaitUninterruptibly(timeout, unit, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.
-	 *
-	 * @param  timeout The number of time units to wait
-	 * @param  unit    The {@link TimeUnit} for waiting
-	 * @param  options Optional {@link CancelOption}s defining the behavior on time-out; ignored if the future is not
-	 *                 {@link Cancellable}.
-	 * @return         {@code true} if the operation is completed.
-	 * @see            #awaitUninterruptibly(long, CancelOption[])
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.</summary>
+	/// <param name="timeout">The number of time units to wait</param>
+	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is not
+	///                 <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is completed.</returns>
+	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly(long timeout, TimeUnit unit, params CancelOption[] options) {
 		return AwaitUninterruptibly(unit.ToMillis(timeout), options);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.
-	 *
-	 * @param  timeoutMillis Wait time, <code>null</code> to wait forever
-	 * @return               {@code true} if the operation is finished.
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.</summary>
+	/// <param name="timeoutMillis">Wait time, <c>null</c> to wait forever</param>
+	/// <returns><c>true</c> if the operation is finished.</returns>
 	bool AwaitUninterruptibly(Duration timeoutMillis) {
 		return AwaitUninterruptibly(timeoutMillis, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.
-	 *
-	 * @param  timeoutMillis Wait time, <code>null</code> to wait forever
-	 * @param  options       Optional {@link CancelOption}s defining the behavior on time-out; ignored if the future is
-	 *                       not {@link Cancellable}.
-	 * @return               {@code true} if the operation is finished.
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.</summary>
+	/// <param name="timeoutMillis">Wait time, <c>null</c> to wait forever</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is
+	///                       not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is finished.</returns>
 	bool AwaitUninterruptibly(Duration timeoutMillis, params CancelOption[] options) {
 		return timeoutMillis != null ? AwaitUninterruptibly(timeoutMillis.ToMillis(), options) : AwaitUninterruptibly(options);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.
-	 *
-	 * @param  timeoutMillis Wait time in milliseconds
-	 * @return               {@code true} if the operation is finished.
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.</summary>
+	/// <param name="timeoutMillis">Wait time in milliseconds</param>
+	/// <returns><c>true</c> if the operation is finished.</returns>
 	bool AwaitUninterruptibly(long timeoutMillis) {
 		return AwaitUninterruptibly(timeoutMillis, new CancelOption[0]);
 	}
 
-	/*
-	 * Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.
-	 *
-	 * @param  timeoutMillis Wait time in milliseconds
-	 * @param  options       Optional {@link CancelOption}s defining the behavior on time-out; ignored if the future is
-	 *                       not {@link Cancellable}.
-	 * @return               {@code true} if the operation is finished.
-	 */
+	/// <summary>Wait for the asynchronous operation to complete with the specified timeout uninterruptibly.</summary>
+	/// <param name="timeoutMillis">Wait time in milliseconds</param>
+	/// <param name="options">
+	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is
+	///                       not <see cref="Cancellable"/>.
+	/// </param>
+	/// <returns><c>true</c> if the operation is finished.</returns>
 	bool AwaitUninterruptibly(long timeoutMillis, params CancelOption[] options);
 
-	/*
-	 * @return {@code true} if the asynchronous operation is completed. <B>Note:</B> it is up to the <B>caller</B> to
-	 *         determine whether it was a successful or failed completion.
-	 */
+	/// <summary>
+	/// <c>true</c> if the asynchronous operation is completed. Note: it is up to the caller to
+	///         determine whether it was a successful or failed completion.
+	/// </summary>
+	/// <value>
+	/// <c>true</c> if the asynchronous operation is completed. Note: it is up to the caller to
+	///         determine whether it was a successful or failed completion.
+	/// </value>
 	bool IsDone { get; }
 }

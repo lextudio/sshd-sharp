@@ -22,9 +22,6 @@ using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SshThreadPoolExecutor : ThreadPoolExecutor, CloseableExecutorService {
 	protected internal SshThreadPoolExecutor.DelegateCloseable closeable;
 

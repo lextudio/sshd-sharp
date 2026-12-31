@@ -21,26 +21,16 @@ namespace SshdSharp.Common.File;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Factory for file system implementations - it returns the file system for user.
- *
- * @author <a href="http://mina.apache.org">Apache MINA Project</a>
- */
+/// <summary>Factory for file system implementations - it returns the file system for user.</summary>
 public interface FileSystemFactory {
-	/*
-	 *
-	 * @param  session     The session created for the user
-	 * @return             The recommended user home directory - {@code null} if none
-	 * @throws IOException If failed to resolve user's home directory
-	 */
+	/// <param name="session">The session created for the user</param>
+	/// <returns>The recommended user home directory - <c>null</c> if none</returns>
+	/// <exception cref="System.IO.IOException">If failed to resolve user's home directory</exception>
 	Path GetUserHomeDir(SessionContext session);
 
-	/*
-	 * Create user specific file system.
-	 *
-	 * @param  session     The session created for the user
-	 * @return             The current {@link FileSystem} for the provided session
-	 * @throws IOException if the file system can not be created
-	 */
+	/// <summary>Create user specific file system.</summary>
+	/// <param name="session">The session created for the user</param>
+	/// <returns>The current <c>FileSystem</c> for the provided session</returns>
+	/// <exception cref="System.IO.IOException">if the file system can not be created</exception>
 	FileSystem CreateFileSystem(SessionContext session);
 }

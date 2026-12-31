@@ -26,13 +26,7 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SpaceAvailableExtension = SshdSharp.Sftp.Client.Extensions.SpaceAvailableExtension;
 using SpaceAvailableExtensionInfo = SshdSharp.Sftp.Common.Extensions.SpaceAvailableExtensionInfo;
 
-/*
- * Implements &quot;space-available&quot; extension
- *
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         - section 9.3</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements &quot;space-available&quot; extension</summary>
 public class SpaceAvailableExtensionImpl : AbstractSftpClientExtension, SpaceAvailableExtension {
 	public SpaceAvailableExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.EXT_SPACE_AVAILABLE, client, raw, extra) {
 	}

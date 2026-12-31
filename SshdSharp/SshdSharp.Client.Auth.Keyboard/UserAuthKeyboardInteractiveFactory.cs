@@ -22,9 +22,6 @@ using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Client.Auth.AbstractUserAuthFactory;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UserAuthKeyboardInteractiveFactory : AbstractUserAuthFactory {
 	public const string NAME = "keyboard-interactive";
 

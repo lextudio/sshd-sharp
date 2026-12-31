@@ -20,17 +20,10 @@ namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-extensions-00#section-6">copy-file
- *         extension</A>
- */
 public interface CopyFileExtension : SftpClientExtension {
-	/*
-	 * @param  src                  The (<U>remote</U>) file source path
-	 * @param  dst                  The (<U>remote</U>) file destination path
-	 * @param  overwriteDestination If {@code true} then OK to override destination if exists
-	 * @throws IOException          If failed to execute the command or extension not supported
-	 */
+	/// <param name="src">The (remote) file source path</param>
+	/// <param name="dst">The (remote) file destination path</param>
+	/// <param name="overwriteDestination">If <c>true</c> then OK to override destination if exists</param>
+	/// <exception cref="System.IO.IOException">If failed to execute the command or extension not supported</exception>
 	void CopyFile(string src, string dst, bool overwriteDestination);
 }

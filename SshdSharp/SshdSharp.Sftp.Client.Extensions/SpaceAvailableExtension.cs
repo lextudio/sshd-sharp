@@ -21,13 +21,7 @@ namespace SshdSharp.Sftp.Client.Extensions;
 using Sharpen;
 using SpaceAvailableExtensionInfo = SshdSharp.Sftp.Common.Extensions.SpaceAvailableExtensionInfo;
 
-/*
- * Implements the &quot;space-available&quot; extension
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         section 9.2</A>
- */
+/// <summary>Implements the &quot;space-available&quot; extension</summary>
 public interface SpaceAvailableExtension : SftpClientExtension {
 	SpaceAvailableExtensionInfo Available(string path);
 }

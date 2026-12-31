@@ -19,42 +19,41 @@
 namespace SshdSharp.Common;
 
 using Sharpen;
+using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatController;
 
-/*
- * Configurable properties for sshd-common.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Configurable properties for sshd-common.</summary>
 public sealed class CommonModuleProperties {
-	/*
-	 * If set to {@code true} then
-	 * {@link org.apache.sshd.common.auth.UserAuthMethodFactory#isSecureAuthenticationTransport(SessionContext)} returns
-	 * {@code true} even if transport is insecure.
-	 */
+	/// <summary>
+	/// If set to <c>true</c> then
+	/// <see cref="global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport"/> returns
+	/// <c>true</c> even if transport is insecure.
+	/// </summary>
 	public static readonly Property<bool?> ALLOW_INSECURE_AUTH = Property.Bool("allow-insecure-auth", false);
 
-	/*
-	 * If set to {@code true} then
-	 * {@link org.apache.sshd.common.auth.UserAuthMethodFactory#isDataIntegrityAuthenticationTransport(SessionContext)}
-	 * returns {@code true} even if transport has no MAC(s) to verify message integrity
-	 */
+	/// <summary>
+	/// If set to <c>true</c> then
+	/// <see cref="global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport"/>
+	/// returns <c>true</c> even if transport has no MAC(s) to verify message integrity
+	/// </summary>
 	public static readonly Property<bool?> ALLOW_NON_INTEGRITY_AUTH = Property.Bool("allow-non-integrity-auth", false);
 
-	/*
-	 * Property used to register the {@link org.apache.sshd.common.session.SessionHeartbeatController.HeartbeatType} -
-	 * if non-existent or {@code NONE} then disabled. Same if some unknown string value is set as the property value.
-	 */
+	/// <summary>
+	/// Property used to register the <see cref="SessionHeartbeatController.HeartbeatType"/> -
+	/// if non-existent or <c>NONE</c> then disabled. Same if some unknown string value is set as the property value.
+	/// </summary>
 	public static readonly Property<SessionHeartbeatController.HeartbeatType> SESSION_HEARTBEAT_TYPE = Property.Enum_<SessionHeartbeatController.HeartbeatType>("session-connection-heartbeat-type", typeof(SessionHeartbeatController.HeartbeatType), SessionHeartbeatController.HeartbeatType.NONE);
 
-	/* Property used to register the interval for the heartbeat - if not set or non-positive then disabled */
+	/// <summary>
+	/// Property used to register the interval for the heartbeat - if not set or non-positive then disabled
+	/// </summary>
 	public static readonly Property<Duration> SESSION_HEARTBEAT_INTERVAL = Property.Duration("session-connection-heartbeat-interval", Duration.ZERO);
 
 	public static readonly Property<int?> HEXDUMP_CHUNK_SIZE = Property.Integer("sshd-hexdump-chunk-size", 64);
 
-	/*
-	 * Timeout (milliseconds) for waiting on a {@link CloseFuture} to successfully complete its action.
-	 */
+	/// <summary>
+	/// Timeout (milliseconds) for waiting on a <see cref="CloseFuture"/> to successfully complete its action.
+	/// </summary>
 	public static readonly Property<Duration> CLOSE_WAIT_TIMEOUT = Property.Duration("sshd-close-wait-time", Duration.OfSeconds(15L));
 
 	private CommonModuleProperties() {

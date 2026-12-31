@@ -31,9 +31,6 @@ using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, ChannelHolder {
 	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
 

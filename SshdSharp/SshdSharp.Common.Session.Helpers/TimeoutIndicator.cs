@@ -20,15 +20,9 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 
-/*
- * Used to convey information about an expired timeout
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Used to convey information about an expired timeout</summary>
 public class TimeoutIndicator {
-	/*
-	 * Timeout status.
-	 */
+	/// <summary>Timeout status.</summary>
 	public class TimeoutStatus : Sharpen.Enum {
 		public static readonly TimeoutStatus NoTimeout = (TimeoutStatus)new TimeoutStatus().Init("NoTimeout", 0);
 
@@ -55,11 +49,9 @@ public class TimeoutIndicator {
 
 	private readonly Duration expiredValue;
 
-	/*
-	 * @param status         The expired timeout type (if any)
-	 * @param thresholdValue The configured timeout value
-	 * @param expiredValue   The actual value that cause the timeout
-	 */
+	/// <param name="status">The expired timeout type (if any)</param>
+	/// <param name="thresholdValue">The configured timeout value</param>
+	/// <param name="expiredValue">The actual value that cause the timeout</param>
 	public TimeoutIndicator(TimeoutIndicator.TimeoutStatus status, Duration thresholdValue, Duration expiredValue) {
 		this.status = status;
 		this.thresholdValue = thresholdValue;

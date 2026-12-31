@@ -25,11 +25,7 @@ using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProv
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Watches over a group of files that contains client identities
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Watches over a group of files that contains client identities</summary>
 public class ClientIdentitiesWatcher : AbstractKeyPairProvider {
 	private readonly Collection<ClientIdentityProvider> providers;
 

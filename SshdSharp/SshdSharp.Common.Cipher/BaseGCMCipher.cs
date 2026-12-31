@@ -66,9 +66,9 @@ public class BaseGCMCipher : BaseCipher {
 		initialized = false;
 	}
 
-	/*
-	 * Algorithm parameters for AES/GCM that assumes the IV uses an 8-byte counter field as its least significant bytes.
-	 */
+	/// <summary>
+	/// Algorithm parameters for AES/GCM that assumes the IV uses an 8-byte counter field as its least significant bytes.
+	/// </summary>
 	protected internal class CounterGCMParameterSpec : GCMParameterSpec {
 		protected internal readonly byte[] iv;
 

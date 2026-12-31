@@ -23,11 +23,7 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 
-/*
- * Returns the same constant answer {@code true/false} regardless
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Returns the same constant answer <c>true/false</c> regardless</summary>
 public abstract class StaticServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier {
 	private readonly bool acceptance;
 

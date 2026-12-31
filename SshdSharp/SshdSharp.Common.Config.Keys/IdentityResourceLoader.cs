@@ -20,26 +20,21 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 
-/*
- * @param  <PUB> Type of {@link PublicKey}
- * @param  <PRV> Type of {@link PrivateKey}
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
+/// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
 public interface IdentityResourceLoader<out PUB, out PRV> : KeyTypeNamesSupport where PUB : PublicKey where PRV : PrivateKey {
-	/*
-	 * @return The {@link Class} of the {@link PublicKey} that is the result of decoding
-	 */
+	/// <summary>The <c>Class</c> of the <c>PublicKey</c> that is the result of decoding</summary>
+	/// <value>The <c>Class</c> of the <c>PublicKey</c> that is the result of decoding</value>
 	System.Type PublicKeyType { get; }
 
-	/*
-	 * @return The {@link Class} of the {@link PrivateKey} that matches the public one
-	 */
+	/// <summary>The <c>Class</c> of the <c>PrivateKey</c> that matches the public one</summary>
+	/// <value>The <c>Class</c> of the <c>PrivateKey</c> that matches the public one</value>
 	System.Type PrivateKeyType { get; }
 }
 
 public static class IdentityResourceLoader {
-	/*
-	 * A reasonable max. number of octets used for a {@link BigInteger} in the context of keys based on such numbers
-	 */
+	/// <summary>
+	/// A reasonable max. number of octets used for a <c>BigInteger</c> in the context of keys based on such numbers
+	/// </summary>
 	public const int MAX_BIGINT_OCTETS_COUNT = Short.MAX_VALUE;
 }

@@ -21,89 +21,83 @@ namespace SshdSharp.Client.Auth.Pubkey;
 using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * Provides report about the client side public key authentication progress
- *
- * @see    <a href="https://tools.ietf.org/html/rfc4252#section-7">RFC-4252 section 7</a>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides report about the client side public key authentication progress</summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4252#section-7"/>
 public interface PublicKeyAuthenticationReporter {
-	/*
-	 * Sending the initial request to use public key authentication
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  identity  The {@link KeyPair} identity being attempted - <B>Note:</B> for agent based authentications the
-	 *                   private key may be {@code null}
-	 * @param  signature The type of signature that is being used
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>Sending the initial request to use public key authentication</summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">
+	/// The <c>KeyPair</c> identity being attempted - Note: for agent based authentications the
+	///                   private key may be <c>null</c>
+	/// </param>
+	/// <param name="signature">The type of signature that is being used</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationAttempt(ClientSession session, string service, KeyPair identity, string signature) {
 		// ignored
 	}
 
-	/*
-	 * Signals end of public key attempts and optionally switching to other authentication methods. <B>Note:</B> neither
-	 * {@link #signalAuthenticationSuccess(ClientSession, String, KeyPair) signalAuthenticationSuccess} nor
-	 * {@link #signalAuthenticationFailure(ClientSession, String, KeyPair, boolean, List) signalAuthenticationFailure}
-	 * are invoked.
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>
+	/// Signals end of public key attempts and optionally switching to other authentication methods. Note: neither
+	/// <see cref="PublicKeyAuthenticationReporter.SignalAuthenticationSuccess">signalAuthenticationSuccess</see> nor
+	/// <see cref="PublicKeyAuthenticationReporter.SignalAuthenticationFailure">signalAuthenticationFailure</see>
+	/// are invoked.
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationExhausted(ClientSession session, string service) {
 		// ignored
 	}
 
-	/*
-	 * A {@link KeyPair} is is present, but is not attempted because no signature factory for it could be found.
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  identity  The {@link KeyPair} identity being skipped - <B>Note:</B> for agent based authentications the
-	 *                   private key may be {@code null}
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>
+	/// A <c>KeyPair</c> is is present, but is not attempted because no signature factory for it could be found.
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">
+	/// The <c>KeyPair</c> identity being skipped - Note: for agent based authentications the
+	///                   private key may be <c>null</c>
+	/// </param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalIdentitySkipped(ClientSession session, string service, KeyPair identity) {
 		// ignored
 	}
 
-	/*
-	 * Sending the signed response to the server's challenge
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  identity  The {@link KeyPair} identity being attempted - <B>Note:</B> for agent based authentications the
-	 *                   private key may be {@code null}
-	 * @param  signature The type of signature that is being used
-	 * @param  signed    The generated signature data
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>Sending the signed response to the server's challenge</summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">
+	/// The <c>KeyPair</c> identity being attempted - Note: for agent based authentications the
+	///                   private key may be <c>null</c>
+	/// </param>
+	/// <param name="signature">The type of signature that is being used</param>
+	/// <param name="signed">The generated signature data</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalSignatureAttempt(ClientSession session, string service, KeyPair identity, string signature, byte[] signed) {
 		// ignored
 	}
 
-	/*
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  identity  The {@link KeyPair} identity being attempted - <B>Note:</B> for agent based authentications the
-	 *                   private key may be {@code null}
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">
+	/// The <c>KeyPair</c> identity being attempted - Note: for agent based authentications the
+	///                   private key may be <c>null</c>
+	/// </param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationSuccess(ClientSession session, string service, KeyPair identity) {
 		// ignored
 	}
 
-	/*
-	 * @param  session       The {@link ClientSession}
-	 * @param  service       The requesting service name
-	 * @param  identity      The {@link KeyPair} identity being attempted - <B>Note:</B> for agent based authentications
-	 *                       the private key may be {@code null}
-	 * @param  partial       {@code true} if some partial authentication success so far
-	 * @param  serverMethods The {@link List} of authentication methods that can continue
-	 * @throws Exception     If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">
+	/// The <c>KeyPair</c> identity being attempted - Note: for agent based authentications
+	///                       the private key may be <c>null</c>
+	/// </param>
+	/// <param name="partial"><c>true</c> if some partial authentication success so far</param>
+	/// <param name="serverMethods">The <c>List</c> of authentication methods that can continue</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationFailure(ClientSession session, string service, KeyPair identity, bool partial, List<string> serverMethods) {
 		// ignored
 	}

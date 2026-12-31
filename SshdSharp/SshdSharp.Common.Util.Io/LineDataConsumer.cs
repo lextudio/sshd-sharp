@@ -20,20 +20,13 @@ namespace SshdSharp.Common.Util.Io;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface LineDataConsumer {
-	/*
-	 * Ignores anything provided to it
-	 */
+	/// <summary>Ignores anything provided to it</summary>
 	public static readonly LineDataConsumer IGNORE = new LineDataConsumerLambda((lineData) => {
 		// do nothing
 	});
 
-	/*
-	 * Throws {@link StreamCorruptedException} with the invoked line data
-	 */
+	/// <summary>Throws <c>StreamCorruptedException</c> with the invoked line data</summary>
 	public static readonly LineDataConsumer FAIL = new LineDataConsumerLambda((lineData) => {
 		throw new StreamCorruptedException(Objects.ToString(lineData));
 	});

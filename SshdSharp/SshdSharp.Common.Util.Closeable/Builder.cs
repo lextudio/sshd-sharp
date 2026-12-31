@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Util.Closeable;
 using Sharpen;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class Builder : global::SshdSharp.Common.Util.ObjectBuilder<Closeable> {
 	private readonly object @lock;
 

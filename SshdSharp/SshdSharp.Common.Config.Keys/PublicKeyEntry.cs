@@ -26,32 +26,23 @@ using PathUtils = SshdSharp.Common.Util.Io.PathUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * <P>
- * Represents a {@link PublicKey} whose data is formatted according to the
- * <A HREF="http://en.wikibooks.org/wiki/OpenSSH">OpenSSH</A> format:
- * </P>
- *
- * <PRE>
- * &lt;key-type&gt; &lt;base64-encoded-public-key-data&gt;
- * </PRE>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Represents a <c>PublicKey</c> whose data is formatted according to the
+/// OpenSSH format:
+/// </summary>
+/// <remarks>
+/// <code>
+/// &lt;key-type&gt; &lt;base64-encoded-public-key-data&gt;
+/// </code>
+/// </remarks>
 public class PublicKeyEntry : KeyTypeIndicator {
-	/*
-	 * Character used to denote a comment line in the keys file
-	 */
+	/// <summary>Character used to denote a comment line in the keys file</summary>
 	public const char COMMENT_CHAR = '#';
 
-	/*
-	 * Standard folder name used by OpenSSH to hold key files
-	 */
+	/// <summary>Standard folder name used by OpenSSH to hold key files</summary>
 	public const string STD_KEYFILE_FOLDER_NAME = ".ssh";
 
-	/*
-	 * Standard suffix for SSH public key files
-	 */
+	/// <summary>Standard suffix for SSH public key files</summary>
 	public const string PUBKEY_FILE_SUFFIX = ".pub";
 
 	private static readonly NavigableMap<string, PublicKeyEntryDataResolver> KEY_DATA_RESOLVERS = new TreeMap<string, PublicKeyEntryDataResolver>(Strings.CASE_INSENSITIVE_ORDER);
@@ -94,30 +85,33 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * If a {@link PublicKeyEntryDataResolver} has been set, then uses it - otherwise uses the
-	 * {@link PublicKeyEntryDataResolver#DEFAULT default one}.
-	 *
-	 * @return The resolved instance
-	 */
+	/// <summary>
+	/// If a <see cref="PublicKeyEntryDataResolver"/> has been set, then uses it - otherwise uses the
+	/// <see cref="PublicKeyEntryDataResolver.DEFAULT">default one</see>.
+	/// </summary>
+	/// <returns>The resolved instance</returns>
 	public virtual PublicKeyEntryDataResolver ResolvePublicKeyEntryDataResolver() {
 		PublicKeyEntryDataResolver resolver = KeyDataResolver;
 		return (resolver == null) ? PublicKeyEntryDataResolver.DEFAULT : resolver;
 	}
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  headers                  Any headers that may have been available when data was read
-	 * @param  fallbackResolver         The {@link PublicKeyEntryResolver} to consult if none of the built-in ones can
-	 *                                  be used. If {@code null} and no built-in resolver can be used then an
-	 *                                  {@link InvalidKeySpecException} is thrown.
-	 * @return                          The resolved {@link PublicKey} - or {@code null} if could not be resolved.
-	 *                                  <B>Note:</B> may be called only after key type and data bytes have been set or
-	 *                                  exception(s) may be thrown
-	 * @throws IOException              If failed to decode the key
-	 * @throws GeneralSecurityException If failed to generate the key
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="headers">Any headers that may have been available when data was read</param>
+	/// <param name="fallbackResolver">
+	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
+	///                                  <c>InvalidKeySpecException</c> is thrown.
+	/// </param>
+	/// <returns>
+	/// The resolved <c>PublicKey</c> - or <c>null</c> if could not be resolved.
+	///                                  Note: may be called only after key type and data bytes have been set or
+	///                                  exception(s) may be thrown
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	public virtual PublicKey ResolvePublicKey(SessionContext session, Map<string, string> headers, PublicKeyEntryResolver fallbackResolver) {
 		string kt = KeyType;
 		PublicKeyEntryResolver decoder = KeyUtils.GetPublicKeyEntryDecoder(kt);
@@ -130,18 +124,20 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		return decoder.Resolve(session, kt, KeyData, headers);
 	}
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this command - may be {@code null} if
-	 *                                  not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  sb                       The {@link Appendable} instance to encode the data into
-	 * @param  fallbackResolver         The {@link PublicKeyEntryResolver} to consult if none of the built-in ones can
-	 *                                  be used. If {@code null} and no built-in resolver can be used then an
-	 *                                  {@link InvalidKeySpecException} is thrown.
-	 * @return                          The {@link PublicKey} or {@code null} if could not resolve it
-	 * @throws IOException              If failed to decode/encode the key
-	 * @throws GeneralSecurityException If failed to generate the key
-	 * @see                             #resolvePublicKey(SessionContext, Map, PublicKeyEntryResolver)
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	///                                  not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="sb">The <c>Appendable</c> instance to encode the data into</param>
+	/// <param name="fallbackResolver">
+	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
+	///                                  <c>InvalidKeySpecException</c> is thrown.
+	/// </param>
+	/// <returns>The <c>PublicKey</c> or <c>null</c> if could not resolve it</returns>
+	/// <exception cref="System.IO.IOException">If failed to decode/encode the key</exception>
+	/// <seealso cref="PublicKeyEntry.ResolvePublicKey"/>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	public virtual PublicKey AppendPublicKey(SessionContext session, Appendable sb, PublicKeyEntryResolver fallbackResolver) {
 		PublicKey key = ResolvePublicKey(session, Collections.EmptyMap<string, string>(), fallbackResolver);
 		if (key != null) {
@@ -183,18 +179,22 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		return KeyType + " " + (GenericUtils.IsEmpty(Strings.Chars(encData)) ? "<no-key>" : encData);
 	}
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this command - may be {@code null} if
-	 *                                  not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  entries                  The entries to convert - ignored if {@code null}/empty
-	 * @param  fallbackResolver         The {@link PublicKeyEntryResolver} to consult if none of the built-in ones can
-	 *                                  be used. If {@code null} and no built-in resolver can be used then an
-	 *                                  {@link InvalidKeySpecException} is thrown.
-	 * @return                          The {@link List} of all {@link PublicKey}-s that have been resolved
-	 * @throws IOException              If failed to decode the key data
-	 * @throws GeneralSecurityException If failed to generate the {@link PublicKey} from the decoded data
-	 * @see                             #resolvePublicKey(SessionContext, Map, PublicKeyEntryResolver)
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	///                                  not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="entries">The entries to convert - ignored if <c>null</c>/empty</param>
+	/// <param name="fallbackResolver">
+	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
+	///                                  <c>InvalidKeySpecException</c> is thrown.
+	/// </param>
+	/// <returns>The <c>List</c> of all <c>PublicKey</c>-s that have been resolved</returns>
+	/// <exception cref="System.IO.IOException">If failed to decode the key data</exception>
+	/// <seealso cref="PublicKeyEntry.ResolvePublicKey"/>
+	/// <remarks>
+	/// Throws <c>GeneralSecurityException</c> If failed to generate the <c>PublicKey</c> from the decoded data
+	/// </remarks>
 	public static List<PublicKey> ResolvePublicKeyEntries<T0_>(SessionContext session, Collection<T0_> entries, PublicKeyEntryResolver fallbackResolver) where T0_ : PublicKeyEntry {
 		int numEntries = GenericUtils.Size(entries);
 		if (numEntries <= 0) {
@@ -211,14 +211,15 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		return keys;
 	}
 
-	/*
-	 * Registers a specialized decoder for the public key entry data bytes instead of the
-	 * {@link PublicKeyEntryDataResolver#DEFAULT default} one.
-	 *
-	 * @param keyType  The key-type value (case <U>insensitive</U>) that will trigger the usage of this decoder - e.g.,
-	 *                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
-	 * @param resolver The decoder to use
-	 */
+	/// <summary>
+	/// Registers a specialized decoder for the public key entry data bytes instead of the
+	/// <see cref="PublicKeyEntryDataResolver.DEFAULT">default</see> one.
+	/// </summary>
+	/// <param name="keyType">
+	/// The key-type value (case insensitive) that will trigger the usage of this decoder - e.g.,
+	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
+	/// </param>
+	/// <param name="resolver">The decoder to use</param>
 	public static void RegisterKeyDataEntryResolver(string keyType, PublicKeyEntryDataResolver resolver) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		Objects.RequireNonNull<PublicKeyEntryDataResolver>(resolver, "No resolver provided");
@@ -227,12 +228,12 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * @param  keyType The key-type value (case <U>insensitive</U>) that may have been previously
-	 *                 {@link #registerKeyDataEntryResolver(String, PublicKeyEntryDataResolver) registered} - e.g.,
-	 *                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
-	 * @return         The registered resolver instance - {@code null} if none was registered
-	 */
+	/// <param name="keyType">
+	/// The key-type value (case insensitive) that may have been previously
+	///                 <see cref="PublicKeyEntry.RegisterKeyDataEntryResolver">registered</see> - e.g.,
+	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
+	/// </param>
+	/// <returns>The registered resolver instance - <c>null</c> if none was registered</returns>
 	public static PublicKeyEntryDataResolver GetKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		lock (KEY_DATA_RESOLVERS) {
@@ -240,12 +241,12 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * @param  keyType The key-type value (case <U>insensitive</U>) that may have been previously
-	 *                 {@link #registerKeyDataEntryResolver(String, PublicKeyEntryDataResolver) registered} - e.g.,
-	 *                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
-	 * @return         The un-registered resolver instance - {@code null} if none was registered
-	 */
+	/// <param name="keyType">
+	/// The key-type value (case insensitive) that may have been previously
+	///                 <see cref="PublicKeyEntry.RegisterKeyDataEntryResolver">registered</see> - e.g.,
+	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
+	/// </param>
+	/// <returns>The un-registered resolver instance - <c>null</c> if none was registered</returns>
 	public static PublicKeyEntryDataResolver UnregisterKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		lock (KEY_DATA_RESOLVERS) {
@@ -253,13 +254,15 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * @param  keyType keyType The key-type value (case <U>insensitive</U>) whose data is to be resolved - e.g.,
-	 *                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
-	 * @return         If a specific resolver has been previously
-	 *                 {@link #registerKeyDataEntryResolver(String, PublicKeyEntryDataResolver) registered} then uses
-	 *                 it, otherwise the {@link PublicKeyEntryDataResolver#DEFAULT default} one.
-	 */
+	/// <param name="keyType">
+	/// keyType The key-type value (case insensitive) whose data is to be resolved - e.g.,
+	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
+	/// </param>
+	/// <returns>
+	/// If a specific resolver has been previously
+	///                 <see cref="PublicKeyEntry.RegisterKeyDataEntryResolver">registered</see> then uses
+	///                 it, otherwise the <see cref="PublicKeyEntryDataResolver.DEFAULT">default</see> one.
+	/// </returns>
 	public static PublicKeyEntryDataResolver ResolveKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		PublicKeyEntryDataResolver resolver = GetKeyDataEntryResolver(keyType);
@@ -270,11 +273,11 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		return PublicKeyEntryDataResolver.DEFAULT;
 	}
 
-	/*
-	 * @return A snapshot of the currently registered specialized {@link PublicKeyEntryDataResolver}-s, where key=the
-	 *         key-type value (case <U>insensitive</U>) - e.g., &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.,
-	 *         value=the associated {@link PublicKeyEntryDataResolver} for the key type
-	 */
+	/// <returns>
+	/// A snapshot of the currently registered specialized <see cref="PublicKeyEntryDataResolver"/>-s, where key=the
+	///         key-type value (case insensitive) - e.g., &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.,
+	///         value=the associated <see cref="PublicKeyEntryDataResolver"/> for the key type
+	/// </returns>
 	public static NavigableMap<string, PublicKeyEntryDataResolver> GetRegisteredKeyDataEntryResolvers() {
 		NavigableMap<string, PublicKeyEntryDataResolver> decoders;
 		lock (KEY_DATA_RESOLVERS) {
@@ -287,27 +290,29 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		return decoders;
 	}
 
-	/*
-	 * @param  encData                  Assumed to contain at least {@code key-type base64-data} (anything beyond the
-	 *                                  BASE64 data is ignored) - ignored if {@code null}/empty
-	 * @return                          A {@link PublicKeyEntry} or {@code null} if no data
-	 * @throws IllegalArgumentException if bad format found
-	 * @see                             #parsePublicKeyEntry(String, PublicKeyEntryDataResolver)
-	 */
+	/// <param name="encData">
+	/// Assumed to contain at least <c>key-type base64-data</c> (anything beyond the
+	///                                  BASE64 data is ignored) - ignored if <c>null</c>/empty
+	/// </param>
+	/// <returns>A <see cref="PublicKeyEntry"/> or <c>null</c> if no data</returns>
+	/// <exception cref="System.ArgumentException">if bad format found</exception>
+	/// <seealso cref="PublicKeyEntry.ParsePublicKeyEntry"/>
 	public static PublicKeyEntry ParsePublicKeyEntry(string encData) {
 		return ParsePublicKeyEntry(encData, (PublicKeyEntryDataResolver)(null));
 	}
 
-	/*
-	 * @param  encData                  Assumed to contain at least {@code key-type base64-data} (anything beyond the
-	 *                                  BASE64 data is ignored) - ignored if {@code null}/empty
-	 * @param  decoder                  The {@link PublicKeyEntryDataResolver} to use in order to decode the key data
-	 *                                  string into its bytes - if {@code null} then one is automatically
-	 *                                  {@link #resolveKeyDataEntryResolver(String) resolved}
-	 * @return                          A {@link PublicKeyEntry} or {@code null} if no data
-	 * @throws IllegalArgumentException if bad format found
-	 * @see                             #parsePublicKeyEntry(PublicKeyEntry, String, PublicKeyEntryDataResolver)
-	 */
+	/// <param name="encData">
+	/// Assumed to contain at least <c>key-type base64-data</c> (anything beyond the
+	///                                  BASE64 data is ignored) - ignored if <c>null</c>/empty
+	/// </param>
+	/// <param name="decoder">
+	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to decode the key data
+	///                                  string into its bytes - if <c>null</c> then one is automatically
+	///                                  <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
+	/// </param>
+	/// <returns>A <see cref="PublicKeyEntry"/> or <c>null</c> if no data</returns>
+	/// <exception cref="System.ArgumentException">if bad format found</exception>
+	/// <seealso cref="PublicKeyEntry.ParsePublicKeyEntry"/>
 	public static PublicKeyEntry ParsePublicKeyEntry(string encData, PublicKeyEntryDataResolver decoder) {
 		string data = GenericUtils.ReplaceWhitespaceAndTrim(encData);
 		if (GenericUtils.IsEmpty(Strings.Chars(data))) {
@@ -318,32 +323,38 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * @param  <E>                      The generic entry type
-	 * @param  entry                    The {@link PublicKeyEntry} whose contents are to be updated - ignored if
-	 *                                  {@code null}
-	 * @param  encData                  Assumed to contain at least {@code key-type base64-data} (anything beyond the
-	 *                                  BASE64 data is ignored) - ignored if {@code null}/empty
-	 * @return                          The updated entry instance
-	 * @throws IllegalArgumentException if bad format found
-	 * @see                             #parsePublicKeyEntry(PublicKeyEntry, String, PublicKeyEntryDataResolver)
-	 */
+	/// <typeparam name="E">The generic entry type</typeparam>
+	/// <param name="entry">
+	/// The <see cref="PublicKeyEntry"/> whose contents are to be updated - ignored if
+	///                                  <c>null</c>
+	/// </param>
+	/// <param name="encData">
+	/// Assumed to contain at least <c>key-type base64-data</c> (anything beyond the
+	///                                  BASE64 data is ignored) - ignored if <c>null</c>/empty
+	/// </param>
+	/// <returns>The updated entry instance</returns>
+	/// <exception cref="System.ArgumentException">if bad format found</exception>
+	/// <seealso cref="PublicKeyEntry.ParsePublicKeyEntry"/>
 	public static E ParsePublicKeyEntry<E>(E entry, string encData) where E : PublicKeyEntry {
 		return ParsePublicKeyEntry<E>(entry, encData, null);
 	}
 
-	/*
-	 * @param  <E>                      The generic entry type
-	 * @param  entry                    The {@link PublicKeyEntry} whose contents are to be updated - ignored if
-	 *                                  {@code null}
-	 * @param  encData                  Assumed to contain at least {@code key-type base64-data} (anything beyond the
-	 *                                  BASE64 data is ignored) - ignored if {@code null}/empty
-	 * @param  decoder                  The {@link PublicKeyEntryDataResolver} to use in order to decode the key data
-	 *                                  string into its bytes - if {@code null} then one is automatically
-	 *                                  {@link #resolveKeyDataEntryResolver(String) resolved}
-	 * @return                          The updated entry instance
-	 * @throws IllegalArgumentException if bad format found
-	 */
+	/// <typeparam name="E">The generic entry type</typeparam>
+	/// <param name="entry">
+	/// The <see cref="PublicKeyEntry"/> whose contents are to be updated - ignored if
+	///                                  <c>null</c>
+	/// </param>
+	/// <param name="encData">
+	/// Assumed to contain at least <c>key-type base64-data</c> (anything beyond the
+	///                                  BASE64 data is ignored) - ignored if <c>null</c>/empty
+	/// </param>
+	/// <param name="decoder">
+	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to decode the key data
+	///                                  string into its bytes - if <c>null</c> then one is automatically
+	///                                  <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
+	/// </param>
+	/// <returns>The updated entry instance</returns>
+	/// <exception cref="System.ArgumentException">if bad format found</exception>
 	public static E ParsePublicKeyEntry<E>(E entry, string encData, PublicKeyEntryDataResolver decoder) where E : PublicKeyEntry {
 		string data = GenericUtils.ReplaceWhitespaceAndTrim(encData);
 		if (GenericUtils.IsEmpty(Strings.Chars(data)) || (entry == null)) {
@@ -373,25 +384,23 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		return entry;
 	}
 
-	/*
-	 * @param  key                      The {@link PublicKey}
-	 * @return                          The {@code OpenSSH} encoded data
-	 * @throws IllegalArgumentException If failed to encode
-	 * @see                             #toString(PublicKey, PublicKeyEntryDataResolver)
-	 */
+	/// <param name="key">The <c>PublicKey</c></param>
+	/// <returns>The <c>OpenSSH</c> encoded data</returns>
+	/// <exception cref="System.ArgumentException">If failed to encode</exception>
+	/// <seealso cref="PublicKeyEntry.ToString"/>
 	public static string ToString(PublicKey key) {
 		return ToString(key, null);
 	}
 
-	/*
-	 * @param  key                      The {@link PublicKey}
-	 * @param  encoder                  The {@link PublicKeyEntryDataResolver} to use in order to encode the key data
-	 *                                  bytes into a string representation - if {@code null} then one is automatically
-	 *                                  {@link #resolveKeyDataEntryResolver(String) resolved}
-	 * @return                          The {@code OpenSSH} encoded data
-	 * @throws IllegalArgumentException If failed to encode
-	 * @see                             #appendPublicKeyEntry(Appendable, PublicKey, PublicKeyEntryDataResolver)
-	 */
+	/// <param name="key">The <c>PublicKey</c></param>
+	/// <param name="encoder">
+	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to encode the key data
+	///                                  bytes into a string representation - if <c>null</c> then one is automatically
+	///                                  <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
+	/// </param>
+	/// <returns>The <c>OpenSSH</c> encoded data</returns>
+	/// <exception cref="System.ArgumentException">If failed to encode</exception>
+	/// <seealso cref="PublicKeyEntry.AppendPublicKeyEntry"/>
 	public static string ToString(PublicKey key, PublicKeyEntryDataResolver encoder) {
 		try {
 			return AppendPublicKeyEntry<StringBuilder>(new StringBuilder((sbyte)Byte.MAX_VALUE), key, encoder).ToString();
@@ -401,30 +410,29 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * Encodes a public key data the same way as the {@link #parsePublicKeyEntry(String)} expects it
-	 *
-	 * @param  <A>         The generic appendable class
-	 * @param  sb          The {@link Appendable} instance to encode the data into
-	 * @param  key         The {@link PublicKey} - ignored if {@code null}
-	 * @return             The updated appendable instance
-	 * @throws IOException If failed to append the data
-	 * @see                #appendPublicKeyEntry(Appendable, PublicKey, PublicKeyEntryDataResolver)
-	 */
+	/// <summary>
+	/// Encodes a public key data the same way as the <see cref="PublicKeyEntry.ParsePublicKeyEntry"/> expects it
+	/// </summary>
+	/// <typeparam name="A">The generic appendable class</typeparam>
+	/// <param name="sb">The <c>Appendable</c> instance to encode the data into</param>
+	/// <param name="key">The <c>PublicKey</c> - ignored if <c>null</c></param>
+	/// <returns>The updated appendable instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the data</exception>
+	/// <seealso cref="PublicKeyEntry.AppendPublicKeyEntry"/>
 	public static A AppendPublicKeyEntry<A>(A sb, PublicKey key) where A : Appendable {
 		return AppendPublicKeyEntry<A>(sb, key, null);
 	}
 
-	/*
-	 * @param  <A>         The generic appendable class
-	 * @param  sb          The {@link Appendable} instance to encode the data into
-	 * @param  key         The {@link PublicKey} - ignored if {@code null}
-	 * @param  encoder     The {@link PublicKeyEntryDataResolver} to use in order to encode the key data bytes into a
-	 *                     string representation - if {@code null} then one is automatically
-	 *                     {@link #resolveKeyDataEntryResolver(String) resolved}
-	 * @return             The updated appendable instance
-	 * @throws IOException If failed to append the data
-	 */
+	/// <typeparam name="A">The generic appendable class</typeparam>
+	/// <param name="sb">The <c>Appendable</c> instance to encode the data into</param>
+	/// <param name="key">The <c>PublicKey</c> - ignored if <c>null</c></param>
+	/// <param name="encoder">
+	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to encode the key data bytes into a
+	///                     string representation - if <c>null</c> then one is automatically
+	///                     <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
+	/// </param>
+	/// <returns>The updated appendable instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to append the data</exception>
 	public static A AppendPublicKeyEntry<A>(A sb, PublicKey key, PublicKeyEntryDataResolver encoder) where A : Appendable {
 		if (key == null) {
 			return sb;
@@ -463,10 +471,10 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	/*
-	 * @return The default OpenSSH folder used to hold key files - e.g., {@code known_hosts}, {@code authorized_keys},
-	 *         etc.
-	 */
+	/// <returns>
+	/// The default OpenSSH folder used to hold key files - e.g., <c>known_hosts</c>, <c>authorized_keys</c>,
+	///         etc.
+	/// </returns>
 	public static Path GetDefaultKeysFolderPath() {
 		return PublicKeyEntry.LazyDefaultKeysFolderHolder.PATH;
 	}

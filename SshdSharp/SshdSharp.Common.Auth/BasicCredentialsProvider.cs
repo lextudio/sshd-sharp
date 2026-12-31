@@ -20,8 +20,5 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface BasicCredentialsProvider : UsernameHolder, PasswordHolder {
 }

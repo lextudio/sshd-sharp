@@ -21,15 +21,9 @@ namespace SshdSharp.Server.Command;
 using Sharpen;
 using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AsyncCommandOutputStreamAware {
-	/*
-	 * Set the output stream that can be used by the shell to write its output.
-	 *
-	 * @param out The {@link IoOutputStream} used by the shell to write its output
-	 */
+	/// <summary>Set the output stream that can be used by the shell to write its output.</summary>
+	/// <param name="out">The <see cref="IoOutputStream"/> used by the shell to write its output</param>
 	void SetIoOutputStream(IoOutputStream @out);
 }
 

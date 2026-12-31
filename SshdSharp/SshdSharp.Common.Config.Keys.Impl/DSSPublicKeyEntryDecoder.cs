@@ -24,9 +24,6 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicKey, DSAPrivateKey> {
 	public static readonly DSSPublicKeyEntryDecoder INSTANCE = new DSSPublicKeyEntryDecoder();
 

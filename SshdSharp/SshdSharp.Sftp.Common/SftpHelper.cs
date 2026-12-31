@@ -35,9 +35,6 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using UnixDateFormat = SshdSharp.Sftp.Server.UnixDateFormat;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class SftpHelper {
 	public static readonly Map<int?, string> DEFAULT_SUBSTATUS_MESSAGE;
 
@@ -51,62 +48,52 @@ public sealed class SftpHelper {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * Retrieves the end-of-file indicator for {@code SSH_FXP_DATA} responses, provided the version is at least 6, and
-	 * the buffer has enough available data
-	 *
-	 * @param  buffer  The {@link Buffer} to retrieve the data from
-	 * @param  version The SFTP version being used
-	 * @return         The indicator value - {@code null} if none retrieved
-	 * @see            <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#section-9.3">SFTP v6 - section
-	 *                 9.3</A>
-	 */
+	/// <summary>
+	/// Retrieves the end-of-file indicator for <c>SSH_FXP_DATA</c> responses, provided the version is at least 6, and
+	/// the buffer has enough available data
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> to retrieve the data from</param>
+	/// <param name="version">The SFTP version being used</param>
+	/// <returns>The indicator value - <c>null</c> if none retrieved</returns>
 	public static bool? GetEndOfFileIndicatorValue(Buffer buffer, int version) {
 		return (version < SftpConstants.SFTP_V6) || (buffer.Available() < 1) ? null : buffer.GetBoolean();
 	}
 
-	/*
-	 * Retrieves the end-of-list indicator for {@code SSH_FXP_NAME} responses, provided the version is at least 6, and
-	 * the buffer has enough available data
-	 *
-	 * @param  buffer  The {@link Buffer} to retrieve the data from
-	 * @param  version The SFTP version being used
-	 * @return         The indicator value - {@code null} if none retrieved
-	 * @see            <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#section-9.4">SFTP v6 - section
-	 *                 9.4</A>
-	 * @see            #indicateEndOfNamesList(Buffer, int, PropertyResolver, boolean)
-	 */
+	/// <summary>
+	/// Retrieves the end-of-list indicator for <c>SSH_FXP_NAME</c> responses, provided the version is at least 6, and
+	/// the buffer has enough available data
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> to retrieve the data from</param>
+	/// <param name="version">The SFTP version being used</param>
+	/// <returns>The indicator value - <c>null</c> if none retrieved</returns>
+	/// <seealso cref="SftpHelper.IndicateEndOfNamesList"/>
 	public static bool? GetEndOfListIndicatorValue(Buffer buffer, int version) {
 		return (version < SftpConstants.SFTP_V6) || (buffer.Available() < 1) ? null : buffer.GetBoolean();
 	}
 
-	/*
-	 * Appends the end-of-list={@code TRUE} indicator for {@code SSH_FXP_NAME} responses, provided the version is at
-	 * least 6 and the feature is enabled
-	 *
-	 * @param  buffer   The {@link Buffer} to append the indicator
-	 * @param  version  The SFTP version being used
-	 * @param  resolver The {@link PropertyResolver} to query whether to enable the feature
-	 * @return          The actual indicator value used - {@code null} if none appended
-	 * @see             #indicateEndOfNamesList(Buffer, int, PropertyResolver, boolean)
-	 */
+	/// <summary>
+	/// Appends the end-of-list=<c>TRUE</c> indicator for <c>SSH_FXP_NAME</c> responses, provided the version is at
+	/// least 6 and the feature is enabled
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> to append the indicator</param>
+	/// <param name="version">The SFTP version being used</param>
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to query whether to enable the feature</param>
+	/// <returns>The actual indicator value used - <c>null</c> if none appended</returns>
+	/// <seealso cref="SftpHelper.IndicateEndOfNamesList"/>
 	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, PropertyResolver resolver) {
 		return IndicateEndOfNamesList(buffer, version, resolver, true);
 	}
 
-	/*
-	 * Appends the end-of-list indicator for {@code SSH_FXP_NAME} responses, provided the version is at least 6, the
-	 * feature is enabled and the indicator value is not {@code null}
-	 *
-	 * @param  buffer         The {@link Buffer} to append the indicator
-	 * @param  version        The SFTP version being used
-	 * @param  resolver       The {@link PropertyResolver} to query whether to enable the feature
-	 * @param  indicatorValue The indicator value - {@code null} means don't append the indicator
-	 * @return                The actual indicator value used - {@code null} if none appended
-	 * @see                   <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#section-9.4">SFTP v6 -
-	 *                        section 9.4</A>
-	 * @see                   SftpModuleProperties#APPEND_END_OF_LIST_INDICATOR
-	 */
+	/// <summary>
+	/// Appends the end-of-list indicator for <c>SSH_FXP_NAME</c> responses, provided the version is at least 6, the
+	/// feature is enabled and the indicator value is not <c>null</c>
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> to append the indicator</param>
+	/// <param name="version">The SFTP version being used</param>
+	/// <param name="resolver">The <see cref="PropertyResolver"/> to query whether to enable the feature</param>
+	/// <param name="indicatorValue">The indicator value - <c>null</c> means don't append the indicator</param>
+	/// <returns>The actual indicator value used - <c>null</c> if none appended</returns>
+	/// <seealso cref="SftpModuleProperties.APPEND_END_OF_LIST_INDICATOR"/>
 	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, PropertyResolver resolver, bool indicatorValue) {
 		if (version < SftpConstants.SFTP_V6) {
 			return null;
@@ -118,17 +105,14 @@ public sealed class SftpHelper {
 		return indicatorValue;
 	}
 
-	/*
-	 * Writes a file / folder's attributes to a buffer
-	 *
-	 * @param  <B>        Type of {@link Buffer} being updated
-	 * @param  buffer     The target buffer instance
-	 * @param  version    The output encoding version
-	 * @param  attributes The {@link Map} of attributes
-	 * @return            The updated buffer
-	 * @see               #writeAttrsV3(Buffer, int, Map)
-	 * @see               #writeAttrsV4(Buffer, int, Map)
-	 */
+	/// <summary>Writes a file / folder's attributes to a buffer</summary>
+	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
+	/// <param name="buffer">The target buffer instance</param>
+	/// <param name="version">The output encoding version</param>
+	/// <param name="attributes">The <c>Map</c> of attributes</param>
+	/// <returns>The updated buffer</returns>
+	/// <seealso cref="SftpHelper.WriteAttrsV3"/>
+	/// <seealso cref="SftpHelper.WriteAttrsV4"/>
 	public static B WriteAttrs<B>(B buffer, int version, Map<string, object> attributes) where B : Buffer {
 		if (version == SftpConstants.SFTP_V3) {
 			return WriteAttrsV3<B>(buffer, version, attributes);
@@ -141,15 +125,12 @@ public sealed class SftpHelper {
 		}
 	}
 
-	/*
-	 * Writes the retrieved file / directory attributes in V3 format
-	 *
-	 * @param  <B>        Type of {@link Buffer} being updated
-	 * @param  buffer     The target buffer instance
-	 * @param  version    The actual version - must be {@link SftpConstants#SFTP_V3}
-	 * @param  attributes The {@link Map} of attributes
-	 * @return            The updated buffer
-	 */
+	/// <summary>Writes the retrieved file / directory attributes in V3 format</summary>
+	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
+	/// <param name="buffer">The target buffer instance</param>
+	/// <param name="version">The actual version - must be <see cref="SftpConstants.SFTP_V3"/></param>
+	/// <param name="attributes">The <c>Map</c> of attributes</param>
+	/// <returns>The updated buffer</returns>
 	public static B WriteAttrsV3<B>(B buffer, int version, Map<string, object> attributes) where B : Buffer {
 		ValidateUtils.CheckTrue(version == SftpConstants.SFTP_V3, "Illegal version: %d", version);
 		bool isReg = GetBool((bool?)attributes.Get(IoUtils.REGFILE_VIEW_ATTR));
@@ -182,15 +163,12 @@ public sealed class SftpHelper {
 		return buffer;
 	}
 
-	/*
-	 * Writes the retrieved file / directory attributes in V4+ format
-	 *
-	 * @param  <B>        Type of {@link Buffer} being updated
-	 * @param  buffer     The target buffer instance
-	 * @param  version    The actual version - must be at least {@link SftpConstants#SFTP_V4}
-	 * @param  attributes The {@link Map} of attributes
-	 * @return            The updated buffer
-	 */
+	/// <summary>Writes the retrieved file / directory attributes in V4+ format</summary>
+	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
+	/// <param name="buffer">The target buffer instance</param>
+	/// <param name="version">The actual version - must be at least <see cref="SftpConstants.SFTP_V4"/></param>
+	/// <param name="attributes">The <c>Map</c> of attributes</param>
+	/// <returns>The updated buffer</returns>
 	public static B WriteAttrsV4<B>(B buffer, int version, Map<string, object> attributes) where B : Buffer {
 		ValidateUtils.CheckTrue(version >= SftpConstants.SFTP_V4, "Illegal version: %d", version);
 		bool isReg = GetBool((bool?)attributes.Get(IoUtils.REGFILE_VIEW_ATTR));
@@ -368,24 +346,21 @@ public sealed class SftpHelper {
 		return buffer;
 	}
 
-	/*
-	 * @param  bool The {@link Boolean} value
-	 * @return      {@code true} it the argument is non-{@code null} and its {@link Boolean#booleanValue()} is
-	 *              {@code true}
-	 */
+	/// <param name="bool">The <c>Boolean</c> value</param>
+	/// <returns>
+	/// <c>true</c> it the argument is non-<c>null</c> and its <c>Boolean.booleanValue()</c> is
+	///              <c>true</c>
+	/// </returns>
 	public static bool GetBool(bool? @bool) {
 		return @bool != null && @bool.Value;
 	}
 
-	/*
-	 * Converts a file / folder's attributes into a mask
-	 *
-	 * @param  isReg {@code true} if this is a normal file
-	 * @param  isDir {@code true} if this is a directory
-	 * @param  isLnk {@code true} if this is a symbolic link
-	 * @param  perms The file / folder's access {@link PosixFilePermission}s
-	 * @return       A mask encoding the file / folder's attributes
-	 */
+	/// <summary>Converts a file / folder's attributes into a mask</summary>
+	/// <param name="isReg"><c>true</c> if this is a normal file</param>
+	/// <param name="isDir"><c>true</c> if this is a directory</param>
+	/// <param name="isLnk"><c>true</c> if this is a symbolic link</param>
+	/// <param name="perms">The file / folder's access <c>PosixFilePermission</c>s</param>
+	/// <returns>A mask encoding the file / folder's attributes</returns>
 	public static int AttributesToPermissions(bool isReg, bool isDir, bool isLnk, Collection<PosixFilePermission> perms) {
 		int pf = 0;
 		if (perms != null) {
@@ -430,12 +405,9 @@ public sealed class SftpHelper {
 		return pf;
 	}
 
-	/*
-	 * Converts a POSIX permissions mask to a file type value
-	 *
-	 * @param  perms The POSIX permissions mask
-	 * @return       The file type - see {@code SSH_FILEXFER_TYPE_xxx} values
-	 */
+	/// <summary>Converts a POSIX permissions mask to a file type value</summary>
+	/// <param name="perms">The POSIX permissions mask</param>
+	/// <returns>The file type - see <c>SSH_FILEXFER_TYPE_xxx</c> values</returns>
 	public static int PermissionsToFileType(int perms) {
 		switch (perms & SftpConstants.S_IFMT) {
 		case SftpConstants.S_IFLNK:
@@ -457,12 +429,9 @@ public sealed class SftpHelper {
 		}
 	}
 
-	/*
-	 * Converts a file type into a POSIX permission mask value
-	 *
-	 * @param  type File type - see {@code SSH_FILEXFER_TYPE_xxx} values
-	 * @return      The matching POSIX permission mask value
-	 */
+	/// <summary>Converts a file type into a POSIX permission mask value</summary>
+	/// <param name="type">File type - see <c>SSH_FILEXFER_TYPE_xxx</c> values</param>
+	/// <returns>The matching POSIX permission mask value</returns>
 	public static int FileTypeToPermission(int type) {
 		switch (type) {
 		case SftpConstants.SSH_FILEXFER_TYPE_REGULAR:
@@ -484,12 +453,9 @@ public sealed class SftpHelper {
 		}
 	}
 
-	/*
-	 * Converts a POSIX/Linux file type indicator (as if obtained by "ls -l") to a file type.
-	 *
-	 * @param  ch character to convert
-	 * @return    the file type
-	 */
+	/// <summary>Converts a POSIX/Linux file type indicator (as if obtained by "ls -l") to a file type.</summary>
+	/// <param name="ch">character to convert</param>
+	/// <returns>the file type</returns>
 	public static int FileTypeFromChar(char ch) {
 		switch (ch) {
 		case '-':
@@ -511,20 +477,19 @@ public sealed class SftpHelper {
 		}
 	}
 
-	/*
-	 * Fills in missing information in the attributes if an SFTP v3 long name is available. If missing information
-	 * cannot be extracted from the long name, it is not filled in, but no error or exception is generated.
-	 * <p>
-	 * The SFTP draft RFC discourages parsing a long name to extract information and states the attributes should be
-	 * used instead. But some SFTP v3 servers do not send all information in the attributes... for instance the
-	 * SolarWinds SFTP server on Windows does not include the file type flags in the permissions. The only way to
-	 * determine the file type is then to look at the permissions string in the long name.
-	 * </p>
-	 *
-	 * @param  attrs    {@link Attributes} to complete, if necessary
-	 * @param  longName to use to find missing information, may be {@code null} or empty.
-	 * @return          {@code attrs}
-	 */
+	/// <summary>
+	/// Fills in missing information in the attributes if an SFTP v3 long name is available. If missing information
+	/// cannot be extracted from the long name, it is not filled in, but no error or exception is generated.
+	/// </summary>
+	/// <param name="attrs"><see cref="SftpClient.Attributes"/> to complete, if necessary</param>
+	/// <param name="longName">to use to find missing information, may be <c>null</c> or empty.</param>
+	/// <returns><c>attrs</c></returns>
+	/// <remarks>
+	/// The SFTP draft RFC discourages parsing a long name to extract information and states the attributes should be
+	/// used instead. But some SFTP v3 servers do not send all information in the attributes... for instance the
+	/// SolarWinds SFTP server on Windows does not include the file type flags in the permissions. The only way to
+	/// determine the file type is then to look at the permissions string in the long name.
+	/// </remarks>
 	public static SftpClient.Attributes Complete(SftpClient.Attributes attrs, string longName) {
 		if (!GenericUtils.IsEmpty(Strings.Chars(longName))) {
 			if (attrs.Type == SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN && (attrs.Permissions & SftpConstants.S_IFMT) == 0 && IsUnixPermissions(longName)) {
@@ -556,12 +521,9 @@ public sealed class SftpHelper {
 		return UNIX_PERMISSIONS_START.Matcher(Strings.Chars(longName.SubstringTo(0, i))).Matches();
 	}
 
-	/*
-	 * Translates a mask of permissions into its enumeration values equivalents
-	 *
-	 * @param  perms The permissions mask
-	 * @return       A {@link Set} of the equivalent {@link PosixFilePermission}s
-	 */
+	/// <summary>Translates a mask of permissions into its enumeration values equivalents</summary>
+	/// <param name="perms">The permissions mask</param>
+	/// <returns>A <c>Set</c> of the equivalent <c>PosixFilePermission</c>s</returns>
 	public static Set<PosixFilePermission> PermissionsToAttributes(int perms) {
 		Set<PosixFilePermission> p = EnumSet.NoneOf<PosixFilePermission>(typeof(PosixFilePermission));
 		if ((perms & SftpConstants.S_IRUSR) != 0) {
@@ -594,12 +556,9 @@ public sealed class SftpHelper {
 		return p;
 	}
 
-	/*
-	 * Returns the most adequate sub-status for the provided exception
-	 *
-	 * @param  t The thrown {@link Throwable}
-	 * @return   The matching sub-status
-	 */
+	/// <summary>Returns the most adequate sub-status for the provided exception</summary>
+	/// <param name="t">The thrown <c>Throwable</c></param>
+	/// <returns>The matching sub-status</returns>
 	public static int ResolveSubstatus(System.Exception t) {
 		if ((t is NoSuchFileException) || (t is System.IO.FileNotFoundException)) {
 			return SftpConstants.SSH_FX_NO_SUCH_FILE;
@@ -874,10 +833,8 @@ public sealed class SftpHelper {
 		return AclEntry.NewBuilder().SetType(ValidateUtils.CheckNotNull<AclEntryType>(DecodeAclEntryType(aclType), "Unknown ACL type: %d", aclType)).SetFlags(DecodeAclFlags(aclFlag)).SetPermissions(DecodeAclMask(aclMask)).SetPrincipal(who).Build();
 	}
 
-	/*
-	 * @param  aclType The {@code ACE4_ACCESS_xxx_ACE_TYPE} value
-	 * @return         The matching {@link AclEntryType} or {@code null} if unknown value
-	 */
+	/// <param name="aclType">The <c>ACE4_ACCESS_xxx_ACE_TYPE</c> value</param>
+	/// <returns>The matching <c>AclEntryType</c> or <c>null</c> if unknown value</returns>
 	public static AclEntryType DecodeAclEntryType(int aclType) {
 		switch (aclType) {
 		case SftpConstants.ACE4_ACCESS_ALLOWED_ACE_TYPE:
@@ -1004,12 +961,9 @@ public sealed class SftpHelper {
 		return buffer;
 	}
 
-	/*
-	 * Returns the equivalent SFTP value for the ACL type
-	 *
-	 * @param  type The {@link AclEntryType}
-	 * @return      The equivalent {@code ACE_SYSTEM_xxx_TYPE} or negative if {@code null} or unknown type
-	 */
+	/// <summary>Returns the equivalent SFTP value for the ACL type</summary>
+	/// <param name="type">The <c>AclEntryType</c></param>
+	/// <returns>The equivalent <c>ACE_SYSTEM_xxx_TYPE</c> or negative if <c>null</c> or unknown type</returns>
 	public static int EncodeAclEntryType(AclEntryType type) {
 		if (type == null) {
 			return Integer.MIN_VALUE;
@@ -1107,16 +1061,13 @@ public sealed class SftpHelper {
 		return aclMask;
 	}
 
-	/*
-	 * Encodes a {@link FileTime} value into a buffer
-	 *
-	 * @param  <B>     Type of {@link Buffer} being updated
-	 * @param  buffer  The target buffer instance
-	 * @param  version The encoding version
-	 * @param  flags   The encoding flags
-	 * @param  time    The value to encode
-	 * @return         The updated buffer
-	 */
+	/// <summary>Encodes a <c>FileTime</c> value into a buffer</summary>
+	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
+	/// <param name="buffer">The target buffer instance</param>
+	/// <param name="version">The encoding version</param>
+	/// <param name="flags">The encoding flags</param>
+	/// <param name="time">The value to encode</param>
+	/// <returns>The updated buffer</returns>
 	public static B WriteTime<B>(B buffer, int version, int flags, FileTime time) where B : Buffer {
 		// for v3 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-02#page-8
 		// for v6 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16
@@ -1132,14 +1083,11 @@ public sealed class SftpHelper {
 		return buffer;
 	}
 
-	/*
-	 * Decodes a {@link FileTime} value from a buffer
-	 *
-	 * @param  buffer  The source {@link Buffer}
-	 * @param  version The encoding version
-	 * @param  flags   The encoding flags
-	 * @return         The decoded value
-	 */
+	/// <summary>Decodes a <c>FileTime</c> value from a buffer</summary>
+	/// <param name="buffer">The source <see cref="Buffer"/></param>
+	/// <param name="version">The encoding version</param>
+	/// <param name="flags">The encoding flags</param>
+	/// <returns>The decoded value</returns>
 	public static FileTime ReadTime(Buffer buffer, int version, int flags) {
 		// for v3 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-02#page-8
 		// for v6 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16
@@ -1167,15 +1115,14 @@ public sealed class SftpHelper {
 		return FileTime.From(secs, TimeUnit.SECONDS);
 	}
 
-	/*
-	 * Creates an &quot;ls -l&quot; compatible long name string
-	 *
-	 * @param  shortName  The short file name - can also be &quot;.&quot; or &quot;..&quot;
-	 * @param  attributes The file's attributes - e.g., size, owner, permissions, etc.
-	 * @return            A {@link String} representing the &quot;long&quot; file name as per
-	 *                    <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-02">SFTP version 3 - section
-	 *                    7</A>
-	 */
+	/// <summary>Creates an &quot;ls -l&quot; compatible long name string</summary>
+	/// <param name="shortName">The short file name - can also be &quot;.&quot; or &quot;..&quot;</param>
+	/// <param name="attributes">The file's attributes - e.g., size, owner, permissions, etc.</param>
+	/// <returns>
+	/// A <c>String</c> representing the &quot;long&quot; file name as per
+	///                    SFTP version 3 - section
+	///                    7
+	/// </returns>
 	public static string GetLongName(string shortName, Map<string, object> attributes) {
 		string owner = Objects.ToString(attributes.Get(IoUtils.OWNER_VIEW_ATTR), null);
 		string username = OsUtils.GetCanonicalUser(owner);

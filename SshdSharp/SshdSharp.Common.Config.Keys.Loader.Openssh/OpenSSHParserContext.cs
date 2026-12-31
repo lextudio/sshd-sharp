@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Config.Keys.Loader.Openssh;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class OpenSSHParserContext {
 	public const string NONE_CIPHER = "none";
 

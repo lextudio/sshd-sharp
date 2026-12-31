@@ -25,94 +25,83 @@ using Closeable = SshdSharp.Common.Closeable;
 using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
 
 public interface IoSession : ConnectionEndpointsIndicator, Closeable {
-	/*
-	 * @return a unique identifier for this session. Every session has its own ID which is different from any other.
-	 */
+	/// <summary>
+	/// A unique identifier for this session. Every session has its own ID which is different from any other.
+	/// </summary>
+	/// <value>
+	/// a unique identifier for this session. Every session has its own ID which is different from any other.
+	/// </value>
 	long Id { get; }
 
-	/*
-	 * @return The service address through which this session was accepted - {@code null} if session was initiated by
-	 *         this peer instead of being accepted
-	 */
+	/// <summary>
+	/// The service address through which this session was accepted - <c>null</c> if session was initiated by
+	///         this peer instead of being accepted
+	/// </summary>
+	/// <value>
+	/// The service address through which this session was accepted - <c>null</c> if session was initiated by
+	///         this peer instead of being accepted
+	/// </value>
 	SocketAddress AcceptanceAddress { get; }
 
-	/*
-	 * Returns the value of the user-defined attribute of this session.
-	 *
-	 * @param  key the key of the attribute
-	 * @return     {@code null} if there is no attribute with the specified key
-	 */
+	/// <summary>Returns the value of the user-defined attribute of this session.</summary>
+	/// <param name="key">the key of the attribute</param>
+	/// <returns><c>null</c> if there is no attribute with the specified key</returns>
 	object GetAttribute(object key);
 
-	/*
-	 * Sets a user-defined attribute.
-	 *
-	 * @param  key   the key of the attribute
-	 * @param  value the value of the attribute
-	 * @return       The old value of the attribute - {@code null} if it is new.
-	 */
+	/// <summary>Sets a user-defined attribute.</summary>
+	/// <param name="key">the key of the attribute</param>
+	/// <param name="value">the value of the attribute</param>
+	/// <returns>The old value of the attribute - <c>null</c> if it is new.</returns>
 	object SetAttribute(object key, object value);
 
-	/*
-	 * Sets a user defined attribute if the attribute with the specified key is not set yet. This method is same with
-	 * the following code except that the operation is performed atomically.
-	 *
-	 * <pre>
-	 * <code>
-	 * if (containsAttribute(key)) {
-	 *     return getAttribute(key);
-	 * } else {
-	 *     return setAttribute(key, value);
-	 * }
-	 * </code>
-	 * </pre>
-	 *
-	 * @param  key   The key of the attribute we want to set
-	 * @param  value The value we want to set
-	 * @return       The old value of the attribute - {@code null} if not found.
-	 */
+	/// <summary>
+	/// Sets a user defined attribute if the attribute with the specified key is not set yet. This method is same with
+	/// the following code except that the operation is performed atomically.
+	/// </summary>
+	/// <param name="key">The key of the attribute we want to set</param>
+	/// <param name="value">The value we want to set</param>
+	/// <returns>The old value of the attribute - <c>null</c> if not found.</returns>
+	/// <remarks>
+	/// <code>
+	/// if (containsAttribute(key)) {
+	///     return getAttribute(key);
+	/// } else {
+	///     return setAttribute(key, value);
+	/// }
+	/// </code>
+	/// </remarks>
 	object SetAttributeIfAbsent(object key, object value);
 
-	/*
-	 * Removes a user-defined attribute with the specified key.
-	 *
-	 * @param  key The key of the attribute we want to remove
-	 * @return     The old value of the attribute - {@code null} if not found.
-	 */
+	/// <summary>Removes a user-defined attribute with the specified key.</summary>
+	/// <param name="key">The key of the attribute we want to remove</param>
+	/// <returns>The old value of the attribute - <c>null</c> if not found.</returns>
 	object RemoveAttribute(object key);
 
-	/*
-	 * Write a packet on the socket. Multiple writes can be issued concurrently and will be queued.
-	 *
-	 * @param  buffer      the buffer send. <B>NOTE:</B> the buffer must not be touched until the returned write future
-	 *                     is completed.
-	 * @return             An {@code IoWriteFuture} that can be used to check when the packet has actually been sent
-	 * @throws IOException if an error occurred when sending the packet
-	 */
+	/// <summary>Write a packet on the socket. Multiple writes can be issued concurrently and will be queued.</summary>
+	/// <param name="buffer">
+	/// the buffer send. NOTE: the buffer must not be touched until the returned write future
+	///                     is completed.
+	/// </param>
+	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
+	/// <exception cref="System.IO.IOException">if an error occurred when sending the packet</exception>
 	IoWriteFuture WriteBuffer(Buffer buffer);
 
-	/*
-	 * @return the {@link IoService} that created this session.
-	 */
+	/// <summary>The <see cref="IoService"/> that created this session.</summary>
+	/// <value>the <see cref="IoService"/> that created this session.</value>
 	IoService Service { get; }
 
-	/*
-	 * Handle received EOF.
-	 *
-	 * @throws IOException If failed to shutdown the stream
-	 */
+	/// <summary>Handle received EOF.</summary>
+	/// <exception cref="System.IO.IOException">If failed to shutdown the stream</exception>
 	void ShutdownOutputStream();
 
-	/*
-	 * Suspend read operations on this session.
-	 *
-	 * If the session usage includes a graceful shutdown with messages being exchanged, the caller needs to take care of
-	 * resuming reading the input in order to actually be able to carry on the conversation with the peer.
-	 */
+	/// <summary>
+	/// Suspend read operations on this session.
+	///
+	/// If the session usage includes a graceful shutdown with messages being exchanged, the caller needs to take care of
+	/// resuming reading the input in order to actually be able to carry on the conversation with the peer.
+	/// </summary>
 	void SuspendRead();
 
-	/*
-	 * Resume read operations on this session.
-	 */
+	/// <summary>Resume read operations on this session.</summary>
 	void ResumeRead();
 }

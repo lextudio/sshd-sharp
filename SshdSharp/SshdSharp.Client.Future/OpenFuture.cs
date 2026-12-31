@@ -21,20 +21,17 @@ namespace SshdSharp.Client.Future;
 using Sharpen;
 using Cancellable = SshdSharp.Common.Future.Cancellable;
 
-/*
- * An {@link SshFuture} for asynchronous channel opening requests.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// An <see cref="global::SshdSharp.Common.Future.SshFuture{T}"/> for asynchronous channel opening requests.
+/// </summary>
 public interface OpenFuture : global::SshdSharp.Common.Future.SshFuture<OpenFuture>, global::SshdSharp.Common.Future.VerifiableFuture<OpenFuture>, Cancellable {
-	/*
-	 * @return <code>true</code> if the connect operation is finished successfully.
-	 */
+	/// <summary><c>true</c> if the connect operation is finished successfully.</summary>
+	/// <value><c>true</c> if the connect operation is finished successfully.</value>
 	bool IsOpened { get; }
 
-	/*
-	 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
-	 * internally. Please do not call this method directly.
-	 */
+	/// <summary>
+	/// Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
+	/// internally. Please do not call this method directly.
+	/// </summary>
 	void SetOpened();
 }

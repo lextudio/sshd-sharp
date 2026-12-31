@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Io;
 using Sharpen;
 using Readable = SshdSharp.Common.Util.Readable;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoHandler {
 	void SessionCreated(IoSession session);
 

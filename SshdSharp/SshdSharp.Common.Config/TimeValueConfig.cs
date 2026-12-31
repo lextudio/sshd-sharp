@@ -22,10 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://unixhelp.ed.ac.uk/CGI/man-cgi?sshd_config+5">Time formats for SSH configuration values</A>
- */
 public class TimeValueConfig : Sharpen.Enum {
 	public static readonly TimeValueConfig SECONDS = (TimeValueConfig)new TimeValueConfig('s', 'S', TimeUnit.SECONDS.ToMillis(1L)).Init("SECONDS", 0);
 
@@ -79,24 +75,22 @@ public class TimeValueConfig : Sharpen.Enum {
 		return null;
 	}
 
-	/*
-	 * @param  s A time specification
-	 * @return   The specified duration in milliseconds
-	 * @see      #parse(String)
-	 * @see      #durationOf(Map)
-	 */
+	/// <param name="s">A time specification</param>
+	/// <returns>The specified duration in milliseconds</returns>
+	/// <seealso cref="TimeValueConfig.Parse"/>
+	/// <seealso cref="TimeValueConfig.DurationOf"/>
 	public static long DurationOf(string s) {
 		Map<TimeValueConfig, long?> spec = Parse(s);
 		return DurationOf(spec);
 	}
 
-	/*
-	 * @param  s                        An input time specification containing possibly mixed numbers and units - e.g.,
-	 *                                  {@code 3h10m} to indicate 3 hours and 10 minutes
-	 * @return                          A {@link Map} specifying for each time unit its count
-	 * @throws NumberFormatException    If bad numbers found - e.g., negative counts
-	 * @throws IllegalArgumentException If bad format - e.g., unknown unit
-	 */
+	/// <param name="s">
+	/// An input time specification containing possibly mixed numbers and units - e.g.,
+	///                                  <c>3h10m</c> to indicate 3 hours and 10 minutes
+	/// </param>
+	/// <returns>A <c>Map</c> specifying for each time unit its count</returns>
+	/// <exception cref="System.ArgumentException">If bad format - e.g., unknown unit</exception>
+	/// <remarks>Throws <c>NumberFormatException</c> If bad numbers found - e.g., negative counts</remarks>
 	public static Map<TimeValueConfig, long?> Parse(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return Collections.EmptyMap<TimeValueConfig, long?>();
@@ -143,11 +137,9 @@ public class TimeValueConfig : Sharpen.Enum {
 		return spec;
 	}
 
-	/*
-	 * @param  spec                     The {@link Map} specifying the count for each {@link TimeValueConfig}
-	 * @return                          The total duration in milliseconds
-	 * @throws IllegalArgumentException If negative count for a time unit
-	 */
+	/// <param name="spec">The <c>Map</c> specifying the count for each <see cref="TimeValueConfig"/></param>
+	/// <returns>The total duration in milliseconds</returns>
+	/// <exception cref="System.ArgumentException">If negative count for a time unit</exception>
 	public static long DurationOf<T0_>(Map<TimeValueConfig, T0_> spec) {
 		if (MapEntryUtils.IsEmpty(spec)) {
 			return -1L;

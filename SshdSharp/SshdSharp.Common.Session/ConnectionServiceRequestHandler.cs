@@ -22,9 +22,6 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ConnectionServiceRequestHandler : global::SshdSharp.Common.Channel.RequestHandler<ConnectionService> {
 	// required because of generics issues
 	public static readonly Function<ConnectionServiceRequestHandler, global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> SVC2HNDLR = GenericUtils.Downcast<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>, ConnectionServiceRequestHandler>();

@@ -21,15 +21,13 @@ namespace SshdSharp.Common.Config;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Used to hold the result of parsing a list of value. Such result contains known and unknown values - which are
- * accessible via the respective {@link #getParsedValues()} and {@link #getUnsupportedValues()} methods. <B>Note:</B>
- * the returned {@link List}s may be un-modifiable, so it is recommended to avoid attempting changing the, returned
- * list(s)
- *
- * @param  <E> Type of list item
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Used to hold the result of parsing a list of value. Such result contains known and unknown values - which are
+/// accessible via the respective <see cref="ListParseResult{E}.ParsedValues"/> and <see cref="ListParseResult{E}.UnsupportedValues"/> methods. Note:
+/// the returned <c>List</c>s may be un-modifiable, so it is recommended to avoid attempting changing the, returned
+/// list(s)
+/// </summary>
+/// <typeparam name="E">Type of list item</typeparam>
 public abstract class ListParseResult<E> {
 	internal readonly List<E> parsed;
 
@@ -40,15 +38,18 @@ public abstract class ListParseResult<E> {
 		this.unsupported = unsupported;
 	}
 
-	/*
-	 * @return The {@link List} of successfully parsed value instances in the <U>same order</U> as they were encountered
-	 *         during parsing
-	 */
+	/// <summary>
+	/// The <c>List</c> of successfully parsed value instances in the same order as they were encountered
+	///         during parsing
+	/// </summary>
+	/// <value>
+	/// The <c>List</c> of successfully parsed value instances in the same order as they were encountered
+	///         during parsing
+	/// </value>
 	public List<E> ParsedValues => parsed;
 
-	/*
-	 * @return A {@link List} of unknown/unsupported configuration values for the factories
-	 */
+	/// <summary>A <c>List</c> of unknown/unsupported configuration values for the factories</summary>
+	/// <value>A <c>List</c> of unknown/unsupported configuration values for the factories</value>
 	public virtual List<string> UnsupportedValues => unsupported;
 
 	public override string ToString() {

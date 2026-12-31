@@ -36,9 +36,7 @@ using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * The client side channel that will receive requests forwards by the SSH server.
- */
+/// <summary>The client side channel that will receive requests forwards by the SSH server.</summary>
 public class ChannelAgentForwarding : AbstractServerChannel {
 	private OutputStream @out;
 

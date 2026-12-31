@@ -22,10 +22,7 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @param  <T> Generic extension type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Generic extension type</typeparam>
 public abstract class AbstractKexExtensionParser<T> : global::SshdSharp.Common.Kex.Extension.KexExtensionParser<T> {
 	internal readonly string name;
 

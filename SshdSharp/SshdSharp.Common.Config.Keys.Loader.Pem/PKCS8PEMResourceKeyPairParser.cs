@@ -33,10 +33,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc5208">RFC 5208</A>
- */
+/// <seealso href="https://tools.ietf.org/html/rfc5208"/>
 public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	public const string BEGIN_MARKER = "BEGIN PRIVATE KEY";
 

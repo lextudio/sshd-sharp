@@ -24,11 +24,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A bare-minimum DER encoder - just enough so we can encoder signatures and keys data
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A bare-minimum DER encoder - just enough so we can encoder signatures and keys data</summary>
 public class DERWriter : FilterOutputStream {
 	private readonly byte[] lenBytes = new byte[Integer.BYTES];
 
@@ -77,26 +73,24 @@ public class DERWriter : FilterOutputStream {
 		WriteBigInteger(Objects.RequireNonNull<BigInteger>(value, "No value").ToByteArray());
 	}
 
-	/*
-	 * The integer is always considered to be positive, so if the first byte is &lt; 0, we pad with a zero to make it
-	 * positive
-	 *
-	 * @param  bytes       {@link BigInteger} bytes
-	 * @throws IOException If failed to write the bytes
-	 */
+	/// <summary>
+	/// The integer is always considered to be positive, so if the first byte is &lt; 0, we pad with a zero to make it
+	/// positive
+	/// </summary>
+	/// <param name="bytes"><c>BigInteger</c> bytes</param>
+	/// <exception cref="System.IO.IOException">If failed to write the bytes</exception>
 	public virtual void WriteBigInteger(params byte[] bytes) {
 		WriteBigInteger(bytes, 0, NumberUtils.Length(bytes));
 	}
 
-	/*
-	 * The integer is always considered to be positive, so if the first byte is &lt; 0, we pad with a zero to make it
-	 * positive
-	 *
-	 * @param  bytes       {@link BigInteger} bytes
-	 * @param  off         Offset in bytes data
-	 * @param  len         Number of bytes to write
-	 * @throws IOException If failed to write the bytes
-	 */
+	/// <summary>
+	/// The integer is always considered to be positive, so if the first byte is &lt; 0, we pad with a zero to make it
+	/// positive
+	/// </summary>
+	/// <param name="bytes"><c>BigInteger</c> bytes</param>
+	/// <param name="off">Offset in bytes data</param>
+	/// <param name="len">Number of bytes to write</param>
+	/// <exception cref="System.IO.IOException">If failed to write the bytes</exception>
 	public virtual void WriteBigInteger(byte[] bytes, int off, int len) {
 		// Strip leading zeroes
 		while (len > 1 && bytes[off] == 0 && IsPositive(bytes[off + 1])) {

@@ -21,46 +21,39 @@ namespace SshdSharp.Agent;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * SSH key agent server
- */
+/// <summary>SSH key agent server</summary>
 public interface SshAgent : Channel {
 	public const string SSH_AUTHSOCKET_ENV_NAME = "SSH_AUTH_SOCK";
 
 	Iterable<Map.Entry<PublicKey, string>> GetIdentities();
 
-	/*
-	 *
-	 * @param  session     The current {@link SessionContext}
-	 * @param  key         The {@link PublicKey} to use for signing
-	 * @param  algo        Recommended signature algorithm - if {@code null}/empty then one will be selected based on
-	 *                     the key type and/or signature factories. <B>Note:</B> even if specific algorithm specified,
-	 *                     the implementation may disregard and choose another
-	 * @param  data        Data to sign
-	 * @return             used algorithm + signed data - using the identity
-	 * @throws IOException If failed to sign
-	 */
+	/// <param name="session">The current <see cref="SessionContext"/></param>
+	/// <param name="key">The <c>PublicKey</c> to use for signing</param>
+	/// <param name="algo">
+	/// Recommended signature algorithm - if <c>null</c>/empty then one will be selected based on
+	///                     the key type and/or signature factories. Note: even if specific algorithm specified,
+	///                     the implementation may disregard and choose another
+	/// </param>
+	/// <param name="data">Data to sign</param>
+	/// <returns>used algorithm + signed data - using the identity</returns>
+	/// <exception cref="System.IO.IOException">If failed to sign</exception>
 	Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algo, byte[] data);
 
-	/*
-	 * Used for reporting client-side public key authentication via agent
-	 *
-	 * @param  key The {@link PublicKey} that is going to be used
-	 * @return     The {@link KeyPair} identity for it - if available - {@code null} otherwise
-	 */
+	/// <summary>Used for reporting client-side public key authentication via agent</summary>
+	/// <param name="key">The <c>PublicKey</c> that is going to be used</param>
+	/// <returns>The <c>KeyPair</c> identity for it - if available - <c>null</c> otherwise</returns>
 	KeyPair ResolveLocalIdentity(PublicKey key) {
 		return null;
 	}
 
-	/*
-	 * Adds a key to the agent.
-	 *
-	 * @param  key         {@link KeyPair} to add
-	 * @param  comment     to associate with the key
-	 * @param  constraints {@link SshAgentKeyConstraint}s for this key to pass on to the agent
-	 * @throws IOException if an error in the communication with the agent occurred, or the agent did not return a reply
-	 *                     indicating successful addition of the key
-	 */
+	/// <summary>Adds a key to the agent.</summary>
+	/// <param name="key"><c>KeyPair</c> to add</param>
+	/// <param name="comment">to associate with the key</param>
+	/// <param name="constraints"><see cref="SshAgentKeyConstraint"/>s for this key to pass on to the agent</param>
+	/// <exception cref="System.IO.IOException">
+	/// if an error in the communication with the agent occurred, or the agent did not return a reply
+	///                     indicating successful addition of the key
+	/// </exception>
 	void AddIdentity(KeyPair key, string comment, params SshAgentKeyConstraint[] constraints);
 
 	void RemoveIdentity(PublicKey key);

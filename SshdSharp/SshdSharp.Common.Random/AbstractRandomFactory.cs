@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Random;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractRandomFactory : RandomFactory {
 	private readonly string name;
 

@@ -43,9 +43,6 @@ using UserAuthPassword = SshdSharp.Client.Auth.Password.UserAuthPassword;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using WelcomeBannerPhase = SshdSharp.Server.Auth.WelcomeBannerPhase;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHolder {
 	private readonly AtomicBoolean welcomeSent = new AtomicBoolean(false);
 
@@ -468,13 +465,10 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		}
 	}
 
-	/*
-	 * Sends the welcome banner (if any configured) and if not already invoked
-	 *
-	 * @param  session     The {@link ServerSession} to send the welcome banner to
-	 * @return             The sent welcome banner {@link IoWriteFuture} - {@code null} if none sent
-	 * @throws IOException If failed to send the banner
-	 */
+	/// <summary>Sends the welcome banner (if any configured) and if not already invoked</summary>
+	/// <param name="session">The <see cref="global::SshdSharp.Server.Session.ServerSession"/> to send the welcome banner to</param>
+	/// <returns>The sent welcome banner <see cref="IoWriteFuture"/> - <c>null</c> if none sent</returns>
+	/// <exception cref="System.IO.IOException">If failed to send the banner</exception>
 	public virtual IoWriteFuture SendWelcomeBanner(global::SshdSharp.Server.Session.ServerSession session) {
 		if (welcomeSent.GetAndSet(true)) {
 			if (log.IsDebugEnabled()) {

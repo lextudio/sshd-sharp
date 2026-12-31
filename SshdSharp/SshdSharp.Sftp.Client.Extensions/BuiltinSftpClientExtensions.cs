@@ -47,9 +47,6 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SpaceAvailableExtensionImpl = SshdSharp.Sftp.Client.Extensions.Helpers.SpaceAvailableExtensionImpl;
 using StatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.StatVfsExtensionParser;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class BuiltinSftpClientExtensions : Sharpen.Enum, SftpClientExtensionFactory {
 	internal sealed class BuiltinSftpClientExtensions_1 : BuiltinSftpClientExtensions {
 		internal BuiltinSftpClientExtensions_1(string base0_, System.Type base1_) : base(base0_, base1_) {

@@ -24,9 +24,6 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using ConnectionServiceRequestHandler = SshdSharp.Common.Session.ConnectionServiceRequestHandler;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractConnectionServiceRequestHandler : AbstractLoggingBean, ConnectionServiceRequestHandler {
 	protected internal AbstractConnectionServiceRequestHandler() {
 	}

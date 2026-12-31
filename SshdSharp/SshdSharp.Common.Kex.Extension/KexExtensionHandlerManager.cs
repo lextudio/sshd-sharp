@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Kex.Extension;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface KexExtensionHandlerManager {
 	global::SshdSharp.Common.Kex.Extension.KexExtensionHandler KexExtensionHandler { get; set; }
 }

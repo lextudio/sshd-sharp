@@ -26,9 +26,6 @@ using OpenSSHStatExtensionInfo = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSS
 using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractOpenSSHStatCommandExtension : AbstractSftpClientExtension {
 	protected internal AbstractOpenSSHStatCommandExtension(string name, SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(name, client, raw, extensions) {
 	}

@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util.Io.Input;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class InputStreamWithChannel : InputStream, Channel {
 	protected internal InputStreamWithChannel() {
 	}

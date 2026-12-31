@@ -25,14 +25,11 @@ using Elevation = SshdSharp.Common.Kex.Extension.Parser.Elevation;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using NoFlowControl = SshdSharp.Common.Kex.Extension.Parser.NoFlowControl;
+using Readable = SshdSharp.Common.Util.Readable;
 using ServerSignatureAlgorithms = SshdSharp.Common.Kex.Extension.Parser.ServerSignatureAlgorithms;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides some helpers for <A HREF="https://tools.ietf.org/html/rfc8308">RFC 8308</A>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides some helpers for RFC 8308</summary>
 public sealed class KexExtensions {
 	public const byte SSH_MSG_EXT_INFO = 7;
 
@@ -44,45 +41,42 @@ public sealed class KexExtensions {
 
 	public static readonly Predicate<string> IS_KEX_EXTENSION_SIGNAL = new PredicateLambda<string>((n) => CLIENT_KEX_EXTENSION.EqualsIgnoreCase(n) || SERVER_KEX_EXTENSION.EqualsIgnoreCase(n));
 
-	/*
-	 * Reminder:
-	 *
-	 * These pseudo-algorithms are only valid in the initial SSH2_MSG_KEXINIT and MUST be ignored if they are present in
-	 * subsequent SSH2_MSG_KEXINIT packets.
-	 *
-	 * <B>Note:</B> these values are <U>appended</U> to the initial proposals and removed if received before proceeding
-	 * with the standard KEX proposals negotiation.
-	 *
-	 * @see <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH PROTOCOL - 1.9 transport:
-	 *      strict key exchange extension</A>
-	 */
+	/// <summary>
+	/// Reminder:
+	///
+	/// These pseudo-algorithms are only valid in the initial SSH2_MSG_KEXINIT and MUST be ignored if they are present in
+	/// subsequent SSH2_MSG_KEXINIT packets.
+	///
+	/// Note: these values are appended to the initial proposals and removed if received before proceeding
+	/// with the standard KEX proposals negotiation.
+	/// </summary>
 	public const string STRICT_KEX_CLIENT_EXTENSION = "kex-strict-c-v00@openssh.com";
 
 	public const string STRICT_KEX_SERVER_EXTENSION = "kex-strict-s-v00@openssh.com";
 
-	/*
-	 * A case <U>insensitive</U> map of all the default known {@link KexExtensionParser} where key=the extension name
-	 */
+	/// <summary>
+	/// A case insensitive map of all the default known <see cref="KexExtensionParser{T}"/> where key=the extension name
+	/// </summary>
 	private static readonly NavigableMap<string, KexExtensionParser<object>> EXTENSION_PARSERS = Stream.Of<KexExtensionParser<object>>(ServerSignatureAlgorithms.INSTANCE, NoFlowControl.INSTANCE, Elevation.INSTANCE, DelayCompression.INSTANCE).Collect<TreeMap<string, KexExtensionParser<object>>, object>(Collectors.ToMap<KexExtensionParser<object>, string, KexExtensionParser<object>, TreeMap<string, KexExtensionParser<object>>>(new FunctionLambda<KexExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<KexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<KexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, KexExtensionParser<object>>>(() => new TreeMap<string, KexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
 
 	private KexExtensions() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * @return A case <U>insensitive</U> copy of the currently registered {@link KexExtensionParser}s names
-	 */
+	/// <returns>
+	/// A case insensitive copy of the currently registered <see cref="KexExtensionParser{T}"/>s names
+	/// </returns>
 	public static NavigableSet<string> GetRegisteredExtensionParserNames() {
 		lock (EXTENSION_PARSERS) {
 			return EXTENSION_PARSERS.IsEmpty() ? Collections.EmptyNavigableSet<string>() : GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, EXTENSION_PARSERS.KeySet());
 		}
 	}
 
-	/*
-	 * @param  name The (never {@code null}/empty) extension name
-	 * @return      The registered {@code KexExtensionParser} for the (case <U>insensitive</U>) extension name -
-	 *              {@code null} if no match found
-	 */
+	/// <param name="name">The (never <c>null</c>/empty) extension name</param>
+	/// <returns>
+	/// The registered <c>KexExtensionParser</c> for the (case insensitive) extension name -
+	///              <c>null</c> if no match found
+	/// </returns>
 	public static KexExtensionParser<object> GetRegisteredExtensionParser(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name provided");
 		lock (EXTENSION_PARSERS) {
@@ -90,13 +84,12 @@ public sealed class KexExtensions {
 		}
 	}
 
-	/*
-	 * Registers a {@link KexExtensionParser} for a named extension
-	 *
-	 * @param  parser The (never {@code null}) parser to register
-	 * @return        The replaced parser for the named extension (case <U>insensitive</U>) - {@code null} if no
-	 *                previous parser registered for this extension
-	 */
+	/// <summary>Registers a <see cref="KexExtensionParser{T}"/> for a named extension</summary>
+	/// <param name="parser">The (never <c>null</c>) parser to register</param>
+	/// <returns>
+	/// The replaced parser for the named extension (case insensitive) - <c>null</c> if no
+	///                previous parser registered for this extension
+	/// </returns>
 	public static KexExtensionParser<object> RegisterExtensionParser(KexExtensionParser<object> parser) {
 		Objects.RequireNonNull<KexExtensionParser<object>>(parser, "No parser provided");
 		string name = ValidateUtils.CheckNotNullAndNotEmpty(parser.Name, "No extension name provided");
@@ -105,13 +98,12 @@ public sealed class KexExtensions {
 		}
 	}
 
-	/*
-	 * Registers {@link KexExtensionParser} for a named extension
-	 *
-	 * @param  name The (never {@code null}/empty) extension name
-	 * @return      The removed {@code KexExtensionParser} for the (case <U>insensitive</U>) extension name -
-	 *              {@code null} if no match found
-	 */
+	/// <summary>Registers <see cref="KexExtensionParser{T}"/> for a named extension</summary>
+	/// <param name="name">The (never <c>null</c>/empty) extension name</param>
+	/// <returns>
+	/// The removed <c>KexExtensionParser</c> for the (case insensitive) extension name -
+	///              <c>null</c> if no match found
+	/// </returns>
 	public static KexExtensionParser<object> UnregisterExtensionParser(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name provided");
 		lock (EXTENSION_PARSERS) {
@@ -119,16 +111,14 @@ public sealed class KexExtensions {
 		}
 	}
 
-	/*
-	 * Attempts to parse an {@code SSH_MSG_EXT_INFO} message
-	 *
-	 * @param  buffer      The {@link Buffer} containing the message
-	 * @return             A {@link List} of key/value &quot;pairs&quot; where key=the extension name, value=the parsed
-	 *                     value using the matching registered {@link KexExtensionParser}. If no such parser found then
-	 *                     the raw value bytes are set as the extension value.
-	 * @throws IOException If failed to parse one of the extensions
-	 * @see                <A HREF="https://tools.ietf.org/html/rfc8308#section-2.3">RFC-8308 - section 2.3</A>
-	 */
+	/// <summary>Attempts to parse an <c>SSH_MSG_EXT_INFO</c> message</summary>
+	/// <param name="buffer">The <see cref="Buffer"/> containing the message</param>
+	/// <returns>
+	/// A <c>List</c> of key/value &quot;pairs&quot; where key=the extension name, value=the parsed
+	///                     value using the matching registered <see cref="KexExtensionParser{T}"/>. If no such parser found then
+	///                     the raw value bytes are set as the extension value.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to parse one of the extensions</exception>
 	public static List<Map.Entry<string, object>> ParseExtensions(Buffer buffer) {
 		int count = buffer.GetInt();
 		// Protect agains malicious packets
@@ -147,17 +137,18 @@ public sealed class KexExtensions {
 		return entries;
 	}
 
-	/*
-	 * Creates an {@code SSH_MSG_EXT_INFO} message using the provided extensions.
-	 *
-	 * @param  exts        A {@link Collection} of key/value &quot;pairs&quot; where key=the extension name, value=the
-	 *                     extension value. <B>Note:</B> if a registered {@link KexExtensionParser} exists for the name,
-	 *                     then it is assumed that the value is of the correct type. If no registered parser found the
-	 *                     value is assumed to be either the encoded value as an array of bytes or as another
-	 *                     {@link Readable} (e.g., another {@link Buffer}) or a {@link ByteBuffer}.
-	 * @param  buffer      The target {@link Buffer} - assumed to already contain the {@code SSH_MSG_EXT_INFO} opcode
-	 * @throws IOException If failed to encode
-	 */
+	/// <summary>Creates an <c>SSH_MSG_EXT_INFO</c> message using the provided extensions.</summary>
+	/// <param name="exts">
+	/// A <c>Collection</c> of key/value &quot;pairs&quot; where key=the extension name, value=the
+	///                     extension value. Note: if a registered <see cref="KexExtensionParser{T}"/> exists for the name,
+	///                     then it is assumed that the value is of the correct type. If no registered parser found the
+	///                     value is assumed to be either the encoded value as an array of bytes or as another
+	///                     <see cref="Readable"/> (e.g., another <see cref="Buffer"/>) or a <c>ByteBuffer</c>.
+	/// </param>
+	/// <param name="buffer">
+	/// The target <see cref="Buffer"/> - assumed to already contain the <c>SSH_MSG_EXT_INFO</c> opcode
+	/// </param>
+	/// <exception cref="System.IO.IOException">If failed to encode</exception>
 	public static void PutExtensions<T0_>(Collection<T0_> exts, Buffer buffer) where T0_ : class, Map.Entry<string, object> {
 		int count = GenericUtils.Size(exts);
 		buffer.PutUInt(count);

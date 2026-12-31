@@ -22,9 +22,6 @@ using Sharpen;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SimpleCloseable : IoBaseCloseable {
 	protected internal readonly DefaultCloseFuture future;
 

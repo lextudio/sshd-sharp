@@ -21,12 +21,10 @@ namespace SshdSharp.Common.Util.Security.Eddsa.Generic;
 using Sharpen;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
 
-/*
- * Utilities to extract the raw key bytes from ed25519 or ed448 public keys, in a manner that is independent of the
- * actual concrete key implementation classes.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Utilities to extract the raw key bytes from ed25519 or ed448 public keys, in a manner that is independent of the
+/// actual concrete key implementation classes.
+/// </summary>
 public sealed class EdDSAUtils {
 	private const int ED25519_LENGTH = 32;
 
@@ -90,13 +88,12 @@ public sealed class EdDSAUtils {
 		return unequal == 0;
 	}
 
-	/*
-	 * Retrieves the raw key bytes from an ed25519 or ed448 {@link PublicKey}.
-	 *
-	 * @param  key                 {@link PublicKey} to get the bytes of
-	 * @return                     the raw key bytes
-	 * @throws InvalidKeyException if the key is not an ed25519 or ed448 key, or if it doesn't use X.509 encoding
-	 */
+	/// <summary>Retrieves the raw key bytes from an ed25519 or ed448 <c>PublicKey</c>.</summary>
+	/// <param name="key"><c>PublicKey</c> to get the bytes of</param>
+	/// <returns>the raw key bytes</returns>
+	/// <remarks>
+	/// Throws <c>InvalidKeyException</c> if the key is not an ed25519 or ed448 key, or if it doesn't use X.509 encoding
+	/// </remarks>
 	public static byte[] GetBytes(PublicKey key) {
 		// Extract the public key bytes from the X.509 encoding (last n bytes, depending on the OID).
 		if (!"X.509".EqualsIgnoreCase(key.GetFormat())) {
@@ -119,13 +116,12 @@ public sealed class EdDSAUtils {
 		return Arrays.CopyOfRange(encoded, encoded.Length - n, encoded.Length);
 	}
 
-	/*
-	 * Retrieves the raw key bytes from an ed25519 or ed448 {@link PrivateKey}.
-	 *
-	 * @param  key                 {@link PrivateKey} to get the bytes of
-	 * @return                     the raw key bytes
-	 * @throws InvalidKeyException if the key is not an ed25519 or ed448 key, or if it doesn't use PKCS#8 encoding
-	 */
+	/// <summary>Retrieves the raw key bytes from an ed25519 or ed448 <c>PrivateKey</c>.</summary>
+	/// <param name="key"><c>PrivateKey</c> to get the bytes of</param>
+	/// <returns>the raw key bytes</returns>
+	/// <remarks>
+	/// Throws <c>InvalidKeyException</c> if the key is not an ed25519 or ed448 key, or if it doesn't use PKCS#8 encoding
+	/// </remarks>
 	public static byte[] GetBytes(PrivateKey key) {
 		// Extract the private key bytes from the PKCS#8 encoding.
 		if (!"PKCS#8".EqualsIgnoreCase(key.GetFormat())) {
@@ -143,42 +139,41 @@ public sealed class EdDSAUtils {
 		}
 	}
 
-	/*
-	 * Extracts the private key bytes from an encoded EdDSA private key by parsing the bytes as ASN.1 according to RFC
-	 * 5958 (PKCS #8 encoding):
-	 *
-	 * <pre>
-	 * OneAsymmetricKey ::= SEQUENCE {
-	 *   version Version,
-	 *   privateKeyAlgorithm PrivateKeyAlgorithmIdentifier,
-	 *   privateKey PrivateKey,
-	 *   ...
-	 * }
-	 *
-	 * Version ::= INTEGER
-	 * PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
-	 * PrivateKey ::= OCTET STRING
-	 *
-	 * AlgorithmIdentifier  ::=  SEQUENCE  {
-	 *   algorithm   OBJECT IDENTIFIER,
-	 *   parameters  ANY DEFINED BY algorithm OPTIONAL
-	 * }
-	 * </pre>
-	 * <p>
-	 * and RFC 8410: "... when encoding a OneAsymmetricKey object, the private key is wrapped in a CurvePrivateKey
-	 * object and wrapped by the OCTET STRING of the 'privateKey' field."
-	 * </p>
-	 *
-	 * <pre>
-	 * CurvePrivateKey ::= OCTET STRING
-	 * </pre>
-	 *
-	 * @param  encoded             encoded private key to extract the private key bytes from
-	 * @return                     the extracted private key bytes
-	 * @throws InvalidKeyException if the private key cannot be extracted
-	 * @see                        <a href="https://tools.ietf.org/html/rfc5958">RFC 5958</a>
-	 * @see                        <a href="https://tools.ietf.org/html/rfc8410">RFC 8410</a>
-	 */
+	/// <summary>
+	/// Extracts the private key bytes from an encoded EdDSA private key by parsing the bytes as ASN.1 according to RFC
+	/// 5958 (PKCS #8 encoding):
+	/// </summary>
+	/// <param name="encoded">encoded private key to extract the private key bytes from</param>
+	/// <returns>the extracted private key bytes</returns>
+	/// <seealso href="https://tools.ietf.org/html/rfc5958"/>
+	/// <seealso href="https://tools.ietf.org/html/rfc8410"/>
+	/// <remarks>
+	/// <code>
+	/// OneAsymmetricKey ::= SEQUENCE {
+	///   version Version,
+	///   privateKeyAlgorithm PrivateKeyAlgorithmIdentifier,
+	///   privateKey PrivateKey,
+	///   ...
+	/// }
+	///
+	/// Version ::= INTEGER
+	/// PrivateKeyAlgorithmIdentifier ::= AlgorithmIdentifier
+	/// PrivateKey ::= OCTET STRING
+	///
+	/// AlgorithmIdentifier  ::=  SEQUENCE  {
+	///   algorithm   OBJECT IDENTIFIER,
+	///   parameters  ANY DEFINED BY algorithm OPTIONAL
+	/// }
+	/// </code>
+	/// <para>
+	/// and RFC 8410: "... when encoding a OneAsymmetricKey object, the private key is wrapped in a CurvePrivateKey
+	/// object and wrapped by the OCTET STRING of the 'privateKey' field."
+	/// </para>
+	///
+	/// <code>
+	/// CurvePrivateKey ::= OCTET STRING
+	/// </code><para>Throws <c>InvalidKeyException</c> if the private key cannot be extracted</para>
+	/// </remarks>
 	private static byte[] Asn1Parse(byte[] encoded) {
 		byte[] privateKey = null;
 		try {
@@ -217,13 +212,14 @@ public sealed class EdDSAUtils {
 		}
 	}
 
-	/*
-	 * Creates a {@link KeySpec} for re-creating an ed25519 or ed448 public key from the raw key bytes.
-	 *
-	 * @param  keyData             the raw key bytes
-	 * @return                     the {@link KeySpec}
-	 * @throws InvalidKeyException if the key bytes do not have the appropriate length for an ed25519 or ed448 key
-	 */
+	/// <summary>
+	/// Creates a <c>KeySpec</c> for re-creating an ed25519 or ed448 public key from the raw key bytes.
+	/// </summary>
+	/// <param name="keyData">the raw key bytes</param>
+	/// <returns>the <c>KeySpec</c></returns>
+	/// <remarks>
+	/// Throws <c>InvalidKeyException</c> if the key bytes do not have the appropriate length for an ed25519 or ed448 key
+	/// </remarks>
 	public static KeySpec CreatePublicKeySpec(byte[] keyData) {
 		// Create an X.509 encoding for ed25519 or ed448, depending on the length of keyData.
 		if (keyData.Length == ED25519_LENGTH) {
@@ -239,13 +235,14 @@ public sealed class EdDSAUtils {
 		throw new InvalidKeyException("Public key data is neither ed25519 nor ed448");
 	}
 
-	/*
-	 * Creates a {@link KeySpec} for re-creating an ed25519 or ed448 public key from the raw key bytes.
-	 *
-	 * @param  keyData             the raw key bytes
-	 * @return                     the {@link KeySpec}
-	 * @throws InvalidKeyException if the key bytes do not have the appropriate length for an ed25519 or ed448 key
-	 */
+	/// <summary>
+	/// Creates a <c>KeySpec</c> for re-creating an ed25519 or ed448 public key from the raw key bytes.
+	/// </summary>
+	/// <param name="keyData">the raw key bytes</param>
+	/// <returns>the <c>KeySpec</c></returns>
+	/// <remarks>
+	/// Throws <c>InvalidKeyException</c> if the key bytes do not have the appropriate length for an ed25519 or ed448 key
+	/// </remarks>
 	public static KeySpec CreatePrivateKeySpec(byte[] keyData) {
 		// Create a PKCS#8 encoding for ed25519 or ed448, depending on the length of keyData.
 		if (keyData.Length == ED25519_LENGTH) {

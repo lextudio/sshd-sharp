@@ -26,56 +26,37 @@ using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * Key exchange algorithm.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Key exchange algorithm.</summary>
 public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
 	public static readonly NavigableMap<int?, string> GROUP_KEX_OPCODES_MAP = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEX_DH_GEX_"));
 
 	public static readonly NavigableMap<int?, string> SIMPLE_KEX_OPCODES_MAP = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEXDH_"));
 
-	/*
-	 * Initialize the key exchange algorithm.
-	 *
-	 * @param  v_s       the server identification string
-	 * @param  v_c       the client identification string
-	 * @param  i_s       the server key initialization packet
-	 * @param  i_c       the client key initialization packet
-	 * @throws Exception if an error occurs
-	 */
+	/// <summary>Initialize the key exchange algorithm.</summary>
+	/// <param name="v_s">the server identification string</param>
+	/// <param name="v_c">the client identification string</param>
+	/// <param name="i_s">the server key initialization packet</param>
+	/// <param name="i_c">the client key initialization packet</param>
+	/// <exception cref="System.Exception">if an error occurs</exception>
 	void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c);
 
-	/*
-	 * Process the next packet
-	 *
-	 * @param  cmd       the command
-	 * @param  buffer    the packet contents positioned after the command
-	 * @return           a boolean indicating if the processing is complete or if more packets are to be received
-	 * @throws Exception if an error occurs
-	 */
+	/// <summary>Process the next packet</summary>
+	/// <param name="cmd">the command</param>
+	/// <param name="buffer">the packet contents positioned after the command</param>
+	/// <returns>a boolean indicating if the processing is complete or if more packets are to be received</returns>
+	/// <exception cref="System.Exception">if an error occurs</exception>
 	bool Next(int cmd, Buffer buffer);
 
-	/*
-	 * The message digest used by this key exchange algorithm.
-	 *
-	 * @return the message digest
-	 */
+	/// <summary>The message digest used by this key exchange algorithm.</summary>
+	/// <value>the message digest</value>
 	Digest Hash { get; }
 
-	/*
-	 * Retrieves the computed {@code h} parameter
-	 *
-	 * @return The {@code h} parameter
-	 */
+	/// <summary>Retrieves the computed <c>h</c> parameter</summary>
+	/// <value>The <c>h</c> parameter</value>
 	byte[] H { get; }
 
-	/*
-	 * Retrieves the computed k parameter
-	 *
-	 * @return The {@code k} parameter
-	 */
+	/// <summary>Retrieves the computed k parameter</summary>
+	/// <value>The <c>k</c> parameter</value>
 	byte[] K { get; }
 
 	public static string GetGroupKexOpcodeName(int cmd) {

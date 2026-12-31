@@ -22,9 +22,6 @@ using Sharpen;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface HostKeyCertificateProvider {
 	Iterable<OpenSshCertificate> LoadCertificates(SessionContext session);
 

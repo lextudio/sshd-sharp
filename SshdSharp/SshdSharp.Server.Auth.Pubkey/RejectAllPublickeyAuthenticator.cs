@@ -20,9 +20,7 @@ namespace SshdSharp.Server.Auth.Pubkey;
 
 using Sharpen;
 
-/*
- * Rejects all authentication attempts
- */
+/// <summary>Rejects all authentication attempts</summary>
 public sealed class RejectAllPublickeyAuthenticator : StaticPublickeyAuthenticator {
 	public static readonly RejectAllPublickeyAuthenticator INSTANCE = new RejectAllPublickeyAuthenticator();
 

@@ -27,9 +27,6 @@ using OpenSSHLimitsExtensionInfo = SshdSharp.Sftp.Client.Extensions.Openssh.Open
 using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class OpenSSHLimitsExtensionImpl : AbstractSftpClientExtension, OpenSSHLimitsExtension {
 	public OpenSSHLimitsExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(LimitsExtensionParser.NAME, client, raw, extensions) {
 	}

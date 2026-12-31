@@ -27,18 +27,16 @@ using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Draw an ASCII-Art representing the fingerprint so human brain can profit from its built-in pattern recognition
- * ability. This technique is called "random art" and can be found in some scientific publications like this original
- * paper:
- *
- * &quot;Hash Visualization: a New Technique to improve Real-World Security&quot;, Perrig A. and Song D., 1999,
- * International Workshop on Cryptographic Techniques and E-Commerce (CrypTEC '99)
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="http://sparrow.ece.cmu.edu/~adrian/projects/validation/validation.pdf">Original article</a>
- * @see    <a href="http://opensource.apple.com/source/OpenSSH/OpenSSH-175/openssh/key.c">C implementation</a>
- */
+/// <summary>
+/// Draw an ASCII-Art representing the fingerprint so human brain can profit from its built-in pattern recognition
+/// ability. This technique is called "random art" and can be found in some scientific publications like this original
+/// paper:
+///
+/// &quot;Hash Visualization: a New Technique to improve Real-World Security&quot;, Perrig A. and Song D., 1999,
+/// International Workshop on Cryptographic Techniques and E-Commerce (CrypTEC '99)
+/// </summary>
+/// <seealso href="http://sparrow.ece.cmu.edu/~adrian/projects/validation/validation.pdf"/>
+/// <seealso href="http://opensource.apple.com/source/OpenSSH/OpenSSH-175/openssh/key.c"/>
 public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 	public const int FLDBASE = 8;
 
@@ -63,11 +61,9 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 	public KeyRandomArt(PublicKey key, Digest d) : this(Objects.RequireNonNull<PublicKey>(key, "No key provided").GetAlgorithm(), KeyUtils.GetKeySize(key), KeyUtils.GetRawFingerprint(Objects.RequireNonNull<Digest>(d, "No key digest"), key)) {
 	}
 
-	/*
-	 * @param algorithm The key algorithm
-	 * @param keySize   The key size in bits
-	 * @param digest    The key digest
-	 */
+	/// <param name="algorithm">The key algorithm</param>
+	/// <param name="keySize">The key size in bits</param>
+	/// <param name="digest">The key digest</param>
 	public KeyRandomArt(string algorithm, int keySize, byte[] digest) {
 		this.algorithm = ValidateUtils.CheckNotNullAndNotEmpty(algorithm, "No algorithm provided");
 		ValidateUtils.CheckTrue(keySize > 0, "Invalid key size: %d", keySize);
@@ -100,21 +96,21 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 		field[x][y] = (char)len;
 	}
 
-	/*
-	 * @return The algorithm that was used to generate the key - e.g., &quot;RSA&quot;, &quot;DSA&quot;, &quot;EC&quot;.
-	 */
+	/// <summary>
+	/// The algorithm that was used to generate the key - e.g., &quot;RSA&quot;, &quot;DSA&quot;, &quot;EC&quot;.
+	/// </summary>
+	/// <value>
+	/// The algorithm that was used to generate the key - e.g., &quot;RSA&quot;, &quot;DSA&quot;, &quot;EC&quot;.
+	/// </value>
 	public virtual string Algorithm => algorithm;
 
 	public virtual int KeySize => keySize;
 
-	/*
-	 * Outputs the generated random art
-	 *
-	 * @param  <A>         The {@link Appendable} output writer
-	 * @param  sb          The writer
-	 * @return             The updated writer instance
-	 * @throws IOException If failed to write the combined result
-	 */
+	/// <summary>Outputs the generated random art</summary>
+	/// <typeparam name="A">The <c>Appendable</c> output writer</typeparam>
+	/// <param name="sb">The writer</param>
+	/// <returns>The updated writer instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to write the combined result</exception>
 	public virtual A Append<A>(A sb) where A : Appendable {
 		// Upper border
 		string s = Strings.Format("+--[%4s %4d]", Algorithm, KeySize);
@@ -155,13 +151,10 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 		}
 	}
 
-	/*
-	 * Combines the arts in a user-friendly way so they are aligned with each other
-	 *
-	 * @param  separator The separator to use between the arts - if empty char ('\0') then no separation is done
-	 * @param  arts      The {@link KeyRandomArt}s to combine - ignored if {@code null}/empty
-	 * @return           The combined result
-	 */
+	/// <summary>Combines the arts in a user-friendly way so they are aligned with each other</summary>
+	/// <param name="separator">The separator to use between the arts - if empty char ('\0') then no separation is done</param>
+	/// <param name="arts">The <see cref="KeyRandomArt"/>s to combine - ignored if <c>null</c>/empty</param>
+	/// <returns>The combined result</returns>
 	public static string Combine<T0_>(char separator, Collection<T0_> arts) where T0_ : KeyRandomArt {
 		if (GenericUtils.IsEmpty(arts)) {
 			return "";
@@ -175,49 +168,46 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 		}
 	}
 
-	/*
-	 * Creates the combined representation of the random art entries for the provided keys
-	 *
-	 * @param  session   The {@link SessionContext} for invoking this load command - may be {@code null} if not invoked
-	 *                   within a session context (e.g., offline tool or session unknown).
-	 * @param  separator The separator to use between the arts - if empty char ('\0') then no separation is done
-	 * @param  provider  The {@link KeyIdentityProvider} - ignored if {@code null} or has no keys to provide
-	 * @return           The combined representation
-	 * @throws Exception If failed to extract or combine the entries
-	 * @see              #combine(SessionContext, Appendable, char, KeyIdentityProvider)
-	 */
+	/// <summary>Creates the combined representation of the random art entries for the provided keys</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	///                   within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="separator">The separator to use between the arts - if empty char ('\0') then no separation is done</param>
+	/// <param name="provider">The <see cref="KeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
+	/// <returns>The combined representation</returns>
+	/// <exception cref="System.Exception">If failed to extract or combine the entries</exception>
+	/// <seealso cref="KeyRandomArt.Combine"/>
 	public static string Combine(SessionContext session, char separator, KeyIdentityProvider provider) {
 		return Combine<StringBuilder>(session, new StringBuilder(4 * (FLDSIZE_X + 4) * (FLDSIZE_Y + 3)), separator, provider).ToString();
 	}
 
-	/*
-	 * Appends the combined random art entries for the provided keys
-	 *
-	 * @param  <A>       The {@link Appendable} output writer
-	 * @param  session   The {@link SessionContext} for invoking this load command - may be {@code null} if not invoked
-	 *                   within a session context (e.g., offline tool or session unknown).
-	 * @param  sb        The writer
-	 * @param  separator The separator to use between the arts - if empty char ('\0') then no separation is done
-	 * @param  provider  The {@link KeyIdentityProvider} - ignored if {@code null} or has no keys to provide
-	 * @return           The updated writer instance
-	 * @throws Exception If failed to extract or write the entries
-	 * @see              #generate(SessionContext, KeyIdentityProvider)
-	 * @see              #combine(Appendable, char, Collection)
-	 */
+	/// <summary>Appends the combined random art entries for the provided keys</summary>
+	/// <typeparam name="A">The <c>Appendable</c> output writer</typeparam>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	///                   within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="sb">The writer</param>
+	/// <param name="separator">The separator to use between the arts - if empty char ('\0') then no separation is done</param>
+	/// <param name="provider">The <see cref="KeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
+	/// <returns>The updated writer instance</returns>
+	/// <exception cref="System.Exception">If failed to extract or write the entries</exception>
+	/// <seealso cref="KeyRandomArt.Generate"/>
+	/// <seealso cref="KeyRandomArt.Combine"/>
 	public static A Combine<A>(SessionContext session, A sb, char separator, KeyIdentityProvider provider) where A : Appendable {
 		return Combine(sb, separator, Generate(session, provider));
 	}
 
-	/*
-	 * Extracts and generates random art entries for all key in the provider
-	 *
-	 * @param  session   The {@link SessionContext} for invoking this load command - may be {@code null} if not invoked
-	 *                   within a session context (e.g., offline tool or session unknown).
-	 * @param  provider  The {@link KeyIdentityProvider} - ignored if {@code null} or has no keys to provide
-	 * @return           The extracted {@link KeyRandomArt}s
-	 * @throws Exception If failed to extract the entries
-	 * @see              KeyIdentityProvider#loadKeys(SessionContext)
-	 */
+	/// <summary>Extracts and generates random art entries for all key in the provider</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	///                   within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="provider">The <see cref="KeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
+	/// <returns>The extracted <see cref="KeyRandomArt"/>s</returns>
+	/// <exception cref="System.Exception">If failed to extract the entries</exception>
+	/// <seealso cref="KeyIdentityProvider.LoadKeys"/>
 	public static Collection<KeyRandomArt> Generate(SessionContext session, KeyIdentityProvider provider) {
 		Iterable<KeyPair> keys = (provider == null) ? null : provider.LoadKeys(session);
 		Iterator<KeyPair> iter = (keys == null) ? null : keys.Iterator();
@@ -233,16 +223,13 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 		return arts;
 	}
 
-	/*
-	 * Combines the arts in a user-friendly way so they are aligned with each other
-	 *
-	 * @param  <A>         The {@link Appendable} output writer
-	 * @param  sb          The writer
-	 * @param  separator   The separator to use between the arts - if empty char ('\0') then no separation is done
-	 * @param  arts        The {@link KeyRandomArt}s to combine - ignored if {@code null}/empty
-	 * @return             The updated writer instance
-	 * @throws IOException If failed to write the combined result
-	 */
+	/// <summary>Combines the arts in a user-friendly way so they are aligned with each other</summary>
+	/// <typeparam name="A">The <c>Appendable</c> output writer</typeparam>
+	/// <param name="sb">The writer</param>
+	/// <param name="separator">The separator to use between the arts - if empty char ('\0') then no separation is done</param>
+	/// <param name="arts">The <see cref="KeyRandomArt"/>s to combine - ignored if <c>null</c>/empty</param>
+	/// <returns>The updated writer instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to write the combined result</exception>
 	public static A Combine<A, T0_>(A sb, char separator, Collection<T0_> arts) where A : Appendable where T0_ : KeyRandomArt {
 		if (GenericUtils.IsEmpty(arts)) {
 			return sb;

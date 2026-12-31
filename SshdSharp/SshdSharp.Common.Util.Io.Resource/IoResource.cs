@@ -21,31 +21,25 @@ namespace SshdSharp.Common.Util.Io.Resource;
 using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @param  <T> Type of resource
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Type of resource</typeparam>
 public interface IoResource<out T> : NamedResource, ResourceStreamProvider {
-	/*
-	 * @return The type of resource being represented
-	 */
+	/// <summary>The type of resource being represented</summary>
+	/// <value>The type of resource being represented</value>
 	System.Type ResourceType { get; }
 
-	/*
-	 * @return The resource value serving as basis for the provided data stream
-	 */
+	/// <summary>The resource value serving as basis for the provided data stream</summary>
+	/// <value>The resource value serving as basis for the provided data stream</value>
 	T ResourceValue { get; }
 }
 
 public static class IoResource {
-	/*
-	 * Attempts to find the best wrapper for the resource
-	 *
-	 * @param  resource                      The resource object - ignored if {@code null}
-	 * @return                               The best wrapper out of the supported ones ({@code null} if no initial
-	 *                                       resource)
-	 * @throws UnsupportedOperationException if no match found
-	 */
+	/// <summary>Attempts to find the best wrapper for the resource</summary>
+	/// <param name="resource">The resource object - ignored if <c>null</c></param>
+	/// <returns>
+	/// The best wrapper out of the supported ones (<c>null</c> if no initial
+	///                                       resource)
+	/// </returns>
+	/// <exception cref="System.NotSupportedException">if no match found</exception>
 	public static IoResource<object> ForResource(object resource) {
 		if (resource == null) {
 			return null;

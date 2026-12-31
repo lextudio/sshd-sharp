@@ -27,11 +27,7 @@ using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using SimplifiedLog = SshdSharp.Common.Util.Logging.SimplifiedLog;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * General utilities for working with byte-encoded data.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>General utilities for working with byte-encoded data.</summary>
 public sealed class BufferUtils {
 	public const char DEFAULT_HEX_SEPARATOR = ' ';
 
@@ -43,44 +39,38 @@ public sealed class BufferUtils {
 
 	public static readonly IntUnaryOperator DEFAULT_BUFFER_GROWTH_FACTOR = new IntUnaryOperatorLambda((a0_) => GetNextPowerOf2(a0_));
 
-	/*
-	 * Maximum value of a {@code uint32} field
-	 */
+	/// <summary>Maximum value of a <c>uint32</c> field</summary>
 	public const long MAX_UINT32_VALUE = 0x0FFFFFFFFL;
 
-	/*
-	 * Maximum value of a {@code uint8} field
-	 */
+	/// <summary>Maximum value of a <c>uint8</c> field</summary>
 	public const int MAX_UINT8_VALUE = 0x0FF;
 
-	/*
-	 * Private Constructor
-	 */
+	/// <summary>Private Constructor</summary>
 	private BufferUtils() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * <p>
-	 * Finds the index of the given value in the array starting at the given index and checking up to specified number
-	 * of elements.
-	 * </p>
-	 *
-	 * <p>
-	 * This method returns {@code -1}) for a {@code null} input array.
-	 * </p>
-	 *
-	 * <p>
-	 * A negative startIndex is treated as zero. A startIndex larger than the array length will return {@code -1}.
-	 * </p>
-	 *
-	 * @param  array       the array to search through for the object, may be {@code null}
-	 * @param  valueToFind the value to find
-	 * @param  startIndex  the index to start searching at
-	 * @param  len         the number of elements to search from the start index
-	 * @return             the index of the value within the array, {@code -1} if not found or {@code null} array input
-	 *                     or non-positive number of elements
-	 */
+	/// <summary>
+	/// Finds the index of the given value in the array starting at the given index and checking up to specified number
+	/// of elements.
+	/// </summary>
+	/// <param name="array">the array to search through for the object, may be <c>null</c></param>
+	/// <param name="valueToFind">the value to find</param>
+	/// <param name="startIndex">the index to start searching at</param>
+	/// <param name="len">the number of elements to search from the start index</param>
+	/// <returns>
+	/// the index of the value within the array, <c>-1</c> if not found or <c>null</c> array input
+	///                     or non-positive number of elements
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// This method returns <c>-1</c>) for a <c>null</c> input array.
+	/// </para>
+	///
+	/// <para>
+	/// A negative startIndex is treated as zero. A startIndex larger than the array length will return <c>-1</c>.
+	/// </para>
+	/// </remarks>
 	public static int IndexOf(byte[] array, byte valueToFind, int startIndex, int len) {
 		if (array == null) {
 			return -1;
@@ -192,27 +182,23 @@ public sealed class BufferUtils {
 		return sb;
 	}
 
-	/*
-	 * @param  separator                The separator between the HEX values - may be {@link #EMPTY_HEX_SEPARATOR}
-	 * @param  csq                      The {@link CharSequence} containing the HEX encoded bytes
-	 * @return                          The decoded bytes
-	 * @throws IllegalArgumentException If invalid HEX sequence length
-	 * @throws NumberFormatException    If invalid HEX characters found
-	 * @see                             #decodeHex(char, CharSequence, int, int)
-	 */
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
+	/// <returns>The decoded bytes</returns>
+	/// <exception cref="System.ArgumentException">If invalid HEX sequence length</exception>
+	/// <seealso cref="BufferUtils.DecodeHex"/>
+	/// <remarks>Throws <c>NumberFormatException</c> If invalid HEX characters found</remarks>
 	public static byte[] DecodeHex(char separator, CharSequence csq) {
 		return DecodeHex(separator, csq, 0, GenericUtils.Length(csq));
 	}
 
-	/*
-	 * @param  separator                The separator between the HEX values - may be {@link #EMPTY_HEX_SEPARATOR}
-	 * @param  csq                      The {@link CharSequence} containing the HEX encoded bytes
-	 * @param  start                    Start offset of the HEX sequence (inclusive)
-	 * @param  end                      End offset of the HEX sequence (exclusive)
-	 * @return                          The decoded bytes
-	 * @throws IllegalArgumentException If invalid HEX sequence length
-	 * @throws NumberFormatException    If invalid HEX characters found
-	 */
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
+	/// <param name="start">Start offset of the HEX sequence (inclusive)</param>
+	/// <param name="end">End offset of the HEX sequence (exclusive)</param>
+	/// <returns>The decoded bytes</returns>
+	/// <exception cref="System.ArgumentException">If invalid HEX sequence length</exception>
+	/// <remarks>Throws <c>NumberFormatException</c> If invalid HEX characters found</remarks>
 	public static byte[] DecodeHex(char separator, CharSequence csq, int start, int end) {
 		int len = end - start;
 		ValidateUtils.CheckTrue(len >= 0, "Bad HEX sequence length: %d", len);
@@ -239,33 +225,29 @@ public sealed class BufferUtils {
 		return bytes;
 	}
 
-	/*
-	 * @param  <S>                      The {@link OutputStream} generic type
-	 * @param  stream                   The target {@link OutputStream}
-	 * @param  separator                The separator between the HEX values - may be {@link #EMPTY_HEX_SEPARATOR}
-	 * @param  csq                      The {@link CharSequence} containing the HEX encoded bytes
-	 * @return                          The number of bytes written to the stream
-	 * @throws IOException              If failed to write
-	 * @throws IllegalArgumentException If invalid HEX sequence length
-	 * @throws NumberFormatException    If invalid HEX characters found
-	 * @see                             #decodeHex(OutputStream, char, CharSequence, int, int)
-	 */
+	/// <typeparam name="S">The <c>OutputStream</c> generic type</typeparam>
+	/// <param name="stream">The target <c>OutputStream</c></param>
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
+	/// <returns>The number of bytes written to the stream</returns>
+	/// <exception cref="System.IO.IOException">If failed to write</exception>
+	/// <exception cref="System.ArgumentException">If invalid HEX sequence length</exception>
+	/// <seealso cref="BufferUtils.DecodeHex"/>
+	/// <remarks>Throws <c>NumberFormatException</c> If invalid HEX characters found</remarks>
 	public static int DecodeHex<S>(S stream, char separator, CharSequence csq) where S : OutputStream {
 		return DecodeHex<S>(stream, separator, csq, 0, GenericUtils.Length(csq));
 	}
 
-	/*
-	 * @param  <S>                      The {@link OutputStream} generic type
-	 * @param  stream                   The target {@link OutputStream}
-	 * @param  separator                The separator between the HEX values - may be {@link #EMPTY_HEX_SEPARATOR}
-	 * @param  csq                      The {@link CharSequence} containing the HEX encoded bytes
-	 * @param  start                    Start offset of the HEX sequence (inclusive)
-	 * @param  end                      End offset of the HEX sequence (exclusive)
-	 * @return                          The number of bytes written to the stream
-	 * @throws IOException              If failed to write
-	 * @throws IllegalArgumentException If invalid HEX sequence length
-	 * @throws NumberFormatException    If invalid HEX characters found
-	 */
+	/// <typeparam name="S">The <c>OutputStream</c> generic type</typeparam>
+	/// <param name="stream">The target <c>OutputStream</c></param>
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
+	/// <param name="start">Start offset of the HEX sequence (inclusive)</param>
+	/// <param name="end">End offset of the HEX sequence (exclusive)</param>
+	/// <returns>The number of bytes written to the stream</returns>
+	/// <exception cref="System.IO.IOException">If failed to write</exception>
+	/// <exception cref="System.ArgumentException">If invalid HEX sequence length</exception>
+	/// <remarks>Throws <c>NumberFormatException</c> If invalid HEX characters found</remarks>
 	public static int DecodeHex<S>(S stream, char separator, CharSequence csq, int start, int end) where S : OutputStream {
 		int len = end - start;
 		ValidateUtils.CheckTrue(len >= 0, "Bad HEX sequence length: %d", len);
@@ -294,58 +276,46 @@ public sealed class BufferUtils {
 		return (byte)((hiValue << 4) + loValue);
 	}
 
-	/*
-	 * Read a 32-bit value in network order
-	 *
-	 * @param  input       The {@link InputStream}
-	 * @param  buf         Work buffer to use
-	 * @return             The read 32-bit value
-	 * @throws IOException If failed to read 4 bytes or not enough room in work buffer
-	 * @see                #readInt(InputStream, byte[], int, int)
-	 */
+	/// <summary>Read a 32-bit value in network order</summary>
+	/// <param name="input">The <c>InputStream</c></param>
+	/// <param name="buf">Work buffer to use</param>
+	/// <returns>The read 32-bit value</returns>
+	/// <exception cref="System.IO.IOException">If failed to read 4 bytes or not enough room in work buffer</exception>
+	/// <seealso cref="BufferUtils.ReadInt"/>
 	public static int ReadInt(InputStream input, byte[] buf) {
 		return ReadInt(input, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * Read a 32-bit value in network order
-	 *
-	 * @param  input       The {@link InputStream}
-	 * @param  buf         Work buffer to use
-	 * @param  offset      Offset in buffer to us
-	 * @param  len         Available length - must have at least 4 bytes available
-	 * @return             The read 32-bit value
-	 * @throws IOException If failed to read 4 bytes or not enough room in work buffer
-	 * @see                #readUInt(InputStream, byte[], int, int)
-	 */
+	/// <summary>Read a 32-bit value in network order</summary>
+	/// <param name="input">The <c>InputStream</c></param>
+	/// <param name="buf">Work buffer to use</param>
+	/// <param name="offset">Offset in buffer to us</param>
+	/// <param name="len">Available length - must have at least 4 bytes available</param>
+	/// <returns>The read 32-bit value</returns>
+	/// <exception cref="System.IO.IOException">If failed to read 4 bytes or not enough room in work buffer</exception>
+	/// <seealso cref="BufferUtils.ReadUInt"/>
 	public static int ReadInt(InputStream input, byte[] buf, int offset, int len) {
 		return (int)ReadUInt(input, buf, offset, len);
 	}
 
-	/*
-	 * Read a 32-bit value in network order
-	 *
-	 * @param  input       The {@link InputStream}
-	 * @param  buf         Work buffer to use
-	 * @return             The read 32-bit value
-	 * @throws IOException If failed to read 4 bytes or not enough room in work buffer
-	 * @see                #readUInt(InputStream, byte[], int, int)
-	 */
+	/// <summary>Read a 32-bit value in network order</summary>
+	/// <param name="input">The <c>InputStream</c></param>
+	/// <param name="buf">Work buffer to use</param>
+	/// <returns>The read 32-bit value</returns>
+	/// <exception cref="System.IO.IOException">If failed to read 4 bytes or not enough room in work buffer</exception>
+	/// <seealso cref="BufferUtils.ReadUInt"/>
 	public static long ReadUInt(InputStream input, byte[] buf) {
 		return ReadUInt(input, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * Read a 32-bit value in network order
-	 *
-	 * @param  input       The {@link InputStream}
-	 * @param  buf         Work buffer to use
-	 * @param  offset      Offset in buffer to us
-	 * @param  len         Available length - must have at least 4 bytes available
-	 * @return             The read 32-bit value
-	 * @throws IOException If failed to read 4 bytes or not enough room in work buffer
-	 * @see                #getUInt(byte[], int, int)
-	 */
+	/// <summary>Read a 32-bit value in network order</summary>
+	/// <param name="input">The <c>InputStream</c></param>
+	/// <param name="buf">Work buffer to use</param>
+	/// <param name="offset">Offset in buffer to us</param>
+	/// <param name="len">Available length - must have at least 4 bytes available</param>
+	/// <returns>The read 32-bit value</returns>
+	/// <exception cref="System.IO.IOException">If failed to read 4 bytes or not enough room in work buffer</exception>
+	/// <seealso cref="BufferUtils.GetUInt"/>
 	public static long ReadUInt(InputStream input, byte[] buf, int offset, int len) {
 		try {
 			if (len < Integer.BYTES) {
@@ -362,13 +332,13 @@ public sealed class BufferUtils {
 		}
 	}
 
-	/*
-	 * @param  buf A buffer holding a 32-bit signed integer in <B>big endian</B> format.
-	 * @param  off The offset of the data in the buffer
-	 * @param  len The available data length. <B>Note:</B> if more than 4 bytes are available, then only the
-	 *             <U>first</U> 4 bytes in the buffer will be used (starting at the specified <tt>offset</tt>)
-	 * @return     The integer value read
-	 */
+	/// <param name="buf">A buffer holding a 32-bit signed integer in big endian format.</param>
+	/// <param name="off">The offset of the data in the buffer</param>
+	/// <param name="len">
+	/// The available data length. Note: if more than 4 bytes are available, then only the
+	///             first 4 bytes in the buffer will be used (starting at the specified <c>offset</c>)
+	/// </param>
+	/// <returns>The integer value read</returns>
 	public static int GetInt(byte[] buf, int off, int len) {
 		if (len < Integer.BYTES) {
 			throw new System.ArgumentException("Not enough data for an INT: required=" + Integer.BYTES + ", available=" + len);
@@ -380,23 +350,23 @@ public sealed class BufferUtils {
 		return i;
 	}
 
-	/*
-	 * @param  buf A buffer holding a 32-bit unsigned integer in <B>big endian</B> format. <B>Note:</B> if more than 4
-	 *             bytes are available, then only the <U>first</U> 4 bytes in the buffer will be used
-	 * @return     The result as a {@code long} whose 32 high-order bits are zero
-	 * @see        #getUInt(byte[], int, int)
-	 */
+	/// <param name="buf">
+	/// A buffer holding a 32-bit unsigned integer in big endian format. Note: if more than 4
+	///             bytes are available, then only the first 4 bytes in the buffer will be used
+	/// </param>
+	/// <returns>The result as a <c>long</c> whose 32 high-order bits are zero</returns>
+	/// <seealso cref="BufferUtils.GetUInt"/>
 	public static long GetUInt(params byte[] buf) {
 		return GetUInt(buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * @param  buf A buffer holding a 32-bit unsigned integer in <B>big endian</B> format.
-	 * @param  off The offset of the data in the buffer
-	 * @param  len The available data length. <B>Note:</B> if more than 4 bytes are available, then only the
-	 *             <U>first</U> 4 bytes in the buffer will be used (starting at the specified <tt>offset</tt>)
-	 * @return     The result as a {@code long} whose 32 high-order bits are zero
-	 */
+	/// <param name="buf">A buffer holding a 32-bit unsigned integer in big endian format.</param>
+	/// <param name="off">The offset of the data in the buffer</param>
+	/// <param name="len">
+	/// The available data length. Note: if more than 4 bytes are available, then only the
+	///             first 4 bytes in the buffer will be used (starting at the specified <c>offset</c>)
+	/// </param>
+	/// <returns>The result as a <c>long</c> whose 32 high-order bits are zero</returns>
 	public static long GetUInt(byte[] buf, int off, int len) {
 		return GetInt(buf, off, len) & 0xFFFF_FFFFL;
 	}
@@ -428,58 +398,46 @@ public sealed class BufferUtils {
 		}
 	}
 
-	/*
-	 * Writes a 32-bit value in network order (i.e., MSB 1st)
-	 *
-	 * @param  output      The {@link OutputStream} to write the value
-	 * @param  value       The 32-bit value
-	 * @param  buf         A work buffer to use - must have enough space to contain 4 bytes
-	 * @throws IOException If failed to write the value or work buffer too small
-	 * @see                #writeInt(OutputStream, int, byte[], int, int)
-	 */
+	/// <summary>Writes a 32-bit value in network order (i.e., MSB 1st)</summary>
+	/// <param name="output">The <c>OutputStream</c> to write the value</param>
+	/// <param name="value">The 32-bit value</param>
+	/// <param name="buf">A work buffer to use - must have enough space to contain 4 bytes</param>
+	/// <exception cref="System.IO.IOException">If failed to write the value or work buffer too small</exception>
+	/// <seealso cref="BufferUtils.WriteInt"/>
 	public static void WriteInt(OutputStream output, int value, byte[] buf) {
 		WriteUInt(output, value, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * Writes a 32-bit value in network order (i.e., MSB 1st)
-	 *
-	 * @param  output      The {@link OutputStream} to write the value
-	 * @param  value       The 32-bit value
-	 * @param  buf         A work buffer to use - must have enough space to contain 4 bytes
-	 * @param  off         The offset to write the value
-	 * @param  len         The available space
-	 * @throws IOException If failed to write the value or work buffer too small
-	 * @see                #writeUInt(OutputStream, long, byte[], int, int)
-	 */
+	/// <summary>Writes a 32-bit value in network order (i.e., MSB 1st)</summary>
+	/// <param name="output">The <c>OutputStream</c> to write the value</param>
+	/// <param name="value">The 32-bit value</param>
+	/// <param name="buf">A work buffer to use - must have enough space to contain 4 bytes</param>
+	/// <param name="off">The offset to write the value</param>
+	/// <param name="len">The available space</param>
+	/// <exception cref="System.IO.IOException">If failed to write the value or work buffer too small</exception>
+	/// <seealso cref="BufferUtils.WriteUInt"/>
 	public static void WriteInt(OutputStream output, int value, byte[] buf, int off, int len) {
 		WriteUInt(output, value & 0xFFFFFFFFL, buf, off, len);
 	}
 
-	/*
-	 * Writes a 32-bit value in network order (i.e., MSB 1st)
-	 *
-	 * @param  output      The {@link OutputStream} to write the value
-	 * @param  value       The 32-bit value
-	 * @param  buf         A work buffer to use - must have enough space to contain 4 bytes
-	 * @throws IOException If failed to write the value or work buffer too small
-	 * @see                #writeUInt(OutputStream, long, byte[], int, int)
-	 */
+	/// <summary>Writes a 32-bit value in network order (i.e., MSB 1st)</summary>
+	/// <param name="output">The <c>OutputStream</c> to write the value</param>
+	/// <param name="value">The 32-bit value</param>
+	/// <param name="buf">A work buffer to use - must have enough space to contain 4 bytes</param>
+	/// <exception cref="System.IO.IOException">If failed to write the value or work buffer too small</exception>
+	/// <seealso cref="BufferUtils.WriteUInt"/>
 	public static void WriteUInt(OutputStream output, long value, byte[] buf) {
 		WriteUInt(output, value, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * Writes a 32-bit value in network order (i.e., MSB 1st)
-	 *
-	 * @param  output      The {@link OutputStream} to write the value
-	 * @param  value       The 32-bit value
-	 * @param  buf         A work buffer to use - must have enough space to contain 4 bytes
-	 * @param  off         The offset to write the value
-	 * @param  len         The available space
-	 * @throws IOException If failed to write the value or work buffer to small
-	 * @see                #putUInt(long, byte[], int, int)
-	 */
+	/// <summary>Writes a 32-bit value in network order (i.e., MSB 1st)</summary>
+	/// <param name="output">The <c>OutputStream</c> to write the value</param>
+	/// <param name="value">The 32-bit value</param>
+	/// <param name="buf">A work buffer to use - must have enough space to contain 4 bytes</param>
+	/// <param name="off">The offset to write the value</param>
+	/// <param name="len">The available space</param>
+	/// <exception cref="System.IO.IOException">If failed to write the value or work buffer to small</exception>
+	/// <seealso cref="BufferUtils.PutUInt"/>
 	public static void WriteUInt(OutputStream output, long value, byte[] buf, int off, int len) {
 		try {
 			int writeLen = PutUInt(value, buf, off, len);
@@ -493,29 +451,23 @@ public sealed class BufferUtils {
 		}
 	}
 
-	/*
-	 * Writes a 32-bit value in network order (i.e., MSB 1st)
-	 *
-	 * @param  value                    The 32-bit value
-	 * @param  buf                      The buffer
-	 * @return                          The number of bytes used in the buffer
-	 * @throws IllegalArgumentException if not enough space available
-	 * @see                             #putUInt(long, byte[], int, int)
-	 */
+	/// <summary>Writes a 32-bit value in network order (i.e., MSB 1st)</summary>
+	/// <param name="value">The 32-bit value</param>
+	/// <param name="buf">The buffer</param>
+	/// <returns>The number of bytes used in the buffer</returns>
+	/// <exception cref="System.ArgumentException">if not enough space available</exception>
+	/// <seealso cref="BufferUtils.PutUInt"/>
 	public static int PutUInt(long value, byte[] buf) {
 		return PutUInt(value, buf, 0, NumberUtils.Length(buf));
 	}
 
-	/*
-	 * Writes a 32-bit value in network order (i.e., MSB 1st)
-	 *
-	 * @param  value                    The 32-bit value
-	 * @param  buf                      The buffer
-	 * @param  off                      The offset to write the value
-	 * @param  len                      The available space
-	 * @return                          The number of bytes used in the buffer
-	 * @throws IllegalArgumentException if not enough space available
-	 */
+	/// <summary>Writes a 32-bit value in network order (i.e., MSB 1st)</summary>
+	/// <param name="value">The 32-bit value</param>
+	/// <param name="buf">The buffer</param>
+	/// <param name="off">The offset to write the value</param>
+	/// <param name="len">The available space</param>
+	/// <returns>The number of bytes used in the buffer</returns>
+	/// <exception cref="System.ArgumentException">if not enough space available</exception>
 	public static int PutUInt(long value, byte[] buf, int off, int len) {
 		if (len < Integer.BYTES) {
 			throw new System.ArgumentException("Not enough data for a UINT: required=" + Integer.BYTES + ", available=" + len);
@@ -542,14 +494,13 @@ public sealed class BufferUtils {
 		return Long.BYTES;
 	}
 
-	/*
-	 * Compares the contents of 2 arrays of bytes - <B>Note:</B> do not use it to execute security related comparisons
-	 * (e.g. MACs) since the method leaks timing information. Use {@code Mac#equals} method instead.
-	 *
-	 * @param  a1 1st array
-	 * @param  a2 2nd array
-	 * @return    {@code true} if all bytes in the compared arrays are equal
-	 */
+	/// <summary>
+	/// Compares the contents of 2 arrays of bytes - Note: do not use it to execute security related comparisons
+	/// (e.g. MACs) since the method leaks timing information. Use <c>Mac#equals</c> method instead.
+	/// </summary>
+	/// <param name="a1">1st array</param>
+	/// <param name="a2">2nd array</param>
+	/// <returns><c>true</c> if all bytes in the compared arrays are equal</returns>
 	public static bool Equals(byte[] a1, byte[] a2) {
 		int len1 = NumberUtils.Length(a1);
 		int len2 = NumberUtils.Length(a2);
@@ -561,18 +512,19 @@ public sealed class BufferUtils {
 		}
 	}
 
-	/*
-	 * Compares the contents of 2 arrays of bytes - <B>Note:</B> do not use it to execute security related comparisons
-	 * (e.g. MACs) since the method leaks timing information. Use {@code Mac#equals} method instead.
-	 *
-	 * @param  a1       1st array
-	 * @param  a1Offset Offset to start comparing in 1st array
-	 * @param  a2       2nd array
-	 * @param  a2Offset Offset to start comparing in 2nd array
-	 * @param  length   Number of bytes to compare
-	 * @return          {@code true} if all bytes in the compared arrays are equal when compared from the specified
-	 *                  offsets and up to specified length
-	 */
+	/// <summary>
+	/// Compares the contents of 2 arrays of bytes - Note: do not use it to execute security related comparisons
+	/// (e.g. MACs) since the method leaks timing information. Use <c>Mac#equals</c> method instead.
+	/// </summary>
+	/// <param name="a1">1st array</param>
+	/// <param name="a1Offset">Offset to start comparing in 1st array</param>
+	/// <param name="a2">2nd array</param>
+	/// <param name="a2Offset">Offset to start comparing in 2nd array</param>
+	/// <param name="length">Number of bytes to compare</param>
+	/// <returns>
+	/// <c>true</c> if all bytes in the compared arrays are equal when compared from the specified
+	///                  offsets and up to specified length
+	/// </returns>
 	public static bool Equals(byte[] a1, int a1Offset, byte[] a2, int a2Offset, int length) {
 		int len1 = NumberUtils.Length(a1);
 		int len2 = NumberUtils.Length(a2);
@@ -592,17 +544,18 @@ public sealed class BufferUtils {
 		return (value < Byte.SIZE) ? Byte.SIZE : (value > (1 << 30)) ? value : NumberUtils.GetNextPowerOf2(value);
 	}
 
-	/*
-	 * Used for encodings where we don't know the data length before adding it to the buffer. The idea is to place a
-	 * 32-bit &quot;placeholder&quot;, encode the data and then return back to the placeholder and update the length.
-	 * The method calculates the encoded data length, moves the write position to the specified placeholder position,
-	 * updates the length value and then moves the write position it back to its original value.
-	 *
-	 * @param  buffer The {@link Buffer}
-	 * @param  lenPos The offset in the buffer where the length placeholder is to be update - <B>Note:</B> assumption is
-	 *                that the encoded data starts <U>immediately</U> after the placeholder
-	 * @return        The amount of data that has been encoded
-	 */
+	/// <summary>
+	/// Used for encodings where we don't know the data length before adding it to the buffer. The idea is to place a
+	/// 32-bit &quot;placeholder&quot;, encode the data and then return back to the placeholder and update the length.
+	/// The method calculates the encoded data length, moves the write position to the specified placeholder position,
+	/// updates the length value and then moves the write position it back to its original value.
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/></param>
+	/// <param name="lenPos">
+	/// The offset in the buffer where the length placeholder is to be update - Note: assumption is
+	///                that the encoded data starts immediately after the placeholder
+	/// </param>
+	/// <returns>The amount of data that has been encoded</returns>
 	public static int UpdateLengthPlaceholder(Buffer buffer, int lenPos) {
 		int startPos = lenPos + Integer.BYTES;
 		int endPos = buffer.Wpos();
@@ -615,15 +568,16 @@ public sealed class BufferUtils {
 		return dataLength;
 	}
 
-	/*
-	 * Updates a 32-bit &quot;placeholder&quot; location for data length - moves the write position to the specified
-	 * placeholder position, updates the length value and then moves the write position it back to its original value.
-	 *
-	 * @param buffer     The {@link Buffer}
-	 * @param lenPos     The offset in the buffer where the length placeholder is to be update - <B>Note:</B> assumption
-	 *                   is that the encoded data starts <U>immediately</U> after the placeholder
-	 * @param dataLength The length to update - a UINT32 value as a {@code long}
-	 */
+	/// <summary>
+	/// Updates a 32-bit &quot;placeholder&quot; location for data length - moves the write position to the specified
+	/// placeholder position, updates the length value and then moves the write position it back to its original value.
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/></param>
+	/// <param name="lenPos">
+	/// The offset in the buffer where the length placeholder is to be update - Note: assumption
+	///                   is that the encoded data starts immediately after the placeholder
+	/// </param>
+	/// <param name="dataLength">The length to update - a UINT32 value as a <c>long</c></param>
 	public static void UpdateLengthPlaceholder(Buffer buffer, int lenPos, long dataLength) {
 		int curPos = buffer.Wpos();
 		buffer.Wpos(lenPos);
@@ -631,13 +585,10 @@ public sealed class BufferUtils {
 		buffer.Wpos(curPos);
 	}
 
-	/*
-	 * Invokes {@link Buffer#clear()}
-	 *
-	 * @param  <B>    The generic buffer type
-	 * @param  buffer A {@link Buffer} instance - ignored if {@code null}
-	 * @return        The same as the input instance
-	 */
+	/// <summary>Invokes <see cref="Buffer.Clear"/></summary>
+	/// <typeparam name="B">The generic buffer type</typeparam>
+	/// <param name="buffer">A <see cref="Buffer"/> instance - ignored if <c>null</c></param>
+	/// <returns>The same as the input instance</returns>
 	public static B Clear<B>(B buffer) where B : Buffer {
 		if (buffer != null) {
 			buffer.Clear();

@@ -21,66 +21,53 @@ namespace SshdSharp.Client.Auth.Hostbased;
 using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * Provides report about the client side host-based authentication progress
- *
- * @see    <a href="https://tools.ietf.org/html/rfc4252#section-9">RFC-4252 section 9</a>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides report about the client side host-based authentication progress</summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4252#section-9"/>
 public interface HostBasedAuthenticationReporter {
-	/*
-	 * Sending the initial request to use host based authentication
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  identity  The {@link KeyPair} identity being attempted
-	 * @param  hostname  The host name value sent to the server
-	 * @param  username  The username value sent to the server
-	 * @param  signature The signature data that is being sent to the server
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>Sending the initial request to use host based authentication</summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">The <c>KeyPair</c> identity being attempted</param>
+	/// <param name="hostname">The host name value sent to the server</param>
+	/// <param name="username">The username value sent to the server</param>
+	/// <param name="signature">The signature data that is being sent to the server</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationAttempt(ClientSession session, string service, KeyPair identity, string hostname, string username, byte[] signature) {
 		// ignored
 	}
 
-	/*
-	 * Signals end of host based attempts and optionally switching to other authentication methods. <B>Note:</B> neither
-	 * {@link #signalAuthenticationSuccess(ClientSession, String, KeyPair, String, String) signalAuthenticationSuccess}
-	 * nor {@link #signalAuthenticationFailure(ClientSession, String, KeyPair, String, String, boolean, List)
-	 * signalAuthenticationFailure} are invoked.
-	 *
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  hostname  The host name value sent to the server
-	 * @param  username  The username value sent to the server
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <summary>
+	/// Signals end of host based attempts and optionally switching to other authentication methods. Note: neither
+	/// <see cref="HostBasedAuthenticationReporter.SignalAuthenticationSuccess">signalAuthenticationSuccess</see>
+	/// nor <see cref="HostBasedAuthenticationReporter.SignalAuthenticationFailure">signalAuthenticationFailure</see> are invoked.
+	/// </summary>
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="hostname">The host name value sent to the server</param>
+	/// <param name="username">The username value sent to the server</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationExhausted(ClientSession session, string service, string hostname, string username) {
 		// ignored
 	}
 
-	/*
-	 * @param  session   The {@link ClientSession}
-	 * @param  service   The requesting service name
-	 * @param  identity  The {@link KeyPair} identity being attempted
-	 * @param  hostname  The host name value sent to the server
-	 * @param  username  The username value sent to the server
-	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">The <c>KeyPair</c> identity being attempted</param>
+	/// <param name="hostname">The host name value sent to the server</param>
+	/// <param name="username">The username value sent to the server</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationSuccess(ClientSession session, string service, KeyPair identity, string hostname, string username) {
 		// ignored
 	}
 
-	/*
-	 * @param  session       The {@link ClientSession}
-	 * @param  service       The requesting service name
-	 * @param  identity      The {@link KeyPair} identity being attempted
-	 * @param  hostname      The host name value sent to the server
-	 * @param  username      The username value sent to the server
-	 * @param  partial       {@code true} if some partial authentication success so far
-	 * @param  serverMethods The {@link List} of authentication methods that can continue
-	 * @throws Exception     If failed to handle the callback - <B>Note:</B> may cause session close
-	 */
+	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="service">The requesting service name</param>
+	/// <param name="identity">The <c>KeyPair</c> identity being attempted</param>
+	/// <param name="hostname">The host name value sent to the server</param>
+	/// <param name="username">The username value sent to the server</param>
+	/// <param name="partial"><c>true</c> if some partial authentication success so far</param>
+	/// <param name="serverMethods">The <c>List</c> of authentication methods that can continue</param>
+	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
 	void SignalAuthenticationFailure(ClientSession session, string service, KeyPair identity, string hostname, string username, bool partial, List<string> serverMethods) {
 		// ignored
 	}

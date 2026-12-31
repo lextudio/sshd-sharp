@@ -20,23 +20,22 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-/*
- * Provides the capability to attach in-memory attributes to the entity
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides the capability to attach in-memory attributes to the entity</summary>
 public interface AttributeStore : AttributeRepository {
-	/*
-	 * If the specified key is not already associated with a value (or is mapped to {@code null}), attempts to compute
-	 * its value using the given mapping function and enters it into this map unless {@code null}.
-	 *
-	 * @param  <T>      The generic attribute type
-	 * @param  key      The key of the attribute; must not be {@code null}.
-	 * @param  resolver The (never {@code null}) mapping function to use if value not already mapped. If returns
-	 *                  {@code null} then value is not mapped to the provided key.
-	 * @return          The resolved value - {@code null} if value not mapped and resolver did not return a
-	 *                  non-{@code null} value for it
-	 */
+	/// <summary>
+	/// If the specified key is not already associated with a value (or is mapped to <c>null</c>), attempts to compute
+	/// its value using the given mapping function and enters it into this map unless <c>null</c>.
+	/// </summary>
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
+	/// <param name="resolver">
+	/// The (never <c>null</c>) mapping function to use if value not already mapped. If returns
+	///                  <c>null</c> then value is not mapped to the provided key.
+	/// </param>
+	/// <returns>
+	/// The resolved value - <c>null</c> if value not mapped and resolver did not return a
+	///                  non-<c>null</c> value for it
+	/// </returns>
 	T ComputeAttributeIfAbsent<T>(AttributeRepository.AttributeKey<T> key, Function<AttributeRepository.AttributeKey<T>, T> resolver) {
 		Objects.RequireNonNull<Function<AttributeRepository.AttributeKey<T>, T>>(resolver, "No resolver provided");
 		T value = GetAttribute<T>(key);
@@ -51,27 +50,19 @@ public interface AttributeStore : AttributeRepository {
 		return value;
 	}
 
-	/*
-	 * Sets a user-defined attribute.
-	 *
-	 * @param  <T>   The generic attribute type
-	 * @param  key   The key of the attribute; must not be {@code null}.
-	 * @param  value The value of the attribute; must not be {@code null}.
-	 * @return       The old value of the attribute; {@code null} if it is new.
-	 */
+	/// <summary>Sets a user-defined attribute.</summary>
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
+	/// <param name="value">The value of the attribute; must not be <c>null</c>.</param>
+	/// <returns>The old value of the attribute; <c>null</c> if it is new.</returns>
 	T SetAttribute<T>(AttributeRepository.AttributeKey<T> key, T value);
 
-	/*
-	 * Removes the user-defined attribute
-	 *
-	 * @param  <T> The generic attribute type
-	 * @param  key The key of the attribute; must not be {@code null}.
-	 * @return     The removed value; {@code null} if no previous value
-	 */
+	/// <summary>Removes the user-defined attribute</summary>
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
+	/// <returns>The removed value; <c>null</c> if no previous value</returns>
 	T RemoveAttribute<T>(AttributeRepository.AttributeKey<T> key);
 
-	/*
-	 * Removes all currently stored user-defined attributes
-	 */
+	/// <summary>Removes all currently stored user-defined attributes</summary>
 	void ClearAttributes();
 }

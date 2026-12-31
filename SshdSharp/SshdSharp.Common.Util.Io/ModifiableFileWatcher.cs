@@ -24,15 +24,13 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 
-/*
- * Watches over changes for a file and re-loads them if file has changed - including if file is deleted or (re-)created
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Watches over changes for a file and re-loads them if file has changed - including if file is deleted or (re-)created
+/// </summary>
 public class ModifiableFileWatcher : AbstractLoggingBean {
-	/*
-	 * The {@link Set} of {@link PosixFilePermission} <U>not</U> allowed if strict permissions are enforced on key files
-	 */
+	/// <summary>
+	/// The <c>Set</c> of <c>PosixFilePermission</c> not allowed if strict permissions are enforced on key files
+	/// </summary>
 	public static readonly Set<PosixFilePermission> STRICTLY_PROHIBITED_FILE_PERMISSION = Collections.UnmodifiableSet<PosixFilePermission>(EnumSet.Of<PosixFilePermission>(PosixFilePermission.GROUP_WRITE, PosixFilePermission.OTHERS_WRITE));
 
 	protected internal readonly LinkOption[] options;
@@ -50,9 +48,8 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 		this.options = (options == null) ? IoUtils.EMPTY_LINK_OPTIONS : ((LinkOption[])options.Clone());
 	}
 
-	/*
-	 * @return The watched {@link Path}
-	 */
+	/// <summary>The watched <c>Path</c></summary>
+	/// <value>The watched <c>Path</c></value>
 	public global::Sharpen.Path Path => file;
 
 	public bool Exists() {
@@ -78,10 +75,8 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 		}
 	}
 
-	/*
-	 * @return             {@code true} if the watched file has probably been changed
-	 * @throws IOException If failed to query file data
-	 */
+	/// <returns><c>true</c> if the watched file has probably been changed</returns>
+	/// <exception cref="System.IO.IOException">If failed to query file data</exception>
 	public virtual bool CheckReloadRequired() {
 		FileSnapshot old = metadata.Get();
 		if (old == null) {
@@ -93,22 +88,21 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 		return old != current;
 	}
 
-	/*
-	 * Resets the state attributes used to detect changes to the initial construction values - i.e., file assumed not to
-	 * exist and no known size of modify time
-	 */
+	/// <summary>
+	/// Resets the state attributes used to detect changes to the initial construction values - i.e., file assumed not to
+	/// exist and no known size of modify time
+	/// </summary>
 	public virtual void ResetReloadAttributes() {
 		metadata.Set(FileSnapshot.NO_FILE);
 	}
 
-	/*
-	 * May be called to refresh the state attributes used to detect changes e.g., file existence, size and last-modified
-	 * time once re-loading is successfully completed. If the file does not exist then the attributes are reset to an
-	 * &quot;unknown&quot; state.
-	 *
-	 * @throws IOException If failed to access the file (if exists)
-	 * @see                #resetReloadAttributes()
-	 */
+	/// <summary>
+	/// May be called to refresh the state attributes used to detect changes e.g., file existence, size and last-modified
+	/// time once re-loading is successfully completed. If the file does not exist then the attributes are reset to an
+	/// &quot;unknown&quot; state.
+	/// </summary>
+	/// <exception cref="System.IO.IOException">If failed to access the file (if exists)</exception>
+	/// <seealso cref="ModifiableFileWatcher.ResetReloadAttributes"/>
 	public virtual void UpdateReloadAttributes() {
 		if (Exists()) {
 			metadata.CompareAndSet(null, FileSnapshot.Save(file, options));
@@ -130,40 +124,39 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 		return Objects.ToString(Path);
 	}
 
-	/*
-	 * <P>
-	 * Checks if a path has strict permissions
-	 * </P>
-	 * <UL>
-	 *
-	 * <LI>
-	 * <P>
-	 * (For {@code Unix}) The path may not have group or others write permissions
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * The path must be owned by current user.
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * (For {@code Unix}) The path may be owned by root.
-	 * </P>
-	 * </LI>
-	 *
-	 * </UL>
-	 *
-	 * @param  path        The {@link Path} to be checked - ignored if {@code null} or does not exist
-	 * @param  options     The {@link LinkOption}s to use to query the file's permissions
-	 * @return             The violated permission as {@link SimpleImmutableEntry} where key is a loggable message and
-	 *                     value is the offending object - e.g., {@link PosixFilePermission} or {@link String} for
-	 *                     owner. Return value is {@code null} if no violations detected
-	 * @throws IOException If failed to retrieve the permissions
-	 * @see                #STRICTLY_PROHIBITED_FILE_PERMISSION
-	 */
+	/// <summary>Checks if a path has strict permissions</summary>
+	/// <param name="path">The <c>Path</c> to be checked - ignored if <c>null</c> or does not exist</param>
+	/// <param name="options">The <c>LinkOption</c>s to use to query the file's permissions</param>
+	/// <returns>
+	/// The violated permission as <c>SimpleImmutableEntry</c> where key is a loggable message and
+	///                     value is the offending object - e.g., <c>PosixFilePermission</c> or <c>String</c> for
+	///                     owner. Return value is <c>null</c> if no violations detected
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to retrieve the permissions</exception>
+	/// <seealso cref="ModifiableFileWatcher.STRICTLY_PROHIBITED_FILE_PERMISSION"/>
+	/// <remarks>
+	/// <list type="bullet">
+	///
+	/// <item><description>
+	/// <para>
+	/// (For <c>Unix</c>) The path may not have group or others write permissions
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// The path must be owned by current user.
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// (For <c>Unix</c>) The path may be owned by root.
+	/// </para>
+	/// </description></item>
+	///
+	/// </list>
+	/// </remarks>
 	public static AbstractMap.SimpleImmutableEntry<string, object> ValidateStrictConfigFilePermissions(global::Sharpen.Path path, params LinkOption[] options) {
 		if ((path == null) || (!Files.Exists(path, options))) {
 			return null;

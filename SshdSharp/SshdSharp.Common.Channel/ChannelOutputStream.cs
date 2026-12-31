@@ -31,9 +31,6 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, ChannelHolder {
 	protected internal class WriteState : Sharpen.Enum {
 		public static readonly WriteState BUFFERED = (WriteState)new WriteState().Init("BUFFERED", 0);
@@ -121,11 +118,16 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	// co-variant return
 	public virtual AbstractChannel Channel => channelInstance;
 
-	/*
-	 * @return Either {@link SshConstants#SSH_MSG_CHANNEL_DATA SSH_MSG_CHANNEL_DATA} or
-	 *         {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA SSH_MSG_CHANNEL_EXTENDED_DATA} indicating the output
-	 *         stream type
-	 */
+	/// <summary>
+	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	///         stream type
+	/// </summary>
+	/// <value>
+	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	///         stream type
+	/// </value>
 	public virtual byte CommandType => cmd;
 
 	public virtual bool IsEofOnClose => eofOnClose;

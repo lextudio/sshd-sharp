@@ -24,10 +24,7 @@ using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using NoCloseReader = SshdSharp.Common.Util.Io.Input.NoCloseReader;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&sektion=5">ssh_config(5)</a>
- */
+/// <seealso href="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&amp;sektion=5"/>
 public sealed class ConfigFileReaderSupport {
 	public const char COMMENT_CHAR = '#';
 
@@ -148,15 +145,14 @@ public sealed class ConfigFileReaderSupport {
 		}
 	}
 
-	/*
-	 * Reads the configuration file contents into a {@link Properties} instance. <B>Note:</B> multiple keys value are
-	 * concatenated using a comma - it is up to the caller to know which keys are expected to have multiple values and
-	 * handle the split accordingly
-	 *
-	 * @param  rdr         The {@link BufferedReader} for reading the file
-	 * @return             The read properties
-	 * @throws IOException If failed to read or malformed content
-	 */
+	/// <summary>
+	/// Reads the configuration file contents into a <c>Properties</c> instance. Note: multiple keys value are
+	/// concatenated using a comma - it is up to the caller to know which keys are expected to have multiple values and
+	/// handle the split accordingly
+	/// </summary>
+	/// <param name="rdr">The <c>BufferedReader</c> for reading the file</param>
+	/// <returns>The read properties</returns>
+	/// <exception cref="System.IO.IOException">If failed to read or malformed content</exception>
 	public static Properties ReadConfigFile(BufferedReader rdr) {
 		Properties props = new Properties();
 		int lineNumber = 1;
@@ -196,12 +192,12 @@ public sealed class ConfigFileReaderSupport {
 		return props;
 	}
 
-	/*
-	 * @param  v Checks if the value is &quot;yes&quot;, &quot;y&quot;, &quot;on&quot;, &quot;t&quot; or
-	 *           &quot;true&quot;.
-	 * @return   The result - <B>Note:</B> {@code null}/empty values are interpreted as {@code false}
-	 * @see      PropertyResolverUtils#TRUE_VALUES
-	 */
+	/// <param name="v">
+	/// Checks if the value is &quot;yes&quot;, &quot;y&quot;, &quot;on&quot;, &quot;t&quot; or
+	///           &quot;true&quot;.
+	/// </param>
+	/// <returns>The result - Note: <c>null</c>/empty values are interpreted as <c>false</c></returns>
+	/// <seealso cref="PropertyResolverUtils.TRUE_VALUES"/>
 	public static bool ParseBooleanValue(string v) {
 		if (GenericUtils.IsEmpty(Strings.Chars(v))) {
 			return false;
@@ -209,12 +205,9 @@ public sealed class ConfigFileReaderSupport {
 		return PropertyResolverUtils.TRUE_VALUES.Contains(v);
 	}
 
-	/*
-	 * Returns a &quot;yes&quot; or &quot;no&quot; value based on the input parameter
-	 *
-	 * @param  flag The required state
-	 * @return      &quot;yes&quot; if {@code true}, &quot;no&quot; otherwise
-	 */
+	/// <summary>Returns a &quot;yes&quot; or &quot;no&quot; value based on the input parameter</summary>
+	/// <param name="flag">The required state</param>
+	/// <returns>&quot;yes&quot; if <c>true</c>, &quot;no&quot; otherwise</returns>
 	public static string YesNoValueOf(bool flag) {
 		return flag ? "yes" : "no";
 	}

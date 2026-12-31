@@ -27,10 +27,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @param  <R> Type of resource from which the {@link KeyPair} is generated
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="R">Type of resource from which the <c>KeyPair</c> is generated</typeparam>
 public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvider, FilePasswordProviderManager {
 	internal global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordFinder;
 
@@ -43,7 +40,9 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 	protected internal AbstractResourceKeyPairProvider() {
 	}
 
-	/* For those who set the password finder of a provider without knowing what it loads its keys from. */
+	/// <summary>
+	/// For those who set the password finder of a provider without knowing what it loads its keys from.
+	/// </summary>
 	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider => PasswordFinder;
 
 	public virtual void SetFilePasswordProvider(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
@@ -59,11 +58,8 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		}
 	}
 
-	/*
-	 * Checks which of the new resources we already loaded and can keep the associated key pair
-	 *
-	 * @param resources The collection of new resources - can be {@code null}/empty in which case the cache is cleared
-	 */
+	/// <summary>Checks which of the new resources we already loaded and can keep the associated key pair</summary>
+	/// <param name="resources">The collection of new resources - can be <c>null</c>/empty in which case the cache is cleared</param>
 	protected internal virtual void ResetCacheMap<T0_>(Collection<T0_> resources) {
 		// if have any cached pairs then see what we can keep from previous load
 		Collection<string> toDelete = Collections.EmptySet<string>();

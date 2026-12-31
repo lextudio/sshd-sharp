@@ -22,19 +22,16 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * A bare minimum DER parser - just enough to be able to decode signatures and private keys
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A bare minimum DER parser - just enough to be able to decode signatures and private keys</summary>
 public class DERParser : FilterInputStream {
-	/*
-	 * Maximum size of data allowed by {@link #readLength()} - it is a bit arbitrary since one can encode 32-bit length
-	 * data, but it is good enough for the keys.
-	 * <p>
-	 * Some cryptosystems may have large keys (McEliece: > 1MB) or large signatures. While such large keys are not used
-	 * in SSH yet, let's make this value large enough.
-	 */
+	/// <summary>
+	/// Maximum size of data allowed by <see cref="DERParser.ReadLength"/> - it is a bit arbitrary since one can encode 32-bit length
+	/// data, but it is good enough for the keys.
+	/// </summary>
+	/// <remarks>
+	/// Some cryptosystems may have large keys (McEliece: &gt; 1MB) or large signatures. While such large keys are not used
+	/// in SSH yet, let's make this value large enough.
+	/// </remarks>
 	public const int MAX_DER_VALUE_LENGTH = 1 << 21;
 
 	// 2 MB
@@ -47,28 +44,29 @@ public class DERParser : FilterInputStream {
 	public DERParser(InputStream s) : base(s) {
 	}
 
-	/*
-	 * Decode the length of the field. Can only support length encoding up to 4 octets. In BER/DER encoding, length can
-	 * be encoded in 2 forms:
-	 * <ul>
-	 * <li>
-	 * <p>
-	 * Short form - One octet. Bit 8 has value "0" and bits 7-1 give the length.
-	 * </p>
-	 * </li>
-	 *
-	 * <li>
-	 * <p>
-	 * Long form - Two to 127 octets (only 4 is supported here). Bit 8 of first octet has value "1" and bits 7-1 give
-	 * the number of additional length octets. Second and following octets give the length, base 256, most significant
-	 * digit first.
-	 * </p>
-	 * </li>
-	 * </ul>
-	 *
-	 * @return             The length as integer
-	 * @throws IOException If invalid format found
-	 */
+	/// <summary>
+	/// Decode the length of the field. Can only support length encoding up to 4 octets. In BER/DER encoding, length can
+	/// be encoded in 2 forms:
+	/// </summary>
+	/// <returns>The length as integer</returns>
+	/// <exception cref="System.IO.IOException">If invalid format found</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>
+	/// <para>
+	/// Short form - One octet. Bit 8 has value "0" and bits 7-1 give the length.
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// Long form - Two to 127 octets (only 4 is supported here). Bit 8 of first octet has value "1" and bits 7-1 give
+	/// the number of additional length octets. Second and following octets give the length, base 256, most significant
+	/// digit first.
+	/// </para>
+	/// </description></item>
+	/// </list>
+	/// </remarks>
 	public virtual int ReadLength() {
 		int uByte = Read();
 		if (uByte < 0) {

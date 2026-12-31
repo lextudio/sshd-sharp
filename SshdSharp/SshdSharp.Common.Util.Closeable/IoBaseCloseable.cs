@@ -23,9 +23,6 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class IoBaseCloseable : AbstractLoggingBean, Closeable {
 	protected internal IoBaseCloseable() : this("") {
 	}

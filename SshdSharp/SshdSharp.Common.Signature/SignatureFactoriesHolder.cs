@@ -21,13 +21,9 @@ namespace SshdSharp.Common.Signature;
 using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SignatureFactoriesHolder {
-	/*
-	 * @return The list of named <code>Signature</code> factories
-	 */
+	/// <summary>The list of named <c>Signature</c> factories</summary>
+	/// <value>The list of named <c>Signature</c> factories</value>
 	List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories { get; }
 
 	string SignatureFactoriesNameList => NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);

@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 
-/*
- * A representation of an unsupported SSH public key -- just a key type and the raw key data.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A representation of an unsupported SSH public key -- just a key type and the raw key data.</summary>
 public class UnsupportedSshPublicKey : SshPublicKey {
 	private readonly string keyType;
 
@@ -52,11 +48,8 @@ public class UnsupportedSshPublicKey : SshPublicKey {
 
 	public virtual string KeyType => keyType;
 
-	/*
-	 * Retrieves the raw key bytes (serialized form).
-	 *
-	 * @return the key bytes
-	 */
+	/// <summary>Retrieves the raw key bytes (serialized form).</summary>
+	/// <value>the key bytes</value>
 	public virtual byte[] KeyData => ((byte[])keyData.Clone());
 
 	public override int GetHashCode() {

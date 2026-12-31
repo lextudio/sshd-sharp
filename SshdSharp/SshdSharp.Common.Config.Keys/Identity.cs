@@ -23,12 +23,10 @@ using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 using NamedResource = SshdSharp.Common.NamedResource;
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 
-/*
- * Represents an SSH key type - the referenced algorithm is the one used to generate the key - e.g., &quot;RSA&quot;,
- * &quot;DSA&quot;, &quot;EC&quot;.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Represents an SSH key type - the referenced algorithm is the one used to generate the key - e.g., &quot;RSA&quot;,
+/// &quot;DSA&quot;, &quot;EC&quot;.
+/// </summary>
 public interface Identity : AlgorithmNameProvider, NamedResource, OptionalFeature, KeyTypeNamesSupport {
 	System.Type PublicKeyType { get; }
 

@@ -21,11 +21,7 @@ namespace SshdSharp.Common;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Represents an SSH related exception
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents an SSH related exception</summary>
 public class SshException : System.IO.IOException {
 	private readonly int disconnectCode;
 

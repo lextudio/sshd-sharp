@@ -36,20 +36,12 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 using Signature = SshdSharp.Common.Signature.Signature;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Specific security providers related code
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Specific security providers related code</summary>
 public sealed class SecurityUtils {
-	/*
-	 * Bouncy Castle {@link SecurityProviderRegistrar} name.
-	 */
+	/// <summary>Bouncy Castle <see cref="SecurityProviderRegistrar"/> name.</summary>
 	public const string BOUNCY_CASTLE = "BC";
 
-	/*
-	 * EDDSA support - should match {@code EdDSAKey.KEY_ALGORITHM}
-	 */
+	/// <summary>EDDSA support - should match <c>EdDSAKey.KEY_ALGORITHM</c></summary>
 	public const string EDDSA = "EdDSA";
 
 	// A copy-paste from the original, but we don't want to drag the classes into the classpath
@@ -58,72 +50,70 @@ public sealed class SecurityUtils {
 
 	public const string ED25519 = "Ed25519";
 
-	/*
-	 * System property used to configure the value for the minimum supported Diffie-Hellman Group Exchange key size. If
-	 * not set, then an internal auto-discovery mechanism is employed. If set to negative value then Diffie-Hellman
-	 * Group Exchange is disabled. If set to a negative value then Diffie-Hellman Group Exchange is disabled
-	 */
+	/// <summary>
+	/// System property used to configure the value for the minimum supported Diffie-Hellman Group Exchange key size. If
+	/// not set, then an internal auto-discovery mechanism is employed. If set to negative value then Diffie-Hellman
+	/// Group Exchange is disabled. If set to a negative value then Diffie-Hellman Group Exchange is disabled
+	/// </summary>
 	public const string MIN_DHGEX_KEY_SIZE_PROP = "org.apache.sshd.minDHGexKeySize";
 
-	/*
-	 * System property used to configure the value for the maximum supported Diffie-Hellman Group Exchange key size. If
-	 * not set, then an internal auto-discovery mechanism is employed. If set to negative value then Diffie-Hellman
-	 * Group Exchange is disabled. If set to a negative value then Diffie-Hellman Group Exchange is disabled
-	 */
+	/// <summary>
+	/// System property used to configure the value for the maximum supported Diffie-Hellman Group Exchange key size. If
+	/// not set, then an internal auto-discovery mechanism is employed. If set to negative value then Diffie-Hellman
+	/// Group Exchange is disabled. If set to a negative value then Diffie-Hellman Group Exchange is disabled
+	/// </summary>
 	public const string MAX_DHGEX_KEY_SIZE_PROP = "org.apache.sshd.maxDHGexKeySize";
 
-	/*
-	 * The min. key size value used for testing whether Diffie-Hellman Group Exchange is supported or not. According to
-	 * <A HREF="https://tools.ietf.org/html/rfc4419">RFC 4419</A> section 3: <em>Servers and clients SHOULD support
-	 * groups with a modulus length of k bits, where 1024 &lt;= k &lt;= 8192.</em>
-	 *
-	 * <B>Note: this has been amended by <A HREF="https://tools.ietf.org/html/rfc8270">RFC 8270</A>
-	 */
+	/// <summary>
+	/// The min. key size value used for testing whether Diffie-Hellman Group Exchange is supported or not. According to
+	/// RFC 4419 section 3: Servers and clients SHOULD support
+	/// groups with a modulus length of k bits, where 1024 &lt;= k &lt;= 8192.
+	///
+	/// Note: this has been amended by RFC 8270
+	/// </summary>
 	public const int MIN_DHGEX_KEY_SIZE = 2048;
 
 	public const int PREFERRED_DHGEX_KEY_SIZE = 4096;
 
 	public const int MAX_DHGEX_KEY_SIZE = 8192;
 
-	/*
-	 * Comma separated list of fully qualified {@link SecurityProviderRegistrar}s to automatically register
-	 */
+	/// <summary>
+	/// Comma separated list of fully qualified <see cref="SecurityProviderRegistrar"/>s to automatically register
+	/// </summary>
 	public const string SECURITY_PROVIDER_REGISTRARS = "org.apache.sshd.security.registrars";
 
 	public static readonly List<string> DEFAULT_SECURITY_PROVIDER_REGISTRARS = Collections.UnmodifiableList<string>(Arrays.AsList<string>("org.apache.sshd.common.util.security.SunJCESecurityProviderRegistrar", "org.apache.sshd.common.util.security.bouncycastle.BouncyCastleSecurityProviderRegistrar", "org.apache.sshd.common.util.security.eddsa.EdDSASecurityProviderRegistrar"));
 
-	/*
-	 * System property used to control whether to automatically register the {@code Bouncyastle} JCE provider
-	 *
-	 * @deprecated Please use &quot;org.apache.sshd.security.provider.BC.enabled&quot;
-	 */
+	/// <summary>
+	/// System property used to control whether to automatically register the <c>Bouncyastle</c> JCE provider
+	/// </summary>
+	/// <remarks>Deprecated. Please use &quot;org.apache.sshd.security.provider.BC.enabled&quot;</remarks>
 	public const string REGISTER_BOUNCY_CASTLE_PROP = "org.apache.sshd.registerBouncyCastle";
 
-	/*
-	 * System property used to control whether Elliptic Curves are supported or not. If not set then the support is
-	 * auto-detected. <B>Note:</B> if set to {@code true} it is up to the user to make sure that indeed there is a
-	 * provider for them
-	 */
+	/// <summary>
+	/// System property used to control whether Elliptic Curves are supported or not. If not set then the support is
+	/// auto-detected. Note: if set to <c>true</c> it is up to the user to make sure that indeed there is a
+	/// provider for them
+	/// </summary>
 	public const string ECC_SUPPORTED_PROP = "org.apache.sshd.eccSupport";
 
-	/*
-	 * System property used to decide whether EDDSA curves are supported or not (in addition or even in spite of
-	 * {@link #isEDDSACurveSupported()}). If not set or set to {@code true}, then the existence of the optional support
-	 * classes determines the support.
-	 *
-	 * @deprecated Please use &quot;org.apache.sshd.security.provider.EdDSA.enabled&qupt;
-	 */
+	/// <summary>
+	/// System property used to decide whether EDDSA curves are supported or not (in addition or even in spite of
+	/// <see cref="SecurityUtils.IsEDDSACurveSupported"/>). If not set or set to <c>true</c>, then the existence of the optional support
+	/// classes determines the support.
+	/// </summary>
+	/// <remarks>Deprecated. Please use &quot;org.apache.sshd.security.provider.EdDSA.enabled&amp;qupt;</remarks>
 	public const string EDDSA_SUPPORTED_PROP = "org.apache.sshd.eddsaSupport";
 
 	public const string PROP_DEFAULT_SECURITY_PROVIDER = "org.apache.sshd.security.defaultProvider";
 
-	/*
-	 * A boolean system property that can be set to {@code "true"} to enable FIPS mode. In FIPS mode, crypto-algorithms
-	 * not approved in FIPS-140 will not be available.
-	 * <p>
-	 * <b>Note:</b> if this system property is not {@code "true"}, it can be overridden via {@link #setFipsMode()}.
-	 * </p>
-	 */
+	/// <summary>
+	/// A boolean system property that can be set to <c>"true"</c> to enable FIPS mode. In FIPS mode, crypto-algorithms
+	/// not approved in FIPS-140 will not be available.
+	/// </summary>
+	/// <remarks>
+	/// Note: if this system property is not <c>"true"</c>, it can be overridden via <see cref="SecurityUtils.SetFipsMode"/>.
+	/// </remarks>
 	public const string FIPS_ENABLED = "org.apache.sshd.security.fipsEnabled";
 
 	private static readonly AtomicInteger MIN_DHG_KEY_SIZE_HOLDER = new AtomicInteger(0);
@@ -153,11 +143,12 @@ public sealed class SecurityUtils {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * Unconditionally set FIPS mode, overriding the {@link #FIPS_ENABLED} system property.
-	 *
-	 * @throws IllegalStateException if a call to {@link #isFipsMode()} had already occurred and returned {@code false}.
-	 */
+	/// <summary>
+	/// Unconditionally set FIPS mode, overriding the <see cref="SecurityUtils.FIPS_ENABLED"/> system property.
+	/// </summary>
+	/// <exception cref="System.InvalidOperationException">
+	/// if a call to <see cref="SecurityUtils.IsFipsMode"/> had already occurred and returned <c>false</c>.
+	/// </exception>
 	public static void SetFipsMode() {
 		if (!FIPS_MODE.CompareAndSet(null, Boolean.TRUE)) {
 			if (!Boolean.TRUE.Equals(FIPS_MODE.Get())) {
@@ -166,12 +157,11 @@ public sealed class SecurityUtils {
 		}
 	}
 
-	/*
-	 * Tells whether FIPS mode is enabled, either through the system property {@link #FIPS_ENABLED} or via
-	 * {@link #setFipsMode()}.
-	 *
-	 * @return {@code true} if FIPS mode is enabled, {@code false} otherwise.
-	 */
+	/// <summary>
+	/// Tells whether FIPS mode is enabled, either through the system property <see cref="SecurityUtils.FIPS_ENABLED"/> or via
+	/// <see cref="SecurityUtils.SetFipsMode"/>.
+	/// </summary>
+	/// <returns><c>true</c> if FIPS mode is enabled, <c>false</c> otherwise.</returns>
 	public static bool IsFipsMode() {
 		bool? value = FIPS_MODE.Get();
 		if (FIPS_MODE.Get() == null) {
@@ -183,11 +173,9 @@ public sealed class SecurityUtils {
 		return value.Value;
 	}
 
-	/*
-	 * @param  name The provider's name - never {@code null}/empty
-	 * @return      {@code true} if the provider is marked as disabled a-priori
-	 * @see         #setAPrioriDisabledProvider(String, boolean)
-	 */
+	/// <param name="name">The provider's name - never <c>null</c>/empty</param>
+	/// <returns><c>true</c> if the provider is marked as disabled a-priori</returns>
+	/// <seealso cref="SecurityUtils.SetAPrioriDisabledProvider"/>
 	public static bool IsAPrioriDisabledProvider(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No provider name specified");
 		lock (APRIORI_DISABLED_PROVIDERS) {
@@ -195,16 +183,15 @@ public sealed class SecurityUtils {
 		}
 	}
 
-	/*
-	 * Marks a provider's registrar as &quot;a-priori&quot; <U>programatically</U> so that when its
-	 * {@link SecurityProviderRegistrar#isEnabled()} is eventually consulted it will return {@code false} regardless of
-	 * the configured value for the specific provider registrar instance. <B>Note:</B> has no effect if the provider has
-	 * already been registered.
-	 *
-	 * @param name     The provider's name - never {@code null}/empty
-	 * @param disabled {@code true} whether to disable it a-priori
-	 * @see            #isAPrioriDisabledProvider(String)
-	 */
+	/// <summary>
+	/// Marks a provider's registrar as &quot;a-priori&quot; programatically so that when its
+	/// <see cref="SecurityProviderRegistrar.IsEnabled"/> is eventually consulted it will return <c>false</c> regardless of
+	/// the configured value for the specific provider registrar instance. Note: has no effect if the provider has
+	/// already been registered.
+	/// </summary>
+	/// <param name="name">The provider's name - never <c>null</c>/empty</param>
+	/// <param name="disabled"><c>true</c> whether to disable it a-priori</param>
+	/// <seealso cref="SecurityUtils.IsAPrioriDisabledProvider"/>
 	public static void SetAPrioriDisabledProvider(string name, bool disabled) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No provider name specified");
 		lock (APRIORI_DISABLED_PROVIDERS) {
@@ -217,19 +204,15 @@ public sealed class SecurityUtils {
 		}
 	}
 
-	/*
-	 * @return A <U>copy</U> if the current a-priori disabled providers names
-	 */
+	/// <returns>A copy if the current a-priori disabled providers names</returns>
 	public static Set<string> GetAPrioriDisabledProviders() {
 		lock (APRIORI_DISABLED_PROVIDERS) {
 			return new TreeSet<string>(APRIORI_DISABLED_PROVIDERS);
 		}
 	}
 
-	/*
-	 * @return {@code true} if Elliptic Curve Cryptography is supported
-	 * @see    #ECC_SUPPORTED_PROP
-	 */
+	/// <returns><c>true</c> if Elliptic Curve Cryptography is supported</returns>
+	/// <seealso cref="SecurityUtils.ECC_SUPPORTED_PROP"/>
 	public static bool IsECCSupported() {
 		if (hasEcc == null) {
 			string propValue = JavaSystem.GetProperty(ECC_SUPPORTED_PROP);
@@ -251,59 +234,57 @@ public sealed class SecurityUtils {
 		return hasEcc.Value;
 	}
 
-	/*
-	 * @return {@code true} if Diffie-Hellman Group Exchange is supported
-	 * @see    #getMinDHGroupExchangeKeySize()
-	 * @see    #getMaxDHGroupExchangeKeySize()
-	 */
+	/// <returns><c>true</c> if Diffie-Hellman Group Exchange is supported</returns>
+	/// <seealso cref="SecurityUtils.GetMinDHGroupExchangeKeySize"/>
+	/// <seealso cref="SecurityUtils.GetMaxDHGroupExchangeKeySize"/>
 	public static bool IsDHGroupExchangeSupported() {
 		int maxSize = GetMaxDHGroupExchangeKeySize();
 		int minSize = GetMinDHGroupExchangeKeySize();
 		return (minSize > 0) && (maxSize > 0) && (minSize <= maxSize);
 	}
 
-	/*
-	 * @param  keySize The expected key size
-	 * @return         {@code true} if Oakely Diffie-Hellman Group Exchange is supported for the specified key size
-	 * @see            #isDHGroupExchangeSupported()
-	 * @see            #getMaxDHGroupExchangeKeySize()
-	 */
+	/// <param name="keySize">The expected key size</param>
+	/// <returns><c>true</c> if Oakely Diffie-Hellman Group Exchange is supported for the specified key size</returns>
+	/// <seealso cref="SecurityUtils.IsDHGroupExchangeSupported"/>
+	/// <seealso cref="SecurityUtils.GetMaxDHGroupExchangeKeySize"/>
 	public static bool IsDHOakelyGroupSupported(int keySize) {
 		return IsDHGroupExchangeSupported() && (GetMaxDHGroupExchangeKeySize() >= keySize);
 	}
 
-	/*
-	 * @return The minimum supported Diffie-Hellman Group Exchange key size, or non-positive if not supported
-	 */
+	/// <returns>
+	/// The minimum supported Diffie-Hellman Group Exchange key size, or non-positive if not supported
+	/// </returns>
 	public static int GetMinDHGroupExchangeKeySize() {
 		return ResolveDHGEXKeySizeValue(MIN_DHG_KEY_SIZE_HOLDER, MIN_DHGEX_KEY_SIZE_PROP, MIN_DHGEX_KEY_SIZE);
 	}
 
-	/*
-	 * Set programmatically the reported value for {@link #getMinDHGroupExchangeKeySize()}
-	 *
-	 * @param keySize The reported key size - if zero, then it will be auto-detected, if negative then DH group exchange
-	 *                will be disabled
-	 */
+	/// <summary>
+	/// Set programmatically the reported value for <see cref="SecurityUtils.GetMinDHGroupExchangeKeySize"/>
+	/// </summary>
+	/// <param name="keySize">
+	/// The reported key size - if zero, then it will be auto-detected, if negative then DH group exchange
+	///                will be disabled
+	/// </param>
 	public static void SetMinDHGroupExchangeKeySize(int keySize) {
 		lock (MIN_DHG_KEY_SIZE_HOLDER) {
 			MIN_DHG_KEY_SIZE_HOLDER.Set(keySize);
 		}
 	}
 
-	/*
-	 * @return The maximum supported Diffie-Hellman Group Exchange key size, or non-positive if not supported
-	 */
+	/// <returns>
+	/// The maximum supported Diffie-Hellman Group Exchange key size, or non-positive if not supported
+	/// </returns>
 	public static int GetMaxDHGroupExchangeKeySize() {
 		return ResolveDHGEXKeySizeValue(MAX_DHG_KEY_SIZE_HOLDER, MAX_DHGEX_KEY_SIZE_PROP, MAX_DHGEX_KEY_SIZE);
 	}
 
-	/*
-	 * Set programmatically the reported value for {@link #getMaxDHGroupExchangeKeySize()}
-	 *
-	 * @param keySize The reported key size - if zero, then it will be auto-detected, if negative then DH group exchange
-	 *                will be disabled
-	 */
+	/// <summary>
+	/// Set programmatically the reported value for <see cref="SecurityUtils.GetMaxDHGroupExchangeKeySize"/>
+	/// </summary>
+	/// <param name="keySize">
+	/// The reported key size - if zero, then it will be auto-detected, if negative then DH group exchange
+	///                will be disabled
+	/// </param>
 	public static void SetMaxDHGroupExchangeKeySize(int keySize) {
 		lock (MAX_DHG_KEY_SIZE_HOLDER) {
 			MAX_DHG_KEY_SIZE_HOLDER.Set(keySize);
@@ -373,9 +354,7 @@ public sealed class SecurityUtils {
 		DEFAULT_PROVIDER_HOLDER.Set(choice);
 	}
 
-	/*
-	 * @return A <U>copy</U> of the currently registered security providers
-	 */
+	/// <returns>A copy of the currently registered security providers</returns>
 	public static Set<string> GetRegisteredProviders() {
 		// returns a COPY of the providers in order to avoid modifications
 		lock (REGISTERED_PROVIDERS) {
@@ -417,11 +396,11 @@ public sealed class SecurityUtils {
 		}
 	}
 
-	/*
-	 * @param  registrar The registrar instance to register
-	 * @return           The registered instance - may be different than required if already registered. Returns
-	 *                   {@code null} if not already registered and not enabled or not supported registrar.
-	 */
+	/// <param name="registrar">The registrar instance to register</param>
+	/// <returns>
+	/// The registered instance - may be different than required if already registered. Returns
+	///                   <c>null</c> if not already registered and not enabled or not supported registrar.
+	/// </returns>
 	public static SecurityProviderRegistrar RegisterSecurityProvider(SecurityProviderRegistrar registrar) {
 		Objects.RequireNonNull<SecurityProviderRegistrar>(registrar, "No registrar instance to register");
 		string name = registrar.Name;
@@ -445,18 +424,22 @@ public sealed class SecurityUtils {
 
 	///////////////// Bouncycastle specific implementations //////////////////
 	/* -------------------------------------------------------------------- */
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool).
-	 * @param  resourceKey              An identifier of the key being loaded - used as argument to the
-	 *                                  {@code FilePasswordProvider#getPassword} invocation
-	 * @param  inputStream              The {@link InputStream} for the <U>private</U> key
-	 * @param  provider                 A {@link FilePasswordProvider} - may be {@code null} if the loaded key is
-	 *                                  <U>guaranteed</U> not to be encrypted
-	 * @return                          The loaded {@link KeyPair}-s - or {@code null} if none loaded
-	 * @throws IOException              If failed to read/parse the input stream
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool).
+	/// </param>
+	/// <param name="resourceKey">
+	/// An identifier of the key being loaded - used as argument to the
+	///                                  <c>FilePasswordProvider#getPassword</c> invocation
+	/// </param>
+	/// <param name="inputStream">The <c>InputStream</c> for the private key</param>
+	/// <param name="provider">
+	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded key is
+	///                                  guaranteed not to be encrypted
+	/// </param>
+	/// <returns>The loaded <c>KeyPair</c>-s - or <c>null</c> if none loaded</returns>
+	/// <exception cref="System.IO.IOException">If failed to read/parse the input stream</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	public static Iterable<KeyPair> LoadKeyPairIdentities(SessionContext session, NamedResource resourceKey, InputStream inputStream, FilePasswordProvider provider) {
 		KeyPairResourceParser parser = GetKeyPairResourceParser();
 		if (parser == null) {
@@ -480,9 +463,7 @@ public sealed class SecurityUtils {
 	}
 
 	///////////////////////////// ED25519 support ///////////////////////////////
-	/*
-	 * @return {@code true} if EDDSA curves (e.g., {@code ed25519}) are supported
-	 */
+	/// <returns><c>true</c> if EDDSA curves (e.g., <c>ed25519</c>) are supported</returns>
 	public static bool IsEDDSACurveSupported() {
 		return GetEdDSASupport().IsPresent();
 	}
@@ -629,7 +610,7 @@ public sealed class SecurityUtils {
 		throw new GeneralSecurityException("Full SSHD-440 implementation N/A");
 	}
 
-	//////////////////////////////////////////////////////////////////////////
+	/// <summary>//////////////////////////////////////////////////////////////////////</summary>
 	public static KeyPairResourceParser GetKeyPairResourceParser() {
 		KeyPairResourceParser parser;
 		lock (KEYPAIRS_PARSER_HODLER) {
@@ -643,17 +624,17 @@ public sealed class SecurityUtils {
 		return parser;
 	}
 
-	/*
-	 * @param parser The system-wide {@code KeyPairResourceParser} to use. If set to {@code null}, then the default
-	 *               parser will be re-constructed on next call to {@link #getKeyPairResourceParser()}
-	 */
+	/// <param name="parser">
+	/// The system-wide <c>KeyPairResourceParser</c> to use. If set to <c>null</c>, then the default
+	///               parser will be re-constructed on next call to <see cref="SecurityUtils.GetKeyPairResourceParser"/>
+	/// </param>
 	public static void SetKeyPairResourceParser(KeyPairResourceParser parser) {
 		lock (KEYPAIRS_PARSER_HODLER) {
 			KEYPAIRS_PARSER_HODLER.Set(parser);
 		}
 	}
 
-	//////////////////////////// Security entities factories /////////////////////////////
+	/// <summary>///////////////////////// Security entities factories ////////////////////////////</summary>
 	public static AlgorithmParameters GetAlgorithmParameters(string algorithm) {
 		return AlgorithmParameters.GetInstance(algorithm);
 	}

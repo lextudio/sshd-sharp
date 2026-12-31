@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Util.Io.Resource;
 using Sharpen;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class PathResource : AbstractIoResource<global::Sharpen.Path> {
 	private readonly OpenOption[] openOptions;
 

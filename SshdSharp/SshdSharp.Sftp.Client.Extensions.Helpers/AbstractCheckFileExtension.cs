@@ -26,9 +26,6 @@ using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractCheckFileExtension : AbstractSftpClientExtension {
 	protected internal AbstractCheckFileExtension(string name, SftpClient client, RawSftpClient raw, Collection<string> extras) : base(name, client, raw, extras) {
 	}

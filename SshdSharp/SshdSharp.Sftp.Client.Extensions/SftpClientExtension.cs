@@ -23,8 +23,5 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SftpClientExtension : NamedResource, OptionalFeature, SftpClientHolder {
 }

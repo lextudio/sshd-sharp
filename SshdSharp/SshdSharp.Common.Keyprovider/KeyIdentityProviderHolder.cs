@@ -20,14 +20,13 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public interface KeyIdentityProviderHolder {
-	/*
-	 * @return The {@link KeyIdentityProvider} used to provide key-pair(s) for public key authentication
-	 */
+	/// <summary>
+	/// The <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> used to provide key-pair(s) for public key authentication
+	/// </summary>
+	/// <value>
+	/// The <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> used to provide key-pair(s) for public key authentication
+	/// </value>
 	global::SshdSharp.Common.Keyprovider.KeyIdentityProvider KeyIdentityProvider { get; set; }
 }

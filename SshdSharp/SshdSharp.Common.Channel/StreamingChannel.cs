@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * A channel that can be either configured to use synchronous or asynchrounous streams.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A channel that can be either configured to use synchronous or asynchrounous streams.</summary>
 public interface StreamingChannel {
 	public class Streaming : Sharpen.Enum {
 		public static readonly Streaming Async = (Streaming)new Streaming().Init("Async", 0);

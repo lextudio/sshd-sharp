@@ -23,11 +23,7 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * Simple class holding the data for DH group key exchanges.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Simple class holding the data for DH group key exchanges.</summary>
 public sealed class DHGroupData {
 	private static readonly ConcurrentHashMap<string, byte[]> OAKLEY_GROUPS = new ConcurrentHashMap<string, byte[]>();
 
@@ -63,24 +59,21 @@ public sealed class DHGroupData {
 		return GetOakleyGroupPrimeValue("group18.prime");
 	}
 
-	/*
-	 * @param  name The name of the resource file containing the prime value data
-	 * @return      The prime value bytes suitable for building a {@code BigInteger}
-	 */
+	/// <param name="name">The name of the resource file containing the prime value data</param>
+	/// <returns>The prime value bytes suitable for building a <c>BigInteger</c></returns>
 	public static byte[] GetOakleyGroupPrimeValue(string name) {
 		byte[] value = OAKLEY_GROUPS.ComputeIfAbsent(name, new FunctionLambda<string, byte[]>((a0_) => ReadOakleyGroupPrimeValue(a0_)));
 		return (value == null) ? null : ((byte[])value.Clone());
 	}
 
-	/*
-	 * Reads a HEX-encoded Oakley prime value from an internal resource file
-	 *
-	 * @param  name    The name of the resource file containing the prime value data. See
-	 *                 {@code org.apache.sshd.common.kex} package for available primes
-	 * @return         The prime value bytes suitable for building a {@code BigInteger}
-	 * @throws IOError If failed to access/read the required resource
-	 * @see            #readOakleyGroupPrimeValue(InputStream)
-	 */
+	/// <summary>Reads a HEX-encoded Oakley prime value from an internal resource file</summary>
+	/// <param name="name">
+	/// The name of the resource file containing the prime value data. See
+	///                 <c>org.apache.sshd.common.kex</c> package for available primes
+	/// </param>
+	/// <returns>The prime value bytes suitable for building a <c>BigInteger</c></returns>
+	/// <seealso cref="DHGroupData.ReadOakleyGroupPrimeValue"/>
+	/// <remarks>Throws <c>IOError</c> If failed to access/read the required resource</remarks>
 	public static byte[] ReadOakleyGroupPrimeValue(string name) {
 		try {
 			using (InputStream stream = (typeof(DHGroupData)).GetResourceAsStream(name))
@@ -110,33 +103,30 @@ public sealed class DHGroupData {
 		}
 	}
 
-	/*
-	 * <P>
-	 * Reads a HEX encoded prime value from a possibly multi-line input as follows:
-	 * </P>
-	 * <UL>
-	 * <P>
-	 * <LI>Lines are trimmed and all whitespaces removed.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Empty lines (after trimming) are ignored.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Lines beginning with &quot;#&quot; are ignored (assumed to be comments).</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Remaining lines are appended to one big string assumed to contain the HEX-encoded value</LI>
-	 * </P>
-	 * </UL>
-	 *
-	 * @param  br          The {@link BufferedReader} to read the data from
-	 * @return             The prime value bytes suitable for building a {@code BigInteger}
-	 * @throws IOException If invalid data or no encoded value found
-	 * @see                #parseOakleyGroupPrimeValue(String) parseOakleyGroupPrimeValue
-	 */
+	/// <summary>Reads a HEX encoded prime value from a possibly multi-line input as follows:</summary>
+	/// <param name="br">The <c>BufferedReader</c> to read the data from</param>
+	/// <returns>The prime value bytes suitable for building a <c>BigInteger</c></returns>
+	/// <exception cref="System.IO.IOException">If invalid data or no encoded value found</exception>
+	/// <seealso cref="DHGroupData.ParseOakleyGroupPrimeValue"/>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <para>
+	/// <item><description>Lines are trimmed and all whitespaces removed.</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>Empty lines (after trimming) are ignored.</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>Lines beginning with &quot;#&quot; are ignored (assumed to be comments).</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>Remaining lines are appended to one big string assumed to contain the HEX-encoded value</description></item>
+	/// </para>
+	/// </list>
+	/// </remarks>
 	public static byte[] ReadOakleyGroupPrimeValue(BufferedReader br) {
 		try {
 			byte[] value = ReadOakleyGroupPrimeValue(br.Lines());
@@ -155,14 +145,13 @@ public sealed class DHGroupData {
 		return ParseOakleyGroupPrimeValue(str);
 	}
 
-	/*
-	 * Parses the string assumed to contain a HEX-encoded Oakely prime value in big endian format
-	 *
-	 * @param  str                   The HEX-encoded string to decode - ignored if {@code null}/empty
-	 * @return                       The prime value bytes suitable for building a {@code BigInteger} or empty array if
-	 *                               no input
-	 * @throws NumberFormatException if malformed encoded value
-	 */
+	/// <summary>Parses the string assumed to contain a HEX-encoded Oakely prime value in big endian format</summary>
+	/// <param name="str">The HEX-encoded string to decode - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The prime value bytes suitable for building a <c>BigInteger</c> or empty array if
+	///                               no input
+	/// </returns>
+	/// <remarks>Throws <c>NumberFormatException</c> if malformed encoded value</remarks>
 	public static byte[] ParseOakleyGroupPrimeValue(string str) {
 		int len = GenericUtils.Length(Strings.Chars(str));
 		if (len <= 0) {

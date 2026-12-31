@@ -22,11 +22,7 @@ using Sharpen;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Wrapper for a cryptographic cipher, used either for encryption or decryption.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Wrapper for a cryptographic cipher, used either for encryption or decryption.</summary>
 public interface Cipher : CipherInformation {
 	public class Mode : Sharpen.Enum {
 		public static readonly Mode Encrypt = (Mode)new Mode().Init("Encrypt", 0);
@@ -44,90 +40,79 @@ public interface Cipher : CipherInformation {
 		}
 	}
 
-	/*
-	 * Initialize the cipher for encryption or decryption with the given key and initialization vector
-	 *
-	 * @param  mode      Encrypt/Decrypt initialization
-	 * @param  key       Key bytes
-	 * @param  iv        Initialization vector bytes
-	 * @throws Exception If failed to initialize
-	 */
+	/// <summary>
+	/// Initialize the cipher for encryption or decryption with the given key and initialization vector
+	/// </summary>
+	/// <param name="mode">Encrypt/Decrypt initialization</param>
+	/// <param name="key">Key bytes</param>
+	/// <param name="iv">Initialization vector bytes</param>
+	/// <exception cref="System.Exception">If failed to initialize</exception>
 	void Init(Cipher.Mode mode, byte[] key, byte[] iv);
 
-	/*
-	 * Performs in-place encryption or decryption on the given data.
-	 * <p>
-	 * <b>Note:</b>{@code input.length} must be a multiple of the cipher's block size.
-	 * </p>
-	 *
-	 * @param  input     The input/output bytes
-	 * @throws Exception If failed to execute
-	 * @see              #update(byte[], int, int)
-	 */
+	/// <summary>Performs in-place encryption or decryption on the given data.</summary>
+	/// <param name="input">The input/output bytes</param>
+	/// <exception cref="System.Exception">If failed to execute</exception>
+	/// <seealso cref="Cipher.Update"/>
+	/// <remarks>Note:<c>input.length</c> must be a multiple of the cipher's block size.</remarks>
 	void Update(byte[] input) {
 		Update(input, 0, NumberUtils.Length(input));
 	}
 
-	/*
-	 * Performs in-place encryption or decryption on the given data.
-	 *
-	 * @param  input       The input/output bytes
-	 * @param  inputOffset The offset of the data in the data buffer
-	 * @param  inputLen    The number of bytes to update, starting at the given offset; must be a multiple of the
-	 *                     cipher's block size
-	 * @throws Exception   If failed to execute
-	 */
+	/// <summary>Performs in-place encryption or decryption on the given data.</summary>
+	/// <param name="input">The input/output bytes</param>
+	/// <param name="inputOffset">The offset of the data in the data buffer</param>
+	/// <param name="inputLen">
+	/// The number of bytes to update, starting at the given offset; must be a multiple of the
+	///                     cipher's block size
+	/// </param>
+	/// <exception cref="System.Exception">If failed to execute</exception>
 	void Update(byte[] input, int inputOffset, int inputLen);
 
-	/*
-	 * Adds the provided input data as additional authenticated data during encryption or decryption.
-	 *
-	 * @param  data      The data to authenticate
-	 * @throws Exception If failed to execute
-	 */
+	/// <summary>
+	/// Adds the provided input data as additional authenticated data during encryption or decryption.
+	/// </summary>
+	/// <param name="data">The data to authenticate</param>
+	/// <exception cref="System.Exception">If failed to execute</exception>
 	void UpdateAAD(byte[] data) {
 		UpdateAAD(data, 0, NumberUtils.Length(data));
 	}
 
-	/*
-	 * Adds the provided input data as additional authenticated data during encryption or decryption.
-	 *
-	 * @param  data      The additional data to authenticate
-	 * @param  offset    The offset of the additional data in the buffer
-	 * @param  length    The number of bytes in the buffer to use for authentication
-	 * @throws Exception If failed to execute
-	 */
+	/// <summary>
+	/// Adds the provided input data as additional authenticated data during encryption or decryption.
+	/// </summary>
+	/// <param name="data">The additional data to authenticate</param>
+	/// <param name="offset">The offset of the additional data in the buffer</param>
+	/// <param name="length">The number of bytes in the buffer to use for authentication</param>
+	/// <exception cref="System.Exception">If failed to execute</exception>
 	void UpdateAAD(byte[] data, int offset, int length);
 
-	/*
-	 * Performs in-place authenticated encryption or decryption with additional data (AEAD). Authentication tags are
-	 * implicitly appended after the output ciphertext or implicitly verified after the input ciphertext. Header data
-	 * indicated by the {@code aadLen} parameter are authenticated but not encrypted/decrypted, while payload data
-	 * indicated by the {@code inputLen} parameter are authenticated and encrypted/decrypted.
-	 * <p>
-	 * <b>Note:</b> on encryption the {@code input} must have enough space after {@code offset + aadLen + inputLength}
-	 * to store the authentication tag. On decryption, the authentication tag is assumed to be in the {@code input} at
-	 * that offset (i.e., after the payload data).
-	 * </p>
-	 *
-	 * @param  input     The input/output bytes
-	 * @param  offset    The offset of the data in the input buffer
-	 * @param  aadLen    The number of bytes to use as additional authenticated data - starting at offset
-	 * @param  inputLen  The number of bytes to update, starting at offset + aadLen; must be a multiple of the cipher's
-	 *                   block size
-	 * @throws Exception If failed to execute
-	 */
+	/// <summary>
+	/// Performs in-place authenticated encryption or decryption with additional data (AEAD). Authentication tags are
+	/// implicitly appended after the output ciphertext or implicitly verified after the input ciphertext. Header data
+	/// indicated by the <c>aadLen</c> parameter are authenticated but not encrypted/decrypted, while payload data
+	/// indicated by the <c>inputLen</c> parameter are authenticated and encrypted/decrypted.
+	/// </summary>
+	/// <param name="input">The input/output bytes</param>
+	/// <param name="offset">The offset of the data in the input buffer</param>
+	/// <param name="aadLen">The number of bytes to use as additional authenticated data - starting at offset</param>
+	/// <param name="inputLen">
+	/// The number of bytes to update, starting at offset + aadLen; must be a multiple of the cipher's
+	///                   block size
+	/// </param>
+	/// <exception cref="System.Exception">If failed to execute</exception>
+	/// <remarks>
+	/// Note: on encryption the <c>input</c> must have enough space after <c>offset + aadLen + inputLength</c>
+	/// to store the authentication tag. On decryption, the authentication tag is assumed to be in the <c>input</c> at
+	/// that offset (i.e., after the payload data).
+	/// </remarks>
 	void UpdateWithAAD(byte[] input, int offset, int aadLen, int inputLen) {
 		UpdateAAD(input, offset, aadLen);
 		Update(input, offset + aadLen, inputLen);
 	}
 
-	/*
-	 * @param  xform     The full cipher transformation - e.g., AES/CBC/NoPadding - never {@code null}/empty
-	 * @param  keyLength The required key length in bits - always positive
-	 * @return           {@code true} if the cipher transformation <U>and</U> required key length are supported
-	 * @see              javax.crypto.Cipher#getMaxAllowedKeyLength(String)
-	 */
+	/// <param name="xform">The full cipher transformation - e.g., AES/CBC/NoPadding - never <c>null</c>/empty</param>
+	/// <param name="keyLength">The required key length in bits - always positive</param>
+	/// <returns><c>true</c> if the cipher transformation and required key length are supported</returns>
 	public static bool CheckSupported(string xform, int keyLength) {
 		ValidateUtils.CheckNotNullAndNotEmpty(xform, "No transformation");
 		if (keyLength <= 0) {

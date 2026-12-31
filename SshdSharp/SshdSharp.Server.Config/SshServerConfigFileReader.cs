@@ -37,12 +37,8 @@ using TcpForwardingFilter = SshdSharp.Server.Forward.TcpForwardingFilter;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 
-/*
- * Reads and interprets some useful configurations from an OpenSSH configuration file.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="http://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5">sshd_config(5)</a>
- */
+/// <summary>Reads and interprets some useful configurations from an OpenSSH configuration file.</summary>
+/// <seealso href="http://www.freebsd.org/cgi/man.cgi?query=sshd_config&amp;sektion=5"/>
 public sealed class SshServerConfigFileReader {
 	// Some well known configuration properties names and values
 	public static readonly global::SshdSharp.Common.Property<string> ALLOW_TCP_FORWARDING_CONFIG_PROP = global::SshdSharp.Common.Property.String("AllowTcpForwarding", "yes");

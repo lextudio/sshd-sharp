@@ -23,9 +23,6 @@ using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using Command = SshdSharp.Server.Command.Command;
 using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class UnknownCommandFactory : CommandFactory {
 	public const string FACTORY_NAME = "unknown";
 

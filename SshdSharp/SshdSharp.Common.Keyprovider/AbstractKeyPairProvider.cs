@@ -22,11 +22,7 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Provides a default implementation for some {@link KeyPairProvider} methods
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides a default implementation for some <see cref="KeyPairProvider"/> methods</summary>
 public abstract class AbstractKeyPairProvider : AbstractLoggingBean, KeyPairProvider {
 	protected internal AbstractKeyPairProvider() {
 	}

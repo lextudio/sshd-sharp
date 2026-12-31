@@ -21,9 +21,6 @@ namespace SshdSharp.Server.Auth.Keyboard;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class PromptEntry {
 	private string prompt;
 

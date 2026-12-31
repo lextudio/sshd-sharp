@@ -35,13 +35,9 @@ using RejectAllForwardingFilter = SshdSharp.Server.Forward.RejectAllForwardingFi
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SingletonRandomFactory = SshdSharp.Common.Random.SingletonRandomFactory;
 
-/*
- * Base class for dedicated client/server instance builders
- *
- * @param  <T> Type of {@link AbstractFactoryManager} being built
- * @param  <S> Type of builder
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base class for dedicated client/server instance builders</summary>
+/// <typeparam name="T">Type of <see cref="AbstractFactoryManager"/> being built</typeparam>
+/// <typeparam name="S">Type of builder</typeparam>
 public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> where T : AbstractFactoryManager where S : BaseBuilder<T, S> {
 	protected internal global::SshdSharp.Common.Factory<T> factory;
 
@@ -214,57 +210,61 @@ public static class BaseBuilder {
 
 	public static readonly global::SshdSharp.Common.Forward.ForwarderFactory DEFAULT_FORWARDER_FACTORY = DefaultForwarderFactory.INSTANCE;
 
-	/*
-	 * The default {@link BuiltinCiphers} setup in order of preference as specified by
-	 * <A HREF="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&sektion=5">ssh_config(5)</A>
-	 */
+	/// <summary>
+	/// The default <see cref="BuiltinCiphers"/> setup in order of preference as specified by
+	/// ssh_config(5)
+	/// </summary>
 	public static readonly List<BuiltinCiphers> DEFAULT_CIPHERS_PREFERENCE = Collections.UnmodifiableList<BuiltinCiphers>(Arrays.AsList<BuiltinCiphers>(BuiltinCiphers.cc20p1305_openssh, BuiltinCiphers.aes128ctr, BuiltinCiphers.aes192ctr, BuiltinCiphers.aes256ctr, BuiltinCiphers.aes128gcm, BuiltinCiphers.aes256gcm, BuiltinCiphers.aes128cbc, BuiltinCiphers.aes192cbc, BuiltinCiphers.aes256cbc));
 
-	/*
-	 * The default {@link BuiltinDHFactories} setup in order of preference as specified by
-	 * <A HREF="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&sektion=5"> ssh_config(5)</A>
-	 */
+	/// <summary>
+	/// The default <see cref="BuiltinDHFactories"/> setup in order of preference as specified by
+	///  ssh_config(5)
+	/// </summary>
 	public static readonly List<BuiltinDHFactories> DEFAULT_KEX_PREFERENCE = Collections.UnmodifiableList<BuiltinDHFactories>(Arrays.AsList<BuiltinDHFactories>(BuiltinDHFactories.sntrup761x25519, BuiltinDHFactories.sntrup761x25519_openssh, BuiltinDHFactories.mlkem768x25519, BuiltinDHFactories.mlkem1024nistp384, BuiltinDHFactories.mlkem768nistp256, BuiltinDHFactories.curve25519, BuiltinDHFactories.curve25519_libssh, BuiltinDHFactories.curve448, BuiltinDHFactories.ecdhp521, BuiltinDHFactories.ecdhp384, BuiltinDHFactories.ecdhp256, BuiltinDHFactories.dhgex256, BuiltinDHFactories.dhg18_512, BuiltinDHFactories.dhg17_512, BuiltinDHFactories.dhg16_512, BuiltinDHFactories.dhg15_512, BuiltinDHFactories.dhg14_256));
 
-	/*
-	 * The default {@link BuiltinMacs} setup in order of preference as specified by
-	 * <A HREF="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&sektion=5"> ssh_config(5)</A>
-	 */
+	/// <summary>
+	/// The default <see cref="BuiltinMacs"/> setup in order of preference as specified by
+	///  ssh_config(5)
+	/// </summary>
 	public static readonly List<BuiltinMacs> DEFAULT_MAC_PREFERENCE = Collections.UnmodifiableList<BuiltinMacs>(Arrays.AsList<BuiltinMacs>(BuiltinMacs.hmacsha256etm, BuiltinMacs.hmacsha512etm, BuiltinMacs.hmacsha1etm, BuiltinMacs.hmacsha256, BuiltinMacs.hmacsha512, BuiltinMacs.hmacsha1));
 
-	/*
-	 * Preferred {@link BuiltinSignatures} according to
-	 * <A HREF="http://man7.org/linux/man-pages/man5/sshd_config.5.html">sshd_config(5) - HostKeyAlgorithms</A>
-	 * {@code HostKeyAlgorithms} recommendation
-	 */
+	/// <summary>
+	/// Preferred <see cref="BuiltinSignatures"/> according to
+	/// sshd_config(5) - HostKeyAlgorithms
+	/// <c>HostKeyAlgorithms</c> recommendation
+	/// </summary>
 	public static readonly List<BuiltinSignatures> DEFAULT_SIGNATURE_PREFERENCE = Collections.UnmodifiableList<BuiltinSignatures>(Arrays.AsList<BuiltinSignatures>(BuiltinSignatures.nistp256_cert, BuiltinSignatures.nistp384_cert, BuiltinSignatures.nistp521_cert, BuiltinSignatures.ed25519_cert, BuiltinSignatures.rsaSHA512_cert, BuiltinSignatures.rsaSHA256_cert, BuiltinSignatures.nistp256, BuiltinSignatures.nistp384, BuiltinSignatures.nistp521, BuiltinSignatures.ed25519, BuiltinSignatures.sk_ecdsa_sha2_nistp256, BuiltinSignatures.sk_ssh_ed25519, BuiltinSignatures.rsaSHA512, BuiltinSignatures.rsaSHA256, BuiltinSignatures.rsa));
 
 	public static readonly global::SshdSharp.Common.Session.UnknownChannelReferenceHandler DEFAULT_UNKNOWN_CHANNEL_REFERENCE_HANDLER = DefaultUnknownChannelReferenceHandler.INSTANCE;
 
-	/*
-	 * @param  ignoreUnsupported If {@code true} then all the default ciphers are included, regardless of whether they
-	 *                           are currently supported by the JCE. Otherwise, only the supported ones out of the list
-	 *                           are included
-	 * @return                   A {@link List} of the default {@link NamedFactory} instances of the {@link Cipher}s
-	 *                           according to the preference order defined by {@link #DEFAULT_CIPHERS_PREFERENCE}.
-	 *                           <B>Note:</B> the list may be filtered to exclude unsupported JCE ciphers according to
-	 *                           the <tt>ignoreUnsupported</tt> parameter
-	 * @see                      BuiltinCiphers#isSupported()
-	 */
+	/// <param name="ignoreUnsupported">
+	/// If <c>true</c> then all the default ciphers are included, regardless of whether they
+	///                           are currently supported by the JCE. Otherwise, only the supported ones out of the list
+	///                           are included
+	/// </param>
+	/// <returns>
+	/// A <c>List</c> of the default <see cref="NamedFactory{T}"/> instances of the <see cref="global::SshdSharp.Common.Cipher.Cipher"/>s
+	///                           according to the preference order defined by <see cref="BaseBuilder.DEFAULT_CIPHERS_PREFERENCE"/>.
+	///                           Note: the list may be filtered to exclude unsupported JCE ciphers according to
+	///                           the <c>ignoreUnsupported</c> parameter
+	/// </returns>
+	/// <seealso cref="BuiltinCiphers.IsSupported"/>
 	// safe due to the hierarchy
 	public static List<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>> SetUpDefaultCiphers(bool ignoreUnsupported) {
 		return new ArrayList<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(NamedFactory.SetUpBuiltinFactories<BuiltinCiphers>(ignoreUnsupported, BaseBuilder.DEFAULT_CIPHERS_PREFERENCE)));
 	}
 
-	/*
-	 * @param  ignoreUnsupported If {@code true} all the available built-in {@link Mac} factories are added, otherwise
-	 *                           only those that are supported by the current JDK setup
-	 * @return                   A {@link List} of the default {@link NamedFactory} instances of the {@link Mac}s
-	 *                           according to the preference order defined by {@link #DEFAULT_MAC_PREFERENCE}.
-	 *                           <B>Note:</B> the list may be filtered to exclude unsupported JCE MACs according to the
-	 *                           <tt>ignoreUnsupported</tt> parameter
-	 * @see                      BuiltinMacs#isSupported()
-	 */
+	/// <param name="ignoreUnsupported">
+	/// If <c>true</c> all the available built-in <see cref="global::SshdSharp.Common.Mac.Mac"/> factories are added, otherwise
+	///                           only those that are supported by the current JDK setup
+	/// </param>
+	/// <returns>
+	/// A <c>List</c> of the default <see cref="NamedFactory{T}"/> instances of the <see cref="global::SshdSharp.Common.Mac.Mac"/>s
+	///                           according to the preference order defined by <see cref="BaseBuilder.DEFAULT_MAC_PREFERENCE"/>.
+	///                           Note: the list may be filtered to exclude unsupported JCE MACs according to the
+	///                           <c>ignoreUnsupported</c> parameter
+	/// </returns>
+	/// <seealso cref="BuiltinMacs.IsSupported"/>
 	// safe due to the hierarchy
 	public static List<NamedFactory<global::SshdSharp.Common.Mac.Mac>> SetUpDefaultMacs(bool ignoreUnsupported) {
 		return new ArrayList<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(NamedFactory.SetUpBuiltinFactories<BuiltinMacs>(ignoreUnsupported, BaseBuilder.DEFAULT_MAC_PREFERENCE)));

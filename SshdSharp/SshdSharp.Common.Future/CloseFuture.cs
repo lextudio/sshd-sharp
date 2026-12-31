@@ -20,20 +20,15 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * An {@link SshFuture} for asynchronous close requests.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>An <see cref="SshFuture{T}"/> for asynchronous close requests.</summary>
 public interface CloseFuture : SshFuture<CloseFuture> {
-	/*
-	 * @return <tt>true</tt> if the close request is finished and the target is closed.
-	 */
+	/// <summary><c>true</c> if the close request is finished and the target is closed.</summary>
+	/// <value><c>true</c> if the close request is finished and the target is closed.</value>
 	bool IsClosed { get; }
 
-	/*
-	 * Marks this future as closed and notifies all threads waiting for this future. This method is invoked by SSHD
-	 * internally. Please do not call this method directly.
-	 */
+	/// <summary>
+	/// Marks this future as closed and notifies all threads waiting for this future. This method is invoked by SSHD
+	/// internally. Please do not call this method directly.
+	/// </summary>
 	void SetClosed();
 }

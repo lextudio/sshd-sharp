@@ -19,6 +19,7 @@
 namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
+using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Closeable = SshdSharp.Common.Closeable;
@@ -33,18 +34,17 @@ using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 
-/*
- * Manages SSH message sending during a key exchange. RFC 4253 specifies that during a key exchange, no high-level
- * messages are to be sent, but a receiver must be able to deal with messages "in flight" until the peer's
- * {@link SshConstants#SSH_MSG_KEXINIT} message is received.
- * <p>
- * Apache MINA sshd queues up high-level messages that threads try to send while a key exchange is ongoing, and sends
- * them once the key exchange is done. Sending queued messages may make the peer re-trigger a new key exchange, in which
- * case sending queued messages stops and is resumed at the end of the new key exchange.
- * </p>
- *
- * @see <a href="https://tools.ietf.org/html/rfc4253#section-7">RFC 4253</a>
- */
+/// <summary>
+/// Manages SSH message sending during a key exchange. RFC 4253 specifies that during a key exchange, no high-level
+/// messages are to be sent, but a receiver must be able to deal with messages "in flight" until the peer's
+/// <see cref="SshConstants.SSH_MSG_KEXINIT"/> message is received.
+/// </summary>
+/// <seealso href="https://tools.ietf.org/html/rfc4253#section-7"/>
+/// <remarks>
+/// Apache MINA sshd queues up high-level messages that threads try to send while a key exchange is ongoing, and sends
+/// them once the key exchange is done. Sending queued messages may make the peer re-trigger a new key exchange, in which
+/// case sending queued messages stops and is resumed at the end of the new key exchange.
+/// </remarks>
 public class KeyExchangeMessageHandler {
 	// With asynchronous flushing we get a classic producer-consumer problem. The flushing thread is the single
 	// consumer, and there is a risk that it might get overrun by the producers. The classical solution of using a
@@ -59,59 +59,47 @@ public class KeyExchangeMessageHandler {
 	// and flushing at least two packets at a time. Additionally the flush loop releases and shortly afterwards
 	// re-acquires the write lock, so normally not many readers (i.e., writePacket() calls) will get a chance to enqueue
 	// new packets.
-	/*
-	 * An {@link ExecutorService} used to flush the queue asynchronously.
-	 *
-	 * @see #flushQueue(DefaultKeyExchangeFuture)
-	 */
+	/// <summary>An <c>ExecutorService</c> used to flush the queue asynchronously.</summary>
+	/// <seealso cref="KeyExchangeMessageHandler.FlushQueue"/>
 	protected internal static ExecutorService flushRunner = ThreadUtils.NewCachedThreadPool("kex-flusher");
 
-	/*
-	 * We need the flushing thread to have priority over writing threads. So we use a lock that favors writers over
-	 * readers, and any state updates and the flushing thread are writers, while writePacket() is a reader.
-	 */
+	/// <summary>
+	/// We need the flushing thread to have priority over writing threads. So we use a lock that favors writers over
+	/// readers, and any state updates and the flushing thread are writers, while writePacket() is a reader.
+	/// </summary>
 	protected internal readonly ReentrantReadWriteLock @lock = new ReentrantReadWriteLock(false);
 
-	/*
-	 * The {@link AbstractSession} this {@link KeyExchangeMessageHandler} belongs to.
-	 */
+	/// <summary>The <see cref="AbstractSession"/> this <see cref="KeyExchangeMessageHandler"/> belongs to.</summary>
 	protected internal readonly AbstractSession session;
 
-	/*
-	 * The {@link Logger} to use.
-	 */
+	/// <summary>The <c>Logger</c> to use.</summary>
 	protected internal readonly Logger log;
 
-	/*
-	 * Queues up high-level packets written during an ongoing key exchange.
-	 */
+	/// <summary>Queues up high-level packets written during an ongoing key exchange.</summary>
 	protected internal readonly Queue<PendingWriteFuture> pendingPackets = new ConcurrentLinkedQueue<PendingWriteFuture>();
 
-	/*
-	 * Indicates that all pending packets have been flushed. Set to {@code true} by the flushing thread, or at the end
-	 * of KEX if there are no packets to be flushed. Set to {@code false} when a new KEX starts. Initially {@code true}.
-	 */
+	/// <summary>
+	/// Indicates that all pending packets have been flushed. Set to <c>true</c> by the flushing thread, or at the end
+	/// of KEX if there are no packets to be flushed. Set to <c>false</c> when a new KEX starts. Initially <c>true</c>.
+	/// </summary>
 	protected internal readonly AtomicBoolean kexFlushed = new AtomicBoolean(true);
 
-	/*
-	 * Indicates that the handler has been shut down.
-	 */
+	/// <summary>Indicates that the handler has been shut down.</summary>
 	protected internal readonly AtomicBoolean shutDown = new AtomicBoolean();
 
-	/*
-	 * Never {@code null}. Used to block some threads when writing packets while pending packets are still being flushed
-	 * at the end of a KEX to avoid overrunning the flushing thread. Always set, initially fulfilled. At the beginning
-	 * of a KEX a new future is installed, which is fulfilled at the end of the KEX once there are no more pending
-	 * packets to be flushed.
-	 */
+	/// <summary>
+	/// Never <c>null</c>. Used to block some threads when writing packets while pending packets are still being flushed
+	/// at the end of a KEX to avoid overrunning the flushing thread. Always set, initially fulfilled. At the beginning
+	/// of a KEX a new future is installed, which is fulfilled at the end of the KEX once there are no more pending
+	/// packets to be flushed.
+	/// </summary>
 	protected internal readonly AtomicReference<DefaultKeyExchangeFuture> kexFlushedFuture = new AtomicReference<DefaultKeyExchangeFuture>();
 
-	/*
-	 * Creates a new {@link KeyExchangeMessageHandler} for the given {@code session}, using the given {@code Logger}.
-	 *
-	 * @param session {@link AbstractSession} the new instance belongs to
-	 * @param log     {@link Logger} to use for writing log messages
-	 */
+	/// <summary>
+	/// Creates a new <see cref="KeyExchangeMessageHandler"/> for the given <c>session</c>, using the given <c>Logger</c>.
+	/// </summary>
+	/// <param name="session"><see cref="AbstractSession"/> the new instance belongs to</param>
+	/// <param name="log"><c>Logger</c> to use for writing log messages</param>
 	public KeyExchangeMessageHandler(AbstractSession session, Logger log) {
 		this.session = Objects.RequireNonNull<AbstractSession>(session);
 		this.log = Objects.RequireNonNull<Logger>(log);
@@ -149,15 +137,16 @@ public class KeyExchangeMessageHandler {
 		}
 	}
 
-	/*
-	 * Initializes the state for a new key exchange. {@code allPacketsFlushed} will be {@code false}, and a new future
-	 * to be fulfilled when all queued packets will be flushed once the key exchange is done is set. The currently set
-	 * future from an earlier key exchange is returned. The returned future may or may not be fulfilled; if it isn't,
-	 * there are still left-over pending packets to write from the previous key exchange, which will be written once the
-	 * new key exchange flushes pending packets.
-	 *
-	 * @return the previous {@link DefaultKeyExchangeFuture} indicating whether all pending packets were flushed.
-	 */
+	/// <summary>
+	/// Initializes the state for a new key exchange. <c>allPacketsFlushed</c> will be <c>false</c>, and a new future
+	/// to be fulfilled when all queued packets will be flushed once the key exchange is done is set. The currently set
+	/// future from an earlier key exchange is returned. The returned future may or may not be fulfilled; if it isn't,
+	/// there are still left-over pending packets to write from the previous key exchange, which will be written once the
+	/// new key exchange flushes pending packets.
+	/// </summary>
+	/// <returns>
+	/// the previous <see cref="DefaultKeyExchangeFuture"/> indicating whether all pending packets were flushed.
+	/// </returns>
 	public virtual DefaultKeyExchangeFuture InitNewKeyExchange() {
 		return UpdateState<DefaultKeyExchangeFuture>(new SupplierLambda<DefaultKeyExchangeFuture>(() => {
 			kexFlushed.Set(false);
@@ -165,13 +154,14 @@ public class KeyExchangeMessageHandler {
 		}));
 	}
 
-	/*
-	 * To be called when the key exchange is done. If there are any pending packets, returns a future that will be
-	 * fulfilled when {@link #flushQueue(DefaultKeyExchangeFuture)} with that future as argument has flushed all pending
-	 * packets, if there are any.
-	 *
-	 * @return the current {@link DefaultKeyExchangeFuture} and the number of currently pending packets
-	 */
+	/// <summary>
+	/// To be called when the key exchange is done. If there are any pending packets, returns a future that will be
+	/// fulfilled when <see cref="KeyExchangeMessageHandler.FlushQueue"/> with that future as argument has flushed all pending
+	/// packets, if there are any.
+	/// </summary>
+	/// <returns>
+	/// the current <see cref="DefaultKeyExchangeFuture"/> and the number of currently pending packets
+	/// </returns>
 	public virtual AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture> TerminateKeyExchange() {
 		return UpdateState<AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture>>(new SupplierLambda<AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture>>(() => {
 			int numPending = pendingPackets.Size();
@@ -182,9 +172,9 @@ public class KeyExchangeMessageHandler {
 		}));
 	}
 
-	/*
-	 * Pretends all pending packets had been written. To be called when the {@link AbstractSession} closes.
-	 */
+	/// <summary>
+	/// Pretends all pending packets had been written. To be called when the <see cref="AbstractSession"/> closes.
+	/// </summary>
 	public virtual void Shutdown() {
 		shutDown.Set(true);
 		AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture> items = UpdateState<AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture>>(new SupplierLambda<AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture>>(() => {
@@ -194,26 +184,29 @@ public class KeyExchangeMessageHandler {
 		items.GetValue().Value = Boolean.ValueOf(items.GetKey().IntValue() == 0);
 	}
 
-	/*
-	 * Writes a packet. If a key exchange is ongoing, only low-level messages are written directly; all other messages
-	 * are queued and will be written once {@link #flushQueue(DefaultKeyExchangeFuture)} is called when the key exchange
-	 * is done. Packets written while there are still pending packets to be flushed will either be queued, too, or the
-	 * calling thread will be blocked with the given timeout until all packets have been flushed. Whether a write will
-	 * be blocked is determined by {@link #isBlockAllowed(int)}.
-	 * <p>
-	 * If a packet was written, a key exchange may be triggered via {@link AbstractSession#checkRekey()}.
-	 * </p>
-	 * <p>
-	 * If {@code timeout <= 0} or {@code unit == null}, a time-out of "forever" is assumed. Note that a timeout applies
-	 * only if the calling thread is blocked.
-	 * </p>
-	 *
-	 * @param  buffer      packet to write
-	 * @param  timeout     number of {@link TimeUnit}s to wait at most if the calling thread is blocked
-	 * @param  unit        {@link TimeUnit} of {@code timeout}
-	 * @return             an {@link IoWriteFuture} that will be fulfilled once the packet has indeed been written.
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>
+	/// Writes a packet. If a key exchange is ongoing, only low-level messages are written directly; all other messages
+	/// are queued and will be written once <see cref="KeyExchangeMessageHandler.FlushQueue"/> is called when the key exchange
+	/// is done. Packets written while there are still pending packets to be flushed will either be queued, too, or the
+	/// calling thread will be blocked with the given timeout until all packets have been flushed. Whether a write will
+	/// be blocked is determined by <see cref="KeyExchangeMessageHandler.IsBlockAllowed"/>.
+	/// </summary>
+	/// <param name="buffer">packet to write</param>
+	/// <param name="timeout">number of <c>TimeUnit</c>s to wait at most if the calling thread is blocked</param>
+	/// <param name="unit"><c>TimeUnit</c> of <c>timeout</c></param>
+	/// <returns>
+	/// an <see cref="IoWriteFuture"/> that will be fulfilled once the packet has indeed been written.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
+	/// <remarks>
+	/// <para>
+	/// If a packet was written, a key exchange may be triggered via <see cref="AbstractSession.CheckRekey"/>.
+	/// </para>
+	/// <para>
+	/// If <c>timeout &lt;= 0</c> or <c>unit == null</c>, a time-out of "forever" is assumed. Note that a timeout applies
+	/// only if the calling thread is blocked.
+	/// </para>
+	/// </remarks>
 	public virtual IoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit) {
 		// While exchanging key, queue high level packets.
 		byte[] bufData = buffer.Array();
@@ -251,24 +244,25 @@ public class KeyExchangeMessageHandler {
 		return future;
 	}
 
-	/*
-	 * Writes an SSH packet. If no KEX is ongoing and there are no pending packets queued to be written after KEX, the
-	 * buffer is written directly. Otherwise, the write is enqueued or the calling thread is blocked until all pending
-	 * packets have been written, depending on the result of {@link #isBlockAllowed(int)}. If the calling thread holds
-	 * the monitor of the session's {@link AbstractSession#getFutureLock()}, it is never blocked and the write is
-	 * queued.
-	 * <p>
-	 * If {@code timeout <= 0} or {@code unit == null}, a time-out of "forever" is assumed. Note that a timeout applies
-	 * only if the calling thread is blocked.
-	 * </p>
-	 *
-	 * @param  cmd         SSH command from the buffer
-	 * @param  buffer      {@link Buffer} containing the packet to write
-	 * @param  timeout     number of {@link TimeUnit}s to wait at most if the calling thread is blocked
-	 * @param  unit        {@link TimeUnit} of {@code timeout}
-	 * @return             an {@link IoWriteFuture} that will be fulfilled once the packet has indeed been written.
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>
+	/// Writes an SSH packet. If no KEX is ongoing and there are no pending packets queued to be written after KEX, the
+	/// buffer is written directly. Otherwise, the write is enqueued or the calling thread is blocked until all pending
+	/// packets have been written, depending on the result of <see cref="KeyExchangeMessageHandler.IsBlockAllowed"/>. If the calling thread holds
+	/// the monitor of the session's <see cref="AbstractCloseable.FutureLock"/>, it is never blocked and the write is
+	/// queued.
+	/// </summary>
+	/// <param name="cmd">SSH command from the buffer</param>
+	/// <param name="buffer"><see cref="Buffer"/> containing the packet to write</param>
+	/// <param name="timeout">number of <c>TimeUnit</c>s to wait at most if the calling thread is blocked</param>
+	/// <param name="unit"><c>TimeUnit</c> of <c>timeout</c></param>
+	/// <returns>
+	/// an <see cref="IoWriteFuture"/> that will be fulfilled once the packet has indeed been written.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
+	/// <remarks>
+	/// If <c>timeout &lt;= 0</c> or <c>unit == null</c>, a time-out of "forever" is assumed. Note that a timeout applies
+	/// only if the calling thread is blocked.
+	/// </remarks>
 	protected internal virtual IoWriteFuture WriteOrEnqueue(int cmd, Buffer buffer, long timeout, TimeUnit unit) {
 		bool holdsFutureLock = Thread.HoldsLock(session.FutureLock);
 		for (; ; ) {
@@ -351,32 +345,29 @@ public class KeyExchangeMessageHandler {
 		}
 	}
 
-	/*
-	 * Tells whether the calling thread may be blocked in {@link #writePacket(Buffer, long, TimeUnit)}. This
-	 * implementation blocks writes of channel data packets unless written by an {@link ThreadUtils#isInternalThread()
-	 * internal thread}.
-	 * <p>
-	 * Typically an internal thread is one of the reading threads of Apache MINA sshd handling an SSH protocol message:
-	 * it's holding the {@link AbstractSession#decodeLock}; blocking it would mean we couldn't handle any other incoming
-	 * message, not even disconnections or another key exchange triggered by having lots of data queued.
-	 * </p>
-	 *
-	 * @param  cmd SSH command of the buffer to be written
-	 * @return     {@code true} if the thread may be blocked; {@code false} if the packet written <em>must</em> be
-	 *             queued without blocking the thread
-	 */
+	/// <summary>
+	/// Tells whether the calling thread may be blocked in <see cref="KeyExchangeMessageHandler.WritePacket"/>. This
+	/// implementation blocks writes of channel data packets unless written by an <see cref="ThreadUtils.IsInternalThread">internal thread</see>.
+	/// </summary>
+	/// <param name="cmd">SSH command of the buffer to be written</param>
+	/// <returns>
+	/// <c>true</c> if the thread may be blocked; <c>false</c> if the packet written must be
+	///             queued without blocking the thread
+	/// </returns>
+	/// <remarks>
+	/// Typically an internal thread is one of the reading threads of Apache MINA sshd handling an SSH protocol message:
+	/// it's holding the <see cref="AbstractSession.decodeLock"/>; blocking it would mean we couldn't handle any other incoming
+	/// message, not even disconnections or another key exchange triggered by having lots of data queued.
+	/// </remarks>
 	protected internal virtual bool IsBlockAllowed(int cmd) {
 		bool isChannelData = cmd == (sbyte)SshConstants.SSH_MSG_CHANNEL_DATA || cmd == (sbyte)SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA;
 		return isChannelData && !ThreadUtils.IsInternalThread();
 	}
 
-	/*
-	 * Enqueues a packet to be written once a running key exchange terminates.
-	 *
-	 * @param  cmd    the SSH command from the buffer
-	 * @param  buffer the {@link Buffer} containing the packet to be sent
-	 * @return        the enqueued {@link PendingWriteFuture}
-	 */
+	/// <summary>Enqueues a packet to be written once a running key exchange terminates.</summary>
+	/// <param name="cmd">the SSH command from the buffer</param>
+	/// <param name="buffer">the <see cref="Buffer"/> containing the packet to be sent</param>
+	/// <returns>the enqueued <see cref="PendingWriteFuture"/></returns>
 	protected internal virtual PendingWriteFuture EnqueuePendingPacket(int cmd, Buffer buffer) {
 		string cmdName = SshConstants.GetCommandMessageName(cmd);
 		PendingWriteFuture future;
@@ -411,14 +402,15 @@ public class KeyExchangeMessageHandler {
 		internal readonly KeyExchangeMessageHandler outer_;
 	}
 
-	/*
-	 * Flushes all packets enqueued while a key exchange was ongoing. If writing the pending packets triggers a new key
-	 * exchange, flushing is stopped and is to be resumed by another call to this method when the new key exchange is
-	 * done.
-	 *
-	 * @param flushDone the future obtained from {@code getFlushedFuture}; will be fulfilled once all pending packets
-	 *                  have been written
-	 */
+	/// <summary>
+	/// Flushes all packets enqueued while a key exchange was ongoing. If writing the pending packets triggers a new key
+	/// exchange, flushing is stopped and is to be resumed by another call to this method when the new key exchange is
+	/// done.
+	/// </summary>
+	/// <param name="flushDone">
+	/// the future obtained from <c>getFlushedFuture</c>; will be fulfilled once all pending packets
+	///                  have been written
+	/// </param>
 	protected internal virtual void FlushQueue(DefaultKeyExchangeFuture flushDone) {
 		// kexFlushed must be set to true in all cases when this thread exits, **except** if a new KEX has started while
 		// flushing.

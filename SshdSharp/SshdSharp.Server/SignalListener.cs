@@ -21,16 +21,12 @@ namespace SshdSharp.Server;
 using Sharpen;
 using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
 
-/*
- * Define a listener to receive signals
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Define a listener to receive signals</summary>
 public interface SignalListener : SshdEventListener {
-	/*
-	 * @param channel The {@link Channel} through which the signal was received
-	 * @param signal  The received {@link Signal}
-	 */
+	/// <param name="channel">
+	/// The <see cref="global::SshdSharp.Common.Channel.Channel"/> through which the signal was received
+	/// </param>
+	/// <param name="signal">The received <see cref="global::SshdSharp.Server.Signal"/></param>
 	void Signal(global::SshdSharp.Common.Channel.Channel channel, global::SshdSharp.Server.Signal signal);
 
 	public static L ValidateListener<L>(L listener) where L : SignalListener {

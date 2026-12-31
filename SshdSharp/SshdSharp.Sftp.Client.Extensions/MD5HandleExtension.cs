@@ -21,21 +21,18 @@ namespace SshdSharp.Sftp.Client.Extensions;
 using Sharpen;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         - section 9.1.1</A>
- */
 public interface MD5HandleExtension : SftpClientExtension {
-	/*
-	 * @param  handle      The (remote) file {@code Handle}
-	 * @param  offset      The offset to start calculating the hash
-	 * @param  length      The number of data bytes to calculate the hash on - if greater than available, then up to
-	 *                     whatever is available
-	 * @param  quickHash   A quick-hash of the 1st 2048 bytes - ignored if {@code null}/empty
-	 * @return             The hash value if the quick hash matches (or {@code null}/empty), or {@code null}/empty if
-	 *                     the quick hash is provided and it does not match
-	 * @throws IOException If failed to calculate the hash
-	 */
+	/// <param name="handle">The (remote) file <c>Handle</c></param>
+	/// <param name="offset">The offset to start calculating the hash</param>
+	/// <param name="length">
+	/// The number of data bytes to calculate the hash on - if greater than available, then up to
+	///                     whatever is available
+	/// </param>
+	/// <param name="quickHash">A quick-hash of the 1st 2048 bytes - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The hash value if the quick hash matches (or <c>null</c>/empty), or <c>null</c>/empty if
+	///                     the quick hash is provided and it does not match
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to calculate the hash</exception>
 	byte[] GetHash(SftpClient.Handle handle, long offset, long length, byte[] quickHash);
 }

@@ -24,9 +24,6 @@ using AbstractDHKeyExchange = SshdSharp.Common.Kex.Dh.AbstractDHKeyExchange;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractDHClientKeyExchange : AbstractDHKeyExchange, ClientSessionHolder {
 	protected internal AbstractDHClientKeyExchange(global::SshdSharp.Common.Session.Session session) : base(ValidateUtils.CheckInstanceOf<AbstractClientSession>(session, typeof(AbstractClientSession), "Non-AbstractClientSession: %s", session)) {
 	}

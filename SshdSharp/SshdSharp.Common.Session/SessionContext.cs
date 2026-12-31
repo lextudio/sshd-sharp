@@ -32,137 +32,111 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * A &quot;succinct&quot; summary of the most important attributes of an SSH session
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A &quot;succinct&quot; summary of the most important attributes of an SSH session</summary>
 public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, SessionHeartbeatController, AttributeStore, Closeable {
-	/*
-	 * Default prefix expected for the client / server identification string
-	 *
-	 * @see <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2</A>
-	 */
+	/// <summary>Default prefix expected for the client / server identification string</summary>
 	public const string DEFAULT_SSH_VERSION_PREFIX = "SSH-2.0-";
 
-	/*
-	 * Backward compatible special prefix
-	 *
-	 * @see <A HREF="https://tools.ietf.org/html/rfc4253#section-5">RFC 4253 - section 5</A>
-	 */
+	/// <summary>Backward compatible special prefix</summary>
 	public const string FALLBACK_SSH_VERSION_PREFIX = "SSH-1.99-";
 
-	/*
-	 * Maximum number of characters for any single line sent as part of the initial handshake - according to
-	 * <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2</A>:</BR>
-	 *
-	 * <P>
-	 * <CODE>
-	 *      The maximum length of the string is 255 characters,
-	 *      including the Carriage Return and Line Feed.
-	 * </CODE>
-	 * </P>
-	 */
+	/// <summary>
+	/// Maximum number of characters for any single line sent as part of the initial handshake - according to
+	/// RFC 4253 - section 4.2:
+	/// </summary>
+	/// <remarks>
+	/// <c>
+	///      The maximum length of the string is 255 characters,
+	///      including the Carriage Return and Line Feed.
+	/// </c>
+	/// </remarks>
 	public const int MAX_VERSION_LINE_LENGTH = 256;
 
-	/*
-	 * @return A <U>clone</U> of the established session identifier - {@code null} if not yet established
-	 */
+	/// <summary>A clone of the established session identifier - <c>null</c> if not yet established</summary>
+	/// <value>A clone of the established session identifier - <c>null</c> if not yet established</value>
 	byte[] SessionId { get; }
 
-	/*
-	 * Quick indication if this is a server or client session (instead of having to ask {@code instanceof}).
-	 *
-	 * @return {@code true} if this is a server session
-	 */
+	/// <summary>
+	/// Quick indication if this is a server or client session (instead of having to ask <c>instanceof</c>).
+	/// </summary>
+	/// <value><c>true</c> if this is a server session</value>
 	bool IsServerSession { get; }
 
-	/*
-	 * Retrieve the client version for this session.
-	 *
-	 * @return the client version - may be {@code null}/empty if versions not yet exchanged
-	 */
+	/// <summary>Retrieve the client version for this session.</summary>
+	/// <value>the client version - may be <c>null</c>/empty if versions not yet exchanged</value>
 	string ClientVersion { get; }
 
-	/*
-	 * @return An <U>un-modifiable</U> map of the latest KEX client proposal options May be empty if KEX not yet
-	 *         completed or re-keying in progress
-	 * @see    #getKexState()
-	 */
+	/// <summary>
+	/// An un-modifiable map of the latest KEX client proposal options May be empty if KEX not yet
+	///         completed or re-keying in progress
+	/// </summary>
+	/// <value>
+	/// An un-modifiable map of the latest KEX client proposal options May be empty if KEX not yet
+	///         completed or re-keying in progress
+	/// </value>
+	/// <seealso cref="SessionContext.KexState"/>
 	Map<KexProposalOption, string> ClientKexProposals { get; }
 
-	/*
-	 * Retrieve the server version for this session.
-	 *
-	 * @return the server version - may be {@code null}/empty if versions not yet exchanged
-	 */
+	/// <summary>Retrieve the server version for this session.</summary>
+	/// <value>the server version - may be <c>null</c>/empty if versions not yet exchanged</value>
 	string ServerVersion { get; }
 
-	/*
-	 * @return An <U>un-modifiable</U> map of the latest KEX client proposal options. May be empty if KEX not yet
-	 *         completed or re-keying in progress
-	 * @see    #getKexState()
-	 */
+	/// <summary>
+	/// An un-modifiable map of the latest KEX client proposal options. May be empty if KEX not yet
+	///         completed or re-keying in progress
+	/// </summary>
+	/// <value>
+	/// An un-modifiable map of the latest KEX client proposal options. May be empty if KEX not yet
+	///         completed or re-keying in progress
+	/// </value>
+	/// <seealso cref="SessionContext.KexState"/>
 	Map<KexProposalOption, string> ServerKexProposals { get; }
 
 	global::SshdSharp.Common.Kex.KexState KexState { get; }
 
 	Map<KexProposalOption, string> KexNegotiationResult { get; }
 
-	/*
-	 * Retrieve one of the negotiated values during the KEX stage
-	 *
-	 * @param  paramType The request {@link KexProposalOption} value - ignored if {@code null}
-	 * @return           The negotiated parameter value - {@code null} if invalid parameter or no negotiated value.
-	 * @see              #getKexState()
-	 */
+	/// <summary>Retrieve one of the negotiated values during the KEX stage</summary>
+	/// <param name="paramType">The request <see cref="KexProposalOption"/> value - ignored if <c>null</c></param>
+	/// <returns>The negotiated parameter value - <c>null</c> if invalid parameter or no negotiated value.</returns>
+	/// <seealso cref="SessionContext.KexState"/>
 	string GetNegotiatedKexParameter(KexProposalOption paramType);
 
-	/*
-	 * Retrieves current cipher information - <B>Note:</B> may change if key re-exchange executed
-	 *
-	 * @param  incoming If {@code true} then the cipher for the incoming data, otherwise for the outgoing data
-	 * @return          The {@link CipherInformation} - or {@code null} if not negotiated yet.
-	 */
+	/// <summary>Retrieves current cipher information - Note: may change if key re-exchange executed</summary>
+	/// <param name="incoming">If <c>true</c> then the cipher for the incoming data, otherwise for the outgoing data</param>
+	/// <returns>The <see cref="CipherInformation"/> - or <c>null</c> if not negotiated yet.</returns>
 	CipherInformation GetCipherInformation(bool incoming);
 
-	/*
-	 * Retrieves current compression information - <B>Note:</B> may change if key re-exchange executed
-	 *
-	 * @param  incoming If {@code true} then the compression for the incoming data, otherwise for the outgoing data
-	 * @return          The {@link CompressionInformation} - or {@code null} if not negotiated yet.
-	 */
+	/// <summary>Retrieves current compression information - Note: may change if key re-exchange executed</summary>
+	/// <param name="incoming">If <c>true</c> then the compression for the incoming data, otherwise for the outgoing data</param>
+	/// <returns>The <see cref="CompressionInformation"/> - or <c>null</c> if not negotiated yet.</returns>
 	CompressionInformation GetCompressionInformation(bool incoming);
 
-	/*
-	 * Retrieves current MAC information - <B>Note:</B> may change if key re-exchange executed
-	 *
-	 * @param  incoming If {@code true} then the MAC for the incoming data, otherwise for the outgoing data
-	 * @return          The {@link MacInformation} - or {@code null} if not negotiated yet.
-	 */
+	/// <summary>Retrieves current MAC information - Note: may change if key re-exchange executed</summary>
+	/// <param name="incoming">If <c>true</c> then the MAC for the incoming data, otherwise for the outgoing data</param>
+	/// <returns>The <see cref="MacInformation"/> - or <c>null</c> if not negotiated yet.</returns>
 	MacInformation GetMacInformation(bool incoming);
 
-	/*
-	 * @return {@code true} if session has successfully completed the authentication phase
-	 */
+	/// <summary><c>true</c> if session has successfully completed the authentication phase</summary>
+	/// <value><c>true</c> if session has successfully completed the authentication phase</value>
 	bool IsAuthenticated { get; }
 
-	/*
-	 * @param  version The reported client/server version
-	 * @return         {@code true} if version not empty and starts with either {@value #DEFAULT_SSH_VERSION_PREFIX} or
-	 *                 {@value #FALLBACK_SSH_VERSION_PREFIX}
-	 */
+	/// <param name="version">The reported client/server version</param>
+	/// <returns>
+	/// <c>true</c> if version not empty and starts with either <c>#DEFAULT_SSH_VERSION_PREFIX</c> or
+	///                 <c>#FALLBACK_SSH_VERSION_PREFIX</c>
+	/// </returns>
 	public static bool IsValidVersionPrefix(string version) {
 		return GenericUtils.IsNotEmpty(Strings.Chars(version)) && (version.StartsWithOrdinal(SessionContext.DEFAULT_SSH_VERSION_PREFIX) || version.StartsWithOrdinal(SessionContext.FALLBACK_SSH_VERSION_PREFIX));
 	}
 
-	/*
-	 * @param  session The {@link SessionContext} to be examined
-	 * @return         {@code true} if the context is not {@code null} and the ciphers have been established to anything
-	 *                 other than &quot;none&quot;.
-	 * @see            #getNegotiatedKexParameter(KexProposalOption) getNegotiatedKexParameter
-	 * @see            KexProposalOption#CIPHER_PROPOSALS CIPHER_PROPOSALS
-	 */
+	/// <param name="session">The <see cref="SessionContext"/> to be examined</param>
+	/// <returns>
+	/// <c>true</c> if the context is not <c>null</c> and the ciphers have been established to anything
+	///                 other than &quot;none&quot;.
+	/// </returns>
+	/// <seealso cref="SessionContext.GetNegotiatedKexParameter"/>
+	/// <seealso cref="KexProposalOption.CIPHER_PROPOSALS"/>
 	public static bool IsSecureSessionTransport(SessionContext session) {
 		if (session == null) {
 			return false;
@@ -176,13 +150,13 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 		return true;
 	}
 
-	/*
-	 * @param  session The {@link SessionContext} to be examined
-	 * @return         {@code true} if the context is not {@code null} and the MAC(s) used to verify packet integrity
-	 *                 have been established.
-	 * @see            #getNegotiatedKexParameter(KexProposalOption) getNegotiatedKexParameter
-	 * @see            KexProposalOption#MAC_PROPOSALS MAC_PROPOSALS
-	 */
+	/// <param name="session">The <see cref="SessionContext"/> to be examined</param>
+	/// <returns>
+	/// <c>true</c> if the context is not <c>null</c> and the MAC(s) used to verify packet integrity
+	///                 have been established.
+	/// </returns>
+	/// <seealso cref="SessionContext.GetNegotiatedKexParameter"/>
+	/// <seealso cref="KexProposalOption.MAC_PROPOSALS"/>
 	public static bool IsDataIntegrityTransport(SessionContext session) {
 		if (session == null) {
 			return false;

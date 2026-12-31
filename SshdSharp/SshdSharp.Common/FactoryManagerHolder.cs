@@ -20,13 +20,9 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface FactoryManagerHolder {
-	/*
-	 * @return The currently associated {@link FactoryManager}
-	 */
+	/// <summary>The currently associated <see cref="global::SshdSharp.Common.FactoryManager"/></summary>
+	/// <value>The currently associated <see cref="global::SshdSharp.Common.FactoryManager"/></value>
 	global::SshdSharp.Common.FactoryManager FactoryManager { get; }
 }
 

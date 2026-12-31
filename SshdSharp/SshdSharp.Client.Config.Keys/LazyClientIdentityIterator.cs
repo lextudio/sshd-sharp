@@ -21,13 +21,11 @@ namespace SshdSharp.Client.Config.Keys;
 using Sharpen;
 using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
 
-/*
- * Wraps several {@link ClientIdentityProvider} into a {@link KeyPair} {@link Iterator} that invokes each provider
- * &quot;lazily&quot; - i.e., only when {@link Iterator#hasNext()} is invoked. This prevents password protected private
- * keys to be decrypted until they are actually needed.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Wraps several <see cref="ClientIdentityProvider"/> into a <c>KeyPair</c> <c>Iterator</c> that invokes each provider
+/// &quot;lazily&quot; - i.e., only when <c>Iterator.hasNext()</c> is invoked. This prevents password protected private
+/// keys to be decrypted until they are actually needed.
+/// </summary>
 public class LazyClientIdentityIterator : Iterator<KeyPair> {
 	protected internal bool finished;
 
@@ -41,14 +39,16 @@ public class LazyClientIdentityIterator : Iterator<KeyPair> {
 
 	private readonly Predicate<KeyPair> filter;
 
-	/*
-	 * @param providers   The providers - ignored if {@code null}
-	 * @param kpExtractor The (never {@code null}) extractor of the {@link KeyPair} from the
-	 *                    {@link ClientIdentityProvider} argument. If returned pair is {@code null} then next provider
-	 *                    is queried.
-	 * @param filter      Any further filter to apply on (non-{@code null}) key pairs before returning it as the
-	 *                    {@link Iterator#next()} result.
-	 */
+	/// <param name="providers">The providers - ignored if <c>null</c></param>
+	/// <param name="kpExtractor">
+	/// The (never <c>null</c>) extractor of the <c>KeyPair</c> from the
+	///                    <see cref="ClientIdentityProvider"/> argument. If returned pair is <c>null</c> then next provider
+	///                    is queried.
+	/// </param>
+	/// <param name="filter">
+	/// Any further filter to apply on (non-<c>null</c>) key pairs before returning it as the
+	///                    <c>Iterator.next()</c> result.
+	/// </param>
 	public LazyClientIdentityIterator(Iterator<ClientIdentityProvider> providers, Function<ClientIdentityProvider, Iterable<KeyPair>> kpExtractor, Predicate<KeyPair> filter) {
 		this.providers = providers;
 		this.kpExtractor = Objects.RequireNonNull<Function<ClientIdentityProvider, Iterable<KeyPair>>>(kpExtractor, "No key pair extractor provided");

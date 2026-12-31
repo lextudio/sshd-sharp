@@ -26,12 +26,10 @@ using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * Issue a &quot;keyboard-interactive&quot; command according to
- * <A HREF="https://tools.ietf.org/html/rfc4256">RFC4256</A>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Issue a &quot;keyboard-interactive&quot; command according to
+/// RFC4256
+/// </summary>
 public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	public const string NAME = "keyboard-interactive";
 

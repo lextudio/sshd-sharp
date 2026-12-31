@@ -31,17 +31,14 @@ using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class BCryptKdfOptions : OpenSSHKdfOptions {
 	public const string NAME = "bcrypt";
 
-	/*
-	 * Various discussions on the net seem to indicate that 64 is the value at which many computers seem to slow down
-	 * noticeably, so we are rather generous here. The default value (unless overridden by the {@code -a} parameter to
-	 * the {@code ssh-keygen} command) is usually 16.
-	 */
+	/// <summary>
+	/// Various discussions on the net seem to indicate that 64 is the value at which many computers seem to slow down
+	/// noticeably, so we are rather generous here. The default value (unless overridden by the <c>-a</c> parameter to
+	/// the <c>ssh-keygen</c> command) is usually 16.
+	/// </summary>
 	public const int DEFAULT_MAX_ROUNDS = 0xFF;
 
 	private static readonly AtomicInteger MAX_ROUNDS_HOLDER = new AtomicInteger(DEFAULT_MAX_ROUNDS);

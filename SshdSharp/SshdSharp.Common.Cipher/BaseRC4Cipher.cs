@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Cipher;
 using Sharpen;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class BaseRC4Cipher : BaseCipher {
 	public const int SKIP_SIZE = 1536;
 

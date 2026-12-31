@@ -38,6 +38,7 @@ using DefaultKeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.D
 using DefaultServerKexExtensionHandler = SshdSharp.Common.Kex.Extension.DefaultServerKexExtensionHandler;
 using DirectTcpipFactory = SshdSharp.Server.Forward.DirectTcpipFactory;
 using KeepAliveHandler = SshdSharp.Common.Global.KeepAliveHandler;
+using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using KeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator;
 using NoMoreSessionsHandler = SshdSharp.Server.Global.NoMoreSessionsHandler;
@@ -45,9 +46,7 @@ using OpenSshHostKeysHandler = SshdSharp.Server.Global.OpenSshHostKeysHandler;
 using Signature = SshdSharp.Common.Signature.Signature;
 using TcpipForwardHandler = SshdSharp.Server.Global.TcpipForwardHandler;
 
-/*
- * SshServer builder
- */
+/// <summary>SshServer builder</summary>
 public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, ServerBuilder> {
 	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXServer.NewFactory(factory) : DHGServer.NewFactory(factory));
 
@@ -63,14 +62,14 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 
 	public static readonly global::SshdSharp.Common.Kex.Extension.KexExtensionHandler DEFAULT_KEX_EXTENSION_HANDLER = DefaultServerKexExtensionHandler.INSTANCE;
 
-	/*
-	 * Default list of ciphers for a server. This excludes the AES-CBC ciphers -- OpenSSH has stopped proposing them by
-	 * default in 2014 (and removed them from the client proposal in 2017, too). CBC is susceptible to padding oracle
-	 * attacks and other attacks and is thus not recommended anymore.
-	 * <p>
-	 * For clients, we do still include the CBC modes to better support connecting with legacy servers.
-	 * </p>
-	 */
+	/// <summary>
+	/// Default list of ciphers for a server. This excludes the AES-CBC ciphers -- OpenSSH has stopped proposing them by
+	/// default in 2014 (and removed them from the client proposal in 2017, too). CBC is susceptible to padding oracle
+	/// attacks and other attacks and is thus not recommended anymore.
+	/// </summary>
+	/// <remarks>
+	/// For clients, we do still include the CBC modes to better support connecting with legacy servers.
+	/// </remarks>
 	public static readonly List<BuiltinCiphers> DEFAULT_SERVER_CIPHERS_PREFERENCE = Collections.UnmodifiableList<BuiltinCiphers>(Arrays.AsList<BuiltinCiphers>(BuiltinCiphers.cc20p1305_openssh, BuiltinCiphers.aes128ctr, BuiltinCiphers.aes192ctr, BuiltinCiphers.aes256ctr, BuiltinCiphers.aes128gcm, BuiltinCiphers.aes256gcm));
 
 	protected internal global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator pubkeyAuthenticator;
@@ -142,16 +141,18 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 		return new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<CompressionFactory>(ignoreUnsupported, DEFAULT_COMPRESSION_FACTORIES)));
 	}
 
-	/*
-	 * @param  ignoreUnsupported If {@code true} then all the default key exchanges are included, regardless of whether
-	 *                           they are currently supported by the JCE. Otherwise, only the supported ones out of the
-	 *                           list are included
-	 * @return                   A {@link List} of the default {@link NamedFactory} instances of the
-	 *                           {@link KeyExchange}s according to the preference order defined by
-	 *                           {@link #DEFAULT_KEX_PREFERENCE}. <B>Note:</B> the list may be filtered to exclude
-	 *                           unsupported JCE key exchanges according to the <tt>ignoreUnsupported</tt> parameter
-	 * @see                      org.apache.sshd.common.kex.BuiltinDHFactories#isSupported()
-	 */
+	/// <param name="ignoreUnsupported">
+	/// If <c>true</c> then all the default key exchanges are included, regardless of whether
+	///                           they are currently supported by the JCE. Otherwise, only the supported ones out of the
+	///                           list are included
+	/// </param>
+	/// <returns>
+	/// A <c>List</c> of the default <see cref="global::SshdSharp.Common.NamedFactory{T}"/> instances of the
+	///                           <see cref="KeyExchange"/>s according to the preference order defined by
+	///                           <see cref="global::SshdSharp.Common.BaseBuilder.DEFAULT_KEX_PREFERENCE"/>. Note: the list may be filtered to exclude
+	///                           unsupported JCE key exchanges according to the <c>ignoreUnsupported</c> parameter
+	/// </returns>
+	/// <seealso cref="BuiltinDHFactories.IsSupported"/>
 	public static List<KeyExchangeFactory> SetUpDefaultKeyExchanges(bool ignoreUnsupported) {
 		return global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<BuiltinDHFactories, KeyExchangeFactory>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DEFAULT_KEX_PREFERENCE, DH2KEX);
 	}

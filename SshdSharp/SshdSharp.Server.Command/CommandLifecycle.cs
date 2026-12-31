@@ -22,31 +22,25 @@ using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using Environment = SshdSharp.Server.Environment;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface CommandLifecycle {
-	/*
-	 * Starts the command execution. All streams must have been set <U>before</U> calling this method. The command
-	 * should implement {@link java.lang.Runnable}, and this method should spawn a new thread like:
-	 *
-	 * <pre>
-	 * {@code
-	 * Thread(this).start();
-	 * }
-	 * </pre>
-	 *
-	 * @param  channel     The {@link ChannelSession} through which the command has been received
-	 * @param  env         The {@link Environment}
-	 * @throws IOException If failed to start
-	 */
+	/// <summary>
+	/// Starts the command execution. All streams must have been set before calling this method. The command
+	/// should implement <c>java.lang.Runnable</c>, and this method should spawn a new thread like:
+	/// </summary>
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
+	/// <param name="env">The <see cref="Environment"/></param>
+	/// <exception cref="System.IO.IOException">If failed to start</exception>
+	/// <remarks>
+	/// <code>
+	/// Thread(this).start();
+	/// </code>
+	/// </remarks>
 	void Start(ChannelSession channel, Environment env);
 
-	/*
-	 * This method is called by the SSH server to destroy the command because the client has disconnected somehow.
-	 *
-	 * @param  channel   The {@link ChannelSession} through which the command has been received
-	 * @throws Exception if failed to destroy
-	 */
+	/// <summary>
+	/// This method is called by the SSH server to destroy the command because the client has disconnected somehow.
+	/// </summary>
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
+	/// <exception cref="System.Exception">if failed to destroy</exception>
 	void Destroy(ChannelSession channel);
 }

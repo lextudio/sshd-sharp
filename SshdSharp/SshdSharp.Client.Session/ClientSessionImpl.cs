@@ -31,30 +31,24 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * The default implementation of a {@link ClientSession}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>The default implementation of a <see cref="ClientSession"/></summary>
 public class ClientSessionImpl : AbstractClientSession {
-	/*
-	 * The authentication future created by the last call to {@link #auth()}; {@code null} before the first call to
-	 * {@link #auth()}.
-	 *
-	 * Volatile because of unsynchronized access in {@link #updateCurrentSessionState(Collection)}.
-	 */
+	/// <summary>
+	/// The authentication future created by the last call to <see cref="ClientSessionImpl.Auth"/>; <c>null</c> before the first call to
+	/// <see cref="ClientSessionImpl.Auth"/>.
+	///
+	/// Volatile because of unsynchronized access in <see cref="ClientSessionImpl.UpdateCurrentSessionState"/>.
+	/// </summary>
 	private volatile AuthFuture authFuture;
 
 	private readonly AtomicReference<System.Exception> beforeAuthErrorHolder = new AtomicReference<System.Exception>();
 
-	/* Also guards setting an earlyError and the authFuture together. */
+	/// <summary>Also guards setting an earlyError and the authFuture together.</summary>
 	private readonly AtomicReference<System.Exception> authErrorHolder = new AtomicReference<System.Exception>();
 
 	private readonly AtomicBoolean initialServiceRequestSent = new AtomicBoolean();
 
-	/*
-	 * For clients to store their own metadata
-	 */
+	/// <summary>For clients to store their own metadata</summary>
 	private Map<object, object> metadataMap = new HashMap<object, object>();
 
 	public ClientSessionImpl(ClientFactoryManager client, global::SshdSharp.Common.Io.IoSession ioSession) : base(client, ioSession) {
@@ -310,9 +304,7 @@ public class ClientSessionImpl : AbstractClientSession {
 		return id;
 	}
 
-	/*
-	 * Encapsulates and protects against concurrent access the service switching.
-	 */
+	/// <summary>Encapsulates and protects against concurrent access the service switching.</summary>
 	internal class Services : CurrentService {
 		internal string nextName;
 

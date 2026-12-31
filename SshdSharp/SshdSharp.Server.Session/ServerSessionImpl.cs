@@ -23,11 +23,7 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
 
-/*
- * The default implementation for a {@link ServerSession}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>The default implementation for a <see cref="ServerSession"/></summary>
 public class ServerSessionImpl : AbstractServerSession {
 	public ServerSessionImpl(ServerFactoryManager server, global::SshdSharp.Common.Io.IoSession ioSession) : base(server, ioSession) {
 	}

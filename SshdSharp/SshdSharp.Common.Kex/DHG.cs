@@ -22,11 +22,7 @@ using Sharpen;
 using Digest = SshdSharp.Common.Digest.Digest;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/*
- * Diffie-Hellman key generator.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Diffie-Hellman key generator.</summary>
 public class DHG : AbstractDH {
 	public const string KEX_TYPE = "DH";
 

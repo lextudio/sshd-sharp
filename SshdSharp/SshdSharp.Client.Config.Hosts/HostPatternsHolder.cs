@@ -23,39 +23,28 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class HostPatternsHolder {
-	/*
-	 * Used in a host pattern to denote zero or more consecutive characters
-	 */
+	/// <summary>Used in a host pattern to denote zero or more consecutive characters</summary>
 	public const char WILDCARD_PATTERN = '*';
 
 	public static readonly string ALL_HOSTS_PATTERN = Strings.ValueOf(WILDCARD_PATTERN);
 
-	/*
-	 * Used in a host pattern to denote any <U>one</U> character
-	 */
+	/// <summary>Used in a host pattern to denote any one character</summary>
 	public const char SINGLE_CHAR_PATTERN = '?';
 
-	/*
-	 * Used to negate a host pattern
-	 */
+	/// <summary>Used to negate a host pattern</summary>
 	public const char NEGATION_CHAR_PATTERN = '!';
 
-	/*
-	 * The available pattern characters
-	 */
+	/// <summary>The available pattern characters</summary>
 	public static readonly string PATTERN_CHARS = Strings.New(new char[] { WILDCARD_PATTERN, SINGLE_CHAR_PATTERN, NEGATION_CHAR_PATTERN });
 
-	/* Port value separator if non-standard port pattern used */
+	/// <summary>Port value separator if non-standard port pattern used</summary>
 	public const char PORT_VALUE_DELIMITER = ':';
 
-	/* Non-standard port specification host pattern enclosure start delimiter */
+	/// <summary>Non-standard port specification host pattern enclosure start delimiter</summary>
 	public const char NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM = '[';
 
-	/* Non-standard port specification host pattern enclosure end delimiter */
+	/// <summary>Non-standard port specification host pattern enclosure end delimiter</summary>
 	public const char NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM = ']';
 
 	private Collection<HostPatternValue> patterns = new LinkedList<HostPatternValue>();
@@ -72,25 +61,20 @@ public abstract class HostPatternsHolder {
 		}
 	}
 
-	/*
-	 * Checks if a given host name / address matches the entry's host pattern(s)
-	 *
-	 * @param  host The host name / address - ignored if {@code null}/empty
-	 * @param  port The connection port
-	 * @return      {@code true} if the name / address matches the pattern(s)
-	 * @see         #isHostMatch(String, Pattern)
-	 */
+	/// <summary>Checks if a given host name / address matches the entry's host pattern(s)</summary>
+	/// <param name="host">The host name / address - ignored if <c>null</c>/empty</param>
+	/// <param name="port">The connection port</param>
+	/// <returns><c>true</c> if the name / address matches the pattern(s)</returns>
+	/// <seealso cref="HostPatternsHolder.IsHostMatch"/>
 	public virtual bool IsHostMatch(string host, int port) {
 		return IsHostMatch(host, port, Patterns);
 	}
 
-	/*
-	 * @param  pattern The pattern to check - ignored if {@code null}/empty
-	 * @return         {@code true} if the pattern is not empty and contains no wildcard characters
-	 * @see            #WILDCARD_PATTERN
-	 * @see            #SINGLE_CHAR_PATTERN
-	 * @see            #SINGLE_CHAR_PATTERN
-	 */
+	/// <param name="pattern">The pattern to check - ignored if <c>null</c>/empty</param>
+	/// <returns><c>true</c> if the pattern is not empty and contains no wildcard characters</returns>
+	/// <seealso cref="HostPatternsHolder.WILDCARD_PATTERN"/>
+	/// <seealso cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/>
+	/// <seealso cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/>
 	public static bool IsSpecificHostPattern(string pattern) {
 		if (GenericUtils.IsEmpty(Strings.Chars(pattern))) {
 			return false;
@@ -137,22 +121,21 @@ public abstract class HostPatternsHolder {
 		return matchFound;
 	}
 
-	/*
-	 * @param  port1 1st port value - if non-positive then assumed to be {@link SshConstants#DEFAULT_PORT DEFAULT_PORT}
-	 * @param  port2 2nd port value - if non-positive then assumed to be {@link SshConstants#DEFAULT_PORT DEFAULT_PORT}
-	 * @return       {@code true} if ports are effectively equal
-	 */
+	/// <param name="port1">
+	/// 1st port value - if non-positive then assumed to be <see cref="SshConstants.DEFAULT_PORT">DEFAULT_PORT</see>
+	/// </param>
+	/// <param name="port2">
+	/// 2nd port value - if non-positive then assumed to be <see cref="SshConstants.DEFAULT_PORT">DEFAULT_PORT</see>
+	/// </param>
+	/// <returns><c>true</c> if ports are effectively equal</returns>
 	public static bool IsPortMatch(int port1, int port2) {
 		return SshConstants.TO_EFFECTIVE_PORT.ApplyAsInt(port1) == SshConstants.TO_EFFECTIVE_PORT.ApplyAsInt(port2);
 	}
 
-	/*
-	 * Checks if a given host name / address matches a host pattern
-	 *
-	 * @param  host    The host name / address - ignored if {@code null}/empty
-	 * @param  pattern The host {@link Pattern} - ignored if {@code null}
-	 * @return         {@code true} if the name / address matches the pattern
-	 */
+	/// <summary>Checks if a given host name / address matches a host pattern</summary>
+	/// <param name="host">The host name / address - ignored if <c>null</c>/empty</param>
+	/// <param name="pattern">The host <c>Pattern</c> - ignored if <c>null</c></param>
+	/// <returns><c>true</c> if the name / address matches the pattern</returns>
 	public static bool IsHostMatch(string host, Pattern pattern) {
 		if (GenericUtils.IsEmpty(Strings.Chars(host)) || (pattern == null)) {
 			return false;
@@ -176,19 +159,20 @@ public abstract class HostPatternsHolder {
 		return result;
 	}
 
-	/*
-	 * Converts a host pattern string to a regular expression matcher. <B>Note:</B> pattern matching is <U>case
-	 * insensitive</U>
-	 *
-	 * @param  patternString The original pattern string - ignored if {@code null}/empty
-	 * @return               The regular expression matcher {@link Pattern} and the indication whether it is a negating
-	 *                       pattern or not - {@code null} if no original string
-	 * @see                  #NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM
-	 * @see                  #NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM
-	 * @see                  #WILDCARD_PATTERN
-	 * @see                  #SINGLE_CHAR_PATTERN
-	 * @see                  #NEGATION_CHAR_PATTERN
-	 */
+	/// <summary>
+	/// Converts a host pattern string to a regular expression matcher. Note: pattern matching is case
+	/// insensitive
+	/// </summary>
+	/// <param name="patternString">The original pattern string - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The regular expression matcher <c>Pattern</c> and the indication whether it is a negating
+	///                       pattern or not - <c>null</c> if no original string
+	/// </returns>
+	/// <seealso cref="HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM"/>
+	/// <seealso cref="HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM"/>
+	/// <seealso cref="HostPatternsHolder.WILDCARD_PATTERN"/>
+	/// <seealso cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/>
+	/// <seealso cref="HostPatternsHolder.NEGATION_CHAR_PATTERN"/>
 	public static HostPatternValue ToPattern(CharSequence patternString) {
 		string pattern = GenericUtils.ReplaceWhitespaceAndTrim(Objects.ToString(patternString, null));
 		if (GenericUtils.IsEmpty(Strings.Chars(pattern))) {
@@ -237,24 +221,23 @@ public abstract class HostPatternsHolder {
 		return new HostPatternValue(Pattern.Compile(sb.ToString(), Pattern.CASE_INSENSITIVE), port, negated);
 	}
 
-	/*
-	 * Checks if the given character is valid for a host pattern. Valid characters are:
-	 * <UL>
-	 * <LI>A-Z</LI>
-	 * <LI>a-z</LI>
-	 * <LI>0-9</LI>
-	 * <LI>Underscore (_)</LI>
-	 * <LI>Hyphen (-)</LI>
-	 * <LI>Dot (.)</LI>
-	 * <LI>Colon (:)</LI>
-	 * <LI>Percent (%) for scoped ipv6</LI>
-	 * <LI>The {@link #WILDCARD_PATTERN}</LI>
-	 * <LI>The {@link #SINGLE_CHAR_PATTERN}</LI>
-	 * </UL>
-	 *
-	 * @param  ch The character to validate
-	 * @return    {@code true} if valid pattern character
-	 */
+	/// <summary>Checks if the given character is valid for a host pattern. Valid characters are:</summary>
+	/// <param name="ch">The character to validate</param>
+	/// <returns><c>true</c> if valid pattern character</returns>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>A-Z</description></item>
+	/// <item><description>a-z</description></item>
+	/// <item><description>0-9</description></item>
+	/// <item><description>Underscore (_)</description></item>
+	/// <item><description>Hyphen (-)</description></item>
+	/// <item><description>Dot (.)</description></item>
+	/// <item><description>Colon (:)</description></item>
+	/// <item><description>Percent (%) for scoped ipv6</description></item>
+	/// <item><description>The <see cref="HostPatternsHolder.WILDCARD_PATTERN"/></description></item>
+	/// <item><description>The <see cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/></description></item>
+	/// </list>
+	/// </remarks>
 	public static bool IsValidPatternChar(char ch) {
 		if ((ch <= ' ') || (ch >= 0x7E)) {
 			return false;

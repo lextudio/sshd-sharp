@@ -20,10 +20,7 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-/*
- * @param  <S> Type of {@link Session} being held
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="S">Type of <see cref="Session"/> being held</typeparam>
 public interface SessionHolder<out S> : SessionContextHolder where S : global::SshdSharp.Common.Session.Session {
 	global::SshdSharp.Common.Session.SessionContext SessionContext => Session;
 

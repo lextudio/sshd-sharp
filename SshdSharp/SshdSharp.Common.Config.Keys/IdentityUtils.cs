@@ -28,20 +28,15 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class IdentityUtils {
 	private IdentityUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @param  prefix The file name prefix - ignored if {@code null}/empty
-	 * @param  type   The identity type - ignored if {@code null}/empty
-	 * @param  suffix The file name suffix - ignored if {@code null}/empty
-	 * @return        The identity file name or {@code null} if no name
-	 */
+	/// <param name="prefix">The file name prefix - ignored if <c>null</c>/empty</param>
+	/// <param name="type">The identity type - ignored if <c>null</c>/empty</param>
+	/// <param name="suffix">The file name suffix - ignored if <c>null</c>/empty</param>
+	/// <returns>The identity file name or <c>null</c> if no name</returns>
 	public static string GetIdentityFileName(string prefix, string type, string suffix) {
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			return null;
@@ -51,14 +46,16 @@ public sealed class IdentityUtils {
 		}
 	}
 
-	/*
-	 * @param  ids           A {@link Map} of the loaded identities where key=the identity type, value=the matching
-	 *                       {@link KeyPair} - ignored if {@code null}/empty
-	 * @param  supportedOnly If {@code true} then ignore identities that are not supported internally
-	 * @return               A {@link KeyPair} for the identities - {@code null} if no identities available (e.g., after
-	 *                       filtering unsupported ones)
-	 * @see                  BuiltinIdentities
-	 */
+	/// <param name="ids">
+	/// A <c>Map</c> of the loaded identities where key=the identity type, value=the matching
+	///                       <c>KeyPair</c> - ignored if <c>null</c>/empty
+	/// </param>
+	/// <param name="supportedOnly">If <c>true</c> then ignore identities that are not supported internally</param>
+	/// <returns>
+	/// A <c>KeyPair</c> for the identities - <c>null</c> if no identities available (e.g., after
+	///                       filtering unsupported ones)
+	/// </returns>
+	/// <seealso cref="BuiltinIdentities"/>
 	public static KeyPairProvider CreateKeyPairProvider(Map<string, KeyPair> ids, bool supportedOnly) {
 		if (MapEntryUtils.IsEmpty(ids)) {
 			return null;
@@ -90,21 +87,27 @@ public sealed class IdentityUtils {
 		}
 	}
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  paths                    A {@link Map} of the identities where key=identity type (case
-	 *                                  <U>insensitive</U>), value=the {@link Path} of file with the identity key
-	 * @param  provider                 A {@link FilePasswordProvider} - may be {@code null} if the loaded keys are
-	 *                                  <U>guaranteed</U> not to be encrypted. The argument to
-	 *                                  {@code FilePasswordProvider#getPassword} is the path of the file whose key is to
-	 *                                  be loaded
-	 * @param  options                  The {@link OpenOption}s to use when reading the key data
-	 * @return                          A {@link NavigableMap} of the identities where key=identity type (case
-	 *                                  <U>insensitive</U>), value=the {@link KeyPair} of the identity
-	 * @throws IOException              If failed to access the file system
-	 * @throws GeneralSecurityException If failed to load the keys
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="paths">
+	/// A <c>Map</c> of the identities where key=identity type (case
+	///                                  insensitive), value=the <c>Path</c> of file with the identity key
+	/// </param>
+	/// <param name="provider">
+	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	///                                  guaranteed not to be encrypted. The argument to
+	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
+	///                                  be loaded
+	/// </param>
+	/// <param name="options">The <c>OpenOption</c>s to use when reading the key data</param>
+	/// <returns>
+	/// A <c>NavigableMap</c> of the identities where key=identity type (case
+	///                                  insensitive), value=the <c>KeyPair</c> of the identity
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static NavigableMap<string, KeyPair> LoadIdentities<T0_>(SessionContext session, Map<string, T0_> paths, FilePasswordProvider provider, params OpenOption[] options) where T0_ : Path {
 		if (MapEntryUtils.IsEmpty(paths)) {
 			return Collections.EmptyNavigableMap<string, KeyPair>();

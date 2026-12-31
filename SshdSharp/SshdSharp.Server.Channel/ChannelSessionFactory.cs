@@ -23,9 +23,6 @@ using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ChannelSessionFactory : ChannelFactory {
 	public static readonly ChannelSessionFactory INSTANCE = new ChannelSessionFactory();
 

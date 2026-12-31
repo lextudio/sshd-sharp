@@ -27,9 +27,6 @@ using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class Nio2Acceptor : Nio2Service, IoAcceptor {
 	protected internal readonly Map<SocketAddress, AsynchronousServerSocketChannel> channels = new ConcurrentHashMap<SocketAddress, AsynchronousServerSocketChannel>();
 

@@ -21,40 +21,29 @@ namespace SshdSharp.Sftp.Client;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface RawSftpClient {
-	/*
-	 * @param  cmd         Command to send - <B>Note:</B> only lower 8-bits are used
-	 * @param  buffer      The {@link Buffer} containing the command data
-	 * @return             The assigned request id
-	 * @throws IOException if failed to send command
-	 */
+	/// <param name="cmd">Command to send - Note: only lower 8-bits are used</param>
+	/// <param name="buffer">The <see cref="Buffer"/> containing the command data</param>
+	/// <returns>The assigned request id</returns>
+	/// <exception cref="System.IO.IOException">if failed to send command</exception>
 	int Send(int cmd, Buffer buffer);
 
 	SftpMessage Write(int cmd, Buffer buffer);
 
-	/*
-	 * @param  id          The expected request id
-	 * @return             The received response {@link Buffer} containing the request id
-	 * @throws IOException If connection closed or interrupted
-	 */
+	/// <param name="id">The expected request id</param>
+	/// <returns>The received response <see cref="Buffer"/> containing the request id</returns>
+	/// <exception cref="System.IO.IOException">If connection closed or interrupted</exception>
 	Buffer Receive(int id);
 
-	/*
-	 * @param  id          The expected request id
-	 * @param  timeout     The amount of time to wait for the response
-	 * @return             The received response {@link Buffer} containing the request id
-	 * @throws IOException If connection closed or interrupted
-	 */
+	/// <param name="id">The expected request id</param>
+	/// <param name="timeout">The amount of time to wait for the response</param>
+	/// <returns>The received response <see cref="Buffer"/> containing the request id</returns>
+	/// <exception cref="System.IO.IOException">If connection closed or interrupted</exception>
 	Buffer Receive(int id, long timeout);
 
-	/*
-	 * @param  id          The expected request id
-	 * @param  timeout     The amount of time to wait for the response
-	 * @return             The received response {@link Buffer} containing the request id
-	 * @throws IOException If connection closed or interrupted
-	 */
+	/// <param name="id">The expected request id</param>
+	/// <param name="timeout">The amount of time to wait for the response</param>
+	/// <returns>The received response <see cref="Buffer"/> containing the request id</returns>
+	/// <exception cref="System.IO.IOException">If connection closed or interrupted</exception>
 	Buffer Receive(int id, Duration timeout);
 }

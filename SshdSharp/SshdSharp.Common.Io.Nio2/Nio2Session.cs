@@ -32,9 +32,6 @@ using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class Nio2Session : AbstractCloseable, IoSession {
 	public const int DEFAULT_READBUF_SIZE = 32 * 1024;
 
@@ -129,9 +126,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	public virtual global::SshdSharp.Common.Io.IoHandler IoHandler => ioHandler;
 
-	/*
-	 * Intended for tests simulating a sudden connection drop only! Do not call otherwise.
-	 */
+	/// <summary>Intended for tests simulating a sudden connection drop only! Do not call otherwise.</summary>
 	public virtual void Suspend() {
 		// Invoked reflectively in org.apache.sshd.client.ClientTest
 		AsynchronousSocketChannel socket = Socket;

@@ -26,15 +26,12 @@ using NoCloseReader = SshdSharp.Common.Util.Io.Input.NoCloseReader;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Represents an entry in the user's {@code authorized_keys} file according to the
- * <A HREF="http://en.wikibooks.org/wiki/OpenSSH/Client_Configuration_Files#.7E.2F.ssh.2Fauthorized_keys">OpenSSH
- * format</A>. <B>Note:</B> {@code equals/hashCode} check only the key type and data - the comment and/or login options
- * are not considered part of equality
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT">sshd(8) - AUTHORIZED_KEYS_FILE_FORMAT</A>
- */
+/// <summary>
+/// Represents an entry in the user's <c>authorized_keys</c> file according to the
+/// OpenSSH
+/// format. Note: <c>equals/hashCode</c> check only the key type and data - the comment and/or login options
+/// are not considered part of equality
+/// </summary>
 public class AuthorizedKeyEntry : PublicKeyEntry {
 	public const char BOOLEAN_OPTION_NEGATION_INDICATOR = '!';
 
@@ -69,19 +66,23 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		}
 	}
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  fallbackResolver         The {@link PublicKeyEntryResolver} to consult if none of the built-in ones can
-	 *                                  be used. If {@code null} and no built-in resolver can be used then an
-	 *                                  {@link InvalidKeySpecException} is thrown.
-	 * @return                          The resolved {@link PublicKey} - or {@code null} if could not be resolved.
-	 *                                  <B>Note:</B> may be called only after key type and data bytes have been set or
-	 *                                  exception(s) may be thrown
-	 * @throws IOException              If failed to decode the key
-	 * @throws GeneralSecurityException If failed to generate the key
-	 * @see                             PublicKeyEntry#resolvePublicKey(SessionContext, Map, PublicKeyEntryResolver)
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="fallbackResolver">
+	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
+	///                                  <c>InvalidKeySpecException</c> is thrown.
+	/// </param>
+	/// <returns>
+	/// The resolved <c>PublicKey</c> - or <c>null</c> if could not be resolved.
+	///                                  Note: may be called only after key type and data bytes have been set or
+	///                                  exception(s) may be thrown
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
+	/// <seealso cref="PublicKeyEntry.ResolvePublicKey"/>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	public virtual PublicKey ResolvePublicKey(SessionContext session, PublicKeyEntryResolver fallbackResolver) {
 		return ResolvePublicKey(session, LoginOptions, fallbackResolver);
 	}
@@ -134,14 +135,11 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		return (MapEntryUtils.IsEmpty(ko) ? "" : ko.ToString() + " ") + entry + (GenericUtils.IsEmpty(Strings.Chars(kc)) ? "" : " " + kc);
 	}
 
-	/*
-	 * Reads read the contents of an {@code authorized_keys} file
-	 *
-	 * @param  url         The {@link URL} to read from
-	 * @return             A {@link List} of all the {@link AuthorizedKeyEntry}-ies found there
-	 * @throws IOException If failed to read or parse the entries
-	 * @see                #readAuthorizedKeys(InputStream, boolean)
-	 */
+	/// <summary>Reads read the contents of an <c>authorized_keys</c> file</summary>
+	/// <param name="url">The <c>URL</c> to read from</param>
+	/// <returns>A <c>List</c> of all the <see cref="AuthorizedKeyEntry"/>-ies found there</returns>
+	/// <exception cref="System.IO.IOException">If failed to read or parse the entries</exception>
+	/// <seealso cref="AuthorizedKeyEntry.ReadAuthorizedKeys"/>
 	public static List<AuthorizedKeyEntry> ReadAuthorizedKeys(URL url) {
 		using (InputStream @in = url.OpenStream())
 		{
@@ -149,16 +147,12 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		}
 	}
 
-	/*
-	 * Reads read the contents of an {@code authorized_keys} file
-	 *
-	 * @param  path        {@link Path} to read from
-	 * @param  options     The {@link OpenOption}s to use - if unspecified then appropriate defaults assumed
-	 * @return             A {@link List} of all the {@link AuthorizedKeyEntry}-ies found there
-	 * @throws IOException If failed to read or parse the entries
-	 * @see                #readAuthorizedKeys(InputStream, boolean)
-	 * @see                Files#newInputStream(Path, OpenOption...)
-	 */
+	/// <summary>Reads read the contents of an <c>authorized_keys</c> file</summary>
+	/// <param name="path"><c>Path</c> to read from</param>
+	/// <param name="options">The <c>OpenOption</c>s to use - if unspecified then appropriate defaults assumed</param>
+	/// <returns>A <c>List</c> of all the <see cref="AuthorizedKeyEntry"/>-ies found there</returns>
+	/// <exception cref="System.IO.IOException">If failed to read or parse the entries</exception>
+	/// <seealso cref="AuthorizedKeyEntry.ReadAuthorizedKeys"/>
 	public static List<AuthorizedKeyEntry> ReadAuthorizedKeys(Path path, params OpenOption[] options) {
 		using (InputStream @in = Files.NewInputStream(path, options))
 		{
@@ -166,15 +160,12 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		}
 	}
 
-	/*
-	 * Reads read the contents of an {@code authorized_keys} file
-	 *
-	 * @param  in          The {@link InputStream} to use to read the contents of an {@code authorized_keys} file
-	 * @param  okToClose   {@code true} if method may close the input regardless success or failure
-	 * @return             A {@link List} of all the {@link AuthorizedKeyEntry}-ies found there
-	 * @throws IOException If failed to read or parse the entries
-	 * @see                #readAuthorizedKeys(Reader, boolean)
-	 */
+	/// <summary>Reads read the contents of an <c>authorized_keys</c> file</summary>
+	/// <param name="in">The <c>InputStream</c> to use to read the contents of an <c>authorized_keys</c> file</param>
+	/// <param name="okToClose"><c>true</c> if method may close the input regardless success or failure</param>
+	/// <returns>A <c>List</c> of all the <see cref="AuthorizedKeyEntry"/>-ies found there</returns>
+	/// <exception cref="System.IO.IOException">If failed to read or parse the entries</exception>
+	/// <seealso cref="AuthorizedKeyEntry.ReadAuthorizedKeys"/>
 	public static List<AuthorizedKeyEntry> ReadAuthorizedKeys(InputStream @in, bool okToClose) {
 		using (Reader rdr = new InputStreamReader(NoCloseInputStream.ResolveInputStream(@in, okToClose), StandardCharsets.UTF_8))
 		{
@@ -182,15 +173,12 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		}
 	}
 
-	/*
-	 * Reads read the contents of an {@code authorized_keys} file
-	 *
-	 * @param  rdr         The {@link Reader} to use to read the contents of an {@code authorized_keys} file
-	 * @param  okToClose   {@code true} if method may close the input regardless success or failure
-	 * @return             A {@link List} of all the {@link AuthorizedKeyEntry}-ies found there
-	 * @throws IOException If failed to read or parse the entries
-	 * @see                #readAuthorizedKeys(BufferedReader)
-	 */
+	/// <summary>Reads read the contents of an <c>authorized_keys</c> file</summary>
+	/// <param name="rdr">The <c>Reader</c> to use to read the contents of an <c>authorized_keys</c> file</param>
+	/// <param name="okToClose"><c>true</c> if method may close the input regardless success or failure</param>
+	/// <returns>A <c>List</c> of all the <see cref="AuthorizedKeyEntry"/>-ies found there</returns>
+	/// <exception cref="System.IO.IOException">If failed to read or parse the entries</exception>
+	/// <seealso cref="AuthorizedKeyEntry.ReadAuthorizedKeys"/>
 	public static List<AuthorizedKeyEntry> ReadAuthorizedKeys(Reader rdr, bool okToClose) {
 		using (BufferedReader buf = new BufferedReader(NoCloseReader.ResolveReader(rdr, okToClose)))
 		{
@@ -198,12 +186,10 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		}
 	}
 
-	/*
-	 * @param  rdr         The {@link BufferedReader} to use to read the contents of an {@code authorized_keys} file
-	 * @return             A {@link List} of all the {@link AuthorizedKeyEntry}-ies found there
-	 * @throws IOException If failed to read or parse the entries
-	 * @see                #parseAuthorizedKeyEntry(String)
-	 */
+	/// <param name="rdr">The <c>BufferedReader</c> to use to read the contents of an <c>authorized_keys</c> file</param>
+	/// <returns>A <c>List</c> of all the <see cref="AuthorizedKeyEntry"/>-ies found there</returns>
+	/// <exception cref="System.IO.IOException">If failed to read or parse the entries</exception>
+	/// <seealso cref="AuthorizedKeyEntry.ParseAuthorizedKeyEntry"/>
 	public static List<AuthorizedKeyEntry> ReadAuthorizedKeys(BufferedReader rdr) {
 		List<AuthorizedKeyEntry> entries = null;
 		for (string line = rdr.ReadLine(); line != null; line = rdr.ReadLine()) {
@@ -234,25 +220,27 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		}
 	}
 
-	/*
-	 * @param  value                    Original line from an {@code authorized_keys} file
-	 * @return                          {@link AuthorizedKeyEntry} or {@code null} if the line is {@code null}/empty or
-	 *                                  a comment line
-	 * @throws IllegalArgumentException If failed to parse/decode the line
-	 * @see                             #parseAuthorizedKeyEntry(String, PublicKeyEntryDataResolver)
-	 */
+	/// <param name="value">Original line from an <c>authorized_keys</c> file</param>
+	/// <returns>
+	/// <see cref="AuthorizedKeyEntry"/> or <c>null</c> if the line is <c>null</c>/empty or
+	///                                  a comment line
+	/// </returns>
+	/// <exception cref="System.ArgumentException">If failed to parse/decode the line</exception>
+	/// <seealso cref="AuthorizedKeyEntry.ParseAuthorizedKeyEntry"/>
 	public static AuthorizedKeyEntry ParseAuthorizedKeyEntry(string value) {
 		return ParseAuthorizedKeyEntry(value, null);
 	}
 
-	/*
-	 * @param  value                    Original line from an {@code authorized_keys} file
-	 * @param  resolver                 The {@link PublicKeyEntryDataResolver} to use - if {@code null} one will be
-	 *                                  automatically resolved from the key type
-	 * @return                          {@link AuthorizedKeyEntry} or {@code null} if the line is {@code null}/empty or
-	 *                                  a comment line
-	 * @throws IllegalArgumentException If failed to parse/decode the line
-	 */
+	/// <param name="value">Original line from an <c>authorized_keys</c> file</param>
+	/// <param name="resolver">
+	/// The <see cref="PublicKeyEntryDataResolver"/> to use - if <c>null</c> one will be
+	///                                  automatically resolved from the key type
+	/// </param>
+	/// <returns>
+	/// <see cref="AuthorizedKeyEntry"/> or <c>null</c> if the line is <c>null</c>/empty or
+	///                                  a comment line
+	/// </returns>
+	/// <exception cref="System.ArgumentException">If failed to parse/decode the line</exception>
 	public static AuthorizedKeyEntry ParseAuthorizedKeyEntry(string value, PublicKeyEntryDataResolver resolver) {
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(value);
 		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.COMMENT_CHAR)) {
@@ -310,16 +298,15 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		return entry;
 	}
 
-	/*
-	 * Parses a single line from an {@code authorized_keys} file that is <U>known</U> to contain login options and
-	 * separates it to the options and the rest of the line.
-	 *
-	 * @param  entryLine The line to be parsed
-	 * @return           A {@link SimpleImmutableEntry} representing the parsed data where key=login options part and
-	 *                   value=rest of the data - {@code null} if no data in line or line starts with comment character
-	 * @see              <A HREF="http://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT">sshd(8) -
-	 *                   AUTHORIZED_KEYS_FILE_FORMAT</A>
-	 */
+	/// <summary>
+	/// Parses a single line from an <c>authorized_keys</c> file that is known to contain login options and
+	/// separates it to the options and the rest of the line.
+	/// </summary>
+	/// <param name="entryLine">The line to be parsed</param>
+	/// <returns>
+	/// A <c>SimpleImmutableEntry</c> representing the parsed data where key=login options part and
+	///                   value=rest of the data - <c>null</c> if no data in line or line starts with comment character
+	/// </returns>
 	public static AbstractMap.SimpleImmutableEntry<string, string> ResolveEntryComponents(string entryLine) {
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(entryLine);
 		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.COMMENT_CHAR)) {
@@ -343,32 +330,30 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		throw new System.ArgumentException("Bad format (no key data contents): " + line);
 	}
 
-	/*
-	 * <P>
-	 * Parses login options line according to
-	 * <A HREF="http://man.openbsd.org/sshd.8#AUTHORIZED_KEYS_FILE_FORMAT">sshd(8) - AUTHORIZED_KEYS_FILE_FORMAT</A>
-	 * guidelines. <B>Note:</B>
-	 * </P>
-	 *
-	 * <UL>
-	 * <P>
-	 * <LI>Options that have a value are automatically stripped of any surrounding double quotes./</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Options that have no value are marked as {@code true/false} - according to the
-	 * {@link #BOOLEAN_OPTION_NEGATION_INDICATOR}.</LI>
-	 * </P>
-	 *
-	 * <P>
-	 * <LI>Options that appear multiple times are simply concatenated using comma as separator.</LI>
-	 * </P>
-	 * </UL>
-	 *
-	 * @param  options The options line to parse - ignored if {@code null}/empty/blank
-	 * @return         A {@link NavigableMap} where key=case <U>insensitive</U> option name and value=the parsed value.
-	 * @see            #addLoginOption(Map, String) addLoginOption
-	 */
+	/// <summary>
+	/// Parses login options line according to
+	/// sshd(8) - AUTHORIZED_KEYS_FILE_FORMAT
+	/// guidelines. Note:
+	/// </summary>
+	/// <param name="options">The options line to parse - ignored if <c>null</c>/empty/blank</param>
+	/// <returns>A <c>NavigableMap</c> where key=case insensitive option name and value=the parsed value.</returns>
+	/// <seealso cref="AuthorizedKeyEntry.AddLoginOption"/>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <para>
+	/// <item><description>Options that have a value are automatically stripped of any surrounding double quotes./</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>Options that have no value are marked as <c>true/false</c> - according to the
+	/// <see cref="AuthorizedKeyEntry.BOOLEAN_OPTION_NEGATION_INDICATOR"/>.</description></item>
+	/// </para>
+	///
+	/// <para>
+	/// <item><description>Options that appear multiple times are simply concatenated using comma as separator.</description></item>
+	/// </para>
+	/// </list>
+	/// </remarks>
 	public static NavigableMap<string, string> ParseLoginOptions(string options) {
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(options);
 		int len = GenericUtils.Length(Strings.Chars(line));
@@ -411,15 +396,14 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		return optsMap;
 	}
 
-	/*
-	 * Parses and adds a new option to the options map. If a valued option is re-specified then its value(s) are
-	 * concatenated using comma as separator.
-	 *
-	 * @param  optsMap               Options map to add to
-	 * @param  option                The option data to parse - ignored if {@code null}/empty/blank
-	 * @return                       The updated entry - {@code null} if no option updated in the map
-	 * @throws IllegalStateException If a boolean option is re-specified
-	 */
+	/// <summary>
+	/// Parses and adds a new option to the options map. If a valued option is re-specified then its value(s) are
+	/// concatenated using comma as separator.
+	/// </summary>
+	/// <param name="optsMap">Options map to add to</param>
+	/// <param name="option">The option data to parse - ignored if <c>null</c>/empty/blank</param>
+	/// <returns>The updated entry - <c>null</c> if no option updated in the map</returns>
+	/// <exception cref="System.InvalidOperationException">If a boolean option is re-specified</exception>
 	public static AbstractMap.SimpleImmutableEntry<string, string> AddLoginOption(Map<string, string> optsMap, string option) {
 		string p = GenericUtils.TrimToEmpty(option);
 		if (GenericUtils.IsEmpty(Strings.Chars(p))) {

@@ -33,14 +33,11 @@ public class SkEcdsaPublicKey : SecurityKeyPublicKey<ECPublicKey> {
 
 	private readonly ECPublicKey delegatePublicKey;
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param      appName           application name
-	 * @param      noTouchRequired   whether the "no-touch-required" flag was present in authorized_keys
-	 * @param      delegatePublicKey the underlying real public key
-	 * @deprecated                   use {@link #SkEcdsaPublicKey(String, boolean, boolean, ECPublicKey)} instead
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="appName">application name</param>
+	/// <param name="noTouchRequired">whether the "no-touch-required" flag was present in authorized_keys</param>
+	/// <param name="delegatePublicKey">the underlying real public key</param>
+	/// <remarks>Deprecated. use <see cref="SkEcdsaPublicKey"/> instead</remarks>
 	public SkEcdsaPublicKey(string appName, bool noTouchRequired, ECPublicKey delegatePublicKey) : this(appName, noTouchRequired, false, delegatePublicKey) {
 	}
 

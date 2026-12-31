@@ -20,17 +20,12 @@ namespace SshdSharp.Common.Util.Net;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ConnectionEndpointsIndicator {
-	/*
-	 * @return the socket address of remote peer.
-	 */
+	/// <summary>The socket address of remote peer.</summary>
+	/// <value>the socket address of remote peer.</value>
 	SocketAddress RemoteAddress { get; }
 
-	/*
-	 * @return the socket address of local machine which is associated with this session.
-	 */
+	/// <summary>The socket address of local machine which is associated with this session.</summary>
+	/// <value>the socket address of local machine which is associated with this session.</value>
 	SocketAddress LocalAddress { get; }
 }

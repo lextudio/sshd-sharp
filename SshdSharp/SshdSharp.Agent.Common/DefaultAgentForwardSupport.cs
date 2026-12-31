@@ -28,9 +28,6 @@ using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshAgentServer = SshdSharp.Agent.SshAgentServer;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport, Closeable {
 	private readonly ConnectionService serviceInstance;
 

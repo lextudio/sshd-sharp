@@ -22,11 +22,7 @@ using Sharpen;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 
-/*
- * Future holding a packet pending key exchange termination.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Future holding a packet pending key exchange termination.</summary>
 public class PendingWriteFuture : AbstractIoWriteFuture, global::SshdSharp.Common.Future.SshFutureListener<IoWriteFuture> {
 	private readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 

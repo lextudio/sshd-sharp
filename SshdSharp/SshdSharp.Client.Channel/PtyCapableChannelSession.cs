@@ -30,51 +30,47 @@ using PtyChannelConfigurationMutator = SshdSharp.Common.Channel.PtyChannelConfig
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-/*
- * <P>
- * Serves as the base channel session for executing remote commands - including a full shell. <B>Note:</B> all the
- * configuration changes via the various {@code setXXX} methods must be made <U>before</U> the channel is actually open.
- * If they are invoked afterwards then they have no effect (silently ignored).
- * </P>
- * <P>
- * A typical code snippet would be:
- * </P>
- *
- * <pre>
- * <code>
- * try (client = SshClient.setUpDefaultClient()) {
- *      client.start();
- *
- *      try (ClientSession s = client.connect(getCurrentTestName(), "localhost", port).verify(CONNECT_TIMEOUT).getSession()) {
- *          s.addPasswordIdentity(getCurrentTestName());
- *          s.auth().verify(AUTH_TIMEOUT);
- *
- *          try (ChannelExec shell = s.createExecChannel("my super duper command")) {
- *              shell.setEnv("var1", "val1");
- *              shell.setEnv("var2", "val2");
- *              ...etc...
- *
- *              shell.setPtyType(...);
- *              shell.setPtyLines(...);
- *              ...etc...
- *
- *              shell.open().verify(OPEN_TIMEOUT);
- *              shell.waitFor(ClientChannel.CLOSED, TimeUnit.SECONDS.toMillis(17L));    // can use zero for infinite wait
- *
- *              Integer status = shell.getExitStatus();
- *              if (status.intValue() != 0) {
- *                  ...error...
- *              }
- *          }
- *      } finally {
- *          client.stop();
- *      }
- * }
- * </code>
- * </pre>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Serves as the base channel session for executing remote commands - including a full shell. Note: all the
+/// configuration changes via the various <c>setXXX</c> methods must be made before the channel is actually open.
+/// If they are invoked afterwards then they have no effect (silently ignored).
+/// </summary>
+/// <remarks>
+/// <para>
+/// A typical code snippet would be:
+/// </para>
+///
+/// <code>
+/// try (client = SshClient.setUpDefaultClient()) {
+///      client.start();
+///
+///      try (ClientSession s = client.connect(getCurrentTestName(), "localhost", port).verify(CONNECT_TIMEOUT).getSession()) {
+///          s.addPasswordIdentity(getCurrentTestName());
+///          s.auth().verify(AUTH_TIMEOUT);
+///
+///          try (ChannelExec shell = s.createExecChannel("my super duper command")) {
+///              shell.setEnv("var1", "val1");
+///              shell.setEnv("var2", "val2");
+///              ...etc...
+///
+///              shell.setPtyType(...);
+///              shell.setPtyLines(...);
+///              ...etc...
+///
+///              shell.open().verify(OPEN_TIMEOUT);
+///              shell.waitFor(ClientChannel.CLOSED, TimeUnit.SECONDS.toMillis(17L));    // can use zero for infinite wait
+///
+///              Integer status = shell.getExitStatus();
+///              if (status.intValue() != 0) {
+///                  ...error...
+///              }
+///          }
+///      } finally {
+///          client.stop();
+///      }
+/// }
+/// </code>
+/// </remarks>
 public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationMutator {
 	private bool agentForwarding;
 

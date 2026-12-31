@@ -20,35 +20,28 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Some operation that can be cancelled.
- * <p>
- * Classes implementing this interface that support state listeners are expected to notify the listeners when
- * {@link #cancel()} changes the state of the operation.
- * </p>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Some operation that can be cancelled.</summary>
+/// <remarks>
+/// Classes implementing this interface that support state listeners are expected to notify the listeners when
+/// <see cref="Cancellable.Cancel"/> changes the state of the operation.
+/// </remarks>
 public interface Cancellable : WithException {
-	/*
-	 * Attempts to cancel the operation.
-	 *
-	 * @return A {@link CancelFuture} that can be used to wait for the cancellation to have been effected, or
-	 *         {@code null} if the future cannot be canceled or is already completed.
-	 */
+	/// <summary>Attempts to cancel the operation.</summary>
+	/// <returns>
+	/// A <see cref="CancelFuture"/> that can be used to wait for the cancellation to have been effected, or
+	///         <c>null</c> if the future cannot be canceled or is already completed.
+	/// </returns>
 	CancelFuture Cancel();
 
-	/*
-	 * Tells whether this operation was canceled.
-	 *
-	 * @return {@code true} if the operation was cancelled, {@code false} otherwise.
-	 */
+	/// <summary>Tells whether this operation was canceled.</summary>
+	/// <value><c>true</c> if the operation was cancelled, <c>false</c> otherwise.</value>
 	bool IsCanceled { get; }
 
-	/*
-	 * Retrieves the {@link CancelFuture}, if {@link #cancel()} had been called.
-	 *
-	 * @return The {@link CancelFuture} if the {@link Cancellable} has already been canceled, or {@code null} otherwise
-	 */
+	/// <summary>
+	/// Retrieves the <see cref="CancelFuture"/>, if <see cref="Cancellable.Cancel"/> had been called.
+	/// </summary>
+	/// <value>
+	/// The <see cref="CancelFuture"/> if the <see cref="Cancellable"/> has already been canceled, or <c>null</c> otherwise
+	/// </value>
 	CancelFuture Cancellation { get; }
 }

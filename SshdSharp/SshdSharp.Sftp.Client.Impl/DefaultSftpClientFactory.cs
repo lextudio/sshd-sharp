@@ -26,11 +26,7 @@ using SftpClientFactory = SshdSharp.Sftp.Client.SftpClientFactory;
 using SftpErrorDataHandler = SshdSharp.Sftp.Client.SftpErrorDataHandler;
 using SftpVersionSelector = SshdSharp.Sftp.Client.SftpVersionSelector;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class DefaultSftpClientFactory : AbstractLoggingBean, SftpClientFactory {
 	public static readonly DefaultSftpClientFactory INSTANCE = new DefaultSftpClientFactory();
 

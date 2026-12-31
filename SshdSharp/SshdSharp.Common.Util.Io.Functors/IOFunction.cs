@@ -20,48 +20,46 @@ namespace SshdSharp.Common.Util.Io.Functors;
 
 using Sharpen;
 
-/*
- * Invokes some I/O function on the input returning some output and potentially throwing an {@link IOException} in the
- * process
- *
- * @param  <T> Type of input
- * @param  <R> Type of output
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Invokes some I/O function on the input returning some output and potentially throwing an <see cref="System.IO.IOException"/> in the
+/// process
+/// </summary>
+/// <typeparam name="T">Type of input</typeparam>
+/// <typeparam name="R">Type of output</typeparam>
 public interface IOFunction<T, R> {
 	R Apply(T t);
 
-	/*
-	 * Returns a composed function that first applies the {@code before} function to its input, and then applies this
-	 * function to the result. If evaluation of either function throws an exception, it is relayed to the caller of the
-	 * composed function.
-	 *
-	 * @param  <V>                  the type of input to the {@code before} function, and to the composed function
-	 * @param  before               the function to apply before this function is applied
-	 * @return                      a composed function that first applies the {@code before} function and then applies
-	 *                              this function
-	 * @throws NullPointerException if before is null
-	 *
-	 * @see                         #andThen(IOFunction)
-	 */
+	/// <summary>
+	/// Returns a composed function that first applies the <c>before</c> function to its input, and then applies this
+	/// function to the result. If evaluation of either function throws an exception, it is relayed to the caller of the
+	/// composed function.
+	/// </summary>
+	/// <typeparam name="V">the type of input to the <c>before</c> function, and to the composed function</typeparam>
+	/// <param name="before">the function to apply before this function is applied</param>
+	/// <returns>
+	/// a composed function that first applies the <c>before</c> function and then applies
+	///                              this function
+	/// </returns>
+	/// <exception cref="System.NullReferenceException">if before is null</exception>
+	/// <seealso cref="IOFunction{T,R}.AndThen"/>
 	IOFunction<V, R> Compose<V>(IOFunction<V, T> before) {
 		Objects.RequireNonNull<IOFunction<V, T>>(before, "No composing function provided");
 		return new IOFunctionLambda<V, R>((v) => Apply(before.Apply(v)));
 	}
 
-	/*
-	 * Returns a composed function that first applies this function to its input, and then applies the {@code after}
-	 * function to the result. If evaluation of either function throws an exception, it is relayed to the caller of the
-	 * composed function.
-	 *
-	 * @param  <V>                  the type of output of the {@code after} function, and of the composed function
-	 * @param  after                the function to apply after this function is applied
-	 * @return                      a composed function that first applies this function and then applies the
-	 *                              {@code after} function
-	 * @throws NullPointerException if after is null
-	 *
-	 * @see                         #compose(IOFunction)
-	 */
+	/// <summary>
+	/// Returns a composed function that first applies this function to its input, and then applies the <c>after</c>
+	/// function to the result. If evaluation of either function throws an exception, it is relayed to the caller of the
+	/// composed function.
+	/// </summary>
+	/// <typeparam name="V">the type of output of the <c>after</c> function, and of the composed function</typeparam>
+	/// <param name="after">the function to apply after this function is applied</param>
+	/// <returns>
+	/// a composed function that first applies this function and then applies the
+	///                              <c>after</c> function
+	/// </returns>
+	/// <exception cref="System.NullReferenceException">if after is null</exception>
+	/// <seealso cref="IOFunction{T,R}.Compose"/>
 	IOFunction<T, V> AndThen<V>(IOFunction<R, V> after) {
 		Objects.RequireNonNull<IOFunction<R, V>>(after, "No composing function provided");
 		return new IOFunctionLambda<T, V>((t) => after.Apply(Apply(t)));
@@ -69,12 +67,9 @@ public interface IOFunction<T, R> {
 }
 
 public static class IOFunction {
-	/*
-	 * Returns a function that always returns its input argument.
-	 *
-	 * @param  <T> the type of the input and output objects to the function
-	 * @return     a function that always returns its input argument
-	 */
+	/// <summary>Returns a function that always returns its input argument.</summary>
+	/// <typeparam name="T">the type of the input and output objects to the function</typeparam>
+	/// <returns>a function that always returns its input argument</returns>
 	public static IOFunction<T, T> Identity<T>() {
 		return new IOFunctionLambda<T, T>((t) => t);
 	}

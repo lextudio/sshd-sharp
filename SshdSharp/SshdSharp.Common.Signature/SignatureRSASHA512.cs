@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Signature;
 using Sharpen;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SignatureRSASHA512 : SignatureRSA {
 	public const string ALGORITHM = "SHA512withRSA";
 

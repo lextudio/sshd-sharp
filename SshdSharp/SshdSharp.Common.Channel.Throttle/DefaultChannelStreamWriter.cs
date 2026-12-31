@@ -23,11 +23,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Channel = SshdSharp.Common.Channel.Channel;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 
-/*
- * A ChannelStreamWriter that simply calls the {@link Channel#writePacket(Buffer)} method.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A ChannelStreamWriter that simply calls the <see cref="Channel.WritePacket"/> method.</summary>
 public class DefaultChannelStreamWriter : ChannelStreamWriter {
 	protected internal readonly Channel channel;
 

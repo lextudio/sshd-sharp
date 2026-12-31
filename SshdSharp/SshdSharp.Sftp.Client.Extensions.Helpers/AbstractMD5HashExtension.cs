@@ -26,9 +26,6 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractMD5HashExtension : AbstractSftpClientExtension {
 	protected internal AbstractMD5HashExtension(string name, SftpClient client, RawSftpClient raw, Collection<string> extras) : base(name, client, raw, extras) {
 	}

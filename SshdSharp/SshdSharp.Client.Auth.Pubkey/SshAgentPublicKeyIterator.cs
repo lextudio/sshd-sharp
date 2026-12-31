@@ -22,9 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SshAgent = SshdSharp.Agent.SshAgent;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SshAgentPublicKeyIterator : AbstractKeyPairIterator<KeyAgentIdentity> {
 	private readonly SshAgent agent;
 

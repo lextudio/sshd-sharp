@@ -23,11 +23,8 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @param  <PUB> Generic public key type
- * @param  <PRV> Generic private key type
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">Generic public key type</typeparam>
+/// <typeparam name="PRV">Generic private key type</typeparam>
 public abstract class AbstractIdentityResourceLoader<PUB, PRV> : AbstractLoggingBean, global::SshdSharp.Common.Config.Keys.IdentityResourceLoader<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	internal readonly System.Type pubType;
 

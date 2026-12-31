@@ -24,11 +24,7 @@ using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * TODO complete this when SSHD-440 is done
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO complete this when SSHD-440 is done</summary>
 public class ED25519BufferPublicKeyParser : AbstractBufferPublicKeyParser<PublicKey> {
 	public static readonly ED25519BufferPublicKeyParser INSTANCE = new ED25519BufferPublicKeyParser();
 

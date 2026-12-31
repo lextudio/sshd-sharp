@@ -22,9 +22,9 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * A {@link SshAgentKeyConstraint} describes usage constraints for keys when being added to an SSH2 agent.
- */
+/// <summary>
+/// A <see cref="SshAgentKeyConstraint"/> describes usage constraints for keys when being added to an SSH2 agent.
+/// </summary>
 public abstract class SshAgentKeyConstraint {
 	internal sealed class SshAgentKeyConstraint_1 : SshAgentKeyConstraint {
 		internal SshAgentKeyConstraint_1(byte base0_) : base(base0_) {
@@ -32,59 +32,51 @@ public abstract class SshAgentKeyConstraint {
 
 	}
 
-	/*
-	 * The singleton OpenSSH confirmation {@link SshAgentKeyConstraint}. If set, the SSH agent is supposed to prompt the
-	 * user before each use of a key in a signing operation.
-	 * <p>
-	 * Users who have this option set via ssh config {@code AddKeysToAgent confirm} are responsible themselves for
-	 * having configured their agent correctly so that it prompts in whatever way is appropriate.
-	 * </p>
-	 * <p>
-	 * The OpenSSH agent prompts via via {@code ssh-askpass} or whatever program the environment variable SSH_ASKPASS
-	 * defines. These prompts don't go through the prompting callback mechanisms of Apache MINA sshd.
-	 * </p>
-	 */
+	/// <summary>
+	/// The singleton OpenSSH confirmation <see cref="SshAgentKeyConstraint"/>. If set, the SSH agent is supposed to prompt the
+	/// user before each use of a key in a signing operation.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// Users who have this option set via ssh config <c>AddKeysToAgent confirm</c> are responsible themselves for
+	/// having configured their agent correctly so that it prompts in whatever way is appropriate.
+	/// </para>
+	/// <para>
+	/// The OpenSSH agent prompts via via <c>ssh-askpass</c> or whatever program the environment variable SSH_ASKPASS
+	/// defines. These prompts don't go through the prompting callback mechanisms of Apache MINA sshd.
+	/// </para>
+	/// </remarks>
 	public static readonly SshAgentKeyConstraint CONFIRM = new SshAgentKeyConstraint_1(SshAgentConstants.SSH_AGENT_CONSTRAIN_CONFIRM);
 
 	private readonly byte id;
 
-	/*
-	 * Constructor setting the agent protocol ID of the constraint.
-	 *
-	 * @param id for the key constraint
-	 */
+	/// <summary>Constructor setting the agent protocol ID of the constraint.</summary>
+	/// <param name="id">for the key constraint</param>
 	protected internal SshAgentKeyConstraint(byte id) {
 		this.id = id;
 	}
 
-	/*
-	 * Retrieves the protocol ID of this constraint.
-	 *
-	 * @return the protocol id of this constraint
-	 */
+	/// <summary>Retrieves the protocol ID of this constraint.</summary>
+	/// <value>the protocol id of this constraint</value>
 	public virtual byte Id => id;
 
-	/*
-	 * Writes this constraint into the given {@link Buffer}.
-	 *
-	 * @param buffer {@link Buffer} to write into at the current buffer write position
-	 */
+	/// <summary>Writes this constraint into the given <see cref="Buffer"/>.</summary>
+	/// <param name="buffer"><see cref="Buffer"/> to write into at the current buffer write position</param>
 	public virtual void Put(Buffer buffer) {
 		buffer.PutByte(id);
 	}
 
-	/*
-	 * An OpenSSH lifetime constraint expires a key added to an SSH agent after the given number of seconds.
-	 */
+	/// <summary>
+	/// An OpenSSH lifetime constraint expires a key added to an SSH agent after the given number of seconds.
+	/// </summary>
 	public class LifeTime : SshAgentKeyConstraint {
 		internal readonly int secondsToLive;
 
-		/*
-		 * Creates a new {@link LifeTime} constraint.
-		 *
-		 * @param secondsToLive number of seconds after which the agent shall automatically remove the key again; must
-		 *                      be strictly positive
-		 */
+		/// <summary>Creates a new <see cref="SshAgentKeyConstraint.LifeTime"/> constraint.</summary>
+		/// <param name="secondsToLive">
+		/// number of seconds after which the agent shall automatically remove the key again; must
+		///                      be strictly positive
+		/// </param>
 		public LifeTime(int secondsToLive) : base(SshAgentConstants.SSH_AGENT_CONSTRAIN_LIFETIME) {
 			if (secondsToLive <= 0) {
 				throw new System.ArgumentException("Key lifetime must be > 0, was " + secondsToLive);
@@ -98,17 +90,12 @@ public abstract class SshAgentKeyConstraint {
 		}
 	}
 
-	/*
-	 * An OpenSSH {@link SshAgentKeyConstraint} extension. Extensions are identified by name.
-	 */
+	/// <summary>An OpenSSH <see cref="SshAgentKeyConstraint"/> extension. Extensions are identified by name.</summary>
 	public abstract class Extension : SshAgentKeyConstraint {
 		internal readonly string name;
 
-		/*
-		 * Creates a new {@link Extension}.
-		 *
-		 * @param name of the extension, must not be {@code null} or empty
-		 */
+		/// <summary>Creates a new <see cref="SshAgentKeyConstraint.Extension"/>.</summary>
+		/// <param name="name">of the extension, must not be <c>null</c> or empty</param>
 		protected internal Extension(string name) : base(SshAgentConstants.SSH_AGENT_CONSTRAIN_EXTENSION) {
 			if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 				throw new System.ArgumentException("Key constraint extension name must be non-empty");
@@ -122,18 +109,15 @@ public abstract class SshAgentKeyConstraint {
 		}
 	}
 
-	/*
-	 * The OpenSSH "sk-provider@openssh.com" key constraint extension used for FIDO keys. Could be set via ssh config
-	 * {@code SecurityKeyProvider}.
-	 */
+	/// <summary>
+	/// The OpenSSH "sk-provider@openssh.com" key constraint extension used for FIDO keys. Could be set via ssh config
+	/// <c>SecurityKeyProvider</c>.
+	/// </summary>
 	public class FidoProviderExtension : SshAgentKeyConstraint.Extension {
 		internal readonly string provider;
 
-		/*
-		 * Creates a new {@link FidoProviderExtension}.
-		 *
-		 * @param provider path to a middleware library; must not be {@code null} or empty
-		 */
+		/// <summary>Creates a new <see cref="SshAgentKeyConstraint.FidoProviderExtension"/>.</summary>
+		/// <param name="provider">path to a middleware library; must not be <c>null</c> or empty</param>
 		public FidoProviderExtension(string provider) : base("sk-provider@openssh.com") {
 			if (GenericUtils.IsEmpty(Strings.Chars(provider))) {
 				throw new System.ArgumentException("FIDO provider library path must be non-empty");

@@ -22,21 +22,15 @@ using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ModifiedServerKeyAcceptor {
-	/*
-	 * Invoked when a matching known host key was found but it does not match the presented one.
-	 *
-	 * @param  clientSession The {@link ClientSession}
-	 * @param  remoteAddress The remote host address
-	 * @param  entry         Any original {@link KnownHostEntry} whose key did not match
-	 * @param  expected      Any expected server {@link PublicKey}
-	 * @param  actual        The presented server {@link PublicKey}
-	 * @return               {@code true} if accept the server key anyway
-	 * @throws Exception     if cannot process the request - equivalent to {@code false} return value
-	 */
+	/// <summary>Invoked when a matching known host key was found but it does not match the presented one.</summary>
+	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="remoteAddress">The remote host address</param>
+	/// <param name="entry">Any original <see cref="KnownHostEntry"/> whose key did not match</param>
+	/// <param name="expected">Any expected server <c>PublicKey</c></param>
+	/// <param name="actual">The presented server <c>PublicKey</c></param>
+	/// <returns><c>true</c> if accept the server key anyway</returns>
+	/// <exception cref="System.Exception">if cannot process the request - equivalent to <c>false</c> return value</exception>
 	bool AcceptModifiedServerKey(ClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, PublicKey expected, PublicKey actual);
 }
 

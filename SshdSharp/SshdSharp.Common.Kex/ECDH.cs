@@ -26,11 +26,7 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Elliptic Curve Diffie-Hellman key agreement.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Elliptic Curve Diffie-Hellman key agreement.</summary>
 public class ECDH : AbstractDH {
 	public const string KEX_TYPE = "ECDH";
 

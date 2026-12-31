@@ -22,9 +22,6 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SessionWorkBuffer : ByteArrayBuffer, SessionHolder<global::SshdSharp.Common.Session.Session> {
 	private readonly global::SshdSharp.Common.Session.Session session;
 

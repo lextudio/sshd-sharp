@@ -21,11 +21,7 @@ namespace SshdSharp.Common.Mac;
 using Sharpen;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * Message Authentication Code for use in SSH. It usually wraps a javax.crypto.Mac class.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Message Authentication Code for use in SSH. It usually wraps a javax.crypto.Mac class.</summary>
 public interface Mac : MacInformation {
 	void Init(byte[] key);
 

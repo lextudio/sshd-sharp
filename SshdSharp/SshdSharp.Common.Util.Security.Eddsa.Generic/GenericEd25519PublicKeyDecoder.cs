@@ -23,9 +23,6 @@ using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class GenericEd25519PublicKeyDecoder<PUB, PRV> : global::SshdSharp.Common.Config.Keys.Impl.AbstractPublicKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	// in reality it is much less than this
 	protected internal readonly EdDSASupport<PUB, PRV> edDSASupport;

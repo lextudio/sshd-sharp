@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Compression;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class CompressionNone : BaseCompression {
 	private Compression.Type type;
 

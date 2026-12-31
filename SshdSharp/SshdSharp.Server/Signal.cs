@@ -22,9 +22,7 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-/*
- * System signals definition that the shell can receive.
- */
+/// <summary>System signals definition that the shell can receive.</summary>
 public class Signal : Sharpen.Enum {
 	public static readonly Signal HUP = (Signal)new Signal(1).Init("HUP", 0);
 
@@ -96,24 +94,20 @@ public class Signal : Sharpen.Enum {
 		return (Signal)Sharpen.Enum.ValueOf(typeof(Signal), name);
 	}
 
-	/*
-	 * An un-modifiable {@link Set} of all the available {@link Signal}s
-	 */
+	/// <summary>An un-modifiable <c>Set</c> of all the available <see cref="Signal"/>s</summary>
 	public static readonly Set<Signal> SIGNALS = Collections.UnmodifiableSet<Signal>(EnumSet.AllOf<Signal>(typeof(Signal)));
 
-	/*
-	 * An un-modifiable <U>case-insensitive</U> {@link NavigableMap} of the names of all available {@link Signal}s
-	 *
-	 * @see #SIGNALS
-	 */
+	/// <summary>
+	/// An un-modifiable case-insensitive <c>NavigableMap</c> of the names of all available <see cref="Signal"/>s
+	/// </summary>
+	/// <seealso cref="Signal.SIGNALS"/>
 	public static readonly NavigableMap<string, Signal> NAME_LOOKUP_TABLE = Collections.UnmodifiableNavigableMap<string, Signal>(MapEntryUtils.ToSortedMap<Signal, string, Signal>(SIGNALS, new FunctionLambda<Signal, string>((a0_) => a0_.Name()), Function.Identity<Signal>(), Strings.CASE_INSENSITIVE_ORDER));
 
-	/*
-	 * An un-modifiable {@link NavigableMap} of the numeric values of all available {@link Signal}s
-	 *
-	 * @see #SIGNALS
-	 * @see #getNumeric()
-	 */
+	/// <summary>
+	/// An un-modifiable <c>NavigableMap</c> of the numeric values of all available <see cref="Signal"/>s
+	/// </summary>
+	/// <seealso cref="Signal.SIGNALS"/>
+	/// <seealso cref="Signal.Numeric"/>
 	public static readonly NavigableMap<int?, Signal> NUMERIC_LOOKUP_TABLE = Collections.UnmodifiableNavigableMap<int?, Signal>(MapEntryUtils.ToSortedMap<Signal, int?, Signal>(SIGNALS, new FunctionLambda<Signal, int?>((a0_) => a0_.Numeric), Function.Identity<Signal>(), Comparator.NaturalOrder<int?>()));
 
 	private readonly int numeric;
@@ -122,28 +116,21 @@ public class Signal : Sharpen.Enum {
 		this.numeric = numeric;
 	}
 
-	/*
-	 * @return The signal's numeric value
-	 */
+	/// <summary>The signal's numeric value</summary>
+	/// <value>The signal's numeric value</value>
 	public virtual int Numeric => numeric;
 
-	/*
-	 * Retrieves a signal value given its name
-	 *
-	 * @param  name The signal's name (case <U>insensitive</U>) - ignored if {@code null}/empty
-	 * @return      The matching {@link Signal} or {@code null} if no match found
-	 */
+	/// <summary>Retrieves a signal value given its name</summary>
+	/// <param name="name">The signal's name (case insensitive) - ignored if <c>null</c>/empty</param>
+	/// <returns>The matching <see cref="Signal"/> or <c>null</c> if no match found</returns>
 	public static Signal Get(string name) {
 		return GenericUtils.IsEmpty(Strings.Chars(name)) ? null : NAME_LOOKUP_TABLE.Get(name);
 	}
 
-	/*
-	 * Retrieves a signal value given its numeric value
-	 *
-	 * @param  num The signal's numeric value
-	 * @return     The matching {@link Signal} or {@code null} if no match found
-	 * @see        #getNumeric()
-	 */
+	/// <summary>Retrieves a signal value given its numeric value</summary>
+	/// <param name="num">The signal's numeric value</param>
+	/// <returns>The matching <see cref="Signal"/> or <c>null</c> if no match found</returns>
+	/// <seealso cref="Signal.Numeric"/>
 	public static Signal Get(int num) {
 		return NUMERIC_LOOKUP_TABLE.Get(num);
 	}

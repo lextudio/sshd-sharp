@@ -29,10 +29,7 @@ using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://tools.ietf.org/html/rfc3279#section-2.3.2">RFC-3279 section 2.3.2</a>
- */
+/// <seealso href="https://tools.ietf.org/html/rfc3279#section-2.3.2"/>
 public class DSSPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	// Not exactly according to standard but good enough
 	public const string BEGIN_MARKER = "BEGIN DSA PRIVATE KEY";
@@ -55,32 +52,27 @@ public class DSSPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		return Collections.SingletonList<KeyPair>(kp);
 	}
 
-	/*
-	 * <p>
-	 * The ASN.1 syntax for the private key:
-	 * </P>
-	 *
-	 * <pre>
-	 * <code>
-	 * DSAPrivateKey ::= SEQUENCE {
-	 *      version Version,
-	 *      p       INTEGER,
-	 *      q       INTEGER,
-	 *      g       INTEGER,
-	 *      y       INTEGER,
-	 *      x       INTEGER
-	 * }
-	 * </code>
-	 * </pre>
-	 *
-	 * @param  kf                       The {@link KeyFactory} To use to generate the keys
-	 * @param  s                        The {@link InputStream} containing the encoded bytes
-	 * @param  okToClose                <code>true</code> if the method may close the input stream regardless of success
-	 *                                  or failure
-	 * @return                          The recovered {@link KeyPair}
-	 * @throws IOException              If failed to read or decode the bytes
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <summary>The ASN.1 syntax for the private key:</summary>
+	/// <param name="kf">The <c>KeyFactory</c> To use to generate the keys</param>
+	/// <param name="s">The <c>InputStream</c> containing the encoded bytes</param>
+	/// <param name="okToClose">
+	/// <c>true</c> if the method may close the input stream regardless of success
+	///                                  or failure
+	/// </param>
+	/// <returns>The recovered <c>KeyPair</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to read or decode the bytes</exception>
+	/// <remarks>
+	/// <code>
+	/// DSAPrivateKey ::= SEQUENCE {
+	///      version Version,
+	///      p       INTEGER,
+	///      q       INTEGER,
+	///      g       INTEGER,
+	///      y       INTEGER,
+	///      x       INTEGER
+	/// }
+	/// </code><para>Throws <c>GeneralSecurityException</c> If failed to generate the keys</para>
+	/// </remarks>
 	public static KeyPair DecodeDSSKeyPair(KeyFactory kf, InputStream s, bool okToClose) {
 		ASN1Object sequence;
 		using (DERParser parser = new DERParser(NoCloseInputStream.ResolveInputStream(s, okToClose)))

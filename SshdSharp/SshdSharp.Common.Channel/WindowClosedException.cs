@@ -21,11 +21,7 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * Indicates a {@link Window} has been closed.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Indicates a <see cref="Window"/> has been closed.</summary>
 public class WindowClosedException : SshException {
 	public WindowClosedException(string name) : base("Already closed: " + name) {
 	}

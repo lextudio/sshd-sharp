@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util.Io.Resource;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class URIResource : AbstractIoResource<global::Sharpen.URI> {
 	public URIResource(global::Sharpen.URI uri) : base(typeof(global::Sharpen.URI), uri) {
 	}

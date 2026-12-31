@@ -20,10 +20,6 @@ namespace SshdSharp.Sftp.Common.Extensions.Openssh;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH - section 4.4</A>
- */
 public class StatVfsExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "statvfs@openssh.com";
 

@@ -20,12 +20,10 @@ namespace SshdSharp.Common.Digest;
 
 using Sharpen;
 
-/*
- * Interface used to compute digests, based on algorithms such as MD5 or SHA1. The digest implementation are compared
- * first by the algorithm name (case <U>insensitive</U> and second according to the block size
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Interface used to compute digests, based on algorithms such as MD5 or SHA1. The digest implementation are compared
+/// first by the algorithm name (case insensitive and second according to the block size
+/// </summary>
 public interface Digest : DigestInformation, Comparable<Digest> {
 	void Init();
 

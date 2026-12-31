@@ -24,24 +24,22 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Channel = SshdSharp.Common.Channel.Channel;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * Provides a common base class for channel request handlers that deal with various &quot;<code>exit-XXX</code>&quot;
- * requests. Once such a request has been successfully processed, an {@link EventNotifier} can be invoked indicating the
- * processed event.
- *
- * @param  <V> Type of data being extracted from the request when processed
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a common base class for channel request handlers that deal with various &quot;<c>exit-XXX</c>&quot;
+/// requests. Once such a request has been successfully processed, an <see cref="global::SshdSharp.Common.Util.EventNotifier{E}"/> can be invoked indicating the
+/// processed event.
+/// </summary>
+/// <typeparam name="V">Type of data being extracted from the request when processed</typeparam>
 public abstract class AbstractChannelExitRequestHandler<V> : AbstractChannelRequestHandler, NamedResource {
 	protected internal readonly AtomicReference<V> holder;
 
 	protected internal readonly global::SshdSharp.Common.Util.EventNotifier<string> notifier;
 
-	/*
-	 * @param holder   An {@link AtomicReference} that will hold the extracted request data
-	 * @param notifier An {@link EventNotifier} to be invoked when request is successfully processed and the holder has
-	 *                 been updated with the processed request data
-	 */
+	/// <param name="holder">An <c>AtomicReference</c> that will hold the extracted request data</param>
+	/// <param name="notifier">
+	/// An <see cref="global::SshdSharp.Common.Util.EventNotifier{E}"/> to be invoked when request is successfully processed and the holder has
+	///                 been updated with the processed request data
+	/// </param>
 	protected internal AbstractChannelExitRequestHandler(AtomicReference<V> holder, global::SshdSharp.Common.Util.EventNotifier<string> notifier) {
 		this.holder = Objects.RequireNonNull<AtomicReference<V>>(holder, "No exit status holder");
 		this.notifier = Objects.RequireNonNull<global::SshdSharp.Common.Util.EventNotifier<string>>(notifier, "No event notifier");
@@ -67,28 +65,30 @@ public abstract class AbstractChannelExitRequestHandler<V> : AbstractChannelRequ
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.Unsupported;
 	}
 
-	/*
-	 * Invoked by default from {@link #process(Channel, String, boolean, Buffer)} when a request matching the handler's
-	 * name is received
-	 *
-	 * @param  channel   The {@link Channel} through which the request was received
-	 * @param  request   The received request - <B>Note:</B> guaranteed to match the handler's name if invoked from
-	 *                   {@link #process(Channel, String, boolean, Buffer)}
-	 * @param  buffer    The received {@link Buffer} for extracting the data
-	 * @return           The extracted data - if {@code null} then request is ignored and {@code Unsupported} is
-	 *                   returned
-	 * @throws Exception If failed to process the received request buffer
-	 */
+	/// <summary>
+	/// Invoked by default from <see cref="AbstractChannelExitRequestHandler{V}.Process"/> when a request matching the handler's
+	/// name is received
+	/// </summary>
+	/// <param name="channel">The <see cref="Channel"/> through which the request was received</param>
+	/// <param name="request">
+	/// The received request - Note: guaranteed to match the handler's name if invoked from
+	///                   <see cref="AbstractChannelExitRequestHandler{V}.Process"/>
+	/// </param>
+	/// <param name="buffer">The received <see cref="Buffer"/> for extracting the data</param>
+	/// <returns>
+	/// The extracted data - if <c>null</c> then request is ignored and <c>Unsupported</c> is
+	///                   returned
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to process the received request buffer</exception>
 	protected internal abstract V ProcessRequestValue(Channel channel, string request, Buffer buffer);
 
-	/*
-	 * Notifies that some change has been made to the data in the holder. The reported event is obtained via the
-	 * {@link #getEvent(Channel, String, Object)} call
-	 *
-	 * @param channel The {@link Channel} through which the request was received
-	 * @param request The processed request
-	 * @param value   The processed value
-	 */
+	/// <summary>
+	/// Notifies that some change has been made to the data in the holder. The reported event is obtained via the
+	/// <see cref="AbstractChannelExitRequestHandler{V}.GetEvent"/> call
+	/// </summary>
+	/// <param name="channel">The <see cref="Channel"/> through which the request was received</param>
+	/// <param name="request">The processed request</param>
+	/// <param name="value">The processed value</param>
 	protected internal virtual void NotifyStateChanged(Channel channel, string request, V value) {
 		string @event = GetEvent(channel, request, value);
 		try {
@@ -106,12 +106,10 @@ public abstract class AbstractChannelExitRequestHandler<V> : AbstractChannelRequ
 		}
 	}
 
-	/*
-	 * @param  channel The {@link Channel} through which the request was received
-	 * @param  request The processed request
-	 * @param  value   The processed value
-	 * @return         The event name to be used - default: {@link #getName()} value
-	 */
+	/// <param name="channel">The <see cref="Channel"/> through which the request was received</param>
+	/// <param name="request">The processed request</param>
+	/// <param name="value">The processed value</param>
+	/// <returns>The event name to be used - default: <see cref="NamedResource.Name"/> value</returns>
 	protected internal virtual string GetEvent(Channel channel, string request, V value) {
 		return Name;
 	}

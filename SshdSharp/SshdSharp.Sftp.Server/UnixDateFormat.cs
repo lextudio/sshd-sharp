@@ -20,31 +20,21 @@ namespace SshdSharp.Sftp.Server;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class UnixDateFormat {
-	/*
-	 * A {@link List} of <U>short</U> months names where Jan=0, Feb=1, etc.
-	 */
+	/// <summary>A <c>List</c> of short months names where Jan=0, Feb=1, etc.</summary>
 	public static readonly List<string> MONTHS = Collections.UnmodifiableList<string>(Arrays.AsList<string>("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"));
 
-	/*
-	 * Six months duration in msec.
-	 */
+	/// <summary>Six months duration in msec.</summary>
 	public const long SIX_MONTHS = 183L * 24L * 60L * 60L * 1000L;
 
 	private UnixDateFormat() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * Get unix style date string.
-	 *
-	 * @param  time The {@link FileTime} to format - ignored if {@code null}
-	 * @return      The formatted date string
-	 * @see         #getUnixDate(long)
-	 */
+	/// <summary>Get unix style date string.</summary>
+	/// <param name="time">The <c>FileTime</c> to format - ignored if <c>null</c></param>
+	/// <returns>The formatted date string</returns>
+	/// <seealso cref="UnixDateFormat.GetUnixDate"/>
 	public static string GetUnixDate(FileTime time) {
 		return GetUnixDate((time != null) ? time.ToMillis() : -1L);
 	}

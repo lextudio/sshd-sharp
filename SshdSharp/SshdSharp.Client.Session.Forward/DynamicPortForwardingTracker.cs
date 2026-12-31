@@ -22,9 +22,6 @@ using Sharpen;
 using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DynamicPortForwardingTracker : PortForwardingTracker {
 	public DynamicPortForwardingTracker(global::SshdSharp.Client.Session.ClientSession session, SshdSocketAddress localAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
 	}

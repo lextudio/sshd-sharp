@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Io;
 using Sharpen;
 using Closeable = SshdSharp.Common.Closeable;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface IoServiceFactory : Closeable, IoServiceEventListenerManager {
 	IoConnector CreateConnector(IoHandler handler);
 

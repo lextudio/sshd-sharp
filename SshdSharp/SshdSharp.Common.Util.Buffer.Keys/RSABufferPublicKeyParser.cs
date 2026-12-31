@@ -24,9 +24,6 @@ using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class RSABufferPublicKeyParser : AbstractBufferPublicKeyParser<RSAPublicKey> {
 	public static readonly RSABufferPublicKeyParser INSTANCE = new RSABufferPublicKeyParser();
 

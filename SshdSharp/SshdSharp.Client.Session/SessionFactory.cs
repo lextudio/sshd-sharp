@@ -21,13 +21,12 @@ namespace SshdSharp.Client.Session;
 using Sharpen;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
 using IoSession = SshdSharp.Common.Io.IoSession;
+using SshClient = SshdSharp.Client.SshClient;
 
-/*
- * A factory of client sessions. This class can be used as a way to customize the creation of client sessions.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    org.apache.sshd.client.SshClient#setSessionFactory(SessionFactory)
- */
+/// <summary>
+/// A factory of client sessions. This class can be used as a way to customize the creation of client sessions.
+/// </summary>
+/// <seealso cref="SshClient.SessionFactory"/>
 public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractSessionFactory<ClientFactoryManager, ClientSessionImpl> {
 	public SessionFactory(ClientFactoryManager client) : base(client) {
 	}

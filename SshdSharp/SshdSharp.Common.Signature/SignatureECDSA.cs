@@ -27,12 +27,7 @@ using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Signature algorithm for EC keys using ECDSA.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://tools.ietf.org/html/rfc3278#section-8.2">RFC3278 section 8.2</A>
- */
+/// <summary>Signature algorithm for EC keys using ECDSA.</summary>
 public class SignatureECDSA : AbstractSignature {
 	public class SignatureECDSA256 : SignatureECDSA {
 		public const string DEFAULT_ALGORITHM = "SHA256withECDSA";

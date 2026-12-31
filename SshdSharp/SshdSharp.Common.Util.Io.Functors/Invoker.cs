@@ -22,28 +22,25 @@ using Sharpen;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * The complement to the {@code Callable} interface - accepts one argument and possibly throws something
- *
- * @param  <ARG> Argument type
- * @param  <RET> Return type
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The complement to the <c>Callable</c> interface - accepts one argument and possibly throws something
+/// </summary>
+/// <typeparam name="ARG">Argument type</typeparam>
+/// <typeparam name="RET">Return type</typeparam>
 public interface Invoker<ARG, RET> {
 	RET Invoke(ARG arg);
 }
 
 public static class Invoker {
-	/*
-	 * Wraps a bunch of {@link Invoker}-s that return no value into one that invokes them in the same <U>order</U> as
-	 * they appear. <B>Note:</B> <U>all</U> invokers are used and any thrown exceptions are <U>accumulated</U> and
-	 * thrown as a single exception at the end of invoking all of them.
-	 *
-	 * @param  <ARG>    The argument type
-	 * @param  invokers The invokers to wrap - ignored if {@code null}/empty
-	 * @return          The wrapper
-	 * @see             #invokeAll(Object, Collection) invokeAll
-	 */
+	/// <summary>
+	/// Wraps a bunch of <see cref="Invoker{ARG,RET}"/>-s that return no value into one that invokes them in the same order as
+	/// they appear. Note: all invokers are used and any thrown exceptions are accumulated and
+	/// thrown as a single exception at the end of invoking all of them.
+	/// </summary>
+	/// <typeparam name="ARG">The argument type</typeparam>
+	/// <param name="invokers">The invokers to wrap - ignored if <c>null</c>/empty</param>
+	/// <returns>The wrapper</returns>
+	/// <seealso cref="Invoker.InvokeAll"/>
 	public static Invoker<ARG, object> WrapAll<ARG, T0_>(Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
 		return new InvokerLambda<ARG, object>((arg) => {
 			Invoker.InvokeAll(arg, invokers);
@@ -51,15 +48,14 @@ public static class Invoker {
 		});
 	}
 
-	/*
-	 * Invokes <U>all</U> the instances ignoring the return value. Any intermediate exceptions are accumulated and
-	 * thrown at the end.
-	 *
-	 * @param  <ARG>     Argument type
-	 * @param  arg       The argument to pass to the {@link #invoke(Object)} method
-	 * @param  invokers  The invokers to scan - ignored if {@code null}/empty (also ignores {@code null} members)
-	 * @throws Throwable If invocation failed
-	 */
+	/// <summary>
+	/// Invokes all the instances ignoring the return value. Any intermediate exceptions are accumulated and
+	/// thrown at the end.
+	/// </summary>
+	/// <typeparam name="ARG">Argument type</typeparam>
+	/// <param name="arg">The argument to pass to the <see cref="Invoker{ARG,RET}.Invoke"/> method</param>
+	/// <param name="invokers">The invokers to scan - ignored if <c>null</c>/empty (also ignores <c>null</c> members)</param>
+	/// <remarks>Throws <c>Throwable</c> If invocation failed</remarks>
 	public static void InvokeAll<ARG, T0_>(ARG arg, Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
 		if (GenericUtils.IsEmpty(invokers)) {
 			return;
@@ -81,15 +77,14 @@ public static class Invoker {
 		}
 	}
 
-	/*
-	 * Wraps a bunch of {@link Invoker}-s that return no value into one that invokes them in the same <U>order</U> as
-	 * they appear. <B>Note:</B> stops when <U>first</U> invoker throws an exception (otherwise invokes all)
-	 *
-	 * @param  <ARG>    The argument type
-	 * @param  invokers The invokers to wrap - ignored if {@code null}/empty
-	 * @return          The wrapper
-	 * @see             #invokeTillFirstFailure(Object, Collection) invokeTillFirstFailure
-	 */
+	/// <summary>
+	/// Wraps a bunch of <see cref="Invoker{ARG,RET}"/>-s that return no value into one that invokes them in the same order as
+	/// they appear. Note: stops when first invoker throws an exception (otherwise invokes all)
+	/// </summary>
+	/// <typeparam name="ARG">The argument type</typeparam>
+	/// <param name="invokers">The invokers to wrap - ignored if <c>null</c>/empty</param>
+	/// <returns>The wrapper</returns>
+	/// <seealso cref="Invoker.InvokeTillFirstFailure"/>
 	public static Invoker<ARG, object> WrapFirst<ARG, T0_>(Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
 		return new InvokerLambda<ARG, object>((arg) => {
 			Map.Entry<Invoker<ARG, object>, System.Exception> result = Invoker.InvokeTillFirstFailure(arg, invokers);
@@ -100,15 +95,14 @@ public static class Invoker {
 		});
 	}
 
-	/*
-	 * Invokes all instances until 1st failure (if any)
-	 *
-	 * @param  <ARG>    Argument type
-	 * @param  arg      The argument to pass to the {@link #invoke(Object)} method
-	 * @param  invokers The invokers to scan - ignored if {@code null}/empty (also ignores {@code null} members)
-	 * @return          A {@link SimpleImmutableEntry} representing the <U>first</U> failed invocation - {@code null} if
-	 *                  all were successful (or none invoked).
-	 */
+	/// <summary>Invokes all instances until 1st failure (if any)</summary>
+	/// <typeparam name="ARG">Argument type</typeparam>
+	/// <param name="arg">The argument to pass to the <see cref="Invoker{ARG,RET}.Invoke"/> method</param>
+	/// <param name="invokers">The invokers to scan - ignored if <c>null</c>/empty (also ignores <c>null</c> members)</param>
+	/// <returns>
+	/// A <c>SimpleImmutableEntry</c> representing the first failed invocation - <c>null</c> if
+	///                  all were successful (or none invoked).
+	/// </returns>
 	public static AbstractMap.SimpleImmutableEntry<Invoker<ARG, object>, System.Exception> InvokeTillFirstFailure<ARG, T0_>(ARG arg, Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
 		if (GenericUtils.IsEmpty(invokers)) {
 			return null;

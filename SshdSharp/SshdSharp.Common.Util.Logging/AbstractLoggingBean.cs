@@ -21,31 +21,25 @@ namespace SshdSharp.Common.Util.Logging;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Serves as a common base class for the vast majority of classes that require some kind of logging. Facilitates quick
- * and easy replacement of the actual used logger from one framework to another
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Serves as a common base class for the vast majority of classes that require some kind of logging. Facilitates quick
+/// and easy replacement of the actual used logger from one framework to another
+/// </summary>
 public abstract class AbstractLoggingBean {
 	protected internal readonly Logger log;
 
 	private readonly AtomicReference<SimplifiedLog> simplifiedLog = new AtomicReference<SimplifiedLog>();
 
-	/*
-	 * Default constructor - creates a logger using the full class name
-	 *
-	 * @see #AbstractLoggingBean(Logger)
-	 */
+	/// <summary>Default constructor - creates a logger using the full class name</summary>
+	/// <seealso cref="AbstractLoggingBean"/>
 	protected internal AbstractLoggingBean() : this((Logger)(null)) {
 	}
 
-	/*
-	 * Create a logger for instances of the same class for which we might want to have a &quot;discriminator&quot; for
-	 * them
-	 *
-	 * @param discriminator The discriminator value - ignored if {@code null} or empty
-	 */
+	/// <summary>
+	/// Create a logger for instances of the same class for which we might want to have a &quot;discriminator&quot; for
+	/// them
+	/// </summary>
+	/// <param name="discriminator">The discriminator value - ignored if <c>null</c> or empty</param>
 	protected internal AbstractLoggingBean(string discriminator) {
 		string name = this.GetType().GetName();
 		if (GenericUtils.IsNotEmpty(Strings.Chars(discriminator))) {
@@ -54,10 +48,10 @@ public abstract class AbstractLoggingBean {
 		log = LoggerFactory.GetLogger(name);
 	}
 
-	/*
-	 * @param logger The {@link Logger} instance to use - if {@code null} then one is retrieved using the full class
-	 *               name
-	 */
+	/// <param name="logger">
+	/// The <c>Logger</c> instance to use - if <c>null</c> then one is retrieved using the full class
+	///               name
+	/// </param>
 	protected internal AbstractLoggingBean(Logger logger) {
 		log = (logger == null) ? LoggerFactory.GetLogger(this.GetType()) : logger;
 	}

@@ -35,9 +35,6 @@ using SftpStatus = SshdSharp.Sftp.Client.Impl.SftpStatus;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpClientExtension, RawSftpClient {
 	private readonly string name;
 
@@ -104,13 +101,13 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		}
 	}
 
-	/*
-	 * @param  buffer                        The {@link Buffer}
-	 * @param  target                        A target path {@link String} or {@link Handle} or {@code byte[]} to be
-	 *                                       encoded in the buffer
-	 * @return                               The updated buffer
-	 * @throws UnsupportedOperationException If target is not one of the above supported types
-	 */
+	/// <param name="buffer">The <see cref="Buffer"/></param>
+	/// <param name="target">
+	/// A target path <c>String</c> or <see cref="SftpClient.Handle"/> or <c>byte[]</c> to be
+	///                                       encoded in the buffer
+	/// </param>
+	/// <returns>The updated buffer</returns>
+	/// <exception cref="System.NotSupportedException">If target is not one of the above supported types</exception>
 	public virtual Buffer PutTarget(Buffer buffer, object target) {
 		if (target is CharSequence) {
 			buffer.PutString(target.ToString());
@@ -127,21 +124,21 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		return buffer;
 	}
 
-	/*
-	 * @param  target A target path {@link String} or {@link Handle} or {@code byte[]} to be encoded in the buffer
-	 * @return        A {@link Buffer} with the extension name set
-	 * @see           #getCommandBuffer(Object, int)
-	 */
+	/// <param name="target">
+	/// A target path <c>String</c> or <see cref="SftpClient.Handle"/> or <c>byte[]</c> to be encoded in the buffer
+	/// </param>
+	/// <returns>A <see cref="Buffer"/> with the extension name set</returns>
+	/// <seealso cref="AbstractSftpClientExtension.GetCommandBuffer"/>
 	protected internal virtual Buffer GetCommandBuffer(object target) {
 		return GetCommandBuffer(target, 0);
 	}
 
-	/*
-	 * @param  target    A target path {@link String} or {@link Handle} or {@code byte[]} to be encoded in the buffer
-	 * @param  extraSize Extra size - beyond the path/handle to be allocated
-	 * @return           A {@link Buffer} with the extension name set
-	 * @see              #getCommandBuffer(int)
-	 */
+	/// <param name="target">
+	/// A target path <c>String</c> or <see cref="SftpClient.Handle"/> or <c>byte[]</c> to be encoded in the buffer
+	/// </param>
+	/// <param name="extraSize">Extra size - beyond the path/handle to be allocated</param>
+	/// <returns>A <see cref="Buffer"/> with the extension name set</returns>
+	/// <seealso cref="AbstractSftpClientExtension.GetCommandBuffer"/>
 	protected internal virtual Buffer GetCommandBuffer(object target, int extraSize) {
 		if (target is CharSequence) {
 			return GetCommandBuffer(Integer.BYTES + ((CharSequence)target).Length() + extraSize);
@@ -157,10 +154,8 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		}
 	}
 
-	/*
-	 * @param  extraSize Extra size - besides the extension name
-	 * @return           A {@link Buffer} with the extension name set
-	 */
+	/// <param name="extraSize">Extra size - besides the extension name</param>
+	/// <returns>A <see cref="Buffer"/> with the extension name set</returns>
 	protected internal virtual Buffer GetCommandBuffer(int extraSize) {
 		string opcode = Name;
 		Buffer buffer = new ByteArrayBuffer(Integer.BYTES + GenericUtils.Length(Strings.Chars(opcode)) + extraSize + Byte.SIZE, false);
@@ -168,14 +163,16 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		return buffer;
 	}
 
-	/*
-	 * @param  buffer      The {@link Buffer} to check
-	 * @return             The {@link Buffer} if this is an {@link SftpConstants#SSH_FXP_EXTENDED_REPLY}, or
-	 *                     {@code null} if this is a {@link SftpConstants#SSH_FXP_STATUS} carrying an
-	 *                     {@link SftpConstants#SSH_FX_OK} result
-	 * @throws IOException If a non-{@link SftpConstants#SSH_FX_OK} result or not a
-	 *                     {@link SftpConstants#SSH_FXP_EXTENDED_REPLY} buffer
-	 */
+	/// <param name="buffer">The <see cref="Buffer"/> to check</param>
+	/// <returns>
+	/// The <see cref="Buffer"/> if this is an <see cref="SftpConstants.SSH_FXP_EXTENDED_REPLY"/>, or
+	///                     <c>null</c> if this is a <see cref="SftpConstants.SSH_FXP_STATUS"/> carrying an
+	///                     <see cref="SftpConstants.SSH_FX_OK"/> result
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// If a non-<see cref="SftpConstants.SSH_FX_OK"/> result or not a
+	///                     <see cref="SftpConstants.SSH_FXP_EXTENDED_REPLY"/> buffer
+	/// </exception>
 	protected internal virtual Buffer CheckExtendedReplyBuffer(Buffer buffer) {
 		SftpResponse response = SftpResponse.Parse(SftpConstants.SSH_FXP_EXTENDED, buffer);
 		switch (response.Type) {

@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface PublicKeyEntryResolver {
 	internal sealed class PublicKeyEntryResolver_1 : PublicKeyEntryResolver {
 		internal PublicKeyEntryResolver_1() {
@@ -38,9 +35,7 @@ public interface PublicKeyEntryResolver {
 		}
 	}
 
-	/*
-	 * A resolver that ignores all input
-	 */
+	/// <summary>A resolver that ignores all input</summary>
 	public static readonly PublicKeyEntryResolver IGNORING = new PublicKeyEntryResolver_1();
 
 	internal sealed class PublicKeyEntryResolver_2 : PublicKeyEntryResolver {
@@ -56,9 +51,7 @@ public interface PublicKeyEntryResolver {
 		}
 	}
 
-	/*
-	 * A resolver that fails on all input
-	 */
+	/// <summary>A resolver that fails on all input</summary>
 	public static readonly PublicKeyEntryResolver FAILING = new PublicKeyEntryResolver_2();
 
 	internal sealed class PublicKeyEntryResolver_3 : PublicKeyEntryResolver {
@@ -74,21 +67,19 @@ public interface PublicKeyEntryResolver {
 		}
 	}
 
-	/*
-	 * A resolver that returns an {@link UnsupportedSshPublicKey} for any input.
-	 */
+	/// <summary>A resolver that returns an <see cref="UnsupportedSshPublicKey"/> for any input.</summary>
 	public static readonly PublicKeyEntryResolver UNSUPPORTED = new PublicKeyEntryResolver_3();
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @param  keyType                  The {@code OpenSSH} reported key type
-	 * @param  keyData                  The {@code OpenSSH} encoded key data
-	 * @param  headers                  Any headers that may have been available when data was read
-	 * @return                          The extracted {@link PublicKey} - ignored if {@code null}
-	 * @throws IOException              If failed to parse the key data
-	 * @throws GeneralSecurityException If failed to generate the key
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="keyType">The <c>OpenSSH</c> reported key type</param>
+	/// <param name="keyData">The <c>OpenSSH</c> encoded key data</param>
+	/// <param name="headers">Any headers that may have been available when data was read</param>
+	/// <returns>The extracted <c>PublicKey</c> - ignored if <c>null</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to parse the key data</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
 	PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers);
 }
 

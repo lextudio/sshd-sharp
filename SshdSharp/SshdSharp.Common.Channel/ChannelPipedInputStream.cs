@@ -24,11 +24,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 	private readonly LocalWindow localWindow;
 
@@ -40,11 +36,11 @@ public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 
 	private Condition dataAvailable;
 
-	/*
-	 * {@link ChannelPipedOutputStream} is already closed and so we will not receive additional data. This is different
-	 * from the {@link #isOpen()}, which indicates that the reader of this {@link InputStream} will not be reading data
-	 * any more.
-	 */
+	/// <summary>
+	/// <see cref="ChannelPipedOutputStream"/> is already closed and so we will not receive additional data. This is different
+	/// from the <see cref="ChannelPipedInputStream.IsOpen"/>, which indicates that the reader of this <c>InputStream</c> will not be reading data
+	/// any more.
+	/// </summary>
 	private readonly AtomicBoolean writerClosed = new AtomicBoolean(false);
 
 	private Buffer buffer = new ByteArrayBuffer();

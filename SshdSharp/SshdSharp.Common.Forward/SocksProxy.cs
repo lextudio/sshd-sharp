@@ -34,12 +34,7 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/*
- * SOCKS proxy server, supporting simple socks4/5 protocols.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://en.wikipedia.org/wiki/SOCKS">SOCKS Wikipedia</A>
- */
+/// <summary>SOCKS proxy server, supporting simple socks4/5 protocols.</summary>
 public class SocksProxy : AbstractCloseable, IoHandler {
 	private readonly ConnectionService service;
 
@@ -119,9 +114,6 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 		}
 	}
 
-	/*
-	 * @see <A HREF="https://en.wikipedia.org/wiki/SOCKS#SOCKS4">SOCKS4</A>
-	 */
 	public class Socks4 : SocksProxy.Proxy {
 		public Socks4(SocksProxy outer_, IoSession session) : base(session) {
 			this.outer_ = outer_;
@@ -217,9 +209,6 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 		}
 	}
 
-	/*
-	 * @see <A HREF="https://en.wikipedia.org/wiki/SOCKS#SOCKS5">SOCKS5</A>
-	 */
 	public class Socks5 : SocksProxy.Proxy {
 		internal SocksProxy.Socks5State state = SocksProxy.Socks5State.GREETING;
 

@@ -39,15 +39,11 @@ using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
 using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Client side <code>ssh-auth</code> service.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Client side <c>ssh-auth</c> service.</summary>
 public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHolder {
-	/*
-	 * The AuthFuture that is being used by the current auth request. It is set while an authentication is ongoing.
-	 */
+	/// <summary>
+	/// The AuthFuture that is being used by the current auth request. It is set while an authentication is ongoing.
+	/// </summary>
 	protected internal readonly AtomicReference<AuthFuture> authFutureHolder = new AtomicReference<AuthFuture>();
 
 	protected internal readonly ClientSessionImpl clientSession;
@@ -269,14 +265,11 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		}
 	}
 
-	/*
-	 * Execute one step in user authentication.
-	 *
-	 * @param  cmd        the command
-	 * @param  buffer     the input {@link Buffer}, with the reading position after the command byte
-	 * @param  authFuture the {@link AuthFuture}
-	 * @throws Exception  If failed to process
-	 */
+	/// <summary>Execute one step in user authentication.</summary>
+	/// <param name="cmd">the command</param>
+	/// <param name="buffer">the input <see cref="Buffer"/>, with the reading position after the command byte</param>
+	/// <param name="authFuture">the <see cref="AuthFuture"/></param>
+	/// <exception cref="System.Exception">If failed to process</exception>
 	protected internal virtual void ProcessUserAuth(int cmd, Buffer buffer, AuthFuture authFuture) {
 		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
 		if (cmd == (sbyte)SshConstants.SSH_MSG_USERAUTH_SUCCESS) {

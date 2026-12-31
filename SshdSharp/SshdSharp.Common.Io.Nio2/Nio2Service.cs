@@ -27,9 +27,6 @@ using IoService = SshdSharp.Common.Io.IoService;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 	protected internal readonly Map<long?, IoSession> sessions;
 

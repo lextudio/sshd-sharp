@@ -22,9 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface OpenSSHKdfOptions : NamedResource, OpenSSHKeyDecryptor {
 	public const int MAX_KDF_NAME_LENGTH = 1024;
 

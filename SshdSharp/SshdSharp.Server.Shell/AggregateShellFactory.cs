@@ -23,31 +23,29 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using Command = SshdSharp.Server.Command.Command;
 
-/*
- * Provides different shell(s) based on some criteria of the provided {@link ChannelSession}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides different shell(s) based on some criteria of the provided <see cref="ChannelSession"/>
+/// </summary>
 public class AggregateShellFactory : AbstractLoggingBean, ShellFactory, ShellFactorySelector {
 	protected internal readonly ShellFactory defaultFactory;
 
 	protected internal readonly Collection<ShellFactorySelector> selectors;
 
-	/*
-	 * @param selectors Selector {@link ShellFactorySelector}-s being consulted whether they wish to provide a
-	 *                  {@link ShellFactory} for the provided {@link ChannelSession} argument. If a selector returns
-	 *                  {@code null} then the next in line is consulted. If no match found then the default
-	 *                  {@link InteractiveProcessShellFactory} is used
-	 */
+	/// <param name="selectors">
+	/// Selector <see cref="ShellFactorySelector"/>-s being consulted whether they wish to provide a
+	///                  <see cref="ShellFactory"/> for the provided <see cref="ChannelSession"/> argument. If a selector returns
+	///                  <c>null</c> then the next in line is consulted. If no match found then the default
+	///                  <see cref="InteractiveProcessShellFactory"/> is used
+	/// </param>
 	public AggregateShellFactory(Collection<ShellFactorySelector> selectors) : this(selectors, InteractiveProcessShellFactory.INSTANCE) {
 	}
 
-	/*
-	 * @param selectors      Selector {@link ShellFactorySelector}-s being consulted whether they wish to provide a
-	 *                       {@link ShellFactory} for the provided {@link ChannelSession} argument. If a selector
-	 *                       returns {@code null} then the next in line is consulted.
-	 * @param defaultFactory The (mandatory) default {@link ShellFactory} to use if no selector matched
-	 */
+	/// <param name="selectors">
+	/// Selector <see cref="ShellFactorySelector"/>-s being consulted whether they wish to provide a
+	///                       <see cref="ShellFactory"/> for the provided <see cref="ChannelSession"/> argument. If a selector
+	///                       returns <c>null</c> then the next in line is consulted.
+	/// </param>
+	/// <param name="defaultFactory">The (mandatory) default <see cref="ShellFactory"/> to use if no selector matched</param>
 	public AggregateShellFactory(Collection<ShellFactorySelector> selectors, ShellFactory defaultFactory) {
 		this.selectors = (selectors == null) ? Collections.EmptyList<ShellFactorySelector>() : selectors;
 		this.defaultFactory = Objects.RequireNonNull<ShellFactory>(defaultFactory, "No default factory provided");

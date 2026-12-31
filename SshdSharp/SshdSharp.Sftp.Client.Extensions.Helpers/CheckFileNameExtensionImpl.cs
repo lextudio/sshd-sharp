@@ -24,13 +24,7 @@ using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * Implements &quot;check-file-name&quot; extension
- *
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         - section 9.1.2</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements &quot;check-file-name&quot; extension</summary>
 public class CheckFileNameExtensionImpl : AbstractCheckFileExtension, CheckFileNameExtension {
 	public CheckFileNameExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.EXT_CHECK_FILE_NAME, client, raw, extras) {
 	}

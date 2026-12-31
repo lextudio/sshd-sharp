@@ -23,11 +23,7 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SshAgent = SshdSharp.Agent.SshAgent;
 
-/*
- * Uses an {@link SshAgent} to generate the identity signature
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Uses an <see cref="SshAgent"/> to generate the identity signature</summary>
 public class KeyAgentIdentity : PublicKeyIdentity {
 	private readonly SshAgent agent;
 

@@ -21,19 +21,16 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
 
-/*
- * Something interested in being notified when the completion of an asynchronous SSH operation : {@link SshFuture}.
- *
- * @param  <T> type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Something interested in being notified when the completion of an asynchronous SSH operation : <see cref="SshFuture{T}"/>.
+/// </summary>
+/// <typeparam name="T">type of future</typeparam>
 public interface SshFutureListener<T> : SshdEventListener where T : SshFuture<T> {
-	/*
-	 * Invoked when the operation associated with the {@link SshFuture} has been completed even if you add the listener
-	 * after the completion.
-	 *
-	 * @param future The source {@link SshFuture} which called this callback.
-	 */
+	/// <summary>
+	/// Invoked when the operation associated with the <see cref="SshFuture{T}"/> has been completed even if you add the listener
+	/// after the completion.
+	/// </summary>
+	/// <param name="future">The source <see cref="SshFuture{T}"/> which called this callback.</param>
 	void OperationComplete(T future);
 }
 

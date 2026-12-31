@@ -28,9 +28,6 @@ using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient, ClientSessionCreator {
 	private long connectTimeout;
 
@@ -203,15 +200,16 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 		internal readonly Channel val_channel;
 	}
 
-	/*
-	 * Wraps an existing {@link ClientSessionCreator} into a {@link SimpleClient}
-	 *
-	 * @param  creator The {@link ClientSessionCreator} - never {@code null}
-	 * @param  channel The {@link Channel} representing the creator for relaying {@link #isOpen()} and {@link #close()}
-	 *                 calls
-	 * @return         The {@link SimpleClient} wrapper. <B>Note:</B> closing the wrapper also closes the underlying
-	 *                 sessions creator.
-	 */
+	/// <summary>Wraps an existing <see cref="ClientSessionCreator"/> into a <see cref="SimpleClient"/></summary>
+	/// <param name="creator">The <see cref="ClientSessionCreator"/> - never <c>null</c></param>
+	/// <param name="channel">
+	/// The <c>Channel</c> representing the creator for relaying <c>isOpen()</c> and <c>close()</c>
+	///                 calls
+	/// </param>
+	/// <returns>
+	/// The <see cref="SimpleClient"/> wrapper. Note: closing the wrapper also closes the underlying
+	///                 sessions creator.
+	/// </returns>
 	public static SimpleClient Wrap(ClientSessionCreator creator, Channel channel) {
 		Objects.RequireNonNull<ClientSessionCreator>(creator, "No sessions creator");
 		Objects.RequireNonNull<Channel>(channel, "No channel");

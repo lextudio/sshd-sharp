@@ -23,16 +23,13 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class PathUtils {
-	/* Compares 2 {@link Path}-s by their case insensitive {@link Path#getFileName() filename} */
+	/// <summary>Compares 2 <c>Path</c>-s by their case insensitive <c>filename</c></summary>
 	public static readonly Comparator<Path> BY_CASE_INSENSITIVE_FILENAME = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, false));
 
 	public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EQ_CASE_INSENSITIVE_FILENAME = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => BY_CASE_INSENSITIVE_FILENAME.Compare(p1, p2) == 0);
 
-	/* Compares 2 {@link Path}-s by their case sensitive {@link Path#getFileName() filename} */
+	/// <summary>Compares 2 <c>Path</c>-s by their case sensitive <c>filename</c></summary>
 	public static readonly Comparator<Path> BY_CASE_SENSITIVE_FILENAME = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, true));
 
 	public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EQ_CASE_SENSITIVE_FILENAME = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => BY_CASE_SENSITIVE_FILENAME.Compare(p1, p2) == 0);
@@ -56,23 +53,22 @@ public sealed class PathUtils {
 		}
 	}
 
-	/*
-	 * Private Constructor
-	 */
+	/// <summary>Private Constructor</summary>
 	private PathUtils() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * Compares 2 {@link Path}-s by their {@link Path#getFileName() filename} while allowing for one or both to be
-	 * {@code null}.
-	 *
-	 * @param  p1            1st {@link Path}
-	 * @param  p2            2nd {@link Path}
-	 * @param  caseSensitive Whether comparison is case sensitive
-	 * @return               Comparison results - {@code null}-s are considered &quot;greater&quot; than
-	 *                       non-{@code null}-s
-	 */
+	/// <summary>
+	/// Compares 2 <c>Path</c>-s by their <c>filename</c> while allowing for one or both to be
+	/// <c>null</c>.
+	/// </summary>
+	/// <param name="p1">1st <c>Path</c></param>
+	/// <param name="p2">2nd <c>Path</c></param>
+	/// <param name="caseSensitive">Whether comparison is case sensitive</param>
+	/// <returns>
+	/// Comparison results - <c>null</c>-s are considered &quot;greater&quot; than
+	///                       non-<c>null</c>-s
+	/// </returns>
 	public static int SafeCompareFilename(Path p1, Path p2, bool caseSensitive) {
 		if (global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<Path>(p1, p2)) {
 			return 0;
@@ -88,15 +84,14 @@ public sealed class PathUtils {
 		return GenericUtils.SafeCompare(n1, n2, caseSensitive);
 	}
 
-	/*
-	 * <UL>
-	 * <LI>Replaces <U>leading</U> '~' with user's HOME directory</LI>
-	 * <LI>Replaces any forward slashes with the O/S directory separator</LI>
-	 * </UL>
-	 *
-	 * @param  path Input path - ignored if {@code null}/empty/blank
-	 * @return      Adjusted path
-	 */
+	/// <summary>
+	/// <list type="bullet">
+	/// <item><description>Replaces leading '~' with user's HOME directory</description></item>
+	/// <item><description>Replaces any forward slashes with the O/S directory separator</description></item>
+	/// </list>
+	/// </summary>
+	/// <param name="path">Input path - ignored if <c>null</c>/empty/blank</param>
+	/// <returns>Adjusted path</returns>
 	public static string NormalizePath(string path) {
 		if (GenericUtils.IsBlank(Strings.Chars(path))) {
 			return path;
@@ -113,10 +108,8 @@ public sealed class PathUtils {
 		return path.Replace('/', File.separatorChar);
 	}
 
-	/*
-	 * @return The {@link Path} to the currently running user home
-	 * @see    #setUserHomeFolderResolver(Supplier)
-	 */
+	/// <returns>The <c>Path</c> to the currently running user home</returns>
+	/// <seealso cref="PathUtils.SetUserHomeFolderResolver"/>
 	public static Path GetUserHomeFolder() {
 		Supplier<Path> resolver;
 		lock (USER_HOME_RESOLVER_HOLDER) {
@@ -125,12 +118,11 @@ public sealed class PathUtils {
 		return (resolver == null) ? PathUtils.LazyDefaultUserHomeFolderHolder.PATH : resolver.Get();
 	}
 
-	/*
-	 * Set the reported value from {@link #getUserHomeFolder()}
-	 *
-	 * @param resolver The {@link Path} provider to report - if {@code null} then &quot;user.home&quot; system property
-	 *                 will be used
-	 */
+	/// <summary>Set the reported value from <see cref="PathUtils.GetUserHomeFolder"/></summary>
+	/// <param name="resolver">
+	/// The <c>Path</c> provider to report - if <c>null</c> then &quot;user.home&quot; system property
+	///                 will be used
+	/// </param>
 	public static void SetUserHomeFolderResolver(Supplier<Path> resolver) {
 		lock (USER_HOME_RESOLVER_HOLDER) {
 			USER_HOME_RESOLVER_HOLDER.Set(resolver);

@@ -24,9 +24,6 @@ using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using SkED25519PublicKey = SshdSharp.Common.Config.Keys.U2f.SkED25519PublicKey;
 using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED25519PublicKeyEntryDecoder;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class SkED25519BufferPublicKeyParser : AbstractBufferPublicKeyParser<SkED25519PublicKey> {
 	public static readonly SkED25519BufferPublicKeyParser INSTANCE = new SkED25519BufferPublicKeyParser();
 

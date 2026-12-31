@@ -20,13 +20,9 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ChannelHolder {
-	/*
-	 * @return The associated {@link Channel} instance
-	 */
+	/// <summary>The associated <see cref="global::SshdSharp.Common.Channel.Channel"/> instance</summary>
+	/// <value>The associated <see cref="global::SshdSharp.Common.Channel.Channel"/> instance</value>
 	global::SshdSharp.Common.Channel.Channel Channel { get; }
 }
 

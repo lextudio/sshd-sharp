@@ -20,19 +20,14 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * A default implementation of {@link CloseFuture}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A default implementation of <see cref="CloseFuture"/>.</summary>
 public class DefaultCloseFuture : DefaultSshFuture<CloseFuture>, CloseFuture {
-	/*
-	 * Create a new instance
-	 *
-	 * @param id   Some identifier useful as {@code toString()} value
-	 * @param lock A synchronization object for locking access - if {@code null} then synchronization occurs on
-	 *             {@code this} instance
-	 */
+	/// <summary>Create a new instance</summary>
+	/// <param name="id">Some identifier useful as <c>toString()</c> value</param>
+	/// <param name="lock">
+	/// A synchronization object for locking access - if <c>null</c> then synchronization occurs on
+	///             <c>this</c> instance
+	/// </param>
 	public DefaultCloseFuture(object id, object @lock) : base(id, @lock) {
 	}
 

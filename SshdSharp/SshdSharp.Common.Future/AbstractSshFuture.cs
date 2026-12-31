@@ -25,16 +25,11 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SshException = SshdSharp.Common.SshException;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/*
- * @param  <T> Type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Type of future</typeparam>
 public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> where T : SshFuture<T> {
 	internal readonly object id;
 
-	/*
-	 * @param id Some identifier useful as {@code toString()} value
-	 */
+	/// <param name="id">Some identifier useful as <c>toString()</c> value</param>
 	protected internal AbstractSshFuture(object id) {
 		this.id = id;
 	}
@@ -54,43 +49,40 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		}
 	}
 
-	/*
-	 * <P>
-	 * Waits (interruptible) for the specified timeout (msec.) and then checks the result:
-	 * </P>
-	 * <UL>
-	 * <LI>
-	 * <P>
-	 * If result is {@code null} then timeout is assumed to have expired - throw an appropriate {@link IOException}
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * If the result is of the expected type, then cast and return it
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * If the result is a {@link Throwable} then throw an {@link IOException} whose cause is the original exception
-	 * </P>
-	 * </LI>
-	 *
-	 * <LI>
-	 * <P>
-	 * Otherwise (should never happen), throw a {@link StreamCorruptedException} with the name of the result type
-	 * </P>
-	 * </LI>
-	 * </UL>
-	 *
-	 * @param  <R>          The generic result type
-	 * @param  expectedType The expected result type
-	 * @param  timeout      The timeout (millis) to wait for a result
-	 * @param  options      Optional {@link CancelOption}s defining the behavior on time-out or interrupt.
-	 * @return              The (never {@code null}) result
-	 * @throws IOException  If failed to retrieve the expected result on time
-	 */
+	/// <summary>Waits (interruptible) for the specified timeout (msec.) and then checks the result:</summary>
+	/// <typeparam name="R">The generic result type</typeparam>
+	/// <param name="expectedType">The expected result type</param>
+	/// <param name="timeout">The timeout (millis) to wait for a result</param>
+	/// <param name="options">Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt.</param>
+	/// <returns>The (never <c>null</c>) result</returns>
+	/// <exception cref="System.IO.IOException">If failed to retrieve the expected result on time</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>
+	/// <para>
+	/// If result is <c>null</c> then timeout is assumed to have expired - throw an appropriate <see cref="System.IO.IOException"/>
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// If the result is of the expected type, then cast and return it
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// If the result is a <c>Throwable</c> then throw an <see cref="System.IO.IOException"/> whose cause is the original exception
+	/// </para>
+	/// </description></item>
+	///
+	/// <item><description>
+	/// <para>
+	/// Otherwise (should never happen), throw a <c>StreamCorruptedException</c> with the name of the result type
+	/// </para>
+	/// </description></item>
+	/// </list>
+	/// </remarks>
 	protected internal virtual R VerifyResult<R>(System.Type expectedType, long timeout, params CancelOption[] options) {
 		object value = Await0(timeout, true, options);
 		if (value == null) {
@@ -126,17 +118,22 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		}
 	}
 
-	/*
-	 * Wait for the Future to be ready. If the requested delay is 0 or negative, this method returns immediately.
-	 *
-	 * @param  timeoutMillis          The delay we will wait for the Future to be ready
-	 * @param  interruptable          Tells if the wait can be interrupted or not. If {@code true} and the thread is
-	 *                                interrupted then an {@link InterruptedIOException} is thrown.
-	 * @param  options                Optional {@link CancelOption} defining the behavior on time-out or interrupt.
-	 * @return                        The non-{@code null} result object if the Future is ready, {@code null} if the
-	 *                                timeout expired and no result was received
-	 * @throws InterruptedIOException If the thread has been interrupted when it's not allowed.
-	 */
+	/// <summary>
+	/// Wait for the Future to be ready. If the requested delay is 0 or negative, this method returns immediately.
+	/// </summary>
+	/// <param name="timeoutMillis">The delay we will wait for the Future to be ready</param>
+	/// <param name="interruptable">
+	/// Tells if the wait can be interrupted or not. If <c>true</c> and the thread is
+	///                                interrupted then an <c>InterruptedIOException</c> is thrown.
+	/// </param>
+	/// <param name="options">Optional <see cref="CancelOption"/> defining the behavior on time-out or interrupt.</param>
+	/// <returns>
+	/// The non-<c>null</c> result object if the Future is ready, <c>null</c> if the
+	///                                timeout expired and no result was received
+	/// </returns>
+	/// <remarks>
+	/// Throws <c>InterruptedIOException</c> If the thread has been interrupted when it's not allowed.
+	/// </remarks>
 	protected internal abstract object Await0(long timeoutMillis, bool interruptable, params CancelOption[] options);
 
 	protected internal virtual SshFutureListener<T> AsListener(object o) {
@@ -160,16 +157,15 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		return (T)(object)this;
 	}
 
-	/*
-	 * Generates an exception whose message is prefixed by the future simple class name + {@link #getId() identifier} as
-	 * a hint to the context of the failure.
-	 *
-	 * @param  <E>              Type of {@link Throwable} being generated
-	 * @param  exceptionCreator The exception creator from the formatted message
-	 * @param  format           The extra payload format as per {@link String#format(String, Object...)}
-	 * @param  args             The formatting arguments
-	 * @return                  The generated exception
-	 */
+	/// <summary>
+	/// Generates an exception whose message is prefixed by the future simple class name + <see cref="AbstractSshFuture{T}.Id">identifier</see> as
+	/// a hint to the context of the failure.
+	/// </summary>
+	/// <typeparam name="E">Type of <c>Throwable</c> being generated</typeparam>
+	/// <param name="exceptionCreator">The exception creator from the formatted message</param>
+	/// <param name="format">The extra payload format as per <c>String.format(String, Object...)</c></param>
+	/// <param name="args">The formatting arguments</param>
+	/// <returns>The generated exception</returns>
 	protected internal virtual E FormatExceptionMessage<E>(Function<string, E> exceptionCreator, string format, params object[] args) where E : System.Exception {
 		string messagePayload = Strings.Format(format, args);
 		string excMessage = this.GetType().GetSimpleName() + "[" + Id + "]: " + messagePayload;

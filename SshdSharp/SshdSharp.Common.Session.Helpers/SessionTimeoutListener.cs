@@ -24,12 +24,11 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using Session = SshdSharp.Common.Session.Session;
 using SessionListener = SshdSharp.Common.Session.SessionListener;
 
-/*
- * Task that iterates over all currently open {@link Session}s and checks each of them for timeouts. If the
- * {@link AbstractSession} has timed out (either authentication or idle timeout), the session will be disconnected.
- *
- * @see SessionHelper#checkForTimeouts()
- */
+/// <summary>
+/// Task that iterates over all currently open <see cref="Session"/>s and checks each of them for timeouts. If the
+/// <see cref="AbstractSession"/> has timed out (either authentication or idle timeout), the session will be disconnected.
+/// </summary>
+/// <seealso cref="SessionHelper.CheckForTimeouts"/>
 public class SessionTimeoutListener : AbstractLoggingBean, SessionListener, Runnable {
 	protected internal readonly Set<SessionHelper> sessions = new CopyOnWriteArraySet<SessionHelper>();
 

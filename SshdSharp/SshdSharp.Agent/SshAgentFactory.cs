@@ -24,37 +24,34 @@ using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * The <code>SshAgentFactory</code> is used to communicate with an SshAgent.
- */
+/// <summary>The <c>SshAgentFactory</c> is used to communicate with an SshAgent.</summary>
 public interface SshAgentFactory {
-	/*
-	 * The channels are requested by the ssh server when forwarding a client request. The channel will receive agent
-	 * requests and needs to forward them to the agent, either local or through another proxy.
-	 *
-	 * @param  manager The {@link FactoryManager} through which the request is made
-	 * @return         The {@link ChannelFactory}-ies used to create channels for agent forwarding on the client side.
-	 *                 If {@code null} or empty, agent forwarding is not available.
-	 */
+	/// <summary>
+	/// The channels are requested by the ssh server when forwarding a client request. The channel will receive agent
+	/// requests and needs to forward them to the agent, either local or through another proxy.
+	/// </summary>
+	/// <param name="manager">The <see cref="FactoryManager"/> through which the request is made</param>
+	/// <returns>
+	/// The <see cref="ChannelFactory"/>-ies used to create channels for agent forwarding on the client side.
+	///                 If <c>null</c> or empty, agent forwarding is not available.
+	/// </returns>
 	List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager);
 
-	/*
-	 * Create an SshAgent that can be used on the client side by the authentication process to send possible keys.
-	 *
-	 * @param  session     the {@link Session} the {@link SshAgent} is to be created for; may be {@code null}
-	 * @param  manager     The {@link FactoryManager} instance
-	 * @return             The {@link SshAgent} instance, or {@code null} if no SSH agent shall be used
-	 * @throws IOException If failed to create the client
-	 */
+	/// <summary>
+	/// Create an SshAgent that can be used on the client side by the authentication process to send possible keys.
+	/// </summary>
+	/// <param name="session">the <see cref="Session"/> the <see cref="SshAgent"/> is to be created for; may be <c>null</c></param>
+	/// <param name="manager">The <see cref="FactoryManager"/> instance</param>
+	/// <returns>The <see cref="SshAgent"/> instance, or <c>null</c> if no SSH agent shall be used</returns>
+	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
 	SshAgent CreateClient(Session session, FactoryManager manager);
 
-	/*
-	 * Create the server side that will be used by other SSH clients. It will usually create a channel that will forward
-	 * the requests to the original client.
-	 *
-	 * @param  service     The {@link ConnectionService} to use
-	 * @return             The {@link SshAgentServer} instance
-	 * @throws IOException If failed to create the server
-	 */
+	/// <summary>
+	/// Create the server side that will be used by other SSH clients. It will usually create a channel that will forward
+	/// the requests to the original client.
+	/// </summary>
+	/// <param name="service">The <see cref="ConnectionService"/> to use</param>
+	/// <returns>The <see cref="SshAgentServer"/> instance</returns>
+	/// <exception cref="System.IO.IOException">If failed to create the server</exception>
 	SshAgentServer CreateServer(ConnectionService service);
 }

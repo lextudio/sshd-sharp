@@ -31,9 +31,7 @@ using Signature = SshdSharp.Common.Signature.Signature;
 using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Holds all the data necessary to create a signed OpenSSH Certificate
- */
+/// <summary>Holds all the data necessary to create a signed OpenSSH Certificate</summary>
 public class OpenSshCertificateBuilder {
 	// given a supported key type, map to the concrete OpenSSH Certificate type
 	protected internal static readonly Map<string, string> SIGNATURE_ALGORITHM_MAP = MapEntryUtils.MapBuilder.Builder<string, string>().Put(KeyPairProvider.SSH_RSA, KeyPairProvider.SSH_RSA_CERT).Put(KeyPairProvider.SSH_ED25519, KeyPairProvider.SSH_ED25519_CERT).Put(KeyPairProvider.ECDSA_SHA2_NISTP256, KeyPairProvider.SSH_ECDSA_SHA2_NISTP256_CERT).Put(KeyPairProvider.ECDSA_SHA2_NISTP384, KeyPairProvider.SSH_ECDSA_SHA2_NISTP384_CERT).Put(KeyPairProvider.ECDSA_SHA2_NISTP521, KeyPairProvider.SSH_ECDSA_SHA2_NISTP521_CERT).Build();
@@ -158,12 +156,9 @@ public class OpenSshCertificateBuilder {
 		return this;
 	}
 
-	/*
-	 * If null, uses {@link OpenSshCertificate#MIN_EPOCH}
-	 *
-	 * @param  validAfter {@link Instant} to use for validBefore
-	 * @return            Self reference
-	 */
+	/// <summary>If null, uses <see cref="OpenSshCertificate.MIN_EPOCH"/></summary>
+	/// <param name="validAfter"><c>Instant</c> to use for validBefore</param>
+	/// <returns>Self reference</returns>
 	public virtual OpenSshCertificateBuilder ValidAfter(Instant validAfter) {
 		if (validAfter == null) {
 			return ValidAfter(OpenSshCertificate.MIN_EPOCH);
@@ -179,12 +174,9 @@ public class OpenSshCertificateBuilder {
 		return this;
 	}
 
-	/*
-	 * If null, uses {@link OpenSshCertificate#INFINITY}
-	 *
-	 * @param  validBefore {@link Instant} to use for validBefore
-	 * @return             Self reference
-	 */
+	/// <summary>If null, uses <see cref="OpenSshCertificate.INFINITY"/></summary>
+	/// <param name="validBefore"><c>Instant</c> to use for validBefore</param>
+	/// <returns>Self reference</returns>
 	public virtual OpenSshCertificateBuilder ValidBefore(Instant validBefore) {
 		if (validBefore == null) {
 			return ValidBefore(OpenSshCertificate.INFINITY);
@@ -212,28 +204,26 @@ public class OpenSshCertificateBuilder {
 		}
 	}
 
-	/*
-	 * Creates a certificate signed with the given CA key. For RSA keys "rsa-sha2-512" is used for the signature.
-	 *
-	 * @param  caKeypair CA key used to sign
-	 * @return           the signed certificate
-	 * @throws Exception if an error occurred
-	 */
+	/// <summary>
+	/// Creates a certificate signed with the given CA key. For RSA keys "rsa-sha2-512" is used for the signature.
+	/// </summary>
+	/// <param name="caKeypair">CA key used to sign</param>
+	/// <returns>the signed certificate</returns>
+	/// <exception cref="System.Exception">if an error occurred</exception>
 	public virtual OpenSshCertificate Sign(KeyPair caKeypair) {
 		return Sign(caKeypair, null);
 	}
 
-	/*
-	 * Creates a certificate signed with the given CA key using the specified signature algorithm. If a signature
-	 * algorithm is given, it must be appropriate for the CA key type, otherwise an exception is thrown. If
-	 * {@code signatureAlgorithm == null}, an appropriate signature algorithm is chosen automatically, for RSA keys
-	 * "rsa-sha2-512" is used then.
-	 *
-	 * @param  caKeypair          CA key used to sign
-	 * @param  signatureAlgorithm to use; if {@code null} automatically chosen based on the CA key type
-	 * @return                    the signed certificate
-	 * @throws Exception          if an error occurred
-	 */
+	/// <summary>
+	/// Creates a certificate signed with the given CA key using the specified signature algorithm. If a signature
+	/// algorithm is given, it must be appropriate for the CA key type, otherwise an exception is thrown. If
+	/// <c>signatureAlgorithm == null</c>, an appropriate signature algorithm is chosen automatically, for RSA keys
+	/// "rsa-sha2-512" is used then.
+	/// </summary>
+	/// <param name="caKeypair">CA key used to sign</param>
+	/// <param name="signatureAlgorithm">to use; if <c>null</c> automatically chosen based on the CA key type</param>
+	/// <returns>the signed certificate</returns>
+	/// <exception cref="System.Exception">if an error occurred</exception>
 	public virtual OpenSshCertificate Sign(KeyPair caKeypair, string signatureAlgorithm) {
 		Validate();
 		string publicKeyType = KeyUtils.GetKeyType(publicKey);

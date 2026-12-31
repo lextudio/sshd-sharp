@@ -26,11 +26,7 @@ using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigu
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Client channel to run a remote command
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Client channel to run a remote command</summary>
 public class ChannelExec : PtyCapableChannelSession {
 	private readonly string command;
 

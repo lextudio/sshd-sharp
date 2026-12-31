@@ -23,17 +23,12 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class VersionsParser : AbstractParser<VersionsParser.Versions> {
-	/*
-	 * The &quot;versions&quot; extension data as per
-	 * <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
-	 * Section 4.6</A>
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>
+	/// The &quot;versions&quot; extension data as per
+	/// DRAFT 09
+	/// Section 4.6
+	/// </summary>
 	public class Versions {
 		public const char SEP = ',';
 

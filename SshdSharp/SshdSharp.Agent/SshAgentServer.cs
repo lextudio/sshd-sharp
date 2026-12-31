@@ -21,8 +21,7 @@ namespace SshdSharp.Agent;
 using Sharpen;
 
 public interface SshAgentServer : Channel {
-	/*
-	 * @return Agent server identifier
-	 */
+	/// <summary>Agent server identifier</summary>
+	/// <value>Agent server identifier</value>
 	string Id { get; }
 }

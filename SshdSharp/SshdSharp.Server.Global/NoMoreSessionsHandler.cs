@@ -23,12 +23,7 @@ using AbstractConnectionServiceRequestHandler = SshdSharp.Common.Session.Helpers
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 
-/*
- * Handler for &quot;no-more-sessions@xxx&quot; global request.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH protocol section 2.2</A>
- */
+/// <summary>Handler for &quot;no-more-sessions@xxx&quot; global request.</summary>
 public class NoMoreSessionsHandler : AbstractConnectionServiceRequestHandler {
 	public static readonly NoMoreSessionsHandler INSTANCE = new NoMoreSessionsHandler();
 

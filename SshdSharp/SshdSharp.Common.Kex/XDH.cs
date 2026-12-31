@@ -21,11 +21,10 @@ namespace SshdSharp.Common.Kex;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * Provides Diffie-Hellman SSH key exchange algorithms for the Montgomery curves specified in RFC 8731.
- *
- * @see <a href="https://www.rfc-editor.org/info/rfc8731">RFC 8731</a>
- */
+/// <summary>
+/// Provides Diffie-Hellman SSH key exchange algorithms for the Montgomery curves specified in RFC 8731.
+/// </summary>
+/// <seealso href="https://www.rfc-editor.org/info/rfc8731"/>
 public abstract class XDH : AbstractDH, CurveSizeIndicator {
 	protected internal readonly MontgomeryCurve curve;
 

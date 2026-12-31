@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Util.Net;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class NetworkConnector : AbstractLoggingBean {
 	public const string DEFAULT_HOST = "127.0.0.1";
 

@@ -24,15 +24,9 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using Readable = SshdSharp.Common.Util.Readable;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides an implementation of {@link Buffer} using a backing byte array
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides an implementation of <see cref="Buffer"/> using a backing byte array</summary>
 public class ByteArrayBuffer : Buffer {
-	/*
-	 * Initial default allocated buffer size if none specified
-	 */
+	/// <summary>Initial default allocated buffer size if none specified</summary>
 	public const int DEFAULT_SIZE = 256;
 
 	private byte[] data;
@@ -41,64 +35,48 @@ public class ByteArrayBuffer : Buffer {
 
 	private int wpos;
 
-	/*
-	 * Allocates a buffer for writing purposes with {@value #DEFAULT_SIZE} bytes
-	 */
+	/// <summary>Allocates a buffer for writing purposes with <c>#DEFAULT_SIZE</c> bytes</summary>
 	public ByteArrayBuffer() : this(DEFAULT_SIZE, false) {
 	}
 
-	/*
-	 * Allocates a buffer for writing purposes
-	 *
-	 * @param size Initial buffer size - <B>Note:</B> it is <U>rounded</U> to the closest power of 2 that is greater or
-	 *             equal to it.
-	 * @see        #ByteArrayBuffer(int, boolean)
-	 */
+	/// <summary>Allocates a buffer for writing purposes</summary>
+	/// <param name="size">
+	/// Initial buffer size - Note: it is rounded to the closest power of 2 that is greater or
+	///             equal to it.
+	/// </param>
+	/// <seealso cref="ByteArrayBuffer"/>
 	public ByteArrayBuffer(int size) : this(size, true) {
 	}
 
-	/*
-	 * Allocates a buffer for writing purposes
-	 *
-	 * @param size     Initial buffer size
-	 * @param roundOff Whether to round it to closest power of 2 that is greater or equal to the specified size
-	 */
+	/// <summary>Allocates a buffer for writing purposes</summary>
+	/// <param name="size">Initial buffer size</param>
+	/// <param name="roundOff">Whether to round it to closest power of 2 that is greater or equal to the specified size</param>
 	public ByteArrayBuffer(int size, bool roundOff) : this(new byte[roundOff ? BufferUtils.GetNextPowerOf2(size) : size], false) {
 	}
 
-	/*
-	 * Wraps data bytes for reading
-	 *
-	 * @param data Data bytes to read from
-	 * @see        #ByteArrayBuffer(byte[], boolean)
-	 */
+	/// <summary>Wraps data bytes for reading</summary>
+	/// <param name="data">Data bytes to read from</param>
+	/// <seealso cref="ByteArrayBuffer"/>
 	public ByteArrayBuffer(byte[] data) : this(data, 0, data.Length, true) {
 	}
 
-	/*
-	 * @param data Data bytes to use
-	 * @param read Whether the data bytes are for reading or writing
-	 */
+	/// <param name="data">Data bytes to use</param>
+	/// <param name="read">Whether the data bytes are for reading or writing</param>
 	public ByteArrayBuffer(byte[] data, bool read) : this(data, 0, data.Length, read) {
 	}
 
-	/*
-	 * Wraps data bytes for reading
-	 *
-	 * @param data Data bytes to read from
-	 * @param off  Offset to read from
-	 * @param len  Available bytes from given offset
-	 * @see        #ByteArrayBuffer(byte[], int, int, boolean)
-	 */
+	/// <summary>Wraps data bytes for reading</summary>
+	/// <param name="data">Data bytes to read from</param>
+	/// <param name="off">Offset to read from</param>
+	/// <param name="len">Available bytes from given offset</param>
+	/// <seealso cref="ByteArrayBuffer"/>
 	public ByteArrayBuffer(byte[] data, int off, int len) : this(data, off, len, true) {
 	}
 
-	/*
-	 * @param data Data bytes to use
-	 * @param off  Offset to read/write (according to <tt>read</tt> parameter)
-	 * @param len  Available bytes from given offset
-	 * @param read Whether the data bytes are for reading or writing
-	 */
+	/// <param name="data">Data bytes to use</param>
+	/// <param name="off">Offset to read/write (according to <c>read</c> parameter)</param>
+	/// <param name="len">Available bytes from given offset</param>
+	/// <param name="read">Whether the data bytes are for reading or writing</param>
 	public ByteArrayBuffer(byte[] data, int off, int len, bool read) {
 		if ((off < 0) || (len < 0)) {
 			throw new System.IndexOutOfRangeException("Invalid offset(" + off + ")/length(" + len + ")");
@@ -310,27 +288,29 @@ public class ByteArrayBuffer : Buffer {
 		return data.Length;
 	}
 
-	/*
-	 * Creates a compact buffer (i.e., one that starts at offset zero) containing a <U>copy</U> of the original data
-	 *
-	 * @param  data The original data buffer
-	 * @return      A {@link ByteArrayBuffer} containing a <U>copy</U> of the original data starting at zero read
-	 *              position
-	 * @see         #getCompactClone(byte[], int, int)
-	 */
+	/// <summary>
+	/// Creates a compact buffer (i.e., one that starts at offset zero) containing a copy of the original data
+	/// </summary>
+	/// <param name="data">The original data buffer</param>
+	/// <returns>
+	/// A <see cref="ByteArrayBuffer"/> containing a copy of the original data starting at zero read
+	///              position
+	/// </returns>
+	/// <seealso cref="ByteArrayBuffer.GetCompactClone"/>
 	public static ByteArrayBuffer GetCompactClone(byte[] data) {
 		return GetCompactClone(data, 0, NumberUtils.Length(data));
 	}
 
-	/*
-	 * Creates a compact buffer (i.e., one that starts at offset zero) containing a <U>copy</U> of the original data
-	 *
-	 * @param  data   The original data buffer
-	 * @param  offset The offset of the valid data in the buffer
-	 * @param  len    The size (in bytes) of of the valid data in the buffer
-	 * @return        A {@link ByteArrayBuffer} containing a <U>copy</U> of the original data starting at zero read
-	 *                position
-	 */
+	/// <summary>
+	/// Creates a compact buffer (i.e., one that starts at offset zero) containing a copy of the original data
+	/// </summary>
+	/// <param name="data">The original data buffer</param>
+	/// <param name="offset">The offset of the valid data in the buffer</param>
+	/// <param name="len">The size (in bytes) of of the valid data in the buffer</param>
+	/// <returns>
+	/// A <see cref="ByteArrayBuffer"/> containing a copy of the original data starting at zero read
+	///                position
+	/// </returns>
 	public static ByteArrayBuffer GetCompactClone(byte[] data, int offset, int len) {
 		byte[] clone = (len > 0) ? new byte[len] : GenericUtils.EMPTY_BYTE_ARRAY;
 		if (len > 0) {

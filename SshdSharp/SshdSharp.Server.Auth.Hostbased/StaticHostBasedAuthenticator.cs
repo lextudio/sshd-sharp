@@ -23,9 +23,6 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class StaticHostBasedAuthenticator : AbstractLoggingBean, HostBasedAuthenticator {
 	private readonly bool acceptance;
 

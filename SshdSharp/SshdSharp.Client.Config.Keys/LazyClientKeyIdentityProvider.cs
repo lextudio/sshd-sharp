@@ -25,11 +25,7 @@ using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class LazyClientKeyIdentityProvider : KeyIdentityProvider, ClientIdentityLoaderHolder, FilePasswordProviderHolder {
 	private readonly global::SshdSharp.Client.Config.Keys.ClientIdentityLoader clientIdentityLoader;
 

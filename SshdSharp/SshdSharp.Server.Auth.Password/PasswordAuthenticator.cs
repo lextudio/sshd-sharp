@@ -19,38 +19,33 @@
 namespace SshdSharp.Server.Auth.Password;
 
 using Sharpen;
+using AsyncAuthException = SshdSharp.Server.Auth.AsyncAuthException;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Used to authenticate users based on a password.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Used to authenticate users based on a password.</summary>
 public interface PasswordAuthenticator {
-	/*
-	 * Check the validity of a password.
-	 *
-	 * @param  username                        The username credential
-	 * @param  password                        The provided password
-	 * @param  session                         The {@link ServerSession} attempting the authentication
-	 * @return                                 {@code true} indicating if authentication succeeded
-	 * @throws PasswordChangeRequiredException If the password is expired or not strong enough to suit the server's
-	 *                                         policy
-	 * @throws AsyncAuthException              If the authentication is performed asynchronously
-	 */
+	/// <summary>Check the validity of a password.</summary>
+	/// <param name="username">The username credential</param>
+	/// <param name="password">The provided password</param>
+	/// <param name="session">The <see cref="ServerSession"/> attempting the authentication</param>
+	/// <returns><c>true</c> indicating if authentication succeeded</returns>
+	/// <exception cref="PasswordChangeRequiredException">
+	/// If the password is expired or not strong enough to suit the server's
+	///                                         policy
+	/// </exception>
+	/// <exception cref="AsyncAuthException">If the authentication is performed asynchronously</exception>
 	bool Authenticate(string username, string password, ServerSession session);
 
-	/*
-	 * Invoked when the client sends a {@code SSH_MSG_USERAUTH_REQUEST} indicating a password change. This can happen if
-	 * the {@code authenticate} method threw {@link PasswordChangeRequiredException} thus telling the client that it
-	 * needs to provide a new password. Throws {@link UnsupportedOperationException} by default.
-	 *
-	 * @param  session     The {@link ServerSession} attempting the authentication
-	 * @param  username    The username credential
-	 * @param  oldPassword The old password
-	 * @param  newPassword The new password
-	 * @return             {@code true} if password change accepted
-	 */
+	/// <summary>
+	/// Invoked when the client sends a <c>SSH_MSG_USERAUTH_REQUEST</c> indicating a password change. This can happen if
+	/// the <c>authenticate</c> method threw <see cref="PasswordChangeRequiredException"/> thus telling the client that it
+	/// needs to provide a new password. Throws <see cref="System.NotSupportedException"/> by default.
+	/// </summary>
+	/// <param name="session">The <see cref="ServerSession"/> attempting the authentication</param>
+	/// <param name="username">The username credential</param>
+	/// <param name="oldPassword">The old password</param>
+	/// <param name="newPassword">The new password</param>
+	/// <returns><c>true</c> if password change accepted</returns>
 	bool HandleClientPasswordChangeRequest(ServerSession session, string username, string oldPassword, string newPassword) {
 		throw new System.NotSupportedException("Password change not supported");
 	}

@@ -20,11 +20,7 @@ namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
 
-/*
- * A {code /dev/null} output stream
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A {code /dev/null} output stream</summary>
 public class NullOutputStream : OutputStream, Channel {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 

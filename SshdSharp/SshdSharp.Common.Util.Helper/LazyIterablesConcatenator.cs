@@ -20,14 +20,12 @@ namespace SshdSharp.Common.Util.Helper;
 
 using Sharpen;
 
-/*
- * Creates a &quot;smooth&quot; wrapping {@link Iterable} using several underlying ones to provide the values. The
- * &quot;lazy&quot; denomination is due to the fact that no iterable is consulted until the one(s) before it have been
- * fully exhausted.
- *
- * @param  <T> Type of element being iterared
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Creates a &quot;smooth&quot; wrapping <c>Iterable</c> using several underlying ones to provide the values. The
+/// &quot;lazy&quot; denomination is due to the fact that no iterable is consulted until the one(s) before it have been
+/// fully exhausted.
+/// </summary>
+/// <typeparam name="T">Type of element being iterared</typeparam>
 public class LazyIterablesConcatenator<T> : Iterable<T> {
 	internal readonly Iterable<Iterable<T>> iterables;
 
@@ -100,13 +98,13 @@ public class LazyIterablesConcatenator<T> : Iterable<T> {
 }
 
 public static class LazyIterablesConcatenator {
-	/*
-	 * @param  <T>       Type if iterated element
-	 * @param  iterables The iterables to concatenate - ignored if {@code null}
-	 * @return           An {@link Iterable} that goes over all the elements in the wrapped iterables one after the
-	 *                   other. The denomination &quot;lazy&quot; indicates that no iterable is consulted until the
-	 *                   previous one has been fully exhausted.
-	 */
+	/// <typeparam name="T">Type if iterated element</typeparam>
+	/// <param name="iterables">The iterables to concatenate - ignored if <c>null</c></param>
+	/// <returns>
+	/// An <c>Iterable</c> that goes over all the elements in the wrapped iterables one after the
+	///                   other. The denomination &quot;lazy&quot; indicates that no iterable is consulted until the
+	///                   previous one has been fully exhausted.
+	/// </returns>
 	public static Iterable<T> LazyConcatenateIterables<T>(Iterable<Iterable<T>> iterables) {
 		return (iterables == null) ? Collections.EmptyList<T>() : new LazyIterablesConcatenator<T>(iterables);
 	}

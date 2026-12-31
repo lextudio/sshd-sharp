@@ -26,9 +26,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using Mac = SshdSharp.Common.Mac.Mac;
 using Signature = SshdSharp.Common.Signature.Signature;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractKexFactoryManager : AbstractInnerCloseable, KexFactoryManager {
 	private readonly KexFactoryManager @delegate;
 

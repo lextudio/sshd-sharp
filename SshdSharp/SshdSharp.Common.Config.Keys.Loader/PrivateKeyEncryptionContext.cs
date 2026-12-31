@@ -24,9 +24,6 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using MutablePassword = SshdSharp.Common.Auth.MutablePassword;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class PrivateKeyEncryptionContext : MutablePassword {
 	public const string DEFAULT_CIPHER_MODE = "CBC";
 
@@ -168,11 +165,9 @@ public class PrivateKeyEncryptionContext : MutablePassword {
 		}
 	}
 
-	/*
-	 * @param  algInfo The algorithm info - format: <I>{@code name-type-mode}</I>
-	 * @return         The updated context instance
-	 * @see            #parseAlgorithmInfo(PrivateKeyEncryptionContext, String)
-	 */
+	/// <param name="algInfo">The algorithm info - format: <c>name-type-mode</c></param>
+	/// <returns>The updated context instance</returns>
+	/// <seealso cref="PrivateKeyEncryptionContext.ParseAlgorithmInfo"/>
 	public virtual PrivateKeyEncryptionContext ParseAlgorithmInfo(string algInfo) {
 		return ParseAlgorithmInfo<PrivateKeyEncryptionContext>(this, algInfo);
 	}
@@ -215,12 +210,12 @@ public class PrivateKeyEncryptionContext : MutablePassword {
 		return GenericUtils.Join<string>(new string[] { CipherName, CipherType, CipherMode }, '-');
 	}
 
-	/*
-	 * @param  <C>     Generic context type
-	 * @param  context The {@link PrivateKeyEncryptionContext} to update
-	 * @param  algInfo The algorithm info - format: {@code <I>name</I>-<I>type</I>-<I>mode</I>}
-	 * @return         The updated context
-	 */
+	/// <typeparam name="C">Generic context type</typeparam>
+	/// <param name="context">The <see cref="PrivateKeyEncryptionContext"/> to update</param>
+	/// <param name="algInfo">
+	/// The algorithm info - format: <c>&lt;I&gt;name&lt;/I&gt;-&lt;I&gt;type&lt;/I&gt;-&lt;I&gt;mode&lt;/I&gt;</c>
+	/// </param>
+	/// <returns>The updated context</returns>
 	public static C ParseAlgorithmInfo<C>(C context, string algInfo) where C : PrivateKeyEncryptionContext {
 		ValidateUtils.CheckNotNullAndNotEmpty(algInfo, "No encryption algorithm data");
 		string[] cipherData = GenericUtils.Split(algInfo, '-');

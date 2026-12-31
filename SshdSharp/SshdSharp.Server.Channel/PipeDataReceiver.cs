@@ -26,12 +26,10 @@ using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using LoggingFilterOutputStream = SshdSharp.Common.Util.Io.Output.LoggingFilterOutputStream;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
-/*
- * {@link ChannelDataReceiver} that buffers the received data into byte buffer and provides an {@link InputStream} to
- * consume them.
- *
- * @author Kohsuke Kawaguchi
- */
+/// <summary>
+/// <see cref="ChannelDataReceiver"/> that buffers the received data into byte buffer and provides an <c>InputStream</c> to
+/// consume them.
+/// </summary>
 public class PipeDataReceiver : AbstractLoggingBean, ChannelDataReceiver {
 	private InputStream @in;
 

@@ -25,46 +25,30 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provider for key pairs. This provider is used on the server side to provide the host key, or on the client side to
- * provide the user key.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provider for key pairs. This provider is used on the server side to provide the host key, or on the client side to
+/// provide the user key.
+/// </summary>
 public interface KeyPairProvider : KeyIdentityProvider {
-	/*
-	 * SSH identifier for RSA keys
-	 */
+	/// <summary>SSH identifier for RSA keys</summary>
 	public const string SSH_RSA = "ssh-rsa";
 
-	/*
-	 * SSH identifier for DSA keys
-	 */
+	/// <summary>SSH identifier for DSA keys</summary>
 	public const string SSH_DSS = "ssh-dss";
 
-	/*
-	 * SSH identifier for ED25519 elliptic curve keys
-	 */
+	/// <summary>SSH identifier for ED25519 elliptic curve keys</summary>
 	public const string SSH_ED25519 = "ssh-ed25519";
 
-	/*
-	 * SSH identifier for EC keys in NIST curve P-256
-	 */
+	/// <summary>SSH identifier for EC keys in NIST curve P-256</summary>
 	public static readonly string ECDSA_SHA2_NISTP256 = ECCurves.nistp256.KeyType;
 
-	/*
-	 * SSH identifier for EC keys in NIST curve P-384
-	 */
+	/// <summary>SSH identifier for EC keys in NIST curve P-384</summary>
 	public static readonly string ECDSA_SHA2_NISTP384 = ECCurves.nistp384.KeyType;
 
-	/*
-	 * SSH identifier for EC keys in NIST curve P-521
-	 */
+	/// <summary>SSH identifier for EC keys in NIST curve P-521</summary>
 	public static readonly string ECDSA_SHA2_NISTP521 = ECCurves.nistp521.KeyType;
 
-	/*
-	 * SSH identifier for openssh cert keys
-	 */
+	/// <summary>SSH identifier for openssh cert keys</summary>
 	public const string SSH_RSA_CERT = "ssh-rsa-cert-v01@openssh.com";
 
 	public const string SSH_DSS_CERT = "ssh-dss-cert-v01@openssh.com";
@@ -98,45 +82,43 @@ public interface KeyPairProvider : KeyIdentityProvider {
 		}
 	}
 
-	/*
-	 * A {@link KeyPairProvider} that has no keys
-	 */
+	/// <summary>A <see cref="KeyPairProvider"/> that has no keys</summary>
 	public static readonly KeyPairProvider EMPTY_KEYPAIR_PROVIDER = new KeyPairProvider_1();
 
-	/*
-	 * Load a key of the specified type which can be &quot;ssh-rsa&quot;, &quot;ssh-dss&quot;, or
-	 * &quot;ecdsa-sha2-nistp{256,384,521}&quot;. If there is no key of this type, return {@code null}
-	 *
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool).
-	 * @param  type                     the type of key to load
-	 * @return                          a valid key pair or {@code null} if this type of key is not available
-	 * @throws IOException              If failed to read/parse the keys data
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <summary>
+	/// Load a key of the specified type which can be &quot;ssh-rsa&quot;, &quot;ssh-dss&quot;, or
+	/// &quot;ecdsa-sha2-nistp{256,384,521}&quot;. If there is no key of this type, return <c>null</c>
+	/// </summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool).
+	/// </param>
+	/// <param name="type">the type of key to load</param>
+	/// <returns>a valid key pair or <c>null</c> if this type of key is not available</returns>
+	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	KeyPair LoadKey(SessionContext session, string type) {
 		ValidateUtils.CheckNotNullAndNotEmpty(type, "No key type to load");
 		return GenericUtils.Stream<KeyPair>(LoadKeys(session)).Filter(new PredicateLambda<KeyPair>((key) => type.Equals(KeyUtils.GetKeyType(key)))).FindFirst().OrElse(null);
 	}
 
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool).
-	 * @return                          The available {@link Iterable} key types - never {@code null}
-	 * @throws IOException              If failed to read/parse the keys data
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool).
+	/// </param>
+	/// <returns>The available <c>Iterable</c> key types - never <c>null</c></returns>
+	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	Iterable<string> GetKeyTypes(SessionContext session) {
 		return GenericUtils.Stream<KeyPair>(LoadKeys(session)).Map<string>(new FunctionLambda<KeyPair, string>((a0_) => KeyUtils.GetKeyType(a0_))).Filter(new PredicateLambda<string>((a0_) => GenericUtils.IsNotEmpty(Strings.Chars(a0_)))).Collect<Set<string>, object>(Collectors.ToSet<string>());
 	}
 
-	/*
-	 * Wrap the provided {@link KeyPair}s into a {@link KeyPairProvider}
-	 *
-	 * @param  pairs The available pairs - ignored if {@code null}/empty (i.e., returns {@link #EMPTY_KEYPAIR_PROVIDER})
-	 * @return       The provider wrapper
-	 * @see          #wrap(Iterable)
-	 */
+	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="KeyPairProvider"/></summary>
+	/// <param name="pairs">
+	/// The available pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyPairProvider.EMPTY_KEYPAIR_PROVIDER"/>)
+	/// </param>
+	/// <returns>The provider wrapper</returns>
+	/// <seealso cref="KeyPairProvider.Wrap"/>
 	public static KeyPairProvider Wrap(params KeyPair[] pairs) {
 		return GenericUtils.IsEmpty<KeyPair>(pairs) ? KeyPairProvider.EMPTY_KEYPAIR_PROVIDER : KeyPairProvider.Wrap(Arrays.AsList<KeyPair>(pairs));
 	}
@@ -180,13 +162,12 @@ public interface KeyPairProvider : KeyIdentityProvider {
 		internal readonly Iterable<KeyPair> val_pairs;
 	}
 
-	/*
-	 * Wrap the provided {@link KeyPair}s into a {@link KeyPairProvider}
-	 *
-	 * @param  pairs The available pairs {@link Iterable} - ignored if {@code null} (i.e., returns
-	 *               {@link #EMPTY_KEYPAIR_PROVIDER})
-	 * @return       The provider wrapper
-	 */
+	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="KeyPairProvider"/></summary>
+	/// <param name="pairs">
+	/// The available pairs <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
+	///               <see cref="KeyPairProvider.EMPTY_KEYPAIR_PROVIDER"/>)
+	/// </param>
+	/// <returns>The provider wrapper</returns>
 	public static KeyPairProvider Wrap(Iterable<KeyPair> pairs) {
 		return (pairs == null) ? KeyPairProvider.EMPTY_KEYPAIR_PROVIDER : new KeyPairProvider_2(pairs);
 	}

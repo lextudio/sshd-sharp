@@ -22,9 +22,6 @@ using Sharpen;
 using Channel = SshdSharp.Common.Channel.Channel;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ServerChannel : Channel, ServerSessionHolder {
 	global::SshdSharp.Server.Session.ServerSession ServerSession => (global::SshdSharp.Server.Session.ServerSession)Session;
 

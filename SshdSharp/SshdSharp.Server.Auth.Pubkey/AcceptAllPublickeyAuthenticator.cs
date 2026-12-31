@@ -20,9 +20,7 @@ namespace SshdSharp.Server.Auth.Pubkey;
 
 using Sharpen;
 
-/*
- * Accepts all authentication attempts
- */
+/// <summary>Accepts all authentication attempts</summary>
 public sealed class AcceptAllPublickeyAuthenticator : StaticPublickeyAuthenticator {
 	public static readonly AcceptAllPublickeyAuthenticator INSTANCE = new AcceptAllPublickeyAuthenticator();
 

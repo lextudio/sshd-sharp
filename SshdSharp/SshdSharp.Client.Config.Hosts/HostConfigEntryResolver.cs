@@ -21,10 +21,6 @@ namespace SshdSharp.Client.Config.Hosts;
 using Sharpen;
 using AttributeRepository = SshdSharp.Common.AttributeRepository;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://linux.die.net/man/5/ssh_config">ssh_config</A>
- */
 public interface HostConfigEntryResolver {
 	internal sealed class HostConfigEntryResolver_1 : HostConfigEntryResolver {
 		internal HostConfigEntryResolver_1() {
@@ -39,27 +35,30 @@ public interface HostConfigEntryResolver {
 		}
 	}
 
-	/*
-	 * An &quot;empty&quot; implementation that does not resolve any entry - i.e., uses the original entry as-is
-	 */
+	/// <summary>
+	/// An &quot;empty&quot; implementation that does not resolve any entry - i.e., uses the original entry as-is
+	/// </summary>
 	public static readonly HostConfigEntryResolver EMPTY = new HostConfigEntryResolver_1();
 
-	/*
-	 * Invoked when creating a new client session in order to allow for overriding of the original parameters
-	 *
-	 * @param  host         The requested host - never {@code null}/empty
-	 * @param  port         The requested port
-	 * @param  localAddress Optional binding endpoint for the local peer
-	 * @param  username     The requested username
-	 * @param  proxyJump    The requested proxyJump
-	 * @param  context      An optional &quot;context&quot; provided during the connection request (to be attached to
-	 *                      the established session if successfully connected)
-	 * @return              A {@link HostConfigEntry} for the actual target - {@code null} if use original parameters.
-	 *                      <B>Note:</B> if any identity files are attached to the configuration then they must point to
-	 *                      <U>existing</U> locations. This means that any macros such as <code>~, %d, %h</code>, etc.
-	 *                      must be resolved <U>prior</U> to returning the value
-	 * @throws IOException  If failed to resolve the configuration
-	 */
+	/// <summary>
+	/// Invoked when creating a new client session in order to allow for overriding of the original parameters
+	/// </summary>
+	/// <param name="host">The requested host - never <c>null</c>/empty</param>
+	/// <param name="port">The requested port</param>
+	/// <param name="localAddress">Optional binding endpoint for the local peer</param>
+	/// <param name="username">The requested username</param>
+	/// <param name="proxyJump">The requested proxyJump</param>
+	/// <param name="context">
+	/// An optional &quot;context&quot; provided during the connection request (to be attached to
+	///                      the established session if successfully connected)
+	/// </param>
+	/// <returns>
+	/// A <see cref="HostConfigEntry"/> for the actual target - <c>null</c> if use original parameters.
+	///                      Note: if any identity files are attached to the configuration then they must point to
+	///                      existing locations. This means that any macros such as <c>~, %d, %h</c>, etc.
+	///                      must be resolved prior to returning the value
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to resolve the configuration</exception>
 	HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository context);
 }
 

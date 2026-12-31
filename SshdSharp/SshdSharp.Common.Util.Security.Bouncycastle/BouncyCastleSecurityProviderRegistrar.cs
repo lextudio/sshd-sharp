@@ -7,7 +7,7 @@ using SecurityProviderChoice = SshdSharp.Common.Util.Security.SecurityProviderCh
 using SecurityProviderRegistrar = SshdSharp.Common.Util.Security.SecurityProviderRegistrar;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-/* The one provider of the converted library. */
+/// <summary>The one provider of the converted library.</summary>
 public class BouncyCastleSecurityProviderRegistrar : AbstractSecurityProviderRegistrar, SecurityProviderRegistrar, SecurityProviderChoice {
 	public BouncyCastleSecurityProviderRegistrar() : base(SecurityUtils.BOUNCY_CASTLE) {
 	}

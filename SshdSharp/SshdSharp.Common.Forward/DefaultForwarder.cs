@@ -47,11 +47,7 @@ using TcpForwardingFilter = SshdSharp.Server.Forward.TcpForwardingFilter;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Requests a &quot;tcpip-forward&quot; action
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Requests a &quot;tcpip-forward&quot; action</summary>
 public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
 	public static readonly Set<ClientChannelEvent> STATIC_IO_MSG_RECEIVED_EVENTS = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.OPENED, ClientChannelEvent.CLOSED));
 
@@ -974,12 +970,10 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		}
 	}
 
-	/*
-	 * @param  address     The request bind address
-	 * @param  acceptor    An {@link IoAcceptor} to bind addresses
-	 * @return             The {@link InetSocketAddress} to which the binding occurred
-	 * @throws IOException If failed to bind
-	 */
+	/// <param name="address">The request bind address</param>
+	/// <param name="acceptor">An <see cref="IoAcceptor"/> to bind addresses</param>
+	/// <returns>The <c>InetSocketAddress</c> to which the binding occurred</returns>
+	/// <exception cref="System.IO.IOException">If failed to bind</exception>
 	protected internal virtual InetSocketAddress DoBind(SshdSocketAddress address, IoAcceptor acceptor) {
 		// TODO find a better way to determine the resulting bind address - what if multi-threaded calls...
 		Collection<SocketAddress> before = acceptor.BoundAddresses;

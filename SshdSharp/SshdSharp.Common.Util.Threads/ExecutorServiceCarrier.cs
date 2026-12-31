@@ -20,13 +20,9 @@ namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ExecutorServiceCarrier {
-	/*
-	 * @return The {@link CloseableExecutorService} to use
-	 */
+	/// <summary>The <see cref="CloseableExecutorService"/> to use</summary>
+	/// <value>The <see cref="CloseableExecutorService"/> to use</value>
 	CloseableExecutorService ExecutorService { get; }
 }
 

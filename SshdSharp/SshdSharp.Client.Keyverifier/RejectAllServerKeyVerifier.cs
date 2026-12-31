@@ -20,9 +20,6 @@ namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class RejectAllServerKeyVerifier : StaticServerKeyVerifier {
 	public static readonly RejectAllServerKeyVerifier INSTANCE = new RejectAllServerKeyVerifier();
 

@@ -22,9 +22,7 @@ using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 using OptionalFeature = SshdSharp.Common.OptionalFeature;
 
-/*
- * All built in key encapsulation methods (KEM).
- */
+/// <summary>All built in key encapsulation methods (KEM).</summary>
 public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedResource, OptionalFeature {
 	internal sealed class BuiltinKEM_1 : BuiltinKEM {
 		internal BuiltinKEM_1(string base0_) : base(base0_) {

@@ -20,9 +20,6 @@ namespace SshdSharp.Sftp.Client;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SftpClientHolder {
 	SftpClient Client { get; }
 }

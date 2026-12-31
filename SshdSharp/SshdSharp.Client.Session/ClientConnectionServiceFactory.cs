@@ -26,9 +26,6 @@ using ServiceFactory = SshdSharp.Common.ServiceFactory;
 using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ClientConnectionServiceFactory : AbstractConnectionServiceFactory, ServiceFactory {
 	internal sealed class ClientConnectionServiceFactory_1 : ClientConnectionServiceFactory {
 		internal ClientConnectionServiceFactory_1() {

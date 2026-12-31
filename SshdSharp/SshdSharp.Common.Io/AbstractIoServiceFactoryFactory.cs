@@ -23,16 +23,13 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractIoServiceFactoryFactory : AbstractLoggingBean, IoServiceFactoryFactory {
 	private global::SshdSharp.Common.Factory<CloseableExecutorService> executorServiceFactory;
 
-	/*
-	 * @param factory The {@link CloseableExecutorService} factory to use for spawning threads. If {@code null} then an
-	 *                internal service will be allocated.
-	 */
+	/// <param name="factory">
+	/// The <see cref="CloseableExecutorService"/> factory to use for spawning threads. If <c>null</c> then an
+	///                internal service will be allocated.
+	/// </param>
 	protected internal AbstractIoServiceFactoryFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> factory) {
 		executorServiceFactory = factory;
 	}

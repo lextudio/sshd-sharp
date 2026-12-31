@@ -23,9 +23,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	internal sealed class BuiltinCompressions_1 : BuiltinCompressions {
 		internal BuiltinCompressions_1(string base0_) : base(base0_) {
@@ -96,14 +93,15 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 
 	public bool IsSupported => true;
 
-	/*
-	 * Registered a {@link org.apache.sshd.common.NamedFactory} to be available besides the built-in ones when parsing
-	 * configuration
-	 *
-	 * @param  extension                The factory to register
-	 * @throws IllegalArgumentException if factory instance is {@code null}, or overrides a built-in one or overrides
-	 *                                  another registered factory with the same name (case <U>insensitive</U>).
-	 */
+	/// <summary>
+	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing
+	/// configuration
+	/// </summary>
+	/// <param name="extension">The factory to register</param>
+	/// <exception cref="System.ArgumentException">
+	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
+	///                                  another registered factory with the same name (case insensitive).
+	/// </exception>
 	public static void RegisterExtension(CompressionFactory extension) {
 		string name = Objects.RequireNonNull<CompressionFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
@@ -113,22 +111,19 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		}
 	}
 
-	/*
-	 * @return A {@link SortedSet} of the currently registered extensions, sorted according to the factory name (case
-	 *         <U>insensitive</U>)
-	 */
+	/// <returns>
+	/// A <c>SortedSet</c> of the currently registered extensions, sorted according to the factory name (case
+	///         insensitive)
+	/// </returns>
 	public static NavigableSet<CompressionFactory> GetRegisteredExtensions() {
 		lock (EXTENSIONS) {
 			return GenericUtils.AsSortedSet<CompressionFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
 		}
 	}
 
-	/*
-	 * Unregisters specified extension
-	 *
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The registered extension - {@code null} if not found
-	 */
+	/// <summary>Unregisters specified extension</summary>
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>The registered extension - <c>null</c> if not found</returns>
 	public static CompressionFactory UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -142,11 +137,11 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		return NamedResource.FindByName<BuiltinCompressions>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  compressions A comma-separated list of Compressions' names - ignored if {@code null}/empty
-	 * @return              A {@link ParseResult} containing the successfully parsed factories and the unknown ones.
-	 *                      <B>Note:</B> it is up to caller to ensure that the lists do not contain duplicates
-	 */
+	/// <param name="compressions">A comma-separated list of Compressions' names - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <see cref="BuiltinCompressions.ParseResult"/> containing the successfully parsed factories and the unknown ones.
+	///                      Note: it is up to caller to ensure that the lists do not contain duplicates
+	/// </returns>
 	public static BuiltinCompressions.ParseResult ParseCompressionsList(string compressions) {
 		return ParseCompressionsList(GenericUtils.Split(compressions, ','));
 	}
@@ -177,10 +172,8 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		return new BuiltinCompressions.ParseResult(factories, unknown);
 	}
 
-	/*
-	 * @param  name The factory name
-	 * @return      The factory or {@code null} if it is neither a built-in one or a registered extension
-	 */
+	/// <param name="name">The factory name</param>
+	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
 	public static CompressionFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -194,11 +187,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		}
 	}
 
-	/*
-	 * Holds the result of {@link BuiltinCompressions#parseCompressionsList(String)}
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>Holds the result of <see cref="BuiltinCompressions.ParseCompressionsList"/></summary>
 	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Compression, CompressionFactory> {
 		public static readonly BuiltinCompressions.ParseResult EMPTY = new BuiltinCompressions.ParseResult(Collections.EmptyList<CompressionFactory>(), Collections.EmptyList<string>());
 

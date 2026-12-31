@@ -24,9 +24,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Checks against a {@link Collection} of {@link PublicKey}s
- */
+/// <summary>Checks against a <c>Collection</c> of <c>PublicKey</c>s</summary>
 public class KeySetPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
 	private readonly Collection<PublicKey> keySet;
 
@@ -37,9 +35,8 @@ public class KeySetPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthen
 		this.keySet = (keySet == null) ? Collections.EmptyList<PublicKey>() : keySet;
 	}
 
-	/*
-	 * @return Some kind of mnemonic identifier for the authenticator - used also in {@code toString()}
-	 */
+	/// <summary>Some kind of mnemonic identifier for the authenticator - used also in <c>toString()</c></summary>
+	/// <value>Some kind of mnemonic identifier for the authenticator - used also in <c>toString()</c></value>
 	public virtual object Id => id;
 
 	public Collection<PublicKey> KeySet => keySet;

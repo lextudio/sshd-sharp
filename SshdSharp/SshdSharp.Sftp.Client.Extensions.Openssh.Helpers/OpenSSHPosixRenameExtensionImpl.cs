@@ -26,9 +26,6 @@ using PosixRenameExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.Posi
 using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-/*
- * @author <a href="mailto:chr.joedal@gmail.com">Christian Schou Jødal</a>
- */
 public class OpenSSHPosixRenameExtensionImpl : AbstractSftpClientExtension, OpenSSHPosixRenameExtension {
 	public OpenSSHPosixRenameExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(PosixRenameExtensionParser.NAME, client, raw, extensions) {
 	}

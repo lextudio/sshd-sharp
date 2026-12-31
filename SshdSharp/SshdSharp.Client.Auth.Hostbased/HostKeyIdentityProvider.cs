@@ -22,18 +22,17 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface HostKeyIdentityProvider {
-	/*
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool).
-	 * @return                          The host keys as a {@link java.util.Map.Entry} of key + certificates (which can
-	 *                                  be {@code null}/empty)
-	 * @throws IOException              If failed to load the keys
-	 * @throws GeneralSecurityException If failed to parse the keys
-	 */
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool).
+	/// </param>
+	/// <returns>
+	/// The host keys as a <c>java.util.Map.Entry</c> of key + certificates (which can
+	///                                  be <c>null</c>/empty)
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to load the keys</exception>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to parse the keys</remarks>
 	Iterable<Map.Entry<KeyPair, List<X509Certificate>>> LoadHostKeys(SessionContext session);
 
 	public static Iterator<Map.Entry<KeyPair, List<X509Certificate>>> IteratorOf(SessionContext session, HostKeyIdentityProvider provider) {

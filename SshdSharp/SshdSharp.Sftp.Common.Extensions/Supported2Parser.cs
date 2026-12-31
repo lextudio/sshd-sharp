@@ -23,18 +23,11 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * Parses the &quot;supported2&quot; extension as defined in
- * <A HREF="https://datatracker.ietf.org/doc/html/draft-ietf-secsh-filexfer-13#section-5.4">DRAFT 13 section 5.4</A>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Parses the &quot;supported2&quot; extension as defined in
+/// DRAFT 13 section 5.4
+/// </summary>
 public class Supported2Parser : AbstractParser<Supported2Parser.Supported2> {
-	/*
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 * @see    <A HREF="https://datatracker.ietf.org/doc/html/draft-ietf-secsh-filexfer-13#section-5.4">DRAFT 13 section
-	 *         5.4</A>
-	 */
 	public class Supported2 {
 		// CHECKSTYLE:OFF
 		public int supportedAttributeMask;

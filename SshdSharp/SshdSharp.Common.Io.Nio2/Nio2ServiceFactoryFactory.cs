@@ -24,17 +24,14 @@ using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutor
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using IoServiceFactory = SshdSharp.Common.Io.IoServiceFactory;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class Nio2ServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 	public Nio2ServiceFactoryFactory() : this(null) {
 	}
 
-	/*
-	 * @param executors The {@link CloseableExecutorService} to use for spawning threads. If {@code null} then an
-	 *                  internal service is allocated - in which case it is automatically shutdown
-	 */
+	/// <param name="executors">
+	/// The <see cref="CloseableExecutorService"/> to use for spawning threads. If <c>null</c> then an
+	///                  internal service is allocated - in which case it is automatically shutdown
+	/// </param>
 	public Nio2ServiceFactoryFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> executors) : base(executors) {
 		// Make sure NIO2 is available
 		Objects.RequireNonNull<System.Type>(typeof(AsynchronousChannel), "Missing NIO2 class");

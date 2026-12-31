@@ -34,9 +34,6 @@ using OsUtils = SshdSharp.Common.Util.OsUtils;
 using Readable = SshdSharp.Common.Util.Readable;
 using Session = SshdSharp.Common.Session.Session;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSupport, Closeable {
 	private readonly ConnectionService service;
 

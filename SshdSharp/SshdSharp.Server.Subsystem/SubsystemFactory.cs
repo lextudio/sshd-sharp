@@ -23,25 +23,20 @@ using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using Command = SshdSharp.Server.Command.Command;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface SubsystemFactory : NamedResource {
-	/*
-	 * @param  channel     The {@link ChannelSession} through which the command has been received
-	 * @return             a non {@code null} {@link Command} instance representing the subsystem to be run
-	 * @throws IOException if failed to create the instance
-	 */
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
+	/// <returns>a non <c>null</c> <see cref="Command"/> instance representing the subsystem to be run</returns>
+	/// <exception cref="System.IO.IOException">if failed to create the instance</exception>
 	Command CreateSubsystem(ChannelSession channel);
 
-	/*
-	 * @param  channel     The {@link ChannelSession} through which the command has been received
-	 * @param  factories   The available {@link SubsystemFactory}-ies - ignored if {@code null}/empty
-	 * @param  name        Requested subsystem name
-	 * @return             The created {@link Command} instance representing the subsystem to be run - {@code null} if
-	 *                     no match found
-	 * @throws IOException If found a matching factory but failed to create the command instance
-	 */
+	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
+	/// <param name="factories">The available <see cref="SubsystemFactory"/>-ies - ignored if <c>null</c>/empty</param>
+	/// <param name="name">Requested subsystem name</param>
+	/// <returns>
+	/// The created <see cref="Command"/> instance representing the subsystem to be run - <c>null</c> if
+	///                     no match found
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If found a matching factory but failed to create the command instance</exception>
 	public static Command CreateSubsystem<T0_>(ChannelSession channel, Collection<T0_> factories, string name) where T0_ : class, SubsystemFactory {
 		SubsystemFactory factory = NamedResource.FindByName<SubsystemFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (factory != null) {

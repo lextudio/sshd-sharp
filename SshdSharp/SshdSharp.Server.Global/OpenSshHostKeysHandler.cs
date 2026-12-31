@@ -34,12 +34,8 @@ using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesM
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * An initial handler for &quot;hostkeys-prove-00@openssh.com&quot; request
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <a href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH protocol - section 2.5</a>
- */
+/// <summary>An initial handler for &quot;hostkeys-prove-00@openssh.com&quot; request</summary>
+/// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL"/>
 public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureFactoriesManager {
 	public const string REQUEST = "hostkeys-prove-00@openssh.com";
 

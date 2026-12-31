@@ -20,44 +20,39 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * Operating system dependent utility methods.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Operating system dependent utility methods.</summary>
 public sealed class OsUtils {
-	/*
-	 * Property that can be used to override the reported value from {@link #getCurrentUser()}. If not set then
-	 * "user.name" system property is used.
-	 */
+	/// <summary>
+	/// Property that can be used to override the reported value from <see cref="OsUtils.GetCurrentUser"/>. If not set then
+	/// "user.name" system property is used.
+	/// </summary>
 	public const string CURRENT_USER_OVERRIDE_PROP = "org.apache.sshd.currentUser";
 
-	/*
-	 * Property that can be used to override the reported value from {@link #getJavaVersion()}. If not set then
-	 * "java.version" system property is used.
-	 */
+	/// <summary>
+	/// Property that can be used to override the reported value from <see cref="OsUtils.GetJavaVersion"/>. If not set then
+	/// "java.version" system property is used.
+	/// </summary>
 	public const string JAVA_VERSION_OVERRIDE_PROP = "org.apache.sshd.javaVersion";
 
-	/*
-	 * Property that can be used to override the reported value from {@link #isWin32()}. If not set then "os.name"
-	 * system property is used.
-	 */
+	/// <summary>
+	/// Property that can be used to override the reported value from <see cref="OsUtils.IsWin32"/>. If not set then "os.name"
+	/// system property is used.
+	/// </summary>
 	public const string OS_TYPE_OVERRIDE_PROP = "org.apache.sshd.osType";
 
-	/*
-	 * Property that can be used to override the reported value from {@link #isAndroid()}. If not set then
-	 * {@link #ANDROID_DETECTION_PROPERTIES} are used to determine its value. Otherwise, it must contain the string
-	 * "android" (case-insensitive).
-	 *
-	 * @see #ANDROID_PROPERTY_VALUE_MATCHER
-	 */
+	/// <summary>
+	/// Property that can be used to override the reported value from <see cref="OsUtils.IsAndroid"/>. If not set then
+	/// <see cref="OsUtils.ANDROID_DETECTION_PROPERTIES"/> are used to determine its value. Otherwise, it must contain the string
+	/// "android" (case-insensitive).
+	/// </summary>
+	/// <seealso cref="OsUtils.ANDROID_PROPERTY_VALUE_MATCHER"/>
 	public const string ANDROID_MODE_OVERRIDE_PROP = "org.apache.sshd.androidMode";
 
-	/*
-	 * Property that can be used to override the reported value from {@link #isDalvikMachine()}. If not set then
-	 * {@link #DALVIK_DETECTION_PROPERTIES} are used to determine its value. Otherwise, it must contain the string
-	 * "dalvik" (case-insensitive).
-	 */
+	/// <summary>
+	/// Property that can be used to override the reported value from <see cref="OsUtils.IsDalvikMachine"/>. If not set then
+	/// <see cref="OsUtils.DALVIK_DETECTION_PROPERTIES"/> are used to determine its value. Otherwise, it must contain the string
+	/// "dalvik" (case-insensitive).
+	/// </summary>
 	public const string DALVIK_MACHINE_OVERRIDE_PROP = "org.apache.sshd.dalvikMachine";
 
 	public const string WINDOWS_SHELL_COMMAND_NAME = "cmd.exe";
@@ -70,20 +65,16 @@ public sealed class OsUtils {
 
 	public static readonly List<string> WINDOWS_COMMAND = Collections.SingletonList<string>(WINDOWS_SHELL_COMMAND_NAME);
 
-	/*
-	 * System properties consulted in order to detect {@link #isAndroid() Android O/S}.
-	 *
-	 * @see <A HREF="https://developer.android.com/reference/java/lang/System#getProperties()">Android Developer</A>
-	 */
+	/// <summary>
+	/// System properties consulted in order to detect <see cref="OsUtils.IsAndroid">Android O/S</see>.
+	/// </summary>
 	public static readonly List<string> ANDROID_DETECTION_PROPERTIES = Collections.UnmodifiableList<string>(Arrays.AsList<string>("java.vendor", "java.specification.vendor", "java.vm.vendor", "java.vm.specification.vendor"));
 
 	public static readonly Predicate<string> ANDROID_PROPERTY_VALUE_MATCHER = new PredicateLambda<string>((v) => GenericUtils.TrimToEmpty(v).ToLowerCase().Contains("android"));
 
-	/*
-	 * System properties consulted in order to detect {@link #isDalvikMachine() Dalvik machine}.
-	 *
-	 * @see <A HREF="https://developer.android.com/reference/java/lang/System#getProperties()">Android Developer</A>
-	 */
+	/// <summary>
+	/// System properties consulted in order to detect <see cref="OsUtils.IsDalvikMachine">Dalvik machine</see>.
+	/// </summary>
 	public static readonly List<string> DALVIK_DETECTION_PROPERTIES = Collections.UnmodifiableList<string>(Arrays.AsList<string>("java.specification.name", "java.vm.name", "java.vm.specification.name"));
 
 	public static readonly Predicate<string> DALVIK_PROPERTY_VALUE_MATCHER = new PredicateLambda<string>((v) => GenericUtils.TrimToEmpty(v).ToLowerCase().Contains("dalvik"));
@@ -104,83 +95,72 @@ public sealed class OsUtils {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * @return {@code true} if currently running on Android. <U>Note:</U> {@link #isUNIX()} is also probably
-	 *         {@code true} as well, so special care must be taken in code that consults these values
-	 * @see    #ANDROID_DETECTION_PROPERTIES
-	 * @see    #ANDROID_MODE_OVERRIDE_PROP
-	 * @see    #ANDROID_PROPERTY_VALUE_MATCHER
-	 */
+	/// <returns>
+	/// <c>true</c> if currently running on Android. Note: <see cref="OsUtils.IsUNIX"/> is also probably
+	///         <c>true</c> as well, so special care must be taken in code that consults these values
+	/// </returns>
+	/// <seealso cref="OsUtils.ANDROID_DETECTION_PROPERTIES"/>
+	/// <seealso cref="OsUtils.ANDROID_MODE_OVERRIDE_PROP"/>
+	/// <seealso cref="OsUtils.ANDROID_PROPERTY_VALUE_MATCHER"/>
 	public static bool IsAndroid() {
 		return ResolveAndroidSettingFlag(ANDROID_HOLDER, ANDROID_MODE_OVERRIDE_PROP, ANDROID_DETECTION_PROPERTIES, ANDROID_PROPERTY_VALUE_MATCHER);
 	}
 
-	/*
-	 * Override the value returned by {@link #isAndroid()} programmatically
-	 *
-	 * @param value Value to set if {@code null} then value is auto-detected
-	 */
+	/// <summary>Override the value returned by <see cref="OsUtils.IsAndroid"/> programmatically</summary>
+	/// <param name="value">Value to set if <c>null</c> then value is auto-detected</param>
 	public static void SetAndroid(bool? value) {
 		lock (ANDROID_HOLDER) {
 			ANDROID_HOLDER.Set(value);
 		}
 	}
 
-	/*
-	 * @return {@code true} if currently running on a Dalvik machine. <U>Note:</U> {@link #isUNIX()} and/or
-	 *         {@link #isAndroid()} are also probably {@code true} as well, so special care must be taken in code that
-	 *         consults these values
-	 * @see    #DALVIK_DETECTION_PROPERTIES
-	 * @see    #DALVIK_MACHINE_OVERRIDE_PROP
-	 * @see    #DALVIK_PROPERTY_VALUE_MATCHER
-	 */
+	/// <returns>
+	/// <c>true</c> if currently running on a Dalvik machine. Note: <see cref="OsUtils.IsUNIX"/> and/or
+	///         <see cref="OsUtils.IsAndroid"/> are also probably <c>true</c> as well, so special care must be taken in code that
+	///         consults these values
+	/// </returns>
+	/// <seealso cref="OsUtils.DALVIK_DETECTION_PROPERTIES"/>
+	/// <seealso cref="OsUtils.DALVIK_MACHINE_OVERRIDE_PROP"/>
+	/// <seealso cref="OsUtils.DALVIK_PROPERTY_VALUE_MATCHER"/>
 	public static bool IsDalvikMachine() {
 		return ResolveAndroidSettingFlag(DALVIK_HOLDER, DALVIK_MACHINE_OVERRIDE_PROP, DALVIK_DETECTION_PROPERTIES, DALVIK_PROPERTY_VALUE_MATCHER);
 	}
 
-	/*
-	 * Override the value returned by {@link #isDalvikMachine()} programmatically
-	 *
-	 * @param value Value to set if {@code null} then value is auto-detected
-	 */
+	/// <summary>Override the value returned by <see cref="OsUtils.IsDalvikMachine"/> programmatically</summary>
+	/// <param name="value">Value to set if <c>null</c> then value is auto-detected</param>
 	public static void SetDalvikMachine(bool? value) {
 		lock (DALVIK_HOLDER) {
 			DALVIK_HOLDER.Set(value);
 		}
 	}
 
-	/*
-	 * @return true if the host is a UNIX system (and not Windows). <U>Note:</U> this does <B>not</B> preclude
-	 *         {@link #isAndroid()} or {@link #isDalvikMachine()} from being {@code true} as well.
-	 */
+	/// <returns>
+	/// true if the host is a UNIX system (and not Windows). Note: this does not preclude
+	///         <see cref="OsUtils.IsAndroid"/> or <see cref="OsUtils.IsDalvikMachine"/> from being <c>true</c> as well.
+	/// </returns>
 	public static bool IsUNIX() {
 		return !IsWin32() && !IsOSX();
 	}
 
-	/*
-	 * @return true if the host is a OSX (and not Windows or Unix).
-	 */
+	/// <returns>true if the host is a OSX (and not Windows or Unix).</returns>
 	public static bool IsOSX() {
 		return GetOS().Contains("mac");
 	}
 
-	/*
-	 * @return true if the host is Windows (and not UNIX).
-	 * @see    #OS_TYPE_OVERRIDE_PROP
-	 * @see    #setOS(String)
-	 */
+	/// <returns>true if the host is Windows (and not UNIX).</returns>
+	/// <seealso cref="OsUtils.OS_TYPE_OVERRIDE_PROP"/>
+	/// <seealso cref="OsUtils.SetOS"/>
 	public static bool IsWin32() {
 		return GetOS().Contains("windows");
 	}
 
-	/*
-	 * Can be used to enforce Win32 or Linux report from {@link #isWin32()}, {@link #isOSX()} or {@link #isUNIX()}
-	 *
-	 * @param os The value to set - if {@code null} then O/S type is auto-detected
-	 * @see      #isWin32()
-	 * @see      #isOSX()
-	 * @see      #isUNIX()
-	 */
+	/// <summary>
+	/// Can be used to enforce Win32 or Linux report from <see cref="OsUtils.IsWin32"/>, <see cref="OsUtils.IsOSX"/> or <see cref="OsUtils.IsUNIX"/>
+	/// </summary>
+	/// <param name="os">The value to set - if <c>null</c> then O/S type is auto-detected</param>
+	/// <seealso cref="OsUtils.IsWin32"/>
+	/// <seealso cref="OsUtils.IsOSX"/>
+	/// <seealso cref="OsUtils.IsUNIX"/>
 	public static void SetOS(string os) {
 		lock (OS_TYPE_HOLDER) {
 			OS_TYPE_HOLDER.Set(os);
@@ -210,9 +190,7 @@ public sealed class OsUtils {
 		return false;
 	}
 
-	/*
-	 * @return The resolved O/S type string if not already set (lowercase)
-	 */
+	/// <returns>The resolved O/S type string if not already set (lowercase)</returns>
 	private static string GetOS() {
 		string typeValue;
 		lock (OS_TYPE_HOLDER) {
@@ -249,16 +227,16 @@ public sealed class OsUtils {
 		}
 	}
 
-	/*
-	 * @return The (C)urrent (W)orking (D)irectory {@link Path} - {@code null} if cannot resolve it. Resolution occurs
-	 *         as follows:
-	 *         <UL>
-	 *         <LI>Consult any currently registered {@link #setCurrentWorkingDirectoryResolver(Supplier) resolver}.</LI>
-	 *
-	 *         <LI>If no resolver registered, then &quot;user.dir&quot; system property is consulted.</LI>
-	 *         </UL>
-	 * @see    #setCurrentWorkingDirectoryResolver(Supplier)
-	 */
+	/// <returns>
+	/// The (C)urrent (W)orking (D)irectory <c>Path</c> - <c>null</c> if cannot resolve it. Resolution occurs
+	///         as follows:
+	///         <list type="bullet">
+	///         <item><description>Consult any currently registered <see cref="OsUtils.SetCurrentWorkingDirectoryResolver">resolver</see>.</description></item>
+	///
+	///         <item><description>If no resolver registered, then &quot;user.dir&quot; system property is consulted.</description></item>
+	///         </list>
+	/// </returns>
+	/// <seealso cref="OsUtils.SetCurrentWorkingDirectoryResolver"/>
 	public static Path GetCurrentWorkingDirectory() {
 		Supplier<Path> cwdProvider;
 		lock (CWD_PROVIDER_HOLDER) {
@@ -271,24 +249,22 @@ public sealed class OsUtils {
 		return GenericUtils.IsBlank(Strings.Chars(cwdLocal)) ? null : Paths.Get(cwdLocal);
 	}
 
-	/*
-	 * Allows the user to &quot;plug-in&quot; a resolver for the {@link #getCurrentWorkingDirectory()} method
-	 *
-	 * @param cwdProvider The {@link Supplier} of the (C)urrent (W)orking (D)irectory {@link Path} - if {@code null}
-	 *                    then &quot;user.dir&quot; system property is consulted
-	 */
+	/// <summary>
+	/// Allows the user to &quot;plug-in&quot; a resolver for the <see cref="OsUtils.GetCurrentWorkingDirectory"/> method
+	/// </summary>
+	/// <param name="cwdProvider">
+	/// The <c>Supplier</c> of the (C)urrent (W)orking (D)irectory <c>Path</c> - if <c>null</c>
+	///                    then &quot;user.dir&quot; system property is consulted
+	/// </param>
 	public static void SetCurrentWorkingDirectoryResolver(Supplier<Path> cwdProvider) {
 		lock (CWD_PROVIDER_HOLDER) {
 			CWD_PROVIDER_HOLDER.Set(cwdProvider);
 		}
 	}
 
-	/*
-	 * Get current user name
-	 *
-	 * @return Current user
-	 * @see    #CURRENT_USER_OVERRIDE_PROP
-	 */
+	/// <summary>Get current user name</summary>
+	/// <returns>Current user</returns>
+	/// <seealso cref="OsUtils.CURRENT_USER_OVERRIDE_PROP"/>
 	public static string GetCurrentUser() {
 		string username;
 		lock (CURRENT_USER_HOLDER) {
@@ -304,12 +280,9 @@ public sealed class OsUtils {
 		return username;
 	}
 
-	/*
-	 * Remove {@code Windows} domain and/or group prefix as well as "(User)" suffix
-	 *
-	 * @param  user The original username - ignored if {@code null}/empty
-	 * @return      The canonical user - unchanged if {@code Unix} O/S
-	 */
+	/// <summary>Remove <c>Windows</c> domain and/or group prefix as well as "(User)" suffix</summary>
+	/// <param name="user">The original username - ignored if <c>null</c>/empty</param>
+	/// <returns>The canonical user - unchanged if <c>Unix</c> O/S</returns>
 	public static string GetCanonicalUser(string user) {
 		if (GenericUtils.IsEmpty(Strings.Chars(user))) {
 			return user;
@@ -328,13 +301,10 @@ public sealed class OsUtils {
 		return user;
 	}
 
-	/*
-	 * Attempts to resolve canonical group name for {@code Windows}
-	 *
-	 * @param  group The original group name - used if not {@code null}/empty
-	 * @param  user  The owner name - sometimes it contains a group name
-	 * @return       The canonical group name
-	 */
+	/// <summary>Attempts to resolve canonical group name for <c>Windows</c></summary>
+	/// <param name="group">The original group name - used if not <c>null</c>/empty</param>
+	/// <param name="user">The owner name - sometimes it contains a group name</param>
+	/// <returns>The canonical group name</returns>
 	public static string ResolveCanonicalGroup(string group, string user) {
 		if (IsUNIX()) {
 			return group;
@@ -348,24 +318,24 @@ public sealed class OsUtils {
 		return (pos_1 < 0) ? group : group.SubstringTo(0, pos_1).TrimAscii();
 	}
 
-	/*
-	 * Can be used to programmatically set the username reported by {@link #getCurrentUser()}
-	 *
-	 * @param username The username to set - if {@code null} then {@link #CURRENT_USER_OVERRIDE_PROP} will be consulted
-	 */
+	/// <summary>
+	/// Can be used to programmatically set the username reported by <see cref="OsUtils.GetCurrentUser"/>
+	/// </summary>
+	/// <param name="username">
+	/// The username to set - if <c>null</c> then <see cref="OsUtils.CURRENT_USER_OVERRIDE_PROP"/> will be consulted
+	/// </param>
 	public static void SetCurrentUser(string username) {
 		lock (CURRENT_USER_HOLDER) {
 			CURRENT_USER_HOLDER.Set(username);
 		}
 	}
 
-	/*
-	 * Resolves the reported Java version by consulting {@link #JAVA_VERSION_OVERRIDE_PROP}. If not set, then
-	 * &quot;java.version&quot; property is used
-	 *
-	 * @return The resolved {@link VersionInfo} - never {@code null}
-	 * @see    #setJavaVersion(VersionInfo)
-	 */
+	/// <summary>
+	/// Resolves the reported Java version by consulting <see cref="OsUtils.JAVA_VERSION_OVERRIDE_PROP"/>. If not set, then
+	/// &quot;java.version&quot; property is used
+	/// </summary>
+	/// <returns>The resolved <see cref="VersionInfo"/> - never <c>null</c></returns>
+	/// <seealso cref="OsUtils.SetJavaVersion"/>
 	public static VersionInfo GetJavaVersion() {
 		VersionInfo version;
 		lock (JAVA_VERSION_HOLDER) {
@@ -392,22 +362,19 @@ public sealed class OsUtils {
 		return version;
 	}
 
-	/*
-	 * Set programmatically the reported Java version
-	 *
-	 * @param version The version - if {@code null} then it will be automatically resolved
-	 */
+	/// <summary>Set programmatically the reported Java version</summary>
+	/// <param name="version">The version - if <c>null</c> then it will be automatically resolved</param>
 	public static void SetJavaVersion(VersionInfo version) {
 		lock (JAVA_VERSION_HOLDER) {
 			JAVA_VERSION_HOLDER.Set(version);
 		}
 	}
 
-	/*
-	 * @param  path The original path
-	 * @return      A path that can be compared with another one where case sensitivity of the underlying O/S has been
-	 *              taken into account - never {@code null}
-	 */
+	/// <param name="path">The original path</param>
+	/// <returns>
+	/// A path that can be compared with another one where case sensitivity of the underlying O/S has been
+	///              taken into account - never <c>null</c>
+	/// </returns>
 	public static string GetComparablePath(string path) {
 		string p = (path == null) ? "" : path;
 		return IsWin32() ? p.ToLowerCase() : p;

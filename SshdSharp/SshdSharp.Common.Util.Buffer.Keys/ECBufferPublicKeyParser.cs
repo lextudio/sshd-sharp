@@ -24,9 +24,6 @@ using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ECBufferPublicKeyParser : AbstractBufferPublicKeyParser<ECPublicKey> {
 	public static readonly ECBufferPublicKeyParser INSTANCE = new ECBufferPublicKeyParser();
 

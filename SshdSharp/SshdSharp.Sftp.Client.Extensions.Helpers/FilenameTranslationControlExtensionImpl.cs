@@ -27,12 +27,7 @@ using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
 using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * Implements &quot;filename-translation-control&quot; extension command
- *
- * @see    <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16">DRAFT 13 - page 16</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements &quot;filename-translation-control&quot; extension command</summary>
 public class FilenameTranslationControlExtensionImpl : AbstractSftpClientExtension, FilenameTranslationControlExtension {
 	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.EXT_FILENAME_XLATE_CONTROL, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(SftpConstants.EXT_FILENAME_CHARSET)) {
 	}

@@ -20,22 +20,12 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * <p>
- * This is a utility class used by selectors and DirectoryScanner. The functionality more properly belongs just to
- * selectors, but unfortunately DirectoryScanner exposed these as protected methods. Thus we have to support any
- * subclasses of DirectoryScanner that may access these methods.
- * </p>
- * <p>
- * This is a Singleton.
- * </p>
- *
- * @author  Arnout J. Kuiper <a href="mailto:ajkuiper@wxs.nl">ajkuiper@wxs.nl</a>
- * @author  Magesh Umasankar
- * @author  <a href="mailto:bruce@callenish.com">Bruce Atherton</a>
- * @version $Id$
- * @since   1.5
- */
+/// <summary>
+/// This is a utility class used by selectors and DirectoryScanner. The functionality more properly belongs just to
+/// selectors, but unfortunately DirectoryScanner exposed these as protected methods. Thus we have to support any
+/// subclasses of DirectoryScanner that may access these methods.
+/// </summary>
+/// <remarks>This is a Singleton.</remarks>
 public sealed class SelectorUtils {
 	public const string PATTERN_HANDLER_PREFIX = "[";
 
@@ -45,47 +35,35 @@ public sealed class SelectorUtils {
 
 	public const string ANT_HANDLER_PREFIX = "%ant[";
 
-	/*
-	 * Private Constructor
-	 */
+	/// <summary>Private Constructor</summary>
 	private SelectorUtils() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	/*
-	 * <p>
-	 * Tests whether or not a given path matches the start of a given pattern up to the first "**".
-	 * </p>
-	 *
-	 * <p>
-	 * This is not a general purpose test and should only be used if you can live with false positives. For example,
-	 * <code>pattern=**\a</code> and <code>str=b</code> will yield <code>true</code>.
-	 * </p>
-	 *
-	 * @param  pattern The pattern to match against. Must not be {@code null}.
-	 * @param  str     The path to match, as a String. Must not be {@code null}.
-	 * @return         whether or not a given path matches the start of a given pattern up to the first "**".
-	 */
+	/// <summary>Tests whether or not a given path matches the start of a given pattern up to the first "**".</summary>
+	/// <param name="pattern">The pattern to match against. Must not be <c>null</c>.</param>
+	/// <param name="str">The path to match, as a String. Must not be <c>null</c>.</param>
+	/// <returns>whether or not a given path matches the start of a given pattern up to the first "**".</returns>
+	/// <remarks>
+	/// This is not a general purpose test and should only be used if you can live with false positives. For example,
+	/// <c>pattern=**\a</c> and <c>str=b</c> will yield <c>true</c>.
+	/// </remarks>
 	public static bool MatchPatternStart(string pattern, string str) {
 		return MatchPatternStart(pattern, str, true);
 	}
 
-	/*
-	 * <p>
-	 * Tests whether or not a given path matches the start of a given pattern up to the first "**".
-	 * </p>
-	 *
-	 * <p>
-	 * This is not a general purpose test and should only be used if you can live with false positives. For example,
-	 * <code>pattern=**\a</code> and <code>str=b</code> will yield <code>true</code>.
-	 * </p>
-	 *
-	 * @param  pattern         The pattern to match against. Must not be {@code null}.
-	 * @param  str             The path to match, as a String. Must not be {@code null}.
-	 * @param  isCaseSensitive Whether or not matching should be performed case sensitively.
-	 * @return                 whether or not a given path matches the start of a given pattern up to the first
-	 *                         &quot;**&quot;.
-	 */
+	/// <summary>Tests whether or not a given path matches the start of a given pattern up to the first "**".</summary>
+	/// <param name="pattern">The pattern to match against. Must not be <c>null</c>.</param>
+	/// <param name="str">The path to match, as a String. Must not be <c>null</c>.</param>
+	/// <param name="isCaseSensitive">Whether or not matching should be performed case sensitively.</param>
+	/// <returns>
+	/// whether or not a given path matches the start of a given pattern up to the first
+	///                         &quot;**&quot;.
+	/// </returns>
+	/// <remarks>
+	/// This is not a general purpose test and should only be used if you can live with false positives. For example,
+	/// <c>pattern=**\a</c> and <c>str=b</c> will yield <c>true</c>.
+	/// </remarks>
 	public static bool MatchPatternStart(string pattern, string str, bool isCaseSensitive) {
 		return MatchPath(pattern, str, File.separator, isCaseSensitive);
 	}
@@ -144,26 +122,22 @@ public sealed class SelectorUtils {
 		// CHECKSTYLE:ON
 	}
 
-	/*
-	 * Tests whether or not a given path matches a given pattern.
-	 *
-	 * @param  pattern The pattern to match against. Must not be {@code null}.
-	 * @param  str     The path to match, as a String. Must not be {@code null}.
-	 * @return         <code>true</code> if the pattern matches against the string, or <code>false</code> otherwise.
-	 */
+	/// <summary>Tests whether or not a given path matches a given pattern.</summary>
+	/// <param name="pattern">The pattern to match against. Must not be <c>null</c>.</param>
+	/// <param name="str">The path to match, as a String. Must not be <c>null</c>.</param>
+	/// <returns><c>true</c> if the pattern matches against the string, or <c>false</c> otherwise.</returns>
 	public static bool MatchPath(string pattern, string str) {
 		return MatchPath(pattern, str, true);
 	}
 
-	/*
-	 * Tests whether or not a given path matches a given pattern.
-	 *
-	 * @param  pattern         The pattern to match against. Must not be {@code null}.
-	 * @param  str             The path to match, as a String. Must not be {@code null}.
-	 * @param  isCaseSensitive Whether or not matching should be performed case sensitively.
-	 * @return                 <code>true</code> if the pattern matches against the string, or <code>false</code>
-	 *                         otherwise.
-	 */
+	/// <summary>Tests whether or not a given path matches a given pattern.</summary>
+	/// <param name="pattern">The pattern to match against. Must not be <c>null</c>.</param>
+	/// <param name="str">The path to match, as a String. Must not be <c>null</c>.</param>
+	/// <param name="isCaseSensitive">Whether or not matching should be performed case sensitively.</param>
+	/// <returns>
+	/// <c>true</c> if the pattern matches against the string, or <c>false</c>
+	///                         otherwise.
+	/// </returns>
 	public static bool MatchPath(string pattern, string str, bool isCaseSensitive) {
 		return MatchPath(pattern, str, File.separator, isCaseSensitive);
 	}
@@ -297,30 +271,30 @@ public sealed class SelectorUtils {
 		return true;
 	}
 
-	/*
-	 * Tests whether or not a string matches against a pattern. The pattern may contain two special characters:<br>
-	 * '*' means zero or more characters<br>
-	 * '?' means one and only one character
-	 *
-	 * @param  pattern The pattern to match against. Must not be {@code null}.
-	 * @param  str     The string which must be matched against the pattern. Must not be {@code null}.
-	 * @return         <code>true</code> if the string matches against the pattern, or <code>false</code> otherwise.
-	 */
+	/// <summary>
+	/// Tests whether or not a string matches against a pattern. The pattern may contain two special characters:
+	/// '*' means zero or more characters
+	/// '?' means one and only one character
+	/// </summary>
+	/// <param name="pattern">The pattern to match against. Must not be <c>null</c>.</param>
+	/// <param name="str">The string which must be matched against the pattern. Must not be <c>null</c>.</param>
+	/// <returns><c>true</c> if the string matches against the pattern, or <c>false</c> otherwise.</returns>
 	public static bool Match(string pattern, string str) {
 		return Match(pattern, str, true);
 	}
 
-	/*
-	 * Tests whether or not a string matches against a pattern. The pattern may contain two special characters:<br>
-	 * '*' means zero or more characters<br>
-	 * '?' means one and only one character
-	 *
-	 * @param  pattern         The pattern to match against. Must not be {@code null}.
-	 * @param  str             The string which must be matched against the pattern. Must not be {@code null}.
-	 * @param  isCaseSensitive Whether or not matching should be performed case sensitively.
-	 * @return                 <code>true</code> if the string matches against the pattern, or <code>false</code>
-	 *                         otherwise.
-	 */
+	/// <summary>
+	/// Tests whether or not a string matches against a pattern. The pattern may contain two special characters:
+	/// '*' means zero or more characters
+	/// '?' means one and only one character
+	/// </summary>
+	/// <param name="pattern">The pattern to match against. Must not be <c>null</c>.</param>
+	/// <param name="str">The string which must be matched against the pattern. Must not be <c>null</c>.</param>
+	/// <param name="isCaseSensitive">Whether or not matching should be performed case sensitively.</param>
+	/// <returns>
+	/// <c>true</c> if the string matches against the pattern, or <c>false</c>
+	///                         otherwise.
+	/// </returns>
 	public static bool Match(string pattern, string str, bool isCaseSensitive) {
 		char[] patArr = pattern.ToCharArray();
 		char[] strArr = str.ToCharArray();
@@ -444,14 +418,11 @@ public sealed class SelectorUtils {
 		return true;
 	}
 
-	/*
-	 * Tests whether two characters are equal.
-	 *
-	 * @param  c1              1st character
-	 * @param  c2              2nd character
-	 * @param  isCaseSensitive Whether to compare case sensitive
-	 * @return                 {@code true} if equal characters
-	 */
+	/// <summary>Tests whether two characters are equal.</summary>
+	/// <param name="c1">1st character</param>
+	/// <param name="c2">2nd character</param>
+	/// <param name="isCaseSensitive">Whether to compare case sensitive</param>
+	/// <returns><c>true</c> if equal characters</returns>
 	public static bool Equals(char c1, char c2, bool isCaseSensitive) {
 		if (c1 == c2) {
 			return true;
@@ -465,12 +436,9 @@ public sealed class SelectorUtils {
 		return false;
 	}
 
-	/*
-	 * Breaks a path up into a Vector of path elements, tokenizing on <code>File.separator</code>.
-	 *
-	 * @param  path Path to tokenize. Must not be {@code null}.
-	 * @return      a List of path elements from the tokenized path
-	 */
+	/// <summary>Breaks a path up into a Vector of path elements, tokenizing on <c>File.separator</c>.</summary>
+	/// <param name="path">Path to tokenize. Must not be <c>null</c>.</param>
+	/// <returns>a List of path elements from the tokenized path</returns>
 	public static List<string> TokenizePath(string path) {
 		return TokenizePath(path, File.separator);
 	}
@@ -484,34 +452,32 @@ public sealed class SelectorUtils {
 		return ret;
 	}
 
-	/*
-	 * /** Converts a path to one matching the target file system by applying the &quot;slashification&quot; rules,
-	 * converting it to a local path and then translating its separator to the target file system one (if different than
-	 * local one)
-	 *
-	 * @param  path          The input path
-	 * @param  pathSeparator The separator used to build the input path
-	 * @param  fs            The target {@link FileSystem} - may not be {@code null}
-	 * @return               The transformed path
-	 * @see                  #translateToLocalFileSystemPath(String, char, String)
-	 */
+	/// <summary>
+	/// /** Converts a path to one matching the target file system by applying the &quot;slashification&quot; rules,
+	/// converting it to a local path and then translating its separator to the target file system one (if different than
+	/// local one)
+	/// </summary>
+	/// <param name="path">The input path</param>
+	/// <param name="pathSeparator">The separator used to build the input path</param>
+	/// <param name="fs">The target <c>FileSystem</c> - may not be <c>null</c></param>
+	/// <returns>The transformed path</returns>
+	/// <seealso cref="SelectorUtils.TranslateToLocalFileSystemPath"/>
 	public static string TranslateToLocalFileSystemPath(string path, char pathSeparator, FileSystem fs) {
 		return TranslateToLocalFileSystemPath(path, pathSeparator, Objects.RequireNonNull<FileSystem>(fs, "No target file system").GetSeparator());
 	}
 
-	/*
-	 * Converts a path to one matching the target file system by applying the &quot;slashification&quot; rules,
-	 * converting it to a local path and then translating its separator to the target file system one (if different than
-	 * local one)
-	 *
-	 * @param  path          The input path
-	 * @param  pathSeparator The separator used to build the input path
-	 * @param  fsSeparator   The target file system separator
-	 * @return               The transformed path
-	 * @see                  #applySlashifyRules(String, char)
-	 * @see                  #translateToLocalPath(String)
-	 * @see                  #translateToFileSystemPath(String, String, String)
-	 */
+	/// <summary>
+	/// Converts a path to one matching the target file system by applying the &quot;slashification&quot; rules,
+	/// converting it to a local path and then translating its separator to the target file system one (if different than
+	/// local one)
+	/// </summary>
+	/// <param name="path">The input path</param>
+	/// <param name="pathSeparator">The separator used to build the input path</param>
+	/// <param name="fsSeparator">The target file system separator</param>
+	/// <returns>The transformed path</returns>
+	/// <seealso cref="SelectorUtils.ApplySlashifyRules"/>
+	/// <seealso cref="SelectorUtils.TranslateToLocalPath"/>
+	/// <seealso cref="SelectorUtils.TranslateToFileSystemPath"/>
 	public static string TranslateToLocalFileSystemPath(string path, char pathSeparator, string fsSeparator) {
 		// In case double slashes and other patterns are used
 		string slashified = ApplySlashifyRules(path, pathSeparator);
@@ -520,17 +486,16 @@ public sealed class SelectorUtils {
 		return TranslateToFileSystemPath(localPath, File.separator, fsSeparator);
 	}
 
-	/*
-	 * Applies the &quot;slashification&quot; rules as specified in
-	 * <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/basedefs/xbd_chap03.html#tag_03_266">Single Unix
-	 * Specification version 3, section 3.266</A> and
-	 * <A HREF="http://pubs.opengroup.org/onlinepubs/009695399/basedefs/xbd_chap04.html#tag_04_11">section 4.11 -
-	 * Pathname resolution</A>
-	 *
-	 * @param  path    The original path - ignored if {@code null}/empty or does not contain any slashes
-	 * @param  sepChar The &quot;slash&quot; character
-	 * @return         The effective path - may be same as input if no changes required
-	 */
+	/// <summary>
+	/// Applies the &quot;slashification&quot; rules as specified in
+	/// Single Unix
+	/// Specification version 3, section 3.266 and
+	/// section 4.11 -
+	/// Pathname resolution
+	/// </summary>
+	/// <param name="path">The original path - ignored if <c>null</c>/empty or does not contain any slashes</param>
+	/// <param name="sepChar">The &quot;slash&quot; character</param>
+	/// <returns>The effective path - may be same as input if no changes required</returns>
 	public static string ApplySlashifyRules(string path, char sepChar) {
 		if (GenericUtils.IsEmpty(Strings.Chars(path))) {
 			return path;
@@ -602,13 +567,12 @@ public sealed class SelectorUtils {
 		}
 	}
 
-	/*
-	 * Converts a possibly '/' separated path to a local path. <B>Note:</B> takes special care of Windows drive paths -
-	 * e.g., {@code C:} by converting them to &quot;C:\&quot;
-	 *
-	 * @param  path The original path - ignored if {@code null}/empty
-	 * @return      The local path
-	 */
+	/// <summary>
+	/// Converts a possibly '/' separated path to a local path. Note: takes special care of Windows drive paths -
+	/// e.g., <c>C:</c> by converting them to &quot;C:\&quot;
+	/// </summary>
+	/// <param name="path">The original path - ignored if <c>null</c>/empty</param>
+	/// <returns>The local path</returns>
 	public static string TranslateToLocalPath(string path) {
 		if (GenericUtils.IsEmpty(Strings.Chars(path)) || (File.separatorChar == '/')) {
 			return path;
@@ -653,33 +617,32 @@ public sealed class SelectorUtils {
 		return ((drive >= 'a') && (drive <= 'z')) || ((drive >= 'A') && (drive <= 'Z'));
 	}
 
-	/*
-	 * Converts a path containing a specific separator to one using the specified file-system one
-	 *
-	 * @param  path          The input path - ignored if {@code null}/empty
-	 * @param  pathSeparator The separator used to build the input path - may not be {@code null}/empty
-	 * @param  fs            The target {@link FileSystem} - may not be {@code null}
-	 * @return               The path where the separator used to build it is replaced by the file-system one (if
-	 *                       different)
-	 * @see                  FileSystem#getSeparator()
-	 * @see                  #translateToFileSystemPath(String, String, String)
-	 */
+	/// <summary>Converts a path containing a specific separator to one using the specified file-system one</summary>
+	/// <param name="path">The input path - ignored if <c>null</c>/empty</param>
+	/// <param name="pathSeparator">The separator used to build the input path - may not be <c>null</c>/empty</param>
+	/// <param name="fs">The target <c>FileSystem</c> - may not be <c>null</c></param>
+	/// <returns>
+	/// The path where the separator used to build it is replaced by the file-system one (if
+	///                       different)
+	/// </returns>
+	/// <seealso cref="SelectorUtils.TranslateToFileSystemPath"/>
 	public static string TranslateToFileSystemPath(string path, string pathSeparator, FileSystem fs) {
 		return TranslateToFileSystemPath(path, pathSeparator, Objects.RequireNonNull<FileSystem>(fs, "No target file system").GetSeparator());
 	}
 
-	/*
-	 * Converts a path containing a specific separator to one using the specified file-system one
-	 *
-	 * @param  path                     The input path - ignored if {@code null}/empty
-	 * @param  pathSeparator            The separator used to build the input path - may not be {@code null}/empty
-	 * @param  fsSeparator              The target file system separator - may not be {@code null}/empty
-	 * @return                          The path where the separator used to build it is replaced by the file-system one
-	 *                                  (if different)
-	 * @throws IllegalArgumentException if path or file-system separator are {@code null}/empty or if the separators are
-	 *                                  different and the path contains the target file-system separator as it would
-	 *                                  create an ambiguity
-	 */
+	/// <summary>Converts a path containing a specific separator to one using the specified file-system one</summary>
+	/// <param name="path">The input path - ignored if <c>null</c>/empty</param>
+	/// <param name="pathSeparator">The separator used to build the input path - may not be <c>null</c>/empty</param>
+	/// <param name="fsSeparator">The target file system separator - may not be <c>null</c>/empty</param>
+	/// <returns>
+	/// The path where the separator used to build it is replaced by the file-system one
+	///                                  (if different)
+	/// </returns>
+	/// <exception cref="System.ArgumentException">
+	/// if path or file-system separator are <c>null</c>/empty or if the separators are
+	///                                  different and the path contains the target file-system separator as it would
+	///                                  create an ambiguity
+	/// </exception>
 	public static string TranslateToFileSystemPath(string path, string pathSeparator, string fsSeparator) {
 		ValidateUtils.CheckNotNullAndNotEmpty(pathSeparator, "Missing path separator");
 		ValidateUtils.CheckNotNullAndNotEmpty(fsSeparator, "Missing file-system separator");
@@ -699,15 +662,14 @@ public sealed class SelectorUtils {
 		}
 	}
 
-	/*
-	 * Creates a single path by concatenating 2 parts and taking care not to create FS separator duplication in the
-	 * process
-	 *
-	 * @param  p1          prefix part - ignored if {@code null}/empty
-	 * @param  p2          suffix part - ignored if {@code null}/empty
-	 * @param  fsSeparator The expected file-system separator
-	 * @return             Concatenation result
-	 */
+	/// <summary>
+	/// Creates a single path by concatenating 2 parts and taking care not to create FS separator duplication in the
+	/// process
+	/// </summary>
+	/// <param name="p1">prefix part - ignored if <c>null</c>/empty</param>
+	/// <param name="p2">suffix part - ignored if <c>null</c>/empty</param>
+	/// <param name="fsSeparator">The expected file-system separator</param>
+	/// <returns>Concatenation result</returns>
 	public static string ConcatPaths(string p1, string p2, char fsSeparator) {
 		if (GenericUtils.IsEmpty(Strings.Chars(p1))) {
 			return p2;
@@ -735,13 +697,12 @@ public sealed class SelectorUtils {
 		}
 	}
 
-	/*
-	 * "Flattens" a string by removing all whitespace (space, tab, line-feed, carriage return, and form-feed). This uses
-	 * StringTokenizer and the default set of tokens as documented in the single argument constructor.
-	 *
-	 * @param  input a String to remove all whitespace.
-	 * @return       a String that has had all whitespace removed.
-	 */
+	/// <summary>
+	/// "Flattens" a string by removing all whitespace (space, tab, line-feed, carriage return, and form-feed). This uses
+	/// StringTokenizer and the default set of tokens as documented in the single argument constructor.
+	/// </summary>
+	/// <param name="input">a String to remove all whitespace.</param>
+	/// <returns>a String that has had all whitespace removed.</returns>
 	public static string RemoveWhitespace(string input) {
 		StringBuilder result = new StringBuilder();
 		if (input != null) {

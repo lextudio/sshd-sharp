@@ -20,17 +20,10 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/*
- * Something that may have a failure exception.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Something that may have a failure exception.</summary>
 public interface HasException {
-	/*
-	 * Returns the cause of the failure.
-	 *
-	 * @return the {@link Throwable} of the failure, or {@code null} if not failed (yet).
-	 */
+	/// <summary>Returns the cause of the failure.</summary>
+	/// <value>the <c>Throwable</c> of the failure, or <c>null</c> if not failed (yet).</value>
 	System.Exception Exception { get; }
 }
 

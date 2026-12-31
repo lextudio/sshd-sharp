@@ -23,11 +23,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * ZLib based Compression.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>ZLib based Compression.</summary>
 public class CompressionZlib : BaseCompression {
 	private const int MAX_UNCOMPRESSED_SIZE = 8 * SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT;
 
@@ -40,9 +36,7 @@ public class CompressionZlib : BaseCompression {
 
 	private Inflater decompressor;
 
-	/*
-	 * Create a new instance of a ZLib base compression
-	 */
+	/// <summary>Create a new instance of a ZLib base compression</summary>
 	public CompressionZlib() : this(BuiltinCompressions.Constants.ZLIB) {
 	}
 

@@ -21,11 +21,6 @@ namespace SshdSharp.Common.Config;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5"><I>SyslogFacility</I> configuration
- *         value</A>
- */
 public class SyslogFacilityValue : Sharpen.Enum {
 	public static readonly SyslogFacilityValue DAEMON = (SyslogFacilityValue)new SyslogFacilityValue().Init("DAEMON", 0);
 

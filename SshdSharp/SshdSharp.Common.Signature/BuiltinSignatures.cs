@@ -29,11 +29,7 @@ using SkECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkECDSAPu
 using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED25519PublicKeyEntryDecoder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides easy access to the currently implemented signatures
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides easy access to the currently implemented signatures</summary>
 public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	internal sealed class BuiltinSignatures_1 : BuiltinSignatures {
 		internal BuiltinSignatures_1(string base0_) : base(base0_) {
@@ -44,10 +40,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinSignatures dsa = (BuiltinSignatures)new BuiltinSignatures_1(KeyPairProvider.SSH_DSS).Init("dsa", 0);
 
 	internal sealed class BuiltinSignatures_2 : BuiltinSignatures {
@@ -59,10 +52,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinSignatures dsa_cert = (BuiltinSignatures)new BuiltinSignatures_2(KeyPairProvider.SSH_DSS_CERT).Init("dsa_cert", 1);
 
 	internal sealed class BuiltinSignatures_3 : BuiltinSignatures {
@@ -85,10 +75,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * @deprecated
-	 * @see        <A HREF="https://issues.apache.org/jira/browse/SSHD-1004">SSHD-1004</A>
-	 */
+	/// <remarks>Deprecated.</remarks>
 	public static readonly BuiltinSignatures rsa_cert = (BuiltinSignatures)new BuiltinSignatures_4(KeyPairProvider.SSH_RSA_CERT).Init("rsa_cert", 3);
 
 	internal sealed class BuiltinSignatures_5 : BuiltinSignatures {
@@ -349,13 +336,14 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 
 	public virtual bool IsSupported => true;
 
-	/*
-	 * Registered a {@link NamedFactory} to be available besides the built-in ones when parsing configuration
-	 *
-	 * @param  extension                The factory to register
-	 * @throws IllegalArgumentException if factory instance is {@code null}, or overrides a built-in one or overrides
-	 *                                  another registered factory with the same name (case <U>insensitive</U>).
-	 */
+	/// <summary>
+	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing configuration
+	/// </summary>
+	/// <param name="extension">The factory to register</param>
+	/// <exception cref="System.ArgumentException">
+	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
+	///                                  another registered factory with the same name (case insensitive).
+	/// </exception>
 	public static void RegisterExtension(SignatureFactory extension) {
 		string name = Objects.RequireNonNull<SignatureFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
@@ -365,22 +353,19 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * @return A {@link NavigableSet} of the currently registered extensions, sorted according to the factory name (case
-	 *         <U>insensitive</U>)
-	 */
+	/// <returns>
+	/// A <c>NavigableSet</c> of the currently registered extensions, sorted according to the factory name (case
+	///         insensitive)
+	/// </returns>
 	public static NavigableSet<SignatureFactory> GetRegisteredExtensions() {
 		lock (EXTENSIONS) {
 			return GenericUtils.AsSortedSet<SignatureFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
 		}
 	}
 
-	/*
-	 * Unregisters specified extension
-	 *
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The registered extension - {@code null} if not found
-	 */
+	/// <summary>Unregisters specified extension</summary>
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>The registered extension - <c>null</c> if not found</returns>
 	public static SignatureFactory UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -390,11 +375,11 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * @param  s The {@link Enum}'s name - ignored if {@code null}/empty
-	 * @return   The matching {@link org.apache.sshd.common.signature.BuiltinSignatures} whose {@link Enum#name()}
-	 *           matches (case <U>insensitive</U>) the provided argument - {@code null} if no match
-	 */
+	/// <param name="s">The <c>Enum</c>'s name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinSignatures"/> whose <c>Enum.name()</c>
+	///           matches (case insensitive) the provided argument - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinSignatures FromString(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
@@ -407,12 +392,14 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		return null;
 	}
 
-	/*
-	 * @param  factory The {@link org.apache.sshd.common.NamedFactory} for the signature - ignored if {@code null}
-	 * @return         The matching {@link org.apache.sshd.common.signature.BuiltinSignatures} whose factory name
-	 *                 matches (case <U>insensitive</U>) the digest factory name
-	 * @see            #fromFactoryName(String)
-	 */
+	/// <param name="factory">
+	/// The <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the signature - ignored if <c>null</c>
+	/// </param>
+	/// <returns>
+	/// The matching <see cref="BuiltinSignatures"/> whose factory name
+	///                 matches (case insensitive) the digest factory name
+	/// </returns>
+	/// <seealso cref="BuiltinSignatures.FromFactoryName"/>
 	public static BuiltinSignatures FromFactory(global::SshdSharp.Common.NamedFactory<Signature> factory) {
 		if (factory == null) {
 			return null;
@@ -422,22 +409,22 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * @param  name The factory name - ignored if {@code null}/empty
-	 * @return      The matching {@link BuiltinSignatures} whose factory name matches (case <U>insensitive</U>) the
-	 *              provided name - {@code null} if no match
-	 */
+	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinSignatures"/> whose factory name matches (case insensitive) the
+	///              provided name - <c>null</c> if no match
+	/// </returns>
 	public static BuiltinSignatures FromFactoryName(string name) {
 		return NamedResource.FindByName<BuiltinSignatures>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  sigs A comma-separated list of signatures' names - ignored if {@code null}/empty
-	 * @return      A {@link ParseResult} of all the {@link NamedFactory} whose name appears in the string and represent
-	 *              a built-in signature. Any unknown name is <U>ignored</U>. The order of the returned result is the
-	 *              same as the original order - bar the unknown signatures. <B>Note:</B> it is up to caller to ensure
-	 *              that the list does not contain duplicates
-	 */
+	/// <param name="sigs">A comma-separated list of signatures' names - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// A <see cref="BuiltinSignatures.ParseResult"/> of all the <see cref="global::SshdSharp.Common.NamedFactory{T}"/> whose name appears in the string and represent
+	///              a built-in signature. Any unknown name is ignored. The order of the returned result is the
+	///              same as the original order - bar the unknown signatures. Note: it is up to caller to ensure
+	///              that the list does not contain duplicates
+	/// </returns>
 	public static BuiltinSignatures.ParseResult ParseSignatureList(string sigs) {
 		return ParseSignatureList(GenericUtils.Split(sigs, ','));
 	}
@@ -468,10 +455,8 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		return new BuiltinSignatures.ParseResult(factories, unknown);
 	}
 
-	/*
-	 * @param  name The factory name
-	 * @return      The factory or {@code null} if it is neither a built-in one or a registered extension
-	 */
+	/// <param name="name">The factory name</param>
+	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
 	public static SignatureFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
@@ -485,11 +470,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	/*
-	 * Holds the result of the {@link BuiltinSignatures#parseSignatureList(String)}
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>Holds the result of the <see cref="BuiltinSignatures.ParseSignatureList"/></summary>
 	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Signature, SignatureFactory> {
 		public static readonly BuiltinSignatures.ParseResult EMPTY = new BuiltinSignatures.ParseResult(Collections.EmptyList<SignatureFactory>(), Collections.EmptyList<string>());
 

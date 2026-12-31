@@ -20,22 +20,19 @@ namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
- *         - section 9.1.2</A>
- */
 public interface CheckFileNameExtension : SftpClientExtension {
-	/*
-	 * @param  name        Remote file name/path
-	 * @param  algorithms  Hash algorithms in preferred order
-	 * @param  startOffset Start offset of the hash
-	 * @param  length      Length of data to hash - if zero then till EOF
-	 * @param  blockSize   Input block size to calculate individual hashes - if zero the <U>one</U> hash of <U>all</U>
-	 *                     the data
-	 * @return             An <U>immutable</U> {@link java.util.Map.Entry} key left=hash algorithm name, value=the
-	 *                     calculated hashes.
-	 * @throws IOException If failed to execute the command
-	 */
+	/// <param name="name">Remote file name/path</param>
+	/// <param name="algorithms">Hash algorithms in preferred order</param>
+	/// <param name="startOffset">Start offset of the hash</param>
+	/// <param name="length">Length of data to hash - if zero then till EOF</param>
+	/// <param name="blockSize">
+	/// Input block size to calculate individual hashes - if zero the one hash of all
+	///                     the data
+	/// </param>
+	/// <returns>
+	/// An immutable <c>java.util.Map.Entry</c> key left=hash algorithm name, value=the
+	///                     calculated hashes.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to execute the command</exception>
 	Map.Entry<string, Collection<byte[]>> CheckFileName(string name, Collection<string> algorithms, long startOffset, long length, int blockSize);
 }

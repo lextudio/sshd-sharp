@@ -20,11 +20,8 @@ namespace SshdSharp.Common.Io.Nio2;
 
 using Sharpen;
 
-/*
- * @param  <V> Result type
- * @param  <A> Attachment type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="V">Result type</typeparam>
+/// <typeparam name="A">Attachment type</typeparam>
 public abstract class Nio2CompletionHandler<V, A> : CompletionHandler<V, A> {
 	protected internal Nio2CompletionHandler() {
 	}

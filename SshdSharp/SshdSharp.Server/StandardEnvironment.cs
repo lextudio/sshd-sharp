@@ -24,9 +24,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class StandardEnvironment : AbstractLoggingBean, Environment {
 	private readonly Map<global::SshdSharp.Server.Signal, Collection<SignalListener>> listeners;
 
@@ -92,27 +89,25 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 		}
 	}
 
-	/*
-	 * Adds a variable to the environment. This method is called <code>set</code> according to the name of the
-	 * appropriate posix command <code>set</code>
-	 *
-	 * @param key   environment variable name - never {@code null}/empty
-	 * @param value environment variable value
-	 */
+	/// <summary>
+	/// Adds a variable to the environment. This method is called <c>set</c> according to the name of the
+	/// appropriate posix command <c>set</c>
+	/// </summary>
+	/// <param name="key">environment variable name - never <c>null</c>/empty</param>
+	/// <param name="value">environment variable value</param>
 	public virtual void Set(string key, string value) {
 		// TODO: listening for property changes would be nice too.
 		Map<string, string> environ = Env;
 		environ.Put(ValidateUtils.CheckNotNullAndNotEmpty(key, "Empty environment variable name"), value);
 	}
 
-	/*
-	 * Retrieves the set of listeners registered for a signal
-	 *
-	 * @param  signal The specified {@link Signal}
-	 * @param  create If {@code true} and no current listeners are mapped then creates a new {@link Collection}
-	 * @return        The {@link Collection} of listeners registered for the signal - may be {@code null} in case
-	 *                <tt>create</tt> is {@code false}
-	 */
+	/// <summary>Retrieves the set of listeners registered for a signal</summary>
+	/// <param name="signal">The specified <see cref="global::SshdSharp.Server.Signal"/></param>
+	/// <param name="create">If <c>true</c> and no current listeners are mapped then creates a new <c>Collection</c></param>
+	/// <returns>
+	/// The <c>Collection</c> of listeners registered for the signal - may be <c>null</c> in case
+	///                <c>create</c> is <c>false</c>
+	/// </returns>
 	protected internal virtual Collection<SignalListener> GetSignalListeners(global::SshdSharp.Server.Signal signal, bool create) {
 		Collection<SignalListener> ls = listeners.Get(signal);
 		if ((ls == null) && create) {

@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Io.Nio2;
 using Sharpen;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class Nio2DefaultIoWriteFuture : AbstractIoWriteFuture {
 	private readonly ByteBuffer buffer;
 

@@ -33,11 +33,11 @@ using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Checks against a {@link Collection} of {@link AuthorizedKeyEntry}s
- *
- * Records the matched entry under a session attribute.
- */
+/// <summary>
+/// Checks against a <c>Collection</c> of <see cref="AuthorizedKeyEntry"/>s
+///
+/// Records the matched entry under a session attribute.
+/// </summary>
 public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
 	public static readonly AttributeRepository.AttributeKey<AuthorizedKeyEntry> AUTHORIZED_KEY = new AttributeRepository.AttributeKey<AuthorizedKeyEntry>();
 
@@ -62,9 +62,8 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		}
 	}
 
-	/*
-	 * @return Some kind of mnemonic identifier for the authenticator - used also in {@code toString()}
-	 */
+	/// <summary>Some kind of mnemonic identifier for the authenticator - used also in <c>toString()</c></summary>
+	/// <value>Some kind of mnemonic identifier for the authenticator - used also in <c>toString()</c></value>
 	public virtual object Id => id;
 
 	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {

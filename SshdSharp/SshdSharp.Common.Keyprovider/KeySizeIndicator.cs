@@ -20,13 +20,9 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeySizeIndicator {
-	/*
-	 * @return The number of bits used in the key
-	 */
+	/// <summary>The number of bits used in the key</summary>
+	/// <value>The number of bits used in the key</value>
 	int KeySize { get; }
 }
 

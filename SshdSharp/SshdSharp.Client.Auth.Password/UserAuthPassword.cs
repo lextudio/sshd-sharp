@@ -29,11 +29,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using UserAuth = SshdSharp.Client.Auth.UserAuth;
 using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 
-/*
- * Implements the client-side &quot;password&quot; authentication mechanism
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Implements the client-side &quot;password&quot; authentication mechanism</summary>
 public class UserAuthPassword : AbstractUserAuth, UserAuth {
 	public const string NAME = "password";
 
@@ -146,19 +142,20 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 		return false;
 	}
 
-	/*
-	 * Sends the password via a {@code SSH_MSG_USERAUTH_REQUEST} message. If old and new password are not the same then
-	 * it requests a password modification from the server (which may be denied if the server does not support this
-	 * feature).
-	 *
-	 * @param  buffer      The {@link Buffer} to re-use for sending the message
-	 * @param  session     The target {@link ClientSession}
-	 * @param  oldPassword The previous password
-	 * @param  newPassword The new password
-	 * @return             An {@link IoWriteFuture} that can be used to wait and check on the success/failure of the
-	 *                     request packet being sent
-	 * @throws Exception   If failed to send the message.
-	 */
+	/// <summary>
+	/// Sends the password via a <c>SSH_MSG_USERAUTH_REQUEST</c> message. If old and new password are not the same then
+	/// it requests a password modification from the server (which may be denied if the server does not support this
+	/// feature).
+	/// </summary>
+	/// <param name="buffer">The <see cref="Buffer"/> to re-use for sending the message</param>
+	/// <param name="session">The target <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="oldPassword">The previous password</param>
+	/// <param name="newPassword">The new password</param>
+	/// <returns>
+	/// An <see cref="IoWriteFuture"/> that can be used to wait and check on the success/failure of the
+	///                     request packet being sent
+	/// </returns>
+	/// <exception cref="System.Exception">If failed to send the message.</exception>
 	protected internal virtual IoWriteFuture SendPassword(Buffer buffer, global::SshdSharp.Client.Session.ClientSession session, string oldPassword, string newPassword) {
 		string username = session.Username;
 		string service = Service;

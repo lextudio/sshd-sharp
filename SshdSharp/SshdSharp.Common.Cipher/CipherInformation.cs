@@ -22,36 +22,39 @@ using Sharpen;
 using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
 
-/*
- * The reported algorithm name refers to the cipher base name - e.g., &quot;AES&quot;, &quot;ARCFOUR&quot;, etc.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The reported algorithm name refers to the cipher base name - e.g., &quot;AES&quot;, &quot;ARCFOUR&quot;, etc.
+/// </summary>
 public interface CipherInformation : AlgorithmNameProvider, KeySizeIndicator {
-	/*
-	 * @return The actual transformation used - e.g., AES/CBC/NoPadding
-	 */
+	/// <summary>The actual transformation used - e.g., AES/CBC/NoPadding</summary>
+	/// <value>The actual transformation used - e.g., AES/CBC/NoPadding</value>
 	string Transformation { get; }
 
-	/*
-	 * @return Size of the initialization vector (in bytes)
-	 */
+	/// <summary>Size of the initialization vector (in bytes)</summary>
+	/// <value>Size of the initialization vector (in bytes)</value>
 	int IVSize { get; }
 
-	/*
-	 * @return Size of the authentication tag (AT) in bytes or 0 if this cipher does not support authentication
-	 */
+	/// <summary>
+	/// Size of the authentication tag (AT) in bytes or 0 if this cipher does not support authentication
+	/// </summary>
+	/// <value>
+	/// Size of the authentication tag (AT) in bytes or 0 if this cipher does not support authentication
+	/// </value>
 	int AuthenticationTagSize { get; }
 
-	/*
-	 * @return Size of block data used by the cipher (in bytes). For stream ciphers this value is (currently) used to
-	 *         indicate some average work buffer size to be used for the automatic re-keying mechanism described in
-	 *         <a href="https://tools.ietf.org/html/rfc4253#section-9">RFC 4253 - Section 9</a>
-	 */
+	/// <summary>
+	/// Size of block data used by the cipher (in bytes). For stream ciphers this value is (currently) used to
+	///         indicate some average work buffer size to be used for the automatic re-keying mechanism described in
+	///         <see href="https://tools.ietf.org/html/rfc4253#section-9">RFC 4253 - Section 9</see>
+	/// </summary>
+	/// <value>
+	/// Size of block data used by the cipher (in bytes). For stream ciphers this value is (currently) used to
+	///         indicate some average work buffer size to be used for the automatic re-keying mechanism described in
+	///         <see href="https://tools.ietf.org/html/rfc4253#section-9">RFC 4253 - Section 9</see>
+	/// </value>
 	int CipherBlockSize { get; }
 
-	/*
-	 * @return The block size (in bytes) used to derive the secret key for this cipher
-	 */
+	/// <summary>The block size (in bytes) used to derive the secret key for this cipher</summary>
+	/// <value>The block size (in bytes) used to derive the secret key for this cipher</value>
 	int KdfSize { get; }
 }

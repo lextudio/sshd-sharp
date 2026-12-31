@@ -22,23 +22,23 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 
-/*
- * @param  <R> Type of result {@link NamedResource}
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="R">Type of result <see cref="NamedResource"/></typeparam>
 public abstract class NamedResourceListParseResult<R> : ListParseResult<R> where R : NamedResource {
 	protected internal NamedResourceListParseResult(List<R> parsed, List<string> unsupported) : base(parsed, unsupported) {
 	}
 
-	/*
-	 * @return The {@link List} of successfully parsed {@link NamedResource} instances in the <U>same order</U> as they
-	 *         were encountered during parsing
-	 */
+	/// <summary>
+	/// The <c>List</c> of successfully parsed <see cref="NamedResource"/> instances in the same order as they
+	///         were encountered during parsing
+	/// </summary>
+	/// <value>
+	/// The <c>List</c> of successfully parsed <see cref="NamedResource"/> instances in the same order as they
+	///         were encountered during parsing
+	/// </value>
 	public List<R> ParsedResources => ParsedValues;
 
-	/*
-	 * @return A {@link List} of unknown/unsupported configuration values for the resources
-	 */
+	/// <summary>A <c>List</c> of unknown/unsupported configuration values for the resources</summary>
+	/// <value>A <c>List</c> of unknown/unsupported configuration values for the resources</value>
 	public virtual List<string> UnsupportedResources => UnsupportedValues;
 
 	public override string ToString() {

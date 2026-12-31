@@ -22,8 +22,7 @@ using Sharpen;
 using HasException = SshdSharp.Common.Future.HasException;
 
 public interface IoWriteFuture : HasException, global::SshdSharp.Common.Future.SshFuture<IoWriteFuture>, global::SshdSharp.Common.Future.VerifiableFuture<IoWriteFuture> {
-	/*
-	 * @return <tt>true</tt> if the write operation is finished successfully.
-	 */
+	/// <summary><c>true</c> if the write operation is finished successfully.</summary>
+	/// <value><c>true</c> if the write operation is finished successfully.</value>
 	bool IsWritten { get; }
 }

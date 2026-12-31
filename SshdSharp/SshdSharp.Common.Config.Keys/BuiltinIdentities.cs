@@ -26,9 +26,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class BuiltinIdentities : Sharpen.Enum, Identity {
 	public static readonly BuiltinIdentities RSA = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.RSA, typeof(RSAPublicKey), typeof(RSAPrivateKey), KeyPairProvider.SSH_RSA).Init("RSA", 0);
 
@@ -64,9 +61,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 
 	public static readonly Set<BuiltinIdentities> VALUES = Collections.UnmodifiableSet<BuiltinIdentities>(EnumSet.AllOf<BuiltinIdentities>(typeof(BuiltinIdentities)));
 
-	/*
-	 * A case <u>insensitive</u> {@link NavigableSet} of all built-in identities names
-	 */
+	/// <summary>A case insensitive <c>NavigableSet</c> of all built-in identities names</summary>
 	public static readonly NavigableSet<string> NAMES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, NamedResource.GetNameList<BuiltinIdentities>(VALUES)));
 
 	private readonly string name;
@@ -105,20 +100,20 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 
 	public System.Type PrivateKeyType => prvType;
 
-	/*
-	 * @param  name The identity name - ignored if {@code null}/empty
-	 * @return      The matching {@link BuiltinIdentities} whose {@link #getName()} value matches case
-	 *              <U>insensitive</U> or {@code null} if no match found
-	 */
+	/// <param name="name">The identity name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinIdentities"/> whose <see cref="BuiltinIdentities.Name"/> value matches case
+	///              insensitive or <c>null</c> if no match found
+	/// </returns>
 	public static BuiltinIdentities FromName(string name) {
 		return NamedResource.FindByName<BuiltinIdentities>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/*
-	 * @param  algorithm The algorithm - ignored if {@code null}/empty
-	 * @return           The matching {@link BuiltinIdentities} whose {@link #getAlgorithm()} value matches case
-	 *                   <U>insensitive</U> or {@code null} if no match found
-	 */
+	/// <param name="algorithm">The algorithm - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinIdentities"/> whose <see cref="BuiltinIdentities.Algorithm"/> value matches case
+	///                   insensitive or <c>null</c> if no match found
+	/// </returns>
 	public static BuiltinIdentities FromAlgorithm(string algorithm) {
 		if (GenericUtils.IsEmpty(Strings.Chars(algorithm))) {
 			return null;
@@ -131,12 +126,12 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		return null;
 	}
 
-	/*
-	 * @param  kp The {@link KeyPair} - ignored if {@code null}
-	 * @return    The matching {@link BuiltinIdentities} provided <U>both</U> public and public keys are of the same
-	 *            type - {@code null} if no match could be found
-	 * @see       #fromKey(Key)
-	 */
+	/// <param name="kp">The <c>KeyPair</c> - ignored if <c>null</c></param>
+	/// <returns>
+	/// The matching <see cref="BuiltinIdentities"/> provided both public and public keys are of the same
+	///            type - <c>null</c> if no match could be found
+	/// </returns>
+	/// <seealso cref="BuiltinIdentities.FromKey"/>
 	public static BuiltinIdentities FromKeyPair(KeyPair kp) {
 		if (kp == null) {
 			return null;
@@ -152,23 +147,23 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		}
 	}
 
-	/*
-	 * @param  key The {@link Key} instance - ignored if {@code null}
-	 * @return     The matching {@link BuiltinIdentities} whose either public or private key type matches the requested
-	 *             one or {@code null} if no match found
-	 * @see        #fromKeyType(Class)
-	 */
+	/// <param name="key">The <c>Key</c> instance - ignored if <c>null</c></param>
+	/// <returns>
+	/// The matching <see cref="BuiltinIdentities"/> whose either public or private key type matches the requested
+	///             one or <c>null</c> if no match found
+	/// </returns>
+	/// <seealso cref="BuiltinIdentities.FromKeyType"/>
 	public static BuiltinIdentities FromKey(Key key) {
 		return FromKeyType((key == null) ? null : key.GetType());
 	}
 
-	/*
-	 * @param  clazz The key type - ignored if {@code null} or not a {@link Key} class
-	 * @return       The matching {@link BuiltinIdentities} whose either public or private key type matches the
-	 *               requested one or {@code null} if no match found
-	 * @see          #getPublicKeyType()
-	 * @see          #getPrivateKeyType()
-	 */
+	/// <param name="clazz">The key type - ignored if <c>null</c> or not a <c>Key</c> class</param>
+	/// <returns>
+	/// The matching <see cref="BuiltinIdentities"/> whose either public or private key type matches the
+	///               requested one or <c>null</c> if no match found
+	/// </returns>
+	/// <seealso cref="BuiltinIdentities.PublicKeyType"/>
+	/// <seealso cref="BuiltinIdentities.PrivateKeyType"/>
 	public static BuiltinIdentities FromKeyType(System.Type clazz) {
 		if ((clazz == null) || (!(typeof(Key)).IsAssignableFrom(clazz))) {
 			return null;
@@ -190,20 +185,20 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		return null;
 	}
 
-	/*
-	 * @param  typeName The {@code OpenSSH} key type e.g., {@code ssh-rsa, ssh-dss, ecdsa-sha2-nistp384}. Ignored if
-	 *                  {@code null}/empty.
-	 * @return          The {@link BuiltinIdentities} that reported the type name as its {@link #getSupportedKeyTypes()}
-	 *                  (case <U>insensitive</U>) - {@code null} if no match found
-	 * @see             KeyTypeNamesSupport#findSupporterByKeyTypeName(String, Collection)
-	 */
+	/// <param name="typeName">
+	/// The <c>OpenSSH</c> key type e.g., <c>ssh-rsa, ssh-dss, ecdsa-sha2-nistp384</c>. Ignored if
+	///                  <c>null</c>/empty.
+	/// </param>
+	/// <returns>
+	/// The <see cref="BuiltinIdentities"/> that reported the type name as its <see cref="BuiltinIdentities.SupportedKeyTypes"/>
+	///                  (case insensitive) - <c>null</c> if no match found
+	/// </returns>
+	/// <seealso cref="KeyTypeNamesSupport.FindSupporterByKeyTypeName"/>
 	public static BuiltinIdentities FromKeyTypeName(string typeName) {
 		return KeyTypeNamesSupport.FindSupporterByKeyTypeName<BuiltinIdentities>(typeName, VALUES);
 	}
 
-	/*
-	 * Contains the names of the identities
-	 */
+	/// <summary>Contains the names of the identities</summary>
 	public sealed class Constants {
 		public const string RSA = "RSA";
 

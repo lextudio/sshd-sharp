@@ -22,9 +22,7 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-/*
- * Returns the same constant result {@code true/false} regardless
- */
+/// <summary>Returns the same constant result <c>true/false</c> regardless</summary>
 public class StaticPasswordAuthenticator : AbstractLoggingBean, PasswordAuthenticator {
 	private readonly bool acceptance;
 

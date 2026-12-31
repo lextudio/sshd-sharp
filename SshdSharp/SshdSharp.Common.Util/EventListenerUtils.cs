@@ -27,14 +27,11 @@ using Session = SshdSharp.Common.Session.Session;
 using SessionListener = SshdSharp.Common.Session.SessionListener;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class EventListenerUtils {
-	/*
-	 * A special &quot;comparator&quot; whose only purpose is to ensure there are no same references in a listener's set
-	 * - to be used in conjunction with a {@code TreeSet} as its comparator
-	 */
+	/// <summary>
+	/// A special &quot;comparator&quot; whose only purpose is to ensure there are no same references in a listener's set
+	/// - to be used in conjunction with a <c>TreeSet</c> as its comparator
+	/// </summary>
 	public static readonly Comparator<EventListener> LISTENER_INSTANCE_COMPARATOR = new ComparatorLambda<EventListener>((l1, l2) => {
 		if (l1 == l2) {
 			return 0;
@@ -71,12 +68,12 @@ public sealed class EventListenerUtils {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/*
-	 * @param  <L>       Type of {@link SshdEventListener} contained in the set
-	 * @param  listeners The listeners to pre-add to the create set - ignored if (@code null}/empty
-	 * @return           A (synchronized) {@link Set} for containing the listeners ensuring that if same listener
-	 *                   instance is added repeatedly only <U>one</U> instance is actually contained
-	 */
+	/// <typeparam name="L">Type of <see cref="SshdEventListener"/> contained in the set</typeparam>
+	/// <param name="listeners">The listeners to pre-add to the create set - ignored if (@code null}/empty</param>
+	/// <returns>
+	/// A (synchronized) <c>Set</c> for containing the listeners ensuring that if same listener
+	///                   instance is added repeatedly only one instance is actually contained
+	/// </returns>
 	public static Set<L> SynchronizedListenersSet<L>(Collection<L> listeners) where L : SshdEventListener {
 		Set<L> s = SynchronizedListenersSet<L>();
 		if (GenericUtils.Size(listeners) > 0) {
@@ -85,17 +82,17 @@ public sealed class EventListenerUtils {
 		return s;
 	}
 
-	/*
-	 * @param  <L> Type of {@link SshdEventListener} contained in the set
-	 * @return     A (synchronized) {@link Set} for containing the listeners ensuring that if same listener instance is
-	 *             added repeatedly only <U>one</U> instance is actually contained
-	 * @see        #LISTENER_INSTANCE_COMPARATOR
-	 */
+	/// <typeparam name="L">Type of <see cref="SshdEventListener"/> contained in the set</typeparam>
+	/// <returns>
+	/// A (synchronized) <c>Set</c> for containing the listeners ensuring that if same listener instance is
+	///             added repeatedly only one instance is actually contained
+	/// </returns>
+	/// <seealso cref="EventListenerUtils.LISTENER_INSTANCE_COMPARATOR"/>
 	public static Set<L> SynchronizedListenersSet<L>() where L : SshdEventListener {
 		return Collections.SynchronizedSet<L>(new TreeSet<L>(new ComparatorLambda<L>((l1, l2) => LISTENER_INSTANCE_COMPARATOR.Compare(l1, l2))));
 	}
 
-	/* The body of one call of a listener. */
+	/// <summary>The body of one call of a listener.</summary>
 	internal interface Call<T> {
 		void On(T listener);
 	}
@@ -107,7 +104,7 @@ public sealed class EventListenerUtils {
 	}
 
 	/* Tells each of several listeners, in their order, and then throws what went wrong. */
-	/* What every {@link Fan} is, whatever it fans out to. */
+	/// <summary>What every <see cref="EventListenerUtils.Fan{T}"/> is, whatever it fans out to.</summary>
 	internal interface FanOut {
 	}
 
@@ -255,7 +252,7 @@ public sealed class EventListenerUtils {
 		}
 	}
 
-	/* Without a proxy that is made while the program runs: not every system allows that. */
+	/// <summary>Without a proxy that is made while the program runs: not every system allows that.</summary>
 	public static ChannelListener Channels(Iterable<ChannelListener> listeners) {
 		return new EventListenerUtils.ChannelListenerFan(listeners);
 	}

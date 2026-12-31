@@ -22,19 +22,17 @@ using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 
-/*
- * A simplistic interactive shell factory.
- * <p>
- * <b>Caveat:</b> Apache MINA SSHD does <em>not</em> provide privilege separation, and SSH users are by default
- * <em>not</em> tied to OS users. The OS shell will run as the same OS user the process using Apache MINA SSHD runs. The
- * shell will have the same access rights as the Apache MINA SSHD server process itself.
- * </p>
- * <p>
- * It is in general <em>not</em> recommended to use this class as is in a production server.
- * </p>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A simplistic interactive shell factory.</summary>
+/// <remarks>
+/// <para>
+/// Caveat: Apache MINA SSHD does not provide privilege separation, and SSH users are by default
+/// not tied to OS users. The OS shell will run as the same OS user the process using Apache MINA SSHD runs. The
+/// shell will have the same access rights as the Apache MINA SSHD server process itself.
+/// </para>
+/// <para>
+/// It is in general not recommended to use this class as is in a production server.
+/// </para>
+/// </remarks>
 public class InteractiveProcessShellFactory : ProcessShellFactory {
 	public static readonly InteractiveProcessShellFactory INSTANCE = new InteractiveProcessShellFactory();
 

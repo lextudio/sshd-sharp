@@ -23,32 +23,31 @@ using FactoryManager = SshdSharp.Common.FactoryManager;
 using ServerProxyAcceptorHolder = SshdSharp.Server.Session.ServerProxyAcceptorHolder;
 using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
 
-/*
- * The <code>ServerFactoryManager</code> enable the retrieval of additional configuration needed specifically for the
- * server side.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The <c>ServerFactoryManager</c> enable the retrieval of additional configuration needed specifically for the
+/// server side.
+/// </summary>
 public interface ServerFactoryManager : FactoryManager, ServerProxyAcceptorHolder, ServerAuthenticationManager {
-	/*
-	 * Retrieve the {@link ShellFactory} object to be used to create shells.
-	 *
-	 * @return a valid {@link ShellFactory} object or {@code null} if shells are not supported on this server
-	 */
+	/// <summary>
+	/// Retrieve the <see cref="global::SshdSharp.Server.Shell.ShellFactory"/> object to be used to create shells.
+	/// </summary>
+	/// <value>
+	/// a valid <see cref="global::SshdSharp.Server.Shell.ShellFactory"/> object or <c>null</c> if shells are not supported on this server
+	/// </value>
 	global::SshdSharp.Server.Shell.ShellFactory ShellFactory { get; }
 
-	/*
-	 * Retrieve the <code>CommandFactory</code> to be used to process commands requests.
-	 *
-	 * @return A valid {@link CommandFactory} object or {@code null} if commands are not supported on this server
-	 */
+	/// <summary>Retrieve the <c>CommandFactory</c> to be used to process commands requests.</summary>
+	/// <value>
+	/// A valid <see cref="global::SshdSharp.Server.Command.CommandFactory"/> object or <c>null</c> if commands are not supported on this server
+	/// </value>
 	global::SshdSharp.Server.Command.CommandFactory CommandFactory { get; }
 
-	/*
-	 * Retrieve the list of named factories for <code>CommandFactory.Command</code> to be used to create subsystems.
-	 *
-	 * @return a list of named {@link SubsystemFactory}-ies or {@code null}/empty if subsystems are not supported on
-	 *         this server
-	 */
+	/// <summary>
+	/// Retrieve the list of named factories for <c>CommandFactory.Command</c> to be used to create subsystems.
+	/// </summary>
+	/// <value>
+	/// a list of named <see cref="SubsystemFactory"/>-ies or <c>null</c>/empty if subsystems are not supported on
+	///         this server
+	/// </value>
 	List<SubsystemFactory> SubsystemFactories { get; }
 }

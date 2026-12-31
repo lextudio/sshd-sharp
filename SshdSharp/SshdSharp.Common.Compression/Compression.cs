@@ -21,15 +21,9 @@ namespace SshdSharp.Common.Compression;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-/*
- * Interface used to compress the stream of data between the SSH server and clients.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Interface used to compress the stream of data between the SSH server and clients.</summary>
 public interface Compression : CompressionInformation {
-	/*
-	 * Enum identifying if this object will be used to compress or uncompress data.
-	 */
+	/// <summary>Enum identifying if this object will be used to compress or uncompress data.</summary>
 	public class Type : Sharpen.Enum {
 		public static readonly Type Inflater = (Type)new Type().Init("Inflater", 0);
 
@@ -46,30 +40,23 @@ public interface Compression : CompressionInformation {
 		}
 	}
 
-	/*
-	 * Initialize this object to either compress or uncompress data. This method must be called prior to any calls to
-	 * either <code>compress</code> or <code>uncompress</code>. Once the object has been initialized, only one of
-	 * <code>compress</code> or <code>uncompress</code> methods can be called.
-	 *
-	 * @param type  compression type
-	 * @param level compression level
-	 */
+	/// <summary>
+	/// Initialize this object to either compress or uncompress data. This method must be called prior to any calls to
+	/// either <c>compress</c> or <c>uncompress</c>. Once the object has been initialized, only one of
+	/// <c>compress</c> or <c>uncompress</c> methods can be called.
+	/// </summary>
+	/// <param name="type">compression type</param>
+	/// <param name="level">compression level</param>
 	void Init(Compression.Type type, int level);
 
-	/*
-	 * Compress the given buffer in place.
-	 *
-	 * @param  buffer      the buffer containing the data to compress
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Compress the given buffer in place.</summary>
+	/// <param name="buffer">the buffer containing the data to compress</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	void Compress(Buffer buffer);
 
-	/*
-	 * Uncompress the data in a buffer into another buffer.
-	 *
-	 * @param  from        the buffer containing the data to uncompress
-	 * @param  to          the buffer receiving the uncompressed data
-	 * @throws IOException if an error occurs
-	 */
+	/// <summary>Uncompress the data in a buffer into another buffer.</summary>
+	/// <param name="from">the buffer containing the data to uncompress</param>
+	/// <param name="to">the buffer receiving the uncompressed data</param>
+	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	void Uncompress(Buffer from, Buffer to);
 }

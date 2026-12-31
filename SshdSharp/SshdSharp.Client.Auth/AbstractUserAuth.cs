@@ -23,9 +23,6 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 	private readonly string name;
 
@@ -49,11 +46,8 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 
 	public virtual bool IsCancellable => cancellable;
 
-	/*
-	 * Sets whether the authentication protocol is currently cancellable.
-	 *
-	 * @param cancellable {@code true} if the protocol may be canceled in its current state; {@code false} if not
-	 */
+	/// <summary>Sets whether the authentication protocol is currently cancellable.</summary>
+	/// <param name="cancellable"><c>true</c> if the protocol may be canceled in its current state; <c>false</c> if not</param>
 	protected internal virtual void SetCancellable(bool cancellable) {
 		this.cancellable = cancellable;
 	}

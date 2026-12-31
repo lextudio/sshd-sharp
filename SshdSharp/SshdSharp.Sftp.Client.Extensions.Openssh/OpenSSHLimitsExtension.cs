@@ -21,10 +21,6 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 using Sharpen;
 using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL">OpenSSH - section 4.8</A>
- */
 public interface OpenSSHLimitsExtension : SftpClientExtension {
 	OpenSSHLimitsExtensionInfo Limits();
 }

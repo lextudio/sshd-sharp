@@ -20,12 +20,8 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-/*
- * A named optional factory.
- *
- * @param  <T> The create object instance type
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>A named optional factory.</summary>
+/// <typeparam name="T">The create object instance type</typeparam>
 public interface BuiltinFactory<T> : NamedFactory<T>, OptionalFeature {
 }
 

@@ -27,12 +27,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * DSA <code>Signature</code>
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- * @see    <A HREF="https://tools.ietf.org/html/rfc4253#section-6.6">RFC4253 section 6.6</A>
- */
+/// <summary>DSA <c>Signature</c></summary>
 public class SignatureDSA : AbstractSignature {
 	public const string DEFAULT_ALGORITHM = "SHA1withDSA";
 

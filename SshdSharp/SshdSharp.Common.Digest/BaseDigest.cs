@@ -24,11 +24,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Base class for Digest algorithms based on the JCE provider.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base class for Digest algorithms based on the JCE provider.</summary>
 public class BaseDigest : Digest {
 	private readonly string algorithm;
 
@@ -40,13 +36,12 @@ public class BaseDigest : Digest {
 
 	private global::Sharpen.MessageDigest md;
 
-	/*
-	 * Create a new digest using the given algorithm and block size. The initialization and creation of the underlying
-	 * {@link MessageDigest} object will be done in the {@link #init()} method.
-	 *
-	 * @param algorithm the JCE algorithm to use for this digest
-	 * @param bsize     the block size of this digest
-	 */
+	/// <summary>
+	/// Create a new digest using the given algorithm and block size. The initialization and creation of the underlying
+	/// <c>MessageDigest</c> object will be done in the <see cref="BaseDigest.Init"/> method.
+	/// </summary>
+	/// <param name="algorithm">the JCE algorithm to use for this digest</param>
+	/// <param name="bsize">the block size of this digest</param>
 	public BaseDigest(string algorithm, int bsize) {
 		this.algorithm = ValidateUtils.CheckNotNullAndNotEmpty(algorithm, "No algorithm");
 		ValidateUtils.CheckTrue(bsize > 0, "Invalid block size: %d", bsize);
@@ -69,9 +64,12 @@ public class BaseDigest : Digest {
 		Objects.RequireNonNull<global::Sharpen.MessageDigest>(md, "Digest not initialized").Update(data, start, len);
 	}
 
-	/*
-	 * @return The current {@link MessageDigest} - may be {@code null} if {@link #init()} not called
-	 */
+	/// <summary>
+	/// The current <c>MessageDigest</c> - may be <c>null</c> if <see cref="BaseDigest.Init"/> not called
+	/// </summary>
+	/// <value>
+	/// The current <c>MessageDigest</c> - may be <c>null</c> if <see cref="BaseDigest.Init"/> not called
+	/// </value>
 	protected internal virtual global::Sharpen.MessageDigest MessageDigest => md;
 
 	public virtual byte[] DoDigest() {

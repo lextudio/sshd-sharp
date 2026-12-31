@@ -30,9 +30,6 @@ using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshAgentServer = SshdSharp.Agent.SshAgentServer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ProxyAgentFactory : SshAgentFactory {
 	private readonly Map<string, AgentServerProxy> proxies = new ConcurrentHashMap<string, AgentServerProxy>();
 

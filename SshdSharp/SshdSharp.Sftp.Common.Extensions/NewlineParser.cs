@@ -23,17 +23,12 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class NewlineParser : AbstractParser<NewlineParser.Newline> {
-	/*
-	 * The &quot;newline&quot; extension information as per
-	 * <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09
-	 * Section 4.3</A>
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>
+	/// The &quot;newline&quot; extension information as per
+	/// DRAFT 09
+	/// Section 4.3
+	/// </summary>
 	public class Newline {
 		internal string newline;
 

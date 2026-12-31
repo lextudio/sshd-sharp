@@ -21,9 +21,6 @@ namespace SshdSharp.Common.Kex;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class KexProposalOption : Sharpen.Enum {
 	public static readonly KexProposalOption ALGORITHMS = (KexProposalOption)new KexProposalOption(KexProposalOption.Constants.PROPOSAL_KEX_ALGS, "kex algorithms").Init("ALGORITHMS", 0);
 
@@ -65,16 +62,13 @@ public class KexProposalOption : Sharpen.Enum {
 
 	public static readonly Set<KexProposalOption> FIRST_KEX_PACKET_GUESS_MATCHES = Collections.UnmodifiableSet<KexProposalOption>(EnumSet.Of<KexProposalOption>(ALGORITHMS, SERVERKEYS));
 
-	/*
-	 * Compares values according to {@link KexProposalOption#getProposalIndex()}
-	 */
+	/// <summary>Compares values according to <see cref="KexProposalOption.ProposalIndex"/></summary>
 	public static readonly Comparator<KexProposalOption> BY_PROPOSAL_INDEX = Comparator.ComparingInt<KexProposalOption>(new ToIntFunctionLambda<KexProposalOption>((a0_) => a0_.ProposalIndex));
 
-	/*
-	 * A {@link List} of all the options <U>sorted</U> according to {@link #getProposalIndex()}
-	 *
-	 * @see #BY_PROPOSAL_INDEX
-	 */
+	/// <summary>
+	/// A <c>List</c> of all the options sorted according to <see cref="KexProposalOption.ProposalIndex"/>
+	/// </summary>
+	/// <seealso cref="KexProposalOption.BY_PROPOSAL_INDEX"/>
 	public static readonly List<KexProposalOption> VALUES = Collections.UnmodifiableList<KexProposalOption>(((Collection<KexProposalOption>)EnumSet.AllOf<KexProposalOption>(typeof(KexProposalOption))).Stream().Sorted(BY_PROPOSAL_INDEX).Collect<List<KexProposalOption>, object>(Collectors.ToList<KexProposalOption>()));
 
 	public static readonly int PROPOSAL_MAX = VALUES.Size();
@@ -88,22 +82,19 @@ public class KexProposalOption : Sharpen.Enum {
 		description = desc;
 	}
 
-	/*
-	 * @return The proposal option location in the KEX array
-	 */
+	/// <summary>The proposal option location in the KEX array</summary>
+	/// <value>The proposal option location in the KEX array</value>
 	public int ProposalIndex => proposalIndex;
 
-	/*
-	 * @return User-friendly name for the KEX negotiation item
-	 * @see    <A HREF="http://tools.ietf.org/html/rfc4253#section-7.1">RFC-4253 - section 7.1</A>
-	 */
+	/// <summary>User-friendly name for the KEX negotiation item</summary>
+	/// <value>User-friendly name for the KEX negotiation item</value>
 	public string Description => description;
 
-	/*
-	 * @param  n The option name - ignored if {@code null}/empty
-	 * @return   The matching {@link KexProposalOption#name()} - case <U>insensitive</U> or {@code null} if no match
-	 *           found
-	 */
+	/// <param name="n">The option name - ignored if <c>null</c>/empty</param>
+	/// <returns>
+	/// The matching <c>KexProposalOption.name()</c> - case insensitive or <c>null</c> if no match
+	///           found
+	/// </returns>
 	public static KexProposalOption FromName(string n) {
 		if (GenericUtils.IsEmpty(Strings.Chars(n))) {
 			return null;

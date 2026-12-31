@@ -24,12 +24,10 @@ using Compression = SshdSharp.Common.Compression.Compression;
 using CompressionFactory = SshdSharp.Common.Compression.CompressionFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-/*
- * Provides a &quot;bridge&quot; between the configuration values and the actual
- * {@link org.apache.sshd.common.NamedFactory} for the {@link Compression}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides a &quot;bridge&quot; between the configuration values and the actual
+/// <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="Compression"/>.
+/// </summary>
 public class CompressionConfigValue : Sharpen.Enum, CompressionFactory {
 	public static readonly CompressionConfigValue YES = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.zlib).Init("YES", 0);
 

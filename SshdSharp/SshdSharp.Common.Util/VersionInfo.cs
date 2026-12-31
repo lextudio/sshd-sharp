@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class VersionInfo : Comparable<VersionInfo> {
 	private readonly int majorVersion;
 
@@ -92,16 +89,15 @@ public class VersionInfo : Comparable<VersionInfo> {
 		return NumberUtils.Join('.', MajorVersion, MinorVersion, Release, BuildNumber);
 	}
 
-	/*
-	 * Parses a version string - assumed to contain at most 4 non-negative components separated by a '.'. If less than 4
-	 * components are found, then the rest are assumed to be zero. If more than 4 components found, then only the 1st
-	 * ones are parsed.
-	 *
-	 * @param  version                  The version string - ignored if {@code null}/empty
-	 * @return                          The parsed {@link VersionInfo} - or {@code null} if empty input
-	 * @throws NumberFormatException    If failed to parse any of the components
-	 * @throws IllegalArgumentException If any of the parsed components is negative
-	 */
+	/// <summary>
+	/// Parses a version string - assumed to contain at most 4 non-negative components separated by a '.'. If less than 4
+	/// components are found, then the rest are assumed to be zero. If more than 4 components found, then only the 1st
+	/// ones are parsed.
+	/// </summary>
+	/// <param name="version">The version string - ignored if <c>null</c>/empty</param>
+	/// <returns>The parsed <see cref="VersionInfo"/> - or <c>null</c> if empty input</returns>
+	/// <exception cref="System.ArgumentException">If any of the parsed components is negative</exception>
+	/// <remarks>Throws <c>NumberFormatException</c> If failed to parse any of the components</remarks>
 	public static VersionInfo Parse(string version) {
 		string[] comps = GenericUtils.Split(version, '.');
 		if (GenericUtils.IsEmpty<string>(comps)) {

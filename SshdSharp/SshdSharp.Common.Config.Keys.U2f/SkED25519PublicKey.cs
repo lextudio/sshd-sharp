@@ -36,14 +36,11 @@ public class SkED25519PublicKey : SecurityKeyPublicKey<PublicKey> {
 
 	private readonly PublicKey delegatePublicKey;
 
-	/*
-	 * Creates a new instance.
-	 *
-	 * @param      appName           application name
-	 * @param      noTouchRequired   whether the "no-touch-required" flag was present in authorized_keys
-	 * @param      delegatePublicKey the underlying real public key
-	 * @deprecated                   use {@link #SkED25519PublicKey(String, boolean, boolean, PublicKey)} instead
-	 */
+	/// <summary>Creates a new instance.</summary>
+	/// <param name="appName">application name</param>
+	/// <param name="noTouchRequired">whether the "no-touch-required" flag was present in authorized_keys</param>
+	/// <param name="delegatePublicKey">the underlying real public key</param>
+	/// <remarks>Deprecated. use <see cref="SkED25519PublicKey"/> instead</remarks>
 	public SkED25519PublicKey(string appName, bool noTouchRequired, PublicKey delegatePublicKey) : this(appName, noTouchRequired, false, delegatePublicKey) {
 	}
 

@@ -21,9 +21,6 @@ namespace SshdSharp.Sftp.Client.Impl;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class DefaultCloseableHandle : global::SshdSharp.Sftp.Client.SftpClient.CloseableHandle {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 

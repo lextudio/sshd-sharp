@@ -24,13 +24,11 @@ using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Iterates over the available directory entries for a given path. <B>Note:</B> if the iteration is carried out until no
- * more entries are available, then no need to close the iterator. Otherwise, it is recommended to close it so as to
- * release the internal handle.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Iterates over the available directory entries for a given path. Note: if the iteration is carried out until no
+/// more entries are available, then no need to close the iterator. Otherwise, it is recommended to close it so as to
+/// release the internal handle.
+/// </summary>
 public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Iterator<SftpClient.DirEntry>, Channel {
 	private readonly AtomicReference<bool?> eolIndicator = new AtomicReference<bool?>();
 
@@ -48,27 +46,21 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 
 	private int index;
 
-	/*
-	 * @param  client      The {@link SftpClient} instance to use for the iteration
-	 * @param  path        The remote directory path
-	 * @throws IOException If failed to gain access to the remote directory path
-	 */
+	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="path">The remote directory path</param>
+	/// <exception cref="System.IO.IOException">If failed to gain access to the remote directory path</exception>
 	public SftpDirEntryIterator(SftpClient client, string path) : this(client, path, client.OpenDir(path), true) {
 	}
 
-	/*
-	 * @param client    The {@link SftpClient} instance to use for the iteration
-	 * @param dirHandle The directory {@link Handle} to use for listing the entries
-	 */
+	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="dirHandle">The directory <see cref="SftpClient.Handle"/> to use for listing the entries</param>
 	public SftpDirEntryIterator(SftpClient client, SftpClient.Handle dirHandle) : this(client, Objects.ToString(dirHandle, null), dirHandle, false) {
 	}
 
-	/*
-	 * @param client          The {@link SftpClient} instance to use for the iteration
-	 * @param path            A hint as to the remote directory path - used only for logging
-	 * @param dirHandle       The directory {@link Handle} to use for listing the entries
-	 * @param closeOnFinished If {@code true} then close the directory handle when all entries have been exhausted
-	 */
+	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="path">A hint as to the remote directory path - used only for logging</param>
+	/// <param name="dirHandle">The directory <see cref="SftpClient.Handle"/> to use for listing the entries</param>
+	/// <param name="closeOnFinished">If <c>true</c> then close the directory handle when all entries have been exhausted</param>
 	public SftpDirEntryIterator(SftpClient client, string path, SftpClient.Handle dirHandle, bool closeOnFinished) {
 		this.client = Objects.RequireNonNull<SftpClient>(client, "No SFTP client instance");
 		this.dirPath = ValidateUtils.HasContent(path, "No path");
@@ -79,17 +71,15 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 
 	public SftpClient Client => client;
 
-	/*
-	 * The remotely accessed directory path
-	 *
-	 * @return Remote directory hint - may be the handle's value if accessed directly via a {@link Handle} instead of
-	 *         via a path - used only for logging
-	 */
+	/// <summary>The remotely accessed directory path</summary>
+	/// <value>
+	/// Remote directory hint - may be the handle's value if accessed directly via a <see cref="SftpClient.Handle"/> instead of
+	///         via a path - used only for logging
+	/// </value>
 	public string Path => dirPath;
 
-	/*
-	 * @return The directory {@link Handle} used to access the remote directory
-	 */
+	/// <summary>The directory <see cref="SftpClient.Handle"/> used to access the remote directory</summary>
+	/// <value>The directory <see cref="SftpClient.Handle"/> used to access the remote directory</value>
 	public SftpClient.Handle Handle => dirHandle;
 
 	public virtual bool HasNext() {

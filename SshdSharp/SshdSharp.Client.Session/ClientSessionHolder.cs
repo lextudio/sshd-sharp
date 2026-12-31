@@ -20,13 +20,9 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ClientSessionHolder {
-	/*
-	 * @return The underlying {@link ClientSession} used
-	 */
+	/// <summary>The underlying <see cref="global::SshdSharp.Client.Session.ClientSession"/> used</summary>
+	/// <value>The underlying <see cref="global::SshdSharp.Client.Session.ClientSession"/> used</value>
 	global::SshdSharp.Client.Session.ClientSession ClientSession { get; }
 }
 

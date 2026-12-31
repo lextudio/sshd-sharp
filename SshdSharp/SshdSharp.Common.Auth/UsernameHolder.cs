@@ -20,13 +20,9 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface UsernameHolder {
-	/*
-	 * @return The attached username - may be {@code null}/empty if holder not yet initialized
-	 */
+	/// <summary>The attached username - may be <c>null</c>/empty if holder not yet initialized</summary>
+	/// <value>The attached username - may be <c>null</c>/empty if holder not yet initialized</value>
 	string Username { get; }
 }
 

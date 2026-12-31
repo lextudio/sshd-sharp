@@ -32,11 +32,7 @@ using PrivateKeyObfuscator = SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfus
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Base class for PEM file key-pair loaders
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Base class for PEM file key-pair loaders</summary>
 public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResourceParser, KeyPairPEMResourceParser {
 	private readonly string algo;
 

@@ -23,13 +23,9 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Useful base class implementation for a decoder of an {@code OpenSSH} encoded key data
- *
- * @param  <PUB> Type of {@link PublicKey}
- * @param  <PRV> Type of {@link PrivateKey}
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Useful base class implementation for a decoder of an <c>OpenSSH</c> encoded key data</summary>
+/// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
+/// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
 public abstract class AbstractPublicKeyEntryDecoder<PUB, PRV> : AbstractKeyEntryResolver<PUB, PRV>, global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal AbstractPublicKeyEntryDecoder(System.Type pubType, System.Type prvType, Collection<string> names) : base(pubType, prvType, names) {
 	}

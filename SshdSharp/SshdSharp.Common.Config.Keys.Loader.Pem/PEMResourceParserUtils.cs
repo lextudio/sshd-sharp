@@ -26,9 +26,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public sealed class PEMResourceParserUtils {
 	internal sealed class KeyPairResourceParser_1 : KeyPairResourceParser {
 		internal KeyPairResourceParser_1() {

@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractChannelRequestHandler : AbstractRequestHandler<Channel>, ChannelRequestHandler {
 	protected internal AbstractChannelRequestHandler() {
 	}

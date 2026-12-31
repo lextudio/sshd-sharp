@@ -23,20 +23,16 @@ using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides an {@link Iterable} implementation of the {@link DirEntry}-ies for a remote directory
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Provides an <c>Iterable</c> implementation of the <see cref="SftpClient.DirEntry"/>-ies for a remote directory
+/// </summary>
 public class SftpIterableDirEntry : SftpClientHolder, Iterable<SftpClient.DirEntry> {
 	private readonly SftpClient client;
 
 	private readonly string path;
 
-	/*
-	 * @param client The {@link SftpClient} instance to use for the iteration
-	 * @param path   The remote directory path
-	 */
+	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="path">The remote directory path</param>
 	public SftpIterableDirEntry(SftpClient client, string path) {
 		this.client = Objects.RequireNonNull<SftpClient>(client, "No client instance");
 		this.path = ValidateUtils.HasContent(path, "No remote path");
@@ -44,11 +40,8 @@ public class SftpIterableDirEntry : SftpClientHolder, Iterable<SftpClient.DirEnt
 
 	public SftpClient Client => client;
 
-	/*
-	 * The remotely accessed directory path
-	 *
-	 * @return Remote directory path
-	 */
+	/// <summary>The remotely accessed directory path</summary>
+	/// <value>Remote directory path</value>
 	public string Path => path;
 
 	public virtual SftpDirEntryIterator Iterator() {

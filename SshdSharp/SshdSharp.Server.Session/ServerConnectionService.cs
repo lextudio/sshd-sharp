@@ -22,11 +22,7 @@ using Sharpen;
 using AbstractConnectionService = SshdSharp.Common.Session.Helpers.AbstractConnectionService;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * Server side <code>ssh-connection</code> service.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Server side <c>ssh-connection</c> service.</summary>
 public class ServerConnectionService : AbstractConnectionService, ServerSessionHolder {
 	protected internal ServerConnectionService(AbstractServerSession s) : base(s) {
 		if (!s.IsAuthenticated) {

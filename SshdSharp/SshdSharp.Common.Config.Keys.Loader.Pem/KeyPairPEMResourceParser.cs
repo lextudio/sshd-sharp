@@ -22,14 +22,11 @@ using Sharpen;
 using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 using KeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceParser;
 
-/*
- * The reported algorithm name refers to the encryption algorithm name - e.g., &quot;RSA&quot;, &quot;DSA&quot;
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The reported algorithm name refers to the encryption algorithm name - e.g., &quot;RSA&quot;, &quot;DSA&quot;
+/// </summary>
 public interface KeyPairPEMResourceParser : AlgorithmNameProvider, KeyPairResourceParser {
-	/*
-	 * @return The OID used to identify this algorithm in DER encodings - e.g., RSA=1.2.840.113549.1.1.1
-	 */
+	/// <summary>The OID used to identify this algorithm in DER encodings - e.g., RSA=1.2.840.113549.1.1.1</summary>
+	/// <value>The OID used to identify this algorithm in DER encodings - e.g., RSA=1.2.840.113549.1.1.1</value>
 	string AlgorithmIdentifier { get; }
 }

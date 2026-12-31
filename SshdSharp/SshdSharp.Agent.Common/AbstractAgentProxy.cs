@@ -35,9 +35,6 @@ using SshAgentConstants = SshdSharp.Agent.SshAgentConstants;
 using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, ExecutorServiceCarrier {
 	private CloseableExecutorService executor;
 

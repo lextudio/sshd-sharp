@@ -22,16 +22,16 @@ using Sharpen;
 using NamedResource = SshdSharp.Common.NamedResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * Represents an authentication-in-progress tracker for a specific session
- *
- * @param  <S> The type of session being tracked by the instance
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Represents an authentication-in-progress tracker for a specific session</summary>
+/// <typeparam name="S">The type of session being tracked by the instance</typeparam>
 public interface UserAuthInstance<out S> : NamedResource where S : SessionContext {
-	/*
-	 * @return The current session for which the authentication is being tracked. <B>Note:</B> may be {@code null} if
-	 *         the instance has not been initialized yet
-	 */
+	/// <summary>
+	/// The current session for which the authentication is being tracked. Note: may be <c>null</c> if
+	///         the instance has not been initialized yet
+	/// </summary>
+	/// <value>
+	/// The current session for which the authentication is being tracked. Note: may be <c>null</c> if
+	///         the instance has not been initialized yet
+	/// </value>
 	S Session { get; }
 }

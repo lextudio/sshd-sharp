@@ -20,9 +20,6 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface AlgorithmNameProvider {
 	string Algorithm { get; }
 }

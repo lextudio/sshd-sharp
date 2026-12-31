@@ -20,9 +20,6 @@ namespace SshdSharp.Common.Random;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 // CHECKSTYLE:OFF
 public interface RandomFactory : global::SshdSharp.Common.BuiltinFactory<Random> {
 }

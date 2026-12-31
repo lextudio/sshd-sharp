@@ -26,9 +26,6 @@ using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteAr
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<PUB, PRV>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal readonly EdDSASupport<PUB, PRV> edDSASupport;
 

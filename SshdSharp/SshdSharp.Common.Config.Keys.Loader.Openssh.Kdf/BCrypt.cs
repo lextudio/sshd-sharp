@@ -18,49 +18,48 @@ namespace SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf;
 
 using Sharpen;
 
-/*
- * BCrypt implements OpenBSD-style Blowfish password hashing using
- * the scheme described in "A Future-Adaptable Password Scheme" by
- * Niels Provos and David Mazieres.
- * <p>
- * This password hashing system tries to thwart off-line password
- * cracking using a computationally-intensive hashing algorithm,
- * based on Bruce Schneier's Blowfish cipher. The work factor of
- * the algorithm is parameterised, so it can be increased as
- * computers get faster.
- * <p>
- * Usage is really simple. To hash a password for the first time,
- * call the hashpw method with a random salt, like this:
- * <p>
- * <code>
- * String pw_hash = BCrypt.hashpw(plain_password, BCrypt.gensalt()); <br>
- * </code>
- * <p>
- * To check whether a plaintext password matches one that has been
- * hashed previously, use the checkpw method:
- * <p>
- * <code>
- * if (BCrypt.checkpw(candidate_password, stored_hash))<br>
- * &nbsp;&nbsp;&nbsp;&nbsp;System.out.println("It matches");<br>
- * else<br>
- * &nbsp;&nbsp;&nbsp;&nbsp;System.out.println("It does not match");<br>
- * </code>
- * <p>
- * The gensalt() method takes an optional parameter (log_rounds)
- * that determines the computational complexity of the hashing:
- * <p>
- * <code>
- * String strong_salt = BCrypt.gensalt(10)<br>
- * String stronger_salt = BCrypt.gensalt(12)<br>
- * </code>
- * <p>
- * The amount of work increases exponentially (2**log_rounds), so
- * each increment is twice as much work. The default log_rounds is
- * 10, and the valid range is 4 to 30.
- *
- * @author Damien Miller
- * @version 0.2
- */
+/// <summary>
+/// BCrypt implements OpenBSD-style Blowfish password hashing using
+/// the scheme described in "A Future-Adaptable Password Scheme" by
+/// Niels Provos and David Mazieres.
+/// </summary>
+/// <remarks>
+/// <para>
+/// This password hashing system tries to thwart off-line password
+/// cracking using a computationally-intensive hashing algorithm,
+/// based on Bruce Schneier's Blowfish cipher. The work factor of
+/// the algorithm is parameterised, so it can be increased as
+/// computers get faster.
+/// </para><para>
+/// Usage is really simple. To hash a password for the first time,
+/// call the hashpw method with a random salt, like this:
+/// </para><para>
+/// <c>
+/// String pw_hash = BCrypt.hashpw(plain_password, BCrypt.gensalt());
+/// </c>
+/// </para><para>
+/// To check whether a plaintext password matches one that has been
+/// hashed previously, use the checkpw method:
+/// </para><para>
+/// <c>
+/// if (BCrypt.checkpw(candidate_password, stored_hash))
+///     System.out.println("It matches");
+/// else
+///     System.out.println("It does not match");
+/// </c>
+/// </para><para>
+/// The gensalt() method takes an optional parameter (log_rounds)
+/// that determines the computational complexity of the hashing:
+/// </para><para>
+/// <c>
+/// String strong_salt = BCrypt.gensalt(10)
+/// String stronger_salt = BCrypt.gensalt(12)
+/// </c>
+/// </para><para>
+/// The amount of work increases exponentially (2**log_rounds), so
+/// each increment is twice as much work. The default log_rounds is
+/// 10, and the valid range is 4 to 30.</para>
+/// </remarks>
 public class BCrypt {
 	// BCrypt parameters
 	private const int GENSALT_DEFAULT_LOG2_ROUNDS = 10;
@@ -94,16 +93,15 @@ public class BCrypt {
 
 	private int[] S;
 
-	/*
-	 * Encode a byte array using bcrypt's slightly-modified base64
-	 * encoding scheme. Note that this is *not* compatible with
-	 * the standard MIME-base64 encoding.
-	 *
-	 * @param d the byte array to encode
-	 * @param len   the number of bytes to encode
-	 * @return  base64-encoded string
-	 * @exception IllegalArgumentException if the length is invalid
-	 */
+	/// <summary>
+	/// Encode a byte array using bcrypt's slightly-modified base64
+	/// encoding scheme. Note that this is *not* compatible with
+	/// the standard MIME-base64 encoding.
+	/// </summary>
+	/// <param name="d">the byte array to encode</param>
+	/// <param name="len">the number of bytes to encode</param>
+	/// <returns>base64-encoded string</returns>
+	/// <exception cref="System.ArgumentException">if the length is invalid</exception>
 	private static string Encode_base64(byte[] d, int len) {
 		int off = 0;
 		StringBuilder rs = new StringBuilder();
@@ -136,12 +134,12 @@ public class BCrypt {
 		return rs.ToString();
 	}
 
-	/*
-	 * Look up the 3 bits base64-encoded by the specified character,
-	 * range-checking againt conversion table
-	 * @param x the base64-encoded value
-	 * @return  the decoded value of x
-	 */
+	/// <summary>
+	/// Look up the 3 bits base64-encoded by the specified character,
+	/// range-checking againt conversion table
+	/// </summary>
+	/// <param name="x">the base64-encoded value</param>
+	/// <returns>the decoded value of x</returns>
 	private static byte Char64(char x) {
 		if (x < 0 || x > index_64.Length) {
 			return unchecked((byte)(-1));
@@ -149,15 +147,15 @@ public class BCrypt {
 		return index_64[x];
 	}
 
-	/*
-	 * Decode a string encoded using bcrypt's base64 scheme to a
-	 * byte array. Note that this is *not* compatible with
-	 * the standard MIME-base64 encoding.
-	 * @param s the string to decode
-	 * @param maxolen   the maximum number of bytes to decode
-	 * @return  an array containing the decoded bytes
-	 * @throws IllegalArgumentException if maxolen is invalid
-	 */
+	/// <summary>
+	/// Decode a string encoded using bcrypt's base64 scheme to a
+	/// byte array. Note that this is *not* compatible with
+	/// the standard MIME-base64 encoding.
+	/// </summary>
+	/// <param name="s">the string to decode</param>
+	/// <param name="maxolen">the maximum number of bytes to decode</param>
+	/// <returns>an array containing the decoded bytes</returns>
+	/// <exception cref="System.ArgumentException">if maxolen is invalid</exception>
 	private static byte[] Decode_base64(string s, int maxolen) {
 		StringBuilder rs = new StringBuilder();
 		int off = 0;
@@ -207,12 +205,12 @@ public class BCrypt {
 		return ret;
 	}
 
-	/*
-	 * Blowfish encipher a single 64-bit block encoded as
-	 * two 32-bit halves
-	 * @param lr    an array containing the two 32-bit half blocks
-	 * @param off   the position in the array of the blocks
-	 */
+	/// <summary>
+	/// Blowfish encipher a single 64-bit block encoded as
+	/// two 32-bit halves
+	/// </summary>
+	/// <param name="lr">an array containing the two 32-bit half blocks</param>
+	/// <param name="off">the position in the array of the blocks</param>
 	private void Encipher(int[] lr, int off) {
 		int i;
 		int n;
@@ -237,13 +235,13 @@ public class BCrypt {
 		lr[off + 1] = l;
 	}
 
-	/*
-	 * Cycically extract a word of key material
-	 * @param data  the string to extract the data from
-	 * @param offp  a "pointer" (as a one-entry array) to the
-	 * current offset into data
-	 * @return  the next word of material from data
-	 */
+	/// <summary>Cycically extract a word of key material</summary>
+	/// <param name="data">the string to extract the data from</param>
+	/// <param name="offp">
+	/// a "pointer" (as a one-entry array) to the
+	/// current offset into data
+	/// </param>
+	/// <returns>the next word of material from data</returns>
 	private static int Streamtoword(byte[] data, int[] offp) {
 		int i;
 		int word = 0;
@@ -256,18 +254,14 @@ public class BCrypt {
 		return word;
 	}
 
-	/*
-	 * Initialise the Blowfish key schedule
-	 */
+	/// <summary>Initialise the Blowfish key schedule</summary>
 	private void Init_key() {
 		P = ((int[])P_orig.Clone());
 		S = ((int[])S_orig.Clone());
 	}
 
-	/*
-	 * Key the Blowfish cipher
-	 * @param key   an array containing the key
-	 */
+	/// <summary>Key the Blowfish cipher</summary>
+	/// <param name="key">an array containing the key</param>
 	private void Key(byte[] key) {
 		int i;
 		int[] koffp = new int[] { 0 };
@@ -289,13 +283,13 @@ public class BCrypt {
 		}
 	}
 
-	/*
-	 * Perform the "enhanced key schedule" step described by
-	 * Provos and Mazieres in "A Future-Adaptable Password Scheme"
-	 * http://www.openbsd.org/papers/bcrypt-paper.ps
-	 * @param data  salt information
-	 * @param key   password information
-	 */
+	/// <summary>
+	/// Perform the "enhanced key schedule" step described by
+	/// Provos and Mazieres in "A Future-Adaptable Password Scheme"
+	/// http://www.openbsd.org/papers/bcrypt-paper.ps
+	/// </summary>
+	/// <param name="data">salt information</param>
+	/// <param name="key">password information</param>
 	private void Ekskey(byte[] data, byte[] key) {
 		int i;
 		int[] koffp = new int[] { 0 };
@@ -322,12 +316,10 @@ public class BCrypt {
 		}
 	}
 
-	/*
-	 * Compatibility with new OpenBSD function.
-	 * @param hpass The hash password bytes
-	 * @param hsalt The hash salt bytes
-	 * @param output Target hash output buffer
-	 */
+	/// <summary>Compatibility with new OpenBSD function.</summary>
+	/// <param name="hpass">The hash password bytes</param>
+	/// <param name="hsalt">The hash salt bytes</param>
+	/// <param name="output">Target hash output buffer</param>
 	public virtual void Hash(byte[] hpass, byte[] hsalt, byte[] output) {
 		Init_key();
 		Ekskey(hsalt, hpass);
@@ -351,14 +343,11 @@ public class BCrypt {
 		}
 	}
 
-	/*
-	 * Compatibility with new OpenBSD function.
-	 *
-	 * @param password The password bytes
-	 * @param salt The salt bytes
-	 * @param rounds Number of hash rounds
-	 * @param output Hash output buffer
-	 */
+	/// <summary>Compatibility with new OpenBSD function.</summary>
+	/// <param name="password">The password bytes</param>
+	/// <param name="salt">The salt bytes</param>
+	/// <param name="rounds">Number of hash rounds</param>
+	/// <param name="output">Hash output buffer</param>
 	public virtual void Pbkdf(byte[] password, byte[] salt, int rounds, byte[] output) {
 		try {
 			MessageDigest sha512 = MessageDigest.GetInstance("SHA-512");
@@ -405,16 +394,18 @@ public class BCrypt {
 		}
 	}
 
-	/*
-	 * Perform the central password hashing step in the
-	 * bcrypt scheme
-	 * @param password  the password to hash
-	 * @param salt  the binary salt to hash with the password
-	 * @param log_rounds    the binary logarithm of the number
-	 * of rounds of hashing to apply
-	 * @param cdata         the plaintext to encrypt
-	 * @return  an array containing the binary hashed password
-	 */
+	/// <summary>
+	/// Perform the central password hashing step in the
+	/// bcrypt scheme
+	/// </summary>
+	/// <param name="password">the password to hash</param>
+	/// <param name="salt">the binary salt to hash with the password</param>
+	/// <param name="log_rounds">
+	/// the binary logarithm of the number
+	/// of rounds of hashing to apply
+	/// </param>
+	/// <param name="cdata">the plaintext to encrypt</param>
+	/// <returns>an array containing the binary hashed password</returns>
 	public virtual byte[] Crypt_raw(byte[] password, byte[] salt, int log_rounds, int[] cdata) {
 		int rounds;
 		int i;
@@ -449,13 +440,13 @@ public class BCrypt {
 		return ret;
 	}
 
-	/*
-	 * Hash a password using the OpenBSD bcrypt scheme
-	 * @param password  the password to hash
-	 * @param salt  the salt to hash with (perhaps generated
-	 * using BCrypt.gensalt)
-	 * @return  the hashed password
-	 */
+	/// <summary>Hash a password using the OpenBSD bcrypt scheme</summary>
+	/// <param name="password">the password to hash</param>
+	/// <param name="salt">
+	/// the salt to hash with (perhaps generated
+	/// using BCrypt.gensalt)
+	/// </param>
+	/// <returns>the hashed password</returns>
 	public static string Hashpw(string password, string salt) {
 		BCrypt B;
 		string real_salt;
@@ -512,14 +503,14 @@ public class BCrypt {
 		return rs.ToString();
 	}
 
-	/*
-	 * Generate a salt for use with the BCrypt.hashpw() method
-	 * @param log_rounds    the log2 of the number of rounds of
-	 * hashing to apply - the work factor therefore increases as
-	 * 2**log_rounds.
-	 * @param random        an instance of SecureRandom to use
-	 * @return  an encoded salt value
-	 */
+	/// <summary>Generate a salt for use with the BCrypt.hashpw() method</summary>
+	/// <param name="log_rounds">
+	/// the log2 of the number of rounds of
+	/// hashing to apply - the work factor therefore increases as
+	/// 2**log_rounds.
+	/// </param>
+	/// <param name="random">an instance of SecureRandom to use</param>
+	/// <returns>an encoded salt value</returns>
 	public static string Gensalt(int log_rounds, SecureRandom random) {
 		StringBuilder rs = new StringBuilder();
 		byte[] rnd = new byte[BCRYPT_SALT_LEN];
@@ -537,34 +528,34 @@ public class BCrypt {
 		return rs.ToString();
 	}
 
-	/*
-	 * Generate a salt for use with the BCrypt.hashpw() method
-	 * @param log_rounds    the log2 of the number of rounds of
-	 * hashing to apply - the work factor therefore increases as
-	 * 2**log_rounds.
-	 * @return  an encoded salt value
-	 */
+	/// <summary>Generate a salt for use with the BCrypt.hashpw() method</summary>
+	/// <param name="log_rounds">
+	/// the log2 of the number of rounds of
+	/// hashing to apply - the work factor therefore increases as
+	/// 2**log_rounds.
+	/// </param>
+	/// <returns>an encoded salt value</returns>
 	public static string Gensalt(int log_rounds) {
 		return Gensalt(log_rounds, new SecureRandom());
 	}
 
-	/*
-	 * Generate a salt for use with the BCrypt.hashpw() method,
-	 * selecting a reasonable default for the number of hashing
-	 * rounds to apply
-	 * @return  an encoded salt value
-	 */
+	/// <summary>
+	/// Generate a salt for use with the BCrypt.hashpw() method,
+	/// selecting a reasonable default for the number of hashing
+	/// rounds to apply
+	/// </summary>
+	/// <returns>an encoded salt value</returns>
 	public static string Gensalt() {
 		return Gensalt(GENSALT_DEFAULT_LOG2_ROUNDS);
 	}
 
-	/*
-	 * Check that a plaintext password matches a previously hashed
-	 * one
-	 * @param plaintext the plaintext password to verify
-	 * @param hashed    the previously-hashed password
-	 * @return  true if the passwords match, false otherwise
-	 */
+	/// <summary>
+	/// Check that a plaintext password matches a previously hashed
+	/// one
+	/// </summary>
+	/// <param name="plaintext">the plaintext password to verify</param>
+	/// <param name="hashed">the previously-hashed password</param>
+	/// <returns>true if the passwords match, false otherwise</returns>
 	public static bool Checkpw(string plaintext, string hashed) {
 		byte[] hashed_bytes;
 		byte[] try_bytes;

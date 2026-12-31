@@ -20,79 +20,53 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 
-/*
- * General interface for key encapsulation methods (KEM).
- */
+/// <summary>General interface for key encapsulation methods (KEM).</summary>
 public interface KeyEncapsulationMethod {
-	/*
-	 * Client-side KEM operations.
-	 */
+	/// <summary>Client-side KEM operations.</summary>
 	public interface Client {
-		/*
-		 * Initializes the KEM and generates a new key pair.
-		 */
+		/// <summary>Initializes the KEM and generates a new key pair.</summary>
 		void Init();
 
-		/*
-		 * Gets the KEM public key.
-		 *
-		 * @return the KEM public key.
-		 */
+		/// <summary>Gets the KEM public key.</summary>
+		/// <value>the KEM public key.</value>
 		byte[] PublicKey { get; }
 
-		/*
-		 * Extracts the secret from an encapsulation ciphertext.
-		 *
-		 * @param  encapsulated             ciphertext to process.
-		 * @return                          the secret from an encapsulation ciphertext.
-		 * @throws IllegalArgumentException if {@code encapsulated} doesn't have the expected length
-		 * @throws NullPointerException     if {@code encapsulated == null}
-		 */
+		/// <summary>Extracts the secret from an encapsulation ciphertext.</summary>
+		/// <param name="encapsulated">ciphertext to process.</param>
+		/// <returns>the secret from an encapsulation ciphertext.</returns>
+		/// <exception cref="System.ArgumentException">if <c>encapsulated</c> doesn't have the expected length</exception>
+		/// <exception cref="System.NullReferenceException">if <c>encapsulated == null</c></exception>
 		byte[] ExtractSecret(byte[] encapsulated);
 
-		/*
-		 * Gets the required encapsulation length in bytes.
-		 *
-		 * @return the length required for a valid encapsulation ciphertext.
-		 */
+		/// <summary>Gets the required encapsulation length in bytes.</summary>
+		/// <value>the length required for a valid encapsulation ciphertext.</value>
 		int EncapsulationLength { get; }
 	}
 
-	/*
-	 * Server-side KEM operations.
-	 */
+	/// <summary>Server-side KEM operations.</summary>
 	public interface Server {
-		/*
-		 * Retrieves the required length of the KEM public key, in bytes.
-		 *
-		 * @return the length of the key
-		 */
+		/// <summary>Retrieves the required length of the KEM public key, in bytes.</summary>
+		/// <value>the length of the key</value>
 		int PublicKeyLength { get; }
 
-		/*
-		 * Initializes the KEM with a public key received from a client and prepares an encapsulated secret.
-		 *
-		 * @param  publicKey                data received from the client, expected to contain the public key at the
-		 *                                  start
-		 * @return                          the remaining bytes of {@code publicKey} after the public key
-		 *
-		 * @throws IllegalArgumentException if {@code publicKey} does not have enough bytes for a valid public key
-		 * @throws NullPointerException     if {@code publicKey == null}
-		 */
+		/// <summary>
+		/// Initializes the KEM with a public key received from a client and prepares an encapsulated secret.
+		/// </summary>
+		/// <param name="publicKey">
+		/// data received from the client, expected to contain the public key at the
+		///                                  start
+		/// </param>
+		/// <returns>the remaining bytes of <c>publicKey</c> after the public key</returns>
+		/// <exception cref="System.ArgumentException">if <c>publicKey</c> does not have enough bytes for a valid public key</exception>
+		/// <exception cref="System.NullReferenceException">if <c>publicKey == null</c></exception>
 		byte[] Init(byte[] publicKey);
 
-		/*
-		 * Retrieves the secret.
-		 *
-		 * @return the secret, not encapsulated
-		 */
+		/// <summary>Retrieves the secret.</summary>
+		/// <value>the secret, not encapsulated</value>
 		byte[] Secret { get; }
 
-		/*
-		 * Retrieves the encapsulation of the secret.
-		 *
-		 * @return the encapsulation of the secret that may be sent to the client
-		 */
+		/// <summary>Retrieves the encapsulation of the secret.</summary>
+		/// <value>the encapsulation of the secret that may be sent to the client</value>
 		byte[] Encapsulation { get; }
 	}
 

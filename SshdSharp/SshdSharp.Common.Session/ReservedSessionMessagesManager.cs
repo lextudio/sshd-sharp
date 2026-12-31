@@ -20,18 +20,12 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface ReservedSessionMessagesManager {
-	/*
-	 * @return The currently registered {@link ReservedSessionMessagesHandler} - may be {@code null}
-	 */
-	global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ReservedSessionMessagesHandler {
-		get;
-		/*
-		 * @param handler The {@link ReservedSessionMessagesHandler} to use - may be {@code null}
-		 */
-		set;
-	}
+	/// <summary>
+	/// The currently registered <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler"/> - may be <c>null</c>
+	/// </summary>
+	/// <value>
+	/// The currently registered <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler"/> - may be <c>null</c>
+	/// </value>
+	global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ReservedSessionMessagesHandler { get; set; }
 }

@@ -22,11 +22,9 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 
-/*
- * Handles the output stream while taking care of the {@link PtyMode} for CR / LF settings
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Handles the output stream while taking care of the <see cref="PtyMode"/> for CR / LF settings
+/// </summary>
 public class TtyFilterOutputStream : FilterOutputStream {
 	public static readonly Set<PtyMode> OUTPUT_OPTIONS = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.INLCR, PtyMode.ICRNL, PtyMode.IGNCR));
 

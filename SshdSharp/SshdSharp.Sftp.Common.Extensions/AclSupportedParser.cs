@@ -28,16 +28,11 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilities> {
-	/*
-	 * The &quot;acl-supported&quot; information as per
-	 * <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-11">DRAFT 11 - section 5.4</A>
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>
+	/// The &quot;acl-supported&quot; information as per
+	/// DRAFT 11 - section 5.4
+	/// </summary>
 	public class AclCapabilities {
 		internal int capabilities;
 
@@ -105,11 +100,11 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 			return AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.ACL_NAMES_MAP;
 		}
 
-		/*
-		 * @param  name The ACL capability name - may be without the &quot;SSH_ACL_CAP_xxx&quot; prefix. Ignored if
-		 *              {@code null}/empty
-		 * @return      The matching {@link Integer} value - or {@code null} if no match found
-		 */
+		/// <param name="name">
+		/// The ACL capability name - may be without the &quot;SSH_ACL_CAP_xxx&quot; prefix. Ignored if
+		///              <c>null</c>/empty
+		/// </param>
+		/// <returns>The matching <c>Integer</c> value - or <c>null</c> if no match found</returns>
 		public static int? GetAclCapabilityValue(string name) {
 			if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 				return null;

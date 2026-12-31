@@ -24,12 +24,10 @@ using Environment = SshdSharp.Server.Environment;
 using ExitCallback = SshdSharp.Server.ExitCallback;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Implementation of an unknown command that can be returned by <code>CommandFactory</code> when the command is not
- * known, as it is supposed to always return a valid <code>Command</code> object.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Implementation of an unknown command that can be returned by <c>CommandFactory</c> when the command is not
+/// known, as it is supposed to always return a valid <c>Command</c> object.
+/// </summary>
 public class UnknownCommand : global::SshdSharp.Server.Command.Command, Runnable {
 	private readonly string command;
 

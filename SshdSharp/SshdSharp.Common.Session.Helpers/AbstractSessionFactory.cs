@@ -19,15 +19,12 @@
 namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
+using FactoryManager = SshdSharp.Common.FactoryManager;
 using IoSession = SshdSharp.Common.Io.IoSession;
 
-/*
- * An abstract base factory of sessions.
- *
- * @param  <M> Type of {@link FactoryManager}
- * @param  <S> Type of {@link AbstractSession}
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>An abstract base factory of sessions.</summary>
+/// <typeparam name="M">Type of <see cref="FactoryManager"/></typeparam>
+/// <typeparam name="S">Type of <see cref="AbstractSession"/></typeparam>
 public abstract class AbstractSessionFactory<M, S> : AbstractSessionIoHandler where M : global::SshdSharp.Common.FactoryManager where S : AbstractSession {
 	internal readonly M manager;
 

@@ -23,16 +23,15 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using BuiltinSftpClientExtensions = SshdSharp.Sftp.Client.Extensions.BuiltinSftpClientExtensions;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
+using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 using SftpClientExtensionFactory = SshdSharp.Sftp.Client.Extensions.SftpClientExtensionFactory;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SftpHelper = SshdSharp.Sftp.Common.SftpHelper;
+using SftpModuleProperties = SshdSharp.Sftp.SftpModuleProperties;
 using SubsystemClient = SshdSharp.Client.Subsystem.SubsystemClient;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="http://mina.apache.org">Apache MINA Project</a>
- */
 public interface SftpClient : SubsystemClient {
 	public class OpenMode : Sharpen.Enum {
 		public static readonly OpenMode Read = (OpenMode)new OpenMode().Init("Read", 0);
@@ -57,19 +56,16 @@ public interface SftpClient : SubsystemClient {
 			return (OpenMode)Sharpen.Enum.ValueOf(typeof(OpenMode), name);
 		}
 
-		/*
-		 * The {@link Set} of {@link OpenOption}-s supported by {@link #fromOpenOptions(Collection)}
-		 */
+		/// <summary>
+		/// The <c>Set</c> of <c>OpenOption</c>-s supported by <see cref="SftpClient.OpenMode.FromOpenOptions"/>
+		/// </summary>
 		public static readonly Set<OpenOption> SUPPORTED_OPTIONS = Collections.UnmodifiableSet<OpenOption>(new HashSet<OpenOption>(Arrays.AsList<OpenOption>(StandardOpenOption.READ, StandardOpenOption.APPEND, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW, StandardOpenOption.SPARSE)));
 
-		/*
-		 * Converts {@link StandardOpenOption}-s into {@link OpenMode}-s
-		 *
-		 * @param  options                  The original options - ignored if {@code null}/empty
-		 * @return                          A modifiable {@link Set} of the equivalent modes
-		 * @throws IllegalArgumentException If an unsupported option is requested
-		 * @see                             #SUPPORTED_OPTIONS
-		 */
+		/// <summary>Converts <c>StandardOpenOption</c>-s into <see cref="SftpClient.OpenMode"/>-s</summary>
+		/// <param name="options">The original options - ignored if <c>null</c>/empty</param>
+		/// <returns>A modifiable <c>Set</c> of the equivalent modes</returns>
+		/// <exception cref="System.ArgumentException">If an unsupported option is requested</exception>
+		/// <seealso cref="SftpClient.OpenMode.SUPPORTED_OPTIONS"/>
 		public static Set<SftpClient.OpenMode> FromOpenOptions<T0_>(Collection<T0_> options) where T0_ : class, OpenOption {
 			if (GenericUtils.IsEmpty(options)) {
 				return EnumSet.NoneOf<SftpClient.OpenMode>(typeof(SftpClient.OpenMode));
@@ -168,19 +164,22 @@ public interface SftpClient : SubsystemClient {
 			this.id = ((byte[])ValidateUtils.CheckNotNullAndNotEmpty(id, "No handle ID").Clone());
 		}
 
-		/*
-		 * @return The remote path represented by this handle
-		 */
+		/// <summary>The remote path represented by this handle</summary>
+		/// <value>The remote path represented by this handle</value>
 		public virtual string Path => path;
 
 		public virtual int Length() {
 			return id.Length;
 		}
 
-		/*
-		 * @return A <U>cloned</U> instance of the identifier in order to avoid inadvertent modifications to the handle
-		 *         contents
-		 */
+		/// <summary>
+		/// A cloned instance of the identifier in order to avoid inadvertent modifications to the handle
+		///         contents
+		/// </summary>
+		/// <value>
+		/// A cloned instance of the identifier in order to avoid inadvertent modifications to the handle
+		///         contents
+		/// </value>
 		public virtual byte[] Identifier => ((byte[])id.Clone());
 
 		public override int GetHashCode() {
@@ -549,28 +548,28 @@ public interface SftpClient : SubsystemClient {
 
 	public const int IO_BUFFER_SIZE = 32 * 1024;
 
-	/*
-	 * Default modes for opening a channel if no specific modes specified
-	 */
+	/// <summary>Default modes for opening a channel if no specific modes specified</summary>
 	public static readonly Set<SftpClient.OpenMode> DEFAULT_CHANNEL_MODES = Collections.UnmodifiableSet<SftpClient.OpenMode>(EnumSet.Of<SftpClient.OpenMode>(SftpClient.OpenMode.Read, SftpClient.OpenMode.Write));
 
-	/*
-	 * @return The negotiated SFTP protocol version
-	 */
+	/// <summary>The negotiated SFTP protocol version</summary>
+	/// <value>The negotiated SFTP protocol version</value>
 	int Version { get; }
 
 	string Name => SftpConstants.SFTP_SUBSYSTEM_NAME;
 
-	/*
-	 * @return The (never {@code null}) {@link Charset} used to decode referenced files/folders names
-	 * @see    SftpModuleProperties#NAME_DECODING_CHARSET
-	 */
+	/// <summary>The (never <c>null</c>) <c>Charset</c> used to decode referenced files/folders names</summary>
+	/// <value>The (never <c>null</c>) <c>Charset</c> used to decode referenced files/folders names</value>
+	/// <seealso cref="SftpModuleProperties.NAME_DECODING_CHARSET"/>
 	Charset NameDecodingCharset { get; set; }
 
-	/*
-	 * @return An (unmodifiable) {@link NavigableMap} of the reported server extensions. where key=extension name (case
-	 *         <U>insensitive</U>)
-	 */
+	/// <summary>
+	/// An (unmodifiable) <c>NavigableMap</c> of the reported server extensions. where key=extension name (case
+	///         insensitive)
+	/// </summary>
+	/// <value>
+	/// An (unmodifiable) <c>NavigableMap</c> of the reported server extensions. where key=extension name (case
+	///         insensitive)
+	/// </value>
 	NavigableMap<string, byte[]> ServerExtensions { get; }
 
 	bool IsClosing { get; }
@@ -578,53 +577,39 @@ public interface SftpClient : SubsystemClient {
 	//
 	// Low level API
 	//
-	/*
-	 * Opens a remote file for read
-	 *
-	 * @param  path        The remote path
-	 * @return             The file's {@link CloseableHandle}
-	 * @throws IOException If failed to open the remote file
-	 * @see                #open(String, Collection)
-	 */
+	/// <summary>Opens a remote file for read</summary>
+	/// <param name="path">The remote path</param>
+	/// <returns>The file's <see cref="SftpClient.CloseableHandle"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to open the remote file</exception>
+	/// <seealso cref="SftpClient.Open"/>
 	SftpClient.CloseableHandle Open(string path) {
 		return Open(path, Collections.EmptySet<SftpClient.OpenMode>());
 	}
 
-	/*
-	 * Opens a remote file with the specified mode(s)
-	 *
-	 * @param  path        The remote path
-	 * @param  options     The desired mode - if none specified then {@link OpenMode#Read} is assumed
-	 * @return             The file's {@link CloseableHandle}
-	 * @throws IOException If failed to open the remote file
-	 * @see                #open(String, Collection)
-	 */
+	/// <summary>Opens a remote file with the specified mode(s)</summary>
+	/// <param name="path">The remote path</param>
+	/// <param name="options">The desired mode - if none specified then <see cref="SftpClient.OpenMode.Read"/> is assumed</param>
+	/// <returns>The file's <see cref="SftpClient.CloseableHandle"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to open the remote file</exception>
+	/// <seealso cref="SftpClient.Open"/>
 	SftpClient.CloseableHandle Open(string path, params SftpClient.OpenMode[] options) {
 		return Open(path, GenericUtils.Of<SftpClient.OpenMode>(options));
 	}
 
-	/*
-	 * Opens a remote file with the specified mode(s)
-	 *
-	 * @param  path        The remote path
-	 * @param  options     The desired mode - if none specified then {@link OpenMode#Read} is assumed
-	 * @return             The file's {@link CloseableHandle}
-	 * @throws IOException If failed to open the remote file
-	 */
+	/// <summary>Opens a remote file with the specified mode(s)</summary>
+	/// <param name="path">The remote path</param>
+	/// <param name="options">The desired mode - if none specified then <see cref="SftpClient.OpenMode.Read"/> is assumed</param>
+	/// <returns>The file's <see cref="SftpClient.CloseableHandle"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to open the remote file</exception>
 	SftpClient.CloseableHandle Open(string path, Collection<SftpClient.OpenMode> options);
 
-	/*
-	 * Close the handle obtained from one of the {@code open} methods
-	 *
-	 * @param  handle      The {@code Handle} to close
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Close the handle obtained from one of the <c>open</c> methods</summary>
+	/// <param name="handle">The <c>Handle</c> to close</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void Close(SftpClient.Handle handle);
 
-	/*
-	 * @param  path        The remote path to remove
-	 * @throws IOException If failed to execute
-	 */
+	/// <param name="path">The remote path to remove</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void Remove(string path);
 
 	void Rename(string oldPath, string newPath) {
@@ -637,34 +622,28 @@ public interface SftpClient : SubsystemClient {
 
 	void Rename(string oldPath, string newPath, Collection<SftpClient.CopyMode> options);
 
-	/*
-	 * Reads data from the open (file) handle
-	 *
-	 * @param  handle      The file {@link Handle} to read from
-	 * @param  fileOffset  The file offset to read from
-	 * @param  dst         The destination buffer
-	 * @return             Number of read bytes - {@code -1} if EOF reached
-	 * @throws IOException If failed to read the data
-	 * @see                #read(Handle, long, byte[], int, int)
-	 */
+	/// <summary>Reads data from the open (file) handle</summary>
+	/// <param name="handle">The file <see cref="SftpClient.Handle"/> to read from</param>
+	/// <param name="fileOffset">The file offset to read from</param>
+	/// <param name="dst">The destination buffer</param>
+	/// <returns>Number of read bytes - <c>-1</c> if EOF reached</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the data</exception>
+	/// <seealso cref="SftpClient.Read"/>
 	int Read(SftpClient.Handle handle, long fileOffset, byte[] dst) {
 		return Read(handle, fileOffset, dst, null);
 	}
 
-	/*
-	 * Reads data from the open (file) handle
-	 *
-	 * @param  handle       The file {@link Handle} to read from
-	 * @param  fileOffset   The file offset to read from
-	 * @param  dst          The destination buffer
-	 * @param  eofSignalled If not {@code null} then upon return holds a value indicating whether EOF was reached due to
-	 *                      the read. If {@code null} indicator value then this indication is not available
-	 * @return              Number of read bytes - {@code -1} if EOF reached
-	 * @throws IOException  If failed to read the data
-	 * @see                 #read(Handle, long, byte[], int, int, AtomicReference)
-	 * @see                 <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#section-9.3">SFTP v6 -
-	 *                      section 9.3</A>
-	 */
+	/// <summary>Reads data from the open (file) handle</summary>
+	/// <param name="handle">The file <see cref="SftpClient.Handle"/> to read from</param>
+	/// <param name="fileOffset">The file offset to read from</param>
+	/// <param name="dst">The destination buffer</param>
+	/// <param name="eofSignalled">
+	/// If not <c>null</c> then upon return holds a value indicating whether EOF was reached due to
+	///                      the read. If <c>null</c> indicator value then this indication is not available
+	/// </param>
+	/// <returns>Number of read bytes - <c>-1</c> if EOF reached</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the data</exception>
+	/// <seealso cref="SftpClient.Read"/>
 	int Read(SftpClient.Handle handle, long fileOffset, byte[] dst, AtomicReference<bool?> eofSignalled) {
 		return Read(handle, fileOffset, dst, 0, dst.Length, eofSignalled);
 	}
@@ -673,183 +652,140 @@ public interface SftpClient : SubsystemClient {
 		return Read(handle, fileOffset, dst, dstOffset, len, null);
 	}
 
-	/*
-	 * Reads data from the open (file) handle
-	 *
-	 * @param  handle       The file {@link Handle} to read from
-	 * @param  fileOffset   The file offset to read from
-	 * @param  dst          The destination buffer
-	 * @param  dstOffset    Offset in destination buffer to place the read data
-	 * @param  len          Available destination buffer size to read
-	 * @param  eofSignalled If not {@code null} then upon return holds a value indicating whether EOF was reached due to
-	 *                      the read. If {@code null} indicator value then this indication is not available
-	 * @return              Number of read bytes - {@code -1} if EOF reached
-	 * @throws IOException  If failed to read the data
-	 * @see                 <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#section-9.3">SFTP v6 -
-	 *                      section 9.3</A>
-	 */
+	/// <summary>Reads data from the open (file) handle</summary>
+	/// <param name="handle">The file <see cref="SftpClient.Handle"/> to read from</param>
+	/// <param name="fileOffset">The file offset to read from</param>
+	/// <param name="dst">The destination buffer</param>
+	/// <param name="dstOffset">Offset in destination buffer to place the read data</param>
+	/// <param name="len">Available destination buffer size to read</param>
+	/// <param name="eofSignalled">
+	/// If not <c>null</c> then upon return holds a value indicating whether EOF was reached due to
+	///                      the read. If <c>null</c> indicator value then this indication is not available
+	/// </param>
+	/// <returns>Number of read bytes - <c>-1</c> if EOF reached</returns>
+	/// <exception cref="System.IO.IOException">If failed to read the data</exception>
 	int Read(SftpClient.Handle handle, long fileOffset, byte[] dst, int dstOffset, int len, AtomicReference<bool?> eofSignalled);
 
 	void Write(SftpClient.Handle handle, long fileOffset, byte[] src) {
 		Write(handle, fileOffset, src, 0, src.Length);
 	}
 
-	/*
-	 * Write data to (open) file handle
-	 *
-	 * @param  handle      The file {@link Handle}
-	 * @param  fileOffset  Zero-based offset to write in file
-	 * @param  src         Data buffer
-	 * @param  srcOffset   Offset of valid data in buffer
-	 * @param  len         Number of bytes to write
-	 * @throws IOException If failed to write the data
-	 */
+	/// <summary>Write data to (open) file handle</summary>
+	/// <param name="handle">The file <see cref="SftpClient.Handle"/></param>
+	/// <param name="fileOffset">Zero-based offset to write in file</param>
+	/// <param name="src">Data buffer</param>
+	/// <param name="srcOffset">Offset of valid data in buffer</param>
+	/// <param name="len">Number of bytes to write</param>
+	/// <exception cref="System.IO.IOException">If failed to write the data</exception>
 	void Write(SftpClient.Handle handle, long fileOffset, byte[] src, int srcOffset, int len);
 
-	/*
-	 * Create remote directory
-	 *
-	 * @param  path        Remote directory path
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Create remote directory</summary>
+	/// <param name="path">Remote directory path</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void Mkdir(string path);
 
-	/*
-	 * Remove remote directory
-	 *
-	 * @param  path        Remote directory path
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Remove remote directory</summary>
+	/// <param name="path">Remote directory path</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void Rmdir(string path);
 
-	/*
-	 * Obtain a handle for a directory
-	 *
-	 * @param  path        Remote directory path
-	 * @return             The associated directory {@link Handle}
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Obtain a handle for a directory</summary>
+	/// <param name="path">Remote directory path</param>
+	/// <returns>The associated directory <see cref="SftpClient.Handle"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	SftpClient.CloseableHandle OpenDir(string path);
 
-	/*
-	 * @param  handle      Directory {@link Handle} to read from
-	 * @return             A {@link List} of entries - {@code null} to indicate no more entries <B>Note:</B> the list
-	 *                     may be <U>incomplete</U> since the client and server have some internal imposed limit on the
-	 *                     number of entries they can process. Therefore several calls to this method may be required
-	 *                     (until {@code null}). In order to iterate over all the entries use {@link #readDir(String)}
-	 * @throws IOException If failed to access the remote site
-	 */
+	/// <param name="handle">Directory <see cref="SftpClient.Handle"/> to read from</param>
+	/// <returns>
+	/// A <c>List</c> of entries - <c>null</c> to indicate no more entries Note: the list
+	///                     may be incomplete since the client and server have some internal imposed limit on the
+	///                     number of entries they can process. Therefore several calls to this method may be required
+	///                     (until <c>null</c>). In order to iterate over all the entries use <see cref="SftpClient.ReadDir"/>
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the remote site</exception>
 	List<SftpClient.DirEntry> ReadDir(SftpClient.Handle handle) {
 		return ReadDir(handle, null);
 	}
 
-	/*
-	 * @param  handle       Directory {@link Handle} to read from
-	 * @return              A {@link List} of entries - {@code null} to indicate no more entries
-	 * @param  eolIndicator An indicator that can be used to get information whether end of list has been reached -
-	 *                      ignored if {@code null}. Upon return, set value indicates whether all entries have been
-	 *                      exhausted - a {@code null} value means that this information cannot be provided and another
-	 *                      call to {@code readDir} is necessary in order to verify that no more entries are pending
-	 * @throws IOException  If failed to access the remote site
-	 * @see                 <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#section-9.4">SFTP v6 -
-	 *                      section 9.4</A>
-	 */
+	/// <param name="handle">Directory <see cref="SftpClient.Handle"/> to read from</param>
+	/// <returns>A <c>List</c> of entries - <c>null</c> to indicate no more entries</returns>
+	/// <param name="eolIndicator">
+	/// An indicator that can be used to get information whether end of list has been reached -
+	///                      ignored if <c>null</c>. Upon return, set value indicates whether all entries have been
+	///                      exhausted - a <c>null</c> value means that this information cannot be provided and another
+	///                      call to <c>readDir</c> is necessary in order to verify that no more entries are pending
+	/// </param>
+	/// <exception cref="System.IO.IOException">If failed to access the remote site</exception>
 	List<SftpClient.DirEntry> ReadDir(SftpClient.Handle handle, AtomicReference<bool?> eolIndicator);
 
-	/*
-	 * @param  handle      A directory {@link Handle}
-	 * @return             An {@link Iterable} that can be used to iterate over all the directory entries (like
-	 *                     {@link #readDir(String)}). <B>Note:</B> the iterable instance is not re-usable - i.e., files
-	 *                     can be iterated only <U>once</U>
-	 * @throws IOException If failed to access the directory
-	 */
+	/// <param name="handle">A directory <see cref="SftpClient.Handle"/></param>
+	/// <returns>
+	/// An <c>Iterable</c> that can be used to iterate over all the directory entries (like
+	///                     <see cref="SftpClient.ReadDir"/>). Note: the iterable instance is not re-usable - i.e., files
+	///                     can be iterated only once
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the directory</exception>
 	Iterable<SftpClient.DirEntry> ListDir(SftpClient.Handle handle);
 
-	/*
-	 * The effective &quot;normalized&quot; remote path
-	 *
-	 * @param  path        The requested path - may be relative, and/or contain dots - e.g., &quot;.&quot;,
-	 *                     &quot;..&quot;, &quot;./foo&quot;, &quot;../bar&quot;
-	 *
-	 * @return             The effective &quot;normalized&quot; remote path
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>The effective &quot;normalized&quot; remote path</summary>
+	/// <param name="path">
+	/// The requested path - may be relative, and/or contain dots - e.g., &quot;.&quot;,
+	///                     &quot;..&quot;, &quot;./foo&quot;, &quot;../bar&quot;
+	/// </param>
+	/// <returns>The effective &quot;normalized&quot; remote path</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	string CanonicalPath(string path);
 
-	/*
-	 * Retrieve remote path meta-data - follow symbolic links if encountered
-	 *
-	 * @param  path        The remote path
-	 * @return             The associated {@link Attributes}
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Retrieve remote path meta-data - follow symbolic links if encountered</summary>
+	/// <param name="path">The remote path</param>
+	/// <returns>The associated <see cref="SftpClient.Attributes"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	SftpClient.Attributes Stat(string path);
 
-	/*
-	 * Retrieve remote path meta-data - do <B>not</B> follow symbolic links
-	 *
-	 * @param  path        The remote path
-	 * @return             The associated {@link Attributes}
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Retrieve remote path meta-data - do not follow symbolic links</summary>
+	/// <param name="path">The remote path</param>
+	/// <returns>The associated <see cref="SftpClient.Attributes"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	SftpClient.Attributes Lstat(string path);
 
-	/*
-	 * Retrieve file/directory handle meta-data
-	 *
-	 * @param  handle      The {@link Handle} obtained via one of the {@code open} calls
-	 * @return             The associated {@link Attributes}
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Retrieve file/directory handle meta-data</summary>
+	/// <param name="handle">The <see cref="SftpClient.Handle"/> obtained via one of the <c>open</c> calls</param>
+	/// <returns>The associated <see cref="SftpClient.Attributes"/></returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	SftpClient.Attributes Stat(SftpClient.Handle handle);
 
-	/*
-	 * Update remote node meta-data
-	 *
-	 * @param  path        The remote path
-	 * @param  attributes  The {@link Attributes} to update
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Update remote node meta-data</summary>
+	/// <param name="path">The remote path</param>
+	/// <param name="attributes">The <see cref="SftpClient.Attributes"/> to update</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void SetStat(string path, SftpClient.Attributes attributes);
 
-	/*
-	 * Update remote node meta-data
-	 *
-	 * @param  handle      The {@link Handle} obtained via one of the {@code open} calls
-	 * @param  attributes  The {@link Attributes} to update
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Update remote node meta-data</summary>
+	/// <param name="handle">The <see cref="SftpClient.Handle"/> obtained via one of the <c>open</c> calls</param>
+	/// <param name="attributes">The <see cref="SftpClient.Attributes"/> to update</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void SetStat(SftpClient.Handle handle, SftpClient.Attributes attributes);
 
-	/*
-	 * Retrieve target of a link
-	 *
-	 * @param  path        Remote path that represents a link
-	 * @return             The link target
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Retrieve target of a link</summary>
+	/// <param name="path">Remote path that represents a link</param>
+	/// <returns>The link target</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	string ReadLink(string path);
 
-	/*
-	 * Create symbolic link
-	 *
-	 * @param  linkPath    The link location
-	 * @param  targetPath  The referenced target by the link
-	 * @throws IOException If failed to execute
-	 * @see                #link(String, String, boolean)
-	 */
+	/// <summary>Create symbolic link</summary>
+	/// <param name="linkPath">The link location</param>
+	/// <param name="targetPath">The referenced target by the link</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
+	/// <seealso cref="SftpClient.Link"/>
 	void SymLink(string linkPath, string targetPath) {
 		Link(linkPath, targetPath, true);
 	}
 
-	/*
-	 * Create a link
-	 *
-	 * @param  linkPath    The link location
-	 * @param  targetPath  The referenced target by the link
-	 * @param  symbolic    If {@code true} then make this a symbolic link, otherwise a hard one
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Create a link</summary>
+	/// <param name="linkPath">The link location</param>
+	/// <param name="targetPath">The referenced target by the link</param>
+	/// <param name="symbolic">If <c>true</c> then make this a symbolic link, otherwise a hard one</param>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	void Link(string linkPath, string targetPath, bool symbolic);
 
 	// see SSH_FXP_BLOCK / SSH_FXP_UNBLOCK for byte range locks
@@ -857,23 +793,20 @@ public interface SftpClient : SubsystemClient {
 
 	void Unlock(SftpClient.Handle handle, long offset, long length);
 
-	/*
-	 * @param  path        The remote directory path
-	 * @return             An {@link Iterable} that can be used to iterate over all the directory entries (unlike
-	 *                     {@link #readDir(Handle)})
-	 * @throws IOException If failed to access the remote site
-	 * @see                #readDir(Handle)
-	 */
+	/// <param name="path">The remote directory path</param>
+	/// <returns>
+	/// An <c>Iterable</c> that can be used to iterate over all the directory entries (unlike
+	///                     <see cref="SftpClient.ReadDir"/>)
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to access the remote site</exception>
+	/// <seealso cref="SftpClient.ReadDir"/>
 	Iterable<SftpClient.DirEntry> ReadDir(string path);
 
-	/*
-	 * Reads all entries available for a directory
-	 *
-	 * @param  path        Remote directory path
-	 * @return             A {@link Collection} of all the entries in the remote directory
-	 * @throws IOException If failed to retrieve the entries
-	 * @see                #readDir(String)
-	 */
+	/// <summary>Reads all entries available for a directory</summary>
+	/// <param name="path">Remote directory path</param>
+	/// <returns>A <c>Collection</c> of all the entries in the remote directory</returns>
+	/// <exception cref="System.IO.IOException">If failed to retrieve the entries</exception>
+	/// <seealso cref="SftpClient.ReadDir"/>
 	Collection<SftpClient.DirEntry> ReadEntries(string path) {
 		Iterable<SftpClient.DirEntry> iter = ReadDir(path);
 		Collection<SftpClient.DirEntry> entries = new LinkedList<SftpClient.DirEntry>();
@@ -903,15 +836,12 @@ public interface SftpClient : SubsystemClient {
 		return Read(path, 0, mode);
 	}
 
-	/*
-	 * Read a remote file's data via an input stream
-	 *
-	 * @param  path        The remote file path
-	 * @param  bufferSize  The internal read buffer size
-	 * @param  mode        The remote file {@link OpenMode}s
-	 * @return             An {@link InputStream} for reading the remote file data
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Read a remote file's data via an input stream</summary>
+	/// <param name="path">The remote file path</param>
+	/// <param name="bufferSize">The internal read buffer size</param>
+	/// <param name="mode">The remote file <see cref="SftpClient.OpenMode"/>s</param>
+	/// <returns>An <c>InputStream</c> for reading the remote file data</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	InputStream Read(string path, int bufferSize, Collection<SftpClient.OpenMode> mode);
 
 	OutputStream Write(string path) {
@@ -934,15 +864,12 @@ public interface SftpClient : SubsystemClient {
 		return Write(path, 0, mode);
 	}
 
-	/*
-	 * Write to a remote file via an output stream
-	 *
-	 * @param  path        The remote file path
-	 * @param  bufferSize  The internal write buffer size
-	 * @param  mode        The remote file {@link OpenMode}s
-	 * @return             An {@link OutputStream} for writing the data
-	 * @throws IOException If failed to execute
-	 */
+	/// <summary>Write to a remote file via an output stream</summary>
+	/// <param name="path">The remote file path</param>
+	/// <param name="bufferSize">The internal write buffer size</param>
+	/// <param name="mode">The remote file <see cref="SftpClient.OpenMode"/>s</param>
+	/// <returns>An <c>OutputStream</c> for writing the data</returns>
+	/// <exception cref="System.IO.IOException">If failed to execute</exception>
 	OutputStream Write(string path, int bufferSize, Collection<SftpClient.OpenMode> mode);
 
 	void Put(Path localFile, string path) {
@@ -985,17 +912,16 @@ public interface SftpClient : SubsystemClient {
 		Put(stream, 0, path, modes);
 	}
 
-	/*
-	 * Uploads a local file to a remote file.
-	 *
-	 * @param  localFile   {@link Path} of the local file to upload
-	 * @param  bufferSize  SFTP packet size; i.e., amount of data to send in a single SFTP request. Most servers have a
-	 *                     limit of 256kB. If zero, a default buffer size is chosen depending on the peer's channel
-	 *                     packet size; so typically about 32kB.
-	 * @param  path        The remote file path
-	 * @param  modes       The remote file {@link OpenMode}s
-	 * @throws IOException if data cannot be read, or cannot be written
-	 */
+	/// <summary>Uploads a local file to a remote file.</summary>
+	/// <param name="localFile"><c>Path</c> of the local file to upload</param>
+	/// <param name="bufferSize">
+	/// SFTP packet size; i.e., amount of data to send in a single SFTP request. Most servers have a
+	///                     limit of 256kB. If zero, a default buffer size is chosen depending on the peer's channel
+	///                     packet size; so typically about 32kB.
+	/// </param>
+	/// <param name="path">The remote file path</param>
+	/// <param name="modes">The remote file <see cref="SftpClient.OpenMode"/>s</param>
+	/// <exception cref="System.IO.IOException">if data cannot be read, or cannot be written</exception>
 	void Put(Path localFile, int bufferSize, string path, Collection<SftpClient.OpenMode> modes) {
 		using (InputStream @in = Files.NewInputStream(localFile))
 		{
@@ -1003,27 +929,26 @@ public interface SftpClient : SubsystemClient {
 		}
 	}
 
-	/*
-	 * Write data from an {@link InputStream} to a remote file.
-	 *
-	 * @param  stream      {@link InputStream} to read from
-	 * @param  bufferSize  SFTP packet size; i.e., amount of data to send in a single SFTP request. Most servers have a
-	 *                     limit of 256kB. If zero, a default buffer size is chosen depending on the peer's channel
-	 *                     packet size; so typically about 32kB.
-	 * @param  path        The remote file path
-	 * @param  modes       The remote file {@link OpenMode}s
-	 * @throws IOException if data cannot be read, or cannot be written
-	 */
+	/// <summary>Write data from an <c>InputStream</c> to a remote file.</summary>
+	/// <param name="stream"><c>InputStream</c> to read from</param>
+	/// <param name="bufferSize">
+	/// SFTP packet size; i.e., amount of data to send in a single SFTP request. Most servers have a
+	///                     limit of 256kB. If zero, a default buffer size is chosen depending on the peer's channel
+	///                     packet size; so typically about 32kB.
+	/// </param>
+	/// <param name="path">The remote file path</param>
+	/// <param name="modes">The remote file <see cref="SftpClient.OpenMode"/>s</param>
+	/// <exception cref="System.IO.IOException">if data cannot be read, or cannot be written</exception>
 	void Put(InputStream stream, int bufferSize, string path, Collection<SftpClient.OpenMode> modes);
 
-	/*
-	 * @param  <E>           The generic extension type
-	 * @param  extensionType The extension type
-	 * @return               The extension instance - <B>Note:</B> it is up to the caller to invoke
-	 *                       {@link SftpClientExtension#isSupported()} - {@code null} if this extension type is not
-	 *                       implemented by the client
-	 * @see                  #getServerExtensions()
-	 */
+	/// <typeparam name="E">The generic extension type</typeparam>
+	/// <param name="extensionType">The extension type</param>
+	/// <returns>
+	/// The extension instance - Note: it is up to the caller to invoke
+	///                       <see cref="OptionalFeature.IsSupported"/> - <c>null</c> if this extension type is not
+	///                       implemented by the client
+	/// </returns>
+	/// <seealso cref="SftpClient.ServerExtensions"/>
 	E GetExtension<E>(System.Type extensionType) where E : SftpClientExtension {
 		object instance = GetExtension(BuiltinSftpClientExtensions.FromType(extensionType));
 		if (instance == null) {
@@ -1034,24 +959,23 @@ public interface SftpClient : SubsystemClient {
 		}
 	}
 
-	/*
-	 * @param  extensionName The extension name
-	 * @return               The extension instance - <B>Note:</B> it is up to the caller to invoke
-	 *                       {@link SftpClientExtension#isSupported()} - {@code null} if this extension type is not
-	 *                       implemented by the client
-	 * @see                  #getServerExtensions()
-	 */
+	/// <param name="extensionName">The extension name</param>
+	/// <returns>
+	/// The extension instance - Note: it is up to the caller to invoke
+	///                       <see cref="OptionalFeature.IsSupported"/> - <c>null</c> if this extension type is not
+	///                       implemented by the client
+	/// </returns>
+	/// <seealso cref="SftpClient.ServerExtensions"/>
 	SftpClientExtension GetExtension(string extensionName) {
 		return GetExtension(BuiltinSftpClientExtensions.FromName(extensionName));
 	}
 
-	/*
-	 *
-	 * @param  factory The {@link SftpClientExtensionFactory} instance to use - ignored if {@code null}
-	 * @return         The extension instance - <B>Note:</B> it is up to the caller to invoke
-	 *                 {@link SftpClientExtension#isSupported()} - {@code null} if this extension type is not
-	 *                 implemented by the client
-	 */
+	/// <param name="factory">The <see cref="SftpClientExtensionFactory"/> instance to use - ignored if <c>null</c></param>
+	/// <returns>
+	/// The extension instance - Note: it is up to the caller to invoke
+	///                 <see cref="OptionalFeature.IsSupported"/> - <c>null</c> if this extension type is not
+	///                 implemented by the client
+	/// </returns>
 	SftpClientExtension GetExtension(SftpClientExtensionFactory factory);
 
 	string NamedResource.Name => Name;

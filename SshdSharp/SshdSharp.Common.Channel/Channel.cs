@@ -30,12 +30,10 @@ using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
-/*
- * Represents a channel opened over an SSH session - holds information that is common both to server and client
- * channels.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Represents a channel opened over an SSH session - holds information that is common both to server and client
+/// channels.
+/// </summary>
 public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>, ChannelIdentifier, ChannelListenerManager, PropertyResolver, AttributeStore, ChannelStreamWriterResolverManager, Closeable {
 	// Known types of channels
 	public const string CHANNEL_EXEC = "exec";
@@ -44,9 +42,8 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 
 	public const string CHANNEL_SUBSYSTEM = "subsystem";
 
-	/*
-	 * @return Remote channel UITN32 identifier
-	 */
+	/// <summary>Remote channel UITN32 identifier</summary>
+	/// <value>Remote channel UITN32 identifier</value>
 	long Recipient { get; }
 
 	global::SshdSharp.Common.Channel.LocalWindow LocalWindow { get; }
@@ -67,155 +64,118 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 		GenericUtils.ForEach<RequestHandler<Channel>>(handlers, new ConsumerLambda<RequestHandler<Channel>>((a0_) => this.RemoveRequestHandler(a0_)));
 	}
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_CLOSE</code> received
-	 *
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_CLOSE</c> received</summary>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleClose();
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_WINDOW_ADJUST</code> received
-	 *
-	 * @param  buffer      The rest of the message data {@link Buffer} after decoding the channel identifiers
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_WINDOW_ADJUST</c> received</summary>
+	/// <param name="buffer">The rest of the message data <see cref="Buffer"/> after decoding the channel identifiers</param>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleWindowAdjust(Buffer buffer);
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_REQUEST</code> received
-	 *
-	 * @param  buffer      The rest of the message data {@link Buffer} after decoding the channel identifiers
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_REQUEST</c> received</summary>
+	/// <param name="buffer">The rest of the message data <see cref="Buffer"/> after decoding the channel identifiers</param>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleRequest(Buffer buffer);
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_DATA</code> received
-	 *
-	 * @param  buffer      The rest of the message data {@link Buffer} after decoding the channel identifiers
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_DATA</c> received</summary>
+	/// <param name="buffer">The rest of the message data <see cref="Buffer"/> after decoding the channel identifiers</param>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleData(Buffer buffer);
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_EXTENDED_DATA</code> received
-	 *
-	 * @param  buffer      The rest of the message data {@link Buffer} after decoding the channel identifiers
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_EXTENDED_DATA</c> received</summary>
+	/// <param name="buffer">The rest of the message data <see cref="Buffer"/> after decoding the channel identifiers</param>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleExtendedData(Buffer buffer);
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_EOF</code> received
-	 *
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_EOF</c> received</summary>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleEof();
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_SUCCESS</code> received
-	 *
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_SUCCESS</c> received</summary>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleSuccess();
 
-	/*
-	 * Invoked when <code>SSH_MSG_CHANNEL_FAILURE</code> received
-	 *
-	 * @throws IOException If failed to handle the message
-	 */
+	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_FAILURE</c> received</summary>
+	/// <exception cref="System.IO.IOException">If failed to handle the message</exception>
 	void HandleFailure();
 
-	/*
-	 * Invoked when the local channel is initial created
-	 *
-	 * @param  service     The {@link ConnectionService} through which the channel is initialized
-	 * @param  session     The {@link Session} associated with the channel
-	 * @param  id          The locally assigned channel identifier (UINT32 represented as a {@code long})
-	 * @throws IOException If failed to process the initialization
-	 */
+	/// <summary>Invoked when the local channel is initial created</summary>
+	/// <param name="service">The <see cref="ConnectionService"/> through which the channel is initialized</param>
+	/// <param name="session">The <see cref="global::SshdSharp.Common.Session.Session"/> associated with the channel</param>
+	/// <param name="id">The locally assigned channel identifier (UINT32 represented as a <c>long</c>)</param>
+	/// <exception cref="System.IO.IOException">If failed to process the initialization</exception>
 	void Init(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id);
 
-	/*
-	 * Invoked after being successfully registered by the connection service - should throw a {@link RuntimeException}
-	 * if not registered
-	 *
-	 * @param service    The {@link ConnectionService} through which the channel is registered
-	 * @param session    The {@link Session} associated with the channel
-	 * @param id         The locally assigned channel identifier (UINT32 represented as a {@code long})
-	 * @param registered Whether registration was successful or not
-	 */
+	/// <summary>
+	/// Invoked after being successfully registered by the connection service - should throw a <see cref="System.Exception"/>
+	/// if not registered
+	/// </summary>
+	/// <param name="service">The <see cref="ConnectionService"/> through which the channel is registered</param>
+	/// <param name="session">The <see cref="global::SshdSharp.Common.Session.Session"/> associated with the channel</param>
+	/// <param name="id">The locally assigned channel identifier (UINT32 represented as a <c>long</c>)</param>
+	/// <param name="registered">Whether registration was successful or not</param>
 	void HandleChannelRegistrationResult(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id, bool registered);
 
-	/*
-	 * Called by the connection service to inform the channel that it has bee unregistered.
-	 *
-	 * @param service The {@link ConnectionService} through which the channel is unregistered
-	 */
+	/// <summary>Called by the connection service to inform the channel that it has bee unregistered.</summary>
+	/// <param name="service">The <see cref="ConnectionService"/> through which the channel is unregistered</param>
 	void HandleChannelUnregistration(ConnectionService service);
 
-	/*
-	 * @return {@code true} if call to {@link #init(ConnectionService, Session, long)} was successfully completed
-	 */
+	/// <summary><c>true</c> if call to <see cref="Channel.Init"/> was successfully completed</summary>
+	/// <value><c>true</c> if call to <see cref="Channel.Init"/> was successfully completed</value>
 	bool IsInitialized { get; }
 
-	/*
-	 * @return {@code true} if the peer signaled that it will not send any more data
-	 * @see    <A HREF="https://tools.ietf.org/html/rfc4254#section-5.3">RFC 4254 - section 5.3 -
-	 *         SSH_MSG_CHANNEL_EOF</A>
-	 */
+	/// <summary><c>true</c> if the peer signaled that it will not send any more data</summary>
+	/// <value><c>true</c> if the peer signaled that it will not send any more data</value>
 	bool IsEofSignalled { get; }
 
-	/*
-	 * For a server channel, this method will actually open the channel
-	 *
-	 * @param  recipient  Recipient identifier (UINT32 represented as a {@code long})
-	 * @param  rwSize     Read/Write window size ({@code uint32})
-	 * @param  packetSize Preferred maximum packet size ({@code uint32})
-	 * @param  buffer     Incoming {@link Buffer} that triggered the call. <B>Note:</B> the buffer's read position is
-	 *                    exactly <U>after</U> the information that read to this call was decoded
-	 * @return            An {@link OpenFuture} for the channel open request
-	 */
+	/// <summary>For a server channel, this method will actually open the channel</summary>
+	/// <param name="recipient">Recipient identifier (UINT32 represented as a <c>long</c>)</param>
+	/// <param name="rwSize">Read/Write window size (<c>uint32</c>)</param>
+	/// <param name="packetSize">Preferred maximum packet size (<c>uint32</c>)</param>
+	/// <param name="buffer">
+	/// Incoming <see cref="Buffer"/> that triggered the call. Note: the buffer's read position is
+	///                    exactly after the information that read to this call was decoded
+	/// </param>
+	/// <returns>An <see cref="OpenFuture"/> for the channel open request</returns>
 	OpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer);
 
-	/*
-	 * For a client channel, this method will be called internally by the session when the confirmation has been
-	 * received.
-	 *
-	 * @param  recipient   Recipient identifier (UINT32 represented as a {@code long})
-	 * @param  rwSize      Read/Write window size ({@code uint32})
-	 * @param  packetSize  Preferred maximum packet size ({@code uint32})
-	 * @param  buffer      Incoming {@link Buffer} that triggered the call. <B>Note:</B> the buffer's read position is
-	 *                     exactly <U>after</U> the information that read to this call was decoded
-	 * @throws IOException If failed to handle the success
-	 */
+	/// <summary>
+	/// For a client channel, this method will be called internally by the session when the confirmation has been
+	/// received.
+	/// </summary>
+	/// <param name="recipient">Recipient identifier (UINT32 represented as a <c>long</c>)</param>
+	/// <param name="rwSize">Read/Write window size (<c>uint32</c>)</param>
+	/// <param name="packetSize">Preferred maximum packet size (<c>uint32</c>)</param>
+	/// <param name="buffer">
+	/// Incoming <see cref="Buffer"/> that triggered the call. Note: the buffer's read position is
+	///                     exactly after the information that read to this call was decoded
+	/// </param>
+	/// <exception cref="System.IO.IOException">If failed to handle the success</exception>
 	void HandleOpenSuccess(long recipient, long rwSize, long packetSize, Buffer buffer);
 
-	/*
-	 * For a client channel, this method will be called internally by the session when the server has rejected this
-	 * channel opening.
-	 *
-	 * @param  buffer      Incoming {@link Buffer} that triggered the call. <B>Note:</B> the buffer's read position is
-	 *                     exactly <U>after</U> the information that read to this call was decoded
-	 * @throws IOException If failed to handle the success
-	 */
+	/// <summary>
+	/// For a client channel, this method will be called internally by the session when the server has rejected this
+	/// channel opening.
+	/// </summary>
+	/// <param name="buffer">
+	/// Incoming <see cref="Buffer"/> that triggered the call. Note: the buffer's read position is
+	///                     exactly after the information that read to this call was decoded
+	/// </param>
+	/// <exception cref="System.IO.IOException">If failed to handle the success</exception>
 	void HandleOpenFailure(Buffer buffer);
 
 	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
 		return Channel.ResolveAttribute<T>(this, key);
 	}
 
-	/*
-	 * Attempts to use the channel attribute, if not found then tries the session
-	 *
-	 * @param  <T>     The generic attribute type
-	 * @param  channel The {@link Channel} - ignored if {@code null}
-	 * @param  key     The attribute key - never {@code null}
-	 * @return         Associated value - {@code null} if not found
-	 * @see            #getSession()
-	 * @see            Session#resolveAttribute(Session, AttributeRepository.AttributeKey)
-	 */
+	/// <summary>Attempts to use the channel attribute, if not found then tries the session</summary>
+	/// <typeparam name="T">The generic attribute type</typeparam>
+	/// <param name="channel">The <see cref="Channel"/> - ignored if <c>null</c></param>
+	/// <param name="key">The attribute key - never <c>null</c></param>
+	/// <returns>Associated value - <c>null</c> if not found</returns>
+	/// <seealso cref="global::SshdSharp.Common.Session.SessionHolder{S}.Session"/>
+	/// <seealso cref="global::SshdSharp.Common.Session.Session.ResolveAttribute"/>
 	public static T ResolveAttribute<T>(Channel channel, AttributeRepository.AttributeKey<T> key) {
 		Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key");
 		if (channel == null) {
@@ -225,16 +185,17 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 		return (value != null) ? value : global::SshdSharp.Common.Session.Session.ResolveAttribute<T>(channel.Session, key);
 	}
 
-	/*
-	 * Encode and send the given buffer. <B>Note:</B> for session packets the buffer has to have 5 bytes free at the
-	 * beginning to allow the encoding to take place. Also, the write position of the buffer has to be set to the
-	 * position of the last byte to write.
-	 *
-	 * @param  buffer      the buffer to encode and send. <B>NOTE:</B> the buffer must not be touched until the returned
-	 *                     write future is completed.
-	 * @return             An {@code IoWriteFuture} that can be used to check when the packet has actually been sent
-	 * @throws IOException if an error occurred when encoding or sending the packet
-	 */
+	/// <summary>
+	/// Encode and send the given buffer. Note: for session packets the buffer has to have 5 bytes free at the
+	/// beginning to allow the encoding to take place. Also, the write position of the buffer has to be set to the
+	/// position of the last byte to write.
+	/// </summary>
+	/// <param name="buffer">
+	/// the buffer to encode and send. NOTE: the buffer must not be touched until the returned
+	///                     write future is completed.
+	/// </param>
+	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
+	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
 	IoWriteFuture WritePacket(Buffer buffer);
 
 	T AttributeRepository.ResolveAttribute<T>(AttributeRepository.AttributeKey<T> a0) {

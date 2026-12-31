@@ -23,9 +23,6 @@ using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpoin
 using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class ExplicitPortForwardingTracker : PortForwardingTracker, ConnectionEndpointsIndicator {
 	private readonly bool localForwarding;
 

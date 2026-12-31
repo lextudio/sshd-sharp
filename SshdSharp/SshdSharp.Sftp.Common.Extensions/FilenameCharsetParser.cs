@@ -22,18 +22,9 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * Parses the &quot;filename-charset&quot; extension
- *
- * @see    <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16">DRAFT 13 - page-16</A>
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Parses the &quot;filename-charset&quot; extension</summary>
 public class FilenameCharsetParser : AbstractParser<FilenameCharsetParser.FilenameCharset> {
-	/*
-	 * Encapsulates the &quot;filename-charset&quot; extension information
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>Encapsulates the &quot;filename-charset&quot; extension information</summary>
 	public class FilenameCharset {
 		internal string charset;
 

@@ -21,20 +21,15 @@ namespace SshdSharp.Client.Keyverifier;
 using Sharpen;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 
-/*
- * The <code>ServerKeyVerifier</code> is used on the client side to authenticate the key provided by the server.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// The <c>ServerKeyVerifier</c> is used on the client side to authenticate the key provided by the server.
+/// </summary>
 public interface ServerKeyVerifier {
-	/*
-	 * Verify that the server key provided is really the one of the host.
-	 *
-	 * @param  clientSession the current {@link ClientSession}
-	 * @param  remoteAddress the host's {@link SocketAddress}
-	 * @param  serverKey     the presented server {@link PublicKey}
-	 * @return               <code>true</code> if the key is accepted for the host
-	 */
+	/// <summary>Verify that the server key provided is really the one of the host.</summary>
+	/// <param name="clientSession">the current <see cref="ClientSession"/></param>
+	/// <param name="remoteAddress">the host's <c>SocketAddress</c></param>
+	/// <param name="serverKey">the presented server <c>PublicKey</c></param>
+	/// <returns><c>true</c> if the key is accepted for the host</returns>
 	bool VerifyServerKey(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey);
 }
 

@@ -48,21 +48,15 @@ using SshChannelInvalidPacketException = SshdSharp.Common.Channel.Exception.SshC
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Provides common client/server channel functionality
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides common client/server channel functionality</summary>
 public abstract class AbstractChannel : AbstractInnerCloseable, Channel, ExecutorServiceCarrier {
-	/*
-	 * Default growth factor function used to resize response buffers
-	 */
+	/// <summary>Default growth factor function used to resize response buffers</summary>
 	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
 
-	/*
-	 * A default {@link PacketValidator} that enforces that the packet size is not greater than the maximum packet size
-	 * of the channel's local window.
-	 */
+	/// <summary>
+	/// A default <see cref="AbstractChannel.PacketValidator"/> that enforces that the packet size is not greater than the maximum packet size
+	/// of the channel's local window.
+	/// </summary>
 	// Plus 4 because there seems to be some confusion about whether or not the maximum packet size for a channel
 	// includes the packet length field itself.
 	public static readonly AbstractChannel.PacketValidator DEFAULT_PACKET_VALIDATOR = new AbstractChannel.PacketValidatorLambda((packetSize, maxPacketSize, extendedData) => packetSize <= maxPacketSize + 4);
@@ -93,13 +87,12 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	protected internal readonly AtomicBoolean eofReceived = new AtomicBoolean(false);
 
-	/*
-	 * Obsolete and unused; present only for API backwards compatibility. Use {@link #isEofSent()} to determine whether
-	 * EOF is already sent on this channel, and {@link #sendEof()} to send EOF. The latter will return {@code null} if
-	 * EOF already was sent.
-	 *
-	 * @deprecated since 2.10.1
-	 */
+	/// <summary>
+	/// Obsolete and unused; present only for API backwards compatibility. Use <see cref="AbstractChannel.IsEofSent"/> to determine whether
+	/// EOF is already sent on this channel, and <see cref="AbstractChannel.SendEof"/> to send EOF. The latter will return <c>null</c> if
+	/// EOF already was sent.
+	/// </summary>
+	/// <remarks>Deprecated. since 2.10.1</remarks>
 	protected internal readonly AtomicBoolean eofSent = new AtomicBoolean(false);
 
 	protected internal readonly AtomicBoolean unregisterSignaled = new AtomicBoolean(false);
@@ -110,9 +103,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	protected internal readonly DefaultCloseFuture gracefulFuture;
 
-	/*
-	 * Channel events listener
-	 */
+	/// <summary>Channel events listener</summary>
 	protected internal readonly Collection<ChannelListener> channelListeners = new CopyOnWriteArraySet<ChannelListener>();
 
 	protected internal readonly ChannelListener channelListenerProxy;
@@ -140,9 +131,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	private AbstractChannel.PacketValidator packetValidator = DEFAULT_PACKET_VALIDATOR;
 
-	/*
-	 * A {@link Map} of sent requests - key = request name, value = timestamp when request was sent.
-	 */
+	/// <summary>A <c>Map</c> of sent requests - key = request name, value = timestamp when request was sent.</summary>
 	private readonly Map<string, Date> pendingRequests = new ConcurrentHashMap<string, Date>();
 
 	private readonly Map<string, object> properties = new ConcurrentHashMap<string, object>();
@@ -216,16 +205,15 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		return manager.ResolveChannelStreamWriterResolver();
 	}
 
-	/*
-	 * Add a channel request to the tracked pending ones if reply is expected
-	 *
-	 * @param  request                  The request type
-	 * @param  wantReply                {@code true} if reply is expected
-	 * @return                          The allocated {@link Date} timestamp - {@code null} if no reply is expected (in
-	 *                                  which case the request is not tracked)
-	 * @throws IllegalArgumentException If the request is already being tracked
-	 * @see                             #removePendingRequest(String)
-	 */
+	/// <summary>Add a channel request to the tracked pending ones if reply is expected</summary>
+	/// <param name="request">The request type</param>
+	/// <param name="wantReply"><c>true</c> if reply is expected</param>
+	/// <returns>
+	/// The allocated <c>Date</c> timestamp - <c>null</c> if no reply is expected (in
+	///                                  which case the request is not tracked)
+	/// </returns>
+	/// <exception cref="System.ArgumentException">If the request is already being tracked</exception>
+	/// <seealso cref="AbstractChannel.RemovePendingRequest"/>
 	protected internal virtual Date AddPendingRequest(string request, bool wantReply) {
 		if (!wantReply) {
 			return null;
@@ -239,14 +227,13 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		return pending;
 	}
 
-	/*
-	 * Removes a channel request from the tracked ones
-	 *
-	 * @param  request The request type
-	 * @return         The allocated {@link Date} timestamp - {@code null} if the specified request type is not being
-	 *                 tracked or has not been added to the tracked ones to begin with
-	 * @see            #addPendingRequest(String, boolean)
-	 */
+	/// <summary>Removes a channel request from the tracked ones</summary>
+	/// <param name="request">The request type</param>
+	/// <returns>
+	/// The allocated <c>Date</c> timestamp - <c>null</c> if the specified request type is not being
+	///                 tracked or has not been added to the tracked ones to begin with
+	/// </returns>
+	/// <seealso cref="AbstractChannel.AddPendingRequest"/>
 	protected internal virtual Date RemovePendingRequest(string request) {
 		Date pending = pendingRequests.Remove(request);
 		if (log.IsDebugEnabled()) {
@@ -290,15 +277,12 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		HandleUnknownChannelRequest(req, wantReply, buffer);
 	}
 
-	/*
-	 * Called when none of the register request handlers reported handling the request
-	 *
-	 * @param  req         The request type
-	 * @param  wantReply   Whether reply is requested
-	 * @param  buffer      The {@link Buffer} containing extra request-specific data
-	 * @throws IOException If failed to send the response (if needed)
-	 * @see                #handleInternalRequest(String, boolean, Buffer)
-	 */
+	/// <summary>Called when none of the register request handlers reported handling the request</summary>
+	/// <param name="req">The request type</param>
+	/// <param name="wantReply">Whether reply is requested</param>
+	/// <param name="buffer">The <see cref="Buffer"/> containing extra request-specific data</param>
+	/// <exception cref="System.IO.IOException">If failed to send the response (if needed)</exception>
+	/// <seealso cref="AbstractChannel.HandleInternalRequest"/>
 	protected internal virtual void HandleUnknownChannelRequest(string req, bool wantReply, Buffer buffer) {
 		RequestHandler.Result r = HandleInternalRequest(req, wantReply, buffer);
 		if ((r == null) || RequestHandler.Result.Unsupported.Equals(r)) {
@@ -310,17 +294,18 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	/*
-	 * Called by {@link #handleUnknownChannelRequest(String, boolean, Buffer)} in order to allow channel request
-	 * handling if none of the registered handlers processed the request - last chance.
-	 *
-	 * @param  req         The request type
-	 * @param  wantReply   Whether reply is requested
-	 * @param  buffer      The {@link Buffer} containing extra request-specific data
-	 * @return             The handling result - if {@code null} or {@code Unsupported} and reply is required then a
-	 *                     failure message will be sent
-	 * @throws IOException If failed to process the request internally
-	 */
+	/// <summary>
+	/// Called by <see cref="AbstractChannel.HandleUnknownChannelRequest"/> in order to allow channel request
+	/// handling if none of the registered handlers processed the request - last chance.
+	/// </summary>
+	/// <param name="req">The request type</param>
+	/// <param name="wantReply">Whether reply is requested</param>
+	/// <param name="buffer">The <see cref="Buffer"/> containing extra request-specific data</param>
+	/// <returns>
+	/// The handling result - if <c>null</c> or <c>Unsupported</c> and reply is required then a
+	///                     failure message will be sent
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to process the request internally</exception>
 	protected internal virtual RequestHandler.Result HandleInternalRequest(string req, bool wantReply, Buffer buffer) {
 		if (req.StartsWithOrdinal("keepalive@") || req.StartsWithOrdinal("keep-alive@")) {
 			if (log.IsDebugEnabled()) {
@@ -817,20 +802,16 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		return len;
 	}
 
-	/*
-	 * Retrieves the currently set {@link PacketValidator}.
-	 *
-	 * @return the validator, never {@code null}
-	 */
+	/// <summary>Retrieves the currently set <see cref="AbstractChannel.PacketValidator"/>.</summary>
+	/// <returns>the validator, never <c>null</c></returns>
 	public virtual AbstractChannel.PacketValidator GetPacketValidator() {
 		return packetValidator;
 	}
 
-	/*
-	 * Sets a {@link PacketValidator}.
-	 *
-	 * @param validator the validator to set, if {@code null} the {@link #DEFAULT_PACKET_VALIDATOR} is set
-	 */
+	/// <summary>Sets a <see cref="AbstractChannel.PacketValidator"/>.</summary>
+	/// <param name="validator">
+	/// the validator to set, if <c>null</c> the <see cref="AbstractChannel.DEFAULT_PACKET_VALIDATOR"/> is set
+	/// </param>
 	public virtual void SetPacketValidator(AbstractChannel.PacketValidator validator) {
 		if (validator == null) {
 			packetValidator = DEFAULT_PACKET_VALIDATOR;
@@ -890,13 +871,14 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		internal readonly AbstractChannel outer_;
 	}
 
-	/*
-	 * Sends {@code SSH_MSG_CHANNEL_EOF} provided not already sent and current channel state allows it.
-	 *
-	 * @return             The {@link IoWriteFuture} of the sent packet - {@code null} if message not sent due to
-	 *                     channel state (or already sent)
-	 * @throws IOException If failed to send the packet
-	 */
+	/// <summary>
+	/// Sends <c>SSH_MSG_CHANNEL_EOF</c> provided not already sent and current channel state allows it.
+	/// </summary>
+	/// <returns>
+	/// The <see cref="IoWriteFuture"/> of the sent packet - <c>null</c> if message not sent due to
+	///                     channel state (or already sent)
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to send the packet</exception>
 	protected internal virtual IoWriteFuture SendEof() {
 		AbstractCloseable.State channelState = state.Get();
 		// OK to send EOF if channel is open or being closed gracefully
@@ -992,19 +974,18 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		return this.GetType().GetSimpleName() + "[id=" + ChannelId + ", recipient=" + Recipient + "]" + "-" + Session;
 	}
 
-	/*
-	 * A {@link PacketValidator} can validate packet lengths. Used for {@link SshConstants#SSH_MSG_CHANNEL_DATA} and
-	 * {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA} messages.
-	 */
+	/// <summary>
+	/// A <see cref="AbstractChannel.PacketValidator"/> can validate packet lengths. Used for <see cref="SshConstants.SSH_MSG_CHANNEL_DATA"/> and
+	/// <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> messages.
+	/// </summary>
 	public interface PacketValidator {
-		/*
-		 * Tells whether a packet received of {@code len} bytes is valid given a channel's {@code maximumPacketSize}.
-		 *
-		 * @param  packetSize        as read from the SSH packet
-		 * @param  maximumPacketSize from the channel's local window
-		 * @param  extendedData      whether it's a {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA} packet
-		 * @return                   {@code true} if the packet is to be considered valid.
-		 */
+		/// <summary>
+		/// Tells whether a packet received of <c>len</c> bytes is valid given a channel's <c>maximumPacketSize</c>.
+		/// </summary>
+		/// <param name="packetSize">as read from the SSH packet</param>
+		/// <param name="maximumPacketSize">from the channel's local window</param>
+		/// <param name="extendedData">whether it's a <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> packet</param>
+		/// <returns><c>true</c> if the packet is to be considered valid.</returns>
 		bool IsValid(long packetSize, long maximumPacketSize, bool extendedData);
 	}
 

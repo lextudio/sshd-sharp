@@ -20,11 +20,9 @@ namespace SshdSharp.Common.Util.Security;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
+using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, SecurityProviderRegistrar {
 	protected internal readonly Map<string, object> props = new TreeMap<string, object>(Strings.CASE_INSENSITIVE_ORDER);
 
@@ -54,21 +52,23 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 		return supportFlag.Value;
 	}
 
-	/*
-	 * Attempts to see if a provider with this name already registered. If not, then uses reflection API in order to
-	 * load and instantiate the specified <tt>providerClassName</tt>
-	 *
-	 * @param  providerClassName             The fully-qualified class name to instantiate if a provider not already
-	 *                                       registered
-	 * @return                               The resolved {@link Provider} instance - <B>Note:</B> the result is
-	 *                                       <U>cached</U> - i.e., successful resolution result will not cause the code
-	 *                                       to re-resolve the provider
-	 * @throws ReflectiveOperationException  If failed to instantiate the provider
-	 * @throws UnsupportedOperationException If registrar not supported
-	 * @see                                  #isSupported()
-	 * @see                                  Security#getProvider(String)
-	 * @see                                  #createProviderInstance(String)
-	 */
+	/// <summary>
+	/// Attempts to see if a provider with this name already registered. If not, then uses reflection API in order to
+	/// load and instantiate the specified <c>providerClassName</c>
+	/// </summary>
+	/// <param name="providerClassName">
+	/// The fully-qualified class name to instantiate if a provider not already
+	///                                       registered
+	/// </param>
+	/// <returns>
+	/// The resolved <c>Provider</c> instance - Note: the result is
+	///                                       cached - i.e., successful resolution result will not cause the code
+	///                                       to re-resolve the provider
+	/// </returns>
+	/// <exception cref="System.NotSupportedException">If registrar not supported</exception>
+	/// <seealso cref="OptionalFeature.IsSupported"/>
+	/// <seealso cref="AbstractSecurityProviderRegistrar.CreateProviderInstance"/>
+	/// <remarks>Throws <c>ReflectiveOperationException</c> If failed to instantiate the provider</remarks>
 	protected internal virtual Provider GetOrCreateProvider(string providerClassName) {
 		if (!IsSupported) {
 			throw new System.NotSupportedException("Provider not supported");

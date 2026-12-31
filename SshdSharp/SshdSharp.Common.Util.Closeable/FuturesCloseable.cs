@@ -21,10 +21,7 @@ namespace SshdSharp.Common.Util.Closeable;
 using Sharpen;
 using SshException = SshdSharp.Common.SshException;
 
-/*
- * @param  <T> Type of future
- * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="T">Type of future</typeparam>
 public class FuturesCloseable<T> : SimpleCloseable where T : global::SshdSharp.Common.Future.SshFuture<T> {
 	internal readonly Iterable<global::SshdSharp.Common.Future.SshFuture<T>> futures;
 

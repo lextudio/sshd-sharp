@@ -26,12 +26,10 @@ using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * A {@link ClientIdentityProvider} that watches a given key file re-loading its contents if it is ever modified,
- * deleted or (re-)created
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// A <see cref="ClientIdentityProvider"/> that watches a given key file re-loading its contents if it is ever modified,
+/// deleted or (re-)created
+/// </summary>
 public class ClientIdentityFileWatcher : ModifiableFileWatcher, ClientIdentityProvider, ClientIdentityLoaderHolder, FilePasswordProviderHolder {
 	private readonly AtomicReference<Iterable<KeyPair>> identitiesHolder = new AtomicReference<Iterable<KeyPair>>(null);
 

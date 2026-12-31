@@ -33,16 +33,16 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using WritePendingException = SshdSharp.Common.Io.WritePendingException;
 
 public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, ChannelHolder {
-	/*
-	 * The future describing the last executed *buffer* write {@link ChannelAsyncOutputStream#writeBuffer(Buffer)}. Used
-	 * for graceful closing.
-	 */
+	/// <summary>
+	/// The future describing the last executed *buffer* write <see cref="ChannelAsyncOutputStream.WriteBuffer"/>. Used
+	/// for graceful closing.
+	/// </summary>
 	protected internal readonly AtomicReference<IoWriteFuture> lastWrite = new AtomicReference<IoWriteFuture>();
 
-	/*
-	 * Encapsulates the state of the current write operation. Access is always under lock (on writeState's monitor), the
-	 * lock is held only shortly and never while writing.
-	 */
+	/// <summary>
+	/// Encapsulates the state of the current write operation. Access is always under lock (on writeState's monitor), the
+	/// lock is held only shortly and never while writing.
+	/// </summary>
 	protected internal readonly ChannelAsyncOutputStream.WriteState writeState = new ChannelAsyncOutputStream.WriteState();
 
 	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
@@ -53,12 +53,14 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 
 	private readonly object packetWriteId;
 
-	/*
-	 * @param channel The {@link Channel} through which the stream is communicating
-	 * @param cmd     Either {@link SshConstants#SSH_MSG_CHANNEL_DATA SSH_MSG_CHANNEL_DATA} or
-	 *                {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA SSH_MSG_CHANNEL_EXTENDED_DATA} indicating the
-	 *                output stream type
-	 */
+	/// <param name="channel">
+	/// The <see cref="global::SshdSharp.Common.Channel.Channel"/> through which the stream is communicating
+	/// </param>
+	/// <param name="cmd">
+	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
+	///                <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the
+	///                output stream type
+	/// </param>
 	public ChannelAsyncOutputStream(global::SshdSharp.Common.Channel.Channel channel, byte cmd) {
 		this.channelInstance = Objects.RequireNonNull<global::SshdSharp.Common.Channel.Channel>(channel, "No channel");
 		this.packetWriter = channelInstance.ResolveChannelStreamWriter(channel, cmd);
@@ -68,25 +70,27 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 
 	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
 
-	/*
-	 * @return Either {@link SshConstants#SSH_MSG_CHANNEL_DATA SSH_MSG_CHANNEL_DATA} or
-	 *         {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA SSH_MSG_CHANNEL_EXTENDED_DATA} indicating the output
-	 *         stream type
-	 */
+	/// <summary>
+	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	///         stream type
+	/// </summary>
+	/// <value>
+	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	///         stream type
+	/// </value>
 	public virtual byte CommandType => cmd;
 
-	/*
-	 * {@inheritDoc}
-	 *
-	 * This write operation is <em>asynchronous</em>: if there is not enough window space, it may keep the write pending
-	 * or write only part of the buffer and keep the rest pending. Concurrent writes are not allowed and will throw a
-	 * {@link WritePendingException}. Any subsequent write <em>must</em> occur only once the returned future is
-	 * fulfilled; for instance triggered via a listener on the returned future. Try to avoid doing a subsequent write
-	 * directly in a future listener, though; doing so may lead to deep chains of nested listener calls with deep stack
-	 * traces, and may ultimately lead to a stack overflow.
-	 *
-	 * @throws WritePendingException if a concurrent write is attempted
-	 */
+	/// <summary>
+	/// This write operation is asynchronous: if there is not enough window space, it may keep the write pending
+	/// or write only part of the buffer and keep the rest pending. Concurrent writes are not allowed and will throw a
+	/// <see cref="WritePendingException"/>. Any subsequent write must occur only once the returned future is
+	/// fulfilled; for instance triggered via a listener on the returned future. Try to avoid doing a subsequent write
+	/// directly in a future listener, though; doing so may lead to deep chains of nested listener calls with deep stack
+	/// traces, and may ultimately lead to a stack overflow.
+	/// </summary>
+	/// <exception cref="WritePendingException">if a concurrent write is attempted</exception>
 	public virtual IoWriteFuture WriteBuffer(Buffer buffer) {
 		if (IsClosing) {
 			throw new System.IO.EndOfStreamException("Closing: " + this);
@@ -252,16 +256,17 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		return AbstractCloseable.State.Immediate.Equals(openState) || AbstractCloseable.State.Closed.Equals(openState);
 	}
 
-	/*
-	 * Try to write as much of the current buffer as possible. If the buffer is larger than the packet size split it in
-	 * packets, writing one after the other by chaining futures. If there is not enough window space, stop writing.
-	 * Writing will be resumed once the window has been enlarged again.
-	 *
-	 * @param  future {@link IoWriteFutureImpl} for the current write
-	 * @param  resume whether being called in response to a remote window adjustment
-	 * @return        {@code null} if all written, or if the rest will be written via a future listener. Otherwise a
-	 *                future for the remaining writes.
-	 */
+	/// <summary>
+	/// Try to write as much of the current buffer as possible. If the buffer is larger than the packet size split it in
+	/// packets, writing one after the other by chaining futures. If there is not enough window space, stop writing.
+	/// Writing will be resumed once the window has been enlarged again.
+	/// </summary>
+	/// <param name="future"><see cref="IoWriteFutureImpl"/> for the current write</param>
+	/// <param name="resume">whether being called in response to a remote window adjustment</param>
+	/// <returns>
+	/// <c>null</c> if all written, or if the rest will be written via a future listener. Otherwise a
+	///                future for the remaining writes.
+	/// </returns>
 	protected internal virtual IoWriteFutureImpl WritePacket(IoWriteFutureImpl future, bool resume) {
 		Buffer buffer = future.Buffer;
 		int stillToSend = buffer.Available();
@@ -415,10 +420,10 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		return this.GetType().GetSimpleName() + "[" + Channel + "] cmd=" + SshConstants.GetCommandMessageName(cmd & 0xFF);
 	}
 
-	/*
-	 * Marker type to avoid repeated buffering in
-	 * {@link ChannelAsyncOutputStream#writePacket(IoWriteFutureImpl, boolean)}.
-	 */
+	/// <summary>
+	/// Marker type to avoid repeated buffering in
+	/// <see cref="ChannelAsyncOutputStream.WritePacket"/>.
+	/// </summary>
 	protected internal class BufferedFuture : IoWriteFutureImpl {
 		protected internal bool waitOnWindow;
 
@@ -426,43 +431,35 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		}
 	}
 
-	/*
-	 * Collects state variables; access is always synchronized on the single instance per stream.
-	 */
+	/// <summary>Collects state variables; access is always synchronized on the single instance per stream.</summary>
 	protected internal class WriteState {
-		/*
-		 * The future describing the current packet write; if {@code null}, there is nothing to write or
-		 * {@link ChannelAsyncOutputStream#writePacket(IoWriteFutureImpl, boolean)} is running.
-		 */
+		/// <summary>
+		/// The future describing the current packet write; if <c>null</c>, there is nothing to write or
+		/// <see cref="ChannelAsyncOutputStream.WritePacket"/> is running.
+		/// </summary>
 		protected internal IoWriteFutureImpl pendingWrite;
 
-		/*
-		 * Flag to throw an exception if non-sequential {@link ChannelAsyncOutputStream#writeBuffer(Buffer)} calls
-		 * should occur.
-		 */
+		/// <summary>
+		/// Flag to throw an exception if non-sequential <see cref="ChannelAsyncOutputStream.WriteBuffer"/> calls
+		/// should occur.
+		/// </summary>
 		protected internal bool writeInProgress;
 
-		/*
-		 * Set to true when there was a remote window expansion while
-		 * {@link ChannelAsyncOutputStream#writePacket(IoWriteFutureImpl, boolean)} was in progress. If set,
-		 * {@link ChannelAsyncOutputStream#doWriteIfPossible(boolean)} will run a
-		 * {@link ChannelAsyncOutputStream#writePacket(IoWriteFutureImpl, boolean)} again.
-		 */
+		/// <summary>
+		/// Set to true when there was a remote window expansion while
+		/// <see cref="ChannelAsyncOutputStream.WritePacket"/> was in progress. If set,
+		/// <see cref="ChannelAsyncOutputStream.DoWriteIfPossible"/> will run a
+		/// <see cref="ChannelAsyncOutputStream.WritePacket"/> again.
+		/// </summary>
 		protected internal bool windowExpanded;
 
-		/*
-		 * A copy of this stream's state as set by the superclass.
-		 */
+		/// <summary>A copy of this stream's state as set by the superclass.</summary>
 		protected internal AbstractCloseable.State openState = AbstractCloseable.State.Opened;
 
-		/*
-		 * Number of bytes to send in total.
-		 */
+		/// <summary>Number of bytes to send in total.</summary>
 		protected internal int totalLength;
 
-		/*
-		 * Number of bytes still to send.
-		 */
+		/// <summary>Number of bytes still to send.</summary>
 		protected internal int toSend;
 
 		protected internal WriteState() {

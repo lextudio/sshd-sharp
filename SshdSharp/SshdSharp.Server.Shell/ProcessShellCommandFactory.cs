@@ -23,11 +23,7 @@ using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using Command = SshdSharp.Server.Command.Command;
 using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 
-/*
- * Executes commands by invoking the underlying shell
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Executes commands by invoking the underlying shell</summary>
 public class ProcessShellCommandFactory : CommandFactory {
 	public const string FACTORY_NAME = "shell-command";
 

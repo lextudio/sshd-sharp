@@ -25,9 +25,6 @@ using ServiceFactory = SshdSharp.Common.ServiceFactory;
 using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractUserAuthServiceFactory : AbstractLoggingBean, ServiceFactory {
 	public const string DEFAULT_NAME = "ssh-userauth";
 

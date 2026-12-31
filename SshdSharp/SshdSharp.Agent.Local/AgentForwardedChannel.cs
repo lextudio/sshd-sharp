@@ -36,14 +36,10 @@ using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class AgentForwardedChannel : AbstractClientChannel {
-	/*
-	 * Time to wait for new incoming messages before checking if the channel is still active
-	 */
+	/// <summary>Time to wait for new incoming messages before checking if the channel is still active</summary>
 	public const string MESSAGE_POLL_FREQUENCY = "agent-fwd-channel-message-poll-time";
 
-	/*
-	 * Default value for {@value #MESSAGE_POLL_FREQUENCY}
-	 */
+	/// <summary>Default value for <c>#MESSAGE_POLL_FREQUENCY</c></summary>
 	public static readonly long DEFAULT_MESSAGE_POLL_FREQUENCY = TimeUnit.MINUTES.ToMillis(2L);
 
 	private readonly Queue<Buffer> messages = new ArrayBlockingQueue<Buffer>(10);

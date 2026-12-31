@@ -20,36 +20,29 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using ServiceFactory = SshdSharp.Common.ServiceFactory;
 using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * Holds the current SSH service for a {@link Session}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Holds the current SSH service for a <see cref="Session"/>.</summary>
 public class CurrentService {
-	/* The session this {@link CurrentService} belongs to. */
+	/// <summary>The session this <see cref="CurrentService"/> belongs to.</summary>
 	protected internal readonly Session session;
 
 	private string currentName;
 
 	private global::SshdSharp.Common.Service currentService;
 
-	/*
-	 * Creates a new {@link CurrentService} instance belonging to the given {@link Session}.
-	 *
-	 * @param session {@link Session} the instance belongs to
-	 */
+	/// <summary>
+	/// Creates a new <see cref="CurrentService"/> instance belonging to the given <see cref="Session"/>.
+	/// </summary>
+	/// <param name="session"><see cref="Session"/> the instance belongs to</param>
 	protected internal CurrentService(Session session) {
 		this.session = Objects.RequireNonNull<Session>(session, "No session given");
 	}
 
-	/*
-	 * Retrieves the name of the current service.
-	 *
-	 * @return the name, or {@code null} if none is set
-	 */
+	/// <summary>Retrieves the name of the current service.</summary>
+	/// <value>the name, or <c>null</c> if none is set</value>
 	public virtual string Name {
 		get {
 			lock (this) {
@@ -58,11 +51,8 @@ public class CurrentService {
 		}
 	}
 
-	/*
-	 * Retrieves the current service.
-	 *
-	 * @return the current service, or {@code null} if none is set
-	 */
+	/// <summary>Retrieves the current service.</summary>
+	/// <value>the current service, or <c>null</c> if none is set</value>
 	public virtual global::SshdSharp.Common.Service Service {
 		get {
 			lock (this) {
@@ -71,13 +61,10 @@ public class CurrentService {
 		}
 	}
 
-	/*
-	 * Sets the current service and its name, and optionally starts the service.
-	 *
-	 * @param service {@link Service} to set
-	 * @param name    Name of the service (the name of the {@link ServiceFactory} that created it)
-	 * @param start   whether to start the service
-	 */
+	/// <summary>Sets the current service and its name, and optionally starts the service.</summary>
+	/// <param name="service"><see cref="global::SshdSharp.Common.Service"/> to set</param>
+	/// <param name="name">Name of the service (the name of the <see cref="ServiceFactory"/> that created it)</param>
+	/// <param name="start">whether to start the service</param>
 	public virtual void Set(global::SshdSharp.Common.Service service, string name, bool start) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No service name specified");
 		Objects.RequireNonNull<global::SshdSharp.Common.Service>(service, "No service specified");
@@ -90,23 +77,18 @@ public class CurrentService {
 		}
 	}
 
-	/*
-	 * Starts the current service.
-	 */
+	/// <summary>Starts the current service.</summary>
 	public virtual void Start() {
 		global::SshdSharp.Common.Service current = Service;
 		ValidateUtils.CheckState(current != null, "No current SSH service; cannot start");
 		current.Start();
 	}
 
-	/*
-	 * Processes a service request.
-	 *
-	 * @param  cmd       the command
-	 * @param  buffer    the data received with the command
-	 * @return           {@code true} if a current service is set, {@code false} if no current service exists
-	 * @throws Exception when the current service fails
-	 */
+	/// <summary>Processes a service request.</summary>
+	/// <param name="cmd">the command</param>
+	/// <param name="buffer">the data received with the command</param>
+	/// <returns><c>true</c> if a current service is set, <c>false</c> if no current service exists</returns>
+	/// <exception cref="System.Exception">when the current service fails</exception>
 	public virtual bool Process(int cmd, Buffer buffer) {
 		global::SshdSharp.Common.Service current = Service;
 		if (current != null) {

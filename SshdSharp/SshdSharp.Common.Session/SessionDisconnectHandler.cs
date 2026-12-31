@@ -20,114 +20,109 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
 using Service = SshdSharp.Common.Service;
 using TimeoutIndicator = SshdSharp.Common.Session.Helpers.TimeoutIndicator;
 
-/*
- * Invoked when the internal session code decides it should disconnect a session due to some consideration. Usually
- * allows intervening in the decision and even canceling it.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Invoked when the internal session code decides it should disconnect a session due to some consideration. Usually
+/// allows intervening in the decision and even canceling it.
+/// </summary>
 public interface SessionDisconnectHandler {
-	/*
-	 * Invoked when an internal timeout has expired (e.g., authentication, idle).
-	 *
-	 * @param  session       The session whose timeout has expired
-	 * @param  timeoutStatus The expired timeout
-	 * @return               {@code true} if expired timeout should be reset (i.e., no disconnect). If {@code false}
-	 *                       then session will disconnect due to the expired timeout
-	 * @throws IOException   If failed to handle the event
-	 */
+	/// <summary>Invoked when an internal timeout has expired (e.g., authentication, idle).</summary>
+	/// <param name="session">The session whose timeout has expired</param>
+	/// <param name="timeoutStatus">The expired timeout</param>
+	/// <returns>
+	/// <c>true</c> if expired timeout should be reset (i.e., no disconnect). If <c>false</c>
+	///                       then session will disconnect due to the expired timeout
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to handle the event</exception>
 	bool HandleTimeoutDisconnectReason(Session session, TimeoutIndicator timeoutStatus) {
 		return false;
 	}
 
-	/*
-	 * Called to inform that the maximum allowed concurrent sessions threshold has been exceeded. <B>Note:</B> when
-	 * handler is invoked the session is not yet marked as having been authenticated, nor has the authentication success
-	 * been acknowledged to the peer.
-	 *
-	 * @param  session             The session that caused the excess
-	 * @param  service             The {@link Service} instance through which the request was received
-	 * @param  username            The authenticated username that is associated with the session.
-	 * @param  currentSessionCount The current sessions count
-	 * @param  maxSessionCount     The maximum allowed sessions count
-	 * @return                     {@code true} if accept the exceeding session regardless of the threshold. If
-	 *                             {@code false} then exceeding session will be disconnected
-	 * @throws IOException         If failed to handle the event, <B>Note:</B> choosing to ignore this disconnect reason
-	 *                             does not reset the current concurrent sessions counter in any way - i.e., the handler
-	 *                             will be re-invoked every time the threshold is exceeded.
-	 * @see                        CoreModuleProperties#MAX_CONCURRENT_SESSIONS
-	 */
+	/// <summary>
+	/// Called to inform that the maximum allowed concurrent sessions threshold has been exceeded. Note: when
+	/// handler is invoked the session is not yet marked as having been authenticated, nor has the authentication success
+	/// been acknowledged to the peer.
+	/// </summary>
+	/// <param name="session">The session that caused the excess</param>
+	/// <param name="service">The <see cref="Service"/> instance through which the request was received</param>
+	/// <param name="username">The authenticated username that is associated with the session.</param>
+	/// <param name="currentSessionCount">The current sessions count</param>
+	/// <param name="maxSessionCount">The maximum allowed sessions count</param>
+	/// <returns>
+	/// <c>true</c> if accept the exceeding session regardless of the threshold. If
+	///                             <c>false</c> then exceeding session will be disconnected
+	/// </returns>
+	/// <exception cref="System.IO.IOException">
+	/// If failed to handle the event, Note: choosing to ignore this disconnect reason
+	///                             does not reset the current concurrent sessions counter in any way - i.e., the handler
+	///                             will be re-invoked every time the threshold is exceeded.
+	/// </exception>
+	/// <seealso cref="CoreModuleProperties.MAX_CONCURRENT_SESSIONS"/>
 	bool HandleSessionsCountDisconnectReason(Session session, Service service, string username, int currentSessionCount, int maxSessionCount) {
 		return false;
 	}
 
-	/*
-	 * Invoked when a request has been made related to an unknown SSH service as described in
-	 * <A HREF="https://tools.ietf.org/html/rfc4253#section-10">RFC 4253 - section 10</A>.
-	 *
-	 * @param  session     The session through which the command was received
-	 * @param  cmd         The service related command
-	 * @param  serviceName The service name
-	 * @param  buffer      Any extra data received in the packet containing the request
-	 * @return             {@code true} if disregard the request (e.g., the handler handled it)
-	 * @throws IOException If failed to handle the request
-	 */
+	/// <summary>
+	/// Invoked when a request has been made related to an unknown SSH service as described in
+	/// RFC 4253 - section 10.
+	/// </summary>
+	/// <param name="session">The session through which the command was received</param>
+	/// <param name="cmd">The service related command</param>
+	/// <param name="serviceName">The service name</param>
+	/// <param name="buffer">Any extra data received in the packet containing the request</param>
+	/// <returns><c>true</c> if disregard the request (e.g., the handler handled it)</returns>
+	/// <exception cref="System.IO.IOException">If failed to handle the request</exception>
 	bool HandleUnsupportedServiceDisconnectReason(Session session, int cmd, string serviceName, Buffer buffer) {
 		return false;
 	}
 
-	/*
-	 * Invoked if the number of authentication attempts exceeded the maximum allowed
-	 *
-	 * @param  session          The session being authenticated
-	 * @param  service          The {@link Service} instance through which the request was received
-	 * @param  serviceName      The authentication service name
-	 * @param  method           The authentication method name
-	 * @param  user             The authentication username
-	 * @param  currentAuthCount The authentication attempt count
-	 * @param  maxAuthCount     The maximum allowed attempts
-	 * @return                  {@code true} if OK to ignore the exceeded attempt count and allow more attempts.
-	 *                          <B>Note:</B> choosing to ignore this disconnect reason does not reset the current count
-	 *                          - i.e., it will be re-invoked on the next attempt.
-	 * @throws IOException      If failed to handle the event
-	 */
+	/// <summary>Invoked if the number of authentication attempts exceeded the maximum allowed</summary>
+	/// <param name="session">The session being authenticated</param>
+	/// <param name="service">The <see cref="Service"/> instance through which the request was received</param>
+	/// <param name="serviceName">The authentication service name</param>
+	/// <param name="method">The authentication method name</param>
+	/// <param name="user">The authentication username</param>
+	/// <param name="currentAuthCount">The authentication attempt count</param>
+	/// <param name="maxAuthCount">The maximum allowed attempts</param>
+	/// <returns>
+	/// <c>true</c> if OK to ignore the exceeded attempt count and allow more attempts.
+	///                          Note: choosing to ignore this disconnect reason does not reset the current count
+	///                          - i.e., it will be re-invoked on the next attempt.
+	/// </returns>
+	/// <exception cref="System.IO.IOException">If failed to handle the event</exception>
 	bool HandleAuthCountDisconnectReason(Session session, Service service, string serviceName, string method, string user, int currentAuthCount, int maxAuthCount) {
 		return false;
 	}
 
-	/*
-	 * Invoked if the authentication parameters changed in mid-authentication process.
-	 *
-	 * @param  session     The session being authenticated
-	 * @param  service     The {@link Service} instance through which the request was received
-	 * @param  authUser    The original username being authenticated
-	 * @param  username    The requested username
-	 * @param  authService The original authentication service name
-	 * @param  serviceName The requested service name
-	 * @return             {@code true} if OK to ignore the change
-	 * @throws IOException If failed to handle the event
-	 */
+	/// <summary>Invoked if the authentication parameters changed in mid-authentication process.</summary>
+	/// <param name="session">The session being authenticated</param>
+	/// <param name="service">The <see cref="Service"/> instance through which the request was received</param>
+	/// <param name="authUser">The original username being authenticated</param>
+	/// <param name="username">The requested username</param>
+	/// <param name="authService">The original authentication service name</param>
+	/// <param name="serviceName">The requested service name</param>
+	/// <returns><c>true</c> if OK to ignore the change</returns>
+	/// <exception cref="System.IO.IOException">If failed to handle the event</exception>
 	bool HandleAuthParamsDisconnectReason(Session session, Service service, string authUser, string username, string authService, string serviceName) {
 		return false;
 	}
 
-	/*
-	 * Invoked if after KEX negotiation parameters resolved one of the options violates some internal constraint (e.g.,
-	 * cannot negotiate a value, or <A HREF="https://tools.ietf.org/html/rfc8308#section-2.2">RFC 8308 - section
-	 * 2.2</A>).
-	 *
-	 * @param  session         The session where the violation occurred
-	 * @param  c2sOptions      The client options
-	 * @param  s2cOptions      The server options
-	 * @param  negotiatedGuess The negotiated KEX options
-	 * @param  option          The violating {@link KexProposalOption}
-	 * @return                 {@code true} if disregard the violation - if {@code false} then session will disconnect
-	 * @throws IOException     if attempted to exchange some packets to fix the situation
-	 */
+	/// <summary>
+	/// Invoked if after KEX negotiation parameters resolved one of the options violates some internal constraint (e.g.,
+	/// cannot negotiate a value, or RFC 8308 - section
+	/// 2.2).
+	/// </summary>
+	/// <param name="session">The session where the violation occurred</param>
+	/// <param name="c2sOptions">The client options</param>
+	/// <param name="s2cOptions">The server options</param>
+	/// <param name="negotiatedGuess">The negotiated KEX options</param>
+	/// <param name="option">The violating <see cref="KexProposalOption"/></param>
+	/// <returns><c>true</c> if disregard the violation - if <c>false</c> then session will disconnect</returns>
+	/// <exception cref="System.IO.IOException">if attempted to exchange some packets to fix the situation</exception>
 	bool HandleKexDisconnectReason(Session session, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, KexProposalOption option) {
 		if (KexProposalOption.S2CLANG.Equals(option) || KexProposalOption.C2SLANG.Equals(option)) {
 			return true;

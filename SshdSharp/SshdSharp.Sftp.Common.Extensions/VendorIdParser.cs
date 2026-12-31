@@ -23,17 +23,12 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public class VendorIdParser : AbstractParser<VendorIdParser.VendorId> {
-	/*
-	 * The &quot;vendor-id&quot; information as per
-	 * <A HREF="http://tools.ietf.org/wg/secsh/draft-ietf-secsh-filexfer/draft-ietf-secsh-filexfer-09.txt">DRAFT 09 -
-	 * section 4.4</A>
-	 *
-	 * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
-	 */
+	/// <summary>
+	/// The &quot;vendor-id&quot; information as per
+	/// DRAFT 09 -
+	/// section 4.4
+	/// </summary>
 	public class VendorId {
 		// CHECKSTYLE:OFF
 		public string vendorName;

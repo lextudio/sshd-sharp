@@ -24,45 +24,36 @@ using ServerChannelSessionHolder = SshdSharp.Server.Channel.ServerChannelSession
 using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 
-/*
- * This shell have inverted streams, such as the one obtained when launching a new {@link Process} from java. This
- * interface is meant to be used with {@link InvertedShellWrapper} class as an implementation of
- * {@link org.apache.sshd.common.Factory}.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// This shell have inverted streams, such as the one obtained when launching a new <c>Process</c> from java. This
+/// interface is meant to be used with <see cref="InvertedShellWrapper"/> class as an implementation of
+/// <see cref="global::SshdSharp.Common.Factory{T}"/>.
+/// </summary>
 public interface InvertedShell : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>, ServerSessionHolder, ServerChannelSessionHolder, CommandLifecycle, ServerSessionAware {
 	global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
 
-	/*
-	 * Returns the output stream used to feed the shell. This method is called after the shell has been started.
-	 *
-	 * @return The {@link OutputStream} used to feed the shell
-	 */
+	/// <summary>
+	/// Returns the output stream used to feed the shell. This method is called after the shell has been started.
+	/// </summary>
+	/// <value>The <c>OutputStream</c> used to feed the shell</value>
 	global::Sharpen.OutputStream InputStream { get; }
 
-	/*
-	 * @return The {@link InputStream} representing the output stream of the shell
-	 */
+	/// <summary>The <c>InputStream</c> representing the output stream of the shell</summary>
+	/// <value>The <c>InputStream</c> representing the output stream of the shell</value>
 	global::Sharpen.InputStream OutputStream { get; }
 
-	/*
-	 * @return The {@link InputStream} representing the error stream of the shell
-	 */
+	/// <summary>The <c>InputStream</c> representing the error stream of the shell</summary>
+	/// <value>The <c>InputStream</c> representing the error stream of the shell</value>
 	global::Sharpen.InputStream ErrorStream { get; }
 
-	/*
-	 * Check if the underlying shell is still alive
-	 *
-	 * @return {@code true} if alive
-	 */
+	/// <summary>Check if the underlying shell is still alive</summary>
+	/// <value><c>true</c> if alive</value>
 	bool IsAlive { get; }
 
-	/*
-	 * Retrieve the exit value of the shell. This method must only be called when the shell is not alive anymore.
-	 *
-	 * @return the exit value of the shell
-	 */
+	/// <summary>
+	/// Retrieve the exit value of the shell. This method must only be called when the shell is not alive anymore.
+	/// </summary>
+	/// <returns>the exit value of the shell</returns>
 	int ExitValue();
 
 	global::SshdSharp.Server.Session.ServerSession global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>.Session => Session;

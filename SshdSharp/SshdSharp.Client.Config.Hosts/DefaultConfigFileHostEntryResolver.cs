@@ -21,25 +21,21 @@ namespace SshdSharp.Client.Config.Hosts;
 using Sharpen;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 
-/*
- * Monitors the {@code ~/.ssh/config} file of the user currently running the client, re-loading it if necessary. It also
- * (optionally) enforces the same permissions regime as {@code OpenSSH}
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>
+/// Monitors the <c>~/.ssh/config</c> file of the user currently running the client, re-loading it if necessary. It also
+/// (optionally) enforces the same permissions regime as <c>OpenSSH</c>
+/// </summary>
 public class DefaultConfigFileHostEntryResolver : ConfigFileHostEntryResolver {
-	/*
-	 * The default instance that enforces the same permissions regime as {@code OpenSSH}
-	 */
+	/// <summary>The default instance that enforces the same permissions regime as <c>OpenSSH</c></summary>
 	public static readonly DefaultConfigFileHostEntryResolver INSTANCE = new DefaultConfigFileHostEntryResolver(true);
 
 	private readonly bool strict;
 
-	/*
-	 * @param strict If {@code true} then makes sure that the containing folder has 0700 access and the file 0644.
-	 *               <B>Note:</B> for <I>Windows</I> it does not check these permissions
-	 * @see          #validateStrictConfigFilePermissions(Path, LinkOption...)
-	 */
+	/// <param name="strict">
+	/// If <c>true</c> then makes sure that the containing folder has 0700 access and the file 0644.
+	///               Note: for Windows it does not check these permissions
+	/// </param>
+	/// <seealso cref="ModifiableFileWatcher.ValidateStrictConfigFilePermissions"/>
 	public DefaultConfigFileHostEntryResolver(bool strict) : this(HostConfigEntry.GetDefaultHostConfigFile(), strict) {
 	}
 
@@ -47,11 +43,15 @@ public class DefaultConfigFileHostEntryResolver : ConfigFileHostEntryResolver {
 		this.strict = strict;
 	}
 
-	/*
-	 * @return If {@code true} then makes sure that the containing folder has 0700 access and the file 0644.
-	 *         <B>Note:</B> for <I>Windows</I> it does not check these permissions
-	 * @see    #validateStrictConfigFilePermissions(Path, LinkOption...)
-	 */
+	/// <summary>
+	/// If <c>true</c> then makes sure that the containing folder has 0700 access and the file 0644.
+	///         Note: for Windows it does not check these permissions
+	/// </summary>
+	/// <value>
+	/// If <c>true</c> then makes sure that the containing folder has 0700 access and the file 0644.
+	///         Note: for Windows it does not check these permissions
+	/// </value>
+	/// <seealso cref="ModifiableFileWatcher.ValidateStrictConfigFilePermissions"/>
 	public bool IsStrict => strict;
 
 	protected internal override List<HostConfigEntry> ReloadHostConfigEntries(global::Sharpen.Path path, string host, int port, string username, string proxyJump) {

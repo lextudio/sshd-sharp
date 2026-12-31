@@ -28,11 +28,7 @@ using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/*
- * Provides a basic useful skeleton for {@link Command} executions
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>Provides a basic useful skeleton for <see cref="Command"/> executions</summary>
 public abstract class AbstractCommandSupport : AbstractLoggingBean, global::SshdSharp.Server.Command.Command, Runnable, ExecutorServiceCarrier, ServerSessionAware, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>, ServerSessionHolder {
 	protected internal volatile Thread cmdRunner;
 

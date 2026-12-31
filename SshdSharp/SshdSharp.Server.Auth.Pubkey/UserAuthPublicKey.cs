@@ -37,11 +37,7 @@ using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesM
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * TODO Add javadoc
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>TODO Add javadoc</summary>
 public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 	public const string NAME = "publickey";
 

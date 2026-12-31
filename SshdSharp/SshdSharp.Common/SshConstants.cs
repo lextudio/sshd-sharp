@@ -22,15 +22,11 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 
-/*
- * This interface defines constants for the SSH protocol.
- *
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <summary>This interface defines constants for the SSH protocol.</summary>
 public sealed class SshConstants {
 	public const int DEFAULT_PORT = 22;
 
-	/* Converts non-positive port value to {@value #DEFAULT_PORT} */
+	/// <summary>Converts non-positive port value to <c>#DEFAULT_PORT</c></summary>
 	public static readonly IntUnaryOperator TO_EFFECTIVE_PORT = new IntUnaryOperatorLambda((port) => (port > 0) ? port : DEFAULT_PORT);
 
 	//
@@ -193,19 +189,15 @@ public sealed class SshConstants {
 		}
 	}
 
-	/*
-	 * @param  cmd The command value
-	 * @return     {@code true} if this value is used by several <U>different</U> messages
-	 * @see        #getAmbiguousOpcodes()
-	 */
+	/// <param name="cmd">The command value</param>
+	/// <returns><c>true</c> if this value is used by several different messages</returns>
+	/// <seealso cref="SshConstants.GetAmbiguousOpcodes"/>
 	public static bool IsAmbiguousOpcode(int cmd) {
 		Collection<int?> ambiguousOpcodes = GetAmbiguousOpcodes();
 		return ambiguousOpcodes.Contains(cmd);
 	}
 
-	/*
-	 * @return A {@link Set} of opcodes that are used by several <U>different</U> messages
-	 */
+	/// <returns>A <c>Set</c> of opcodes that are used by several different messages</returns>
 	public static Set<int?> GetAmbiguousOpcodes() {
 		return SshConstants.LazyAmbiguousOpcodesHolder.AMBIGUOUS_OPCODES;
 	}
@@ -229,13 +221,12 @@ public sealed class SshConstants {
 		}
 	}
 
-	/*
-	 * Converts a command value to a user-friendly name
-	 *
-	 * @param  cmd The command value
-	 * @return     The user-friendly name - if not one of the defined {@code SSH_MSG_XXX} values then returns the string
-	 *             representation of the command's value
-	 */
+	/// <summary>Converts a command value to a user-friendly name</summary>
+	/// <param name="cmd">The command value</param>
+	/// <returns>
+	/// The user-friendly name - if not one of the defined <c>SSH_MSG_XXX</c> values then returns the string
+	///             representation of the command's value
+	/// </returns>
 	public static string GetCommandMessageName(int cmd) {
 		string name = SshConstants.LazyMessagesMapHolder.MESSAGES_MAP.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
@@ -254,13 +245,12 @@ public sealed class SshConstants {
 		}
 	}
 
-	/*
-	 * Converts a disconnect reason value to a user-friendly name
-	 *
-	 * @param  reason The disconnect reason value
-	 * @return        The user-friendly name - if not one of the defined {@code SSH2_DISCONNECT_} values then returns
-	 *                the string representation of the reason's value
-	 */
+	/// <summary>Converts a disconnect reason value to a user-friendly name</summary>
+	/// <param name="reason">The disconnect reason value</param>
+	/// <returns>
+	/// The user-friendly name - if not one of the defined <c>SSH2_DISCONNECT_</c> values then returns
+	///                the string representation of the reason's value
+	/// </returns>
 	public static string GetDisconnectReasonName(int reason) {
 		string name = SshConstants.LazyReasonsMapHolder.REASONS_MAP.Get(reason);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
@@ -279,13 +269,12 @@ public sealed class SshConstants {
 		}
 	}
 
-	/*
-	 * Converts an open error value to a user-friendly name
-	 *
-	 * @param  code The open error value
-	 * @return      The user-friendly name - if not one of the defined {@code SSH_OPEN_} values then returns the string
-	 *              representation of the reason's value
-	 */
+	/// <summary>Converts an open error value to a user-friendly name</summary>
+	/// <param name="code">The open error value</param>
+	/// <returns>
+	/// The user-friendly name - if not one of the defined <c>SSH_OPEN_</c> values then returns the string
+	///              representation of the reason's value
+	/// </returns>
 	public static string GetOpenErrorCodeName(int code) {
 		string name = SshConstants.LazyOpenCodesMapHolder.OPEN_CODES_MAP.Get(code);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {

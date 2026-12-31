@@ -22,9 +22,6 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public interface KeyIdentityProvider {
 	internal sealed class KeyIdentityProvider_1 : KeyIdentityProvider {
 		internal KeyIdentityProvider_1() {
@@ -39,47 +36,44 @@ public interface KeyIdentityProvider {
 		}
 	}
 
-	/*
-	 * An &quot;empty&quot; implementation of {@link KeyIdentityProvider} that returns an empty group of key pairs
-	 */
+	/// <summary>
+	/// An &quot;empty&quot; implementation of <see cref="KeyIdentityProvider"/> that returns an empty group of key pairs
+	/// </summary>
 	public static readonly KeyIdentityProvider EMPTY_KEYS_PROVIDER = new KeyIdentityProvider_1();
 
-	/*
-	 * Load available keys.
-	 *
-	 * @param  session                  The {@link SessionContext} for invoking this load command - may be {@code null}
-	 *                                  if not invoked within a session context (e.g., offline tool or session unknown).
-	 * @throws IOException              If failed to read/parse the keys data
-	 * @throws GeneralSecurityException If failed to generate the keys
-	 * @return                          an {@link Iterable} instance of available keys - ignored if {@code null}
-	 */
+	/// <summary>Load available keys.</summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
+	/// <returns>an <c>Iterable</c> instance of available keys - ignored if <c>null</c></returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
 	Iterable<KeyPair> LoadKeys(SessionContext session);
 
-	/*
-	 * @param  provider The {@link KeyIdentityProvider} instance to verify
-	 * @return          {@code true} if instance is {@code null} or the {@link #EMPTY_KEYS_PROVIDER}
-	 */
+	/// <param name="provider">The <see cref="KeyIdentityProvider"/> instance to verify</param>
+	/// <returns>
+	/// <c>true</c> if instance is <c>null</c> or the <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>
+	/// </returns>
 	public static bool IsEmpty(KeyIdentityProvider provider) {
 		return (provider == null) || global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<KeyIdentityProvider>(provider, KeyIdentityProvider.EMPTY_KEYS_PROVIDER);
 	}
 
-	/*
-	 * <P>
-	 * Creates a &quot;unified&quot; {@link KeyIdentityProvider} out of 2 possible ones as follows:
-	 * </P>
-	 * </BR>
-	 * <UL>
-	 * <LI>If both are {@code null} then return {@code null}.</LI>
-	 * <LI>If either one is {@code null}/{@link #EMPTY_KEYS_PROVIDER empty} then use the non-{@code null} one.</LI>
-	 * <LI>If both are the same instance then use the instance.</U>
-	 * <LI>Otherwise, returns a wrapper that groups both providers.</LI>
-	 * </UL>
-	 *
-	 * @param  identities The registered key pair identities
-	 * @param  keys       The extra available key pairs
-	 * @return            The resolved provider
-	 * @see               #multiProvider(KeyIdentityProvider...)
-	 */
+	/// <summary>
+	/// Creates a &quot;unified&quot; <see cref="KeyIdentityProvider"/> out of 2 possible ones as follows:
+	/// </summary>
+	/// <param name="identities">The registered key pair identities</param>
+	/// <param name="keys">The extra available key pairs</param>
+	/// <returns>The resolved provider</returns>
+	/// <seealso cref="KeyIdentityProvider.MultiProvider"/>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item><description>If both are <c>null</c> then return <c>null</c>.</description></item>
+	/// <item><description>If either one is <c>null</c>/<see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER">empty</see> then use the non-<c>null</c> one.</description></item>
+	/// <item><description>If both are the same instance then use the instance.
+	/// </description></item><item><description>Otherwise, returns a wrapper that groups both providers.</description></item>
+	/// </list>
+	/// </remarks>
 	public static KeyIdentityProvider ResolveKeyIdentityProvider(KeyIdentityProvider identities, KeyIdentityProvider keys) {
 		if (KeyIdentityProvider.IsEmpty(keys) || global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<KeyIdentityProvider>(identities, keys)) {
 			// Prefer EMPTY over null
@@ -93,24 +87,22 @@ public interface KeyIdentityProvider {
 		}
 	}
 
-	/*
-	 * Wraps a group of {@link KeyIdentityProvider} into a single one
-	 *
-	 * @param  providers The providers - ignored if {@code null}/empty (i.e., returns {@link #EMPTY_KEYS_PROVIDER})
-	 * @return           The wrapping provider
-	 * @see              #multiProvider(Collection)
-	 */
+	/// <summary>Wraps a group of <see cref="KeyIdentityProvider"/> into a single one</summary>
+	/// <param name="providers">
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>)
+	/// </param>
+	/// <returns>The wrapping provider</returns>
+	/// <seealso cref="KeyIdentityProvider.MultiProvider"/>
 	public static KeyIdentityProvider MultiProvider(params KeyIdentityProvider[] providers) {
 		return KeyIdentityProvider.MultiProvider(GenericUtils.AsList<KeyIdentityProvider>(providers));
 	}
 
-	/*
-	 * Wraps a group of {@link KeyIdentityProvider} into a single one
-	 *
-	 * @param  providers The providers - ignored if {@code null}/empty (i.e., returns {@link #EMPTY_KEYS_PROVIDER})
-	 * @return           The wrapping provider
-	 * @see              MultiKeyIdentityProvider
-	 */
+	/// <summary>Wraps a group of <see cref="KeyIdentityProvider"/> into a single one</summary>
+	/// <param name="providers">
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>)
+	/// </param>
+	/// <returns>The wrapping provider</returns>
+	/// <seealso cref="MultiKeyIdentityProvider"/>
 	public static KeyIdentityProvider MultiProvider(Collection<KeyIdentityProvider> providers) {
 		int numProviders = GenericUtils.Size(providers);
 		if (numProviders <= 0) {
@@ -143,15 +135,18 @@ public interface KeyIdentityProvider {
 		internal readonly Collection<KeyIdentityProvider> val_providers;
 	}
 
-	/*
-	 * Wraps a group of {@link KeyIdentityProvider} into an {@link Iterable} of {@link KeyPair}s
-	 *
-	 * @param  session   The {@link SessionContext} for invoking this load command - may be {@code null} if not invoked
-	 *                   within a session context (e.g., offline tool or session unknown).
-	 * @param  providers The group of providers - ignored if {@code null}/empty (i.e., returns an empty iterable
-	 *                   instance)
-	 * @return           The wrapping iterable
-	 */
+	/// <summary>
+	/// Wraps a group of <see cref="KeyIdentityProvider"/> into an <c>Iterable</c> of <c>KeyPair</c>s
+	/// </summary>
+	/// <param name="session">
+	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	///                   within a session context (e.g., offline tool or session unknown).
+	/// </param>
+	/// <param name="providers">
+	/// The group of providers - ignored if <c>null</c>/empty (i.e., returns an empty iterable
+	///                   instance)
+	/// </param>
+	/// <returns>The wrapping iterable</returns>
 	public static Iterable<KeyPair> IterableOf(SessionContext session, Collection<KeyIdentityProvider> providers) {
 		int numProviders = GenericUtils.Size(providers);
 		if (numProviders <= 0) {
@@ -174,34 +169,31 @@ public interface KeyIdentityProvider {
 		}
 	}
 
-	/*
-	 * Wraps a group of {@link KeyPair}s into a {@link KeyIdentityProvider}
-	 *
-	 * @param  pairs The key pairs - ignored if {@code null}/empty (i.e., returns {@link #EMPTY_KEYS_PROVIDER}).
-	 * @return       The provider wrapper
-	 */
+	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="KeyIdentityProvider"/></summary>
+	/// <param name="pairs">
+	/// The key pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>).
+	/// </param>
+	/// <returns>The provider wrapper</returns>
 	public static KeyIdentityProvider WrapKeyPairs(params KeyPair[] pairs) {
 		return KeyIdentityProvider.WrapKeyPairs(GenericUtils.AsList<KeyPair>(pairs));
 	}
 
-	/*
-	 * Wraps a group of {@link KeyPair}s into a {@link KeyIdentityProvider}
-	 *
-	 * @param  pairs The key pairs {@link Iterable} - ignored if {@code null} (i.e., returns
-	 *               {@link #EMPTY_KEYS_PROVIDER}).
-	 * @return       The provider wrapper
-	 */
+	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="KeyIdentityProvider"/></summary>
+	/// <param name="pairs">
+	/// The key pairs <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
+	///               <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>).
+	/// </param>
+	/// <returns>The provider wrapper</returns>
 	public static KeyIdentityProvider WrapKeyPairs(Iterable<KeyPair> pairs) {
 		return (pairs == null) ? KeyIdentityProvider.EMPTY_KEYS_PROVIDER : new KeyIdentityProviderLambda((session) => pairs);
 	}
 
-	/*
-	 * Attempts to find the first non-{@code null} {@link KeyPair}
-	 *
-	 * @param  ids The {@link Iterator} - ignored if {@code null} or no next element available
-	 * @return     The first non-{@code null} key pair found in the iterator - {@code null} if all elements exhausted
-	 *             without such an entry
-	 */
+	/// <summary>Attempts to find the first non-<c>null</c> <c>KeyPair</c></summary>
+	/// <param name="ids">The <c>Iterator</c> - ignored if <c>null</c> or no next element available</param>
+	/// <returns>
+	/// The first non-<c>null</c> key pair found in the iterator - <c>null</c> if all elements exhausted
+	///             without such an entry
+	/// </returns>
 	public static KeyPair ExhaustCurrentIdentities(Iterator<KeyPair> ids) {
 		while ((ids != null) && ids.HasNext()) {
 			KeyPair kp = ids.Next();

@@ -22,31 +22,26 @@ using Sharpen;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
-/*
- * @param  <PUB> Type of {@link PublicKey}
- * @param  <PRV> Type of {@link PrivateKey}
- * @author       <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
+/// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
+/// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
 public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
-	/*
-	 * @param  keySize                  Key size in bits
-	 * @return                          A {@link KeyPair} with the specified key size
-	 * @throws GeneralSecurityException if unable to generate the pair
-	 */
+	/// <param name="keySize">Key size in bits</param>
+	/// <returns>A <c>KeyPair</c> with the specified key size</returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> if unable to generate the pair</remarks>
 	KeyPair GenerateKeyPair(int keySize) {
 		global::Sharpen.KeyPairGenerator gen = KeyPairGenerator;
 		gen.Initialize(keySize);
 		return gen.GenerateKeyPair();
 	}
 
-	/*
-	 * @param  kp                       The {@link KeyPair} to be cloned - ignored if {@code null}
-	 * @return                          A cloned pair (or {@code null} if no original pair)
-	 * @throws GeneralSecurityException If failed to clone - e.g., provided key pair does not contain keys of the
-	 *                                  expected type
-	 * @see                             #getPublicKeyType()
-	 * @see                             #getPrivateKeyType()
-	 */
+	/// <param name="kp">The <c>KeyPair</c> to be cloned - ignored if <c>null</c></param>
+	/// <returns>A cloned pair (or <c>null</c> if no original pair)</returns>
+	/// <seealso cref="IdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
+	/// <seealso cref="IdentityResourceLoader{PUB,PRV}.PrivateKeyType"/>
+	/// <remarks>
+	/// Throws <c>GeneralSecurityException</c> If failed to clone - e.g., provided key pair does not contain keys of the
+	///                                  expected type
+	/// </remarks>
 	KeyPair CloneKeyPair(KeyPair kp) {
 		if (kp == null) {
 			return null;
@@ -76,30 +71,24 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 		return new KeyPair(pubCloned, prvCloned);
 	}
 
-	/*
-	 * @param  key                      The {@link PublicKey} to clone - ignored if {@code null}
-	 * @return                          The cloned key (or {@code null} if no original key)
-	 * @throws GeneralSecurityException If failed to clone the key
-	 */
+	/// <param name="key">The <c>PublicKey</c> to clone - ignored if <c>null</c></param>
+	/// <returns>The cloned key (or <c>null</c> if no original key)</returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to clone the key</remarks>
 	PUB ClonePublicKey(PublicKey key);
 
-	/*
-	 * @param  key                      The {@link PrivateKey} to clone - ignored if {@code null}
-	 * @return                          The cloned key (or {@code null} if no original key)
-	 * @throws GeneralSecurityException If failed to clone the key
-	 */
+	/// <param name="key">The <c>PrivateKey</c> to clone - ignored if <c>null</c></param>
+	/// <returns>The cloned key (or <c>null</c> if no original key)</returns>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to clone the key</remarks>
 	PRV ClonePrivateKey(PrivateKey key);
 
-	/*
-	 * @return                          A {@link KeyPairGenerator} suitable for this decoder
-	 * @throws GeneralSecurityException If failed to create the generator
-	 */
+	/// <summary>A <c>KeyPairGenerator</c> suitable for this decoder</summary>
+	/// <value>A <c>KeyPairGenerator</c> suitable for this decoder</value>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to create the generator</remarks>
 	global::Sharpen.KeyPairGenerator KeyPairGenerator { get; }
 
-	/*
-	 * @return                          A {@link KeyFactory} suitable for the specific decoder type
-	 * @throws GeneralSecurityException If failed to create one
-	 */
+	/// <summary>A <c>KeyFactory</c> suitable for the specific decoder type</summary>
+	/// <value>A <c>KeyFactory</c> suitable for the specific decoder type</value>
+	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to create one</remarks>
 	KeyFactory KeyFactoryInstance { get; }
 }
 
@@ -184,18 +173,17 @@ public static class KeyEntryResolver {
 		return KeyEntryResolver.DecodeString(buf, 0, NumberUtils.Length(buf), cs, maxChars);
 	}
 
-	/*
-	 * Decodes a run-length encoded string
-	 *
-	 * @param  buf       The buffer with the data bytes
-	 * @param  offset    The offset in the buffer to decode the string
-	 * @param  available The max. available data starting from the offset
-	 * @param  cs        The {@link Charset} to use to decode the string
-	 * @param  maxChars  Max. allowed characters in string - if more than that is encoded then an
-	 *                   {@link IndexOutOfBoundsException} will be thrown
-	 * @return           The decoded string + the offset of the next byte after it
-	 * @see              #readRLEBytes(byte[], int, int, int)
-	 */
+	/// <summary>Decodes a run-length encoded string</summary>
+	/// <param name="buf">The buffer with the data bytes</param>
+	/// <param name="offset">The offset in the buffer to decode the string</param>
+	/// <param name="available">The max. available data starting from the offset</param>
+	/// <param name="cs">The <c>Charset</c> to use to decode the string</param>
+	/// <param name="maxChars">
+	/// Max. allowed characters in string - if more than that is encoded then an
+	///                   <c>IndexOutOfBoundsException</c> will be thrown
+	/// </param>
+	/// <returns>The decoded string + the offset of the next byte after it</returns>
+	/// <seealso cref="KeyEntryResolver.ReadRLEBytes"/>
 	public static Map.Entry<string, int?> DecodeString(byte[] buf, int offset, int available, Charset cs, int maxChars) {
 		Map.Entry<byte[], int?> result = KeyEntryResolver.ReadRLEBytes(buf, offset, available, maxChars * 4);
 		byte[] bytes = result.GetKey();
@@ -207,16 +195,15 @@ public static class KeyEntryResolver {
 		return KeyEntryResolver.ReadRLEBytes(buf, 0, NumberUtils.Length(buf), maxAllowed);
 	}
 
-	/*
-	 * Decodes a run-length encoded byte array
-	 *
-	 * @param  buf        The buffer with the data bytes
-	 * @param  offset     The offset in the buffer to decode the array
-	 * @param  available  The max. available data starting from the offset
-	 * @param  maxAllowed Max. allowed data in decoded buffer - if more than that is encoded then an
-	 *                    {@link IndexOutOfBoundsException} will be thrown
-	 * @return            The decoded data buffer + the offset of the next byte after it
-	 */
+	/// <summary>Decodes a run-length encoded byte array</summary>
+	/// <param name="buf">The buffer with the data bytes</param>
+	/// <param name="offset">The offset in the buffer to decode the array</param>
+	/// <param name="available">The max. available data starting from the offset</param>
+	/// <param name="maxAllowed">
+	/// Max. allowed data in decoded buffer - if more than that is encoded then an
+	///                    <c>IndexOutOfBoundsException</c> will be thrown
+	/// </param>
+	/// <returns>The decoded data buffer + the offset of the next byte after it</returns>
 	public static Map.Entry<byte[], int?> ReadRLEBytes(byte[] buf, int offset, int available, int maxAllowed) {
 		int len = KeyEntryResolver.DecodeInt(buf, offset, available);
 		if (len > maxAllowed) {

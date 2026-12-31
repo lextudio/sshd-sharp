@@ -27,9 +27,6 @@ using Session = SshdSharp.Common.Session.Session;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/*
- * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
- */
 public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionServiceRequestHandler {
 	private readonly string request;
 
