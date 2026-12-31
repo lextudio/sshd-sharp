@@ -22,7 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The support library, from the checkout beside this one when it is there. -->
-    <PackageReference Include="LeXtudio.Sharpen" Version="1.0.0-preview.2" Condition="!Exists('$(SharpenRoot)')" />
+    <PackageReference Include="LeXtudio.Sharpen" Version="1.0.0-preview.3" Condition="!Exists('$(SharpenRoot)')" />
     <ProjectReference Include="$(SharpenRoot)/Sharpen/Sharpen.csproj" Condition="Exists('$(SharpenRoot)')" />
   </ItemGroup>
 </Project>
