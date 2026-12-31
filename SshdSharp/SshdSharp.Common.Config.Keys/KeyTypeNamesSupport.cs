@@ -22,7 +22,8 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 /// <summary>TODO Add javadoc</summary>
-public interface KeyTypeNamesSupport {
+[Sharpen.JavaName("KeyTypeNamesSupport")]
+public interface IKeyTypeNamesSupport {
 	/// <summary>
 	/// The case insensitive <c>NavigableSet</c> of <c>OpenSSH</c> key type names that are supported by this
 	///         decoder - e.g., <c>ssh-rsa, ssh-dss, ecdsa-sha2-nistp384</c>. This is not a single name - e.g., ECDSA
@@ -40,11 +41,11 @@ public interface KeyTypeNamesSupport {
 	/// The <c>OpenSSH</c> key type e.g., <c>ssh-rsa, ssh-dss, ecdsa-sha2-nistp384</c>. Ignored if
 	///                    <c>null</c>/empty.
 	/// </param>
-	/// <param name="supporters">The <see cref="KeyTypeNamesSupport"/>-ers to query - ignored if <c>null</c>/empty.</param>
+	/// <param name="supporters">The <see cref="IKeyTypeNamesSupport"/>-ers to query - ignored if <c>null</c>/empty.</param>
 	/// <returns>
-	/// The first instance whose <see cref="KeyTypeNamesSupport.SupportedKeyTypes"/> contains the type name.
+	/// The first instance whose <see cref="IKeyTypeNamesSupport.SupportedKeyTypes"/> contains the type name.
 	/// </returns>
-	public static S FindSupporterByKeyTypeName<S>(string typeName, Collection<S> supporters) where S : KeyTypeNamesSupport {
+	public static S FindSupporterByKeyTypeName<S>(string typeName, Collection<S> supporters) where S : IKeyTypeNamesSupport {
 		return (GenericUtils.IsEmpty(Strings.Chars(typeName)) || GenericUtils.IsEmpty(supporters)) ? default : supporters.Stream().Filter(new PredicateLambda<S>((s) => {
 			Collection<string> names = (s == null) ? Collections.EmptyNavigableSet<string>() : s.SupportedKeyTypes;
 			return GenericUtils.IsNotEmpty(names) && names.Contains(typeName);
@@ -52,6 +53,6 @@ public interface KeyTypeNamesSupport {
 	}
 }
 
-public sealed class KeyTypeNamesSupportLambda(System.Func<NavigableSet<string>> body) : KeyTypeNamesSupport {
+public sealed class KeyTypeNamesSupportLambda(System.Func<NavigableSet<string>> body) : IKeyTypeNamesSupport {
 	public NavigableSet<string> SupportedKeyTypes => body();
 }

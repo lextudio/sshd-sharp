@@ -23,6 +23,7 @@ using AbstractUserAuth = SshdSharp.Client.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
@@ -54,16 +55,16 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	public UserAuthKeyboardInteractive() : base(NAME) {
 	}
 
-	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	public override void Init(IClientSession session, string service) {
 		base.Init(session, service);
-		passwords = global::SshdSharp.Client.Session.ClientSession.PasswordIteratorOf(session);
+		passwords = IClientSession.PasswordIteratorOf(session);
 		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PasswordPrompts.GetRequired(session).Value);
 		nOfAttempts = 0;
 		wasChallenged = false;
 		withUserInteraction = false;
 	}
 
-	protected internal override bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal override bool SendAuthDataRequest(IClientSession session, string service) {
 		string name = Name;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (requestPending.Get()) {
@@ -102,7 +103,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return true;
 	}
 
-	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
+	protected internal override bool ProcessAuthDataRequest(IClientSession session, string service, Buffer buffer) {
 		int cmd = buffer.GetUByte();
 		if (cmd != (sbyte)SshConstants.SshMsgUserauthInfoRequest) {
 			throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
@@ -174,11 +175,11 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return true;
 	}
 
-	protected internal virtual string GetExchangeLanguageTag(global::SshdSharp.Client.Session.ClientSession session) {
+	protected internal virtual string GetExchangeLanguageTag(IClientSession session) {
 		return CoreModuleProperties.InteractiveLanguageTag.GetRequired(session);
 	}
 
-	protected internal virtual string GetExchangeSubMethods(global::SshdSharp.Client.Session.ClientSession session) {
+	protected internal virtual string GetExchangeSubMethods(IClientSession session) {
 		return CoreModuleProperties.InteractiveSubmethods.GetRequired(session);
 	}
 
@@ -191,7 +192,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 	}
 
-	protected internal virtual bool VerifyTrialsCount(global::SshdSharp.Client.Session.ClientSession session, string service, int cmd, int nbTrials, int maxAllowed) {
+	protected internal virtual bool VerifyTrialsCount(IClientSession session, string service, int cmd, int nbTrials, int maxAllowed) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("verifyTrialsCount({})[{}] cmd={} - {} out of {}", session, service, GetAuthCommandName(cmd), nbTrials, maxAllowed);
 		}
@@ -212,7 +213,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	///                     warning...)
 	/// </returns>
 	protected internal virtual string[] GetUserResponses(string name, string instruction, string lang, string[] prompt, bool[] echo) {
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+		IClientSession session = ClientSession;
 		int num = GenericUtils.Length<string>(prompt);
 		bool debugEnabled = log.IsDebugEnabled();
 		/*
@@ -228,7 +229,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 			return GenericUtils.EmptyStringArray;
 		}
 		wasChallenged = true;
-		if (PropertyResolverUtils.GetBooleanProperty(session, UserInteraction.AutoDetectPasswordPrompt, UserInteraction.DefaultAutoDetectPasswordPrompt)) {
+		if (PropertyResolverUtils.GetBooleanProperty(session, IUserInteraction.AutoDetectPasswordPrompt, IUserInteraction.DefaultAutoDetectPasswordPrompt)) {
 			string candidate = GetCurrentPasswordCandidate();
 			if (UseCurrentPassword(session, candidate, name, instruction, lang, prompt, echo)) {
 				if (debugEnabled) {
@@ -238,7 +239,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 			}
 		}
 		withUserInteraction = true;
-		UserInteraction ui = session.UserInteraction;
+		IUserInteraction ui = session.UserInteraction;
 		try {
 			if ((ui != null) && ui.IsInteractionAllowed(session)) {
 				return ui.Interactive(session, name, instruction, lang, prompt, echo);
@@ -258,9 +259,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	/// Checks if we have a candidate password and exactly one prompt is requested with no echo, and the prompt
 	/// matches a configurable pattern.
 	/// </summary>
-	/// <param name="session">
-	/// The <see cref="global::SshdSharp.Client.Session.ClientSession"/> through which the request is received
-	/// </param>
+	/// <param name="session">The <see cref="IClientSession"/> through which the request is received</param>
 	/// <param name="password">The current password candidate to use</param>
 	/// <param name="name">The service name</param>
 	/// <param name="instruction">The request instruction</param>
@@ -268,9 +267,9 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	/// <param name="prompt">The requested prompts</param>
 	/// <param name="echo">The matching prompts echo flags</param>
 	/// <returns>Whether to use the password candidate as reply to the prompts</returns>
-	/// <seealso cref="UserInteraction.InteractivePasswordPrompt"/>
-	/// <seealso cref="UserInteraction.CheckInteractivePasswordDelim"/>
-	protected internal virtual bool UseCurrentPassword(global::SshdSharp.Client.Session.ClientSession session, string password, string name, string instruction, string lang, string[] prompt, bool[] echo) {
+	/// <seealso cref="IUserInteraction.InteractivePasswordPrompt"/>
+	/// <seealso cref="IUserInteraction.CheckInteractivePasswordDelim"/>
+	protected internal virtual bool UseCurrentPassword(IClientSession session, string password, string name, string instruction, string lang, string[] prompt, bool[] echo) {
 		int num = GenericUtils.Length<string>(prompt);
 		if ((num != 1) || (password == null) || echo[0]) {
 			return false;
@@ -279,17 +278,17 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		string value = GenericUtils.TrimToEmpty(prompt[0]);
 		// Don't care about the case
 		value = value.ToLowerCase();
-		string promptList = PropertyResolverUtils.GetStringProperty(session, UserInteraction.InteractivePasswordPrompt, UserInteraction.DefaultInteractivePasswordPrompt);
-		int passPos = UserInteraction.FindPromptComponentLastPosition(value, promptList);
+		string promptList = PropertyResolverUtils.GetStringProperty(session, IUserInteraction.InteractivePasswordPrompt, IUserInteraction.DefaultInteractivePasswordPrompt);
+		int passPos = IUserInteraction.FindPromptComponentLastPosition(value, promptList);
 		if (passPos < 0) {
 			// no password keyword in prompt
 			return false;
 		}
-		string delimList = PropertyResolverUtils.GetStringProperty(session, UserInteraction.CheckInteractivePasswordDelim, UserInteraction.DefaultCheckInteractivePasswordDelim);
+		string delimList = PropertyResolverUtils.GetStringProperty(session, IUserInteraction.CheckInteractivePasswordDelim, IUserInteraction.DefaultCheckInteractivePasswordDelim);
 		if (PropertyResolverUtils.IsNoneValue(delimList)) {
 			return true;
 		}
-		int sepPos = UserInteraction.FindPromptComponentLastPosition(value, delimList);
+		int sepPos = IUserInteraction.FindPromptComponentLastPosition(value, delimList);
 		if (sepPos < passPos) {
 			return false;
 		}

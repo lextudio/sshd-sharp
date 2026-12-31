@@ -19,13 +19,13 @@
 namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using IoSession = SshdSharp.Common.Io.IoSession;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
 
 /// <summary>An abstract base factory of sessions.</summary>
-/// <typeparam name="M">Type of <see cref="FactoryManager"/></typeparam>
+/// <typeparam name="M">Type of <see cref="IFactoryManager"/></typeparam>
 /// <typeparam name="S">Type of <see cref="AbstractSession"/></typeparam>
-public abstract class AbstractSessionFactory<M, S> : AbstractSessionIoHandler where M : global::SshdSharp.Common.FactoryManager where S : AbstractSession {
+public abstract class AbstractSessionFactory<M, S> : AbstractSessionIoHandler where M : IFactoryManager where S : AbstractSession {
 	internal readonly M manager;
 
 	protected internal AbstractSessionFactory(M manager) {
@@ -34,12 +34,12 @@ public abstract class AbstractSessionFactory<M, S> : AbstractSessionIoHandler wh
 
 	public virtual M FactoryManager => manager;
 
-	protected internal override S CreateSession(IoSession ioSession) {
+	protected internal override S CreateSession(IIoSession ioSession) {
 		S session = DoCreateSession(ioSession);
 		return SetupSession(session);
 	}
 
-	protected internal abstract S DoCreateSession(IoSession ioSession);
+	protected internal abstract S DoCreateSession(IIoSession ioSession);
 
 	protected internal virtual S SetupSession(S session) {
 		return session;

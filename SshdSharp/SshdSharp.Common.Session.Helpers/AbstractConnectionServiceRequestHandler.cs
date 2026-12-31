@@ -21,17 +21,17 @@ namespace SshdSharp.Common.Session.Helpers;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using ConnectionServiceRequestHandler = SshdSharp.Common.Session.ConnectionServiceRequestHandler;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IConnectionServiceRequestHandler = SshdSharp.Common.Session.IConnectionServiceRequestHandler;
 
-public abstract class AbstractConnectionServiceRequestHandler : AbstractLoggingBean, ConnectionServiceRequestHandler {
+public abstract class AbstractConnectionServiceRequestHandler : AbstractLoggingBean, IConnectionServiceRequestHandler {
 	protected internal AbstractConnectionServiceRequestHandler() {
 	}
 
-	public virtual global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
+	public virtual global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("process({}) request={}, want-reply={}", connectionService, request, wantReply);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.Unsupported;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.Unsupported;
 	}
 }

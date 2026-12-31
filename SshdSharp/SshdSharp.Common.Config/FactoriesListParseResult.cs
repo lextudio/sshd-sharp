@@ -19,20 +19,20 @@
 namespace SshdSharp.Common.Config;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <typeparam name="T">Result type</typeparam>
 /// <typeparam name="F">Factory type</typeparam>
-public abstract class FactoriesListParseResult<T, F> : ListParseResult<F> where F : NamedResource {
+public abstract class FactoriesListParseResult<T, F> : ListParseResult<F> where F : INamedResource {
 	protected internal FactoriesListParseResult(List<F> parsed, List<string> unsupported) : base(parsed, unsupported) {
 	}
 
 	/// <summary>
-	/// The <c>List</c> of successfully parsed <see cref="global::SshdSharp.Common.Factory{T}"/> instances in the same order as they were
+	/// The <c>List</c> of successfully parsed <see cref="global::SshdSharp.Common.IFactory{T}"/> instances in the same order as they were
 	///         encountered during parsing
 	/// </summary>
 	/// <value>
-	/// The <c>List</c> of successfully parsed <see cref="global::SshdSharp.Common.Factory{T}"/> instances in the same order as they were
+	/// The <c>List</c> of successfully parsed <see cref="global::SshdSharp.Common.IFactory{T}"/> instances in the same order as they were
 	///         encountered during parsing
 	/// </value>
 	public List<F> ParsedFactories => ParsedValues;

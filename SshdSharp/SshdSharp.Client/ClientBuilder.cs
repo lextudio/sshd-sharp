@@ -23,70 +23,75 @@ using AcceptAllServerKeyVerifier = SshdSharp.Client.Keyverifier.AcceptAllServerK
 using BuiltinCompressions = SshdSharp.Common.Compression.BuiltinCompressions;
 using BuiltinDHFactories = SshdSharp.Common.Kex.BuiltinDHFactories;
 using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using Compression = SshdSharp.Common.Compression.Compression;
-using CompressionFactory = SshdSharp.Common.Compression.CompressionFactory;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using DHGClient = SshdSharp.Client.Kex.DHGClient;
 using DHGEXClient = SshdSharp.Client.Kex.DHGEXClient;
 using DefaultClientKexExtensionHandler = SshdSharp.Common.Kex.Extension.DefaultClientKexExtensionHandler;
 using DefaultConfigFileHostEntryResolver = SshdSharp.Client.Config.Hosts.DefaultConfigFileHostEntryResolver;
 using ForwardedTcpipFactory = SshdSharp.Server.Forward.ForwardedTcpipFactory;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using IClientIdentityLoader = SshdSharp.Client.Config.Keys.IClientIdentityLoader;
+using ICompression = SshdSharp.Common.Compression.ICompression;
+using ICompressionFactory = SshdSharp.Common.Compression.ICompressionFactory;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IDHFactory = SshdSharp.Common.Kex.IDHFactory;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IHostConfigEntryResolver = SshdSharp.Client.Config.Hosts.IHostConfigEntryResolver;
+using IKexExtensionHandler = SshdSharp.Common.Kex.Extension.IKexExtensionHandler;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IServerKeyVerifier = SshdSharp.Client.Keyverifier.IServerKeyVerifier;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using KeepAliveHandler = SshdSharp.Common.Global.KeepAliveHandler;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using OpenSshHostKeysHandler = SshdSharp.Client.Global.OpenSshHostKeysHandler;
-using Signature = SshdSharp.Common.Signature.Signature;
 
 /// <summary>SshClient builder</summary>
 public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, ClientBuilder> {
-	[Sharpen.JavaName("DH2KEX")] public static readonly Function<DHFactory, KeyExchangeFactory> Dh2kex = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXClient.NewFactory(factory) : DHGClient.NewFactory(factory));
+	[Sharpen.JavaName("DH2KEX")] public static readonly Function<IDHFactory, IKeyExchangeFactory> Dh2kex = new FunctionLambda<IDHFactory, IKeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXClient.NewFactory(factory) : DHGClient.NewFactory(factory));
 
 	// Compression is not enabled by default for the client
-	[Sharpen.JavaName("DEFAULT_COMPRESSION_FACTORIES")] public static readonly List<CompressionFactory> DefaultCompressionFactories = Collections.UnmodifiableList<CompressionFactory>(Collections.ListOf<CompressionFactory>(Collections.SingletonList<BuiltinCompressions>(BuiltinCompressions.none)));
+	[Sharpen.JavaName("DEFAULT_COMPRESSION_FACTORIES")] public static readonly List<ICompressionFactory> DefaultCompressionFactories = Collections.UnmodifiableList<ICompressionFactory>(Collections.ListOf<ICompressionFactory>(Collections.SingletonList<BuiltinCompressions>(BuiltinCompressions.none)));
 
-	[Sharpen.JavaName("DEFAULT_CHANNEL_FACTORIES")] public static readonly List<ChannelFactory> DefaultChannelFactories = Collections.UnmodifiableList<ChannelFactory>(Collections.ListOf<ChannelFactory>(Collections.SingletonList<ForwardedTcpipFactory>(ForwardedTcpipFactory.Instance)));
+	[Sharpen.JavaName("DEFAULT_CHANNEL_FACTORIES")] public static readonly List<IChannelFactory> DefaultChannelFactories = Collections.UnmodifiableList<IChannelFactory>(Collections.ListOf<IChannelFactory>(Collections.SingletonList<ForwardedTcpipFactory>(ForwardedTcpipFactory.Instance)));
 
-	[Sharpen.JavaName("DEFAULT_GLOBAL_REQUEST_HANDLERS")] public static readonly List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> DefaultGlobalRequestHandlers = Collections.UnmodifiableList<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>>(Arrays.AsList<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>>(OpenSshHostKeysHandler.Instance, KeepAliveHandler.Instance));
+	[Sharpen.JavaName("DEFAULT_GLOBAL_REQUEST_HANDLERS")] public static readonly List<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>> DefaultGlobalRequestHandlers = Collections.UnmodifiableList<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>>(Arrays.AsList<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>>(OpenSshHostKeysHandler.Instance, KeepAliveHandler.Instance));
 
-	[Sharpen.JavaName("DEFAULT_SERVER_KEY_VERIFIER")] public static readonly global::SshdSharp.Client.Keyverifier.ServerKeyVerifier DefaultServerKeyVerifier = AcceptAllServerKeyVerifier.Instance;
+	[Sharpen.JavaName("DEFAULT_SERVER_KEY_VERIFIER")] public static readonly IServerKeyVerifier DefaultServerKeyVerifier = AcceptAllServerKeyVerifier.Instance;
 
-	[Sharpen.JavaName("DEFAULT_HOST_CONFIG_ENTRY_RESOLVER")] public static readonly global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver DefaultHostConfigEntryResolver = DefaultConfigFileHostEntryResolver.Instance;
+	[Sharpen.JavaName("DEFAULT_HOST_CONFIG_ENTRY_RESOLVER")] public static readonly IHostConfigEntryResolver DefaultHostConfigEntryResolver = DefaultConfigFileHostEntryResolver.Instance;
 
-	[Sharpen.JavaName("DEFAULT_CLIENT_IDENTITY_LOADER")] public static readonly global::SshdSharp.Client.Config.Keys.ClientIdentityLoader DefaultClientIdentityLoader = global::SshdSharp.Client.Config.Keys.ClientIdentityLoader.Default;
+	[Sharpen.JavaName("DEFAULT_CLIENT_IDENTITY_LOADER")] public static readonly IClientIdentityLoader DefaultClientIdentityLoader = IClientIdentityLoader.Default;
 
-	[Sharpen.JavaName("DEFAULT_FILE_PASSWORD_PROVIDER")] public static readonly global::SshdSharp.Common.Config.Keys.FilePasswordProvider DefaultFilePasswordProvider = global::SshdSharp.Common.Config.Keys.FilePasswordProvider.Empty;
+	[Sharpen.JavaName("DEFAULT_FILE_PASSWORD_PROVIDER")] public static readonly IFilePasswordProvider DefaultFilePasswordProvider = IFilePasswordProvider.Empty;
 
-	[Sharpen.JavaName("DEFAULT_KEX_EXTENSION_HANDLER")] public static readonly global::SshdSharp.Common.Kex.Extension.KexExtensionHandler DefaultKexExtensionHandler = DefaultClientKexExtensionHandler.Instance;
+	[Sharpen.JavaName("DEFAULT_KEX_EXTENSION_HANDLER")] public static readonly IKexExtensionHandler DefaultKexExtensionHandler = DefaultClientKexExtensionHandler.Instance;
 
-	protected internal global::SshdSharp.Client.Keyverifier.ServerKeyVerifier serverKeyVerifier;
+	protected internal IServerKeyVerifier serverKeyVerifier;
 
-	protected internal global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver hostConfigEntryResolver;
+	protected internal IHostConfigEntryResolver hostConfigEntryResolver;
 
-	protected internal global::SshdSharp.Client.Config.Keys.ClientIdentityLoader clientIdentityLoader;
+	protected internal IClientIdentityLoader clientIdentityLoader;
 
-	protected internal global::SshdSharp.Common.Config.Keys.FilePasswordProvider filePasswordProvider;
+	protected internal IFilePasswordProvider filePasswordProvider;
 
 	public ClientBuilder() {
 	}
 
-	public virtual ClientBuilder ServerKeyVerifier(global::SshdSharp.Client.Keyverifier.ServerKeyVerifier serverKeyVerifier) {
+	public virtual ClientBuilder ServerKeyVerifier(IServerKeyVerifier serverKeyVerifier) {
 		this.serverKeyVerifier = serverKeyVerifier;
 		return Me();
 	}
 
-	public virtual ClientBuilder HostConfigEntryResolver(global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver resolver) {
+	public virtual ClientBuilder HostConfigEntryResolver(IHostConfigEntryResolver resolver) {
 		this.hostConfigEntryResolver = resolver;
 		return Me();
 	}
 
-	public virtual ClientBuilder ClientIdentityLoader(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader) {
+	public virtual ClientBuilder ClientIdentityLoader(IClientIdentityLoader loader) {
 		this.clientIdentityLoader = loader;
 		return Me();
 	}
 
-	public virtual ClientBuilder FilePasswordProvider(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
+	public virtual ClientBuilder FilePasswordProvider(IFilePasswordProvider provider) {
 		this.filePasswordProvider = provider;
 		return Me();
 	}
@@ -139,13 +144,13 @@ public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, Cli
 	}
 
 	// safe due to the hierarchy
-	public static List<global::SshdSharp.Common.NamedFactory<Signature>> SetUpDefaultSignatureFactories(bool ignoreUnsupported) {
-		return new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Signature>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<BuiltinSignatures>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DefaultSignaturePreference)));
+	public static List<global::SshdSharp.Common.INamedFactory<ISignature>> SetUpDefaultSignatureFactories(bool ignoreUnsupported) {
+		return new ArrayList<global::SshdSharp.Common.INamedFactory<ISignature>>(Collections.ListOf<global::SshdSharp.Common.INamedFactory<ISignature>>(global::SshdSharp.Common.INamedFactory.SetUpBuiltinFactories<BuiltinSignatures>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DefaultSignaturePreference)));
 	}
 
 	// safe due to the hierarchy
-	public static List<global::SshdSharp.Common.NamedFactory<Compression>> SetUpDefaultCompressionFactories(bool ignoreUnsupported) {
-		return new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<CompressionFactory>(ignoreUnsupported, DefaultCompressionFactories)));
+	public static List<global::SshdSharp.Common.INamedFactory<ICompression>> SetUpDefaultCompressionFactories(bool ignoreUnsupported) {
+		return new ArrayList<global::SshdSharp.Common.INamedFactory<ICompression>>(Collections.ListOf<global::SshdSharp.Common.INamedFactory<ICompression>>(global::SshdSharp.Common.INamedFactory.SetUpBuiltinFactories<ICompressionFactory>(ignoreUnsupported, DefaultCompressionFactories)));
 	}
 
 	/// <param name="ignoreUnsupported">
@@ -154,14 +159,14 @@ public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, Cli
 	///                           list are included
 	/// </param>
 	/// <returns>
-	/// A <c>List</c> of the default <see cref="global::SshdSharp.Common.NamedFactory{T}"/> instances of the
-	///                           <see cref="KeyExchange"/>s according to the preference order defined by
+	/// A <c>List</c> of the default <see cref="global::SshdSharp.Common.INamedFactory{T}"/> instances of the
+	///                           <see cref="IKeyExchange"/>s according to the preference order defined by
 	///                           <see cref="global::SshdSharp.Common.BaseBuilder.DefaultKexPreference"/>. Note: the list may be filtered to exclude
 	///                           unsupported JCE key exchanges according to the <c>ignoreUnsupported</c> parameter
 	/// </returns>
 	/// <seealso cref="BuiltinDHFactories.IsSupported"/>
-	public static List<KeyExchangeFactory> SetUpDefaultKeyExchanges(bool ignoreUnsupported) {
-		return global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<BuiltinDHFactories, KeyExchangeFactory>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DefaultKexPreference, Dh2kex);
+	public static List<IKeyExchangeFactory> SetUpDefaultKeyExchanges(bool ignoreUnsupported) {
+		return global::SshdSharp.Common.INamedFactory.SetUpTransformedFactories<BuiltinDHFactories, IKeyExchangeFactory>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DefaultKexPreference, Dh2kex);
 	}
 
 	public static ClientBuilder Builder() {

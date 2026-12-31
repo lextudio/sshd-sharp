@@ -21,11 +21,11 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 
 /// <summary>
-/// A <c>CancelOption</c> defines whether a <see cref="Cancellable"/> future that is waited upon shall be cancelled if waiting
+/// A <c>CancelOption</c> defines whether a <see cref="ICancellable"/> future that is waited upon shall be cancelled if waiting
 /// times out or is interrupted.
 /// </summary>
-/// <seealso cref="VerifiableFuture{T}"/>
-/// <seealso cref="WaitableFuture"/>
+/// <seealso cref="IVerifiableFuture{T}"/>
+/// <seealso cref="IWaitableFuture"/>
 public class CancelOption : Sharpen.Enum {
 	/// <summary>Indicates that when waiting on a future times out, the future shall be canceled.</summary>
 	[Sharpen.JavaName("CANCEL_ON_TIMEOUT")] public static readonly CancelOption CancelOnTimeout = (CancelOption)new CancelOption().Init("CANCEL_ON_TIMEOUT", 0);

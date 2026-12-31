@@ -19,12 +19,13 @@
 namespace SshdSharp.Common.Util.Security;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public interface SecurityProviderChoice : NamedResource {
-	internal sealed class SecurityProviderChoice_1 : SecurityProviderChoice {
+[Sharpen.JavaName("SecurityProviderChoice")]
+public interface ISecurityProviderChoice : INamedResource {
+	internal sealed class SecurityProviderChoice_1 : ISecurityProviderChoice {
 		internal SecurityProviderChoice_1() {
 		}
 
@@ -39,7 +40,7 @@ public interface SecurityProviderChoice : NamedResource {
 		}
 	}
 
-	[Sharpen.JavaName("EMPTY")] public static readonly SecurityProviderChoice Empty = new SecurityProviderChoice_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly ISecurityProviderChoice Empty = new SecurityProviderChoice_1();
 
 	/// <summary>
 	/// <c>true</c> if to use the provider's name rather than its <c>Provider</c> instance -
@@ -62,16 +63,16 @@ public interface SecurityProviderChoice : NamedResource {
 	}
 
 	/// <summary>
-	/// The security <c>Provider</c> to use in case <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>false</c>. Can be
-	///         <c>null</c> if <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>true</c>, but not recommended.
+	/// The security <c>Provider</c> to use in case <see cref="ISecurityProviderChoice.IsNamedProviderUsed"/> is <c>false</c>. Can be
+	///         <c>null</c> if <see cref="ISecurityProviderChoice.IsNamedProviderUsed"/> is <c>true</c>, but not recommended.
 	/// </summary>
 	/// <value>
-	/// The security <c>Provider</c> to use in case <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>false</c>. Can be
-	///         <c>null</c> if <see cref="SecurityProviderChoice.IsNamedProviderUsed"/> is <c>true</c>, but not recommended.
+	/// The security <c>Provider</c> to use in case <see cref="ISecurityProviderChoice.IsNamedProviderUsed"/> is <c>false</c>. Can be
+	///         <c>null</c> if <see cref="ISecurityProviderChoice.IsNamedProviderUsed"/> is <c>true</c>, but not recommended.
 	/// </value>
 	Provider SecurityProvider { get; }
 
-	internal sealed class SecurityProviderChoice_2 : SecurityProviderChoice {
+	internal sealed class SecurityProviderChoice_2 : ISecurityProviderChoice {
 		internal SecurityProviderChoice_2(string val_name) {
 			this.val_name = val_name;
 			Init_();
@@ -90,18 +91,18 @@ public interface SecurityProviderChoice : NamedResource {
 		}
 
 		private void Init_() {
-			s = (typeof(SecurityProviderChoice)).GetSimpleName() + "[" + val_name + "]";
+			s = (typeof(ISecurityProviderChoice)).GetSimpleName() + "[" + val_name + "]";
 		}
 
 		internal readonly string val_name;
 	}
 
-	public static SecurityProviderChoice ToSecurityProviderChoice(string name) {
+	public static ISecurityProviderChoice ToSecurityProviderChoice(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No name provided");
 		return new SecurityProviderChoice_2(name);
 	}
 
-	internal sealed class SecurityProviderChoice_3 : SecurityProviderChoice {
+	internal sealed class SecurityProviderChoice_3 : ISecurityProviderChoice {
 		internal SecurityProviderChoice_3(Provider val_provider) {
 			this.val_provider = val_provider;
 			Init_();
@@ -120,13 +121,13 @@ public interface SecurityProviderChoice : NamedResource {
 		}
 
 		private void Init_() {
-			s = (typeof(SecurityProviderChoice)).GetSimpleName() + "[" + (typeof(Provider)).GetSimpleName() + "]" + "[" + val_provider.GetName() + "]";
+			s = (typeof(ISecurityProviderChoice)).GetSimpleName() + "[" + (typeof(Provider)).GetSimpleName() + "]" + "[" + val_provider.GetName() + "]";
 		}
 
 		internal readonly Provider val_provider;
 	}
 
-	public static SecurityProviderChoice ToSecurityProviderChoice(Provider provider) {
+	public static ISecurityProviderChoice ToSecurityProviderChoice(Provider provider) {
 		Objects.RequireNonNull<Provider>(provider, "No provider instance");
 		return new SecurityProviderChoice_3(provider);
 	}

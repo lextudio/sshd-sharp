@@ -21,5 +21,6 @@ namespace SshdSharp.Sftp.Client;
 using Sharpen;
 
 /// <summary>Provides both structured and raw SFTP access</summary>
-public interface FullAccessSftpClient : SftpClient, RawSftpClient {
+[Sharpen.JavaName("FullAccessSftpClient")]
+public interface IFullAccessSftpClient : ISftpClient, IRawSftpClient {
 }

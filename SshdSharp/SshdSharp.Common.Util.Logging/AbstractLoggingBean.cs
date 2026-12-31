@@ -28,7 +28,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 public abstract class AbstractLoggingBean {
 	protected internal readonly Logger log;
 
-	private readonly AtomicReference<SimplifiedLog> simplifiedLog = new AtomicReference<SimplifiedLog>();
+	private readonly AtomicReference<ISimplifiedLog> simplifiedLog = new AtomicReference<ISimplifiedLog>();
 
 	/// <summary>Default constructor - creates a logger using the full class name</summary>
 	/// <seealso cref="AbstractLoggingBean"/>
@@ -56,9 +56,9 @@ public abstract class AbstractLoggingBean {
 		log = (logger == null) ? LoggerFactory.GetLogger(this.GetType()) : logger;
 	}
 
-	protected internal virtual SimplifiedLog SimplifiedLogger {
+	protected internal virtual ISimplifiedLog SimplifiedLogger {
 		get {
-			SimplifiedLog logger;
+			ISimplifiedLog logger;
 			lock (simplifiedLog) {
 				logger = simplifiedLog.Get();
 				if (logger == null) {

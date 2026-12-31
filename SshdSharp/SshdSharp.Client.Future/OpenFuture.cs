@@ -19,12 +19,13 @@
 namespace SshdSharp.Client.Future;
 
 using Sharpen;
-using Cancellable = SshdSharp.Common.Future.Cancellable;
+using ICancellable = SshdSharp.Common.Future.ICancellable;
 
 /// <summary>
-/// An <see cref="global::SshdSharp.Common.Future.SshFuture{T}"/> for asynchronous channel opening requests.
+/// An <see cref="global::SshdSharp.Common.Future.ISshFuture{T}"/> for asynchronous channel opening requests.
 /// </summary>
-public interface OpenFuture : global::SshdSharp.Common.Future.SshFuture<OpenFuture>, global::SshdSharp.Common.Future.VerifiableFuture<OpenFuture>, Cancellable {
+[Sharpen.JavaName("OpenFuture")]
+public interface IOpenFuture : global::SshdSharp.Common.Future.ISshFuture<IOpenFuture>, global::SshdSharp.Common.Future.IVerifiableFuture<IOpenFuture>, ICancellable {
 	/// <summary><c>true</c> if the connect operation is finished successfully.</summary>
 	/// <value><c>true</c> if the connect operation is finished successfully.</value>
 	bool IsOpened { get; }
@@ -36,5 +37,5 @@ public interface OpenFuture : global::SshdSharp.Common.Future.SshFuture<OpenFutu
 	void SetOpened();
 
 /// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<OpenFuture> GetAwaiter() => Sharpen.Awaiting.Of<OpenFuture, OpenFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>(done)), future => future.Verify());
+public new System.Runtime.CompilerServices.TaskAwaiter<IOpenFuture> GetAwaiter() => Sharpen.Awaiting.Of<IOpenFuture, IOpenFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IOpenFuture>(done)), future => future.Verify());
 }

@@ -22,12 +22,12 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
 public abstract class AbstractMD5HashExtension : AbstractSftpClientExtension {
-	protected internal AbstractMD5HashExtension(string name, SftpClient client, RawSftpClient raw, Collection<string> extras) : base(name, client, raw, extras) {
+	protected internal AbstractMD5HashExtension(string name, ISftpClient client, IRawSftpClient raw, Collection<string> extras) : base(name, client, raw, extras) {
 	}
 
 	protected internal virtual byte[] DoGetHash(object target, long offset, long length, byte[] quickHash) {

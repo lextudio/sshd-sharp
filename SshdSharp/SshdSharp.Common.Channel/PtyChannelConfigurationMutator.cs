@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 
-public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder {
+[Sharpen.JavaName("PtyChannelConfigurationMutator")]
+public interface IPtyChannelConfigurationMutator : IPtyChannelConfigurationHolder {
 	void SetPtyType(string ptyType);
 
 	void SetPtyColumns(int ptyColumns);
@@ -34,7 +35,7 @@ public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder 
 
 	void SetPtyModes(Map<PtyMode, int?> ptyModes);
 
-	public static M CopyConfiguration<M>(PtyChannelConfigurationHolder src, M dst) where M : PtyChannelConfigurationMutator {
+	public static M CopyConfiguration<M>(IPtyChannelConfigurationHolder src, M dst) where M : IPtyChannelConfigurationMutator {
 		if ((src == null) || (dst == null)) {
 			return dst;
 		}
@@ -48,12 +49,12 @@ public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder 
 	}
 
 	/// <summary>Uses O/S detection to initialize some default PTY related values</summary>
-	/// <typeparam name="M">Generic <see cref="PtyChannelConfigurationMutator"/> instance</typeparam>
+	/// <typeparam name="M">Generic <see cref="IPtyChannelConfigurationMutator"/> instance</typeparam>
 	/// <param name="mutator">The mutator to update - ignored if <c>null</c></param>
 	/// <returns>The updated mutator</returns>
 	/// <exception cref="System.IO.IOException">If failed to access some O/S related configuration</exception>
 	/// <exception cref="System.Threading.ThreadInterruptedException">If interrupted during access of O/S related configuration</exception>
-	public static M SetupSensitiveDefaultPtyConfiguration<M>(M mutator) where M : PtyChannelConfigurationMutator {
+	public static M SetupSensitiveDefaultPtyConfiguration<M>(M mutator) where M : IPtyChannelConfigurationMutator {
 		if (mutator == null) {
 			return default;
 		}
@@ -63,7 +64,7 @@ public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder 
 			mutator.SetPtyLines(SttySupport.GetTerminalHeight());
 		}
 		else {
-			mutator.SetPtyType(PtyChannelConfigurationHolder.WindowsPtyType);
+			mutator.SetPtyType(IPtyChannelConfigurationHolder.WindowsPtyType);
 		}
 		return mutator;
 	}

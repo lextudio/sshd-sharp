@@ -19,21 +19,21 @@
 namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
-using CheckFileHandleExtension = SshdSharp.Sftp.Client.Extensions.CheckFileHandleExtension;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using ICheckFileHandleExtension = SshdSharp.Sftp.Client.Extensions.ICheckFileHandleExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;check-file-handle&quot; extension</summary>
-public class CheckFileHandleExtensionImpl : AbstractCheckFileExtension, CheckFileHandleExtension {
-	public CheckFileHandleExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtCheckFileHandle, client, raw, extras) {
+public class CheckFileHandleExtensionImpl : AbstractCheckFileExtension, ICheckFileHandleExtension {
+	public CheckFileHandleExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtCheckFileHandle, client, raw, extras) {
 	}
 
-	public virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> CheckFileHandle(SftpClient.Handle handle, Collection<string> algorithms, long startOffset, long length, int blockSize) {
+	public virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> CheckFileHandle(ISftpClient.Handle handle, Collection<string> algorithms, long startOffset, long length, int blockSize) {
 		return DoGetHash(handle.Identifier, algorithms, startOffset, length, blockSize);
 	}
 
-	Map.Entry<string, Collection<byte[]>> CheckFileHandleExtension.CheckFileHandle(SftpClient.Handle a0, Collection<string> a1, long a2, long a3, int a4) {
+	Map.Entry<string, Collection<byte[]>> ICheckFileHandleExtension.CheckFileHandle(ISftpClient.Handle a0, Collection<string> a1, long a2, long a3, int a4) {
 		return CheckFileHandle(a0, a1, a2, a3, a4);
 	}
 }

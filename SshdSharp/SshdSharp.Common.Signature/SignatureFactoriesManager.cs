@@ -23,8 +23,9 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Manage the list of named factories for <c>Signature</c>.</summary>
-public interface SignatureFactoriesManager : SignatureFactoriesHolder {
-	void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories);
+[Sharpen.JavaName("SignatureFactoriesManager")]
+public interface ISignatureFactoriesManager : ISignatureFactoriesHolder {
+	void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories);
 
 	void SetSignatureFactoriesNameList(string names) {
 		SetSignatureFactoriesNames(GenericUtils.Split(names, ','));
@@ -36,7 +37,7 @@ public interface SignatureFactoriesManager : SignatureFactoriesHolder {
 
 	void SetSignatureFactoriesNames(Collection<string> names) {
 		BuiltinSignatures.ParseResult result = BuiltinSignatures.ParseSignatureList(names);
-		List<global::SshdSharp.Common.NamedFactory<Signature>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Signature>>(ValidateUtils.CheckNotNullAndNotEmpty<SignatureFactory, List<SignatureFactory>>(result.ParsedFactories, "No supported signature factories: %s", names)));
+		List<global::SshdSharp.Common.INamedFactory<ISignature>> factories = new ArrayList<global::SshdSharp.Common.INamedFactory<ISignature>>(Collections.ListOf<global::SshdSharp.Common.INamedFactory<ISignature>>(ValidateUtils.CheckNotNullAndNotEmpty<ISignatureFactory, List<ISignatureFactory>>(result.ParsedFactories, "No supported signature factories: %s", names)));
 		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported signature factories found: %s", unsupported);
 		SetSignatureFactories(factories);
@@ -46,21 +47,21 @@ public interface SignatureFactoriesManager : SignatureFactoriesHolder {
 	/// Attempts to use the primary manager's signature factories if not <c>null</c>/empty, otherwise uses the secondary
 	/// ones (regardless of whether there are any...)
 	/// </summary>
-	/// <param name="primary">The primary <see cref="SignatureFactoriesManager"/></param>
-	/// <param name="secondary">The secondary <see cref="SignatureFactoriesManager"/></param>
+	/// <param name="primary">The primary <see cref="ISignatureFactoriesManager"/></param>
+	/// <param name="secondary">The secondary <see cref="ISignatureFactoriesManager"/></param>
 	/// <returns>The resolved signature factories - may be <c>null</c>/empty</returns>
-	/// <seealso cref="SignatureFactoriesManager.GetSignatureFactories"/>
-	public static List<global::SshdSharp.Common.NamedFactory<Signature>> ResolveSignatureFactories(SignatureFactoriesManager primary, SignatureFactoriesManager secondary) {
-		List<global::SshdSharp.Common.NamedFactory<Signature>> factories = SignatureFactoriesManager.GetSignatureFactories(primary);
-		return GenericUtils.IsEmpty(factories) ? SignatureFactoriesManager.GetSignatureFactories(secondary) : factories;
+	/// <seealso cref="ISignatureFactoriesManager.GetSignatureFactories"/>
+	public static List<global::SshdSharp.Common.INamedFactory<ISignature>> ResolveSignatureFactories(ISignatureFactoriesManager primary, ISignatureFactoriesManager secondary) {
+		List<global::SshdSharp.Common.INamedFactory<ISignature>> factories = ISignatureFactoriesManager.GetSignatureFactories(primary);
+		return GenericUtils.IsEmpty(factories) ? ISignatureFactoriesManager.GetSignatureFactories(secondary) : factories;
 	}
 
-	/// <param name="manager">The <see cref="SignatureFactoriesManager"/> instance - ignored if <c>null</c></param>
+	/// <param name="manager">The <see cref="ISignatureFactoriesManager"/> instance - ignored if <c>null</c></param>
 	/// <returns>
 	/// The associated list of named <c>Signature</c> factories or <c>null</c> if no manager
 	///                 instance
 	/// </returns>
-	public static List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories(SignatureFactoriesManager manager) {
+	public static List<global::SshdSharp.Common.INamedFactory<ISignature>> GetSignatureFactories(ISignatureFactoriesManager manager) {
 		return (manager == null) ? null : manager.SignatureFactories;
 	}
 }

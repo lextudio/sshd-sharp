@@ -20,11 +20,11 @@ namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 
 /// <summary>Returns the same constant answer <c>true/false</c> regardless</summary>
-public abstract class StaticServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier {
+public abstract class StaticServerKeyVerifier : AbstractLoggingBean, IServerKeyVerifier {
 	private readonly bool acceptance;
 
 	protected internal StaticServerKeyVerifier(bool acceptance) {
@@ -33,7 +33,7 @@ public abstract class StaticServerKeyVerifier : AbstractLoggingBean, ServerKeyVe
 
 	public bool IsAccepted => acceptance;
 
-	public bool VerifyServerKey(ClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	public bool VerifyServerKey(IClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(sshClientSession, remoteAddress, serverKey);
@@ -44,12 +44,12 @@ public abstract class StaticServerKeyVerifier : AbstractLoggingBean, ServerKeyVe
 		return accepted;
 	}
 
-	protected internal virtual void HandleAcceptance(ClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	protected internal virtual void HandleAcceptance(IClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		// accepting without really checking is dangerous, thus the warning
 		log.Warn("Server at {} presented unverified {} key: {}", remoteAddress, (serverKey == null) ? null : serverKey.GetAlgorithm(), KeyUtils.GetFingerPrint(serverKey));
 	}
 
-	protected internal virtual void HandleRejection(ClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	protected internal virtual void HandleRejection(IClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("Reject server {} unverified {} key: {}", remoteAddress, (serverKey == null) ? null : serverKey.GetAlgorithm(), KeyUtils.GetFingerPrint(serverKey));
 		}

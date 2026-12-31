@@ -20,19 +20,19 @@ namespace SshdSharp.Client.Simple;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
-public abstract class AbstractSimpleClient : AbstractLoggingBean, SimpleClient {
+public abstract class AbstractSimpleClient : AbstractLoggingBean, ISimpleClient {
 	protected internal AbstractSimpleClient() {
 	}
 
-	public abstract ClientSession SessionLogin(SocketAddress a0, string a1, string a2);
+	public abstract IClientSession SessionLogin(SocketAddress a0, string a1, string a2);
 
-	public abstract ClientSession SessionLogin(SocketAddress a0, string a1, KeyPair a2);
+	public abstract IClientSession SessionLogin(SocketAddress a0, string a1, KeyPair a2);
 
-	public abstract ClientSession SessionLogin(string a0, string a1);
+	public abstract IClientSession SessionLogin(string a0, string a1);
 
-	public abstract ClientSession SessionLogin(string a0, KeyPair a1);
+	public abstract IClientSession SessionLogin(string a0, KeyPair a1);
 
 	public abstract long AuthenticationTimeout { get; set; }
 

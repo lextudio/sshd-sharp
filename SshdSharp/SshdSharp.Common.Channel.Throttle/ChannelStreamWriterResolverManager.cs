@@ -19,23 +19,24 @@
 namespace SshdSharp.Common.Channel.Throttle;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 
 /// <summary>TODO Add javadoc</summary>
-public interface ChannelStreamWriterResolverManager : global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver {
-	global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ChannelStreamWriterResolver { get; set; }
+[Sharpen.JavaName("ChannelStreamWriterResolverManager")]
+public interface IChannelStreamWriterResolverManager : IChannelStreamWriterResolver {
+	IChannelStreamWriterResolver ChannelStreamWriterResolver { get; set; }
 
-	global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
+	IChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
 		return ChannelStreamWriterResolver;
 	}
 
-	ChannelStreamWriter ResolveChannelStreamWriter(Channel channel, byte cmd) {
-		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver resolver = ResolveChannelStreamWriterResolver();
-		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver actual = (resolver == null) ? global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver.None : resolver;
+	IChannelStreamWriter ResolveChannelStreamWriter(IChannel channel, byte cmd) {
+		IChannelStreamWriterResolver resolver = ResolveChannelStreamWriterResolver();
+		IChannelStreamWriterResolver actual = (resolver == null) ? IChannelStreamWriterResolver.None : resolver;
 		return actual.ResolveChannelStreamWriter(channel, cmd);
 	}
 
-	ChannelStreamWriter global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver.ResolveChannelStreamWriter(Channel a0, byte a1) {
+	IChannelStreamWriter IChannelStreamWriterResolver.ResolveChannelStreamWriter(IChannel a0, byte a1) {
 		return ResolveChannelStreamWriter(a0, a1);
 	}
 }

@@ -20,13 +20,14 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-public interface CommandDirectOutputStreamAware {
+[Sharpen.JavaName("CommandDirectOutputStreamAware")]
+public interface ICommandDirectOutputStreamAware {
 	/// <summary>Set the output stream that can be used by the shell to write its output.</summary>
 	/// <param name="out">The <c>OutputStream</c> used by the shell to write its output</param>
 	void SetOutputStream(OutputStream @out);
 }
 
-public sealed class CommandDirectOutputStreamAwareLambda(System.Action<OutputStream> body) : CommandDirectOutputStreamAware {
+public sealed class CommandDirectOutputStreamAwareLambda(System.Action<OutputStream> body) : ICommandDirectOutputStreamAware {
 	public void SetOutputStream(OutputStream a0) {
 		body(a0);
 	}

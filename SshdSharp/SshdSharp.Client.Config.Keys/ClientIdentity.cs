@@ -20,16 +20,16 @@ namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
 using BuiltinIdentities = SshdSharp.Common.Config.Keys.BuiltinIdentities;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using IdentityUtils = SshdSharp.Common.Config.Keys.IdentityUtils;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Provides keys loading capability from the user's keys folder - e.g., <c>id_rsa</c></summary>
@@ -59,7 +59,7 @@ public sealed class ClientIdentity {
 		}
 	}
 
-	public static string GetIdentityFileName(NamedResource r) {
+	public static string GetIdentityFileName(INamedResource r) {
 		return GetIdentityFileName((r == null) ? null : r.Name);
 	}
 
@@ -78,7 +78,7 @@ public sealed class ClientIdentity {
 	/// </param>
 	/// <param name="supportedOnly">If <c>true</c> then ignore identities that are not supported internally</param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
 	///                                  guaranteed not to be encrypted. The argument to
 	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
 	///                                  be loaded
@@ -92,7 +92,7 @@ public sealed class ClientIdentity {
 	/// <seealso cref="PublicKeyEntry.GetDefaultKeysFolderPath"/>
 	/// <seealso cref="ClientIdentity.LoadDefaultIdentities"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static KeyPairProvider LoadDefaultKeyPairProvider(bool strict, bool supportedOnly, FilePasswordProvider provider, params LinkOption[] options) {
+	public static IKeyPairProvider LoadDefaultKeyPairProvider(bool strict, bool supportedOnly, IFilePasswordProvider provider, params LinkOption[] options) {
 		return LoadDefaultKeyPairProvider(PublicKeyEntry.GetDefaultKeysFolderPath(), strict, supportedOnly, provider, options);
 	}
 
@@ -103,7 +103,7 @@ public sealed class ClientIdentity {
 	/// </param>
 	/// <param name="supportedOnly">If <c>true</c> then ignore identities that are not supported internally</param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
 	///                                  guaranteed not to be encrypted. The argument to
 	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
 	///                                  be loaded
@@ -117,7 +117,7 @@ public sealed class ClientIdentity {
 	/// <seealso cref="ClientIdentity.LoadDefaultIdentities"/>
 	/// <seealso cref="IdentityUtils.CreateKeyPairProvider"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static KeyPairProvider LoadDefaultKeyPairProvider(Path dir, bool strict, bool supportedOnly, FilePasswordProvider provider, params LinkOption[] options) {
+	public static IKeyPairProvider LoadDefaultKeyPairProvider(Path dir, bool strict, bool supportedOnly, IFilePasswordProvider provider, params LinkOption[] options) {
 		Map<string, KeyPair> ids = LoadDefaultIdentities(dir, strict, provider, options);
 		return IdentityUtils.CreateKeyPairProvider(ids, supportedOnly);
 	}
@@ -127,7 +127,7 @@ public sealed class ClientIdentity {
 	///                                  excluded from consideration
 	/// </param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
 	///                                  guaranteed not to be encrypted. The argument to
 	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
 	///                                  be loaded
@@ -141,7 +141,7 @@ public sealed class ClientIdentity {
 	/// <seealso cref="PublicKeyEntry.GetDefaultKeysFolderPath"/>
 	/// <seealso cref="ClientIdentity.LoadDefaultIdentities"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static Map<string, KeyPair> LoadDefaultIdentities(bool strict, FilePasswordProvider provider, params LinkOption[] options) {
+	public static Map<string, KeyPair> LoadDefaultIdentities(bool strict, IFilePasswordProvider provider, params LinkOption[] options) {
 		return LoadDefaultIdentities(PublicKeyEntry.GetDefaultKeysFolderPath(), strict, provider, options);
 	}
 
@@ -151,7 +151,7 @@ public sealed class ClientIdentity {
 	///                                  excluded from consideration
 	/// </param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
 	///                                  guaranteed not to be encrypted. The argument to
 	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
 	///                                  be loaded
@@ -164,13 +164,13 @@ public sealed class ClientIdentity {
 	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	/// <seealso cref="BuiltinIdentities"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static Map<string, KeyPair> LoadDefaultIdentities(Path dir, bool strict, FilePasswordProvider provider, params LinkOption[] options) {
+	public static Map<string, KeyPair> LoadDefaultIdentities(Path dir, bool strict, IFilePasswordProvider provider, params LinkOption[] options) {
 		return LoadIdentities(null, dir, strict, BuiltinIdentities.Names, IdGenerator, provider, options);
 	}
 
 	/// <summary>Scans a folder and loads all available identity files</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="dir">The <c>Path</c> of the folder to scan - ignored if not exists</param>
@@ -181,7 +181,7 @@ public sealed class ClientIdentity {
 	/// <param name="types">The identity types - ignored if <c>null</c>/empty</param>
 	/// <param name="idGenerator">A <c>Function</c> to derive the file name holding the specified type</param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
 	///                                  guaranteed not to be encrypted. The argument to
 	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
 	///                                  be loaded
@@ -193,7 +193,7 @@ public sealed class ClientIdentity {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static Map<string, KeyPair> LoadIdentities(SessionContext session, Path dir, bool strict, Collection<string> types, Function<string, string> idGenerator, FilePasswordProvider provider, params LinkOption[] options) {
+	public static Map<string, KeyPair> LoadIdentities(ISessionContext session, Path dir, bool strict, Collection<string> types, Function<string, string> idGenerator, IFilePasswordProvider provider, params LinkOption[] options) {
 		Map<string, Path> paths = ScanIdentitiesFolder(dir, strict, types, idGenerator, options);
 		return IdentityUtils.LoadIdentities(session, paths, provider, IoUtils.EmptyOpenOptions);
 	}
@@ -220,7 +220,7 @@ public sealed class ClientIdentity {
 		if (!Files.Exists(dir, options)) {
 			return Collections.EmptyMap<string, Path>();
 		}
-		ValidateUtils.CheckTrue(global::SshdSharp.Common.Util.Io.FileInfoExtractor.Isdir.InfoOf(dir, options).Value, "Not a directory: %s", dir);
+		ValidateUtils.CheckTrue(global::SshdSharp.Common.Util.Io.IFileInfoExtractor.Isdir.InfoOf(dir, options).Value, "Not a directory: %s", dir);
 		Map<string, Path> paths = new TreeMap<string, Path>(Strings.CASE_INSENSITIVE_ORDER);
 		foreach (string t in types) {
 			string fileName = idGenerator.Apply(t);

@@ -21,20 +21,20 @@ namespace SshdSharp.Server.Config.Keys;
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using IPublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.IPublickeyAuthenticator;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using PublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator;
 using RejectAllPublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.RejectAllPublickeyAuthenticator;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 
 /// <summary>
-/// Uses the authorized keys file to implement <see cref="PublickeyAuthenticator"/> while automatically re-loading the keys if
+/// Uses the authorized keys file to implement <see cref="IPublickeyAuthenticator"/> while automatically re-loading the keys if
 /// the file has changed when a new authentication request is received. Note: by default, the only validation of
 /// the username is that it is not <c>null</c>/empty - see <see cref="AuthorizedKeysAuthenticator.IsValidUsername"/>
 /// </summary>
-public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthenticator {
+public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, IPublickeyAuthenticator {
 	/// <summary>Standard OpenSSH authorized keys file name</summary>
 	[Sharpen.JavaName("STD_AUTHORIZED_KEYS_FILENAME")] public const string StdAuthorizedKeysFilename = "authorized_keys";
 
@@ -46,7 +46,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 		}
 	}
 
-	private readonly AtomicReference<PublickeyAuthenticator> delegateHolder = new AtomicReference<PublickeyAuthenticator>(RejectAllPublickeyAuthenticator.Instance);
+	private readonly AtomicReference<IPublickeyAuthenticator> delegateHolder = new AtomicReference<IPublickeyAuthenticator>(RejectAllPublickeyAuthenticator.Instance);
 
 	public AuthorizedKeysAuthenticator(global::Sharpen.Path file) : this(file, IoUtils.GetLinkOptions(false)) {
 	}
@@ -54,7 +54,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 	public AuthorizedKeysAuthenticator(global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
 	}
 
-	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
+	public virtual bool Authenticate(string username, PublicKey key, IServerSession session) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (!IsValidUsername(username, session)) {
 			if (debugEnabled) {
@@ -63,7 +63,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 			return false;
 		}
 		try {
-			PublickeyAuthenticator @delegate = Objects.RequireNonNull<PublickeyAuthenticator>(ResolvePublickeyAuthenticator(username, session), "No delegate");
+			IPublickeyAuthenticator @delegate = Objects.RequireNonNull<IPublickeyAuthenticator>(ResolvePublickeyAuthenticator(username, session), "No delegate");
 			bool accepted = @delegate.Authenticate(username, key, session);
 			if (debugEnabled) {
 				log.Debug("authenticate({})[{}][{}] invalid user name - accepted={} from file = {}", username, session, key.GetAlgorithm(), accepted, Path);
@@ -76,11 +76,11 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 		}
 	}
 
-	protected internal virtual bool IsValidUsername(string username, ServerSession session) {
+	protected internal virtual bool IsValidUsername(string username, IServerSession session) {
 		return GenericUtils.IsNotEmpty(Strings.Chars(username));
 	}
 
-	protected internal virtual PublickeyAuthenticator ResolvePublickeyAuthenticator(string username, ServerSession session) {
+	protected internal virtual IPublickeyAuthenticator ResolvePublickeyAuthenticator(string username, IServerSession session) {
 		if (CheckReloadRequired()) {
 			/*
 			 * Start fresh - NOTE: if there is any error then we want to reject all attempts since we don't want to
@@ -91,7 +91,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 			if (Exists()) {
 				Collection<AuthorizedKeyEntry> entries = ReloadAuthorizedKeys(path, username, session);
 				if (GenericUtils.Size(entries) > 0) {
-					PublickeyAuthenticator authDelegate = CreateDelegateAuthenticator(username, session, path, entries, FallbackPublicKeyEntryResolver);
+					IPublickeyAuthenticator authDelegate = CreateDelegateAuthenticator(username, session, path, entries, FallbackPublicKeyEntryResolver);
 					delegateHolder.Set(authDelegate);
 				}
 			}
@@ -102,13 +102,13 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 		return delegateHolder.Get();
 	}
 
-	protected internal virtual PublickeyAuthenticator CreateDelegateAuthenticator(string username, ServerSession session, global::Sharpen.Path path, Collection<AuthorizedKeyEntry> entries, PublicKeyEntryResolver fallbackResolver) {
-		return PublickeyAuthenticator.FromAuthorizedEntries(path, session, entries, fallbackResolver);
+	protected internal virtual IPublickeyAuthenticator CreateDelegateAuthenticator(string username, IServerSession session, global::Sharpen.Path path, Collection<AuthorizedKeyEntry> entries, IPublicKeyEntryResolver fallbackResolver) {
+		return IPublickeyAuthenticator.FromAuthorizedEntries(path, session, entries, fallbackResolver);
 	}
 
-	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.Ignoring;
+	protected internal virtual IPublicKeyEntryResolver FallbackPublicKeyEntryResolver => IPublicKeyEntryResolver.Ignoring;
 
-	protected internal virtual Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, ServerSession session) {
+	protected internal virtual Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, IServerSession session) {
 		Collection<AuthorizedKeyEntry> entries = AuthorizedKeyEntry.ReadAuthorizedKeys(path);
 		log.Info("reloadAuthorizedKeys({})[{}] loaded {} keys from {}", username, session, GenericUtils.Size(entries), path);
 		UpdateReloadAttributes();

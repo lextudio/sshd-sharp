@@ -19,27 +19,30 @@
 namespace SshdSharp.Client.Session;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using AuthFuture = SshdSharp.Client.Future.AuthFuture;
 using ChannelDirectTcpip = SshdSharp.Client.Channel.ChannelDirectTcpip;
 using ChannelExec = SshdSharp.Client.Channel.ChannelExec;
 using ChannelShell = SshdSharp.Client.Channel.ChannelShell;
 using ChannelSubsystem = SshdSharp.Client.Channel.ChannelSubsystem;
-using ClientAuthenticationManager = SshdSharp.Client.ClientAuthenticationManager;
-using ClientChannel = SshdSharp.Client.Channel.ClientChannel;
 using ClientChannelEvent = SshdSharp.Client.Channel.ClientChannelEvent;
-using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using Closeable = SshdSharp.Common.Closeable;
 using DynamicPortForwardingTracker = SshdSharp.Client.Session.Forward.DynamicPortForwardingTracker;
 using ExplicitPortForwardingTracker = SshdSharp.Client.Session.Forward.ExplicitPortForwardingTracker;
-using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
-using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
-using KeyIdentityProviderHolder = SshdSharp.Common.Keyprovider.KeyIdentityProviderHolder;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IAuthFuture = SshdSharp.Client.Future.IAuthFuture;
+using IClientAuthenticationManager = SshdSharp.Client.IClientAuthenticationManager;
+using IClientChannel = SshdSharp.Client.Channel.IClientChannel;
+using IClientFactoryManager = SshdSharp.Client.IClientFactoryManager;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFactoryManagerHolder = SshdSharp.Common.IFactoryManagerHolder;
+using IKeyExchangeFuture = SshdSharp.Common.Future.IKeyExchangeFuture;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using IKeyIdentityProviderHolder = SshdSharp.Common.Keyprovider.IKeyIdentityProviderHolder;
+using IPasswordIdentityProvider = SshdSharp.Client.Auth.Password.IPasswordIdentityProvider;
+using IPortForwardingManager = SshdSharp.Common.Forward.IPortForwardingManager;
+using IPtyChannelConfigurationHolder = SshdSharp.Common.Channel.IPtyChannelConfigurationHolder;
+using ISession = SshdSharp.Common.Session.ISession;
 using NoCloseOutputStream = SshdSharp.Common.Util.Io.Output.NoCloseOutputStream;
 using NullOutputStream = SshdSharp.Common.Util.Io.Output.NullOutputStream;
-using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
-using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
-using Session = SshdSharp.Common.Session.Session;
 using SshClient = SshdSharp.Client.SshClient;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
@@ -47,23 +50,24 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 /// <remarks>
 /// <para>
 /// A client session is established using the <see cref="SshClient"/>. Once the session has been
-/// created, the user has to authenticate using either <see cref="ClientAuthenticationManager.AddPasswordIdentity"/> or
-/// <see cref="ClientAuthenticationManager.AddPublicKeyIdentity"/> followed by a call to <see cref="ClientSession.Auth"/>.
+/// created, the user has to authenticate using either <see cref="IClientAuthenticationManager.AddPasswordIdentity"/> or
+/// <see cref="IClientAuthenticationManager.AddPublicKeyIdentity"/> followed by a call to <see cref="IClientSession.Auth"/>.
 /// </para>
 ///
 /// <para>
-/// From this session, channels can be created using the <see cref="ClientSession.CreateChannel"/> method. Multiple channels can be
+/// From this session, channels can be created using the <see cref="IClientSession.CreateChannel"/> method. Multiple channels can be
 /// created on a given session concurrently.
 /// </para>
 ///
 /// <para>
-/// When using the client in an interactive mode, the <see cref="ClientSession.WaitFor"/> method can be used to listen to
+/// When using the client in an interactive mode, the <see cref="IClientSession.WaitFor"/> method can be used to listen to
 /// specific events such as the session being established, authenticated or closed.
 /// </para>
 ///
-/// When a given session is no longer used, it must be closed using the <see cref="Closeable.Close"/> method.
+/// When a given session is no longer used, it must be closed using the <see cref="ICloseable.Close"/> method.
 /// </remarks>
-public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuthenticationManager, PortForwardingManager {
+[Sharpen.JavaName("ClientSession")]
+public interface IClientSession : ISession, IClientProxyConnectorHolder, IClientAuthenticationManager, IPortForwardingManager {
 	public class ClientSessionEvent : Sharpen.Enum {
 		[Sharpen.JavaName("TIMEOUT")] public static readonly ClientSessionEvent Timeout = (ClientSessionEvent)new ClientSessionEvent().Init("TIMEOUT", 0);
 
@@ -89,7 +93,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <summary>
 	/// Returns the original address (after having been translated through host configuration entries if any) that was
 	/// request to connect. It contains the original host or address string that was used. Note: this may be
-	/// different than the result of the <see cref="Session.IoSession"/> report of the remote peer
+	/// different than the result of the <see cref="ISession.IoSession"/> report of the remote peer
 	/// </summary>
 	/// <value>The original requested address</value>
 	SocketAddress ConnectAddress { get; }
@@ -100,18 +104,18 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <value>
 	/// The &quot;context&quot; data provided when session connection was established - <c>null</c> if none.
 	/// </value>
-	AttributeRepository ConnectionContext { get; }
+	IAttributeRepository ConnectionContext { get; }
 
 	/// <summary>
 	/// Starts the authentication process. User identities will be tried until the server successfully authenticate the
-	/// user. User identities must be provided before calling this method using <see cref="ClientAuthenticationManager.AddPasswordIdentity"/> or
-	/// <see cref="ClientAuthenticationManager.AddPublicKeyIdentity"/>.
+	/// user. User identities must be provided before calling this method using <see cref="IClientAuthenticationManager.AddPasswordIdentity"/> or
+	/// <see cref="IClientAuthenticationManager.AddPublicKeyIdentity"/>.
 	/// </summary>
 	/// <returns>the authentication future</returns>
 	/// <exception cref="System.IO.IOException">if failed to generate the future</exception>
-	/// <seealso cref="ClientAuthenticationManager.AddPasswordIdentity"/>
-	/// <seealso cref="ClientAuthenticationManager.AddPublicKeyIdentity"/>
-	AuthFuture Auth();
+	/// <seealso cref="IClientAuthenticationManager.AddPasswordIdentity"/>
+	/// <seealso cref="IClientAuthenticationManager.AddPublicKeyIdentity"/>
+	IAuthFuture Auth();
 
 	/// <summary>Retrieves the server's key</summary>
 	/// <value>The server's <c>PublicKey</c> - <c>null</c> if KEX not started or not completed</value>
@@ -119,16 +123,16 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 
 	/// <summary>Create a channel of the given type. Same as calling <c>createChannel(type, null)</c>.</summary>
 	/// <param name="type">The channel type</param>
-	/// <returns>The created <see cref="ClientChannel"/></returns>
+	/// <returns>The created <see cref="IClientChannel"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
-	ClientChannel CreateChannel(string type);
+	IClientChannel CreateChannel(string type);
 
 	/// <summary>Create a channel of the given type and sub-type.</summary>
 	/// <param name="type">The channel type</param>
 	/// <param name="subType">The channel sub-type</param>
-	/// <returns>The created <see cref="ClientChannel"/></returns>
+	/// <returns>The created <see cref="IClientChannel"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
-	ClientChannel CreateChannel(string type, string subType);
+	IClientChannel CreateChannel(string type, string subType);
 
 	/// <summary>Create a channel to start a shell using default PTY settings and environment.</summary>
 	/// <returns>The created <see cref="ChannelShell"/></returns>
@@ -145,7 +149,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// </param>
 	/// <returns>The created <see cref="ChannelShell"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
-	ChannelShell CreateShellChannel(PtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
+	ChannelShell CreateShellChannel(IPtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
 
 	/// <summary>Create a channel to execute a command using default PTY settings and environment.</summary>
 	/// <param name="command">The command to execute</param>
@@ -164,7 +168,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// </param>
 	/// <returns>The created <see cref="ChannelExec"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
-	ChannelExec CreateExecChannel(string command, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env) {
+	ChannelExec CreateExecChannel(string command, IPtyChannelConfigurationHolder ptyConfig, Map<string, object> env) {
 		return CreateExecChannel(command, StandardCharsets.UTF_8, ptyConfig, env);
 	}
 
@@ -178,7 +182,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// </param>
 	/// <returns>The created <see cref="ChannelExec"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
-	ChannelExec CreateExecChannel(string command, Charset charset, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
+	ChannelExec CreateExecChannel(string command, Charset charset, IPtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
 
 	/// <summary>Create a channel to execute a command using specific PTY settings and/or environment.</summary>
 	/// <param name="command">The command to execute</param>
@@ -189,7 +193,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// </param>
 	/// <returns>The created <see cref="ChannelExec"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested channel</exception>
-	ChannelExec CreateExecChannel(byte[] command, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
+	ChannelExec CreateExecChannel(byte[] command, IPtyChannelConfigurationHolder ptyConfig, Map<string, object> env);
 
 	/// <summary>Execute a command that requires no input and returns its output</summary>
 	/// <param name="command">The command to execute</param>
@@ -200,7 +204,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	///                     is thrown with a cause of <c>ServerException</c> containing the remote captured standard
 	///                     error - including CR/LF(s)
 	/// </exception>
-	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="IClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command) {
 		return ExecuteRemoteCommand(command, Duration.ZERO);
 	}
@@ -218,8 +222,8 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	///                     is thrown with a cause of <c>ServerException</c> containing the remote captured standard
 	///                     error - including CR/LF(s)
 	/// </exception>
-	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
-	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="IClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="IClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command, Duration timeout) {
 		using (ByteArrayOutputStream stderr = new ByteArrayOutputStream())
 		{
@@ -250,7 +254,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	///                     non-zero value. If non-zero exit status received then a <c>RemoteException</c> is thrown
 	///                     with' a <c>ServerException</c> cause containing the exits value
 	/// </exception>
-	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="IClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command, OutputStream stderr, Charset charset) {
 		return ExecuteRemoteCommand(command, stderr, charset, Duration.ZERO);
 	}
@@ -274,7 +278,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	///                     non-zero value. If non-zero exit status received then a <c>RemoteException</c> is thrown
 	///                     with' a <c>ServerException</c> cause containing the exits value
 	/// </exception>
-	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="IClientSession.ExecuteRemoteCommand"/>
 	string ExecuteRemoteCommand(string command, OutputStream stderr, Charset charset, Duration timeout) {
 		if (charset == null) {
 			charset = StandardCharsets.US_ASCII;
@@ -303,7 +307,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// </param>
 	/// <param name="charset">The command <c>Charset</c> for output/error - if <c>null</c> then US_ASCII is assumed</param>
 	/// <exception cref="System.IO.IOException">If failed to execute the command or got a non-zero exit status</exception>
-	/// <seealso cref="ClientSession.ExecuteRemoteCommand"/>
+	/// <seealso cref="IClientSession.ExecuteRemoteCommand"/>
 	void ExecuteRemoteCommand(string command, OutputStream stdout, OutputStream stderr, Charset charset) {
 		ExecuteRemoteCommand(command, stdout, stderr, charset, Duration.ZERO);
 	}
@@ -334,8 +338,8 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// If the command execution fails, times out, or returns a non-zero exit code. A
 	///                     <c>RemoteException</c> may be thrown if the remote side reports an error.
 	/// </exception>
-	/// <seealso cref="ClientChannel.WaitFor"/>
-	/// <seealso cref="ClientChannel.ValidateCommandExitStatusCode"/>
+	/// <seealso cref="IClientChannel.WaitFor"/>
+	/// <seealso cref="IClientChannel.ValidateCommandExitStatusCode"/>
 	void ExecuteRemoteCommand(string command, OutputStream stdout, OutputStream stderr, Charset charset, Duration timeout) {
 		if (charset == null) {
 			charset = StandardCharsets.US_ASCII;
@@ -345,7 +349,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 		}
 		using (OutputStream channelErr = (stderr == null) ? new NullOutputStream() : new NoCloseOutputStream(stderr))
 		using (OutputStream channelOut = (stdout == null) ? new NullOutputStream() : new NoCloseOutputStream(stdout))
-		using (ClientChannel channel = CreateExecChannel(command, charset, null, Collections.EmptyMap<string, object>()))
+		using (IClientChannel channel = CreateExecChannel(command, charset, null, Collections.EmptyMap<string, object>()))
 		{
 			channel.SetOut(channelOut);
 			channel.SetErr(channelErr);
@@ -362,12 +366,12 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 				// wait indefinitely
 				waitTimeoutMillis = 0L;
 			}
-			Collection<ClientChannelEvent> waitMask = channel.WaitFor(ClientSession.RemoteCommandWaitEvents, waitTimeoutMillis);
+			Collection<ClientChannelEvent> waitMask = channel.WaitFor(IClientSession.RemoteCommandWaitEvents, waitTimeoutMillis);
 			if (waitMask.Contains(ClientChannelEvent.Timeout)) {
 				throw new SocketTimeoutException(Strings.Format("Failed to retrieve command '%s' result within timeout of %s ms", command, timeout));
 			}
 			int? exitStatus = channel.ExitStatus;
-			ClientChannel.ValidateCommandExitStatusCode(command, exitStatus);
+			IClientChannel.ValidateCommandExitStatusCode(command, exitStatus);
 		}
 	}
 
@@ -394,7 +398,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <param name="remote">The remote address</param>
 	/// <returns>The tracker instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
-	/// <seealso cref="PortForwardingManager.StartLocalPortForwarding"/>
+	/// <seealso cref="IPortForwardingManager.StartLocalPortForwarding"/>
 	ExplicitPortForwardingTracker CreateLocalPortForwardingTracker(int localPort, SshdSocketAddress remote) {
 		return CreateLocalPortForwardingTracker(new SshdSocketAddress(localPort), remote);
 	}
@@ -407,7 +411,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <param name="remote">The remote address</param>
 	/// <returns>The tracker instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
-	/// <seealso cref="PortForwardingManager.StartLocalPortForwarding"/>
+	/// <seealso cref="IPortForwardingManager.StartLocalPortForwarding"/>
 	ExplicitPortForwardingTracker CreateLocalPortForwardingTracker(SshdSocketAddress local, SshdSocketAddress remote) {
 		return new ExplicitPortForwardingTracker(this, true, local, remote, StartLocalPortForwarding(local, remote));
 	}
@@ -421,7 +425,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <param name="local">The local address</param>
 	/// <returns>The tracker instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
-	/// <seealso cref="PortForwardingManager.StartRemotePortForwarding"/>
+	/// <seealso cref="IPortForwardingManager.StartRemotePortForwarding"/>
 	ExplicitPortForwardingTracker CreateRemotePortForwardingTracker(SshdSocketAddress remote, SshdSocketAddress local) {
 		return new ExplicitPortForwardingTracker(this, false, local, remote, StartRemotePortForwarding(remote, local));
 	}
@@ -434,33 +438,33 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <param name="local">The local address</param>
 	/// <returns>The tracker instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to set up the requested forwarding</exception>
-	/// <seealso cref="PortForwardingManager.StartDynamicPortForwarding"/>
+	/// <seealso cref="IPortForwardingManager.StartDynamicPortForwarding"/>
 	DynamicPortForwardingTracker CreateDynamicPortForwardingTracker(SshdSocketAddress local) {
 		return new DynamicPortForwardingTracker(this, local, StartDynamicPortForwarding(local));
 	}
 
 	/// <summary>A snapshot of the current session state</summary>
 	/// <value>A snapshot of the current session state</value>
-	/// <seealso cref="ClientSession.WaitFor"/>
-	Set<ClientSession.ClientSessionEvent> SessionState { get; }
+	/// <seealso cref="IClientSession.WaitFor"/>
+	Set<IClientSession.ClientSessionEvent> SessionState { get; }
 
 	/// <summary>Wait for any one of a specific state to be signaled.</summary>
-	/// <param name="mask">The request <see cref="ClientSession.ClientSessionEvent"/>s mask</param>
+	/// <param name="mask">The request <see cref="IClientSession.ClientSessionEvent"/>s mask</param>
 	/// <param name="timeout">Wait time in milliseconds - non-positive means forever</param>
 	/// <returns>
 	/// The actual state that was detected either due to the mask yielding one of the states or due to
-	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.Timeout"/> value is set)
+	///                 timeout (in which case the <see cref="IClientSession.ClientSessionEvent.Timeout"/> value is set)
 	/// </returns>
-	Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> mask, long timeout);
+	Set<IClientSession.ClientSessionEvent> WaitFor(Collection<IClientSession.ClientSessionEvent> mask, long timeout);
 
 	/// <summary>Wait for any one of a specific state to be signaled.</summary>
-	/// <param name="mask">The request <see cref="ClientSession.ClientSessionEvent"/>s mask</param>
+	/// <param name="mask">The request <see cref="IClientSession.ClientSessionEvent"/>s mask</param>
 	/// <param name="timeout">Wait time - null means forever</param>
 	/// <returns>
 	/// The actual state that was detected either due to the mask yielding one of the states or due to
-	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.Timeout"/> value is set)
+	///                 timeout (in which case the <see cref="IClientSession.ClientSessionEvent.Timeout"/> value is set)
 	/// </returns>
-	Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> mask, Duration timeout) {
+	Set<IClientSession.ClientSessionEvent> WaitFor(Collection<IClientSession.ClientSessionEvent> mask, Duration timeout) {
 		return WaitFor(mask, timeout != null ? timeout.ToMillis() : -1);
 	}
 
@@ -473,28 +477,28 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 
 	/// <summary>The ClientFactoryManager for this session.</summary>
 	/// <value>The ClientFactoryManager for this session.</value>
-	ClientFactoryManager FactoryManager { get; }
+	IClientFactoryManager FactoryManager { get; }
 
 	/// <summary>Switch to a none cipher for performance.</summary>
-	/// <returns>an <see cref="KeyExchangeFuture"/> that can be used to wait for the exchange to be finished</returns>
+	/// <returns>an <see cref="IKeyExchangeFuture"/> that can be used to wait for the exchange to be finished</returns>
 	/// <exception cref="System.IO.IOException">if a key exchange is already running</exception>
 	/// <remarks>
 	/// This should be done after the authentication phase has been performed. After such a switch, interactive channels
 	/// are not allowed anymore. Both client and server must have been configured to support the none cipher. If that's
 	/// not the case, the returned future will be set with an exception.
 	/// </remarks>
-	KeyExchangeFuture SwitchToNoneCipher();
+	IKeyExchangeFuture SwitchToNoneCipher();
 
 	/// <summary>
-	/// Creates a &quot;unified&quot; <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> of key pairs out of the registered <c>KeyPair</c>
+	/// Creates a &quot;unified&quot; <see cref="IKeyIdentityProvider"/> of key pairs out of the registered <c>KeyPair</c>
 	/// identities and the extra available ones as a single iterator of key pairs
 	/// </summary>
-	/// <param name="session">The <see cref="ClientSession"/> - ignored if <c>null</c> (i.e., empty iterator returned)</param>
+	/// <param name="session">The <see cref="IClientSession"/> - ignored if <c>null</c> (i.e., empty iterator returned)</param>
 	/// <returns>The wrapping KeyIdentityProvider</returns>
-	/// <seealso cref="ClientAuthenticationManager.RegisteredIdentities"/>
-	/// <seealso cref="KeyIdentityProviderHolder.KeyIdentityProvider"/>
-	public static global::SshdSharp.Common.Keyprovider.KeyIdentityProvider ProviderOf(ClientSession session) {
-		return (session == null) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EmptyKeysProvider : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.ResolveKeyIdentityProvider(session.RegisteredIdentities, session.KeyIdentityProvider);
+	/// <seealso cref="IClientAuthenticationManager.RegisteredIdentities"/>
+	/// <seealso cref="IKeyIdentityProviderHolder.KeyIdentityProvider"/>
+	public static IKeyIdentityProvider ProviderOf(IClientSession session) {
+		return (session == null) ? IKeyIdentityProvider.EmptyKeysProvider : IKeyIdentityProvider.ResolveKeyIdentityProvider(session.RegisteredIdentities, session.KeyIdentityProvider);
 	}
 
 	/// <summary>
@@ -502,17 +506,17 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// available ones as a single iterator of passwords
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="ClientSession"/> - ignored if <c>null</c> (i.e., empty iterator
+	/// The <see cref="IClientSession"/> - ignored if <c>null</c> (i.e., empty iterator
 	///                                  returned)
 	/// </param>
 	/// <returns>The wrapping iterator</returns>
 	/// <exception cref="System.IO.IOException">If failed to load the passwords</exception>
-	/// <seealso cref="ClientAuthenticationManager.RegisteredIdentities"/>
-	/// <seealso cref="ClientAuthenticationManager.PasswordIdentityProvider"/>
+	/// <seealso cref="IClientAuthenticationManager.RegisteredIdentities"/>
+	/// <seealso cref="IClientAuthenticationManager.PasswordIdentityProvider"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If some security issue with the passwords</remarks>
-	public static Iterator<string> PasswordIteratorOf(ClientSession session) {
-		return (session == null) ? Collections.EmptyIterator<string>() : global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider.IteratorOf(session, session.RegisteredIdentities, session.PasswordIdentityProvider);
+	public static Iterator<string> PasswordIteratorOf(IClientSession session) {
+		return (session == null) ? Collections.EmptyIterator<string>() : IPasswordIdentityProvider.IteratorOf(session, session.RegisteredIdentities, session.PasswordIdentityProvider);
 	}
 
-	global::SshdSharp.Common.FactoryManager FactoryManagerHolder.FactoryManager => FactoryManager;
+	IFactoryManager IFactoryManagerHolder.FactoryManager => FactoryManager;
 }

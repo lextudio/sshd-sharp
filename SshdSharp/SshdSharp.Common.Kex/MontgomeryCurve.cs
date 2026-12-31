@@ -19,8 +19,8 @@
 namespace SshdSharp.Common.Kex;
 
 using Sharpen;
-using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using IKeySizeIndicator = SshdSharp.Common.Keyprovider.IKeySizeIndicator;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 /// <summary>
@@ -30,7 +30,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 /// </summary>
 /// <seealso href="https://tools.ietf.org/html/rfc7748"/>
 /// <seealso href="https://tools.ietf.org/html/rfc8731"/>
-public class MontgomeryCurve : Sharpen.Enum, KeySizeIndicator, CurveSizeIndicator, OptionalFeature {
+public class MontgomeryCurve : Sharpen.Enum, IKeySizeIndicator, ICurveSizeIndicator, IOptionalFeature {
 	/*
 	 * The "magic" bytes below are the beginning of a DER encoding of the ASN.1 of the SubjectPublicKeyInfo as specified
 	 * in <a href="https://tools.ietf.org/html/rfc8410">RFC 8410</a>, sections 3 and 4.

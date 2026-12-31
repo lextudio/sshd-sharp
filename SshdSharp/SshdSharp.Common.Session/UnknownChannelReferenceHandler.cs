@@ -20,27 +20,28 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 
-public interface UnknownChannelReferenceHandler {
+[Sharpen.JavaName("UnknownChannelReferenceHandler")]
+public interface IUnknownChannelReferenceHandler {
 	/// <summary>
 	/// Invoked when the connection service responsible for handling channel messages receives a message intended for an
 	/// unknown channel.
 	/// </summary>
-	/// <param name="service">The <see cref="ConnectionService"/> instance through which the message was received</param>
+	/// <param name="service">The <see cref="IConnectionService"/> instance through which the message was received</param>
 	/// <param name="cmd">The requested command identifier</param>
 	/// <param name="channelId">The (unknown) target channel identifier</param>
 	/// <param name="buffer">The message <see cref="Buffer"/> containing the rest of the message</param>
 	/// <returns>
-	/// The resolved <see cref="Channel"/> - if <c>null</c> then the message for the unknown channel is
+	/// The resolved <see cref="IChannel"/> - if <c>null</c> then the message for the unknown channel is
 	///                     ignored.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to handle the request</exception>
-	Channel HandleUnknownChannelCommand(ConnectionService service, byte cmd, long channelId, Buffer buffer);
+	IChannel HandleUnknownChannelCommand(IConnectionService service, byte cmd, long channelId, Buffer buffer);
 }
 
-public sealed class UnknownChannelReferenceHandlerLambda(System.Func<ConnectionService, byte, long, Buffer, Channel> body) : UnknownChannelReferenceHandler {
-	public Channel HandleUnknownChannelCommand(ConnectionService a0, byte a1, long a2, Buffer a3) {
+public sealed class UnknownChannelReferenceHandlerLambda(System.Func<IConnectionService, byte, long, Buffer, IChannel> body) : IUnknownChannelReferenceHandler {
+	public IChannel HandleUnknownChannelCommand(IConnectionService a0, byte a1, long a2, Buffer a3) {
 		return body(a0, a1, a2, a3);
 	}
 }

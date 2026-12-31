@@ -21,12 +21,13 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
-public interface KeyIdentityProviderHolder {
+[Sharpen.JavaName("KeyIdentityProviderHolder")]
+public interface IKeyIdentityProviderHolder {
 	/// <summary>
-	/// The <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> used to provide key-pair(s) for public key authentication
+	/// The <see cref="IKeyIdentityProvider"/> used to provide key-pair(s) for public key authentication
 	/// </summary>
 	/// <value>
-	/// The <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> used to provide key-pair(s) for public key authentication
+	/// The <see cref="IKeyIdentityProvider"/> used to provide key-pair(s) for public key authentication
 	/// </value>
-	global::SshdSharp.Common.Keyprovider.KeyIdentityProvider KeyIdentityProvider { get; set; }
+	IKeyIdentityProvider KeyIdentityProvider { get; set; }
 }

@@ -20,20 +20,20 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
 /// Holds a <c>Map</c> of <c>String</c>-&gt;<c>KeyPair</c> where the map key is the type and value is the associated
 /// <c>KeyPair</c>
 /// </summary>
-public class MappedKeyPairProvider : KeyPairProvider {
+public class MappedKeyPairProvider : IKeyPairProvider {
 	/// <summary>
-	/// Transforms a <c>Map</c> of <c>String</c>-&gt;<c>KeyPair</c> to a <see cref="KeyPairProvider"/> where map key is the
+	/// Transforms a <c>Map</c> of <c>String</c>-&gt;<c>KeyPair</c> to a <see cref="IKeyPairProvider"/> where map key is the
 	/// type and value is the associated <c>KeyPair</c>
 	/// </summary>
-	[Sharpen.JavaName("MAP_TO_KEY_PAIR_PROVIDER")] public static readonly Function<Map<string, KeyPair>, KeyPairProvider> MapToKeyPairProvider = new FunctionLambda<Map<string, KeyPair>, KeyPairProvider>((a0_) => new MappedKeyPairProvider(a0_));
+	[Sharpen.JavaName("MAP_TO_KEY_PAIR_PROVIDER")] public static readonly Function<Map<string, KeyPair>, IKeyPairProvider> MapToKeyPairProvider = new FunctionLambda<Map<string, KeyPair>, IKeyPairProvider>((a0_) => new MappedKeyPairProvider(a0_));
 
 	private readonly Map<string, KeyPair> pairsMap;
 
@@ -47,15 +47,15 @@ public class MappedKeyPairProvider : KeyPairProvider {
 		this.pairsMap = ValidateUtils.CheckNotNullAndNotEmpty<string, KeyPair, Map<string, KeyPair>>(pairsMap, "No pairs map provided");
 	}
 
-	public virtual Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public virtual Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return pairsMap.Values();
 	}
 
-	public virtual KeyPair LoadKey(SessionContext session, string type) {
+	public virtual KeyPair LoadKey(ISessionContext session, string type) {
 		return pairsMap.Get(type);
 	}
 
-	public virtual Iterable<string> GetKeyTypes(SessionContext session) {
+	public virtual Iterable<string> GetKeyTypes(ISessionContext session) {
 		return pairsMap.KeySet();
 	}
 

@@ -19,18 +19,19 @@
 namespace SshdSharp.Server.Channel;
 
 using Sharpen;
-using Command = SshdSharp.Server.Command.Command;
+using ICommand = SshdSharp.Server.Command.ICommand;
 
 /// <summary>
-/// <see cref="Command"/> can implement this optional interface to receive a reference to <see cref="ChannelSession"/>.
+/// <see cref="ICommand"/> can implement this optional interface to receive a reference to <see cref="ChannelSession"/>.
 /// </summary>
-public interface ChannelSessionAware {
+[Sharpen.JavaName("ChannelSessionAware")]
+public interface IChannelSessionAware {
 	/// <summary>Receives the channel in which the command is being executed.</summary>
 	/// <param name="session">never null</param>
 	void SetChannelSession(ChannelSession session);
 }
 
-public sealed class ChannelSessionAwareLambda(System.Action<ChannelSession> body) : ChannelSessionAware {
+public sealed class ChannelSessionAwareLambda(System.Action<ChannelSession> body) : IChannelSessionAware {
 	public void SetChannelSession(ChannelSession a0) {
 		body(a0);
 	}

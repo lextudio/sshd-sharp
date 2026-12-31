@@ -22,9 +22,9 @@ using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
 using DERWriter = SshdSharp.Common.Util.Io.Der.DERWriter;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>DSA <c>Signature</c></summary>
@@ -39,10 +39,10 @@ public class SignatureDSA : AbstractSignature {
 	public SignatureDSA() : this(DefaultAlgorithm) {
 	}
 
-	protected internal SignatureDSA(string algorithm) : base(algorithm, KeyPairProvider.SshDss) {
+	protected internal SignatureDSA(string algorithm) : base(algorithm, IKeyPairProvider.SshDss) {
 	}
 
-	public override byte[] Sign(SessionContext session) {
+	public override byte[] Sign(ISessionContext session) {
 		byte[] sig = base.Sign(session);
 		using (DERParser parser = new DERParser(sig))
 		{
@@ -77,15 +77,15 @@ public class SignatureDSA : AbstractSignature {
 		JavaSystem.Arraycopy(data, maxExceeded ? 1 : 0, result, offset + dstOffset, JavaMath.Min(MaxSignatureValueLength, data.Length));
 	}
 
-	public override bool Verify(SessionContext session, byte[] sig) {
+	public override bool Verify(ISessionContext session, byte[] sig) {
 		int sigLen = NumberUtils.Length(sig);
 		byte[] data = sig;
 		if (sigLen != DsaSignatureLength) {
 			// probably some encoded data
-			Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(sig, new PredicateLambda<string>((arg0) => KeyPairProvider.SshDss.EqualsIgnoreCase(arg0)));
+			Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(sig, new PredicateLambda<string>((arg0) => IKeyPairProvider.SshDss.EqualsIgnoreCase(arg0)));
 			if (encoding != null) {
 				string keyType = encoding.GetKey();
-				ValidateUtils.CheckTrue(KeyPairProvider.SshDss.Equals(keyType), "Mismatched key type: %s", keyType);
+				ValidateUtils.CheckTrue(IKeyPairProvider.SshDss.Equals(keyType), "Mismatched key type: %s", keyType);
 				data = encoding.GetValue();
 				sigLen = NumberUtils.Length(data);
 			}

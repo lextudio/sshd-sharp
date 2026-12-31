@@ -19,16 +19,17 @@
 namespace SshdSharp.Server.Command;
 
 using Sharpen;
-using IoInputStream = SshdSharp.Common.Io.IoInputStream;
+using IIoInputStream = SshdSharp.Common.Io.IIoInputStream;
 
-public interface AsyncCommandInputStreamAware {
+[Sharpen.JavaName("AsyncCommandInputStreamAware")]
+public interface IAsyncCommandInputStreamAware {
 	/// <summary>Set the input stream that can be used by the shell to read input.</summary>
-	/// <param name="in">The <see cref="IoInputStream"/> used by the shell to read input</param>
-	void SetIoInputStream(IoInputStream @in);
+	/// <param name="in">The <see cref="IIoInputStream"/> used by the shell to read input</param>
+	void SetIoInputStream(IIoInputStream @in);
 }
 
-public sealed class AsyncCommandInputStreamAwareLambda(System.Action<IoInputStream> body) : AsyncCommandInputStreamAware {
-	public void SetIoInputStream(IoInputStream a0) {
+public sealed class AsyncCommandInputStreamAwareLambda(System.Action<IIoInputStream> body) : IAsyncCommandInputStreamAware {
+	public void SetIoInputStream(IIoInputStream a0) {
 		body(a0);
 	}
 }

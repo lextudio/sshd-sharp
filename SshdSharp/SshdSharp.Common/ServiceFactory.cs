@@ -19,21 +19,23 @@
 namespace SshdSharp.Common;
 
 using Sharpen;
+using ISession = SshdSharp.Common.Session.ISession;
 
-public interface ServiceFactory : NamedResource {
-	Service Create(global::SshdSharp.Common.Session.Session session);
+[Sharpen.JavaName("ServiceFactory")]
+public interface IServiceFactory : INamedResource {
+	IService Create(ISession session);
 
 	/// <summary>
 	/// Create an instance of the specified name by looking up the needed factory in the list (case insensitive.
 	/// </summary>
 	/// <param name="factories">list of available factories</param>
 	/// <param name="name">the factory name to use</param>
-	/// <param name="session">the referenced <see cref="global::SshdSharp.Common.Session.Session"/></param>
+	/// <param name="session">the referenced <see cref="ISession"/></param>
 	/// <returns>a newly created object or <c>null</c> if the factory is not in the list</returns>
 	/// <exception cref="System.IO.IOException">if session creation failed</exception>
-	/// <seealso cref="ServiceFactory.Create"/>
-	public static Service Create<T0_>(Collection<T0_> factories, string name, global::SshdSharp.Common.Session.Session session) where T0_ : class, ServiceFactory {
-		ServiceFactory factory = NamedResource.FindByName<ServiceFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
+	/// <seealso cref="IServiceFactory.Create"/>
+	public static IService Create<T0_>(Collection<T0_> factories, string name, ISession session) where T0_ : class, IServiceFactory {
+		IServiceFactory factory = INamedResource.FindByName<IServiceFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (factory == null) {
 			return null;
 		}

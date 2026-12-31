@@ -21,8 +21,9 @@ namespace SshdSharp.Sftp.Client;
 using Sharpen;
 
 /// <summary>Callback for any error stream data sent by the server</summary>
-public interface SftpErrorDataHandler {
-	[Sharpen.JavaName("EMPTY")] public static readonly SftpErrorDataHandler Empty = new SftpErrorDataHandlerLambda((buf, start, len) => {
+[Sharpen.JavaName("SftpErrorDataHandler")]
+public interface ISftpErrorDataHandler {
+	[Sharpen.JavaName("EMPTY")] public static readonly ISftpErrorDataHandler Empty = new SftpErrorDataHandlerLambda((buf, start, len) => {
 		/* ignored */
 	});
 
@@ -34,7 +35,7 @@ public interface SftpErrorDataHandler {
 	void ErrorData(byte[] buf, int start, int len);
 }
 
-public sealed class SftpErrorDataHandlerLambda(System.Action<byte[], int, int> body) : SftpErrorDataHandler {
+public sealed class SftpErrorDataHandlerLambda(System.Action<byte[], int, int> body) : ISftpErrorDataHandler {
 	public void ErrorData(byte[] a0, int a1, int a2) {
 		body(a0, a1, a2);
 	}

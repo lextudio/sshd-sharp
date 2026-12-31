@@ -21,11 +21,12 @@ namespace SshdSharp.Common.Io;
 using Sharpen;
 
 // CHECKSTYLE:OFF
-public interface IoHandlerFactory : global::SshdSharp.Common.Factory<IoHandler> {
+[Sharpen.JavaName("IoHandlerFactory")]
+public interface IIoHandlerFactory : global::SshdSharp.Common.IFactory<IIoHandler> {
 }
 
-public sealed class IoHandlerFactoryLambda(System.Func<IoHandler> body) : IoHandlerFactory {
-	public IoHandler Create() {
+public sealed class IoHandlerFactoryLambda(System.Func<IIoHandler> body) : IIoHandlerFactory {
+	public IIoHandler Create() {
 		return body();
 	}
 }

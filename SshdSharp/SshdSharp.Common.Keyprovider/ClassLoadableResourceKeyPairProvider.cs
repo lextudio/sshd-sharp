@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 using ClassLoaderResource = SshdSharp.Common.Util.Io.Resource.ClassLoaderResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -74,11 +74,11 @@ public class ClassLoadableResourceKeyPairProvider : AbstractResourceKeyPairProvi
 		}
 	}
 
-	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public override Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return LoadKeys(session, Resources);
 	}
 
-	protected internal override global::SshdSharp.Common.Util.Io.Resource.IoResource<object> GetIoResource(SessionContext session, string resource) {
+	protected internal override global::SshdSharp.Common.Util.Io.Resource.IIoResource<object> GetIoResource(ISessionContext session, string resource) {
 		return new ClassLoaderResource(ResolveClassLoader(), resource);
 	}
 

@@ -20,20 +20,20 @@ namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 /// <summary>
-/// A <see cref="ServerKeyVerifier"/> that delegates verification to the instance found in the <see cref="ClientSession"/> metadata
+/// A <see cref="IServerKeyVerifier"/> that delegates verification to the instance found in the <see cref="IClientSession"/> metadata
 /// The verifier can be specified at the <c>SshClient</c> level, which may have connections to multiple hosts. This
 /// technique lets each connection have its own verifier instance.
 /// </summary>
-public class DelegatingServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier {
+public class DelegatingServerKeyVerifier : AbstractLoggingBean, IServerKeyVerifier {
 	public DelegatingServerKeyVerifier() {
 	}
 
-	public virtual bool VerifyServerKey(ClientSession session, SocketAddress remoteAddress, PublicKey serverKey) {
+	public virtual bool VerifyServerKey(IClientSession session, SocketAddress remoteAddress, PublicKey serverKey) {
 		Map<object, object> metadataMap = session.MetadataMap;
-		object verifier = metadataMap.Get(typeof(ServerKeyVerifier));
+		object verifier = metadataMap.Get(typeof(IServerKeyVerifier));
 		if (verifier == null) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("verifyServerKey({}) No verifier found in ClientSession metadata; accepting server key", remoteAddress);
@@ -41,6 +41,6 @@ public class DelegatingServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifie
 			return true;
 		}
 		// We throw if it's not a ServerKeyVerifier...
-		return ((ServerKeyVerifier)verifier).VerifyServerKey(session, remoteAddress, serverKey);
+		return ((IServerKeyVerifier)verifier).VerifyServerKey(session, remoteAddress, serverKey);
 	}
 }

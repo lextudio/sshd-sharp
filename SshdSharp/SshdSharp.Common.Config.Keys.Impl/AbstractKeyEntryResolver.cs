@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public abstract class AbstractKeyEntryResolver<PUB, PRV> : AbstractIdentityResourceLoader<PUB, PRV>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
+public abstract class AbstractKeyEntryResolver<PUB, PRV> : AbstractIdentityResourceLoader<PUB, PRV>, global::SshdSharp.Common.Config.Keys.IKeyEntryResolver<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal AbstractKeyEntryResolver(System.Type pubType, System.Type prvType, Collection<string> names) : base(pubType, prvType, names) {
 	}
 

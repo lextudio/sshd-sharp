@@ -19,21 +19,22 @@
 namespace SshdSharp.Common.File;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>
 /// Interface that can be implemented by a command to be able to access the file system in which this command will be
 /// used.
 /// </summary>
-public interface FileSystemAware {
+[Sharpen.JavaName("FileSystemAware")]
+public interface IFileSystemAware {
 	/// <summary>
-	/// Sets the <see cref="FileSystemFactory"/> used to create the <c>FileSystem</c> to be used by the session
+	/// Sets the <see cref="IFileSystemFactory"/> used to create the <c>FileSystem</c> to be used by the session
 	/// </summary>
 	/// <param name="factory">The factory instance</param>
-	/// <param name="session">The <see cref="SessionContext"/></param>
+	/// <param name="session">The <see cref="ISessionContext"/></param>
 	/// <exception cref="System.IO.IOException">If failed to resolve/create the file system</exception>
-	/// <seealso cref="FileSystemAware.SetFileSystem"/>
-	void SetFileSystemFactory(FileSystemFactory factory, SessionContext session) {
+	/// <seealso cref="IFileSystemAware.SetFileSystem"/>
+	void SetFileSystemFactory(IFileSystemFactory factory, ISessionContext session) {
 		FileSystem fs = factory.CreateFileSystem(session);
 		SetFileSystem(fs);
 	}
@@ -43,7 +44,7 @@ public interface FileSystemAware {
 	void SetFileSystem(FileSystem fileSystem);
 }
 
-public sealed class FileSystemAwareLambda(System.Action<FileSystem> body) : FileSystemAware {
+public sealed class FileSystemAwareLambda(System.Action<FileSystem> body) : IFileSystemAware {
 	public void SetFileSystem(FileSystem a0) {
 		body(a0);
 	}

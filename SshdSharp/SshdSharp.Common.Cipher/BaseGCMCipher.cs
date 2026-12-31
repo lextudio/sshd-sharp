@@ -23,7 +23,7 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 public class BaseGCMCipher : BaseCipher {
-	protected internal Cipher.Mode mode;
+	protected internal ICipher.Mode mode;
 
 	protected internal bool initialized;
 
@@ -34,7 +34,7 @@ public class BaseGCMCipher : BaseCipher {
 	public BaseGCMCipher(int ivsize, int authSize, int kdfSize, string algorithm, int keySize, string transformation, int blkSize) : base(ivsize, authSize, kdfSize, algorithm, keySize, transformation, blkSize) {
 	}
 
-	protected internal override global::Sharpen.Cipher CreateCipherInstance(Cipher.Mode mode, byte[] key, byte[] iv) {
+	protected internal override global::Sharpen.Cipher CreateCipherInstance(ICipher.Mode mode, byte[] key, byte[] iv) {
 		this.mode = mode;
 		secretKey = new SecretKeySpec(key, Algorithm);
 		parameters = new BaseGCMCipher.CounterGCMParameterSpec(AuthenticationTagSize * Byte.SIZE, iv);
@@ -45,7 +45,7 @@ public class BaseGCMCipher : BaseCipher {
 		get {
 			global::Sharpen.Cipher cipher = CipherInstance;
 			if (!initialized) {
-				cipher.Init(mode == Cipher.Mode.Encrypt ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, parameters);
+				cipher.Init(mode == ICipher.Mode.Encrypt ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, parameters);
 				initialized = true;
 			}
 			return cipher;
@@ -57,7 +57,7 @@ public class BaseGCMCipher : BaseCipher {
 	}
 
 	public override void Update(byte[] input, int inputOffset, int inputLen) {
-		if (mode == Cipher.Mode.Decrypt) {
+		if (mode == ICipher.Mode.Decrypt) {
 			inputLen += AuthenticationTagSize;
 		}
 		global::Sharpen.Cipher cipher = InitializedCipherInstance;

@@ -21,12 +21,12 @@ namespace SshdSharp.Client.Keyverifier;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 
 /// <summary>A ServerKeyVerifier that accepts one server key (specified in the constructor)</summary>
-public class RequiredServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier {
+public class RequiredServerKeyVerifier : AbstractLoggingBean, IServerKeyVerifier {
 	private readonly PublicKey requiredKey;
 
 	public RequiredServerKeyVerifier(PublicKey requiredKey) {
@@ -35,11 +35,11 @@ public class RequiredServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier 
 
 	public PublicKey RequiredKey => requiredKey;
 
-	public virtual bool VerifyServerKey(ClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	public virtual bool VerifyServerKey(IClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		bool sameKey = KeyUtils.CompareKeys(requiredKey, serverKey);
 		if (!sameKey) {
-			PublicKey req = (requiredKey is OpenSshCertificate) ? ((OpenSshCertificate)requiredKey).CaPubKey : requiredKey;
-			PublicKey srv = (serverKey is OpenSshCertificate) ? ((OpenSshCertificate)serverKey).CaPubKey : serverKey;
+			PublicKey req = (requiredKey is IOpenSshCertificate) ? ((IOpenSshCertificate)requiredKey).CaPubKey : requiredKey;
+			PublicKey srv = (serverKey is IOpenSshCertificate) ? ((IOpenSshCertificate)serverKey).CaPubKey : serverKey;
 			sameKey = KeyUtils.CompareKeys(req, srv);
 		}
 		if (sameKey) {

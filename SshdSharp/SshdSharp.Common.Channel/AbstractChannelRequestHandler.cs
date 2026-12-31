@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-public abstract class AbstractChannelRequestHandler : AbstractRequestHandler<Channel>, ChannelRequestHandler {
+public abstract class AbstractChannelRequestHandler : AbstractRequestHandler<IChannel>, IChannelRequestHandler {
 	protected internal AbstractChannelRequestHandler() {
 	}
 }

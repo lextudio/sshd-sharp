@@ -20,6 +20,7 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 
-public interface IoServiceEventListenerManager {
-	global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener { get; set; }
+[Sharpen.JavaName("IoServiceEventListenerManager")]
+public interface IIoServiceEventListenerManager {
+	IIoServiceEventListener IoServiceEventListener { get; set; }
 }

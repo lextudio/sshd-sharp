@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Kex.Extension.Parser;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-public class Elevation : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<string> {
+public class Elevation : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.IKexExtensionParser<string> {
 	public const string NAME = "elevation";
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly Elevation Instance = new Elevation();

@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 
 /// <summary>A <c>PublicKey</c> that has an SSH key type.</summary>
-public interface SshPublicKey : PublicKey {
+[Sharpen.JavaName("SshPublicKey")]
+public interface ISshPublicKey : PublicKey {
 	/// <summary>Retrieves the SSH key type.</summary>
 	/// <value>the SSH key type, never <c>null</c>.</value>
 	string KeyType { get; }

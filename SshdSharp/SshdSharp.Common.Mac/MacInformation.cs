@@ -19,10 +19,11 @@
 namespace SshdSharp.Common.Mac;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
 
 /// <summary>The reported algorithm name refers to the MAC being used</summary>
-public interface MacInformation : AlgorithmNameProvider {
+[Sharpen.JavaName("MacInformation")]
+public interface IMacInformation : IAlgorithmNameProvider {
 	/// <summary>MAC output block size in bytes - may be less than the default - e.g., MD5-96</summary>
 	/// <value>MAC output block size in bytes - may be less than the default - e.g., MD5-96</value>
 	int BlockSize { get; }

@@ -21,17 +21,17 @@ namespace SshdSharp.Sftp.Client.Impl;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Channel = SshdSharp.Common.Channel.Channel;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientHolder = SshdSharp.Sftp.Client.ISftpClientHolder;
+using ISubsystemClient = SshdSharp.Client.Subsystem.ISubsystemClient;
 using InputStreamWithChannel = SshdSharp.Common.Util.Io.Input.InputStreamWithChannel;
 using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
-using Session = SshdSharp.Common.Session.Session;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SshConstants = SshdSharp.Common.SshConstants;
-using SubsystemClient = SshdSharp.Client.Subsystem.SubsystemClient;
 
-public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
+public class SftpInputStreamAsync : InputStreamWithChannel, ISftpClientHolder {
 	[Sharpen.JavaName("MIN_BUFFER_SIZE")] private const int MinBufferSize = 8 * 1024;
 
 	protected internal readonly Logger log;
@@ -42,7 +42,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	protected internal Buffer buffer;
 
-	protected internal SftpClient.CloseableHandle handle;
+	protected internal ISftpClient.CloseableHandle handle;
 
 	protected internal long requestOffset;
 
@@ -66,13 +66,13 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	private readonly bool ownsHandle;
 
-	public SftpInputStreamAsync(AbstractSftpClient client, int bufferSize, string path, Collection<SftpClient.OpenMode> mode) : this(client, bufferSize, 0, client.Stat(path).GetSize(), path, client.Open(path, mode)) {
+	public SftpInputStreamAsync(AbstractSftpClient client, int bufferSize, string path, Collection<ISftpClient.OpenMode> mode) : this(client, bufferSize, 0, client.Stat(path).GetSize(), path, client.Open(path, mode)) {
 	}
 
-	public SftpInputStreamAsync(AbstractSftpClient client, int bufferSize, long clientOffset, long fileSize, string path, SftpClient.CloseableHandle handle) : this(client, bufferSize, clientOffset, fileSize, path, handle, true) {
+	public SftpInputStreamAsync(AbstractSftpClient client, int bufferSize, long clientOffset, long fileSize, string path, ISftpClient.CloseableHandle handle) : this(client, bufferSize, clientOffset, fileSize, path, handle, true) {
 	}
 
-	public SftpInputStreamAsync(AbstractSftpClient client, int bufferSize, long clientOffset, long fileSize, string path, SftpClient.CloseableHandle handle, bool closeHandle) {
+	public SftpInputStreamAsync(AbstractSftpClient client, int bufferSize, long clientOffset, long fileSize, string path, ISftpClient.CloseableHandle handle, bool closeHandle) {
 		this.log = LoggerFactory.GetLogger(this.GetType());
 		this.clientInstance = Objects.RequireNonNull<AbstractSftpClient>(client, "No SFTP client instance");
 		this.path = path;
@@ -148,17 +148,18 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 		return numXfered;
 	}
 
-	internal interface BufferConsumer {
+	[Sharpen.JavaName("BufferConsumer")]
+	internal interface IBufferConsumer {
 		void Consume(Buffer buffer);
 	}
 
-	internal sealed class BufferConsumerLambda(System.Action<Buffer> body) : BufferConsumer {
+	internal sealed class BufferConsumerLambda(System.Action<Buffer> body) : IBufferConsumer {
 		public void Consume(Buffer a0) {
 			body(a0);
 		}
 	}
 
-	private long DoRead(long max, SftpInputStreamAsync.BufferConsumer consumer) {
+	private long DoRead(long max, SftpInputStreamAsync.IBufferConsumer consumer) {
 		long orgOffset = clientOffset;
 		while (max > 0) {
 			if (HasNoData()) {
@@ -207,10 +208,10 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	protected internal virtual void SendRequests() {
 		AbstractSftpClient client = Client;
-		Channel channel = client.Channel;
+		IChannel channel = client.Channel;
 		LocalWindow localWindow = channel.LocalWindow;
 		long windowSize = localWindow.MaxSize;
-		Session session = ((SubsystemClient)client).Session;
+		ISession session = ((ISubsystemClient)client).Session;
 		byte[] id = handle.Identifier;
 		bool debugEnabled = log.IsTraceEnabled();
 		if (fileSize > 0 && requestOffset > fileSize) {
@@ -267,7 +268,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 				log.Trace("fillData({}) reading {} bytes", this, nb);
 			}
 			AtomicReference<bool?> eof = new AtomicReference<bool?>();
-			SftpClient client = Client;
+			ISftpClient client = Client;
 			int cur = 0;
 			while (cur < nb) {
 				int dlen = client.Read(handle, clientOffset + cur, data, cur, nb - cur, eof);
@@ -385,9 +386,9 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 	}
 
 	public override string ToString() {
-		SftpClient client = Client;
+		ISftpClient client = Client;
 		return this.GetType().GetSimpleName() + "[" + client.Session + "]" + "[" + Path + "]";
 	}
 
-	SftpClient SftpClientHolder.Client => Client;
+	ISftpClient ISftpClientHolder.Client => Client;
 }

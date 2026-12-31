@@ -19,12 +19,14 @@
 namespace SshdSharp.Client.Subsystem;
 
 using Sharpen;
-using ClientChannelHolder = SshdSharp.Client.Channel.ClientChannelHolder;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IClientChannelHolder = SshdSharp.Client.Channel.IClientChannelHolder;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
+using INamedResource = SshdSharp.Common.INamedResource;
 
-public interface SubsystemClient : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder, NamedResource, global::Sharpen.Channel, ClientChannelHolder {
-	global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
+[Sharpen.JavaName("SubsystemClient")]
+public interface ISubsystemClient : global::SshdSharp.Common.Session.ISessionHolder<IClientSession>, IClientSessionHolder, INamedResource, global::Sharpen.Channel, IClientChannelHolder {
+	IClientSession Session => ClientSession;
 
-	global::SshdSharp.Client.Session.ClientSession global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>.Session => Session;
+	IClientSession global::SshdSharp.Common.Session.ISessionHolder<IClientSession>.Session => Session;
 }

@@ -20,6 +20,7 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-public interface MutableUserHolder : UsernameHolder {
+[Sharpen.JavaName("MutableUserHolder")]
+public interface IMutableUserHolder : IUsernameHolder {
 	void SetUsername(string username);
 }

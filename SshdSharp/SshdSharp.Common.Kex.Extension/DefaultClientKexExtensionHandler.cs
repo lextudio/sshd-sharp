@@ -20,11 +20,11 @@ namespace SshdSharp.Common.Kex.Extension;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using HostBoundPubkeyAuthentication = SshdSharp.Common.Kex.Extension.Parser.HostBoundPubkeyAuthentication;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using ServerSignatureAlgorithms = SshdSharp.Common.Kex.Extension.Parser.ServerSignatureAlgorithms;
-using Session = SshdSharp.Common.Session.Session;
-using Signature = SshdSharp.Common.Signature.Signature;
 
 /// <summary>
 /// Detects if the server sends a
@@ -32,33 +32,33 @@ using Signature = SshdSharp.Common.Signature.Signature;
 /// session by adding the &quot;rsa-sha2-256/512&quot; signature
 /// factories (if not already added).
 /// </summary>
-public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensionHandler {
+public class DefaultClientKexExtensionHandler : AbstractLoggingBean, IKexExtensionHandler {
 	/// <summary>Default singleton instance.</summary>
 	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultClientKexExtensionHandler Instance = new DefaultClientKexExtensionHandler();
 
 	/// <summary>
-	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing the algorithms announced by the server as known.
+	/// Session <see cref="IAttributeRepository.AttributeKey{T}"/> storing the algorithms announced by the server as known.
 	/// </summary>
-	[Sharpen.JavaName("SERVER_ALGORITHMS")] public static readonly AttributeRepository.AttributeKey<Set<string>> ServerAlgorithms = new AttributeRepository.AttributeKey<Set<string>>();
+	[Sharpen.JavaName("SERVER_ALGORITHMS")] public static readonly IAttributeRepository.AttributeKey<Set<string>> ServerAlgorithms = new IAttributeRepository.AttributeKey<Set<string>>();
 
 	/// <summary>
-	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing the version if the server supports host-bound public key authentication.
+	/// Session <see cref="IAttributeRepository.AttributeKey{T}"/> storing the version if the server supports host-bound public key authentication.
 	/// </summary>
-	[Sharpen.JavaName("HOSTBOUND_AUTHENTICATION")] public static readonly AttributeRepository.AttributeKey<int?> HostboundAuthentication = new AttributeRepository.AttributeKey<int?>();
+	[Sharpen.JavaName("HOSTBOUND_AUTHENTICATION")] public static readonly IAttributeRepository.AttributeKey<int?> HostboundAuthentication = new IAttributeRepository.AttributeKey<int?>();
 
 	public DefaultClientKexExtensionHandler() {
 	}
 
-	public virtual bool IsKexExtensionsAvailable(Session session, KexExtensionHandler.AvailabilityPhase phase) {
-		return !KexExtensionHandler.AvailabilityPhase.Prekex.Equals(phase);
+	public virtual bool IsKexExtensionsAvailable(ISession session, IKexExtensionHandler.AvailabilityPhase phase) {
+		return !IKexExtensionHandler.AvailabilityPhase.Prekex.Equals(phase);
 	}
 
-	public virtual bool HandleKexExtensionRequest(Session session, int index, int count, string name, byte[] data) {
+	public virtual bool HandleKexExtensionRequest(ISession session, int index, int count, string name, byte[] data) {
 		if (ServerSignatureAlgorithms.NAME.Equals(name)) {
-			HandleServerSignatureAlgorithms(session, ((KexExtensionParser<List<string>>)ServerSignatureAlgorithms.Instance).ParseExtension(data));
+			HandleServerSignatureAlgorithms(session, ((IKexExtensionParser<List<string>>)ServerSignatureAlgorithms.Instance).ParseExtension(data));
 		}
 		else if (HostBoundPubkeyAuthentication.NAME.Equals(name)) {
-			int? version = ((KexExtensionParser<int?>)HostBoundPubkeyAuthentication.Instance).ParseExtension(data);
+			int? version = ((IKexExtensionParser<int?>)HostBoundPubkeyAuthentication.Instance).ParseExtension(data);
 			if (version == null) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleKexExtensionRequest({}) : ignoring unknown {} extension", session, HostBoundPubkeyAuthentication.NAME);
@@ -82,22 +82,22 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 	/// </summary>
 	/// <param name="session">the message was received for</param>
 	/// <param name="serverAlgorithms">signature algorithm names announced by the server</param>
-	protected internal virtual void HandleServerSignatureAlgorithms(Session session, Collection<string> serverAlgorithms) {
+	protected internal virtual void HandleServerSignatureAlgorithms(ISession session, Collection<string> serverAlgorithms) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleServerSignatureAlgorithms({}): {}", session, serverAlgorithms);
 		}
 		// Client determines order; server says what it supports. Re-order such that supported ones are
 		// at the front, in client order, followed by unsupported ones, also in client order.
 		if (serverAlgorithms != null && !serverAlgorithms.IsEmpty()) {
-			List<global::SshdSharp.Common.NamedFactory<Signature>> clientAlgorithms = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(session.SignatureFactories);
+			List<global::SshdSharp.Common.INamedFactory<ISignature>> clientAlgorithms = new ArrayList<global::SshdSharp.Common.INamedFactory<ISignature>>(session.SignatureFactories);
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleServerSignatureAlgorithms({}): PubkeyAcceptedAlgorithms before: {}", session, clientAlgorithms);
 			}
-			List<global::SshdSharp.Common.NamedFactory<Signature>> unknown = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>();
+			List<global::SshdSharp.Common.INamedFactory<ISignature>> unknown = new ArrayList<global::SshdSharp.Common.INamedFactory<ISignature>>();
 			Set<string> known = new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER);
 			known.AddAll(serverAlgorithms);
-			for (Iterator<global::SshdSharp.Common.NamedFactory<Signature>> i = clientAlgorithms.Iterator(); i.HasNext(); ) {
-				global::SshdSharp.Common.NamedFactory<Signature> algo = i.Next();
+			for (Iterator<global::SshdSharp.Common.INamedFactory<ISignature>> i = clientAlgorithms.Iterator(); i.HasNext(); ) {
+				global::SshdSharp.Common.INamedFactory<ISignature> algo = i.Next();
 				if (!known.Contains(algo.Name)) {
 					unknown.Add(algo);
 					i.Remove();

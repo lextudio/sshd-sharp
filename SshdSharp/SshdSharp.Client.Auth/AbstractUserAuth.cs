@@ -21,12 +21,13 @@ namespace SshdSharp.Client.Auth;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
+public abstract class AbstractUserAuth : AbstractLoggingBean, IUserAuth {
 	private readonly string name;
 
-	private global::SshdSharp.Client.Session.ClientSession clientSession;
+	private IClientSession clientSession;
 
 	private string service;
 
@@ -36,9 +37,9 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name");
 	}
 
-	public virtual global::SshdSharp.Client.Session.ClientSession ClientSession => clientSession;
+	public virtual IClientSession ClientSession => clientSession;
 
-	public virtual global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
+	public virtual IClientSession Session => ClientSession;
 
 	public string Name => name;
 
@@ -52,13 +53,13 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 		this.cancellable = cancellable;
 	}
 
-	public virtual void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
-		this.clientSession = Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(session, "No client session");
+	public virtual void Init(IClientSession session, string service) {
+		this.clientSession = Objects.RequireNonNull<IClientSession>(session, "No client session");
 		this.service = ValidateUtils.CheckNotNullAndNotEmpty(service, "No service");
 	}
 
 	public virtual bool Process(Buffer buffer) {
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+		IClientSession session = ClientSession;
 		string service = Service;
 		if (buffer == null) {
 			return SendAuthDataRequest(session, service);
@@ -68,9 +69,9 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 		}
 	}
 
-	protected internal abstract bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service);
+	protected internal abstract bool SendAuthDataRequest(IClientSession session, string service);
 
-	protected internal abstract bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer);
+	protected internal abstract bool ProcessAuthDataRequest(IClientSession session, string service, Buffer buffer);
 
 	public virtual void Destroy() {
 		if (log.IsDebugEnabled()) {

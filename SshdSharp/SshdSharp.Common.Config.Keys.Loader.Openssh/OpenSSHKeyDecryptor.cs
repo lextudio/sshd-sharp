@@ -19,12 +19,13 @@
 namespace SshdSharp.Common.Config.Keys.Loader.Openssh;
 
 using Sharpen;
-using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ICipherFactory = SshdSharp.Common.Cipher.ICipherFactory;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface OpenSSHKeyDecryptor {
+[Sharpen.JavaName("OpenSSHKeyDecryptor")]
+public interface IOpenSSHKeyDecryptor {
 	bool IsEncrypted { get; }
 
-	byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password);
+	byte[] DecodePrivateKeyBytes(ISessionContext session, INamedResource resourceKey, ICipherFactory cipherSpec, byte[] privateDataBytes, string password);
 }

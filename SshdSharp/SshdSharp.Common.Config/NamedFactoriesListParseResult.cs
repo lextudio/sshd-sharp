@@ -20,18 +20,18 @@ namespace SshdSharp.Common.Config;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <summary>
-/// Holds the result of parsing a list of <see cref="global::SshdSharp.Common.NamedFactory{T}"/>ies
+/// Holds the result of parsing a list of <see cref="global::SshdSharp.Common.INamedFactory{T}"/>ies
 /// </summary>
 /// <typeparam name="T">Result type</typeparam>
 /// <typeparam name="F">Factory type</typeparam>
-public abstract class NamedFactoriesListParseResult<T, F> : FactoriesListParseResult<T, F> where F : NamedResource {
+public abstract class NamedFactoriesListParseResult<T, F> : FactoriesListParseResult<T, F> where F : INamedResource {
 	protected internal NamedFactoriesListParseResult(List<F> parsed, List<string> unsupported) : base(parsed, unsupported) {
 	}
 
 	public override string ToString() {
-		return "parsed=" + NamedResource.GetNames<F>(ParsedFactories) + ";unknown=" + GenericUtils.Join<string>(UnsupportedFactories, ',');
+		return "parsed=" + INamedResource.GetNames<F>(ParsedFactories) + ";unknown=" + GenericUtils.Join<string>(UnsupportedFactories, ',');
 	}
 }

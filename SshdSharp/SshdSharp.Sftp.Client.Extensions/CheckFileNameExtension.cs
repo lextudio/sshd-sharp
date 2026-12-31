@@ -20,7 +20,8 @@ namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
 
-public interface CheckFileNameExtension : SftpClientExtension {
+[Sharpen.JavaName("CheckFileNameExtension")]
+public interface ICheckFileNameExtension : ISftpClientExtension {
 	/// <param name="name">Remote file name/path</param>
 	/// <param name="algorithms">Hash algorithms in preferred order</param>
 	/// <param name="startOffset">Start offset of the hash</param>

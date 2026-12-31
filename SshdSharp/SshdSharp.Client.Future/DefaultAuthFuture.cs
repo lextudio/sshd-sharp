@@ -19,29 +19,29 @@
 namespace SshdSharp.Client.Future;
 
 using Sharpen;
-using CancelFuture = SshdSharp.Common.Future.CancelFuture;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
+using ICancelFuture = SshdSharp.Common.Future.ICancelFuture;
 using SshException = SshdSharp.Common.SshException;
 
-/// <summary>A default implementation of <see cref="AuthFuture"/>.</summary>
-public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<AuthFuture>, AuthFuture {
-	private readonly CancelFuture cancellation;
+/// <summary>A default implementation of <see cref="IAuthFuture"/>.</summary>
+public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<IAuthFuture>, IAuthFuture {
+	private readonly ICancelFuture cancellation;
 
 	private AtomicBoolean cancellable = new AtomicBoolean(true);
 
 	public DefaultAuthFuture(object id, object @lock) : base(id, @lock) {
 		cancellation = CreateCancellation();
-		AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<AuthFuture>((self) => {
+		AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IAuthFuture>((self) => {
 			if (IsDone) {
 				object value = Value;
-				if (!(value is CancelFuture)) {
+				if (!(value is ICancelFuture)) {
 					cancellation.SetNotCanceled();
 				}
 			}
 		}));
 	}
 
-	public override AuthFuture Verify(long timeoutMillis, params CancelOption[] options) {
+	public override IAuthFuture Verify(long timeoutMillis, params CancelOption[] options) {
 		bool? result = VerifyResult<bool?>(typeof(bool), timeoutMillis, options);
 		if (!result.Value) {
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((a0_) => new SshException(a0_)), "Authentication failed while waiting %d msec.", timeoutMillis);
@@ -78,14 +78,14 @@ public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancella
 	// that an authentication is only cancellable if we're not potentially expecting an SSH_MSG_USERAUTH_SUCCESS,
 	// and cancellation can take only effect once we have received an outstanding intermediate reply.
 	/// <summary>
-	/// Note that returned <see cref="CancelFuture"/> may also be fulfilled unsuccessfully (i.e., (<see cref="global::SshdSharp.Common.Future.DefaultSshFuture{T}.IsDone"/>
+	/// Note that returned <see cref="ICancelFuture"/> may also be fulfilled unsuccessfully (i.e., (<see cref="global::SshdSharp.Common.Future.DefaultSshFuture{T}.IsDone"/>
 	/// <c>&amp;&amp; !</c><see cref="global::SshdSharp.Common.Future.DefaultCancellableSshFuture{T}.IsCanceled"/><c>) == true</c>.
 	/// </summary>
 	/// <returns>
-	/// A <see cref="CancelFuture"/> that can be used to wait until the cancellation has been effected or the
-	///         <see cref="AuthFuture"/> has been fulfilled; never <c>null</c>.
+	/// A <see cref="ICancelFuture"/> that can be used to wait until the cancellation has been effected or the
+	///         <see cref="IAuthFuture"/> has been fulfilled; never <c>null</c>.
 	/// </returns>
-	public override CancelFuture Cancel() {
+	public override ICancelFuture Cancel() {
 		cancellation.BackTrace = new CancellationException("Programmatically canceled");
 		if (cancellable.Get()) {
 			Value = cancellation;
@@ -93,7 +93,7 @@ public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancella
 		return cancellation;
 	}
 
-	public override CancelFuture Cancellation => WasCanceled() ? cancellation : null;
+	public override ICancelFuture Cancellation => WasCanceled() ? cancellation : null;
 
 	public virtual bool WasCanceled() {
 		return cancellation.BackTrace != null;

@@ -19,9 +19,9 @@
 namespace SshdSharp.Common.Channel.Exception;
 
 using Sharpen;
-using ChannelIdentifier = SshdSharp.Common.Channel.ChannelIdentifier;
+using IChannelIdentifier = SshdSharp.Common.Channel.IChannelIdentifier;
 
-public abstract class SshChannelException : System.IO.IOException, ChannelIdentifier {
+public abstract class SshChannelException : System.IO.IOException, IChannelIdentifier {
 	private readonly long channelId;
 
 	protected internal SshChannelException(long channelId, string message) : this(channelId, message, null) {

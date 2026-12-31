@@ -19,68 +19,69 @@
 namespace SshdSharp.Sftp.Client;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using DefaultSftpClientFactory = SshdSharp.Sftp.Client.Impl.DefaultSftpClientFactory;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 /// <summary>TODO Add javadoc</summary>
-public interface SftpClientFactory {
-	public static SftpClientFactory Instance() {
+[Sharpen.JavaName("SftpClientFactory")]
+public interface ISftpClientFactory {
+	public static ISftpClientFactory Instance() {
 		return DefaultSftpClientFactory.INSTANCE;
 	}
 
 	/// <summary>Create an SFTP client from this session.</summary>
-	/// <param name="session">The <see cref="ClientSession"/> to be used for creating the SFTP client</param>
-	/// <returns>The created <see cref="SftpClient"/></returns>
+	/// <param name="session">The <see cref="IClientSession"/> to be used for creating the SFTP client</param>
+	/// <returns>The created <see cref="ISftpClient"/></returns>
 	/// <exception cref="System.IO.IOException">if failed to create the client</exception>
-	SftpClient CreateSftpClient(ClientSession session) {
-		return CreateSftpClient(session, SftpVersionSelector.Current);
+	ISftpClient CreateSftpClient(IClientSession session) {
+		return CreateSftpClient(session, ISftpVersionSelector.Current);
 	}
 
 	/// <summary>Creates an SFTP client using the specified version</summary>
-	/// <param name="session">The <see cref="ClientSession"/> to be used for creating the SFTP client</param>
+	/// <param name="session">The <see cref="IClientSession"/> to be used for creating the SFTP client</param>
 	/// <param name="version">
 	/// The version to use - Note: if the specified version is not supported by the server
 	///                     then an exception will occur
 	/// </param>
-	/// <returns>The created <see cref="SftpClient"/></returns>
+	/// <returns>The created <see cref="ISftpClient"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the client or use the specified version</exception>
-	SftpClient CreateSftpClient(ClientSession session, int version) {
-		return CreateSftpClient(session, SftpVersionSelector.FixedVersionSelector(version));
+	ISftpClient CreateSftpClient(IClientSession session, int version) {
+		return CreateSftpClient(session, ISftpVersionSelector.FixedVersionSelector(version));
 	}
 
-	/// <param name="session">The <see cref="ClientSession"/> to which the SFTP client should be attached</param>
-	/// <param name="selector">The <see cref="SftpVersionSelector"/> to use in order to negotiate the SFTP version</param>
-	/// <returns>The created <see cref="SftpClient"/> instance</returns>
+	/// <param name="session">The <see cref="IClientSession"/> to which the SFTP client should be attached</param>
+	/// <param name="selector">The <see cref="ISftpVersionSelector"/> to use in order to negotiate the SFTP version</param>
+	/// <returns>The created <see cref="ISftpClient"/> instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
-	SftpClient CreateSftpClient(ClientSession session, SftpVersionSelector selector) {
-		return CreateSftpClient(session, selector, SftpErrorDataHandler.Empty);
+	ISftpClient CreateSftpClient(IClientSession session, ISftpVersionSelector selector) {
+		return CreateSftpClient(session, selector, ISftpErrorDataHandler.Empty);
 	}
 
 	/// <summary>Create an SFTP client from this session.</summary>
-	/// <param name="session">The <see cref="ClientSession"/> to be used for creating the SFTP client</param>
+	/// <param name="session">The <see cref="IClientSession"/> to be used for creating the SFTP client</param>
 	/// <param name="errorDataHandler">
-	/// The <see cref="SftpErrorDataHandler"/> to handle incoming data through the error stream - if
+	/// The <see cref="ISftpErrorDataHandler"/> to handle incoming data through the error stream - if
 	///                          <c>null</c> the data is silently ignored
 	/// </param>
-	/// <returns>The created <see cref="SftpClient"/></returns>
+	/// <returns>The created <see cref="ISftpClient"/></returns>
 	/// <exception cref="System.IO.IOException">if failed to create the client</exception>
-	SftpClient CreateSftpClient(ClientSession session, SftpErrorDataHandler errorDataHandler) {
-		return CreateSftpClient(session, SftpVersionSelector.Current, errorDataHandler);
+	ISftpClient CreateSftpClient(IClientSession session, ISftpErrorDataHandler errorDataHandler) {
+		return CreateSftpClient(session, ISftpVersionSelector.Current, errorDataHandler);
 	}
 
-	/// <param name="session">The <see cref="ClientSession"/> to which the SFTP client should be attached</param>
-	/// <param name="selector">The <see cref="SftpVersionSelector"/> to use in order to negotiate the SFTP version</param>
+	/// <param name="session">The <see cref="IClientSession"/> to which the SFTP client should be attached</param>
+	/// <param name="selector">The <see cref="ISftpVersionSelector"/> to use in order to negotiate the SFTP version</param>
 	/// <param name="errorDataHandler">
-	/// The <see cref="SftpErrorDataHandler"/> to handle incoming data through the error stream - if
+	/// The <see cref="ISftpErrorDataHandler"/> to handle incoming data through the error stream - if
 	///                          <c>null</c> the data is silently ignored
 	/// </param>
-	/// <returns>The created <see cref="SftpClient"/> instance</returns>
+	/// <returns>The created <see cref="ISftpClient"/> instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
-	SftpClient CreateSftpClient(ClientSession session, SftpVersionSelector selector, SftpErrorDataHandler errorDataHandler);
+	ISftpClient CreateSftpClient(IClientSession session, ISftpVersionSelector selector, ISftpErrorDataHandler errorDataHandler);
 }
 
-public sealed class SftpClientFactoryLambda(System.Func<ClientSession, SftpVersionSelector, SftpErrorDataHandler, SftpClient> body) : SftpClientFactory {
-	public SftpClient CreateSftpClient(ClientSession a0, SftpVersionSelector a1, SftpErrorDataHandler a2) {
+public sealed class SftpClientFactoryLambda(System.Func<IClientSession, ISftpVersionSelector, ISftpErrorDataHandler, ISftpClient> body) : ISftpClientFactory {
+	public ISftpClient CreateSftpClient(IClientSession a0, ISftpVersionSelector a1, ISftpErrorDataHandler a2) {
 		return body(a0, a1, a2);
 	}
 }

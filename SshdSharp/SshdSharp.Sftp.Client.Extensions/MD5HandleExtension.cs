@@ -19,9 +19,10 @@
 namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 
-public interface MD5HandleExtension : SftpClientExtension {
+[Sharpen.JavaName("MD5HandleExtension")]
+public interface IMD5HandleExtension : ISftpClientExtension {
 	/// <param name="handle">The (remote) file <c>Handle</c></param>
 	/// <param name="offset">The offset to start calculating the hash</param>
 	/// <param name="length">
@@ -34,5 +35,5 @@ public interface MD5HandleExtension : SftpClientExtension {
 	///                     the quick hash is provided and it does not match
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to calculate the hash</exception>
-	byte[] GetHash(SftpClient.Handle handle, long offset, long length, byte[] quickHash);
+	byte[] GetHash(ISftpClient.Handle handle, long offset, long length, byte[] quickHash);
 }

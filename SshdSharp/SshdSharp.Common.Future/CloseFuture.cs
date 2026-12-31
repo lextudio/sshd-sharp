@@ -20,8 +20,9 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/// <summary>An <see cref="SshFuture{T}"/> for asynchronous close requests.</summary>
-public interface CloseFuture : SshFuture<CloseFuture> {
+/// <summary>An <see cref="ISshFuture{T}"/> for asynchronous close requests.</summary>
+[Sharpen.JavaName("CloseFuture")]
+public interface ICloseFuture : ISshFuture<ICloseFuture> {
 	/// <summary><c>true</c> if the close request is finished and the target is closed.</summary>
 	/// <value><c>true</c> if the close request is finished and the target is closed.</value>
 	bool IsClosed { get; }

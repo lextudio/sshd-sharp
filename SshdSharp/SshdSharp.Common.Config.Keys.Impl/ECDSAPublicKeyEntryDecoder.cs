@@ -21,12 +21,12 @@ namespace SshdSharp.Common.Config.Keys.Impl;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<ECPublicKey, ECPrivateKey> {
-	[Sharpen.JavaName("MAX_ALLOWED_POINT_SIZE")] public const int MaxAllowedPointSize = global::SshdSharp.Common.Config.Keys.IdentityResourceLoader.MaxBigintOctetsCount;
+public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.IKeyEntryResolver<ECPublicKey, ECPrivateKey> {
+	[Sharpen.JavaName("MAX_ALLOWED_POINT_SIZE")] public const int MaxAllowedPointSize = global::SshdSharp.Common.Config.Keys.IIdentityResourceLoader.MaxBigintOctetsCount;
 
 	[Sharpen.JavaName("MAX_CURVE_NAME_LENGTH")] public const int MaxCurveNameLength = 1024;
 
@@ -42,7 +42,7 @@ public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublic
 	public ECDSAPublicKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KeyTypes) {
 	}
 
-	public override ECPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+	public override ECPublicKey DecodePublicKey(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		ECCurves curve = ECCurves.FromKeyType(keyType);
 		if (curve == null) {
 			throw new InvalidKeySpecException("Not an EC curve name: " + keyType);
@@ -56,11 +56,11 @@ public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublic
 		}
 		string keyCurveName = curve.Name;
 		// see rfc5656 section 3.1
-		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MaxCurveNameLength);
+		string encCurveName = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeString(keyData, MaxCurveNameLength);
 		if (!keyCurveName.Equals(encCurveName)) {
 			throw new InvalidKeySpecException("Mismatched key curve name (" + keyCurveName + ") vs. encoded one (" + encCurveName + ")");
 		}
-		byte[] octets = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, MaxAllowedPointSize);
+		byte[] octets = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.ReadRLEBytes(keyData, MaxAllowedPointSize);
 		ECPoint w;
 		try {
 			w = ECCurves.OctetStringToEcPoint(octets);
@@ -117,9 +117,9 @@ public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublic
 
 	internal static void EncodePublicKey(OutputStream s, string keyType, ECCurves curve, ECPoint w) {
 		string curveName = curve.Name;
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, keyType);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(s, keyType);
 		// see rfc5656 section 3.1
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, curveName);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(s, curveName);
 		ECCurves.ECPointCompression.Uncompressed.WriteECPoint(s, curveName, w);
 	}
 

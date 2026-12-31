@@ -20,8 +20,8 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using SftpModuleProperties = SshdSharp.Sftp.SftpModuleProperties;
 using SshConstants = SshdSharp.Common.SshConstants;
 
@@ -57,7 +57,7 @@ public class OpenSSHLimitsExtensionInfo {
 		Decode<OpenSSHLimitsExtensionInfo>(buffer, this);
 	}
 
-	public OpenSSHLimitsExtensionInfo(PropertyResolver resolver) {
+	public OpenSSHLimitsExtensionInfo(IPropertyResolver resolver) {
 		Fill<OpenSSHLimitsExtensionInfo>(resolver, this);
 	}
 
@@ -112,7 +112,7 @@ public class OpenSSHLimitsExtensionInfo {
 		return info;
 	}
 
-	public static I Fill<I>(PropertyResolver resolver, I info) where I : OpenSSHLimitsExtensionInfo {
+	public static I Fill<I>(IPropertyResolver resolver, I info) where I : OpenSSHLimitsExtensionInfo {
 		info.maxReadLength = SftpModuleProperties.MaxReaddataPacketLength.GetRequired(resolver).Value;
 		info.maxWriteLength = SftpModuleProperties.MaxWritedataPacketLength.GetRequired(resolver).Value;
 		info.maxPacketLength = JavaMath.Max(info.maxReadLength, info.maxWriteLength) + SshConstants.SshPacketHeaderLen + (3 * Integer.BYTES);

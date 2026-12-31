@@ -20,32 +20,32 @@ namespace SshdSharp.Server.Auth.Pubkey;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using HostPatternValue = SshdSharp.Client.Config.Hosts.HostPatternValue;
 using HostPatternsHolder = SshdSharp.Client.Config.Hosts.HostPatternsHolder;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using InetAddressRange = SshdSharp.Common.Net.InetAddressRange;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 
 /// <summary>
 /// Checks against a <c>Collection</c> of <see cref="AuthorizedKeyEntry"/>s
 ///
 /// Records the matched entry under a session attribute.
 /// </summary>
-public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
-	[Sharpen.JavaName("AUTHORIZED_KEY")] public static readonly AttributeRepository.AttributeKey<AuthorizedKeyEntry> AuthorizedKey = new AttributeRepository.AttributeKey<AuthorizedKeyEntry>();
+public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, IPublickeyAuthenticator {
+	[Sharpen.JavaName("AUTHORIZED_KEY")] public static readonly IAttributeRepository.AttributeKey<AuthorizedKeyEntry> AuthorizedKey = new IAttributeRepository.AttributeKey<AuthorizedKeyEntry>();
 
 	private Map<AuthorizedKeyEntry, PublicKey> resolvedKeys;
 
 	private object id;
 
-	public AuthorizedKeyEntriesPublickeyAuthenticator(object id, ServerSession session, Collection<AuthorizedKeyEntry> entries, PublicKeyEntryResolver fallbackResolver) {
+	public AuthorizedKeyEntriesPublickeyAuthenticator(object id, IServerSession session, Collection<AuthorizedKeyEntry> entries, IPublicKeyEntryResolver fallbackResolver) {
 		this.id = id;
 		int numEntries = GenericUtils.Size(entries);
 		if (numEntries <= 0) {
@@ -66,7 +66,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 	/// <value>Some kind of mnemonic identifier for the authenticator - used also in <c>toString()</c></value>
 	public virtual object Id => id;
 
-	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
+	public virtual bool Authenticate(string username, PublicKey key, IServerSession session) {
 		if (MapEntryUtils.IsEmpty(resolvedKeys)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("authenticate({})[{}] no entries", username, session);
@@ -75,8 +75,8 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		}
 		PublicKey keyToCheck = key;
 		bool isCert = false;
-		if (key is OpenSshCertificate) {
-			keyToCheck = ((OpenSshCertificate)key).CaPubKey;
+		if (key is IOpenSshCertificate) {
+			keyToCheck = ((IOpenSshCertificate)key).CaPubKey;
 			isCert = true;
 		}
 		foreach (Map.Entry<AuthorizedKeyEntry, PublicKey> e in resolvedKeys.EntrySet()) {
@@ -88,7 +88,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 				if (!MatchesLoginOptions(entry, username, session)) {
 					continue;
 				}
-				if (isCert && !MatchesPrincipals(entry, username, (OpenSshCertificate)key, session)) {
+				if (isCert && !MatchesPrincipals(entry, username, (IOpenSshCertificate)key, session)) {
 					continue;
 				}
 				if (session != null) {
@@ -103,7 +103,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		return false;
 	}
 
-	protected internal virtual bool MatchesLoginOptions(AuthorizedKeyEntry entry, string username, ServerSession session) {
+	protected internal virtual bool MatchesLoginOptions(AuthorizedKeyEntry entry, string username, IServerSession session) {
 		Map<string, string> options = entry.LoginOptions;
 		if (MapEntryUtils.IsEmpty(options)) {
 			return true;
@@ -114,7 +114,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		return MatchesFrom(username, session, options.Get("from"));
 	}
 
-	protected internal virtual bool MatchesExpiryTime(string username, ServerSession session, string expiryTime) {
+	protected internal virtual bool MatchesExpiryTime(string username, IServerSession session, string expiryTime) {
 		if (GenericUtils.IsEmpty(Strings.Chars(expiryTime))) {
 			return true;
 		}
@@ -153,7 +153,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		}
 	}
 
-	protected internal virtual bool MatchesFrom(string username, ServerSession session, string from) {
+	protected internal virtual bool MatchesFrom(string username, IServerSession session, string from) {
 		if (GenericUtils.IsEmpty(Strings.Chars(from))) {
 			return true;
 		}
@@ -205,7 +205,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		return matchFound;
 	}
 
-	protected internal virtual InetSocketAddress ResolveClientAddress(ServerSession session) {
+	protected internal virtual InetSocketAddress ResolveClientAddress(IServerSession session) {
 		if (session == null) {
 			return null;
 		}
@@ -216,7 +216,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		return (address is InetSocketAddress) ? (InetSocketAddress)address : null;
 	}
 
-	protected internal virtual bool MatchesPrincipals(AuthorizedKeyEntry entry, string username, OpenSshCertificate cert, ServerSession session) {
+	protected internal virtual bool MatchesPrincipals(AuthorizedKeyEntry entry, string username, IOpenSshCertificate cert, IServerSession session) {
 		Collection<string> certPrincipals = cert.Principals;
 		// OpenSSH < 10.3:
 		//

@@ -20,15 +20,15 @@ namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using CopyFileExtension = SshdSharp.Sftp.Client.Extensions.CopyFileExtension;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using ICopyFileExtension = SshdSharp.Sftp.Client.Extensions.ICopyFileExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements the &quot;copy-file&quot; extension</summary>
-public class CopyFileExtensionImpl : AbstractSftpClientExtension, CopyFileExtension {
-	public CopyFileExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtCopyFile, client, raw, extra) {
+public class CopyFileExtensionImpl : AbstractSftpClientExtension, ICopyFileExtension {
+	public CopyFileExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtCopyFile, client, raw, extra) {
 	}
 
 	public virtual void CopyFile(string src, string dst, bool overwriteDestination) {

@@ -20,21 +20,21 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-public class PtyChannelConfiguration : PtyChannelConfigurationMutator {
+public class PtyChannelConfiguration : IPtyChannelConfigurationMutator {
 	private string ptyType;
 
-	private int ptyColumns = PtyChannelConfigurationHolder.DefaultColumnsCount;
+	private int ptyColumns = IPtyChannelConfigurationHolder.DefaultColumnsCount;
 
-	private int ptyLines = PtyChannelConfigurationHolder.DefaultRowsCount;
+	private int ptyLines = IPtyChannelConfigurationHolder.DefaultRowsCount;
 
-	private int ptyWidth = PtyChannelConfigurationHolder.DefaultWidth;
+	private int ptyWidth = IPtyChannelConfigurationHolder.DefaultWidth;
 
-	private int ptyHeight = PtyChannelConfigurationHolder.DefaultHeight;
+	private int ptyHeight = IPtyChannelConfigurationHolder.DefaultHeight;
 
 	private Map<PtyMode, int?> ptyModes = new EnumMap<PtyMode, int?>(typeof(PtyMode));
 
 	public PtyChannelConfiguration() {
-		ptyModes.PutAll(PtyChannelConfigurationHolder.DefaultPtyModes);
+		ptyModes.PutAll(IPtyChannelConfigurationHolder.DefaultPtyModes);
 	}
 
 	public virtual string PtyType => ptyType;

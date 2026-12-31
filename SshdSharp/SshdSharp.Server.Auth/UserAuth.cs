@@ -20,16 +20,18 @@ namespace SshdSharp.Server.Auth;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
-using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionHolder = SshdSharp.Server.Session.IServerSessionHolder;
+using IUsernameHolder = SshdSharp.Common.Auth.IUsernameHolder;
 
 /// <summary>Server side authentication mechanism.</summary>
-public interface UserAuth : ServerSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<global::SshdSharp.Server.Session.ServerSession>, UsernameHolder {
+[Sharpen.JavaName("UserAuth")]
+public interface IUserAuth : IServerSessionHolder, global::SshdSharp.Common.Auth.IUserAuthInstance<IServerSession>, IUsernameHolder {
 	/// <summary>
 	/// Try to authenticate the user. This methods should return a non <c>null</c> value indicating if the
 	/// authentication succeeded. If the authentication is still ongoing, a <c>null</c> value should be returned.
 	/// </summary>
-	/// <param name="session">the current <see cref="global::SshdSharp.Server.Session.ServerSession"/> session</param>
+	/// <param name="session">the current <see cref="IServerSession"/> session</param>
 	/// <param name="username">the user trying to log in</param>
 	/// <param name="service">the requested service name</param>
 	/// <param name="buffer">the request buffer containing parameters specific to this request</param>
@@ -39,7 +41,7 @@ public interface UserAuth : ServerSessionHolder, global::SshdSharp.Common.Auth.U
 	/// </returns>
 	/// <exception cref="AsyncAuthException">if the service is willing to perform an asynchronous authentication</exception>
 	/// <exception cref="System.Exception">if the authentication fails</exception>
-	bool? Auth(global::SshdSharp.Server.Session.ServerSession session, string username, string service, Buffer buffer);
+	bool? Auth(IServerSession session, string username, string service, Buffer buffer);
 
 	/// <summary>Handle another step in the authentication process.</summary>
 	/// <param name="buffer">the request buffer containing parameters specific to this request</param>

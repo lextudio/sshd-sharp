@@ -23,30 +23,34 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using ChannelAsyncOutputStream = SshdSharp.Common.Channel.ChannelAsyncOutputStream;
 using ChannelSubsystem = SshdSharp.Client.Channel.ChannelSubsystem;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IClientChannel = SshdSharp.Client.Channel.IClientChannel;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISftpErrorDataHandler = SshdSharp.Sftp.Client.ISftpErrorDataHandler;
+using ISftpSubsystemEnvironment = SshdSharp.Sftp.Server.ISftpSubsystemEnvironment;
+using ISftpVersionSelector = SshdSharp.Sftp.Client.ISftpVersionSelector;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using ParserUtils = SshdSharp.Sftp.Common.Extensions.ParserUtils;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
-using SftpErrorDataHandler = SshdSharp.Sftp.Client.SftpErrorDataHandler;
 using SftpMessage = SshdSharp.Sftp.Client.SftpMessage;
 using SftpModuleProperties = SshdSharp.Sftp.SftpModuleProperties;
-using SftpSubsystemEnvironment = SshdSharp.Sftp.Server.SftpSubsystemEnvironment;
-using SftpVersionSelector = SshdSharp.Sftp.Client.SftpVersionSelector;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using VersionsParser = SshdSharp.Sftp.Common.Extensions.VersionsParser;
 
 public class DefaultSftpClient : AbstractSftpClient {
-	private readonly global::SshdSharp.Client.Session.ClientSession clientSession;
+	private readonly IClientSession clientSession;
 
 	private readonly ChannelSubsystem channel;
 
@@ -70,22 +74,22 @@ public class DefaultSftpClient : AbstractSftpClient {
 
 	private volatile Charset nameDecodingCharset;
 
-	/// <param name="clientSession">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="initialVersionSelector">
-	/// The initial <see cref="SftpVersionSelector"/> - if <c>null</c> then version 6 is
+	/// The initial <see cref="ISftpVersionSelector"/> - if <c>null</c> then version 6 is
 	///                                assumed.
 	/// </param>
 	/// <param name="errorDataHandler">
-	/// The <see cref="SftpErrorDataHandler"/> to handle incoming data through the error stream
+	/// The <see cref="ISftpErrorDataHandler"/> to handle incoming data through the error stream
 	///                                - if <c>null</c> the data is silently ignored
 	/// </param>
 	/// <exception cref="System.IO.IOException">If failed to initialize</exception>
-	public DefaultSftpClient(global::SshdSharp.Client.Session.ClientSession clientSession, SftpVersionSelector initialVersionSelector, SftpErrorDataHandler errorDataHandler) : base(errorDataHandler) {
+	public DefaultSftpClient(IClientSession clientSession, ISftpVersionSelector initialVersionSelector, ISftpErrorDataHandler errorDataHandler) : base(errorDataHandler) {
 		Init_();
 		this.nameDecodingCharset = SftpModuleProperties.NameDecodingCharset.GetRequired(clientSession);
-		this.clientSession = Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(clientSession, "No client session");
+		this.clientSession = Objects.RequireNonNull<IClientSession>(clientSession, "No client session");
 		this.channel = CreateSftpChannelSubsystem(clientSession);
-		clientSession.GetService<ConnectionService>(typeof(ConnectionService)).RegisterChannel(channel);
+		clientSession.GetService<IConnectionService>(typeof(IConnectionService)).RegisterChannel(channel);
 		Duration initializationTimeout = SftpModuleProperties.SftpChannelOpenTimeout.GetRequired(clientSession);
 		this.channel.Open().Verify(initializationTimeout);
 		this.channel.OnClose(new RunnableLambda(() => {
@@ -114,9 +118,9 @@ public class DefaultSftpClient : AbstractSftpClient {
 
 	public override int Version => versionHolder.Get();
 
-	public override global::SshdSharp.Client.Session.ClientSession ClientSession => clientSession;
+	public override IClientSession ClientSession => clientSession;
 
-	public override global::SshdSharp.Client.Channel.ClientChannel ClientChannel => channel;
+	public override IClientChannel ClientChannel => channel;
 
 	public override NavigableMap<string, byte[]> ServerExtensions => exposedExtensions;
 
@@ -132,7 +136,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 	public override bool IsClosing => closing.Get();
 
 	public override bool IsOpen() {
-		return ((Closeable)this.channel).IsOpen();
+		return ((ICloseable)this.channel).IsOpen();
 	}
 
 	public override void Close() {
@@ -180,7 +184,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 	protected internal virtual bool Receive(Buffer incoming) {
 		int rpos = incoming.Rpos();
 		int wpos = incoming.Wpos();
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+		IClientSession session = ClientSession;
 		session.ResetIdleTimeout();
 		if ((wpos - rpos) > 4) {
 			int length = incoming.GetInt();
@@ -267,8 +271,8 @@ public class DefaultSftpClient : AbstractSftpClient {
 			buf.PutInt(id);
 			buf.PutBuffer(buffer);
 		}
-		global::SshdSharp.Client.Channel.ClientChannel clientChannel = ClientChannel;
-		IoOutputStream asyncIn = clientChannel.AsyncIn;
+		IClientChannel clientChannel = ClientChannel;
+		IIoOutputStream asyncIn = clientChannel.AsyncIn;
 		writeLock.Lock();
 		try {
 			SftpMessage msg = lastMessage.GetAndSet(null);
@@ -276,7 +280,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 				msg.WaitUntilSent();
 			}
 			messages.Put(id, new CompletableFuture<Buffer>());
-			IoWriteFuture writeFuture = asyncIn.WriteBuffer(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+			IIoWriteFuture writeFuture = asyncIn.WriteBuffer(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 				if (!future.IsWritten) {
 					CompletableFuture<Buffer> reply = messages.Remove(id);
 					if (reply != null) {
@@ -363,17 +367,17 @@ public class DefaultSftpClient : AbstractSftpClient {
 		}
 	}
 
-	protected internal virtual void Init(global::SshdSharp.Client.Session.ClientSession session, SftpVersionSelector initialVersionSelector, Duration initializationTimeout) {
-		int initialVersion = (initialVersionSelector == null) ? SftpConstants.SftpV6 : initialVersionSelector.SelectVersion(session, true, SftpConstants.SftpV6, SftpSubsystemEnvironment.SupportedSftpVersions);
-		ValidateUtils.CheckState(SftpSubsystemEnvironment.SupportedSftpVersions.Contains(initialVersion), "Unsupported initial version selected: %d", initialVersion);
+	protected internal virtual void Init(IClientSession session, ISftpVersionSelector initialVersionSelector, Duration initializationTimeout) {
+		int initialVersion = (initialVersionSelector == null) ? SftpConstants.SftpV6 : initialVersionSelector.SelectVersion(session, true, SftpConstants.SftpV6, ISftpSubsystemEnvironment.SupportedSftpVersions);
+		ValidateUtils.CheckState(ISftpSubsystemEnvironment.SupportedSftpVersions.Contains(initialVersion), "Unsupported initial version selected: %d", initialVersion);
 		// Send init packet
 		Buffer buf = new ByteArrayBuffer(AbstractSftpClient.InitCommandSize + SshConstants.SshPacketHeaderLen);
 		buf.PutUInt(AbstractSftpClient.InitCommandSize);
 		buf.PutByte(unchecked((byte)SftpConstants.SshFxpInit));
 		buf.PutUInt(initialVersion);
 		bool traceEnabled = log.IsTraceEnabled();
-		global::SshdSharp.Client.Channel.ClientChannel clientChannel = ClientChannel;
-		IoOutputStream asyncIn = clientChannel.AsyncIn;
+		IClientChannel clientChannel = ClientChannel;
+		IIoOutputStream asyncIn = clientChannel.AsyncIn;
 		if (traceEnabled) {
 			log.Trace("init({}) send SSH_FXP_INIT - initial version={}", clientChannel, initialVersion);
 		}
@@ -383,7 +387,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 		for (int i = 0; i <= SftpConstants.SftpV6; i++) {
 			messages.Put(i, reply);
 		}
-		IoWriteFuture writeFuture = asyncIn.WriteBuffer(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+		IIoWriteFuture writeFuture = asyncIn.WriteBuffer(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 			if (!future.IsWritten) {
 				messages.Clear();
 				reply.Cancel(true);
@@ -406,7 +410,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 	protected internal virtual void HandleInitResponse(Buffer buffer) {
 		bool traceEnabled = log.IsTraceEnabled();
 		SftpResponse response = SftpResponse.Parse(SftpConstants.SshFxpInit, buffer);
-		global::SshdSharp.Client.Channel.ClientChannel clientChannel = ClientChannel;
+		IClientChannel clientChannel = ClientChannel;
 		int length = response.Length;
 		int type = response.Type;
 		int id = response.Id;
@@ -470,12 +474,12 @@ public class DefaultSftpClient : AbstractSftpClient {
 		}
 	}
 
-	/// <param name="selector">The <see cref="SftpVersionSelector"/> to use - ignored if <c>null</c></param>
+	/// <param name="selector">The <see cref="ISftpVersionSelector"/> to use - ignored if <c>null</c></param>
 	/// <returns>The selected version (may be same as current)</returns>
 	/// <exception cref="System.IO.IOException">If failed to negotiate</exception>
-	public virtual int NegotiateVersion(SftpVersionSelector selector) {
+	public virtual int NegotiateVersion(ISftpVersionSelector selector) {
 		bool debugEnabled = log.IsDebugEnabled();
-		global::SshdSharp.Client.Channel.ClientChannel clientChannel = ClientChannel;
+		IClientChannel clientChannel = ClientChannel;
 		int current = Version;
 		if (selector == null) {
 			if (debugEnabled) {
@@ -493,7 +497,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 		else {
 			availableVersions = Collections.SingletonList<int?>(current);
 		}
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+		IClientSession session = ClientSession;
 		int selected = selector.SelectVersion(session, false, current, availableVersions);
 		if (debugEnabled) {
 			log.Debug("negotiateVersion({}) current={} {} -> {}", clientChannel, current, availableVersions, selected);
@@ -513,7 +517,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 		return selected;
 	}
 
-	protected internal virtual ChannelSubsystem CreateSftpChannelSubsystem(global::SshdSharp.Client.Session.ClientSession clientSession) {
+	protected internal virtual ChannelSubsystem CreateSftpChannelSubsystem(IClientSession clientSession) {
 		return new DefaultSftpClient.SftpChannelSubsystem(this);
 	}
 
@@ -524,35 +528,35 @@ public class DefaultSftpClient : AbstractSftpClient {
 
 		protected internal override void DoOpen() {
 			string systemName = Subsystem;
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			bool wantReply = CoreModuleProperties.RequestSubsystemReply.GetRequired(this).Value;
-			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, global::SshdSharp.Common.Channel.Channel.ChannelSubsystem.Length + systemName.Length + Integer.SIZE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, IChannel.ChannelSubsystem.Length + systemName.Length + Integer.SIZE);
 			buffer.PutUInt(Recipient);
-			buffer.PutString(global::SshdSharp.Common.Channel.Channel.ChannelSubsystem);
+			buffer.PutString(IChannel.ChannelSubsystem);
 			buffer.PutBoolean(wantReply);
 			buffer.PutString(systemName);
-			AddPendingRequest(global::SshdSharp.Common.Channel.Channel.ChannelSubsystem, wantReply);
+			AddPendingRequest(IChannel.ChannelSubsystem, wantReply);
 			WritePacket(buffer);
-			SetStreaming(StreamingChannel.Streaming.Async);
+			SetStreaming(IStreamingChannel.Streaming.Async);
 			asyncIn = CreateAsyncInput(session);
 			SetOut(CreateStdOutputStream(session));
 			SetErr(CreateErrOutputStream(session));
 		}
 
 		internal sealed class ChannelAsyncOutputStream_1 : ChannelAsyncOutputStream {
-			internal ChannelAsyncOutputStream_1(DefaultSftpClient.SftpChannelSubsystem outer_, global::SshdSharp.Common.Channel.Channel base0_, byte base1_) : base(base0_, base1_) {
+			internal ChannelAsyncOutputStream_1(DefaultSftpClient.SftpChannelSubsystem outer_, IChannel base0_, byte base1_) : base(base0_, base1_) {
 				this.outer_ = outer_;
 			}
 
-			protected internal override CloseFuture DoCloseGracefully() {
+			protected internal override ICloseFuture DoCloseGracefully() {
 				DefaultCloseFuture result = new DefaultCloseFuture(outer_.ChannelId, futureLock);
-				CloseFuture packetsWritten = base.DoCloseGracefully();
-				packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((p) => {
+				ICloseFuture packetsWritten = base.DoCloseGracefully();
+				packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((p) => {
 					try {
 						// The channel writes EOF directly through the SSH session
-						IoWriteFuture eofSent = outer_.SendEof();
+						IIoWriteFuture eofSent = outer_.SendEof();
 						if (eofSent != null) {
-							eofSent.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => result.SetClosed()));
+							eofSent.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => result.SetClosed()));
 							return;
 						}
 					}
@@ -567,7 +571,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 			internal readonly DefaultSftpClient.SftpChannelSubsystem outer_;
 		}
 
-		protected internal virtual ChannelAsyncOutputStream CreateAsyncInput(global::SshdSharp.Common.Session.Session session) {
+		protected internal virtual ChannelAsyncOutputStream CreateAsyncInput(ISession session) {
 			return new ChannelAsyncOutputStream_1(this, this, SshConstants.SshMsgChannelData);
 		}
 
@@ -592,7 +596,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 			internal readonly DefaultSftpClient.SftpChannelSubsystem outer_;
 		}
 
-		protected internal virtual OutputStream CreateStdOutputStream(global::SshdSharp.Common.Session.Session session) {
+		protected internal virtual OutputStream CreateStdOutputStream(ISession session) {
 			return new OutputStream_2(this);
 		}
 
@@ -617,7 +621,7 @@ public class DefaultSftpClient : AbstractSftpClient {
 			internal readonly DefaultSftpClient.SftpChannelSubsystem outer_;
 		}
 
-		protected internal virtual OutputStream CreateErrOutputStream(global::SshdSharp.Common.Session.Session session) {
+		protected internal virtual OutputStream CreateErrOutputStream(ISession session) {
 			return new OutputStream_3(this);
 		}
 

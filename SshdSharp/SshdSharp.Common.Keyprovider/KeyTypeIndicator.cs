@@ -21,22 +21,23 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public interface KeyTypeIndicator {
+[Sharpen.JavaName("KeyTypeIndicator")]
+public interface IKeyTypeIndicator {
 	/// <summary>The SSH key type name - e.g., &quot;ssh-rsa&quot;, &quot;sshd-dss&quot; etc.</summary>
 	/// <value>The SSH key type name - e.g., &quot;ssh-rsa&quot;, &quot;sshd-dss&quot; etc.</value>
 	string KeyType { get; }
 
-	/// <typeparam name="I">The <see cref="KeyTypeIndicator"/></typeparam>
+	/// <typeparam name="I">The <see cref="IKeyTypeIndicator"/></typeparam>
 	/// <param name="indicators">The indicators to group</param>
 	/// <returns>
-	/// A <c>NavigableMap</c> where key=the case insensitive <see cref="KeyTypeIndicator.KeyType">key type</see>,
+	/// A <c>NavigableMap</c> where key=the case insensitive <see cref="IKeyTypeIndicator.KeyType">key type</see>,
 	///                    value = the <c>List</c> of all indicators having the same key type
 	/// </returns>
-	public static NavigableMap<string, List<I>> GroupByKeyType<I>(Collection<I> indicators) where I : KeyTypeIndicator {
+	public static NavigableMap<string, List<I>> GroupByKeyType<I>(Collection<I> indicators) where I : IKeyTypeIndicator {
 		return GenericUtils.IsEmpty(indicators) ? Collections.EmptyNavigableMap<string, List<I>>() : indicators.Stream().Collect<TreeMap<string, List<I>>, object>(Collectors.GroupingBy<I, string, List<I>, object, TreeMap<string, List<I>>>(new FunctionLambda<I, string>((a0_) => a0_.KeyType), new SupplierLambda<TreeMap<string, List<I>>>(() => new TreeMap<string, List<I>>(Strings.CASE_INSENSITIVE_ORDER)), Collectors.ToList<I>()));
 	}
 }
 
-public sealed class KeyTypeIndicatorLambda(System.Func<string> body) : KeyTypeIndicator {
+public sealed class KeyTypeIndicatorLambda(System.Func<string> body) : IKeyTypeIndicator {
 	public string KeyType => body();
 }

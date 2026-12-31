@@ -22,7 +22,8 @@ using Sharpen;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 /// <summary>Message Authentication Code for use in SSH. It usually wraps a javax.crypto.Mac class.</summary>
-public interface Mac : MacInformation {
+[Sharpen.JavaName("Mac")]
+public interface IMac : IMacInformation {
 	void Init(byte[] key);
 
 	void Update(byte[] buf) {

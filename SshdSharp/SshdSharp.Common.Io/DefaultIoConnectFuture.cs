@@ -22,15 +22,15 @@ using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-/// <summary>A default implementation of an <see cref="IoConnectFuture"/>.</summary>
-public class DefaultIoConnectFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<IoConnectFuture>, IoConnectFuture {
+/// <summary>A default implementation of an <see cref="IIoConnectFuture"/>.</summary>
+public class DefaultIoConnectFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<IIoConnectFuture>, IIoConnectFuture {
 	public DefaultIoConnectFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public virtual IoSession Session {
+	public virtual IIoSession Session {
 		get {
 			object v = Value;
-			return (v is IoSession) ? (IoSession)v : null;
+			return (v is IIoSession) ? (IIoSession)v : null;
 		}
 		set {
 			Value = value;
@@ -40,12 +40,12 @@ public class DefaultIoConnectFuture : global::SshdSharp.Common.Future.DefaultCan
 	public virtual bool IsConnected {
 		get {
 			object v = Value;
-			return v is IoSession;
+			return v is IIoSession;
 		}
 	}
 
-	public override IoConnectFuture Verify(long timeoutMillis, params CancelOption[] options) {
-		IoSession session = VerifyResult<IoSession>(typeof(IoSession), timeoutMillis, options);
+	public override IIoConnectFuture Verify(long timeoutMillis, params CancelOption[] options) {
+		IIoSession session = VerifyResult<IIoSession>(typeof(IIoSession), timeoutMillis, options);
 		if (session == null) {
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((a0_) => new SshException(a0_)), "No connection established within %d msec.", timeoutMillis);
 		}

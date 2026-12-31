@@ -21,7 +21,8 @@ namespace SshdSharp.Common;
 using Sharpen;
 
 /// <summary>Provides the capability to attach in-memory attributes to the entity</summary>
-public interface AttributeStore : AttributeRepository {
+[Sharpen.JavaName("AttributeStore")]
+public interface IAttributeStore : IAttributeRepository {
 	/// <summary>
 	/// If the specified key is not already associated with a value (or is mapped to <c>null</c>), attempts to compute
 	/// its value using the given mapping function and enters it into this map unless <c>null</c>.
@@ -36,8 +37,8 @@ public interface AttributeStore : AttributeRepository {
 	/// The resolved value - <c>null</c> if value not mapped and resolver did not return a
 	///                  non-<c>null</c> value for it
 	/// </returns>
-	T ComputeAttributeIfAbsent<T>(AttributeRepository.AttributeKey<T> key, Function<AttributeRepository.AttributeKey<T>, T> resolver) {
-		Objects.RequireNonNull<Function<AttributeRepository.AttributeKey<T>, T>>(resolver, "No resolver provided");
+	T ComputeAttributeIfAbsent<T>(IAttributeRepository.AttributeKey<T> key, Function<IAttributeRepository.AttributeKey<T>, T> resolver) {
+		Objects.RequireNonNull<Function<IAttributeRepository.AttributeKey<T>, T>>(resolver, "No resolver provided");
 		T value = GetAttribute<T>(key);
 		if (value != null) {
 			return value;
@@ -55,13 +56,13 @@ public interface AttributeStore : AttributeRepository {
 	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
 	/// <param name="value">The value of the attribute; must not be <c>null</c>.</param>
 	/// <returns>The old value of the attribute; <c>null</c> if it is new.</returns>
-	T SetAttribute<T>(AttributeRepository.AttributeKey<T> key, T value);
+	T SetAttribute<T>(IAttributeRepository.AttributeKey<T> key, T value);
 
 	/// <summary>Removes the user-defined attribute</summary>
 	/// <typeparam name="T">The generic attribute type</typeparam>
 	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
 	/// <returns>The removed value; <c>null</c> if no previous value</returns>
-	T RemoveAttribute<T>(AttributeRepository.AttributeKey<T> key);
+	T RemoveAttribute<T>(IAttributeRepository.AttributeKey<T> key);
 
 	/// <summary>Removes all currently stored user-defined attributes</summary>
 	void ClearAttributes();

@@ -21,29 +21,30 @@ namespace SshdSharp.Common.Forward;
 using Sharpen;
 using AbstractClientChannel = SshdSharp.Client.Channel.AbstractClientChannel;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelAsyncInputStream = SshdSharp.Common.Channel.ChannelAsyncInputStream;
 using ChannelAsyncOutputStream = SshdSharp.Common.Channel.ChannelAsyncOutputStream;
 using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using NamedResource = SshdSharp.Common.NamedResource;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 
 /// <summary>TODO Add javadoc</summary>
-public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpointsProvider {
+public class TcpipClientChannel : AbstractClientChannel, IForwardingTunnelEndpointsProvider {
 	/// <summary>
 	/// Type of channel being created. The type's <see cref="TcpipClientChannel.Type.Name"/> method returns the SSH request type
 	/// </summary>
-	public class Type : Sharpen.Enum, NamedResource {
+	public class Type : Sharpen.Enum, INamedResource {
 		public static readonly Type Direct = (Type)new Type("direct-tcpip").Init("Direct", 0);
 
 		public static readonly Type Forwarded = (Type)new Type("forwarded-tcpip").Init("Forwarded", 1);
@@ -81,14 +82,14 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 
 	private SshdSocketAddress tunnelExit;
 
-	public TcpipClientChannel(TcpipClientChannel.Type type, IoSession serverSession, SshdSocketAddress remote) : base(Objects.RequireNonNull<TcpipClientChannel.Type>(type, "No type specified").Name) {
+	public TcpipClientChannel(TcpipClientChannel.Type type, IIoSession serverSession, SshdSocketAddress remote) : base(Objects.RequireNonNull<TcpipClientChannel.Type>(type, "No type specified").Name) {
 		this.typeEnum = type;
-		this.port = CreateChannelToPortHandler(Objects.RequireNonNull<IoSession>(serverSession, "No server session provided"));
+		this.port = CreateChannelToPortHandler(Objects.RequireNonNull<IIoSession>(serverSession, "No server session provided"));
 		this.localEntry = new SshdSocketAddress((InetSocketAddress)serverSession.LocalAddress);
 		this.remote = remote;
 	}
 
-	protected internal virtual ChannelToPortHandler CreateChannelToPortHandler(IoSession session) {
+	protected internal virtual ChannelToPortHandler CreateChannelToPortHandler(IIoSession session) {
 		return new ChannelToPortHandler(session, this);
 	}
 
@@ -105,11 +106,11 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 		localEntry = new SshdSocketAddress(entry.LocalAddress.HostName, entry.BoundAddress.Port);
 	}
 
-	public override OpenFuture Open() {
+	public override IOpenFuture Open() {
 		lock (this) {
 			InetSocketAddress src;
 			SshdSocketAddress dst;
-			IoSession portSession = port.PortSession;
+			IIoSession portSession = port.PortSession;
 			InetSocketAddress loc = (InetSocketAddress)portSession.LocalAddress;
 			TcpipClientChannel.Type openType = TcpipChannelType;
 			switch (openType.Ordinal()) {
@@ -135,7 +136,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) send SSH_MSG_CHANNEL_OPEN", this);
 			}
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			string srcHost = src.GetHostString();
 			string dstHost = dst.HostName;
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
@@ -155,19 +156,19 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 	}
 
 	internal sealed class ChannelAsyncOutputStream_1 : ChannelAsyncOutputStream {
-		internal ChannelAsyncOutputStream_1(TcpipClientChannel outer_, Channel base0_, byte base1_) : base(base0_, base1_) {
+		internal ChannelAsyncOutputStream_1(TcpipClientChannel outer_, IChannel base0_, byte base1_) : base(base0_, base1_) {
 			this.outer_ = outer_;
 		}
 
-		protected internal override CloseFuture DoCloseGracefully() {
+		protected internal override ICloseFuture DoCloseGracefully() {
 			DefaultCloseFuture result = new DefaultCloseFuture(outer_.ChannelId, futureLock);
-			CloseFuture packetsWritten = base.DoCloseGracefully();
-			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((p) => {
+			ICloseFuture packetsWritten = base.DoCloseGracefully();
+			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((p) => {
 				try {
 					// The channel writes EOF directly through the SSH session
-					IoWriteFuture eofSent = outer_.SendEof();
+					IIoWriteFuture eofSent = outer_.SendEof();
 					if (eofSent != null) {
-						eofSent.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => result.SetClosed()));
+						eofSent.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => result.SetClosed()));
 						return;
 					}
 				}
@@ -184,7 +185,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 
 	protected internal override void DoOpen() {
 		lock (this) {
-			if (streaming == StreamingChannel.Streaming.Async) {
+			if (streaming == IStreamingChannel.Streaming.Async) {
 				asyncIn = new ChannelAsyncOutputStream_1(this, this, SshConstants.SshMsgChannelData);
 				asyncOut = new ChannelAsyncInputStream(this);
 			}
@@ -195,7 +196,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Sequential(port.PortSession, base.GetInnerCloseable()).Build();
 	}
 

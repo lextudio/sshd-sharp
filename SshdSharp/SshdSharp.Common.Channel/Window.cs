@@ -22,11 +22,11 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
-/// A <see cref="Channel"/> implements a sliding window flow control for data packets (SSH_MSG_CHANNEL_DATA and
+/// A <see cref="IChannel"/> implements a sliding window flow control for data packets (SSH_MSG_CHANNEL_DATA and
 /// SSH_MSG_CHANNEL_EXTENDED_DATA packets). Each channel has two windows, a local window describing how much data it is
 /// prepared to receive (and the peer is allowed to send), and a remote window that reflects this side's view of the
 /// peer's local window. When the local window size is zero, no data should be received; when the remote window size is
@@ -35,14 +35,14 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 /// <seealso cref="LocalWindow"/>
 /// <seealso cref="RemoteWindow"/>
-public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
+public abstract class Window : AbstractLoggingBean, IChannelHolder, Closeable {
 	protected internal readonly object @lock = new object();
 
 	private readonly AtomicBoolean closed = new AtomicBoolean(false);
 
 	private readonly AtomicBoolean initialized = new AtomicBoolean(false);
 
-	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
+	private readonly IChannel channelInstance;
 
 	private readonly string suffix;
 
@@ -55,8 +55,8 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 	private long packetSize;
 
 	// actually uint32
-	protected internal Window(global::SshdSharp.Common.Channel.Channel channel, bool isClient) {
-		this.channelInstance = Objects.RequireNonNull<global::SshdSharp.Common.Channel.Channel>(channel, "No channel provided");
+	protected internal Window(IChannel channel, bool isClient) {
+		this.channelInstance = Objects.RequireNonNull<IChannel>(channel, "No channel provided");
 		this.suffix = isClient ? "client" : "server";
 	}
 
@@ -64,7 +64,7 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 		return new PredicateLambda<Window>((window) => window.size > minSize);
 	}
 
-	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
+	public virtual IChannel Channel => channelInstance;
 
 	public virtual long Size {
 		get {
@@ -78,7 +78,7 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 
 	public virtual long PacketSize => packetSize;
 
-	public virtual void Init(long size, long packetSize, PropertyResolver resolver) {
+	public virtual void Init(long size, long packetSize, IPropertyResolver resolver) {
 		BufferUtils.ValidateUint32Value(size, "Illegal initial size: %d");
 		BufferUtils.ValidateUint32Value(packetSize, "Illegal packet size: %d");
 		ValidateUtils.CheckTrue(packetSize > 0L, "Packet size must be positive: %d", packetSize);

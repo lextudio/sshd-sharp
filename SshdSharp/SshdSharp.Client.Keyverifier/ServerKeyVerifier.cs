@@ -19,22 +19,23 @@
 namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 /// <summary>
 /// The <c>ServerKeyVerifier</c> is used on the client side to authenticate the key provided by the server.
 /// </summary>
-public interface ServerKeyVerifier {
+[Sharpen.JavaName("ServerKeyVerifier")]
+public interface IServerKeyVerifier {
 	/// <summary>Verify that the server key provided is really the one of the host.</summary>
-	/// <param name="clientSession">the current <see cref="ClientSession"/></param>
+	/// <param name="clientSession">the current <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">the host's <c>SocketAddress</c></param>
 	/// <param name="serverKey">the presented server <c>PublicKey</c></param>
 	/// <returns><c>true</c> if the key is accepted for the host</returns>
-	bool VerifyServerKey(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey);
+	bool VerifyServerKey(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey);
 }
 
-public sealed class ServerKeyVerifierLambda(System.Func<ClientSession, SocketAddress, PublicKey, bool> body) : ServerKeyVerifier {
-	public bool VerifyServerKey(ClientSession a0, SocketAddress a1, PublicKey a2) {
+public sealed class ServerKeyVerifierLambda(System.Func<IClientSession, SocketAddress, PublicKey, bool> body) : IServerKeyVerifier {
+	public bool VerifyServerKey(IClientSession a0, SocketAddress a1, PublicKey a2) {
 		return body(a0, a1, a2);
 	}
 }

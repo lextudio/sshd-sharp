@@ -20,5 +20,6 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-public interface MutableBasicCredentials : BasicCredentialsProvider, MutableUserHolder, MutablePassword {
+[Sharpen.JavaName("MutableBasicCredentials")]
+public interface IMutableBasicCredentials : IBasicCredentialsProvider, IMutableUserHolder, IMutablePassword {
 }

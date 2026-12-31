@@ -19,18 +19,19 @@
 namespace SshdSharp.Common.File;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>Factory for file system implementations - it returns the file system for user.</summary>
-public interface FileSystemFactory {
+[Sharpen.JavaName("FileSystemFactory")]
+public interface IFileSystemFactory {
 	/// <param name="session">The session created for the user</param>
 	/// <returns>The recommended user home directory - <c>null</c> if none</returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve user's home directory</exception>
-	Path GetUserHomeDir(SessionContext session);
+	Path GetUserHomeDir(ISessionContext session);
 
 	/// <summary>Create user specific file system.</summary>
 	/// <param name="session">The session created for the user</param>
 	/// <returns>The current <c>FileSystem</c> for the provided session</returns>
 	/// <exception cref="System.IO.IOException">if the file system can not be created</exception>
-	FileSystem CreateFileSystem(SessionContext session);
+	FileSystem CreateFileSystem(ISessionContext session);
 }

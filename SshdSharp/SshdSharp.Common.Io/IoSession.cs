@@ -20,11 +20,12 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.IConnectionEndpointsIndicator;
 
-public interface IoSession : ConnectionEndpointsIndicator, Closeable {
+[Sharpen.JavaName("IoSession")]
+public interface IIoSession : IConnectionEndpointsIndicator, ICloseable {
 	/// <summary>
 	/// A unique identifier for this session. Every session has its own ID which is different from any other.
 	/// </summary>
@@ -84,11 +85,11 @@ public interface IoSession : ConnectionEndpointsIndicator, Closeable {
 	/// </param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when sending the packet</exception>
-	IoWriteFuture WriteBuffer(Buffer buffer);
+	IIoWriteFuture WriteBuffer(Buffer buffer);
 
-	/// <summary>The <see cref="IoService"/> that created this session.</summary>
-	/// <value>the <see cref="IoService"/> that created this session.</value>
-	IoService Service { get; }
+	/// <summary>The <see cref="IIoService"/> that created this session.</summary>
+	/// <value>the <see cref="IIoService"/> that created this session.</value>
+	IIoService Service { get; }
 
 	/// <summary>Handle received EOF.</summary>
 	/// <exception cref="System.IO.IOException">If failed to shutdown the stream</exception>

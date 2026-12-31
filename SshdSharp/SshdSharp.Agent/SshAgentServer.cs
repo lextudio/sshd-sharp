@@ -20,7 +20,8 @@ namespace SshdSharp.Agent;
 
 using Sharpen;
 
-public interface SshAgentServer : Channel {
+[Sharpen.JavaName("SshAgentServer")]
+public interface ISshAgentServer : Channel {
 	/// <summary>Agent server identifier</summary>
 	/// <value>Agent server identifier</value>
 	string Id { get; }

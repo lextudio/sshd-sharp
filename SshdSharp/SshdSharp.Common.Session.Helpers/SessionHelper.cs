@@ -21,46 +21,55 @@ namespace SshdSharp.Common.Session.Helpers;
 using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using AbstractKexFactoryManager = SshdSharp.Common.Kex.AbstractKexFactoryManager;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ChannelListener = SshdSharp.Common.Channel.ChannelListener;
-using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
-using Cipher = SshdSharp.Common.Cipher.Cipher;
-using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
-using Closeable = SshdSharp.Common.Closeable;
-using Compression = SshdSharp.Common.Compression.Compression;
-using CompressionInformation = SshdSharp.Common.Compression.CompressionInformation;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using Digest = SshdSharp.Common.Digest.Digest;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using GlobalRequestFuture = SshdSharp.Common.Future.GlobalRequestFuture;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IChannelListener = SshdSharp.Common.Channel.IChannelListener;
+using IChannelStreamWriterResolver = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolver;
+using IChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolverManager;
+using ICipher = SshdSharp.Common.Cipher.ICipher;
+using ICipherInformation = SshdSharp.Common.Cipher.ICipherInformation;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICompression = SshdSharp.Common.Compression.ICompression;
+using ICompressionInformation = SshdSharp.Common.Compression.ICompressionInformation;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IForwarder = SshdSharp.Common.Forward.IForwarder;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IKexExtensionHandler = SshdSharp.Common.Kex.Extension.IKexExtensionHandler;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IKeyExchangeFuture = SshdSharp.Common.Future.IKeyExchangeFuture;
+using IMac = SshdSharp.Common.Mac.IMac;
+using IMacInformation = SshdSharp.Common.Mac.IMacInformation;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IPortForwardingEventListener = SshdSharp.Common.Forward.IPortForwardingEventListener;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using IRandom = SshdSharp.Common.Random.IRandom;
+using IReservedSessionMessagesHandler = SshdSharp.Common.Session.IReservedSessionMessagesHandler;
+using IService = SshdSharp.Common.IService;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISessionDisconnectHandler = SshdSharp.Common.Session.ISessionDisconnectHandler;
+using ISessionListener = SshdSharp.Common.Session.ISessionListener;
+using IUnknownChannelReferenceHandler = SshdSharp.Common.Session.IUnknownChannelReferenceHandler;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
-using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
-using Mac = SshdSharp.Common.Mac.Mac;
-using MacInformation = SshdSharp.Common.Mac.MacInformation;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using PortForwardingEventListener = SshdSharp.Common.Forward.PortForwardingEventListener;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using Random = SshdSharp.Common.Random.Random;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Service = SshdSharp.Common.Service;
-using Session = SshdSharp.Common.Session.Session;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SessionListener = SshdSharp.Common.Session.SessionListener;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Contains split code in order to make <see cref="AbstractSession"/> class smaller</summary>
-public abstract class SessionHelper : AbstractKexFactoryManager, Session {
+public abstract class SessionHelper : AbstractKexFactoryManager, ISession {
 	// Session timeout measurements
 	protected internal Instant authStart = Instant.Now();
 
@@ -76,7 +85,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	private readonly bool serverSession;
 
 	/// <summary>The underlying network session</summary>
-	private readonly global::SshdSharp.Common.Io.IoSession ioSession;
+	private readonly IIoSession ioSession;
 
 	/// <summary>The session specific properties</summary>
 	private readonly Map<string, object> properties = new ConcurrentHashMap<string, object>();
@@ -87,13 +96,13 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	// Session timeout measurements
 	private readonly AtomicReference<TimeoutIndicator> timeoutStatus = new AtomicReference<TimeoutIndicator>(TimeoutIndicator.None);
 
-	private global::SshdSharp.Common.Session.ReservedSessionMessagesHandler reservedSessionMessagesHandler;
+	private IReservedSessionMessagesHandler reservedSessionMessagesHandler;
 
-	private global::SshdSharp.Common.Session.SessionDisconnectHandler sessionDisconnectHandler;
+	private ISessionDisconnectHandler sessionDisconnectHandler;
 
-	private global::SshdSharp.Common.Session.UnknownChannelReferenceHandler unknownChannelReferenceHandler;
+	private IUnknownChannelReferenceHandler unknownChannelReferenceHandler;
 
-	private global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver channelStreamPacketWriterResolver;
+	private IChannelStreamWriterResolver channelStreamPacketWriterResolver;
 
 	/// <summary>The name of the authenticated user</summary>
 	private volatile string username;
@@ -105,41 +114,41 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <param name="serverSession"><c>true</c> if this is a server session, <c>false</c> if client one</param>
 	/// <param name="factoryManager">the factory manager</param>
 	/// <param name="ioSession">the underlying I/O session</param>
-	protected internal SessionHelper(bool serverSession, global::SshdSharp.Common.FactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(Objects.RequireNonNull<global::SshdSharp.Common.FactoryManager>(factoryManager, "No factory manager provided")) {
+	protected internal SessionHelper(bool serverSession, IFactoryManager factoryManager, IIoSession ioSession) : base(Objects.RequireNonNull<IFactoryManager>(factoryManager, "No factory manager provided")) {
 		this.serverSession = serverSession;
-		this.ioSession = Objects.RequireNonNull<global::SshdSharp.Common.Io.IoSession>(ioSession, "No IoSession provided");
+		this.ioSession = Objects.RequireNonNull<IIoSession>(ioSession, "No IoSession provided");
 	}
 
-	public virtual global::SshdSharp.Common.Io.IoSession IoSession => ioSession;
+	public virtual IIoSession IoSession => ioSession;
 
 	public virtual bool IsServerSession => serverSession;
 
-	public virtual global::SshdSharp.Common.FactoryManager FactoryManager => (global::SshdSharp.Common.FactoryManager)Delegate;
+	public virtual IFactoryManager FactoryManager => (IFactoryManager)Delegate;
 
-	public virtual PropertyResolver ParentPropertyResolver => FactoryManager;
+	public virtual IPropertyResolver ParentPropertyResolver => FactoryManager;
 
 	public virtual Map<string, object> Properties => properties;
 
 	public virtual int AttributesCount => attributes.Size();
 
-	public virtual T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-		return (T)(object)attributes.Get(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"));
+	public virtual T GetAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+		return (T)(object)attributes.Get(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"));
 	}
 
 	public virtual Collection<object> AttributeKeys() {
 		return attributes.IsEmpty() ? Collections.EmptySet<object>() : new HashSet<object>(attributes.KeySet());
 	}
 
-	public virtual T ComputeAttributeIfAbsent<T>(AttributeRepository.AttributeKey<T> key, Function<AttributeRepository.AttributeKey<T>, T> resolver) {
-		return (T)(object)attributes.ComputeIfAbsent(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"), new FunctionLambda<object, object>((k) => resolver.Apply(key)));
+	public virtual T ComputeAttributeIfAbsent<T>(IAttributeRepository.AttributeKey<T> key, Function<IAttributeRepository.AttributeKey<T>, T> resolver) {
+		return (T)(object)attributes.ComputeIfAbsent(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"), new FunctionLambda<object, object>((k) => resolver.Apply(key)));
 	}
 
-	public virtual T SetAttribute<T>(AttributeRepository.AttributeKey<T> key, T value) {
-		return (T)(object)attributes.Put(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"), Objects.RequireNonNull<T>(value, "No value"));
+	public virtual T SetAttribute<T>(IAttributeRepository.AttributeKey<T> key, T value) {
+		return (T)(object)attributes.Put(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"), Objects.RequireNonNull<T>(value, "No value"));
 	}
 
-	public virtual T RemoveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-		return (T)(object)attributes.Remove(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"));
+	public virtual T RemoveAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+		return (T)(object)attributes.Remove(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"));
 	}
 
 	public virtual void ClearAttributes() {
@@ -157,7 +166,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	public virtual void SetAuthenticated() {
 		this.authed = true;
 		try {
-			SignalSessionEvent(SessionListener.Event.Authenticated);
+			SignalSessionEvent(ISessionListener.Event.Authenticated);
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
 			ExceptionUtils.RethrowAsIoException(e);
@@ -174,7 +183,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <seealso cref="SessionHelper.CheckIdleTimeout"/>
 	protected internal virtual TimeoutIndicator CheckForTimeouts() {
 		bool debugEnabled = log.IsDebugEnabled();
-		if ((!((Closeable)this).IsOpen()) || IsClosing || IsClosed) {
+		if ((!((ICloseable)this).IsOpen()) || IsClosing || IsClosed) {
 			if (debugEnabled) {
 				log.Debug("checkForTimeouts({}) session closing", this);
 			}
@@ -200,7 +209,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 		bool resetTimeout = false;
 		try {
-			global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
+			ISessionDisconnectHandler handler = SessionDisconnectHandler;
 			resetTimeout = (handler != null) && handler.HandleTimeoutDisconnectReason(this, result);
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
@@ -290,18 +299,18 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	public virtual TimeoutIndicator TimeoutStatus => timeoutStatus.Get();
 
-	public virtual global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ReservedSessionMessagesHandler {
+	public virtual IReservedSessionMessagesHandler ReservedSessionMessagesHandler {
 		get {
-			return ResolveEffectiveProvider<global::SshdSharp.Common.Session.ReservedSessionMessagesHandler>(typeof(global::SshdSharp.Common.Session.ReservedSessionMessagesHandler), reservedSessionMessagesHandler, FactoryManager.ReservedSessionMessagesHandler);
+			return ResolveEffectiveProvider<IReservedSessionMessagesHandler>(typeof(IReservedSessionMessagesHandler), reservedSessionMessagesHandler, FactoryManager.ReservedSessionMessagesHandler);
 		}
 		set {
 			reservedSessionMessagesHandler = value;
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Session.SessionDisconnectHandler SessionDisconnectHandler {
+	public virtual ISessionDisconnectHandler SessionDisconnectHandler {
 		get {
-			return ResolveEffectiveProvider<global::SshdSharp.Common.Session.SessionDisconnectHandler>(typeof(global::SshdSharp.Common.Session.SessionDisconnectHandler), sessionDisconnectHandler, FactoryManager.SessionDisconnectHandler);
+			return ResolveEffectiveProvider<ISessionDisconnectHandler>(typeof(ISessionDisconnectHandler), sessionDisconnectHandler, FactoryManager.SessionDisconnectHandler);
 		}
 		set {
 			this.sessionDisconnectHandler = value;
@@ -323,20 +332,20 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <summary>
 	/// Invoked by <see cref="SessionHelper.HandleDebug"/> after validating that the buffer structure seems well-formed and also
 	/// resetting the idle timeout. By default, retrieves the <see cref="SessionHelper.ResolveReservedSessionMessagesHandler">ReservedSessionMessagesHandler</see> and invokes its
-	/// <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler.HandleIgnoreMessage">handleIgnoreMessage</see> method.
+	/// <see cref="IReservedSessionMessagesHandler.HandleIgnoreMessage">handleIgnoreMessage</see> method.
 	/// </summary>
 	/// <param name="buffer">The input <see cref="Buffer"/></param>
 	/// <exception cref="System.Exception">if failed to handle the message</exception>
 	protected internal virtual void DoInvokeIgnoreMessageHandler(Buffer buffer) {
-		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
+		IReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
 		handler.HandleIgnoreMessage(this, buffer);
 	}
 
 	/// <summary>Sends a <c>SSH_MSG_UNIMPLEMENTED</c> message</summary>
 	/// <param name="seqNoValue">The referenced sequence number</param>
-	/// <returns>An <see cref="IoWriteFuture"/> that can be used to wait for packet write completion</returns>
+	/// <returns>An <see cref="IIoWriteFuture"/> that can be used to wait for packet write completion</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred sending the packet</exception>
-	protected internal virtual IoWriteFuture SendNotImplemented(long seqNoValue) {
+	protected internal virtual IIoWriteFuture SendNotImplemented(long seqNoValue) {
 		Buffer buffer = CreateBuffer(SshConstants.SshMsgUnimplemented, Byte.SIZE);
 		buffer.PutUInt(seqNoValue);
 		return WritePacket(buffer);
@@ -357,15 +366,15 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <param name="buffer">The input <see cref="Buffer"/></param>
 	/// <returns>
 	/// Result of invoking
-	///                   <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler.HandleUnimplementedMessage">handleUnimplementedMessage</see>
+	///                   <see cref="IReservedSessionMessagesHandler.HandleUnimplementedMessage">handleUnimplementedMessage</see>
 	/// </returns>
 	/// <exception cref="System.Exception">if failed to handle the message</exception>
 	protected internal virtual bool DoInvokeUnimplementedMessageHandler(int cmd, Buffer buffer) {
-		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
+		IReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
 		return handler.HandleUnimplementedMessage(this, cmd, buffer);
 	}
 
-	public virtual IoWriteFuture SendDebugMessage(bool display, object msg, string lang) {
+	public virtual IIoWriteFuture SendDebugMessage(bool display, object msg, string lang) {
 		string text = Objects.ToString(msg, "");
 		lang = (lang == null) ? "" : lang;
 		Buffer buffer = CreateBuffer(SshConstants.SshMsgDebug, text.Length + lang.Length + Integer.SIZE);
@@ -390,21 +399,21 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <summary>
 	/// Invoked by <see cref="SessionHelper.HandleDebug"/> after validating that the buffer structure seems well-formed and also
 	/// resetting the idle timeout. By default, retrieves the <see cref="SessionHelper.ResolveReservedSessionMessagesHandler">ReservedSessionMessagesHandler</see> and invokes its
-	/// <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler.HandleDebugMessage">handleDebugMessage</see> method.
+	/// <see cref="IReservedSessionMessagesHandler.HandleDebugMessage">handleDebugMessage</see> method.
 	/// </summary>
 	/// <param name="buffer">The input <see cref="Buffer"/></param>
 	/// <exception cref="System.Exception">if failed to handle the message</exception>
 	protected internal virtual void DoInvokeDebugMessageHandler(Buffer buffer) {
-		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
+		IReservedSessionMessagesHandler handler = ResolveReservedSessionMessagesHandler();
 		handler.HandleDebugMessage(this, buffer);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ResolveReservedSessionMessagesHandler() {
-		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
+	protected internal virtual IReservedSessionMessagesHandler ResolveReservedSessionMessagesHandler() {
+		IReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
 		return (handler == null) ? ReservedSessionMessagesHandlerAdapter.Default : handler;
 	}
 
-	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler {
+	public virtual IUnknownChannelReferenceHandler UnknownChannelReferenceHandler {
 		get {
 			return unknownChannelReferenceHandler;
 		}
@@ -413,16 +422,16 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler() {
-		global::SshdSharp.Common.Session.UnknownChannelReferenceHandler handler = UnknownChannelReferenceHandler;
+	public virtual IUnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler() {
+		IUnknownChannelReferenceHandler handler = UnknownChannelReferenceHandler;
 		if (handler != null) {
 			return handler;
 		}
-		global::SshdSharp.Common.FactoryManager mgr = FactoryManager;
+		IFactoryManager mgr = FactoryManager;
 		return (mgr == null) ? null : mgr.ResolveUnknownChannelReferenceHandler();
 	}
 
-	public virtual global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ChannelStreamWriterResolver {
+	public virtual IChannelStreamWriterResolver ChannelStreamWriterResolver {
 		get {
 			return channelStreamPacketWriterResolver;
 		}
@@ -431,25 +440,25 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
-		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver resolver = ChannelStreamWriterResolver;
+	public virtual IChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
+		IChannelStreamWriterResolver resolver = ChannelStreamWriterResolver;
 		if (resolver != null) {
 			return resolver;
 		}
-		ChannelStreamWriterResolverManager manager = FactoryManager;
+		IChannelStreamWriterResolverManager manager = FactoryManager;
 		return manager.ResolveChannelStreamWriterResolver();
 	}
 
-	public virtual IoWriteFuture SendIgnoreMessage(params byte[] data) {
+	public virtual IIoWriteFuture SendIgnoreMessage(params byte[] data) {
 		data = (data == null) ? GenericUtils.EmptyByteArray : data;
 		Buffer buffer = CreateBuffer(SshConstants.SshMsgIgnore, data.Length + Byte.SIZE);
 		buffer.PutBytes(data);
 		return WritePacket(buffer);
 	}
 
-	protected internal virtual void SignalSessionEstablished(global::SshdSharp.Common.Io.IoSession ioSession) {
+	protected internal virtual void SignalSessionEstablished(IIoSession ioSession) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalSessionEstablished(l);
 				return null;
 			}));
@@ -466,16 +475,16 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalSessionEstablished(SessionListener listener) {
+	protected internal virtual void SignalSessionEstablished(ISessionListener listener) {
 		if (listener == null) {
 			return;
 		}
 		listener.SessionEstablished(this);
 	}
 
-	protected internal virtual void SignalSessionCreated(global::SshdSharp.Common.Io.IoSession ioSession) {
+	protected internal virtual void SignalSessionCreated(IIoSession ioSession) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalSessionCreated(l);
 				return null;
 			}));
@@ -492,7 +501,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalSessionCreated(SessionListener listener) {
+	protected internal virtual void SignalSessionCreated(ISessionListener listener) {
 		if (listener == null) {
 			return;
 		}
@@ -501,7 +510,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalSendIdentification(string version, List<string> extraLines) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalSendIdentification(l, version, extraLines);
 				return null;
 			}));
@@ -517,7 +526,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalSendIdentification(SessionListener listener, string version, List<string> extraLines) {
+	protected internal virtual void SignalSendIdentification(ISessionListener listener, string version, List<string> extraLines) {
 		if (listener == null) {
 			return;
 		}
@@ -526,7 +535,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalReadPeerIdentificationLine(string line, List<string> extraLines) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalReadPeerIdentificationLine(l, line, extraLines);
 				return null;
 			}));
@@ -543,7 +552,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalReadPeerIdentificationLine(SessionListener listener, string version, List<string> extraLines) {
+	protected internal virtual void SignalReadPeerIdentificationLine(ISessionListener listener, string version, List<string> extraLines) {
 		if (listener == null) {
 			return;
 		}
@@ -552,7 +561,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalPeerIdentificationReceived(string version, List<string> extraLines) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalPeerIdentificationReceived(l, version, extraLines);
 				return null;
 			}));
@@ -569,7 +578,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalPeerIdentificationReceived(SessionListener listener, string version, List<string> extraLines) {
+	protected internal virtual void SignalPeerIdentificationReceived(ISessionListener listener, string version, List<string> extraLines) {
 		if (listener == null) {
 			return;
 		}
@@ -579,9 +588,9 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <summary>Sends a session event to all currently registered session listeners</summary>
 	/// <param name="event">The event to send</param>
 	/// <exception cref="System.Exception">If any of the registered listeners threw an exception.</exception>
-	protected internal virtual void SignalSessionEvent(SessionListener.Event @event) {
+	protected internal virtual void SignalSessionEvent(ISessionListener.Event @event) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalSessionEvent(l, @event);
 				return null;
 			}));
@@ -598,18 +607,18 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalSessionEvent(SessionListener listener, SessionListener.Event @event) {
+	protected internal virtual void SignalSessionEvent(ISessionListener listener, ISessionListener.Event @event) {
 		if (listener == null) {
 			return;
 		}
 		listener.SessionEvent(this, @event);
 	}
 
-	protected internal virtual void InvokeSessionSignaller(global::SshdSharp.Common.Util.Io.Functors.Invoker<SessionListener, object> invoker) {
-		global::SshdSharp.Common.FactoryManager manager = FactoryManager;
-		SessionListener[] listeners = new SessionListener[] { (manager == null) ? null : manager.SessionListenerProxy, SessionListenerProxy };
+	protected internal virtual void InvokeSessionSignaller(global::SshdSharp.Common.Util.Io.Functors.IInvoker<ISessionListener, object> invoker) {
+		IFactoryManager manager = FactoryManager;
+		ISessionListener[] listeners = new ISessionListener[] { (manager == null) ? null : manager.SessionListenerProxy, SessionListenerProxy };
 		System.Exception err = null;
-		foreach (SessionListener l in listeners) {
+		foreach (ISessionListener l in listeners) {
 			if (l == null) {
 				continue;
 			}
@@ -636,7 +645,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <param name="h">the key exchange h parameter</param>
 	/// <returns>the resized key</returns>
 	/// <exception cref="System.Exception">if a problem occur while resizing the key</exception>
-	protected internal virtual byte[] ResizeKey(byte[] e, int kdfSize, Digest hash, byte[] k, byte[] h) {
+	protected internal virtual byte[] ResizeKey(byte[] e, int kdfSize, IDigest hash, byte[] k, byte[] h) {
 		for (Buffer buffer = null; kdfSize > e.Length; buffer = BufferUtils.Clear<Buffer>(buffer)) {
 			if (buffer == null) {
 				buffer = new ByteArrayBuffer();
@@ -645,7 +654,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 			buffer.PutRawBytes(h);
 			buffer.PutRawBytes(e);
 			hash.Update(buffer.Array(), 0, buffer.Available());
-			byte[] foo = hash.DoDigest();
+			byte[] foo = hash.Digest();
 			byte[] bar = new byte[e.Length + foo.Length];
 			JavaSystem.Arraycopy(e, 0, bar, 0, e.Length);
 			JavaSystem.Arraycopy(foo, 0, bar, e.Length, foo.Length);
@@ -660,18 +669,18 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		if (knownAddress != null) {
 			return knownAddress;
 		}
-		global::SshdSharp.Common.Io.IoSession s = IoSession;
+		IIoSession s = IoSession;
 		return (s == null) ? null : s.RemoteAddress;
 	}
 
-	protected internal virtual long CalculateNextIgnorePacketCount(Random r, long freq, int variance) {
+	protected internal virtual long CalculateNextIgnorePacketCount(IRandom r, long freq, int variance) {
 		if ((freq <= 0L) || (variance < 0)) {
 			return -1L;
 		}
 		if (variance == 0) {
 			return freq;
 		}
-		int extra = r.DoRandom((variance < 0) ? (0 - variance) : variance);
+		int extra = r.Random((variance < 0) ? (0 - variance) : variance);
 		long count = (variance < 0) ? (freq - extra) : (freq + extra);
 		if (log.IsTraceEnabled()) {
 			log.Trace("calculateNextIgnorePacketCount({}) count={}", this, count);
@@ -680,30 +689,30 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	}
 
 	/// <summary>
-	/// Resolves the identification to send to the peer session by consulting the associated <see cref="global::SshdSharp.Common.FactoryManager"/>. If a
-	/// value is set, then it is appended to the standard <see cref="SessionContext.DefaultSshVersionPrefix"/>.
+	/// Resolves the identification to send to the peer session by consulting the associated <see cref="IFactoryManager"/>. If a
+	/// value is set, then it is appended to the standard <see cref="ISessionContext.DefaultSshVersionPrefix"/>.
 	/// Otherwise a default value is returned consisting of the prefix and the core artifact name + version in
 	/// uppercase - e.g.,' &quot;SSH-2.0-APACHE-SSHD-1.2.3.4&quot;
 	/// </summary>
 	/// <param name="configPropName">The property used to query the factory manager</param>
 	/// <returns>The resolved identification value</returns>
 	protected internal virtual string ResolveIdentificationString(string configPropName) {
-		global::SshdSharp.Common.FactoryManager manager = FactoryManager;
+		IFactoryManager manager = FactoryManager;
 		string ident = manager.GetString(configPropName);
-		return SessionContext.DefaultSshVersionPrefix + (GenericUtils.IsEmpty(Strings.Chars(ident)) ? manager.Version : ident);
+		return ISessionContext.DefaultSshVersionPrefix + (GenericUtils.IsEmpty(Strings.Chars(ident)) ? manager.Version : ident);
 	}
 
 	/// <summary>Send our identification.</summary>
 	/// <param name="version">our identification to send</param>
 	/// <param name="extraLines">Extra lines to send - used only by server sessions</param>
 	/// <returns>
-	/// <see cref="IoWriteFuture"/> that can be used to wait for notification that identification has been
+	/// <see cref="IIoWriteFuture"/> that can be used to wait for notification that identification has been
 	///                    send
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to send the packet</exception>
-	protected internal virtual IoWriteFuture SendIdentification(string version, List<string> extraLines) {
-		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
-		IoWriteFuture future = (handler == null) ? null : handler.SendIdentification(this, version, extraLines);
+	protected internal virtual IIoWriteFuture SendIdentification(string version, List<string> extraLines) {
+		IReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
+		IIoWriteFuture future = (handler == null) ? null : handler.SendIdentification(this, version, extraLines);
 		bool debugEnabled = log.IsDebugEnabled();
 		if (future != null) {
 			if (debugEnabled) {
@@ -718,7 +727,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		if (debugEnabled) {
 			log.Debug("sendIdentification({}): {}", this, ident.Replace('\r', '|').Replace('\n', '|'));
 		}
-		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
+		IIoSession networkSession = IoSession;
 		byte[] data = (ident + "\r\n").GetBytes(StandardCharsets.UTF_8);
 		return networkSession.WriteBuffer(new ByteArrayBuffer(data));
 	}
@@ -843,7 +852,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	}
 
 	protected internal virtual string ResolveSessionKexProposal(string hostKeyTypes) {
-		return NamedResource.GetNames<KeyExchangeFactory>(ValidateUtils.CheckNotNullAndNotEmpty<KeyExchangeFactory, List<KeyExchangeFactory>>(KeyExchangeFactories, "No KEX factories"));
+		return INamedResource.GetNames<IKeyExchangeFactory>(ValidateUtils.CheckNotNullAndNotEmpty<IKeyExchangeFactory, List<IKeyExchangeFactory>>(KeyExchangeFactories, "No KEX factories"));
 	}
 
 	/// <summary>Computes the list of available host key signature algorithms supported.</summary>
@@ -860,18 +869,18 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	}
 
 	/// <summary>Computes the list of available host key signature algorithms supported.</summary>
-	/// <param name="manager">The <see cref="global::SshdSharp.Common.FactoryManager"/></param>
+	/// <param name="manager">The <see cref="IFactoryManager"/></param>
 	/// <returns>
 	/// A comma-separated list of all the signature protocols to be included in the
 	///                                  proposal - <c>null</c>/empty if no proposal
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	protected internal abstract string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager manager);
+	protected internal abstract string ResolveAvailableSignaturesProposal(IFactoryManager manager);
 
 	/// <summary>
 	/// Retrieves this side's initial proposal for KEX negotiation. If no proposal exists yet, one is created and passed
-	/// though the <see cref="global::SshdSharp.Common.Kex.Extension.KexExtensionHandler"/> and the <see cref="SessionListener"/> for customization, otherwise the
+	/// though the <see cref="IKexExtensionHandler"/> and the <see cref="ISessionListener"/> for customization, otherwise the
 	/// previously created proposal for the session is returned.
 	/// </summary>
 	/// <value>the proposal <c>Map</c></value>
@@ -884,7 +893,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 					throw new SshException(SshConstants.Ssh2DisconnectHostKeyNotVerifiable, "getKexProposal() no resolved signatures available");
 				}
 				Map<KexProposalOption, string> proposal = CreateProposal(resolvedAlgorithms);
-				global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+				IKexExtensionHandler extHandler = KexExtensionHandler;
 				bool traceEnabled = log.IsTraceEnabled();
 				if (extHandler != null) {
 					if (traceEnabled) {
@@ -911,13 +920,13 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		string kexProposal = ResolveSessionKexProposal(hostKeyTypes);
 		proposal.Put(KexProposalOption.Algorithms, kexProposal);
 		proposal.Put(KexProposalOption.Serverkeys, hostKeyTypes);
-		string ciphers = NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Cipher>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(CipherFactories, "No cipher factories"));
+		string ciphers = INamedResource.GetNames<global::SshdSharp.Common.INamedFactory<ICipher>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.INamedFactory<ICipher>, List<global::SshdSharp.Common.INamedFactory<ICipher>>>(CipherFactories, "No cipher factories"));
 		proposal.Put(KexProposalOption.S2cenc, ciphers);
 		proposal.Put(KexProposalOption.C2senc, ciphers);
-		string macs = NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Mac>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(MacFactories, "No MAC factories"));
+		string macs = INamedResource.GetNames<global::SshdSharp.Common.INamedFactory<IMac>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.INamedFactory<IMac>, List<global::SshdSharp.Common.INamedFactory<IMac>>>(MacFactories, "No MAC factories"));
 		proposal.Put(KexProposalOption.S2cmac, macs);
 		proposal.Put(KexProposalOption.C2smac, macs);
-		string compressions = NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Compression>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Compression>, List<global::SshdSharp.Common.NamedFactory<Compression>>>(CompressionFactories, "No compression factories"));
+		string compressions = INamedResource.GetNames<global::SshdSharp.Common.INamedFactory<ICompression>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.INamedFactory<ICompression>, List<global::SshdSharp.Common.INamedFactory<ICompression>>>(CompressionFactories, "No compression factories"));
 		proposal.Put(KexProposalOption.S2ccomp, compressions);
 		proposal.Put(KexProposalOption.C2scomp, compressions);
 		proposal.Put(KexProposalOption.S2clang, "");
@@ -950,7 +959,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalNegotiationOptionsCreated(Map<KexProposalOption, string> proposal) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalNegotiationOptionsCreated(l, proposal);
 				return null;
 			}));
@@ -969,7 +978,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalNegotiationOptionsCreated(SessionListener listener, Map<KexProposalOption, string> proposal) {
+	protected internal virtual void SignalNegotiationOptionsCreated(ISessionListener listener, Map<KexProposalOption, string> proposal) {
 		if (listener == null) {
 			return;
 		}
@@ -978,7 +987,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalNegotiationStart(Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalNegotiationStart(l, c2sOptions, s2cOptions);
 				return null;
 			}));
@@ -997,7 +1006,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalNegotiationStart(SessionListener listener, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions) {
+	protected internal virtual void SignalNegotiationStart(ISessionListener listener, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions) {
 		if (listener == null) {
 			return;
 		}
@@ -1006,7 +1015,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalNegotiationEnd(Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, System.Exception reason) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalNegotiationEnd(l, c2sOptions, s2cOptions, negotiatedGuess, reason);
 				return null;
 			}));
@@ -1025,7 +1034,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalNegotiationEnd(SessionListener listener, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, System.Exception reason) {
+	protected internal virtual void SignalNegotiationEnd(ISessionListener listener, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, System.Exception reason) {
 		if (listener == null) {
 			return;
 		}
@@ -1085,8 +1094,8 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		// Write the packet with a timeout to ensure a timely close of the session
 		// in case the consumer does not read packets anymore.
 		Duration disconnectTimeout = CoreModuleProperties.DisconnectTimeout.GetRequired(this);
-		IoWriteFuture packetFuture = ((Session)this).WritePacket(buffer, disconnectTimeout);
-		packetFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+		IIoWriteFuture packetFuture = ((ISession)this).WritePacket(buffer, disconnectTimeout);
+		packetFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 			System.Exception t = future.Exception;
 			bool debugEnabled = log.IsDebugEnabled();
 			if (t == null) {
@@ -1128,7 +1137,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalDisconnect(int code, string msg, string lang, bool initiator) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalDisconnect(l, code, msg, lang, initiator);
 				return null;
 			}));
@@ -1139,7 +1148,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalDisconnect(SessionListener listener, int code, string msg, string lang, bool initiator) {
+	protected internal virtual void SignalDisconnect(ISessionListener listener, int code, string msg, string lang, bool initiator) {
 		if (listener == null) {
 			return;
 		}
@@ -1177,7 +1186,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalExceptionCaught(System.Exception t) {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalExceptionCaught(l, t);
 				return null;
 			}));
@@ -1188,7 +1197,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalExceptionCaught(SessionListener listener, System.Exception t) {
+	protected internal virtual void SignalExceptionCaught(ISessionListener listener, System.Exception t) {
 		if (listener == null) {
 			return;
 		}
@@ -1197,7 +1206,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual void SignalSessionClosed() {
 		try {
-			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<SessionListener, object>((l) => {
+			InvokeSessionSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ISessionListener, object>((l) => {
 				SignalSessionClosed(l);
 				return null;
 			}));
@@ -1209,67 +1218,67 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 	}
 
-	protected internal virtual void SignalSessionClosed(SessionListener listener) {
+	protected internal virtual void SignalSessionClosed(ISessionListener listener) {
 		if (listener == null) {
 			return;
 		}
 		listener.SessionClosed(this);
 	}
 
-	protected internal abstract global::SshdSharp.Common.Session.ConnectionService ConnectionService { get; }
+	protected internal abstract IConnectionService ConnectionService { get; }
 
-	protected internal virtual global::SshdSharp.Common.Forward.Forwarder Forwarder {
+	protected internal virtual IForwarder Forwarder {
 		get {
-			global::SshdSharp.Common.Session.ConnectionService service = ConnectionService;
+			IConnectionService service = ConnectionService;
 			return (service == null) ? null : service.Forwarder;
 		}
 	}
 
 	public virtual List<Map.Entry<SshdSocketAddress, SshdSocketAddress>> LocalForwardsBindings {
 		get {
-			global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+			IForwarder forwarder = Forwarder;
 			return (forwarder == null) ? Collections.EmptyList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>() : forwarder.LocalForwardsBindings;
 		}
 	}
 
 	public virtual bool IsLocalPortForwardingStartedForPort(int port) {
-		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+		IForwarder forwarder = Forwarder;
 		return (forwarder != null) && forwarder.IsLocalPortForwardingStartedForPort(port);
 	}
 
 	public virtual List<SshdSocketAddress> StartedLocalPortForwards {
 		get {
-			global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+			IForwarder forwarder = Forwarder;
 			return (forwarder == null) ? Collections.EmptyList<SshdSocketAddress>() : forwarder.StartedLocalPortForwards;
 		}
 	}
 
 	public virtual List<SshdSocketAddress> GetBoundLocalPortForwards(int port) {
-		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+		IForwarder forwarder = Forwarder;
 		return (forwarder == null) ? Collections.EmptyList<SshdSocketAddress>() : forwarder.GetBoundLocalPortForwards(port);
 	}
 
 	public virtual List<Map.Entry<int?, SshdSocketAddress>> RemoteForwardsBindings {
 		get {
-			global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+			IForwarder forwarder = Forwarder;
 			return (forwarder == null) ? Collections.EmptyList<Map.Entry<int?, SshdSocketAddress>>() : forwarder.RemoteForwardsBindings;
 		}
 	}
 
 	public virtual bool IsRemotePortForwardingStartedForPort(int port) {
-		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+		IForwarder forwarder = Forwarder;
 		return (forwarder != null) && forwarder.IsRemotePortForwardingStartedForPort(port);
 	}
 
 	public virtual NavigableSet<int?> StartedRemotePortForwards {
 		get {
-			global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+			IForwarder forwarder = Forwarder;
 			return (forwarder == null) ? Collections.EmptyNavigableSet<int?>() : forwarder.StartedRemotePortForwards;
 		}
 	}
 
 	public virtual SshdSocketAddress GetBoundRemotePortForward(int port) {
-		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
+		IForwarder forwarder = Forwarder;
 		return (forwarder == null) ? null : forwarder.GetBoundRemotePortForward(port);
 	}
 
@@ -1278,44 +1287,44 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	public virtual Duration IdleTimeout => CoreModuleProperties.IdleTimeout.GetRequired(this);
 
 	public override string ToString() {
-		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
+		IIoSession networkSession = IoSession;
 		SocketAddress peerAddress = (networkSession == null) ? null : networkSession.RemoteAddress;
 		return this.GetType().GetSimpleName() + "[" + Username + "@" + peerAddress + "]";
 	}
 
 	public abstract Buffer CreateBuffer(byte a0, int a1);
 
-	public abstract KeyExchange Kex { get; }
+	public abstract IKeyExchange Kex { get; }
 
-	public abstract T GetService<T>(System.Type a0) where T : Service;
+	public abstract T GetService<T>(System.Type a0) where T : IService;
 
 	public abstract Buffer PrepareBuffer(byte a0, Buffer a1);
 
-	public abstract KeyExchangeFuture ReExchangeKeys();
+	public abstract IKeyExchangeFuture ReExchangeKeys();
 
 	public abstract Buffer Request(string a0, Buffer a1, long a2);
 
-	public abstract GlobalRequestFuture Request(Buffer a0, string a1, GlobalRequestFuture.ReplyHandler a2);
+	public abstract GlobalRequestFuture Request(Buffer a0, string a1, GlobalRequestFuture.IReplyHandler a2);
 
 	public abstract void StartService(string a0, Buffer a1);
 
-	public abstract IoWriteFuture WritePacket(Buffer a0);
+	public abstract IIoWriteFuture WritePacket(Buffer a0);
 
-	public abstract IoWriteFuture WritePacket(Buffer a0, long a1, TimeUnit a2);
+	public abstract IIoWriteFuture WritePacket(Buffer a0, long a1, TimeUnit a2);
 
-	public abstract CipherInformation GetCipherInformation(bool a0);
+	public abstract ICipherInformation GetCipherInformation(bool a0);
 
 	public abstract Map<KexProposalOption, string> ClientKexProposals { get; }
 
 	public abstract string ClientVersion { get; }
 
-	public abstract CompressionInformation GetCompressionInformation(bool a0);
+	public abstract ICompressionInformation GetCompressionInformation(bool a0);
 
 	public abstract Map<KexProposalOption, string> KexNegotiationResult { get; }
 
 	public abstract global::SshdSharp.Common.Kex.KexState KexState { get; }
 
-	public abstract MacInformation GetMacInformation(bool a0);
+	public abstract IMacInformation GetMacInformation(bool a0);
 
 	public abstract string GetNegotiatedKexParameter(KexProposalOption a0);
 
@@ -1325,21 +1334,21 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	public abstract byte[] SessionId { get; }
 
-	public abstract void AddSessionListener(SessionListener a0);
+	public abstract void AddSessionListener(ISessionListener a0);
 
-	public abstract SessionListener SessionListenerProxy { get; }
+	public abstract ISessionListener SessionListenerProxy { get; }
 
-	public abstract void RemoveSessionListener(SessionListener a0);
+	public abstract void RemoveSessionListener(ISessionListener a0);
 
-	public abstract void AddChannelListener(ChannelListener a0);
+	public abstract void AddChannelListener(IChannelListener a0);
 
-	public abstract ChannelListener ChannelListenerProxy { get; }
+	public abstract IChannelListener ChannelListenerProxy { get; }
 
-	public abstract void RemoveChannelListener(ChannelListener a0);
+	public abstract void RemoveChannelListener(IChannelListener a0);
 
-	public abstract void AddPortForwardingEventListener(PortForwardingEventListener a0);
+	public abstract void AddPortForwardingEventListener(IPortForwardingEventListener a0);
 
-	public abstract PortForwardingEventListener PortForwardingEventListenerProxy { get; }
+	public abstract IPortForwardingEventListener PortForwardingEventListenerProxy { get; }
 
-	public abstract void RemovePortForwardingEventListener(PortForwardingEventListener a0);
+	public abstract void RemovePortForwardingEventListener(IPortForwardingEventListener a0);
 }

@@ -20,25 +20,26 @@ namespace SshdSharp.Server.Subsystem;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
-using NamedResource = SshdSharp.Common.NamedResource;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using INamedResource = SshdSharp.Common.INamedResource;
 
-public interface SubsystemFactory : NamedResource {
+[Sharpen.JavaName("SubsystemFactory")]
+public interface ISubsystemFactory : INamedResource {
 	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
-	/// <returns>a non <c>null</c> <see cref="Command"/> instance representing the subsystem to be run</returns>
+	/// <returns>a non <c>null</c> <see cref="ICommand"/> instance representing the subsystem to be run</returns>
 	/// <exception cref="System.IO.IOException">if failed to create the instance</exception>
-	Command CreateSubsystem(ChannelSession channel);
+	ICommand CreateSubsystem(ChannelSession channel);
 
 	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
-	/// <param name="factories">The available <see cref="SubsystemFactory"/>-ies - ignored if <c>null</c>/empty</param>
+	/// <param name="factories">The available <see cref="ISubsystemFactory"/>-ies - ignored if <c>null</c>/empty</param>
 	/// <param name="name">Requested subsystem name</param>
 	/// <returns>
-	/// The created <see cref="Command"/> instance representing the subsystem to be run - <c>null</c> if
+	/// The created <see cref="ICommand"/> instance representing the subsystem to be run - <c>null</c> if
 	///                     no match found
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If found a matching factory but failed to create the command instance</exception>
-	public static Command CreateSubsystem<T0_>(ChannelSession channel, Collection<T0_> factories, string name) where T0_ : class, SubsystemFactory {
-		SubsystemFactory factory = NamedResource.FindByName<SubsystemFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
+	public static ICommand CreateSubsystem<T0_>(ChannelSession channel, Collection<T0_> factories, string name) where T0_ : class, ISubsystemFactory {
+		ISubsystemFactory factory = INamedResource.FindByName<ISubsystemFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (factory != null) {
 			return factory.CreateSubsystem(channel);
 		}

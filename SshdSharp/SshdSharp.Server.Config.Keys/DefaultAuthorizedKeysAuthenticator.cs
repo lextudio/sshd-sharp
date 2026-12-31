@@ -20,11 +20,11 @@ namespace SshdSharp.Server.Config.Keys;
 
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IUsernameHolder = SshdSharp.Common.Auth.IUsernameHolder;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -32,7 +32,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// necessary. It also (optionally) enforces the same permissions regime as <c>OpenSSH</c> does for the file
 /// permissions. By default also compares the current username with the authenticated one.
 /// </summary>
-public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, UsernameHolder {
+public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, IUsernameHolder {
 	/// <summary>The default instance that enforces the same permissions regime as <c>OpenSSH</c></summary>
 	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultAuthorizedKeysAuthenticator Instance = new DefaultAuthorizedKeysAuthenticator(true);
 
@@ -62,7 +62,7 @@ public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, U
 
 	public bool IsStrict => strict;
 
-	protected internal override bool IsValidUsername(string username, ServerSession session) {
+	protected internal override bool IsValidUsername(string username, IServerSession session) {
 		if (!base.IsValidUsername(username, session)) {
 			return false;
 		}
@@ -70,7 +70,7 @@ public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, U
 		return username.Equals(expected);
 	}
 
-	protected internal override Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, ServerSession session) {
+	protected internal override Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, IServerSession session) {
 		if (IsStrict) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("reloadAuthorizedKeys({})[{}] check permissions of {}", username, session, path);

@@ -20,10 +20,11 @@ namespace SshdSharp.Server.Channel;
 
 using Sharpen;
 
-public interface ServerChannelSessionHolder {
+[Sharpen.JavaName("ServerChannelSessionHolder")]
+public interface IServerChannelSessionHolder {
 	ChannelSession ServerChannelSession { get; }
 }
 
-public sealed class ServerChannelSessionHolderLambda(System.Func<ChannelSession> body) : ServerChannelSessionHolder {
+public sealed class ServerChannelSessionHolderLambda(System.Func<ChannelSession> body) : IServerChannelSessionHolder {
 	public ChannelSession ServerChannelSession => body();
 }

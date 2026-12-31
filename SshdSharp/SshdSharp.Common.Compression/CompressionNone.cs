@@ -22,14 +22,14 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
 public class CompressionNone : BaseCompression {
-	private Compression.Type type;
+	private ICompression.Type type;
 
 	private int level;
 
 	public CompressionNone() : base(BuiltinCompressions.Constants.None) {
 	}
 
-	public override void Init(Compression.Type type, int level) {
+	public override void Init(ICompression.Type type, int level) {
 		this.type = type;
 		this.level = level;
 	}
@@ -37,13 +37,13 @@ public class CompressionNone : BaseCompression {
 	public override bool IsCompressionExecuted => false;
 
 	public override void Compress(Buffer buffer) {
-		if (!Compression.Type.Deflater.Equals(type)) {
+		if (!ICompression.Type.Deflater.Equals(type)) {
 			throw new StreamCorruptedException("Not set up for compression: " + type);
 		}
 	}
 
 	public override void Uncompress(Buffer from, Buffer to) {
-		if (!Compression.Type.Inflater.Equals(type)) {
+		if (!ICompression.Type.Inflater.Equals(type)) {
 			throw new StreamCorruptedException("Not set up for de-compression: " + type);
 		}
 		if (from != to) {

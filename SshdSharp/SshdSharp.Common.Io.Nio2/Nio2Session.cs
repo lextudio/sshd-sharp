@@ -21,18 +21,19 @@ namespace SshdSharp.Common.Io.Nio2;
 using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using IoService = SshdSharp.Common.Io.IoService;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using Readable = SshdSharp.Common.Util.Readable;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
+using IIoService = SshdSharp.Common.Io.IIoService;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 
-public class Nio2Session : AbstractCloseable, IoSession {
+public class Nio2Session : AbstractCloseable, IIoSession {
 	[Sharpen.JavaName("DEFAULT_READBUF_SIZE")] public const int DefaultReadbufSize = 32 * 1024;
 
 	[Sharpen.JavaName("SESSION_ID_GENERATOR")] private static readonly AtomicLong SessionIdGenerator = new AtomicLong(100L);
@@ -41,7 +42,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	private readonly Nio2Service service;
 
-	private readonly global::SshdSharp.Common.Io.IoHandler ioHandler;
+	private readonly IIoHandler ioHandler;
 
 	private readonly AsynchronousSocketChannel socketChannel;
 
@@ -53,7 +54,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	private readonly SocketAddress acceptanceAddress;
 
-	private readonly PropertyResolver propertyResolver;
+	private readonly IPropertyResolver propertyResolver;
 
 	private readonly Queue<Nio2DefaultIoWriteFuture> writes = new ConcurrentLinkedQueue<Nio2DefaultIoWriteFuture>();
 
@@ -77,10 +78,10 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	private Thread readerThread;
 
-	public Nio2Session(Nio2Service service, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousSocketChannel socket, SocketAddress acceptanceAddress) {
+	public Nio2Session(Nio2Service service, IPropertyResolver propertyResolver, IIoHandler handler, AsynchronousSocketChannel socket, SocketAddress acceptanceAddress) {
 		this.service = Objects.RequireNonNull<Nio2Service>(service, "No service instance");
-		this.propertyResolver = Objects.RequireNonNull<PropertyResolver>(propertyResolver, "No property resolver");
-		this.ioHandler = Objects.RequireNonNull<global::SshdSharp.Common.Io.IoHandler>(handler, "No IoHandler");
+		this.propertyResolver = Objects.RequireNonNull<IPropertyResolver>(propertyResolver, "No property resolver");
+		this.ioHandler = Objects.RequireNonNull<IIoHandler>(handler, "No IoHandler");
 		this.socketChannel = Objects.RequireNonNull<AsynchronousSocketChannel>(socket, "No socket channel");
 		this.localAddress = socket.GetLocalAddress();
 		this.remoteAddress = socket.GetRemoteAddress();
@@ -124,7 +125,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	public virtual AsynchronousSocketChannel Socket => socketChannel;
 
-	public virtual global::SshdSharp.Common.Io.IoHandler IoHandler => ioHandler;
+	public virtual IIoHandler IoHandler => ioHandler;
 
 	/// <summary>Intended for tests simulating a sudden connection drop only! Do not call otherwise.</summary>
 	public virtual void Suspend() {
@@ -146,7 +147,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		}
 	}
 
-	public virtual IoWriteFuture WriteBuffer(Buffer buffer) {
+	public virtual IIoWriteFuture WriteBuffer(Buffer buffer) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("writeBuffer({}) writing {} bytes", this, buffer.Available());
 		}
@@ -168,8 +169,8 @@ public class Nio2Session : AbstractCloseable, IoSession {
 			return;
 		}
 		AsynchronousSocketChannel socket = Socket;
-		if (((Closeable)this).IsOpen() && socket.IsOpen()) {
-			global::SshdSharp.Common.Io.IoHandler handler = IoHandler;
+		if (((ICloseable)this).IsOpen() && socket.IsOpen()) {
+			IIoHandler handler = IoHandler;
 			try {
 				if (log.IsDebugEnabled()) {
 					log.Debug("exceptionCaught({}) caught {}[{}] - calling handler", this, exc.GetType().GetSimpleName(), exc.Message);
@@ -184,9 +185,9 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		Close(true);
 	}
 
-	protected internal override CloseFuture DoCloseGracefully() {
+	protected internal override ICloseFuture DoCloseGracefully() {
 		object closeId = ToString();
-		return Builder().When<IoWriteFuture>(closeId, writes).Run(closeId, new RunnableLambda(() => {
+		return Builder().When<IIoWriteFuture>(closeId, writes).Run(closeId, new RunnableLambda(() => {
 			try {
 				AsynchronousSocketChannel socket = Socket;
 				if (socket.IsOpen()) {
@@ -238,7 +239,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		}
 		service.SessionClosed(this);
 		base.DoCloseImmediately();
-		global::SshdSharp.Common.Io.IoHandler handler = IoHandler;
+		IIoHandler handler = IoHandler;
 		try {
 			handler.SessionClosed(this);
 		}
@@ -316,16 +317,16 @@ public class Nio2Session : AbstractCloseable, IoSession {
 	}
 
 	public virtual void StartReading(ByteBuffer buffer) {
-		DoReadCycle(buffer, Readable.DoReadable(buffer));
+		DoReadCycle(buffer, IReadable.Readable(buffer));
 	}
 
-	protected internal virtual void DoReadCycle(ByteBuffer buffer, Readable bufReader) {
+	protected internal virtual void DoReadCycle(ByteBuffer buffer, IReadable bufReader) {
 		Nio2CompletionHandler<int?, object> completion = Objects.RequireNonNull<Nio2CompletionHandler<int?, object>>(CreateReadCycleCompletionHandler(buffer, bufReader), "No completion handler created");
 		DoReadCycle(buffer, completion);
 	}
 
 	internal sealed class Nio2CompletionHandler_1 : Nio2CompletionHandler<int?, object> {
-		internal Nio2CompletionHandler_1(Nio2Session outer_, ByteBuffer val_buffer, Readable val_bufReader) {
+		internal Nio2CompletionHandler_1(Nio2Session outer_, ByteBuffer val_buffer, IReadable val_bufReader) {
 			this.outer_ = outer_;
 			this.val_buffer = val_buffer;
 			this.val_bufReader = val_bufReader;
@@ -348,16 +349,16 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 		internal readonly ByteBuffer val_buffer;
 
-		internal readonly Readable val_bufReader;
+		internal readonly IReadable val_bufReader;
 
 		internal readonly Nio2Session outer_;
 	}
 
-	protected internal virtual Nio2CompletionHandler<int?, object> CreateReadCycleCompletionHandler(ByteBuffer buffer, Readable bufReader) {
+	protected internal virtual Nio2CompletionHandler<int?, object> CreateReadCycleCompletionHandler(ByteBuffer buffer, IReadable bufReader) {
 		return new Nio2CompletionHandler_1(this, buffer, bufReader);
 	}
 
-	protected internal virtual void HandleReadCycleCompletion(ByteBuffer buffer, Readable bufReader, Nio2CompletionHandler<int?, object> completionHandler, int? result, object attachment) {
+	protected internal virtual void HandleReadCycleCompletion(ByteBuffer buffer, IReadable bufReader, Nio2CompletionHandler<int?, object> completionHandler, int? result, object attachment) {
 		try {
 			bool debugEnabled = log.IsDebugEnabled();
 			if (result.Value >= 0) {
@@ -365,7 +366,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 					log.Trace("handleReadCycleCompletion({}) read {} bytes after {} nanos at cycle={}", this, result, JavaSystem.NanoTime() - lastReadCycleStart.Get(), readCyclesCounter);
 				}
 				buffer.Flip();
-				global::SshdSharp.Common.Io.IoHandler handler = IoHandler;
+				IIoHandler handler = IoHandler;
 				handler.MessageReceived(this, bufReader);
 				if (!closeFuture.IsClosed) {
 					DoReadCycle(buffer, completionHandler);
@@ -388,7 +389,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		}
 	}
 
-	protected internal virtual void HandleReadCycleFailure(ByteBuffer buffer, Readable bufReader, System.Exception exc, object attachment) {
+	protected internal virtual void HandleReadCycleFailure(ByteBuffer buffer, IReadable bufReader, System.Exception exc, object attachment) {
 		Debug("handleReadCycleFailure({}) {} after {} nanos at read cycle={}: {}", this, exc.GetType().GetSimpleName(), JavaSystem.NanoTime() - lastReadCycleStart.Get(), readCyclesCounter, exc.Message, exc);
 		ExceptionCaught(exc);
 	}
@@ -576,5 +577,5 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		return this.GetType().GetSimpleName() + "[local=" + LocalAddress + ", remote=" + RemoteAddress + "]";
 	}
 
-	IoService IoSession.Service => Service;
+	IIoService IIoSession.Service => Service;
 }

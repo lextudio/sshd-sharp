@@ -20,15 +20,16 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-/// <typeparam name="S">Type of <see cref="Session"/> being held</typeparam>
-public interface SessionHolder<out S> : SessionContextHolder where S : global::SshdSharp.Common.Session.Session {
-	global::SshdSharp.Common.Session.SessionContext SessionContext => Session;
+/// <typeparam name="S">Type of <see cref="ISession"/> being held</typeparam>
+[Sharpen.JavaName("SessionHolder")]
+public interface ISessionHolder<out S> : ISessionContextHolder where S : ISession {
+	ISessionContext SessionContext => Session;
 
 	S Session { get; }
 
-	global::SshdSharp.Common.Session.SessionContext SessionContextHolder.SessionContext => SessionContext;
+	ISessionContext ISessionContextHolder.SessionContext => SessionContext;
 }
 
-public sealed class SessionHolderLambda<S>(System.Func<S> body) : SessionHolder<S> where S : Session {
+public sealed class SessionHolderLambda<S>(System.Func<S> body) : ISessionHolder<S> where S : ISession {
 	public S Session => body();
 }

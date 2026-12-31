@@ -19,20 +19,21 @@
 namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface HostKeyCertificateProvider {
-	Iterable<OpenSshCertificate> LoadCertificates(SessionContext session);
+[Sharpen.JavaName("HostKeyCertificateProvider")]
+public interface IHostKeyCertificateProvider {
+	Iterable<IOpenSshCertificate> LoadCertificates(ISessionContext session);
 
-	OpenSshCertificate LoadCertificate(SessionContext session, string keyType) {
-		Iterable<OpenSshCertificate> certificates = LoadCertificates(session);
-		return StreamSupport.Stream<OpenSshCertificate>(certificates.Spliterator(), false).Filter(new PredicateLambda<OpenSshCertificate>((pubKey) => Objects.Equals(pubKey.KeyType, keyType))).FindFirst().OrElse(null);
+	IOpenSshCertificate LoadCertificate(ISessionContext session, string keyType) {
+		Iterable<IOpenSshCertificate> certificates = LoadCertificates(session);
+		return StreamSupport.Stream<IOpenSshCertificate>(certificates.Spliterator(), false).Filter(new PredicateLambda<IOpenSshCertificate>((pubKey) => Objects.Equals(pubKey.KeyType, keyType))).FindFirst().OrElse(null);
 	}
 }
 
-public sealed class HostKeyCertificateProviderLambda(System.Func<SessionContext, Iterable<OpenSshCertificate>> body) : HostKeyCertificateProvider {
-	public Iterable<OpenSshCertificate> LoadCertificates(SessionContext a0) {
+public sealed class HostKeyCertificateProviderLambda(System.Func<ISessionContext, Iterable<IOpenSshCertificate>> body) : IHostKeyCertificateProvider {
+	public Iterable<IOpenSshCertificate> LoadCertificates(ISessionContext a0) {
 		return body(a0);
 	}
 }

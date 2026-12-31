@@ -21,33 +21,42 @@ namespace SshdSharp.Server;
 using Sharpen;
 using AbstractFactoryManager = SshdSharp.Common.Helpers.AbstractFactoryManager;
 using AbstractSession = SshdSharp.Common.Session.Helpers.AbstractSession;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using PasswordAuthenticator = SshdSharp.Server.Auth.Password.PasswordAuthenticator;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICommandFactory = SshdSharp.Server.Command.ICommandFactory;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFileSystemFactory = SshdSharp.Common.File.IFileSystemFactory;
+using IHostBasedAuthenticator = SshdSharp.Server.Auth.Hostbased.IHostBasedAuthenticator;
+using IHostKeyCertificateProvider = SshdSharp.Common.Keyprovider.IHostKeyCertificateProvider;
+using IIoAcceptor = SshdSharp.Common.Io.IIoAcceptor;
+using IIoServiceFactory = SshdSharp.Common.Io.IIoServiceFactory;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IKeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.IKeyboardInteractiveAuthenticator;
+using IPasswordAuthenticator = SshdSharp.Server.Auth.Password.IPasswordAuthenticator;
+using IPublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.IPublickeyAuthenticator;
+using IServerProxyAcceptor = SshdSharp.Server.Session.IServerProxyAcceptor;
+using IServiceFactory = SshdSharp.Common.IServiceFactory;
+using IShellFactory = SshdSharp.Server.Shell.IShellFactory;
+using ISubsystemFactory = SshdSharp.Server.Subsystem.ISubsystemFactory;
+using IUserAuthFactory = SshdSharp.Server.Auth.IUserAuthFactory;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using ServerConnectionServiceFactory = SshdSharp.Server.Session.ServerConnectionServiceFactory;
 using ServerUserAuthServiceFactory = SshdSharp.Server.Session.ServerUserAuthServiceFactory;
-using ServiceFactory = SshdSharp.Common.ServiceFactory;
-using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
-using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>The SshServer class is the main entry point for the server side of the SSH protocol.</summary>
-/// <seealso cref="ServerFactoryManager"/>
-/// <seealso cref="FactoryManager"/>
+/// <seealso cref="IServerFactoryManager"/>
+/// <seealso cref="IFactoryManager"/>
 /// <remarks>
 /// <para>
 /// The SshServer has to be configured before being started. Such configuration can be done either using a dependency
 /// injection mechanism (such as the Spring framework) or programmatically. Basic setup is usually done using the
 /// <see cref="SshServer.SetUpDefaultServer"/> method, which will known ciphers, macs, channels, etc... Besides this basic setup, a
-/// few things have to be manually configured such as the port number, <see cref="global::SshdSharp.Common.Factory{T}"/>, the
-/// <see cref="KeyPairProvider"/> and the <see cref="PasswordAuthenticator"/>.
+/// few things have to be manually configured such as the port number, <see cref="global::SshdSharp.Common.IFactory{T}"/>, the
+/// <see cref="IKeyPairProvider"/> and the <see cref="IPasswordAuthenticator"/>.
 /// </para>
 ///
 /// <para>
@@ -57,40 +66,40 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// Once the SshServer instance has been configured, it can be started using the <see cref="SshServer.Start"/> method and stopped
 /// using the <see cref="SshServer.Stop"/> method.
 /// </remarks>
-public class SshServer : AbstractFactoryManager, ServerFactoryManager {
-	[Sharpen.JavaName("DEFAULT_SSH_SERVER_FACTORY")] public static readonly global::SshdSharp.Common.Factory<SshServer> DefaultSshServerFactory = new global::SshdSharp.Common.FactoryLambda<SshServer>(() => new SshServer());
+public class SshServer : AbstractFactoryManager, IServerFactoryManager {
+	[Sharpen.JavaName("DEFAULT_SSH_SERVER_FACTORY")] public static readonly global::SshdSharp.Common.IFactory<SshServer> DefaultSshServerFactory = new global::SshdSharp.Common.FactoryLambda<SshServer>(() => new SshServer());
 
-	[Sharpen.JavaName("DEFAULT_SERVICE_FACTORIES")] public static readonly List<ServiceFactory> DefaultServiceFactories = Collections.UnmodifiableList<ServiceFactory>(Arrays.AsList<ServiceFactory>(ServerUserAuthServiceFactory.Instance, ServerConnectionServiceFactory.Instance));
+	[Sharpen.JavaName("DEFAULT_SERVICE_FACTORIES")] public static readonly List<IServiceFactory> DefaultServiceFactories = Collections.UnmodifiableList<IServiceFactory>(Arrays.AsList<IServiceFactory>(ServerUserAuthServiceFactory.Instance, ServerConnectionServiceFactory.Instance));
 
-	protected internal IoAcceptor acceptor;
+	protected internal IIoAcceptor acceptor;
 
 	protected internal string host;
 
 	protected internal int port;
 
-	private global::SshdSharp.Server.Session.ServerProxyAcceptor proxyAcceptor;
+	private IServerProxyAcceptor proxyAcceptor;
 
-	private global::SshdSharp.Server.Shell.ShellFactory shellFactory;
+	private IShellFactory shellFactory;
 
 	private global::SshdSharp.Server.Session.SessionFactory sessionFactory;
 
-	private global::SshdSharp.Server.Command.CommandFactory commandFactory;
+	private ICommandFactory commandFactory;
 
-	private List<SubsystemFactory> subsystemFactories;
+	private List<ISubsystemFactory> subsystemFactories;
 
-	private List<UserAuthFactory> userAuthFactories;
+	private List<IUserAuthFactory> userAuthFactories;
 
-	private global::SshdSharp.Common.Keyprovider.KeyPairProvider keyPairProvider;
+	private IKeyPairProvider keyPairProvider;
 
-	private global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider hostKeyCertificateProvider;
+	private IHostKeyCertificateProvider hostKeyCertificateProvider;
 
-	private global::SshdSharp.Server.Auth.Password.PasswordAuthenticator passwordAuthenticator;
+	private IPasswordAuthenticator passwordAuthenticator;
 
-	private global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator publickeyAuthenticator;
+	private IPublickeyAuthenticator publickeyAuthenticator;
 
-	private global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator interactiveAuthenticator;
+	private IKeyboardInteractiveAuthenticator interactiveAuthenticator;
 
-	private global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator hostBasedAuthenticator;
+	private IHostBasedAuthenticator hostBasedAuthenticator;
 
 	private readonly AtomicBoolean started = new AtomicBoolean(false);
 
@@ -126,7 +135,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 	/// </value>
 	public virtual Set<SocketAddress> BoundAddresses => (acceptor == null) ? Collections.EmptySet<SocketAddress>() : acceptor.BoundAddresses;
 
-	public virtual List<UserAuthFactory> UserAuthFactories {
+	public virtual List<IUserAuthFactory> UserAuthFactories {
 		get {
 			return userAuthFactories;
 		}
@@ -135,9 +144,9 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Server.Shell.ShellFactory ShellFactory => shellFactory;
+	public virtual IShellFactory ShellFactory => shellFactory;
 
-	public virtual void SetShellFactory(global::SshdSharp.Server.Shell.ShellFactory shellFactory) {
+	public virtual void SetShellFactory(IShellFactory shellFactory) {
 		this.shellFactory = shellFactory;
 	}
 
@@ -150,7 +159,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Server.Session.ServerProxyAcceptor ServerProxyAcceptor {
+	public virtual IServerProxyAcceptor ServerProxyAcceptor {
 		get {
 			return proxyAcceptor;
 		}
@@ -159,19 +168,19 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Server.Command.CommandFactory CommandFactory => commandFactory;
+	public virtual ICommandFactory CommandFactory => commandFactory;
 
-	public virtual void SetCommandFactory(global::SshdSharp.Server.Command.CommandFactory commandFactory) {
+	public virtual void SetCommandFactory(ICommandFactory commandFactory) {
 		this.commandFactory = commandFactory;
 	}
 
-	public virtual List<SubsystemFactory> SubsystemFactories => subsystemFactories;
+	public virtual List<ISubsystemFactory> SubsystemFactories => subsystemFactories;
 
-	public virtual void SetSubsystemFactories<T0_>(List<T0_> subsystemFactories) where T0_ : class, SubsystemFactory {
-		this.subsystemFactories = Collections.ListOf<SubsystemFactory>(subsystemFactories);
+	public virtual void SetSubsystemFactories<T0_>(List<T0_> subsystemFactories) where T0_ : class, ISubsystemFactory {
+		this.subsystemFactories = Collections.ListOf<ISubsystemFactory>(subsystemFactories);
 	}
 
-	public virtual global::SshdSharp.Server.Auth.Password.PasswordAuthenticator PasswordAuthenticator {
+	public virtual IPasswordAuthenticator PasswordAuthenticator {
 		get {
 			return passwordAuthenticator;
 		}
@@ -180,7 +189,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator PublickeyAuthenticator {
+	public virtual IPublickeyAuthenticator PublickeyAuthenticator {
 		get {
 			return publickeyAuthenticator;
 		}
@@ -189,7 +198,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator {
+	public virtual IKeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator {
 		get {
 			return interactiveAuthenticator;
 		}
@@ -198,7 +207,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator HostBasedAuthenticator {
+	public virtual IHostBasedAuthenticator HostBasedAuthenticator {
 		get {
 			return hostBasedAuthenticator;
 		}
@@ -207,7 +216,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Keyprovider.KeyPairProvider KeyPairProvider {
+	public virtual IKeyPairProvider KeyPairProvider {
 		get {
 			return keyPairProvider;
 		}
@@ -216,7 +225,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider HostKeyCertificateProvider {
+	public virtual IHostKeyCertificateProvider HostKeyCertificateProvider {
 		get {
 			return hostKeyCertificateProvider;
 		}
@@ -228,11 +237,11 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 	protected internal override void CheckConfig() {
 		base.CheckConfig();
 		ValidateUtils.CheckTrue(Port >= 0, "Bad port number: %d", Integer.ValueOf(Port));
-		List<UserAuthFactory> authFactories = ServerAuthenticationManager.ResolveUserAuthFactories(this);
-		UserAuthFactories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(authFactories, "UserAuthFactories not set");
-		ValidateUtils.CheckNotNullAndNotEmpty<ChannelFactory, List<ChannelFactory>>(ChannelFactories, "ChannelFactories not set");
-		Objects.RequireNonNull<global::SshdSharp.Common.Keyprovider.KeyPairProvider>(KeyPairProvider, "HostKeyProvider not set");
-		Objects.RequireNonNull<global::SshdSharp.Common.File.FileSystemFactory>(FileSystemFactory, "FileSystemFactory not set");
+		List<IUserAuthFactory> authFactories = IServerAuthenticationManager.ResolveUserAuthFactories(this);
+		UserAuthFactories = ValidateUtils.CheckNotNullAndNotEmpty<IUserAuthFactory, List<IUserAuthFactory>>(authFactories, "UserAuthFactories not set");
+		ValidateUtils.CheckNotNullAndNotEmpty<IChannelFactory, List<IChannelFactory>>(ChannelFactories, "ChannelFactories not set");
+		Objects.RequireNonNull<IKeyPairProvider>(KeyPairProvider, "HostKeyProvider not set");
+		Objects.RequireNonNull<IFileSystemFactory>(FileSystemFactory, "FileSystemFactory not set");
 		if (GenericUtils.IsEmpty(ServiceFactories)) {
 			SetServiceFactories(DefaultServiceFactories);
 		}
@@ -317,7 +326,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		Start();
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		object closeId = ToString();
 		return Builder().Run(closeId, new RunnableLambda(() => RemoveSessionTimeout(sessionFactory))).Sequential(acceptor, ioServiceFactory).Run(closeId, new RunnableLambda(() => {
 			acceptor = null;
@@ -338,7 +347,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 	public virtual List<AbstractSession> ActiveSessions {
 		get {
 			List<AbstractSession> sessions = new ArrayList<AbstractSession>();
-			foreach (IoSession ioSession in acceptor.ManagedSessions.Values()) {
+			foreach (IIoSession ioSession in acceptor.ManagedSessions.Values()) {
 				AbstractSession session = AbstractSession.GetSession(ioSession, true);
 				if (session != null) {
 					sessions.Add(session);
@@ -348,8 +357,8 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 	}
 
-	protected internal virtual IoAcceptor CreateAcceptor() {
-		global::SshdSharp.Common.Io.IoServiceFactory ioFactory = IoServiceFactory;
+	protected internal virtual IIoAcceptor CreateAcceptor() {
+		IIoServiceFactory ioFactory = IoServiceFactory;
 		global::SshdSharp.Server.Session.SessionFactory sessFactory = SessionFactory;
 		return ioFactory.CreateAcceptor(sessFactory);
 	}

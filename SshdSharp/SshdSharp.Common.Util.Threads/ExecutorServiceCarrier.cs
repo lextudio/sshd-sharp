@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
 
-public interface ExecutorServiceCarrier {
-	/// <summary>The <see cref="CloseableExecutorService"/> to use</summary>
-	/// <value>The <see cref="CloseableExecutorService"/> to use</value>
-	CloseableExecutorService ExecutorService { get; }
+[Sharpen.JavaName("ExecutorServiceCarrier")]
+public interface IExecutorServiceCarrier {
+	/// <summary>The <see cref="ICloseableExecutorService"/> to use</summary>
+	/// <value>The <see cref="ICloseableExecutorService"/> to use</value>
+	ICloseableExecutorService ExecutorService { get; }
 }
 
-public sealed class ExecutorServiceCarrierLambda(System.Func<CloseableExecutorService> body) : ExecutorServiceCarrier {
-	public CloseableExecutorService ExecutorService => body();
+public sealed class ExecutorServiceCarrierLambda(System.Func<ICloseableExecutorService> body) : IExecutorServiceCarrier {
+	public ICloseableExecutorService ExecutorService => body();
 }

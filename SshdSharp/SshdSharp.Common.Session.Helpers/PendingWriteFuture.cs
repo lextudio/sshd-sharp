@@ -20,10 +20,10 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
 
 /// <summary>Future holding a packet pending key exchange termination.</summary>
-public class PendingWriteFuture : AbstractIoWriteFuture, global::SshdSharp.Common.Future.SshFutureListener<IoWriteFuture> {
+public class PendingWriteFuture : AbstractIoWriteFuture, global::SshdSharp.Common.Future.ISshFutureListener<IIoWriteFuture> {
 	private readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 
 	public PendingWriteFuture(object id, global::SshdSharp.Common.Util.Buffer.Buffer buffer) : base(id, null) {
@@ -41,7 +41,7 @@ public class PendingWriteFuture : AbstractIoWriteFuture, global::SshdSharp.Commo
 		Value = cause;
 	}
 
-	public virtual void OperationComplete(IoWriteFuture future) {
+	public virtual void OperationComplete(IIoWriteFuture future) {
 		if (future.IsWritten) {
 			SetWritten();
 		}

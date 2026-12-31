@@ -20,22 +20,22 @@ namespace SshdSharp.Common.Config.Keys.Loader.Ssh2;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using KeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader;
-using KeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceParser;
-using KeyTypeNamesSupport = SshdSharp.Common.Config.Keys.KeyTypeNamesSupport;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IKeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceLoader;
+using IKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceParser;
+using IKeyTypeNamesSupport = SshdSharp.Common.Config.Keys.IKeyTypeNamesSupport;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
 /// Decodes a public key file encoded according to The Secure Shell (SSH)
 /// Public Key File Format
 /// </summary>
-public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.PublicKeyRawDataDecoder<PublicKey>, PublicKeyEntryResolver, global::SshdSharp.Common.Config.Keys.PublicKeyRawDataReader<PublicKey>, KeyTypeNamesSupport {
-	public static readonly NavigableSet<string> SUPPORTED_KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, KeyPairProvider.SshRsa, KeyPairProvider.SshDss, KeyPairProvider.SshEd25519, KeyPairProvider.EcdsaSha2Nistp256, KeyPairProvider.EcdsaSha2Nistp384, KeyPairProvider.EcdsaSha2Nistp521));
+public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.IPublicKeyRawDataDecoder<PublicKey>, IPublicKeyEntryResolver, global::SshdSharp.Common.Config.Keys.IPublicKeyRawDataReader<PublicKey>, IKeyTypeNamesSupport {
+	public static readonly NavigableSet<string> SUPPORTED_KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, IKeyPairProvider.SshRsa, IKeyPairProvider.SshDss, IKeyPairProvider.SshEd25519, IKeyPairProvider.EcdsaSha2Nistp256, IKeyPairProvider.EcdsaSha2Nistp384, IKeyPairProvider.EcdsaSha2Nistp521));
 
 	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN SSH2 PUBLIC KEY";
 
@@ -63,29 +63,29 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 
 	public virtual NavigableSet<string> SupportedKeyTypes => SUPPORTED_KEY_TYPES;
 
-	public virtual PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
+	public virtual PublicKey Resolve(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
-			return ((global::SshdSharp.Common.Config.Keys.PublicKeyRawDataDecoder<PublicKey>)this).DecodePublicKey(session, keyType, keyData, headers);
+			return ((global::SshdSharp.Common.Config.Keys.IPublicKeyRawDataDecoder<PublicKey>)this).DecodePublicKey(session, keyType, keyData, headers);
 		}
 		throw new InvalidKeySpecException("resolve(" + keyType + ") not in listed supported types: " + supported);
 	}
 
-	public virtual PublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+	public virtual PublicKey DecodePublicKey(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		return DecodePublicKeyByType(session, keyType, keyData, headers);
 	}
 
-	public virtual PublicKey DecodePublicKeyByType(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
-		global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = KeyUtils.GetPublicKeyEntryDecoder(keyType);
+	public virtual PublicKey DecodePublicKeyByType(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+		global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = KeyUtils.GetPublicKeyEntryDecoder(keyType);
 		if (decoder == null) {
 			throw new InvalidKeySpecException("No decoder for key type=" + keyType);
 		}
 		return decoder.DecodePublicKeyByType(session, keyType, keyData, headers);
 	}
 
-	public virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, List<string> lines) {
-		Map.Entry<int?, int?> markerPos = KeyPairResourceParser.FindMarkerLine(lines, StartMarkers);
+	public virtual PublicKey ReadPublicKey(ISessionContext session, INamedResource resourceKey, List<string> lines) {
+		Map.Entry<int?, int?> markerPos = IKeyPairResourceParser.FindMarkerLine(lines, StartMarkers);
 		if (markerPos == null) {
 			return null;
 			// be lenient
@@ -94,7 +94,7 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 		string startLine = lines.Get(startIndex);
 		startIndex++;
 		// skip the starting marker
-		markerPos = KeyPairResourceParser.FindMarkerLine(lines, startIndex, StopMarkers);
+		markerPos = IKeyPairResourceParser.FindMarkerLine(lines, startIndex, StopMarkers);
 		if (markerPos == null) {
 			throw new StreamCorruptedException("Missing end marker (" + EndMarker + ") after line #" + startIndex);
 		}
@@ -106,8 +106,8 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 		return ReadPublicKey(session, resourceKey, BeginMarker, EndMarker, (dataLines == null) ? Collections.EmptyList<string>() : dataLines, (headers == null) ? Collections.EmptyMap<string, string>() : headers);
 	}
 
-	public virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, List<string> lines, Map<string, string> headers) {
-		byte[] dataBytes = KeyPairResourceParser.ExtractDataBytes(lines);
+	public virtual PublicKey ReadPublicKey(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, List<string> lines, Map<string, string> headers) {
+		byte[] dataBytes = IKeyPairResourceParser.ExtractDataBytes(lines);
 		try {
 			return ReadPublicKey(session, resourceKey, beginMarker, endMarker, dataBytes, headers);
 		}
@@ -117,13 +117,13 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 		}
 	}
 
-	public virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, byte[] dataBytes, Map<string, string> headers) {
-		Map.Entry<string, int?> result = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(dataBytes, KeyPairResourceLoader.MaxKeyTypeNameLength);
+	public virtual PublicKey ReadPublicKey(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, byte[] dataBytes, Map<string, string> headers) {
+		Map.Entry<string, int?> result = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeString(dataBytes, IKeyPairResourceLoader.MaxKeyTypeNameLength);
 		string keyType = result.GetKey();
 		return Resolve(session, keyType, dataBytes, headers);
 	}
 
-	protected internal virtual Map.Entry<Map<string, string>, List<string>> SeparateDataLinesFromHeaders(SessionContext session, NamedResource resourceKey, string startLine, string endLine, List<string> lines) {
+	protected internal virtual Map.Entry<Map<string, string>, List<string>> SeparateDataLinesFromHeaders(ISessionContext session, INamedResource resourceKey, string startLine, string endLine, List<string> lines) {
 		// According to RFC-4716: The Header-tag is case-insensitive
 		Map<string, string> headers = new TreeMap<string, string>(Strings.CASE_INSENSITIVE_ORDER);
 		int len = lines.Size();

@@ -19,13 +19,14 @@
 namespace SshdSharp.Common.Random;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <summary>A pseudo random number generator.</summary>
-public interface Random : NamedResource {
+[Sharpen.JavaName("Random")]
+public interface IRandom : INamedResource {
 	/// <summary>Fill the buffer with random values</summary>
 	/// <param name="bytes">The bytes to fill</param>
-	/// <seealso cref="Random.Fill"/>
+	/// <seealso cref="IRandom.Fill"/>
 	void Fill(byte[] bytes) {
 		Fill(bytes, 0, bytes.Length);
 	}
@@ -39,5 +40,5 @@ public interface Random : NamedResource {
 	/// <summary>Returns a pseudo-random uniformly distributed <c>int</c> in the half-open range [0, n).</summary>
 	/// <param name="n">The range upper limit</param>
 	/// <returns>The randomly selected value in the range</returns>
-	int DoRandom(int n);
+	int Random(int n);
 }

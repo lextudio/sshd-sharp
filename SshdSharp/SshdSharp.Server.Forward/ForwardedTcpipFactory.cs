@@ -23,6 +23,6 @@ using Sharpen;
 public class ForwardedTcpipFactory : TcpipServerChannel.TcpipFactory {
 	[Sharpen.JavaName("INSTANCE")] public static readonly ForwardedTcpipFactory Instance = new ForwardedTcpipFactory();
 
-	public ForwardedTcpipFactory() : base(TcpForwardingFilter.Type.Forwarded) {
+	public ForwardedTcpipFactory() : base(ITcpForwardingFilter.Type.Forwarded) {
 	}
 }

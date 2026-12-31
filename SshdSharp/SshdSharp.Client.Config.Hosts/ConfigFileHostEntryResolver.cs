@@ -19,14 +19,14 @@
 namespace SshdSharp.Client.Config.Hosts;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 
 /// <summary>Watches for changes in a configuration file and automatically reloads any changes</summary>
-public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntryResolver {
-	private readonly AtomicReference<HostConfigEntryResolver> delegateHolder = new AtomicReference<HostConfigEntryResolver>(HostConfigEntryResolver.Empty);
+public class ConfigFileHostEntryResolver : ModifiableFileWatcher, IHostConfigEntryResolver {
+	private readonly AtomicReference<IHostConfigEntryResolver> delegateHolder = new AtomicReference<IHostConfigEntryResolver>(IHostConfigEntryResolver.Empty);
 
 	public ConfigFileHostEntryResolver(global::Sharpen.Path file) : this(file, IoUtils.EmptyLinkOptions) {
 	}
@@ -34,9 +34,9 @@ public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntr
 	public ConfigFileHostEntryResolver(global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
 	}
 
-	public virtual HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository context) {
+	public virtual HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, IAttributeRepository context) {
 		try {
-			HostConfigEntryResolver @delegate = Objects.RequireNonNull<HostConfigEntryResolver>(ResolveEffectiveResolver(host, port, username, proxyJump), "No delegate");
+			IHostConfigEntryResolver @delegate = Objects.RequireNonNull<IHostConfigEntryResolver>(ResolveEffectiveResolver(host, port, username, proxyJump), "No delegate");
 			HostConfigEntry entry = @delegate.ResolveEffectiveHost(host, port, localAddress, username, proxyJump, context);
 			if (log.IsDebugEnabled()) {
 				log.Debug("resolveEffectiveHost({}@{}:{}/{}) => {}", username, host, port, proxyJump, entry);
@@ -54,9 +54,9 @@ public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntr
 		}
 	}
 
-	protected internal virtual HostConfigEntryResolver ResolveEffectiveResolver(string host, int port, string username, string proxyJump) {
+	protected internal virtual IHostConfigEntryResolver ResolveEffectiveResolver(string host, int port, string username, string proxyJump) {
 		if (CheckReloadRequired()) {
-			delegateHolder.Set(HostConfigEntryResolver.Empty);
+			delegateHolder.Set(IHostConfigEntryResolver.Empty);
 			// start fresh
 			global::Sharpen.Path path = Path;
 			if (Exists()) {

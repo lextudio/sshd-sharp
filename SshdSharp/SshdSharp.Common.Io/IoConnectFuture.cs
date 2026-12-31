@@ -19,20 +19,21 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using Cancellable = SshdSharp.Common.Future.Cancellable;
-using HasException = SshdSharp.Common.Future.HasException;
+using ICancellable = SshdSharp.Common.Future.ICancellable;
+using IHasException = SshdSharp.Common.Future.IHasException;
 
-public interface IoConnectFuture : global::SshdSharp.Common.Future.SshFuture<IoConnectFuture>, Cancellable {
+[Sharpen.JavaName("IoConnectFuture")]
+public interface IIoConnectFuture : global::SshdSharp.Common.Future.ISshFuture<IIoConnectFuture>, ICancellable {
 	/// <summary>
-	/// The current <see cref="IoSession"/> - may be <c>null</c> if connect operation not finished yet or attempt has
+	/// The current <see cref="IIoSession"/> - may be <c>null</c> if connect operation not finished yet or attempt has
 	///         failed
 	/// </summary>
 	/// <value>
-	/// The current <see cref="IoSession"/> - may be <c>null</c> if connect operation not finished yet or attempt has
+	/// The current <see cref="IIoSession"/> - may be <c>null</c> if connect operation not finished yet or attempt has
 	///         failed
 	/// </value>
-	/// <seealso cref="HasException.Exception"/>
-	IoSession Session { get; set; }
+	/// <seealso cref="IHasException.Exception"/>
+	IIoSession Session { get; set; }
 
 	/// <summary><c>true</c> if the connect operation is finished successfully.</summary>
 	/// <value><c>true</c> if the connect operation is finished successfully.</value>

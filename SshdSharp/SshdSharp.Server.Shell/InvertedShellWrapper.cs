@@ -21,25 +21,25 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using Environment = SshdSharp.Server.Environment;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using ExitCallback = SshdSharp.Server.ExitCallback;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using IEnvironment = SshdSharp.Server.IEnvironment;
+using IExitCallback = SshdSharp.Server.IExitCallback;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionAware = SshdSharp.Server.Session.IServerSessionAware;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
-/// A shell implementation that wraps an instance of <see cref="InvertedShell"/> as a <see cref="Command"/>. This is useful when
+/// A shell implementation that wraps an instance of <see cref="IInvertedShell"/> as a <see cref="ICommand"/>. This is useful when
 /// using external processes. When starting the shell, this wrapper will also create a thread used to pump the streams
 /// and also to check if the shell is alive.
 /// </summary>
-public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionAware {
-	private readonly InvertedShell shell;
+public class InvertedShellWrapper : AbstractLoggingBean, ICommand, IServerSessionAware {
+	private readonly IInvertedShell shell;
 
 	private readonly Executor executor;
 
@@ -59,7 +59,7 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 
 	private InputStream shellErr;
 
-	private ExitCallback callback;
+	private IExitCallback callback;
 
 	private bool shutdownExecutor;
 
@@ -67,19 +67,19 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 	/// Auto-allocates an <c>Executor</c> in order to create the streams pump thread and uses the default
 	/// <see cref="CoreModuleProperties.BufferSize"/>
 	/// </summary>
-	/// <param name="shell">The <see cref="InvertedShell"/></param>
+	/// <param name="shell">The <see cref="IInvertedShell"/></param>
 	/// <seealso cref="InvertedShellWrapper"/>
-	public InvertedShellWrapper(InvertedShell shell) : this(shell, CoreModuleProperties.BufferSize.RequiredDefault.Value) {
+	public InvertedShellWrapper(IInvertedShell shell) : this(shell, CoreModuleProperties.BufferSize.RequiredDefault.Value) {
 	}
 
 	/// <summary>Auto-allocates an <c>Executor</c> in order to create the streams pump thread</summary>
-	/// <param name="shell">The <see cref="InvertedShell"/></param>
+	/// <param name="shell">The <see cref="IInvertedShell"/></param>
 	/// <param name="bufferSize">Buffer size to use - must be above min. size (<c>Byte.SIZE</c>)</param>
 	/// <seealso cref="InvertedShellWrapper"/>
-	public InvertedShellWrapper(InvertedShell shell, int bufferSize) : this(shell, null, true, bufferSize) {
+	public InvertedShellWrapper(IInvertedShell shell, int bufferSize) : this(shell, null, true, bufferSize) {
 	}
 
-	/// <param name="shell">The <see cref="InvertedShell"/></param>
+	/// <param name="shell">The <see cref="IInvertedShell"/></param>
 	/// <param name="executor">
 	/// The <c>Executor</c> to use in order to create the streams pump thread. If <c>null</c>
 	///                         one is auto-allocated and shutdown when wrapper is <c>destroy()</c>-ed.
@@ -89,8 +89,8 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 	///                         Ignored if executor service auto-allocated
 	/// </param>
 	/// <param name="bufferSize">Buffer size to use - must be above min. size (<c>Byte.SIZE</c>)</param>
-	public InvertedShellWrapper(InvertedShell shell, Executor executor, bool shutdownExecutor, int bufferSize) {
-		this.shell = Objects.RequireNonNull<InvertedShell>(shell, "No shell");
+	public InvertedShellWrapper(IInvertedShell shell, Executor executor, bool shutdownExecutor, int bufferSize) {
+		this.shell = Objects.RequireNonNull<IInvertedShell>(shell, "No shell");
 		this.executor = (executor == null) ? ThreadUtils.NewSingleThreadExecutor("shell[0x" + Integer.ToHexString(shell.GetHashCode()) + "]") : executor;
 		ValidateUtils.CheckTrue(bufferSize > Byte.SIZE, "Copy buffer size too small: %d", bufferSize);
 		this.bufferSize = bufferSize;
@@ -110,18 +110,18 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 		this.err = err;
 	}
 
-	public virtual void SetExitCallback(ExitCallback callback) {
+	public virtual void SetExitCallback(IExitCallback callback) {
 		this.callback = callback;
 	}
 
-	public virtual void SetSession(ServerSession session) {
+	public virtual void SetSession(IServerSession session) {
 		bufferSize = CoreModuleProperties.BufferSize.GetRequired(session).Value;
 		pumpSleepTime = CoreModuleProperties.PumpSleepTime.GetRequired(session);
 		ValidateUtils.CheckTrue(GenericUtils.IsPositive(pumpSleepTime), "Invalid " + CoreModuleProperties.PumpSleepTime + ": %d", pumpSleepTime);
 		shell.SetSession(session);
 	}
 
-	public virtual void Start(ChannelSession channel, Environment env) {
+	public virtual void Start(ChannelSession channel, IEnvironment env) {
 		lock (this) {
 			// TODO propagate the Environment itself and support signal sending.
 			shell.Start(channel, env);

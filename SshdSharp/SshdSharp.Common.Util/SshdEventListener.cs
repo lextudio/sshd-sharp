@@ -20,13 +20,14 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-public interface SshdEventListener : EventListener {
+[Sharpen.JavaName("SshdEventListener")]
+public interface ISshdEventListener : EventListener {
 	/// <summary>Makes sure that the listener is neither <c>null</c> nor a proxy</summary>
-	/// <typeparam name="L">Type of <see cref="SshdEventListener"/> being validation</typeparam>
+	/// <typeparam name="L">Type of <see cref="ISshdEventListener"/> being validation</typeparam>
 	/// <param name="listener">The listener instance</param>
 	/// <param name="prefix">Prefix text to be prepended to validation failure messages</param>
 	/// <returns>The validated instance</returns>
-	public static L ValidateListener<L>(L listener, string prefix) where L : SshdEventListener {
+	public static L ValidateListener<L>(L listener, string prefix) where L : ISshdEventListener {
 		Objects.RequireNonNull<L>(listener, prefix + ": no instance");
 		ValidateUtils.CheckTrue(!EventListenerUtils.IsFan(listener), prefix + ": proxies N/A");
 		return listener;

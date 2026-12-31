@@ -20,18 +20,19 @@ namespace SshdSharp.Common.Signature;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
-public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Signature> {
+[Sharpen.JavaName("SignatureFactory")]
+public interface ISignatureFactory : global::SshdSharp.Common.IBuiltinFactory<ISignature> {
 	/// <summary>ECC signature types in ascending order of preference (i.e., most preferred 1st)</summary>
-	[Sharpen.JavaName("ECC_SIGNATURE_TYPE_PREFERENCES")] public static readonly List<string> EccSignatureTypePreferences = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.EcdsaSha2Nistp521, KeyPairProvider.EcdsaSha2Nistp384, KeyPairProvider.EcdsaSha2Nistp256));
+	[Sharpen.JavaName("ECC_SIGNATURE_TYPE_PREFERENCES")] public static readonly List<string> EccSignatureTypePreferences = Collections.UnmodifiableList<string>(Arrays.AsList<string>(IKeyPairProvider.EcdsaSha2Nistp521, IKeyPairProvider.EcdsaSha2Nistp384, IKeyPairProvider.EcdsaSha2Nistp256));
 
 	/// <summary>RSA signature types in ascending order of preference (i.e., most preferred 1st)</summary>
-	[Sharpen.JavaName("RSA_SIGNATURE_TYPE_PREFERENCES")] public static readonly List<string> RsaSignatureTypePreferences = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RsaSha512KeyTypeAlias, KeyUtils.RsaSha256KeyTypeAlias, KeyPairProvider.SshRsa));
+	[Sharpen.JavaName("RSA_SIGNATURE_TYPE_PREFERENCES")] public static readonly List<string> RsaSignatureTypePreferences = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RsaSha512KeyTypeAlias, KeyUtils.RsaSha256KeyTypeAlias, IKeyPairProvider.SshRsa));
 
 	/// <param name="provided">The provided signature key types</param>
 	/// <param name="factories">The available signature factories</param>
@@ -40,9 +41,9 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 	///                   - in the same order of preference as they appear in the available listing. May be empty
 	///                   if no provided signature key types, or no available ones or no match found.
 	/// </returns>
-	/// <seealso cref="SignatureFactory.ResolveSignatureFactoryNamesProposal"/>
-	public static List<string> ResolveSignatureFactoriesProposal<T0_>(Iterable<string> provided, Collection<T0_> factories) where T0_ : class, global::SshdSharp.Common.NamedFactory<Signature> {
-		return SignatureFactory.ResolveSignatureFactoryNamesProposal(provided, NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(factories));
+	/// <seealso cref="ISignatureFactory.ResolveSignatureFactoryNamesProposal"/>
+	public static List<string> ResolveSignatureFactoriesProposal<T0_>(Iterable<string> provided, Collection<T0_> factories) where T0_ : class, global::SshdSharp.Common.INamedFactory<ISignature> {
+		return ISignatureFactory.ResolveSignatureFactoryNamesProposal(provided, INamedResource.GetNameList<global::SshdSharp.Common.INamedFactory<ISignature>>(factories));
 	}
 
 	/// <param name="provided">The provided signature key types</param>
@@ -78,43 +79,43 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 	}
 
 	// returns -1 or > size() if append to end
-	public static int ResolvePreferredSignaturePosition<T0_>(List<T0_> factories, global::SshdSharp.Common.NamedFactory<Signature> factory) where T0_ : class, global::SshdSharp.Common.NamedFactory<Signature> {
+	public static int ResolvePreferredSignaturePosition<T0_>(List<T0_> factories, global::SshdSharp.Common.INamedFactory<ISignature> factory) where T0_ : class, global::SshdSharp.Common.INamedFactory<ISignature> {
 		if (GenericUtils.IsEmpty(factories)) {
 			return -1;
 			// just add it to the end
 		}
 		string name = factory.Name;
-		if (KeyPairProvider.SshRsa.EqualsIgnoreCase(name)) {
+		if (IKeyPairProvider.SshRsa.EqualsIgnoreCase(name)) {
 			return -1;
 		}
-		int pos = SignatureFactory.RsaSignatureTypePreferences.IndexOf(name);
+		int pos = ISignatureFactory.RsaSignatureTypePreferences.IndexOf(name);
 		if (pos >= 0) {
 			Map<string, int?> posMap = new TreeMap<string, int?>(Strings.CASE_INSENSITIVE_ORDER);
 			for (int index = 0, count = factories.Size(); index < count; index++) {
-				global::SshdSharp.Common.NamedFactory<Signature> f = factories.Get(index);
+				global::SshdSharp.Common.INamedFactory<ISignature> f = factories.Get(index);
 				string keyType = f.Name;
 				string canonicalName = KeyUtils.GetCanonicalKeyType(keyType);
-				if (!KeyPairProvider.SshRsa.EqualsIgnoreCase(canonicalName)) {
+				if (!IKeyPairProvider.SshRsa.EqualsIgnoreCase(canonicalName)) {
 					continue;
 					// debug breakpoint
 				}
 				posMap.Put(keyType, index);
 			}
-			return SignatureFactory.ResolvePreferredSignaturePosition(SignatureFactory.RsaSignatureTypePreferences, pos, posMap);
+			return ISignatureFactory.ResolvePreferredSignaturePosition(ISignatureFactory.RsaSignatureTypePreferences, pos, posMap);
 		}
-		pos = SignatureFactory.EccSignatureTypePreferences.IndexOf(name);
+		pos = ISignatureFactory.EccSignatureTypePreferences.IndexOf(name);
 		if (pos >= 0) {
 			Map<string, int?> posMap = new TreeMap<string, int?>(Strings.CASE_INSENSITIVE_ORDER);
 			for (int index = 0, count = factories.Size(); index < count; index++) {
-				global::SshdSharp.Common.NamedFactory<Signature> f = factories.Get(index);
+				global::SshdSharp.Common.INamedFactory<ISignature> f = factories.Get(index);
 				string keyType = f.Name;
-				if (!SignatureFactory.EccSignatureTypePreferences.Contains(keyType)) {
+				if (!ISignatureFactory.EccSignatureTypePreferences.Contains(keyType)) {
 					continue;
 					// debug breakpoint
 				}
 				posMap.Put(keyType, index);
 			}
-			return SignatureFactory.ResolvePreferredSignaturePosition(SignatureFactory.EccSignatureTypePreferences, pos, posMap);
+			return ISignatureFactory.ResolvePreferredSignaturePosition(ISignatureFactory.EccSignatureTypePreferences, pos, posMap);
 		}
 		return -1;
 		// no special preference - stick it as last
@@ -153,16 +154,16 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 		return posValue;
 	}
 
-	public static global::SshdSharp.Common.NamedFactory<Signature> ResolveSignatureFactory<T0_>(string keyType, Collection<T0_> factories) where T0_ : class, global::SshdSharp.Common.NamedFactory<Signature> {
+	public static global::SshdSharp.Common.INamedFactory<ISignature> ResolveSignatureFactory<T0_>(string keyType, Collection<T0_> factories) where T0_ : class, global::SshdSharp.Common.INamedFactory<ISignature> {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType)) || GenericUtils.IsEmpty(factories)) {
 			return null;
 		}
 		Collection<string> aliases = KeyUtils.GetAllEquivalentKeyTypes(keyType);
 		if (GenericUtils.IsEmpty(aliases)) {
-			return NamedResource.FindByName<global::SshdSharp.Common.NamedFactory<Signature>>(keyType, Strings.CASE_INSENSITIVE_ORDER, factories);
+			return INamedResource.FindByName<global::SshdSharp.Common.INamedFactory<ISignature>>(keyType, Strings.CASE_INSENSITIVE_ORDER, factories);
 		}
 		else {
-			return NamedResource.FindFirstMatchByName<global::SshdSharp.Common.NamedFactory<Signature>>(aliases, Strings.CASE_INSENSITIVE_ORDER, factories);
+			return INamedResource.FindFirstMatchByName<global::SshdSharp.Common.INamedFactory<ISignature>>(aliases, Strings.CASE_INSENSITIVE_ORDER, factories);
 		}
 	}
 
@@ -172,15 +173,15 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 	///                                 available for the key type then a default will be used. Otherwise, it is
 	///                                 validated to make sure it matches the public key type
 	/// </param>
-	/// <returns>The <see cref="Signature"/> factory or <c>null</c> if no match found</returns>
+	/// <returns>The <see cref="ISignature"/> factory or <c>null</c> if no match found</returns>
 	/// <remarks>
 	/// Throws <c>InvalidKeySpecException</c> If specified algorithm does not match the selected public key
 	/// </remarks>
-	public static global::SshdSharp.Common.NamedFactory<Signature> ResolveSignatureFactoryByPublicKey(PublicKey pubKey, string algo) {
+	public static global::SshdSharp.Common.INamedFactory<ISignature> ResolveSignatureFactoryByPublicKey(PublicKey pubKey, string algo) {
 		if (pubKey == null) {
 			return null;
 		}
-		global::SshdSharp.Common.NamedFactory<Signature> factory = null;
+		global::SshdSharp.Common.INamedFactory<ISignature> factory = null;
 		if (pubKey is DSAPublicKey) {
 			factory = BuiltinSignatures.dsa;
 		}

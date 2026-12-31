@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Kex.Extension.Parser;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-public class HostBoundPubkeyAuthentication : AbstractKexExtensionParser<int?>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<int?> {
+public class HostBoundPubkeyAuthentication : AbstractKexExtensionParser<int?>, global::SshdSharp.Common.Kex.Extension.IKexExtensionParser<int?> {
 	public const string NAME = "publickey-hostbound@openssh.com";
 
 	[Sharpen.JavaName("AUTH_NAME")] public const string AuthName = "publickey-hostbound-v00@openssh.com";

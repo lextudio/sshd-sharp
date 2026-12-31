@@ -22,7 +22,8 @@ using Sharpen;
 
 /// <summary>A generic builder interface</summary>
 /// <typeparam name="T">Type of object being built</typeparam>
-public interface ObjectBuilder<T> : Supplier<T> {
+[Sharpen.JavaName("ObjectBuilder")]
+public interface IObjectBuilder<T> : Supplier<T> {
 	T Get() {
 		return Build();
 	}
@@ -34,7 +35,7 @@ public interface ObjectBuilder<T> : Supplier<T> {
 	}
 }
 
-public sealed class ObjectBuilderLambda<T>(System.Func<T> body) : ObjectBuilder<T> {
+public sealed class ObjectBuilderLambda<T>(System.Func<T> body) : IObjectBuilder<T> {
 	public T Build() {
 		return body();
 	}

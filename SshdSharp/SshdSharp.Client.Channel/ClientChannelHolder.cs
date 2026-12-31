@@ -19,19 +19,21 @@
 namespace SshdSharp.Client.Channel;
 
 using Sharpen;
-using ChannelHolder = SshdSharp.Common.Channel.ChannelHolder;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IChannelHolder = SshdSharp.Common.Channel.IChannelHolder;
 
 /// <summary>TODO Add javadoc</summary>
-public interface ClientChannelHolder : ChannelHolder {
-	global::SshdSharp.Common.Channel.Channel Channel => ClientChannel;
+[Sharpen.JavaName("ClientChannelHolder")]
+public interface IClientChannelHolder : IChannelHolder {
+	IChannel Channel => ClientChannel;
 
-	/// <summary>The underlying <see cref="global::SshdSharp.Client.Channel.ClientChannel"/> used</summary>
-	/// <value>The underlying <see cref="global::SshdSharp.Client.Channel.ClientChannel"/> used</value>
-	global::SshdSharp.Client.Channel.ClientChannel ClientChannel { get; }
+	/// <summary>The underlying <see cref="IClientChannel"/> used</summary>
+	/// <value>The underlying <see cref="IClientChannel"/> used</value>
+	IClientChannel ClientChannel { get; }
 
-	global::SshdSharp.Common.Channel.Channel ChannelHolder.Channel => Channel;
+	IChannel IChannelHolder.Channel => Channel;
 }
 
-public sealed class ClientChannelHolderLambda(System.Func<ClientChannel> body) : ClientChannelHolder {
-	public ClientChannel ClientChannel => body();
+public sealed class ClientChannelHolderLambda(System.Func<IClientChannel> body) : IClientChannelHolder {
+	public IClientChannel ClientChannel => body();
 }

@@ -20,16 +20,16 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using FileSystemAware = SshdSharp.Common.File.FileSystemAware;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFileSystemAware = SshdSharp.Common.File.IFileSystemAware;
 
 /// <summary>
-/// Provides a basic useful skeleton for <see cref="Command"/> executions that require file system access
+/// Provides a basic useful skeleton for <see cref="ICommand"/> executions that require file system access
 /// </summary>
-public abstract class AbstractFileSystemCommand : AbstractCommandSupport, FileSystemAware {
+public abstract class AbstractFileSystemCommand : AbstractCommandSupport, IFileSystemAware {
 	protected internal global::Sharpen.FileSystem fileSystem;
 
-	protected internal AbstractFileSystemCommand(string command, CloseableExecutorService executorService) : base(command, executorService) {
+	protected internal AbstractFileSystemCommand(string command, ICloseableExecutorService executorService) : base(command, executorService) {
 	}
 
 	public virtual global::Sharpen.FileSystem FileSystem => fileSystem;

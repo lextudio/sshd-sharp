@@ -32,28 +32,28 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 	[Sharpen.JavaName("SYSPROPS_MAPPED_PREFIX")] public const string SyspropsMappedPrefix = "org.apache.sshd.config";
 
 	/// <summary>
-	/// Exposes the &quot;raw&quot; system properties as a <see cref="PropertyResolver"/> without any further filtering
+	/// Exposes the &quot;raw&quot; system properties as a <see cref="IPropertyResolver"/> without any further filtering
 	/// </summary>
-	[Sharpen.JavaName("RAW_PROPS_RESOLVER")] public static readonly PropertyResolver RawPropsResolver = PropertyResolverUtils.ToPropertyResolver(JavaSystem.GetProperties());
+	[Sharpen.JavaName("RAW_PROPS_RESOLVER")] public static readonly IPropertyResolver RawPropsResolver = PropertyResolverUtils.ToPropertyResolver(JavaSystem.GetProperties());
 
 	/// <summary>The one and only wrapper instance</summary>
 	[Sharpen.JavaName("INSTANCE")] public static readonly SyspropsMapWrapper Instance = new SyspropsMapWrapper();
 
-	internal sealed class PropertyResolver_1 : PropertyResolver {
+	internal sealed class PropertyResolver_1 : IPropertyResolver {
 		internal PropertyResolver_1() {
 		}
 
 		public Map<string, object> Properties => Instance;
 
-		public PropertyResolver ParentPropertyResolver => null;
+		public IPropertyResolver ParentPropertyResolver => null;
 
 		public override string ToString() {
 			return "SYSPROPS";
 		}
 	}
 
-	/// <summary>A <see cref="PropertyResolver"/> with no parent that exposes the system properties</summary>
-	[Sharpen.JavaName("SYSPROPS_RESOLVER")] public static readonly PropertyResolver SyspropsResolver = new PropertyResolver_1();
+	/// <summary>A <see cref="IPropertyResolver"/> with no parent that exposes the system properties</summary>
+	[Sharpen.JavaName("SYSPROPS_RESOLVER")] public static readonly IPropertyResolver SyspropsResolver = new PropertyResolver_1();
 
 	private SyspropsMapWrapper() {
 	}

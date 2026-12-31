@@ -23,36 +23,42 @@ using AbstractClientChannel = SshdSharp.Client.Channel.AbstractClientChannel;
 using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerCloseable;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using ChannelListener = SshdSharp.Common.Channel.ChannelListener;
-using Closeable = SshdSharp.Common.Closeable;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultAgentForwardSupport = SshdSharp.Agent.Common.DefaultAgentForwardSupport;
 using DefaultX11ForwardSupport = SshdSharp.Server.X11.DefaultX11ForwardSupport;
 using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using ForwarderFactory = SshdSharp.Common.Forward.ForwarderFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using HasException = SshdSharp.Common.Future.HasException;
+using IAgentForwardSupport = SshdSharp.Agent.Common.IAgentForwardSupport;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using IChannelListener = SshdSharp.Common.Channel.IChannelListener;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IForwarder = SshdSharp.Common.Forward.IForwarder;
+using IForwarderFactory = SshdSharp.Common.Forward.IForwarderFactory;
+using IHasException = SshdSharp.Common.Future.IHasException;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using IPortForwardingEventListener = SshdSharp.Common.Forward.IPortForwardingEventListener;
+using IPortForwardingEventListenerManager = SshdSharp.Common.Forward.IPortForwardingEventListenerManager;
+using IReservedSessionMessagesHandler = SshdSharp.Common.Session.IReservedSessionMessagesHandler;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionHeartbeatController = SshdSharp.Common.Session.ISessionHeartbeatController;
+using IUnknownChannelReferenceHandler = SshdSharp.Common.Session.IUnknownChannelReferenceHandler;
+using IX11ForwardSupport = SshdSharp.Server.X11.IX11ForwardSupport;
 using Int2IntFunction = SshdSharp.Common.Util.Functors.Int2IntFunction;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KexState = SshdSharp.Common.Kex.KexState;
 using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using PortForwardingEventListener = SshdSharp.Common.Forward.PortForwardingEventListener;
-using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardingEventListenerManager;
-using ReservedSessionMessagesHandler = SshdSharp.Common.Session.ReservedSessionMessagesHandler;
-using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatController;
 using SshChannelNotFoundException = SshdSharp.Common.Channel.Exception.SshChannelNotFoundException;
 using SshChannelOpenException = SshdSharp.Common.Channel.Exception.SshChannelOpenException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
+using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Base implementation of ConnectionService.</summary>
-public abstract class AbstractConnectionService : AbstractInnerCloseable, ConnectionService {
+public abstract class AbstractConnectionService : AbstractInnerCloseable, IConnectionService {
 	/// <summary>Default growth factor function used to resize response buffers</summary>
 	[Sharpen.JavaName("RESPONSE_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator ResponseBufferGrowthFactor = Int2IntFunction.Add(Byte.SIZE);
 
@@ -60,7 +66,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	[Sharpen.JavaName("DEFAULT_SESSION_IGNORE_HEARTBEAT_STRING")] public const string DefaultSessionIgnoreHeartbeatString = "ignore@sshd.apache.org";
 
 	/// <summary>Map of channels keyed by the identifier</summary>
-	protected internal readonly Map<long?, Channel> channels = new ConcurrentHashMap<long?, Channel>();
+	protected internal readonly Map<long?, IChannel> channels = new ConcurrentHashMap<long?, IChannel>();
 
 	/// <summary>Next channel identifier - a UINT32 represented as a long</summary>
 	protected internal readonly AtomicLong nextChannelId = new AtomicLong(0L);
@@ -69,25 +75,25 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 
 	private ScheduledFuture<object> heartBeat;
 
-	private readonly AtomicReference<global::SshdSharp.Agent.Common.AgentForwardSupport> agentForwardHolder = new AtomicReference<global::SshdSharp.Agent.Common.AgentForwardSupport>();
+	private readonly AtomicReference<IAgentForwardSupport> agentForwardHolder = new AtomicReference<IAgentForwardSupport>();
 
-	private readonly AtomicReference<global::SshdSharp.Server.X11.X11ForwardSupport> x11ForwardHolder = new AtomicReference<global::SshdSharp.Server.X11.X11ForwardSupport>();
+	private readonly AtomicReference<IX11ForwardSupport> x11ForwardHolder = new AtomicReference<IX11ForwardSupport>();
 
-	private readonly AtomicReference<global::SshdSharp.Common.Forward.Forwarder> forwarderHolder = new AtomicReference<global::SshdSharp.Common.Forward.Forwarder>();
+	private readonly AtomicReference<IForwarder> forwarderHolder = new AtomicReference<IForwarder>();
 
 	private readonly AtomicBoolean allowMoreSessions = new AtomicBoolean(true);
 
-	private readonly Collection<PortForwardingEventListener> listeners = new CopyOnWriteArraySet<PortForwardingEventListener>();
+	private readonly Collection<IPortForwardingEventListener> listeners = new CopyOnWriteArraySet<IPortForwardingEventListener>();
 
-	private readonly Collection<PortForwardingEventListenerManager> managersHolder = new CopyOnWriteArraySet<PortForwardingEventListenerManager>();
+	private readonly Collection<IPortForwardingEventListenerManager> managersHolder = new CopyOnWriteArraySet<IPortForwardingEventListenerManager>();
 
 	private readonly Map<string, object> properties = new ConcurrentHashMap<string, object>();
 
-	private readonly PortForwardingEventListener listenerProxy;
+	private readonly IPortForwardingEventListener listenerProxy;
 
 	private readonly AbstractSession sessionInstance;
 
-	private global::SshdSharp.Common.Session.UnknownChannelReferenceHandler unknownChannelReferenceHandler;
+	private IUnknownChannelReferenceHandler unknownChannelReferenceHandler;
 
 	protected internal AbstractConnectionService(AbstractSession session) {
 		sessionInstance = Objects.RequireNonNull<AbstractSession>(session, "No session");
@@ -96,20 +102,20 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 
 	public virtual Map<string, object> Properties => properties;
 
-	public virtual PortForwardingEventListener PortForwardingEventListenerProxy => listenerProxy;
+	public virtual IPortForwardingEventListener PortForwardingEventListenerProxy => listenerProxy;
 
-	public virtual void AddPortForwardingEventListener(PortForwardingEventListener listener) {
-		listeners.Add(PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener));
+	public virtual void AddPortForwardingEventListener(IPortForwardingEventListener listener) {
+		listeners.Add(IPortForwardingEventListener.ValidateListener<IPortForwardingEventListener>(listener));
 	}
 
-	public virtual void RemovePortForwardingEventListener(PortForwardingEventListener listener) {
+	public virtual void RemovePortForwardingEventListener(IPortForwardingEventListener listener) {
 		if (listener == null) {
 			return;
 		}
-		listeners.Remove(PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener));
+		listeners.Remove(IPortForwardingEventListener.ValidateListener<IPortForwardingEventListener>(listener));
 	}
 
-	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler {
+	public virtual IUnknownChannelReferenceHandler UnknownChannelReferenceHandler {
 		get {
 			return unknownChannelReferenceHandler;
 		}
@@ -118,20 +124,20 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	public virtual Collection<PortForwardingEventListenerManager> RegisteredManagers => managersHolder.IsEmpty() ? Collections.EmptyList<PortForwardingEventListenerManager>() : new ArrayList<PortForwardingEventListenerManager>(managersHolder);
+	public virtual Collection<IPortForwardingEventListenerManager> RegisteredManagers => managersHolder.IsEmpty() ? Collections.EmptyList<IPortForwardingEventListenerManager>() : new ArrayList<IPortForwardingEventListenerManager>(managersHolder);
 
-	public virtual bool AddPortForwardingEventListenerManager(PortForwardingEventListenerManager manager) {
-		return managersHolder.Add(Objects.RequireNonNull<PortForwardingEventListenerManager>(manager, "No manager"));
+	public virtual bool AddPortForwardingEventListenerManager(IPortForwardingEventListenerManager manager) {
+		return managersHolder.Add(Objects.RequireNonNull<IPortForwardingEventListenerManager>(manager, "No manager"));
 	}
 
-	public virtual bool RemovePortForwardingEventListenerManager(PortForwardingEventListenerManager manager) {
+	public virtual bool RemovePortForwardingEventListenerManager(IPortForwardingEventListenerManager manager) {
 		if (manager == null) {
 			return false;
 		}
 		return managersHolder.Remove(manager);
 	}
 
-	public virtual Collection<Channel> Channels => channels.Values();
+	public virtual Collection<IChannel> Channels => channels.Values();
 
 	public virtual AbstractSession Session => sessionInstance;
 
@@ -143,17 +149,17 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		lock (this) {
 			StopHeartBeat();
 			// make sure any existing heartbeat is stopped
-			SessionHeartbeatController.HeartbeatType heartbeatType = ((SessionHeartbeatController)this).SessionHeartbeatType;
-			Duration interval = ((SessionHeartbeatController)this).SessionHeartbeatInterval;
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISessionHeartbeatController.HeartbeatType heartbeatType = ((ISessionHeartbeatController)this).SessionHeartbeatType;
+			Duration interval = ((ISessionHeartbeatController)this).SessionHeartbeatInterval;
+			ISession session = Session;
 			bool debugEnabled = log.IsDebugEnabled();
 			if (debugEnabled) {
 				log.Debug("startHeartbeat({}) heartbeat type={}, interval={}", session, heartbeatType, interval);
 			}
-			if ((heartbeatType == null) || (heartbeatType == SessionHeartbeatController.HeartbeatType.None) || (GenericUtils.IsNegativeOrNull(interval))) {
+			if ((heartbeatType == null) || (heartbeatType == ISessionHeartbeatController.HeartbeatType.None) || (GenericUtils.IsNegativeOrNull(interval))) {
 				return null;
 			}
-			FactoryManager manager = session.FactoryManager;
+			IFactoryManager manager = session.FactoryManager;
 			ScheduledExecutorService service = manager.ScheduledExecutorService;
 			return service.ScheduleAtFixedRate(new RunnableLambda(() => this.SendHeartBeat()), interval.ToMillis(), interval.ToMillis(), TimeUnit.MILLISECONDS);
 		}
@@ -162,9 +168,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <summary>Sends a heartbeat message/packet</summary>
 	/// <returns><c>true</c> if heartbeat successfully sent</returns>
 	protected internal virtual bool SendHeartBeat() {
-		SessionHeartbeatController.HeartbeatType heartbeatType = ((SessionHeartbeatController)this).SessionHeartbeatType;
-		Duration interval = ((SessionHeartbeatController)this).SessionHeartbeatInterval;
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISessionHeartbeatController.HeartbeatType heartbeatType = ((ISessionHeartbeatController)this).SessionHeartbeatType;
+		Duration interval = ((ISessionHeartbeatController)this).SessionHeartbeatInterval;
+		ISession session = Session;
 		bool traceEnabled = log.IsTraceEnabled();
 		if (traceEnabled) {
 			log.Trace("sendHeartbeat({}) heartbeat type={}, interval={}", session, heartbeatType, interval);
@@ -174,7 +180,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 		// SSHD-1059
 		KexState kexState = session.KexState;
-		if ((heartbeatType != SessionHeartbeatController.HeartbeatType.None) && (kexState != KexState.Done)) {
+		if ((heartbeatType != ISessionHeartbeatController.HeartbeatType.None) && (kexState != KexState.Done)) {
 			if (traceEnabled) {
 				log.Trace("sendHeartbeat({}) heartbeat type={}, interval={} - skip due to KEX state={}", session, heartbeatType, interval, kexState);
 			}
@@ -188,13 +194,13 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 				{
 					Buffer buffer = session.CreateBuffer(SshConstants.SshMsgIgnore, DefaultSessionIgnoreHeartbeatString.Length + Byte.SIZE);
 					buffer.PutString(DefaultSessionIgnoreHeartbeatString);
-					IoWriteFuture future = session.WritePacket(buffer);
-					future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((a0_) => this.FutureDone(a0_)));
+					IIoWriteFuture future = session.WritePacket(buffer);
+					future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((a0_) => this.FutureDone(a0_)));
 					return true;
 				}
 			case 2 /* RESERVED */:
 				{
-					ReservedSessionMessagesHandler handler = Objects.RequireNonNull<ReservedSessionMessagesHandler>(session.ReservedSessionMessagesHandler, "No customized heartbeat handler registered");
+					IReservedSessionMessagesHandler handler = Objects.RequireNonNull<IReservedSessionMessagesHandler>(session.ReservedSessionMessagesHandler, "No customized heartbeat handler registered");
 					return handler.SendReservedHeartbeat(this);
 				}
 			default:
@@ -208,10 +214,10 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	protected internal virtual void FutureDone(HasException future) {
+	protected internal virtual void FutureDone(IHasException future) {
 		System.Exception t = future.Exception;
 		if (t != null) {
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			session.ExceptionCaught(t);
 		}
 	}
@@ -219,7 +225,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	protected internal virtual void StopHeartBeat() {
 		lock (this) {
 			bool debugEnabled = log.IsDebugEnabled();
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			if (heartBeat == null) {
 				if (debugEnabled) {
 					log.Debug("stopHeartBeat({}) no heartbeat to stop", session);
@@ -241,16 +247,16 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Forward.Forwarder Forwarder {
+	public virtual IForwarder Forwarder {
 		get {
-			global::SshdSharp.Common.Forward.Forwarder forwarder;
-			global::SshdSharp.Common.Session.Session session = Session;
+			IForwarder forwarder;
+			ISession session = Session;
 			lock (forwarderHolder) {
 				forwarder = forwarderHolder.Get();
 				if (forwarder != null) {
 					return forwarder;
 				}
-				forwarder = ValidateUtils.CheckNotNull<global::SshdSharp.Common.Forward.Forwarder>(CreateForwardingFilter(session), "No forwarder created for %s", session);
+				forwarder = ValidateUtils.CheckNotNull<IForwarder>(CreateForwardingFilter(session), "No forwarder created for %s", session);
 				forwarderHolder.Set(forwarder);
 			}
 			if (log.IsDebugEnabled()) {
@@ -267,24 +273,24 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		base.PreClose();
 	}
 
-	protected internal virtual global::SshdSharp.Common.Forward.Forwarder CreateForwardingFilter(global::SshdSharp.Common.Session.Session session) {
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
-		ForwarderFactory factory = Objects.RequireNonNull<ForwarderFactory>(manager.ForwarderFactory, "No forwarder factory");
-		global::SshdSharp.Common.Forward.Forwarder forwarder = factory.Create(this);
+	protected internal virtual IForwarder CreateForwardingFilter(ISession session) {
+		IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No factory manager");
+		IForwarderFactory factory = Objects.RequireNonNull<IForwarderFactory>(manager.ForwarderFactory, "No forwarder factory");
+		IForwarder forwarder = factory.Create(this);
 		forwarder.AddPortForwardingEventListenerManager(this);
 		return forwarder;
 	}
 
-	public virtual global::SshdSharp.Server.X11.X11ForwardSupport X11ForwardSupport {
+	public virtual IX11ForwardSupport X11ForwardSupport {
 		get {
-			global::SshdSharp.Server.X11.X11ForwardSupport x11Support;
-			global::SshdSharp.Common.Session.Session session = Session;
+			IX11ForwardSupport x11Support;
+			ISession session = Session;
 			lock (x11ForwardHolder) {
 				x11Support = x11ForwardHolder.Get();
 				if (x11Support != null) {
 					return x11Support;
 				}
-				x11Support = ValidateUtils.CheckNotNull<global::SshdSharp.Server.X11.X11ForwardSupport>(CreateX11ForwardSupport(session), "No X11 forwarder created for %s", session);
+				x11Support = ValidateUtils.CheckNotNull<IX11ForwardSupport>(CreateX11ForwardSupport(session), "No X11 forwarder created for %s", session);
 				x11ForwardHolder.Set(x11Support);
 			}
 			if (log.IsDebugEnabled()) {
@@ -294,20 +300,20 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	protected internal virtual global::SshdSharp.Server.X11.X11ForwardSupport CreateX11ForwardSupport(global::SshdSharp.Common.Session.Session session) {
+	protected internal virtual IX11ForwardSupport CreateX11ForwardSupport(ISession session) {
 		return new DefaultX11ForwardSupport(this);
 	}
 
-	public virtual global::SshdSharp.Agent.Common.AgentForwardSupport AgentForwardSupport {
+	public virtual IAgentForwardSupport AgentForwardSupport {
 		get {
-			global::SshdSharp.Agent.Common.AgentForwardSupport agentForward;
-			global::SshdSharp.Common.Session.Session session = Session;
+			IAgentForwardSupport agentForward;
+			ISession session = Session;
 			lock (agentForwardHolder) {
 				agentForward = agentForwardHolder.Get();
 				if (agentForward != null) {
 					return agentForward;
 				}
-				agentForward = ValidateUtils.CheckNotNull<global::SshdSharp.Agent.Common.AgentForwardSupport>(CreateAgentForwardSupport(session), "No agent forward created for %s", session);
+				agentForward = ValidateUtils.CheckNotNull<IAgentForwardSupport>(CreateAgentForwardSupport(session), "No agent forward created for %s", session);
 				agentForwardHolder.Set(agentForward);
 			}
 			if (log.IsDebugEnabled()) {
@@ -317,11 +323,11 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 	}
 
-	protected internal virtual global::SshdSharp.Agent.Common.AgentForwardSupport CreateAgentForwardSupport(global::SshdSharp.Common.Session.Session session) {
+	protected internal virtual IAgentForwardSupport CreateAgentForwardSupport(ISession session) {
 		return new DefaultAgentForwardSupport(this);
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Sequential(forwarderHolder.Get(), agentForwardHolder.Get(), x11ForwardHolder.Get()).Parallel(ToString(), Channels).Build();
 	}
 
@@ -329,8 +335,8 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		return nextChannelId.GetAndIncrement();
 	}
 
-	public virtual long RegisterChannel(Channel channel) {
-		global::SshdSharp.Common.Session.Session session = Session;
+	public virtual long RegisterChannel(IChannel channel) {
+		ISession session = Session;
 		int maxChannels = CoreModuleProperties.MaxConcurrentChannels.GetRequired(this).Value;
 		int curSize = channels.Size();
 		if (curSize > maxChannels) {
@@ -354,9 +360,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 
 	/// <summary>Remove this channel from the list of managed channels</summary>
 	/// <param name="channel">the channel</param>
-	public virtual void UnregisterChannel(Channel channel) {
+	public virtual void UnregisterChannel(IChannel channel) {
 		long channelId = channel.ChannelId;
-		Channel result;
+		IChannel result;
 		lock (channels) {
 			result = channels.Remove(channelId);
 		}
@@ -449,7 +455,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	}
 
 	public virtual void ChannelOpenConfirmation(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelOpenConfirmation, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelOpenConfirmation, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -482,7 +488,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		if (debugEnabled) {
 			log.Debug("channelOpenFailure({}) Received SSH_MSG_CHANNEL_OPEN_FAILURE", channel);
 		}
-		Channel removed;
+		IChannel removed;
 		lock (channels) {
 			removed = channels.Remove(id);
 		}
@@ -496,7 +502,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the data</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelData(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelData, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelData, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -508,7 +514,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the data</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelExtendedData(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelExtendedData, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelExtendedData, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -520,7 +526,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the window adjustment parameters</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelWindowAdjust(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelWindowAdjust, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelWindowAdjust, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -532,7 +538,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelEof(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelEof, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelEof, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -544,7 +550,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelClose(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelClose, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelClose, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -556,7 +562,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the request</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelRequest(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelRequest, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelRequest, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -568,7 +574,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelFailure(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelFailure, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelFailure, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -580,7 +586,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelSuccess(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SshMsgChannelSuccess, buffer);
+		IChannel channel = GetChannel(SshConstants.SshMsgChannelSuccess, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -593,16 +599,16 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the incoming packet</param>
 	/// <returns>the target channel</returns>
 	/// <exception cref="System.IO.IOException">if the channel does not exists</exception>
-	protected internal virtual Channel GetChannel(byte cmd, Buffer buffer) {
+	protected internal virtual IChannel GetChannel(byte cmd, Buffer buffer) {
 		return GetChannel(cmd, buffer.GetUInt(), buffer);
 	}
 
-	protected internal virtual Channel GetChannel(byte cmd, long recipient, Buffer buffer) {
-		Channel channel = channels.Get(recipient);
+	protected internal virtual IChannel GetChannel(byte cmd, long recipient, Buffer buffer) {
+		IChannel channel = channels.Get(recipient);
 		if (channel != null) {
 			return channel;
 		}
-		global::SshdSharp.Common.Session.UnknownChannelReferenceHandler handler = ResolveUnknownChannelReferenceHandler();
+		IUnknownChannelReferenceHandler handler = ResolveUnknownChannelReferenceHandler();
 		if (handler == null) {
 			// Throw a special exception - SSHD-777
 			throw new SshChannelNotFoundException(recipient, "Received " + SshConstants.GetCommandMessageName((sbyte)cmd) + " on unknown channel " + recipient);
@@ -611,17 +617,17 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		return channel;
 	}
 
-	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler() {
-		global::SshdSharp.Common.Session.UnknownChannelReferenceHandler handler = UnknownChannelReferenceHandler;
+	public virtual IUnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler() {
+		IUnknownChannelReferenceHandler handler = UnknownChannelReferenceHandler;
 		if (handler != null) {
 			return handler;
 		}
-		global::SshdSharp.Common.Session.Session s = Session;
+		ISession s = Session;
 		return (s == null) ? null : s.ResolveUnknownChannelReferenceHandler();
 	}
 
-	internal sealed class ChannelListener_1 : ChannelListener {
-		internal ChannelListener_1(AbstractConnectionService outer_, bool val_debugEnabled, long val_sender, long val_channelId, global::SshdSharp.Common.Session.Session val_session) {
+	internal sealed class ChannelListener_1 : IChannelListener {
+		internal ChannelListener_1(AbstractConnectionService outer_, bool val_debugEnabled, long val_sender, long val_channelId, ISession val_session) {
 			this.outer_ = outer_;
 			this.val_debugEnabled = val_debugEnabled;
 			this.val_sender = val_sender;
@@ -629,7 +635,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 			this.val_session = val_session;
 		}
 
-		public void ChannelOpenSuccess(Channel channel) {
+		public void ChannelOpenSuccess(IChannel channel) {
 			// Do not rely on the OpenFuture. We must be sure that we get the SSH_MSG_CHANNEL_OPEN_CONFIRMATION out
 			// before anything else.
 			try {
@@ -658,7 +664,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 
 		internal readonly long val_channelId;
 
-		internal readonly global::SshdSharp.Common.Session.Session val_session;
+		internal readonly ISession val_session;
 
 		internal readonly AbstractConnectionService outer_;
 	}
@@ -685,9 +691,9 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 			SendChannelOpenFailure(buffer, sender, SshConstants.SshOpenConnectFailed, "additional sessions disabled", "");
 			return;
 		}
-		global::SshdSharp.Common.Session.Session session = Session;
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
-		Channel channel = ChannelFactory.CreateChannel(session, manager.ChannelFactories, type);
+		ISession session = Session;
+		IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No factory manager");
+		IChannel channel = IChannelFactory.CreateChannel(session, manager.ChannelFactories, type);
 		if (channel == null) {
 			// TODO add language tag configurable control
 			SendChannelOpenFailure(buffer, sender, SshConstants.SshOpenUnknownChannelType, "Unsupported channel type: " + type, "");
@@ -695,8 +701,8 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 		long channelId = RegisterChannel(channel);
 		channel.AddChannelListener(new ChannelListener_1(this, debugEnabled, sender, channelId, session));
-		OpenFuture openFuture = channel.Open(sender, rwsize, rmpsize, buffer);
-		openFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>((future) => {
+		IOpenFuture openFuture = channel.Open(sender, rwsize, rmpsize, buffer);
+		openFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IOpenFuture>((future) => {
 			try {
 				if (!future.IsOpened) {
 					int reasonCode = 0;
@@ -724,11 +730,11 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}));
 	}
 
-	protected internal virtual IoWriteFuture SendChannelOpenFailure(Buffer buffer, long sender, int reasonCode, string message, string lang) {
+	protected internal virtual IIoWriteFuture SendChannelOpenFailure(Buffer buffer, long sender, int reasonCode, string message, string lang) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendChannelOpenFailure({}) sender={}, reason={}, lang={}, message='{}'", this, sender, SshConstants.GetOpenErrorCodeName(reasonCode), lang, message);
 		}
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		Buffer buf = session.CreateBuffer(SshConstants.SshMsgChannelOpenFailure, Long.SIZE + GenericUtils.Length(Strings.Chars(message)) + GenericUtils.Length(Strings.Chars(lang)));
 		buf.PutUInt(sender);
 		buf.PutUInt(reasonCode);
@@ -740,34 +746,34 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <summary>Process global requests</summary>
 	/// <param name="buffer">The request <see cref="Buffer"/></param>
 	/// <returns>
-	/// An <see cref="IoWriteFuture"/> representing the sent packet - Note: if no reply sent then an
+	/// An <see cref="IIoWriteFuture"/> representing the sent packet - Note: if no reply sent then an
 	///                   &quot;empty&quot; future is returned - i.e., any added listeners are triggered immediately with
 	///                   a synthetic &quot;success&quot;
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to process the request</exception>
-	protected internal virtual IoWriteFuture GlobalRequest(Buffer buffer) {
+	protected internal virtual IIoWriteFuture GlobalRequest(Buffer buffer) {
 		string req = buffer.GetString();
 		bool wantReply = buffer.GetBoolean();
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
 			log.Debug("globalRequest({}) received SSH_MSG_GLOBAL_REQUEST {} want-reply={}", this, req, wantReply);
 		}
-		global::SshdSharp.Common.Session.Session session = Session;
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
-		Collection<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> handlers = manager.GlobalRequestHandlers;
+		ISession session = Session;
+		IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No factory manager");
+		Collection<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>> handlers = manager.GlobalRequestHandlers;
 		if (GenericUtils.Size(handlers) > 0) {
 			bool traceEnabled = log.IsTraceEnabled();
-			foreach (global::SshdSharp.Common.Channel.RequestHandler<ConnectionService> handler in handlers) {
-				global::SshdSharp.Common.Channel.RequestHandler.Result result;
+			foreach (global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService> handler in handlers) {
+				global::SshdSharp.Common.Channel.IRequestHandler.Result result;
 				try {
 					result = handler.Process(this, req, wantReply, buffer);
 				}
 				catch (System.Exception e) {
 					Warn("globalRequest({})[{}, want-reply={}] failed ({}) to process: {}", this, req, wantReply, e.GetType().GetSimpleName(), e.Message, e);
-					result = global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+					result = global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 				}
 				// if Unsupported then check the next handler in line
-				if (global::SshdSharp.Common.Channel.RequestHandler.Result.Unsupported.Equals(result)) {
+				if (global::SshdSharp.Common.Channel.IRequestHandler.Result.Unsupported.Equals(result)) {
 					if (traceEnabled) {
 						log.Trace("globalRequest({}) {}#process({})[want-reply={}] : {}", this, handler.GetType().GetSimpleName(), req, wantReply, result);
 					}
@@ -780,20 +786,20 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		return HandleUnknownRequest(buffer, req, wantReply);
 	}
 
-	protected internal virtual IoWriteFuture HandleUnknownRequest(Buffer buffer, string req, bool wantReply) {
+	protected internal virtual IIoWriteFuture HandleUnknownRequest(Buffer buffer, string req, bool wantReply) {
 		log.Warn("handleUnknownRequest({}) unknown global request: {}", this, req);
-		return SendGlobalResponse(buffer, req, global::SshdSharp.Common.Channel.RequestHandler.Result.Unsupported, wantReply);
+		return SendGlobalResponse(buffer, req, global::SshdSharp.Common.Channel.IRequestHandler.Result.Unsupported, wantReply);
 	}
 
-	protected internal virtual IoWriteFuture SendGlobalResponse(Buffer buffer, string req, global::SshdSharp.Common.Channel.RequestHandler.Result result, bool wantReply) {
+	protected internal virtual IIoWriteFuture SendGlobalResponse(Buffer buffer, string req, global::SshdSharp.Common.Channel.IRequestHandler.Result result, bool wantReply) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendGlobalResponse({})[{}] result={}, want-reply={}", this, req, result, wantReply);
 		}
-		if (global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(result) || (!wantReply)) {
+		if (global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied.Equals(result) || (!wantReply)) {
 			return AbstractIoWriteFuture.Fulfilled(req, Boolean.TRUE);
 		}
-		byte cmd = global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SshMsgRequestSuccess : SshConstants.SshMsgRequestFailure;
-		global::SshdSharp.Common.Session.Session session = Session;
+		byte cmd = global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SshMsgRequestSuccess : SshConstants.SshMsgRequestFailure;
+		ISession session = Session;
 		Buffer rsp = session.CreateBuffer(cmd, 2);
 		return session.WritePacket(rsp);
 	}
@@ -812,5 +818,85 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		return this.GetType().GetSimpleName() + "[" + Session + "]";
 	}
 
-	global::SshdSharp.Common.Session.Session global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>.Session => Session;
+	ISession global::SshdSharp.Common.Session.ISessionHolder<ISession>.Session => Session;
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> EstablishedDynamicTunnel {
+	add => Sharpen.Events.Add(this, "EstablishedDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishedDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> EstablishedExplicitTunnel {
+	add => Sharpen.Events.Add(this, "EstablishedExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishedExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress> EstablishingDynamicTunnel {
+	add => Sharpen.Events.Add(this, "EstablishingDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishingDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> EstablishingExplicitTunnel {
+	add => Sharpen.Events.Add(this, "EstablishingExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishingExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress> TearingDownDynamicTunnel {
+	add => Sharpen.Events.Add(this, "TearingDownDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TearingDownDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> TearingDownExplicitTunnel {
+	add => Sharpen.Events.Add(this, "TearingDownExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TearingDownExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, System.Exception> TornDownDynamicTunnel {
+	add => Sharpen.Events.Add(this, "TornDownDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TornDownDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> TornDownExplicitTunnel {
+	add => Sharpen.Events.Add(this, "TornDownExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TornDownExplicitTunnel", value);
+}
 }

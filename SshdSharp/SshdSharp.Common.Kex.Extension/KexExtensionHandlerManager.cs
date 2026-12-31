@@ -21,6 +21,7 @@ namespace SshdSharp.Common.Kex.Extension;
 using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
-public interface KexExtensionHandlerManager {
-	global::SshdSharp.Common.Kex.Extension.KexExtensionHandler KexExtensionHandler { get; set; }
+[Sharpen.JavaName("KexExtensionHandlerManager")]
+public interface IKexExtensionHandlerManager {
+	IKexExtensionHandler KexExtensionHandler { get; set; }
 }

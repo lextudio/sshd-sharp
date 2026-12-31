@@ -20,20 +20,20 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/// <summary>A default <see cref="Cancellable"/> future implementation.</summary>
+/// <summary>A default <see cref="ICancellable"/> future implementation.</summary>
 /// <typeparam name="T">Type of future</typeparam>
-public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFuture<T>, Cancellable where T : SshFuture<T> {
+public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFuture<T>, ICancellable where T : ISshFuture<T> {
 	protected internal DefaultCancellableSshFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public virtual bool IsCanceled => Value is CancelFuture;
+	public virtual bool IsCanceled => Value is ICancelFuture;
 
-	protected internal override CancelFuture CreateCancellation() {
+	protected internal override ICancelFuture CreateCancellation() {
 		return new DefaultCancelFuture(Id);
 	}
 
-	public virtual CancelFuture Cancel() {
-		CancelFuture cancellation = CreateCancellation();
+	public virtual ICancelFuture Cancel() {
+		ICancelFuture cancellation = CreateCancellation();
 		if (cancellation == null) {
 			return Cancellation;
 		}
@@ -42,10 +42,10 @@ public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFutur
 		return Cancellation;
 	}
 
-	public virtual CancelFuture Cancellation {
+	public virtual ICancelFuture Cancellation {
 		get {
 			object v = Value;
-			return (v is CancelFuture) ? (CancelFuture)v : null;
+			return (v is ICancelFuture) ? (ICancelFuture)v : null;
 		}
 	}
 
@@ -58,12 +58,12 @@ public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFutur
 
 	/// <summary>
 	/// If the <c>exception</c> cannot be set but the future is already canceled, the exception will be reported through
-	/// this future's <see cref="CancelFuture"/>.
+	/// this future's <see cref="ICancelFuture"/>.
 	/// </summary>
 	public virtual void SetException(System.Exception exception) {
 		Value = Objects.RequireNonNull<System.Exception>(exception, "No exception provided");
 		if (Exception == null) {
-			CancelFuture cancellation = Cancellation;
+			ICancelFuture cancellation = Cancellation;
 			if (cancellation != null) {
 				cancellation.SetCanceled(exception);
 			}

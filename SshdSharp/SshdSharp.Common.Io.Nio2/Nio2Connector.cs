@@ -19,31 +19,33 @@
 namespace SshdSharp.Common.Io.Nio2;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using CancelFuture = SshdSharp.Common.Future.CancelFuture;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultIoConnectFuture = SshdSharp.Common.Io.DefaultIoConnectFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using IoConnectFuture = SshdSharp.Common.Io.IoConnectFuture;
-using IoConnector = SshdSharp.Common.Io.IoConnector;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using ICancelFuture = SshdSharp.Common.Future.ICancelFuture;
+using IIoConnectFuture = SshdSharp.Common.Io.IIoConnectFuture;
+using IIoConnector = SshdSharp.Common.Io.IIoConnector;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
+using IIoServiceEventListener = SshdSharp.Common.Io.IIoServiceEventListener;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>TODO Add javadoc</summary>
-public class Nio2Connector : Nio2Service, IoConnector {
+public class Nio2Connector : Nio2Service, IIoConnector {
 	private readonly Nio2ServiceFactory nio2ServiceFactory;
 
-	public Nio2Connector(Nio2ServiceFactory nio2ServiceFactory, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
+	public Nio2Connector(Nio2ServiceFactory nio2ServiceFactory, IPropertyResolver propertyResolver, IIoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
 		this.nio2ServiceFactory = nio2ServiceFactory;
 	}
 
-	public virtual IoConnectFuture Connect(SocketAddress address, AttributeRepository context, SocketAddress localAddress) {
+	public virtual IIoConnectFuture Connect(SocketAddress address, IAttributeRepository context, SocketAddress localAddress) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
 			log.Debug("Connecting to {}", address);
 		}
-		IoConnectFuture future = new DefaultIoConnectFuture(address, null);
+		IIoConnectFuture future = new DefaultIoConnectFuture(address, null);
 		AsynchronousSocketChannel channel = null;
 		AsynchronousSocketChannel socket = null;
 		try {
@@ -85,7 +87,7 @@ public class Nio2Connector : Nio2Service, IoConnector {
 					completionHandler.OnCompleted(null, null);
 				}
 				catch (CancellationException e) {
-					CancelFuture cancellation = future.Cancel();
+					ICancelFuture cancellation = future.Cancel();
 					if (cancellation != null) {
 						cancellation.SetCanceled(e);
 					}
@@ -104,7 +106,7 @@ public class Nio2Connector : Nio2Service, IoConnector {
 					Thread.CurrentThread().Interrupt();
 				}
 			}));
-			future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoConnectFuture>((f) => {
+			future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoConnectFuture>((f) => {
 				if (f.IsCanceled) {
 					// Don't interrupt if already running; if inside completionHandler.onCompleted() it might cause
 					// general confusion.
@@ -145,22 +147,22 @@ public class Nio2Connector : Nio2Service, IoConnector {
 		return AsynchronousSocketChannel.Open(group);
 	}
 
-	protected internal virtual Nio2CompletionHandler<object, object> CreateConnectionCompletionHandler(IoConnectFuture future, AsynchronousSocketChannel socket, AttributeRepository context, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler) {
+	protected internal virtual Nio2CompletionHandler<object, object> CreateConnectionCompletionHandler(IIoConnectFuture future, AsynchronousSocketChannel socket, IAttributeRepository context, IPropertyResolver propertyResolver, IIoHandler handler) {
 		return new Nio2Connector.ConnectionCompletionHandler(this, future, socket, context, propertyResolver, handler);
 	}
 
 	protected internal class ConnectionCompletionHandler : Nio2CompletionHandler<object, object> {
-		protected internal readonly IoConnectFuture future;
+		protected internal readonly IIoConnectFuture future;
 
 		protected internal readonly AsynchronousSocketChannel socket;
 
-		protected internal readonly AttributeRepository context;
+		protected internal readonly IAttributeRepository context;
 
-		protected internal readonly PropertyResolver propertyResolver;
+		protected internal readonly IPropertyResolver propertyResolver;
 
-		protected internal readonly global::SshdSharp.Common.Io.IoHandler handler;
+		protected internal readonly IIoHandler handler;
 
-		protected internal ConnectionCompletionHandler(Nio2Connector outer_, IoConnectFuture future, AsynchronousSocketChannel socket, AttributeRepository context, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler) {
+		protected internal ConnectionCompletionHandler(Nio2Connector outer_, IIoConnectFuture future, AsynchronousSocketChannel socket, IAttributeRepository context, IPropertyResolver propertyResolver, IIoHandler handler) {
 			this.outer_ = outer_;
 			this.future = future;
 			this.socket = socket;
@@ -171,7 +173,7 @@ public class Nio2Connector : Nio2Service, IoConnector {
 
 		protected internal override void OnCompleted(object result, object attachment) {
 			long? sessionId = null;
-			global::SshdSharp.Common.Io.IoServiceEventListener listener = outer_.IoServiceEventListener;
+			IIoServiceEventListener listener = outer_.IoServiceEventListener;
 			try {
 				if (listener != null) {
 					SocketAddress local = socket.GetLocalAddress();
@@ -180,11 +182,11 @@ public class Nio2Connector : Nio2Service, IoConnector {
 				}
 				Nio2Session session = outer_.CreateSession(propertyResolver, handler, socket);
 				if (context != null) {
-					session.SetAttribute(typeof(AttributeRepository), context);
+					session.SetAttribute(typeof(IAttributeRepository), context);
 				}
 				handler.SessionCreated(session);
 				sessionId = session.Id;
-				IoSession registered = outer_.MapSession(session);
+				IIoSession registered = outer_.MapSession(session);
 				if ((object)registered == (object)session) {
 					future.Session = session;
 				}
@@ -223,7 +225,7 @@ public class Nio2Connector : Nio2Service, IoConnector {
 					}
 				}
 				outer_.log.Debug("onCompleted - failed to start session: {} {}", t.GetType().GetSimpleName(), t.Message, t);
-				IoSession session = future.Session;
+				IIoSession session = future.Session;
 				if (session != null) {
 					try {
 						session.Close(true);
@@ -254,7 +256,7 @@ public class Nio2Connector : Nio2Service, IoConnector {
 		internal readonly Nio2Connector outer_;
 	}
 
-	protected internal virtual Nio2Session CreateSession(PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousSocketChannel socket) {
+	protected internal virtual Nio2Session CreateSession(IPropertyResolver propertyResolver, IIoHandler handler, AsynchronousSocketChannel socket) {
 		return nio2ServiceFactory.CreateSession(this, handler, socket, null);
 	}
 }

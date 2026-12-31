@@ -19,9 +19,10 @@
 namespace SshdSharp.Common.Compression;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
-public interface CompressionInformation : NamedResource {
+[Sharpen.JavaName("CompressionInformation")]
+public interface ICompressionInformation : INamedResource {
 	/// <summary>
 	/// Delayed compression is an Open-SSH specific feature which informs both the client and server to not compress data
 	/// before the session has been authenticated.

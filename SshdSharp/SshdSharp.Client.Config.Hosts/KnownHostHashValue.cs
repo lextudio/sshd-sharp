@@ -21,8 +21,8 @@ namespace SshdSharp.Client.Config.Hosts;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Mac = SshdSharp.Common.Mac.Mac;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IMac = SshdSharp.Common.Mac.IMac;
+using INamedResource = SshdSharp.Common.INamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
@@ -32,9 +32,9 @@ public class KnownHostHashValue {
 	/// <summary>Character used to indicate a hashed host pattern</summary>
 	[Sharpen.JavaName("HASHED_HOST_DELIMITER")] public const char HashedHostDelimiter = '|';
 
-	[Sharpen.JavaName("DEFAULT_DIGEST")] public static readonly global::SshdSharp.Common.NamedFactory<Mac> DefaultDigest = KnownHostDigest.Sha1;
+	[Sharpen.JavaName("DEFAULT_DIGEST")] public static readonly global::SshdSharp.Common.INamedFactory<IMac> DefaultDigest = KnownHostDigest.Sha1;
 
-	private global::SshdSharp.Common.NamedFactory<Mac> digester = DefaultDigest;
+	private global::SshdSharp.Common.INamedFactory<IMac> digester = DefaultDigest;
 
 	private byte[] saltValue;
 
@@ -43,7 +43,7 @@ public class KnownHostHashValue {
 	public KnownHostHashValue() {
 	}
 
-	public virtual global::SshdSharp.Common.NamedFactory<Mac> Digester {
+	public virtual global::SshdSharp.Common.INamedFactory<IMac> Digester {
 		get {
 			return digester;
 		}
@@ -110,11 +110,11 @@ public class KnownHostHashValue {
 	}
 
 	// see http://nms.lcs.mit.edu/projects/ssh/README.hashed-hosts
-	public static byte[] CalculateHashValue(string host, int port, global::SshdSharp.Common.Factory<Mac> factory, byte[] salt) {
+	public static byte[] CalculateHashValue(string host, int port, global::SshdSharp.Common.IFactory<IMac> factory, byte[] salt) {
 		return CalculateHashValue(host, port, factory.Create(), salt);
 	}
 
-	public static byte[] CalculateHashValue(string host, int port, Mac mac, byte[] salt) {
+	public static byte[] CalculateHashValue(string host, int port, IMac mac, byte[] salt) {
 		mac.Init(salt);
 		string hostPattern = CreateHostPattern(host, port);
 		byte[] hostBytes = hostPattern.GetBytes(StandardCharsets.UTF_8);
@@ -153,7 +153,7 @@ public class KnownHostHashValue {
 		return (hashValue == null) ? sb : Append<A>(sb, hashValue.Digester, hashValue.SaltValue, hashValue.DigestValue);
 	}
 
-	public static A Append<A>(A sb, NamedResource factory, byte[] salt, byte[] digest) where A : Appendable {
+	public static A Append<A>(A sb, INamedResource factory, byte[] salt, byte[] digest) where A : Appendable {
 		Base64.Encoder encoder = Base64.GetEncoder();
 		sb.Append(HashedHostDelimiter).Append(Strings.Chars(factory.Name));
 		sb.Append(HashedHostDelimiter).Append(Strings.Chars(encoder.EncodeToString(salt)));
@@ -174,7 +174,7 @@ public class KnownHostHashValue {
 		string[] components = GenericUtils.Split(pattern, HashedHostDelimiter);
 		ValidateUtils.CheckTrue(components.Length == 4, "Invalid hash pattern (insufficient data): %s", pattern);
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(Strings.Chars(components[0])), "Invalid hash pattern (unexpected extra data): %s", pattern);
-		global::SshdSharp.Common.NamedFactory<Mac> factory = ValidateUtils.CheckNotNull<KnownHostDigest>(KnownHostDigest.FromName(components[1]), "Invalid hash pattern (unknown digest): %s", pattern);
+		global::SshdSharp.Common.INamedFactory<IMac> factory = ValidateUtils.CheckNotNull<KnownHostDigest>(KnownHostDigest.FromName(components[1]), "Invalid hash pattern (unknown digest): %s", pattern);
 		Base64.Decoder decoder = Base64.GetDecoder();
 		value.Digester = factory;
 		value.SaltValue = decoder.Decode(components[2]);

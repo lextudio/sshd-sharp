@@ -21,21 +21,21 @@ namespace SshdSharp.Common.Util.Io.Output;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using CommonModuleProperties = SshdSharp.Common.CommonModuleProperties;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using ISimplifiedLog = SshdSharp.Common.Util.Logging.ISimplifiedLog;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using SimplifiedLog = SshdSharp.Common.Util.Logging.SimplifiedLog;
 
 /// <summary>Dumps everything that is written to the stream to the logger</summary>
 public class LoggingFilterOutputStream : FilterOutputStream {
 	private readonly string msg;
 
-	private readonly SimplifiedLog log;
+	private readonly ISimplifiedLog log;
 
 	private readonly int chunkSize;
 
 	private readonly AtomicInteger writeCount = new AtomicInteger(0);
 
-	public LoggingFilterOutputStream(OutputStream @out, string msg, Logger log, PropertyResolver resolver) : this(@out, msg, log, CommonModuleProperties.HexdumpChunkSize.GetRequired(resolver).Value) {
+	public LoggingFilterOutputStream(OutputStream @out, string msg, Logger log, IPropertyResolver resolver) : this(@out, msg, log, CommonModuleProperties.HexdumpChunkSize.GetRequired(resolver).Value) {
 	}
 
 	public LoggingFilterOutputStream(OutputStream @out, string msg, Logger log, int chunkSize) : base(@out) {

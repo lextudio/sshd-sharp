@@ -19,10 +19,10 @@
 namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
 
 /// <summary>
-/// Wraps several <see cref="ClientIdentityProvider"/> into a <c>KeyPair</c> <c>Iterator</c> that invokes each provider
+/// Wraps several <see cref="IClientIdentityProvider"/> into a <c>KeyPair</c> <c>Iterator</c> that invokes each provider
 /// &quot;lazily&quot; - i.e., only when <c>Iterator.hasNext()</c> is invoked. This prevents password protected private
 /// keys to be decrypted until they are actually needed.
 /// </summary>
@@ -33,31 +33,31 @@ public class LazyClientIdentityIterator : Iterator<KeyPair> {
 
 	protected internal KeyPair currentPair;
 
-	private readonly Iterator<ClientIdentityProvider> providers;
+	private readonly Iterator<IClientIdentityProvider> providers;
 
-	private readonly Function<ClientIdentityProvider, Iterable<KeyPair>> kpExtractor;
+	private readonly Function<IClientIdentityProvider, Iterable<KeyPair>> kpExtractor;
 
 	private readonly Predicate<KeyPair> filter;
 
 	/// <param name="providers">The providers - ignored if <c>null</c></param>
 	/// <param name="kpExtractor">
 	/// The (never <c>null</c>) extractor of the <c>KeyPair</c> from the
-	///                    <see cref="ClientIdentityProvider"/> argument. If returned pair is <c>null</c> then next provider
+	///                    <see cref="IClientIdentityProvider"/> argument. If returned pair is <c>null</c> then next provider
 	///                    is queried.
 	/// </param>
 	/// <param name="filter">
 	/// Any further filter to apply on (non-<c>null</c>) key pairs before returning it as the
 	///                    <c>Iterator.next()</c> result.
 	/// </param>
-	public LazyClientIdentityIterator(Iterator<ClientIdentityProvider> providers, Function<ClientIdentityProvider, Iterable<KeyPair>> kpExtractor, Predicate<KeyPair> filter) {
+	public LazyClientIdentityIterator(Iterator<IClientIdentityProvider> providers, Function<IClientIdentityProvider, Iterable<KeyPair>> kpExtractor, Predicate<KeyPair> filter) {
 		this.providers = providers;
-		this.kpExtractor = Objects.RequireNonNull<Function<ClientIdentityProvider, Iterable<KeyPair>>>(kpExtractor, "No key pair extractor provided");
+		this.kpExtractor = Objects.RequireNonNull<Function<IClientIdentityProvider, Iterable<KeyPair>>>(kpExtractor, "No key pair extractor provided");
 		this.filter = filter;
 	}
 
-	public virtual Iterator<ClientIdentityProvider> Providers => providers;
+	public virtual Iterator<IClientIdentityProvider> Providers => providers;
 
-	public virtual Function<ClientIdentityProvider, Iterable<KeyPair>> IdentitiesExtractor => kpExtractor;
+	public virtual Function<IClientIdentityProvider, Iterable<KeyPair>> IdentitiesExtractor => kpExtractor;
 
 	public virtual Predicate<KeyPair> Filter => filter;
 
@@ -65,25 +65,25 @@ public class LazyClientIdentityIterator : Iterator<KeyPair> {
 		if (finished) {
 			return false;
 		}
-		Iterator<ClientIdentityProvider> provs = Providers;
+		Iterator<IClientIdentityProvider> provs = Providers;
 		if (provs == null) {
 			finished = true;
 			return false;
 		}
-		currentPair = KeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
+		currentPair = IKeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
 		if (currentPair != null) {
 			return true;
 		}
-		Function<ClientIdentityProvider, Iterable<KeyPair>> x = IdentitiesExtractor;
+		Function<IClientIdentityProvider, Iterable<KeyPair>> x = IdentitiesExtractor;
 		Predicate<KeyPair> f = Filter;
 		while (provs.HasNext()) {
-			ClientIdentityProvider p = provs.Next();
+			IClientIdentityProvider p = provs.Next();
 			if (p == null) {
 				continue;
 			}
 			Iterable<KeyPair> ids = x.Apply(p);
 			currentIdentities = (ids == null) ? null : ids.Iterator();
-			currentPair = KeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
+			currentPair = IKeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
 			if (currentPair == null) {
 				continue;
 			}
@@ -109,6 +109,6 @@ public class LazyClientIdentityIterator : Iterator<KeyPair> {
 	}
 
 	public override string ToString() {
-		return (typeof(ClientIdentityProvider)).GetSimpleName() + "[lazy-iterator]";
+		return (typeof(IClientIdentityProvider)).GetSimpleName() + "[lazy-iterator]";
 	}
 }

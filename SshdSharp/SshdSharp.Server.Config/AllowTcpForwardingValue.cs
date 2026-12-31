@@ -20,20 +20,20 @@ namespace SshdSharp.Server.Config;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Session = SshdSharp.Common.Session.Session;
+using ISession = SshdSharp.Common.Session.ISession;
+using ITcpForwardingFilter = SshdSharp.Server.Forward.ITcpForwardingFilter;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
-using TcpForwardingFilter = SshdSharp.Server.Forward.TcpForwardingFilter;
 
-public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilter {
+public abstract class AllowTcpForwardingValue : Sharpen.Enum, ITcpForwardingFilter {
 	internal sealed class AllowTcpForwardingValue_1 : AllowTcpForwardingValue {
 		internal AllowTcpForwardingValue_1() {
 		}
 
-		public override bool CanListen(SshdSocketAddress address, Session session) {
+		public override bool CanListen(SshdSocketAddress address, ISession session) {
 			return true;
 		}
 
-		public override bool CanConnect(TcpForwardingFilter.Type type, SshdSocketAddress address, Session session) {
+		public override bool CanConnect(ITcpForwardingFilter.Type type, SshdSocketAddress address, ISession session) {
 			return true;
 		}
 	}
@@ -44,11 +44,11 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		internal AllowTcpForwardingValue_2() {
 		}
 
-		public override bool CanListen(SshdSocketAddress address, Session session) {
+		public override bool CanListen(SshdSocketAddress address, ISession session) {
 			return false;
 		}
 
-		public override bool CanConnect(TcpForwardingFilter.Type type, SshdSocketAddress address, Session session) {
+		public override bool CanConnect(ITcpForwardingFilter.Type type, SshdSocketAddress address, ISession session) {
 			return false;
 		}
 	}
@@ -59,11 +59,11 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		internal AllowTcpForwardingValue_3() {
 		}
 
-		public override bool CanListen(SshdSocketAddress address, Session session) {
+		public override bool CanListen(SshdSocketAddress address, ISession session) {
 			return true;
 		}
 
-		public override bool CanConnect(TcpForwardingFilter.Type type, SshdSocketAddress address, Session session) {
+		public override bool CanConnect(ITcpForwardingFilter.Type type, SshdSocketAddress address, ISession session) {
 			return false;
 		}
 	}
@@ -74,11 +74,11 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		internal AllowTcpForwardingValue_4() {
 		}
 
-		public override bool CanListen(SshdSocketAddress address, Session session) {
+		public override bool CanListen(SshdSocketAddress address, ISession session) {
 			return false;
 		}
 
-		public override bool CanConnect(TcpForwardingFilter.Type type, SshdSocketAddress address, Session session) {
+		public override bool CanConnect(ITcpForwardingFilter.Type type, SshdSocketAddress address, ISession session) {
 			return true;
 		}
 	}
@@ -116,7 +116,7 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		return null;
 	}
 
-	public abstract bool CanConnect(TcpForwardingFilter.Type a0, SshdSocketAddress a1, Session a2);
+	public abstract bool CanConnect(ITcpForwardingFilter.Type a0, SshdSocketAddress a1, ISession a2);
 
-	public abstract bool CanListen(SshdSocketAddress a0, Session a1);
+	public abstract bool CanListen(SshdSocketAddress a0, ISession a1);
 }

@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-public interface ChannelHolder {
-	/// <summary>The associated <see cref="global::SshdSharp.Common.Channel.Channel"/> instance</summary>
-	/// <value>The associated <see cref="global::SshdSharp.Common.Channel.Channel"/> instance</value>
-	global::SshdSharp.Common.Channel.Channel Channel { get; }
+[Sharpen.JavaName("ChannelHolder")]
+public interface IChannelHolder {
+	/// <summary>The associated <see cref="IChannel"/> instance</summary>
+	/// <value>The associated <see cref="IChannel"/> instance</value>
+	IChannel Channel { get; }
 }
 
-public sealed class ChannelHolderLambda(System.Func<Channel> body) : ChannelHolder {
-	public Channel Channel => body();
+public sealed class ChannelHolderLambda(System.Func<IChannel> body) : IChannelHolder {
+	public IChannel Channel => body();
 }

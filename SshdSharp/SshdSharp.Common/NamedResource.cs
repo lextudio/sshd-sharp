@@ -21,16 +21,17 @@ namespace SshdSharp.Common;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public interface NamedResource {
+[Sharpen.JavaName("NamedResource")]
+public interface INamedResource {
 	/// <summary>
-	/// Returns the value of <see cref="NamedResource.Name"/> - or <c>null</c> if argument is <c>null</c>
+	/// Returns the value of <see cref="INamedResource.Name"/> - or <c>null</c> if argument is <c>null</c>
 	/// </summary>
-	[Sharpen.JavaName("NAME_EXTRACTOR")] public static readonly Function<NamedResource, string> NameExtractor = new FunctionLambda<NamedResource, string>((input) => input == null ? null : input.Name);
+	[Sharpen.JavaName("NAME_EXTRACTOR")] public static readonly Function<INamedResource, string> NameExtractor = new FunctionLambda<INamedResource, string>((input) => input == null ? null : input.Name);
 
 	/// <summary>
-	/// Compares 2 <see cref="NamedResource"/>s according to their <see cref="NamedResource.Name"/> value case insensitive
+	/// Compares 2 <see cref="INamedResource"/>s according to their <see cref="INamedResource.Name"/> value case insensitive
 	/// </summary>
-	[Sharpen.JavaName("BY_NAME_COMPARATOR")] public static readonly Comparator<NamedResource> ByNameComparator = Comparator.Comparing<NamedResource, string>(NamedResource.NameExtractor, Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("BY_NAME_COMPARATOR")] public static readonly Comparator<INamedResource> ByNameComparator = Comparator.Comparing<INamedResource, string>(INamedResource.NameExtractor, Strings.CASE_INSENSITIVE_ORDER);
 
 	/// <summary>The resource name</summary>
 	/// <value>The resource name</value>
@@ -41,10 +42,10 @@ public interface NamedResource {
 	/// A <c>List</c> of all the factories names - in same order as they appear in the input
 	///                   collection
 	/// </returns>
-	public static List<string> GetNameList<E>(Iterable<E> resources) where E : NamedResource {
+	public static List<string> GetNameList<E>(Iterable<E> resources) where E : INamedResource {
 		List<string> names = new ArrayList<string>();
 		if (resources != null) {
-			foreach (NamedResource r in resources) {
+			foreach (INamedResource r in resources) {
 				names.Add(r.Name);
 			}
 		}
@@ -53,8 +54,8 @@ public interface NamedResource {
 
 	/// <param name="resources">list of available resources</param>
 	/// <returns>A comma separated list of factory names</returns>
-	public static string GetNames<E>(Iterable<E> resources) where E : NamedResource {
-		Collection<string> nameList = NamedResource.GetNameList<E>(resources);
+	public static string GetNames<E>(Iterable<E> resources) where E : INamedResource {
+		Collection<string> nameList = INamedResource.GetNameList<E>(resources);
 		return GenericUtils.Join<string>(nameList, ',');
 	}
 
@@ -62,13 +63,13 @@ public interface NamedResource {
 	/// <typeparam name="R">The generic resource type</typeparam>
 	/// <param name="name">Name of the resource - ignored if <c>null</c>/empty</param>
 	/// <param name="c">
-	/// The <c>Comparator</c> to decide whether the <see cref="NamedResource.Name"/> matches the
+	/// The <c>Comparator</c> to decide whether the <see cref="INamedResource.Name"/> matches the
 	///                   <c>name</c> parameter
 	/// </param>
-	/// <param name="resources">The <see cref="NamedResource"/> to check - ignored if <c>null</c>/empty</param>
+	/// <param name="resources">The <see cref="INamedResource"/> to check - ignored if <c>null</c>/empty</param>
 	/// <returns>the removed resource from the list or <c>null</c> if not in the list</returns>
-	public static R RemoveByName<R>(string name, Comparator<string> c, Collection<R> resources) where R : NamedResource {
-		R r = NamedResource.FindByName<R>(name, c, resources);
+	public static R RemoveByName<R>(string name, Comparator<string> c, Collection<R> resources) where R : INamedResource {
+		R r = INamedResource.FindByName<R>(name, c, resources);
 		if (r != null) {
 			resources.Remove(r);
 		}
@@ -78,15 +79,15 @@ public interface NamedResource {
 	/// <typeparam name="R">The generic resource type</typeparam>
 	/// <param name="name">Name of the resource - ignored if <c>null</c>/empty</param>
 	/// <param name="c">
-	/// The <c>Comparator</c> to decide whether the <see cref="NamedResource.Name"/> matches the
+	/// The <c>Comparator</c> to decide whether the <see cref="INamedResource.Name"/> matches the
 	///                   <c>name</c> parameter
 	/// </param>
-	/// <param name="resources">The <see cref="NamedResource"/> to check - ignored if <c>null</c>/empty</param>
+	/// <param name="resources">The <see cref="INamedResource"/> to check - ignored if <c>null</c>/empty</param>
 	/// <returns>
 	/// The first resource whose name matches the parameter (by invoking
 	///                   <c>Comparator.compare(Object, Object)</c> - <c>null</c> if no match found
 	/// </returns>
-	public static R FindByName<R>(string name, Comparator<string> c, Iterable<R> resources) where R : NamedResource {
+	public static R FindByName<R>(string name, Comparator<string> c, Iterable<R> resources) where R : INamedResource {
 		if (!GenericUtils.IsEmpty(Strings.Chars(name)) && (resources != null)) {
 			foreach (R r in resources) {
 				if (c.Compare(name, r.Name) == 0) {
@@ -97,7 +98,7 @@ public interface NamedResource {
 		return default;
 	}
 
-	public static R FindFirstMatchByName<R>(Collection<string> names, Comparator<string> c, Iterable<R> resources) where R : NamedResource {
+	public static R FindFirstMatchByName<R>(Collection<string> names, Comparator<string> c, Iterable<R> resources) where R : INamedResource {
 		if (!GenericUtils.IsEmpty(names) && (resources != null)) {
 			foreach (R r in resources) {
 				foreach (string n in names) {
@@ -110,7 +111,7 @@ public interface NamedResource {
 		return default;
 	}
 
-	internal sealed class NamedResource_1 : NamedResource {
+	internal sealed class NamedResource_1 : INamedResource {
 		internal NamedResource_1(string val_name) {
 			this.val_name = val_name;
 		}
@@ -124,20 +125,20 @@ public interface NamedResource {
 		internal readonly string val_name;
 	}
 
-	/// <summary>Wraps a name value inside a <see cref="NamedResource"/></summary>
+	/// <summary>Wraps a name value inside a <see cref="INamedResource"/></summary>
 	/// <param name="name">The name value to wrap</param>
 	/// <returns>The wrapper instance</returns>
-	public static NamedResource OfName(string name) {
+	public static INamedResource OfName(string name) {
 		return new NamedResource_1(name);
 	}
 
-	public static int SafeCompareByName(NamedResource r1, NamedResource r2, bool caseSensitive) {
+	public static int SafeCompareByName(INamedResource r1, INamedResource r2, bool caseSensitive) {
 		string n1 = (r1 == null) ? null : r1.Name;
 		string n2 = (r2 == null) ? null : r2.Name;
 		return GenericUtils.SafeCompare(n1, n2, caseSensitive);
 	}
 }
 
-public sealed class NamedResourceLambda(System.Func<string> body) : NamedResource {
+public sealed class NamedResourceLambda(System.Func<string> body) : INamedResource {
 	public string Name => body();
 }

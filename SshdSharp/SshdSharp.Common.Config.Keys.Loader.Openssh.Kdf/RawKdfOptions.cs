@@ -20,15 +20,15 @@ namespace SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf;
 
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using ICipherFactory = SshdSharp.Common.Cipher.ICipherFactory;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOpenSSHKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.IOpenSSHKdfOptions;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using OpenSSHKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHKdfOptions;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>Generic options</summary>
-public class RawKdfOptions : OpenSSHKdfOptions {
+public class RawKdfOptions : IOpenSSHKdfOptions {
 	private string name;
 
 	private byte[] options;
@@ -56,9 +56,9 @@ public class RawKdfOptions : OpenSSHKdfOptions {
 		}
 	}
 
-	public virtual bool IsEncrypted => !OpenSSHKdfOptions.IsNoneKdf.Test(Name);
+	public virtual bool IsEncrypted => !IOpenSSHKdfOptions.IsNoneKdf.Test(Name);
 
-	public virtual byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password) {
+	public virtual byte[] DecodePrivateKeyBytes(ISessionContext session, INamedResource resourceKey, ICipherFactory cipherSpec, byte[] privateDataBytes, string password) {
 		throw new NoSuchAlgorithmException("Unsupported KDF algorithm (" + Name + ")");
 	}
 

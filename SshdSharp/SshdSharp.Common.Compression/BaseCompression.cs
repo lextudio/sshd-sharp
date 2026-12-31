@@ -22,7 +22,7 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class BaseCompression : Compression {
+public abstract class BaseCompression : ICompression {
 	private readonly string name;
 
 	protected internal BaseCompression(string name) {
@@ -39,7 +39,7 @@ public abstract class BaseCompression : Compression {
 
 	public abstract void Compress(Buffer a0);
 
-	public abstract void Init(Compression.Type a0, int a1);
+	public abstract void Init(ICompression.Type a0, int a1);
 
 	public abstract void Uncompress(Buffer a0, Buffer a1);
 

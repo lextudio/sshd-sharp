@@ -19,14 +19,14 @@
 namespace SshdSharp.Common.Config.Keys.Impl;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public abstract class AbstractPrivateKeyEntryDecoder<PUB, PRV> : AbstractKeyEntryResolver<PUB, PRV>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
+public abstract class AbstractPrivateKeyEntryDecoder<PUB, PRV> : AbstractKeyEntryResolver<PUB, PRV>, global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal AbstractPrivateKeyEntryDecoder(System.Type pubType, System.Type prvType, Collection<string> names) : base(pubType, prvType, names) {
 	}
 
-	public abstract PRV DecodePrivateKey(SessionContext a0, string a1, FilePasswordProvider a2, InputStream a3);
+	public abstract PRV DecodePrivateKey(ISessionContext a0, string a1, IFilePasswordProvider a2, InputStream a3);
 }

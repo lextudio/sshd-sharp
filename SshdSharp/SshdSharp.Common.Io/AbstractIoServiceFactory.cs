@@ -20,29 +20,30 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
-using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IExecutorServiceCarrier = SshdSharp.Common.Util.Threads.IExecutorServiceCarrier;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFactoryManagerHolder = SshdSharp.Common.IFactoryManagerHolder;
 
-public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFactory, FactoryManagerHolder, ExecutorServiceCarrier {
-	private global::SshdSharp.Common.Io.IoServiceEventListener eventListener;
+public abstract class AbstractIoServiceFactory : AbstractCloseable, IIoServiceFactory, IFactoryManagerHolder, IExecutorServiceCarrier {
+	private IIoServiceEventListener eventListener;
 
-	private readonly global::SshdSharp.Common.FactoryManager manager;
+	private readonly IFactoryManager manager;
 
-	private readonly CloseableExecutorService executor;
+	private readonly ICloseableExecutorService executor;
 
-	protected internal AbstractIoServiceFactory(global::SshdSharp.Common.FactoryManager factoryManager, CloseableExecutorService executorService) {
-		manager = Objects.RequireNonNull<global::SshdSharp.Common.FactoryManager>(factoryManager, "No factory manager provided");
-		executor = Objects.RequireNonNull<CloseableExecutorService>(executorService, "No executor service provided");
+	protected internal AbstractIoServiceFactory(IFactoryManager factoryManager, ICloseableExecutorService executorService) {
+		manager = Objects.RequireNonNull<IFactoryManager>(factoryManager, "No factory manager provided");
+		executor = Objects.RequireNonNull<ICloseableExecutorService>(executorService, "No executor service provided");
 		eventListener = factoryManager.IoServiceEventListener;
 	}
 
-	public global::SshdSharp.Common.FactoryManager FactoryManager => manager;
+	public IFactoryManager FactoryManager => manager;
 
-	public CloseableExecutorService ExecutorService => executor;
+	public ICloseableExecutorService ExecutorService => executor;
 
-	public virtual global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener {
+	public virtual IIoServiceEventListener IoServiceEventListener {
 		get {
 			return eventListener;
 		}
@@ -53,7 +54,7 @@ public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFac
 
 	protected internal override void DoCloseImmediately() {
 		try {
-			CloseableExecutorService service = ExecutorService;
+			ICloseableExecutorService service = ExecutorService;
 			if ((service != null) && (!service.IsShutdown())) {
 				log.Debug("Shutdown executor");
 				service.ShutdownNow();
@@ -73,7 +74,7 @@ public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFac
 		}
 	}
 
-	protected internal virtual S AutowireCreatedService<S>(S service) where S : IoService {
+	protected internal virtual S AutowireCreatedService<S>(S service) where S : IIoService {
 		if (service == null) {
 			return service;
 		}
@@ -81,11 +82,11 @@ public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFac
 		return service;
 	}
 
-	public static int GetNioWorkers(global::SshdSharp.Common.FactoryManager manager) {
+	public static int GetNioWorkers(IFactoryManager manager) {
 		return CoreModuleProperties.NioWorkers.GetRequired(manager).Value;
 	}
 
-	public abstract IoAcceptor CreateAcceptor(IoHandler a0);
+	public abstract IIoAcceptor CreateAcceptor(IIoHandler a0);
 
-	public abstract IoConnector CreateConnector(IoHandler a0);
+	public abstract IIoConnector CreateConnector(IIoHandler a0);
 }

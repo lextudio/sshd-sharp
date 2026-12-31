@@ -21,38 +21,38 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
+using ICommand = SshdSharp.Server.Command.ICommand;
 
 /// <summary>
 /// Provides different shell(s) based on some criteria of the provided <see cref="ChannelSession"/>
 /// </summary>
-public class AggregateShellFactory : AbstractLoggingBean, ShellFactory, ShellFactorySelector {
-	protected internal readonly ShellFactory defaultFactory;
+public class AggregateShellFactory : AbstractLoggingBean, IShellFactory, IShellFactorySelector {
+	protected internal readonly IShellFactory defaultFactory;
 
-	protected internal readonly Collection<ShellFactorySelector> selectors;
+	protected internal readonly Collection<IShellFactorySelector> selectors;
 
 	/// <param name="selectors">
-	/// Selector <see cref="ShellFactorySelector"/>-s being consulted whether they wish to provide a
-	///                  <see cref="ShellFactory"/> for the provided <see cref="ChannelSession"/> argument. If a selector returns
+	/// Selector <see cref="IShellFactorySelector"/>-s being consulted whether they wish to provide a
+	///                  <see cref="IShellFactory"/> for the provided <see cref="ChannelSession"/> argument. If a selector returns
 	///                  <c>null</c> then the next in line is consulted. If no match found then the default
 	///                  <see cref="InteractiveProcessShellFactory"/> is used
 	/// </param>
-	public AggregateShellFactory(Collection<ShellFactorySelector> selectors) : this(selectors, InteractiveProcessShellFactory.Instance) {
+	public AggregateShellFactory(Collection<IShellFactorySelector> selectors) : this(selectors, InteractiveProcessShellFactory.Instance) {
 	}
 
 	/// <param name="selectors">
-	/// Selector <see cref="ShellFactorySelector"/>-s being consulted whether they wish to provide a
-	///                       <see cref="ShellFactory"/> for the provided <see cref="ChannelSession"/> argument. If a selector
+	/// Selector <see cref="IShellFactorySelector"/>-s being consulted whether they wish to provide a
+	///                       <see cref="IShellFactory"/> for the provided <see cref="ChannelSession"/> argument. If a selector
 	///                       returns <c>null</c> then the next in line is consulted.
 	/// </param>
-	/// <param name="defaultFactory">The (mandatory) default <see cref="ShellFactory"/> to use if no selector matched</param>
-	public AggregateShellFactory(Collection<ShellFactorySelector> selectors, ShellFactory defaultFactory) {
-		this.selectors = (selectors == null) ? Collections.EmptyList<ShellFactorySelector>() : selectors;
-		this.defaultFactory = Objects.RequireNonNull<ShellFactory>(defaultFactory, "No default factory provided");
+	/// <param name="defaultFactory">The (mandatory) default <see cref="IShellFactory"/> to use if no selector matched</param>
+	public AggregateShellFactory(Collection<IShellFactorySelector> selectors, IShellFactory defaultFactory) {
+		this.selectors = (selectors == null) ? Collections.EmptyList<IShellFactorySelector>() : selectors;
+		this.defaultFactory = Objects.RequireNonNull<IShellFactory>(defaultFactory, "No default factory provided");
 	}
 
-	public virtual Command CreateShell(ChannelSession channel) {
-		ShellFactory factory = SelectShellFactory(channel);
+	public virtual ICommand CreateShell(ChannelSession channel) {
+		IShellFactory factory = SelectShellFactory(channel);
 		if (factory == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("createShell({}) using default factory={}", channel, defaultFactory);
@@ -67,7 +67,7 @@ public class AggregateShellFactory : AbstractLoggingBean, ShellFactory, ShellFac
 		return factory.CreateShell(channel);
 	}
 
-	public virtual ShellFactory SelectShellFactory(ChannelSession channel) {
-		return ShellFactorySelector.SelectShellFactory(selectors, channel);
+	public virtual IShellFactory SelectShellFactory(ChannelSession channel) {
+		return IShellFactorySelector.SelectShellFactory(selectors, channel);
 	}
 }

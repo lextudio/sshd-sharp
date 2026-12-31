@@ -19,16 +19,17 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
-public interface IoService : Closeable, IoServiceEventListenerManager {
+[Sharpen.JavaName("IoService")]
+public interface IIoService : ICloseable, IIoServiceEventListenerManager {
 	/// <summary>Socket reuse address. See <c>java.net.StandardSocketOptions.SO_REUSEADDR</c></summary>
 	[Sharpen.JavaName("DEFAULT_REUSE_ADDRESS")] public const bool DefaultReuseAddress = true;
 
 	/// <summary>
 	/// Returns the map of all sessions which are currently managed by this service. The key of map is the
-	/// <see cref="IoSession.Id">ID</see> of the session.
+	/// <see cref="IIoSession.Id">ID</see> of the session.
 	/// </summary>
 	/// <value>the sessions. An empty collection if there's no session.</value>
-	Map<long?, IoSession> ManagedSessions { get; }
+	Map<long?, IIoSession> ManagedSessions { get; }
 }

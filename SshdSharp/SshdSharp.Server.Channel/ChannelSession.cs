@@ -19,51 +19,54 @@
 namespace SshdSharp.Server.Channel;
 
 using Sharpen;
-using AgentForwardSupport = SshdSharp.Agent.Common.AgentForwardSupport;
-using AgentForwardingFilter = SshdSharp.Server.Forward.AgentForwardingFilter;
-using AsyncCommandInputStreamAware = SshdSharp.Server.Command.AsyncCommandInputStreamAware;
-using AsyncCommandStreamsAware = SshdSharp.Server.Command.AsyncCommandStreamsAware;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelAsyncOutputStream = SshdSharp.Common.Channel.ChannelAsyncOutputStream;
 using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
-using ChannelRequestHandler = SshdSharp.Common.Channel.ChannelRequestHandler;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using Command = SshdSharp.Server.Command.Command;
-using CommandDirectInputStreamAware = SshdSharp.Server.Command.CommandDirectInputStreamAware;
-using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using ExitCallbackLambda = SshdSharp.Server.ExitCallbackLambda;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using FileSystemAware = SshdSharp.Common.File.FileSystemAware;
-using FileSystemFactory = SshdSharp.Common.File.FileSystemFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAgentForwardSupport = SshdSharp.Agent.Common.IAgentForwardSupport;
+using IAgentForwardingFilter = SshdSharp.Server.Forward.IAgentForwardingFilter;
+using IAsyncCommandInputStreamAware = SshdSharp.Server.Command.IAsyncCommandInputStreamAware;
+using IAsyncCommandStreamsAware = SshdSharp.Server.Command.IAsyncCommandStreamsAware;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IChannelRequestHandler = SshdSharp.Common.Channel.IChannelRequestHandler;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using ICommandDirectInputStreamAware = SshdSharp.Server.Command.ICommandDirectInputStreamAware;
+using ICommandFactory = SshdSharp.Server.Command.ICommandFactory;
+using IEnvironment = SshdSharp.Server.IEnvironment;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFileSystemAware = SshdSharp.Common.File.IFileSystemAware;
+using IFileSystemFactory = SshdSharp.Common.File.IFileSystemFactory;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IServerFactoryManager = SshdSharp.Server.IServerFactoryManager;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionAware = SshdSharp.Server.Session.IServerSessionAware;
+using ISession = SshdSharp.Common.Session.ISession;
+using IShellFactory = SshdSharp.Server.Shell.IShellFactory;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
+using ISubsystemFactory = SshdSharp.Server.Subsystem.ISubsystemFactory;
+using IX11ForwardSupport = SshdSharp.Server.X11.IX11ForwardSupport;
+using IX11ForwardingFilter = SshdSharp.Server.Forward.IX11ForwardingFilter;
 using IoBaseCloseable = SshdSharp.Common.Util.Closeable.IoBaseCloseable;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using LoggingFilterOutputStream = SshdSharp.Common.Util.Io.Output.LoggingFilterOutputStream;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
-using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
-using ShellFactory = SshdSharp.Server.Shell.ShellFactory;
 using Signal = SshdSharp.Server.Signal;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshConstants = SshdSharp.Common.SshConstants;
 using StandardEnvironment = SshdSharp.Server.StandardEnvironment;
-using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
-using X11ForwardSupport = SshdSharp.Server.X11.X11ForwardSupport;
-using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 
 /// <summary>Server side channel session</summary>
 public class ChannelSession : AbstractServerChannel {
-	[Sharpen.JavaName("DEFAULT_HANDLERS")] public static readonly List<ChannelRequestHandler> DefaultHandlers = Collections.SingletonList<ChannelRequestHandler>(PuttyRequestHandler.Instance);
+	[Sharpen.JavaName("DEFAULT_HANDLERS")] public static readonly List<IChannelRequestHandler> DefaultHandlers = Collections.SingletonList<IChannelRequestHandler>(PuttyRequestHandler.Instance);
 
 	protected internal string type;
 
@@ -75,11 +78,11 @@ public class ChannelSession : AbstractServerChannel {
 
 	protected internal OutputStream err;
 
-	protected internal Command commandInstance;
+	protected internal ICommand commandInstance;
 
-	protected internal ChannelDataReceiver receiver;
+	protected internal IChannelDataReceiver receiver;
 
-	protected internal ChannelDataReceiver extendedDataWriter;
+	protected internal IChannelDataReceiver extendedDataWriter;
 
 	protected internal Buffer receiverBuffer;
 
@@ -89,16 +92,16 @@ public class ChannelSession : AbstractServerChannel {
 
 	protected internal readonly StandardEnvironment env = new StandardEnvironment();
 
-	protected internal readonly CloseFuture commandExitFuture;
+	protected internal readonly ICloseFuture commandExitFuture;
 
-	public ChannelSession() : this(Collections.ListOf<global::SshdSharp.Common.Channel.RequestHandler<Channel>>(DefaultHandlers)) {
+	public ChannelSession() : this(Collections.ListOf<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>>(DefaultHandlers)) {
 	}
 
-	public ChannelSession(Collection<global::SshdSharp.Common.Channel.RequestHandler<Channel>> handlers) : base("", handlers, null) {
+	public ChannelSession(Collection<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>> handlers) : base("", handlers, null) {
 		commandExitFuture = new DefaultCloseFuture(this.GetType().GetSimpleName(), futureLock);
 	}
 
-	public override global::SshdSharp.Server.Session.ServerSession Session => (global::SshdSharp.Server.Session.ServerSession)base.Session;
+	public override IServerSession Session => (IServerSession)base.Session;
 
 	public override void HandleWindowAdjust(Buffer buffer) {
 		base.HandleWindowAdjust(buffer);
@@ -115,7 +118,7 @@ public class ChannelSession : AbstractServerChannel {
 		return !IsClosed;
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Close(new ChannelSession.CommandCloseable(this)).Parallel(asyncOut, asyncErr).Close(base.GetInnerCloseable()).Run(ToString(), new RunnableLambda(() => this.CloseImmediately0())).Build();
 	}
 
@@ -128,11 +131,11 @@ public class ChannelSession : AbstractServerChannel {
 
 		public override bool IsClosing => IsClosed;
 
-		public override void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+		public override void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 			outer_.commandExitFuture.AddListener(listener);
 		}
 
-		public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+		public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 			outer_.commandExitFuture.RemoveListener(listener);
 		}
 
@@ -148,7 +151,7 @@ public class ChannelSession : AbstractServerChannel {
 			internal readonly ChannelSession.CommandCloseable outer_;
 		}
 
-		public override CloseFuture Close(bool immediately) {
+		public override ICloseFuture Close(bool immediately) {
 			if (immediately || (outer_.commandInstance == null)) {
 				outer_.commandExitFuture.SetClosed();
 			}
@@ -166,11 +169,11 @@ public class ChannelSession : AbstractServerChannel {
 				if (debugEnabled) {
 					log.Debug("Wait {} ms for shell to exit cleanly on {}", timeout, channel);
 				}
-				global::SshdSharp.Common.Session.Session s = channel.Session;
-				FactoryManager manager = Objects.RequireNonNull<FactoryManager>(s.FactoryManager, "No factory manager");
+				ISession s = channel.Session;
+				IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(s.FactoryManager, "No factory manager");
 				ScheduledExecutorService scheduler = Objects.RequireNonNull<ScheduledExecutorService>(manager.ScheduledExecutorService, "No scheduling service");
 				scheduler.Schedule(task, timeout.ToMillis(), TimeUnit.MILLISECONDS);
-				outer_.commandExitFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((future) => task.Cancel()));
+				outer_.commandExitFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((future) => task.Cancel()));
 			}
 			return outer_.commandExitFuture;
 		}
@@ -249,7 +252,7 @@ public class ChannelSession : AbstractServerChannel {
 		extendedDataBuffer.PutRawBytes(data, off, reqSize);
 	}
 
-	protected internal override global::SshdSharp.Common.Channel.RequestHandler.Result HandleInternalRequest(string requestType, bool wantReply, Buffer buffer) {
+	protected internal override global::SshdSharp.Common.Channel.IRequestHandler.Result HandleInternalRequest(string requestType, bool wantReply, Buffer buffer) {
 		switch (requestType) {
 		case "env":
 			return HandleEnv(buffer, wantReply);
@@ -261,10 +264,10 @@ public class ChannelSession : AbstractServerChannel {
 			return HandleSignal(buffer, wantReply);
 		case "break":
 			return HandleBreak(buffer, wantReply);
-		case Channel.ChannelShell:
+		case IChannel.ChannelShell:
 			if (this.type == null) {
-				global::SshdSharp.Common.Channel.RequestHandler.Result r = HandleShell(requestType, buffer, wantReply);
-				if (global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(r)) {
+				global::SshdSharp.Common.Channel.IRequestHandler.Result r = HandleShell(requestType, buffer, wantReply);
+				if (global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied.Equals(r)) {
 					this.type = requestType;
 				}
 				return r;
@@ -273,12 +276,12 @@ public class ChannelSession : AbstractServerChannel {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleInternalRequest({})[want-reply={}] type already set for request={}: {}", this, wantReply, requestType, this.type);
 				}
-				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+				return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 			}
-		case Channel.ChannelExec:
+		case IChannel.ChannelExec:
 			if (this.type == null) {
-				global::SshdSharp.Common.Channel.RequestHandler.Result r = HandleExec(requestType, buffer, wantReply);
-				if (global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(r)) {
+				global::SshdSharp.Common.Channel.IRequestHandler.Result r = HandleExec(requestType, buffer, wantReply);
+				if (global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied.Equals(r)) {
 					this.type = requestType;
 				}
 				return r;
@@ -287,12 +290,12 @@ public class ChannelSession : AbstractServerChannel {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleInternalRequest({})[want-reply={}] type already set for request={}: {}", this, wantReply, requestType, this.type);
 				}
-				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+				return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 			}
-		case Channel.ChannelSubsystem:
+		case IChannel.ChannelSubsystem:
 			if (this.type == null) {
-				global::SshdSharp.Common.Channel.RequestHandler.Result r = HandleSubsystem(requestType, buffer, wantReply);
-				if (global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(r)) {
+				global::SshdSharp.Common.Channel.IRequestHandler.Result r = HandleSubsystem(requestType, buffer, wantReply);
+				if (global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied.Equals(r)) {
 					this.type = requestType;
 				}
 				return r;
@@ -301,7 +304,7 @@ public class ChannelSession : AbstractServerChannel {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleInternalRequest({})[want-reply={}] type already set for request={}: {}", this, wantReply, requestType, this.type);
 				}
-				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+				return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 			}
 		case "auth-agent-req":
 		// see https://tools.ietf.org/html/draft-ietf-secsh-agent-02
@@ -314,9 +317,9 @@ public class ChannelSession : AbstractServerChannel {
 		}
 	}
 
-	protected internal override IoWriteFuture SendResponse(Buffer buffer, string req, global::SshdSharp.Common.Channel.RequestHandler.Result result, bool wantReply) {
-		IoWriteFuture future = base.SendResponse(buffer, req, result, wantReply);
-		if (!global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(result)) {
+	protected internal override IIoWriteFuture SendResponse(Buffer buffer, string req, global::SshdSharp.Common.Channel.IRequestHandler.Result result, bool wantReply) {
+		IIoWriteFuture future = base.SendResponse(buffer, req, result, wantReply);
+		if (!global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess.Equals(result)) {
 			return future;
 		}
 		if (commandInstance == null) {
@@ -350,7 +353,7 @@ public class ChannelSession : AbstractServerChannel {
 		return future;
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleEnv(Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleEnv(Buffer buffer, bool wantReply) {
 		string name = buffer.GetString();
 		string value = buffer.GetString();
 		if (log.IsDebugEnabled()) {
@@ -359,12 +362,12 @@ public class ChannelSession : AbstractServerChannel {
 		return HandleEnvParsed(name, value);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleEnvParsed(string name, string value) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleEnvParsed(string name, string value) {
 		AddEnvVariable(name, value);
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandlePtyReq(Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandlePtyReq(Buffer buffer, bool wantReply) {
 		string term = buffer.GetString();
 		int tColumns = buffer.GetInt();
 		int tRows = buffer.GetInt();
@@ -398,16 +401,16 @@ public class ChannelSession : AbstractServerChannel {
 		return HandlePtyReqParsed(term, tColumns, tRows, tWidth, tHeight, ptyModes);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandlePtyReqParsed(string term, int tColumns, int tRows, int tWidth, int tHeight, Map<PtyMode, int?> ptyModes) {
-		global::SshdSharp.Server.Environment environment = Environment;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandlePtyReqParsed(string term, int tColumns, int tRows, int tWidth, int tHeight, Map<PtyMode, int?> ptyModes) {
+		IEnvironment environment = Environment;
 		environment.PtyModes.PutAll(ptyModes);
-		AddEnvVariable(global::SshdSharp.Server.Environment.EnvTerm, term);
-		AddEnvVariable(global::SshdSharp.Server.Environment.EnvColumns, Integer.ToString(tColumns));
-		AddEnvVariable(global::SshdSharp.Server.Environment.EnvLines, Integer.ToString(tRows));
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		AddEnvVariable(IEnvironment.EnvTerm, term);
+		AddEnvVariable(IEnvironment.EnvColumns, Integer.ToString(tColumns));
+		AddEnvVariable(IEnvironment.EnvLines, Integer.ToString(tRows));
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleWindowChange(Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleWindowChange(Buffer buffer, bool wantReply) {
 		int tColumns = buffer.GetInt();
 		int tRows = buffer.GetInt();
 		int tWidth = buffer.GetInt();
@@ -418,16 +421,16 @@ public class ChannelSession : AbstractServerChannel {
 		return HandleWindowChangeParsed(tColumns, tRows, tWidth, tHeight);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleWindowChangeParsed(int tColumns, int tRows, int tWidth, int tHeight) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleWindowChangeParsed(int tColumns, int tRows, int tWidth, int tHeight) {
 		StandardEnvironment e = Environment;
-		e.Set(global::SshdSharp.Server.Environment.EnvColumns, Integer.ToString(tColumns));
-		e.Set(global::SshdSharp.Server.Environment.EnvLines, Integer.ToString(tRows));
+		e.Set(IEnvironment.EnvColumns, Integer.ToString(tColumns));
+		e.Set(IEnvironment.EnvLines, Integer.ToString(tRows));
 		e.Signal(this, Signal.Winch);
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
 	// see RFC4254 section 6.10
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleSignal(Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleSignal(Buffer buffer, bool wantReply) {
 		string name = buffer.GetString();
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSignal({}): {}", this, name);
@@ -435,7 +438,7 @@ public class ChannelSession : AbstractServerChannel {
 		return HandleSignalParsed(name);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleSignalParsed(string name) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleSignalParsed(string name) {
 		Signal signal = Signal.Get(name);
 		if (signal != null) {
 			StandardEnvironment environ = Environment;
@@ -444,11 +447,11 @@ public class ChannelSession : AbstractServerChannel {
 		else {
 			log.Warn("handleSignal({}) unknown signal received: {}", this, name);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
 	// see rfc4335
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleBreak(Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleBreak(Buffer buffer, bool wantReply) {
 		long breakLength = buffer.GetUInt();
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleBreak({}) length={}", this, breakLength);
@@ -456,73 +459,73 @@ public class ChannelSession : AbstractServerChannel {
 		return HandleBreakParsed(breakLength);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleBreakParsed(long breakLength) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleBreakParsed(long breakLength) {
 		StandardEnvironment environ = Environment;
 		environ.Signal(this, Signal.Int);
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleShell(string request, Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleShell(string request, Buffer buffer, bool wantReply) {
 		// If we're already closing, ignore incoming data
 		if (IsClosing) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleShell({}) - closing", this);
 			}
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		return HandleShellParsed(request);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleShellParsed(string request) {
-		global::SshdSharp.Server.Session.ServerSession shellSession = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(((ServerChannel)this).ServerSession, "No server session");
-		ServerFactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(shellSession.FactoryManager, "No server factory manager");
-		ShellFactory factory = manager.ShellFactory;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleShellParsed(string request) {
+		IServerSession shellSession = Objects.RequireNonNull<IServerSession>(((IServerChannel)this).ServerSession, "No server session");
+		IServerFactoryManager manager = Objects.RequireNonNull<IServerFactoryManager>(shellSession.FactoryManager, "No server factory manager");
+		IShellFactory factory = manager.ShellFactory;
 		if (factory == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleShell({}) - no shell factory", this);
 			}
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		try {
 			commandInstance = factory.CreateShell(this);
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			Warn("handleShell({}) Failed ({}) to create shell: {}", this, e.GetType().GetSimpleName(), e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		catch (System.IO.IOException e) {
 			Warn("handleShell({}) Failed ({}) to create shell: {}", this, e.GetType().GetSimpleName(), e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
 			Warn("handleShell({}) Failed ({}) to create shell: {}", this, e.GetType().GetSimpleName(), e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		if (commandInstance == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleShell({}) - no shell command", this);
 			}
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		return PrepareChannelCommand(request, commandInstance);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleExec(string request, Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleExec(string request, Buffer buffer, bool wantReply) {
 		// If we're already closing, ignore incoming data
 		if (IsClosing) {
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		string commandLine = buffer.GetString();
 		return HandleExecParsed(request, commandLine);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleExecParsed(string request, string commandLine) {
-		global::SshdSharp.Server.Session.ServerSession cmdSession = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(((ServerChannel)this).ServerSession, "No server session");
-		ServerFactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(cmdSession.FactoryManager, "No server factory manager");
-		CommandFactory factory = manager.CommandFactory;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleExecParsed(string request, string commandLine) {
+		IServerSession cmdSession = Objects.RequireNonNull<IServerSession>(((IServerChannel)this).ServerSession, "No server session");
+		IServerFactoryManager manager = Objects.RequireNonNull<IServerFactoryManager>(cmdSession.FactoryManager, "No server factory manager");
+		ICommandFactory factory = manager.CommandFactory;
 		if (factory == null) {
 			log.Warn("handleExec({}) No command factory for command: {}", this, commandLine);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
@@ -533,24 +536,24 @@ public class ChannelSession : AbstractServerChannel {
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			Warn("handleExec({}) Failed ({}) to create command for {}: {}", this, e.GetType().GetSimpleName(), commandLine, e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		catch (System.IO.IOException e) {
 			Warn("handleExec({}) Failed ({}) to create command for {}: {}", this, e.GetType().GetSimpleName(), commandLine, e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
 			Warn("handleExec({}) Failed ({}) to create command for {}: {}", this, e.GetType().GetSimpleName(), commandLine, e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		if (commandInstance == null) {
 			log.Warn("handleExec({}) Unsupported command: {}", this, commandLine);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		return PrepareChannelCommand(request, commandInstance);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleSubsystem(string request, Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleSubsystem(string request, Buffer buffer, bool wantReply) {
 		string subsystem = buffer.GetString();
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSubsystem({})[want-reply={}] subsystem={}", this, wantReply, subsystem);
@@ -558,40 +561,40 @@ public class ChannelSession : AbstractServerChannel {
 		return HandleSubsystemParsed(request, subsystem);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleSubsystemParsed(string request, string subsystem) {
-		ServerFactoryManager manager = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(((ServerChannel)this).ServerSession, "No server session").FactoryManager;
-		Collection<SubsystemFactory> factories = Objects.RequireNonNull<ServerFactoryManager>(manager, "No server factory manager").SubsystemFactories;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleSubsystemParsed(string request, string subsystem) {
+		IServerFactoryManager manager = Objects.RequireNonNull<IServerSession>(((IServerChannel)this).ServerSession, "No server session").FactoryManager;
+		Collection<ISubsystemFactory> factories = Objects.RequireNonNull<IServerFactoryManager>(manager, "No server factory manager").SubsystemFactories;
 		if (GenericUtils.IsEmpty(factories)) {
 			log.Warn("handleSubsystem({}) No factories for subsystem: {}", this, subsystem);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		try {
-			commandInstance = SubsystemFactory.CreateSubsystem(this, factories, subsystem);
+			commandInstance = ISubsystemFactory.CreateSubsystem(this, factories, subsystem);
 		}
 		catch (System.IO.IOException e) {
 			Warn("handleSubsystem({}) Failed ({}) to create command for subsystem={}: {}", this, e.GetType().GetSimpleName(), subsystem, e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			Warn("handleSubsystem({}) Failed ({}) to create command for subsystem={}: {}", this, e.GetType().GetSimpleName(), subsystem, e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
 			Warn("handleSubsystem({}) Failed ({}) to create command for subsystem={}: {}", this, e.GetType().GetSimpleName(), subsystem, e.Message, e);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		if (commandInstance == null) {
 			log.Warn("handleSubsystem({}) Unsupported subsystem: {}", this, subsystem);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		return PrepareChannelCommand(request, commandInstance);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result PrepareChannelCommand(string request, Command cmd) {
-		Command command = PrepareCommand(request, cmd);
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result PrepareChannelCommand(string request, ICommand cmd) {
+		ICommand command = PrepareCommand(request, cmd);
 		if (command == null) {
 			log.Warn("prepareChannelCommand({})[{}] no command prepared", this, request);
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		bool debugEnabled = log.IsDebugEnabled();
 		if (command != cmd) {
@@ -603,29 +606,29 @@ public class ChannelSession : AbstractServerChannel {
 		if (debugEnabled) {
 			log.Debug("prepareChannelCommand({})[{}] prepared command", this, request);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
 	/// <summary>
-	/// For <see cref="Command"/> to install <see cref="ChannelDataReceiver"/>. When you do this,
-	/// <see cref="CommandDirectInputStreamAware.SetInputStream"/> or
-	/// <see cref="AsyncCommandInputStreamAware.SetIoInputStream"/>
+	/// For <see cref="ICommand"/> to install <see cref="IChannelDataReceiver"/>. When you do this,
+	/// <see cref="ICommandDirectInputStreamAware.SetInputStream"/> or
+	/// <see cref="IAsyncCommandInputStreamAware.SetIoInputStream"/>
 	/// will no longer be invoked. If you call this method from <c>Command#start(ChannelSession, Environment)</c>, the
-	/// input stream you received in <see cref="CommandDirectInputStreamAware.SetInputStream"/> will not read any data.
+	/// input stream you received in <see cref="ICommandDirectInputStreamAware.SetInputStream"/> will not read any data.
 	/// </summary>
-	/// <param name="receiver">The <see cref="ChannelDataReceiver"/> instance</param>
-	public virtual void SetDataReceiver(ChannelDataReceiver receiver) {
+	/// <param name="receiver">The <see cref="IChannelDataReceiver"/> instance</param>
+	public virtual void SetDataReceiver(IChannelDataReceiver receiver) {
 		this.receiver = receiver;
 	}
 
 	/// <summary>
-	/// A special <see cref="ChannelDataReceiver"/> that can be used to receive data sent as &quot;extended&quot; - usually
+	/// A special <see cref="IChannelDataReceiver"/> that can be used to receive data sent as &quot;extended&quot; - usually
 	/// STDERR. Note: by default any such data sent to the channel session causes an exception, but specific
 	/// implementations may choose to register such a receiver (e.g., for custom usage of the STDERR stream). A good
 	/// place in the code to register such a writer would be in commands that also implement <c>ChannelSessionAware</c>.
 	/// </summary>
-	/// <param name="extendedDataWriter">The <see cref="ChannelDataReceiver"/>.</param>
-	public virtual void SetExtendedDataWriter(ChannelDataReceiver extendedDataWriter) {
+	/// <param name="extendedDataWriter">The <see cref="IChannelDataReceiver"/>.</param>
+	public virtual void SetExtendedDataWriter(IChannelDataReceiver extendedDataWriter) {
 		this.extendedDataWriter = extendedDataWriter;
 	}
 
@@ -634,7 +637,7 @@ public class ChannelSession : AbstractServerChannel {
 	/// file-system, exit callback, etc..
 	/// </summary>
 	/// <param name="requestType">The request that caused the command to be created</param>
-	/// <param name="command">The created <see cref="Command"/> - may be <c>null</c></param>
+	/// <param name="command">The created <see cref="ICommand"/> - may be <c>null</c></param>
 	/// <returns>
 	/// The updated command instance - if <c>null</c> then the request that initially caused the
 	///                     creation of the command is failed and the original command (if any) destroyed (eventually).
@@ -642,32 +645,32 @@ public class ChannelSession : AbstractServerChannel {
 	///                     the implementor to take care of the wrapping or destruction of the original command instance.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to prepare the command</exception>
-	protected internal virtual Command PrepareCommand(string requestType, Command command) {
+	protected internal virtual ICommand PrepareCommand(string requestType, ICommand command) {
 		if (command == null) {
 			return null;
 		}
 		// Add the user
-		global::SshdSharp.Common.Session.Session session = Session;
-		AddEnvVariable(global::SshdSharp.Server.Environment.EnvUser, session.Username);
+		ISession session = Session;
+		AddEnvVariable(IEnvironment.EnvUser, session.Username);
 		// If the shell wants to be aware of the session, let's do that
-		if (command is ServerSessionAware) {
-			((ServerSessionAware)command).SetSession((global::SshdSharp.Server.Session.ServerSession)session);
+		if (command is IServerSessionAware) {
+			((IServerSessionAware)command).SetSession((IServerSession)session);
 		}
-		if (command is ChannelSessionAware) {
-			((ChannelSessionAware)command).SetChannelSession(this);
+		if (command is IChannelSessionAware) {
+			((IChannelSessionAware)command).SetChannelSession(this);
 		}
 		// If the shell wants to be aware of the file system, let's do that too
-		if (command is FileSystemAware) {
-			ServerFactoryManager manager = ((global::SshdSharp.Server.Session.ServerSession)session).FactoryManager;
-			FileSystemFactory factory = manager.FileSystemFactory;
-			((FileSystemAware)command).SetFileSystemFactory(factory, session);
+		if (command is IFileSystemAware) {
+			IServerFactoryManager manager = ((IServerSession)session).FactoryManager;
+			IFileSystemFactory factory = manager.FileSystemFactory;
+			((IFileSystemAware)command).SetFileSystemFactory(factory, session);
 		}
 		// If the shell wants to use non-blocking io
-		if (command is AsyncCommandStreamsAware) {
+		if (command is IAsyncCommandStreamsAware) {
 			asyncOut = new ChannelAsyncOutputStream(this, SshConstants.SshMsgChannelData);
 			asyncErr = new ChannelAsyncOutputStream(this, SshConstants.SshMsgChannelExtendedData);
-			((AsyncCommandStreamsAware)command).SetIoOutputStream(asyncOut);
-			((AsyncCommandStreamsAware)command).SetIoErrorStream(asyncErr);
+			((IAsyncCommandStreamsAware)command).SetIoOutputStream(asyncOut);
+			((IAsyncCommandStreamsAware)command).SetIoErrorStream(asyncErr);
 		}
 		else {
 			global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
@@ -684,10 +687,10 @@ public class ChannelSession : AbstractServerChannel {
 		if (this.receiver == null) {
 			// if the command hasn't installed any ChannelDataReceiver, install the default
 			// and give the command an InputStream
-			if (command is AsyncCommandInputStreamAware) {
+			if (command is IAsyncCommandInputStreamAware) {
 				AsyncDataReceiver recv = new AsyncDataReceiver(this);
 				SetDataReceiver(recv);
-				((AsyncCommandInputStreamAware)command).SetIoInputStream(recv.In);
+				((IAsyncCommandInputStreamAware)command).SetIoInputStream(recv.In);
 			}
 			else {
 				PipeDataReceiver recv = new PipeDataReceiver(this, LocalWindow);
@@ -727,43 +730,43 @@ public class ChannelSession : AbstractServerChannel {
 		return v != null ? Number.IntValue(v) : 0;
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleAgentForwarding(string requestType, Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleAgentForwarding(string requestType, Buffer buffer, bool wantReply) {
 		return HandleAgentForwardingParsed(requestType);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleAgentForwardingParsed(string requestType) {
-		global::SshdSharp.Server.Session.ServerSession session = ((ServerChannel)this).ServerSession;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleAgentForwardingParsed(string requestType) {
+		IServerSession session = ((IServerChannel)this).ServerSession;
 		PropertyResolverUtils.UpdateProperty(session, CoreModuleProperties.AgentForwardingType, requestType);
-		FactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(session.FactoryManager, "No session factory manager");
-		AgentForwardingFilter filter = manager.AgentForwardingFilter;
-		SshAgentFactory factory = manager.AgentFactory;
+		IFactoryManager manager = Objects.RequireNonNull<IServerFactoryManager>(session.FactoryManager, "No session factory manager");
+		IAgentForwardingFilter filter = manager.AgentForwardingFilter;
+		ISshAgentFactory factory = manager.AgentFactory;
 		bool debugEnabled = log.IsDebugEnabled();
 		try {
 			if ((factory == null) || (filter == null) || (!filter.CanForwardAgent(session, requestType))) {
 				if (debugEnabled) {
 					log.Debug("handleAgentForwarding({})[haveFactory={},haveFilter={}] filtered out request={}", this, factory != null, filter != null, requestType);
 				}
-				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+				return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 			}
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
 			Warn("handleAgentForwarding({}) failed ({}) to consult forwarding filter for '{}': {}", this, e.GetType().GetSimpleName(), requestType, e.Message, e);
 			throw new RuntimeSshException(e);
 		}
-		AgentForwardSupport agentForward = service.AgentForwardSupport;
+		IAgentForwardSupport agentForward = service.AgentForwardSupport;
 		if (agentForward == null) {
 			if (debugEnabled) {
 				log.Debug("handleAgentForwarding({}) no agent forward support", this);
 			}
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		string authSocket = agentForward.Initialize();
-		AddEnvVariable(SshAgent.SshAuthsocketEnvName, authSocket);
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		AddEnvVariable(ISshAgent.SshAuthsocketEnvName, authSocket);
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleX11Forwarding(string requestType, Buffer buffer, bool wantReply) {
-		global::SshdSharp.Server.Session.ServerSession session = ((ServerChannel)this).ServerSession;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleX11Forwarding(string requestType, Buffer buffer, bool wantReply) {
+		IServerSession session = ((IServerChannel)this).ServerSession;
 		bool singleConnection = buffer.GetBoolean();
 		string authProtocol = buffer.GetString();
 		string authCookie = buffer.GetString();
@@ -772,43 +775,43 @@ public class ChannelSession : AbstractServerChannel {
 		// See CVE-2016-3115 xauth injection https://www.openssh.com/txt/x11fwd.adv
 		// See https://seclists.org/fulldisclosure/2016/Mar/46
 		if (!IsValidXauth(authProtocol) || !IsValidXauth(authCookie)) {
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		return HandleX11ForwardingParsed(requestType, session, singleConnection, authProtocol, authCookie, screenId);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleX11ForwardingParsed(string requestType, global::SshdSharp.Server.Session.ServerSession session, bool singleConnection, string authProtocol, string authCookie, int screenId) {
-		FactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(session.FactoryManager, "No factory manager");
-		X11ForwardingFilter filter = manager.X11ForwardingFilter;
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleX11ForwardingParsed(string requestType, IServerSession session, bool singleConnection, string authProtocol, string authCookie, int screenId) {
+		IFactoryManager manager = Objects.RequireNonNull<IServerFactoryManager>(session.FactoryManager, "No factory manager");
+		IX11ForwardingFilter filter = manager.X11ForwardingFilter;
 		bool debugEnabled = log.IsDebugEnabled();
 		try {
 			if ((filter == null) || (!filter.CanForwardX11(session, requestType))) {
 				if (debugEnabled) {
 					log.Debug("handleX11Forwarding({}) single={}, protocol={}, cookie={}, screen={}, filter={}: filtered request={}", this, singleConnection, authProtocol, authCookie, screenId, filter, requestType);
 				}
-				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+				return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 			}
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
 			Warn("handleX11Forwarding({}) failed ({}) to consult forwarding filter for '{}': {}", this, e.GetType().GetSimpleName(), requestType, e.Message, e);
 			throw new RuntimeSshException(e);
 		}
-		X11ForwardSupport x11Forward = service.X11ForwardSupport;
+		IX11ForwardSupport x11Forward = service.X11ForwardSupport;
 		if (x11Forward == null) {
 			if (debugEnabled) {
 				log.Debug("handleX11Forwarding({}) single={}, protocol={}, cookie={}, screen={} - no forwarder'", this, singleConnection, authProtocol, authCookie, screenId);
 			}
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		string display = x11Forward.CreateDisplay(singleConnection, authProtocol, authCookie, screenId);
 		if (debugEnabled) {
 			log.Debug("handleX11Forwarding({}) single={}, protocol={}, cookie={}, screen={} - display='{}'", this, singleConnection, authProtocol, authCookie, screenId, display);
 		}
 		if (GenericUtils.IsEmpty(Strings.Chars(display))) {
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
-		AddEnvVariable(X11ForwardSupport.EnvDisplay, display);
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		AddEnvVariable(IX11ForwardSupport.EnvDisplay, display);
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
 	protected internal virtual bool IsValidXauth(string auth) {

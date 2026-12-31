@@ -21,22 +21,22 @@ namespace SshdSharp.Certificate;
 using Sharpen;
 using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactory = SshdSharp.Common.Signature.ISignatureFactory;
 using JceRandom = SshdSharp.Common.Random.JceRandom;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using OpenSshCertificateImpl = SshdSharp.Common.Config.Keys.OpenSshCertificateImpl;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Holds all the data necessary to create a signed OpenSSH Certificate</summary>
 public class OpenSshCertificateBuilder {
 	// given a supported key type, map to the concrete OpenSSH Certificate type
-	[Sharpen.JavaName("SIGNATURE_ALGORITHM_MAP")] protected internal static readonly Map<string, string> SignatureAlgorithmMap = MapEntryUtils.MapBuilder.Builder<string, string>().Put(KeyPairProvider.SshRsa, KeyPairProvider.SshRsaCert).Put(KeyPairProvider.SshEd25519, KeyPairProvider.SshEd25519Cert).Put(KeyPairProvider.EcdsaSha2Nistp256, KeyPairProvider.SshEcdsaSha2Nistp256Cert).Put(KeyPairProvider.EcdsaSha2Nistp384, KeyPairProvider.SshEcdsaSha2Nistp384Cert).Put(KeyPairProvider.EcdsaSha2Nistp521, KeyPairProvider.SshEcdsaSha2Nistp521Cert).Build();
+	[Sharpen.JavaName("SIGNATURE_ALGORITHM_MAP")] protected internal static readonly Map<string, string> SignatureAlgorithmMap = MapEntryUtils.MapBuilder.Builder<string, string>().Put(IKeyPairProvider.SshRsa, IKeyPairProvider.SshRsaCert).Put(IKeyPairProvider.SshEd25519, IKeyPairProvider.SshEd25519Cert).Put(IKeyPairProvider.EcdsaSha2Nistp256, IKeyPairProvider.SshEcdsaSha2Nistp256Cert).Put(IKeyPairProvider.EcdsaSha2Nistp384, IKeyPairProvider.SshEcdsaSha2Nistp384Cert).Put(IKeyPairProvider.EcdsaSha2Nistp521, IKeyPairProvider.SshEcdsaSha2Nistp521Cert).Build();
 
-	protected internal readonly OpenSshCertificate.Type type;
+	protected internal readonly IOpenSshCertificate.Type type;
 
 	protected internal global::Sharpen.PublicKey publicKey;
 
@@ -51,23 +51,23 @@ public class OpenSshCertificateBuilder {
 	protected internal readonly Map<string, string> extensions = new HashMap<string, string>();
 
 	// match ssh-keygen behavior where the default would be forever
-	protected internal long validAfter = OpenSshCertificate.MinEpoch;
+	protected internal long validAfter = IOpenSshCertificate.MinEpoch;
 
 	// match ssh-keygen behavior where the default would be forever
-	protected internal long validBefore = OpenSshCertificate.Infinity;
+	protected internal long validBefore = IOpenSshCertificate.Infinity;
 
 	protected internal byte[] nonce;
 
-	protected internal OpenSshCertificateBuilder(OpenSshCertificate.Type type) {
+	protected internal OpenSshCertificateBuilder(IOpenSshCertificate.Type type) {
 		this.type = type;
 	}
 
 	public static OpenSshCertificateBuilder UserCertificate() {
-		return new OpenSshCertificateBuilder(OpenSshCertificate.Type.User);
+		return new OpenSshCertificateBuilder(IOpenSshCertificate.Type.User);
 	}
 
 	public static OpenSshCertificateBuilder HostCertificate() {
-		return new OpenSshCertificateBuilder(OpenSshCertificate.Type.Host);
+		return new OpenSshCertificateBuilder(IOpenSshCertificate.Type.Host);
 	}
 
 	public virtual OpenSshCertificateBuilder PublicKey(global::Sharpen.PublicKey publicKey) {
@@ -96,9 +96,9 @@ public class OpenSshCertificateBuilder {
 		return this;
 	}
 
-	public virtual OpenSshCertificateBuilder CriticalOptions(List<OpenSshCertificate.CertificateOption> criticalOptions) {
+	public virtual OpenSshCertificateBuilder CriticalOptions(List<IOpenSshCertificate.CertificateOption> criticalOptions) {
 		this.criticalOptions.Clear();
-		foreach (OpenSshCertificate.CertificateOption option in criticalOptions) {
+		foreach (IOpenSshCertificate.CertificateOption option in criticalOptions) {
 			string key = ValidateUtils.CheckNotNullAndNotEmpty(option.Name, "Critical option name must be set");
 			string value = option.Data;
 			string prev = this.criticalOptions.Put(key, value == null ? "" : value);
@@ -124,9 +124,9 @@ public class OpenSshCertificateBuilder {
 		return this;
 	}
 
-	public virtual OpenSshCertificateBuilder Extensions(List<OpenSshCertificate.CertificateOption> extensions) {
+	public virtual OpenSshCertificateBuilder Extensions(List<IOpenSshCertificate.CertificateOption> extensions) {
 		this.extensions.Clear();
-		foreach (OpenSshCertificate.CertificateOption option in extensions) {
+		foreach (IOpenSshCertificate.CertificateOption option in extensions) {
 			string key = ValidateUtils.CheckNotNullAndNotEmpty(option.Name, "Extension name must be set");
 			string value = option.Data;
 			string prev = this.extensions.Put(key, value == null ? "" : value);
@@ -156,12 +156,12 @@ public class OpenSshCertificateBuilder {
 		return this;
 	}
 
-	/// <summary>If null, uses <see cref="OpenSshCertificate.MinEpoch"/></summary>
+	/// <summary>If null, uses <see cref="IOpenSshCertificate.MinEpoch"/></summary>
 	/// <param name="validAfter"><c>Instant</c> to use for validBefore</param>
 	/// <returns>Self reference</returns>
 	public virtual OpenSshCertificateBuilder ValidAfter(Instant validAfter) {
 		if (validAfter == null) {
-			return ValidAfter(OpenSshCertificate.MinEpoch);
+			return ValidAfter(IOpenSshCertificate.MinEpoch);
 		}
 		else if (Instant.EPOCH.CompareTo(validAfter) <= 0) {
 			return ValidAfter(validAfter.GetEpochSecond());
@@ -174,12 +174,12 @@ public class OpenSshCertificateBuilder {
 		return this;
 	}
 
-	/// <summary>If null, uses <see cref="OpenSshCertificate.Infinity"/></summary>
+	/// <summary>If null, uses <see cref="IOpenSshCertificate.Infinity"/></summary>
 	/// <param name="validBefore"><c>Instant</c> to use for validBefore</param>
 	/// <returns>Self reference</returns>
 	public virtual OpenSshCertificateBuilder ValidBefore(Instant validBefore) {
 		if (validBefore == null) {
-			return ValidBefore(OpenSshCertificate.Infinity);
+			return ValidBefore(IOpenSshCertificate.Infinity);
 		}
 		else if (Instant.EPOCH.CompareTo(validBefore) <= 0) {
 			return ValidBefore(validBefore.GetEpochSecond());
@@ -210,7 +210,7 @@ public class OpenSshCertificateBuilder {
 	/// <param name="caKeypair">CA key used to sign</param>
 	/// <returns>the signed certificate</returns>
 	/// <exception cref="System.Exception">if an error occurred</exception>
-	public virtual OpenSshCertificate Sign(KeyPair caKeypair) {
+	public virtual IOpenSshCertificate Sign(KeyPair caKeypair) {
 		return Sign(caKeypair, null);
 	}
 
@@ -224,7 +224,7 @@ public class OpenSshCertificateBuilder {
 	/// <param name="signatureAlgorithm">to use; if <c>null</c> automatically chosen based on the CA key type</param>
 	/// <returns>the signed certificate</returns>
 	/// <exception cref="System.Exception">if an error occurred</exception>
-	public virtual OpenSshCertificate Sign(KeyPair caKeypair, string signatureAlgorithm) {
+	public virtual IOpenSshCertificate Sign(KeyPair caKeypair, string signatureAlgorithm) {
 		Validate();
 		string publicKeyType = KeyUtils.GetKeyType(publicKey);
 		string certType = SignatureAlgorithmMap.Get(publicKeyType);
@@ -260,17 +260,17 @@ public class OpenSshCertificateBuilder {
 			cert.SetNonce(tempNonce);
 		}
 		string algo = KeyUtils.GetKeyType(caKeypair.GetPublic());
-		global::SshdSharp.Common.NamedFactory<Signature> factory;
+		global::SshdSharp.Common.INamedFactory<ISignature> factory;
 		if (signatureAlgorithm != null) {
 			ValidateUtils.CheckTrue(KeyUtils.GetAllEquivalentKeyTypes(algo).Contains(signatureAlgorithm), "Invalid CA signature algorithm %s for CA key type %s", signatureAlgorithm, algo);
 			algo = signatureAlgorithm;
 			factory = BuiltinSignatures.FromFactoryName(algo);
 		}
 		else {
-			factory = SignatureFactory.ResolveSignatureFactory(algo, global::SshdSharp.Common.BaseBuilder.DefaultSignaturePreference);
+			factory = ISignatureFactory.ResolveSignatureFactory(algo, global::SshdSharp.Common.BaseBuilder.DefaultSignaturePreference);
 		}
-		Signature signer = factory == null ? null : factory.Create();
-		ValidateUtils.CheckNotNull<Signature>(signer, "No signer could be located for signature algorithm=%s", algo);
+		ISignature signer = factory == null ? null : factory.Create();
+		ValidateUtils.CheckNotNull<ISignature>(signer, "No signer could be located for signature algorithm=%s", algo);
 		ByteArrayBuffer toBeSignedBuf = new ByteArrayBuffer();
 		toBeSignedBuf.PutRawPublicKey(cert);
 		byte[] toSign = toBeSignedBuf.CompactData;

@@ -22,7 +22,8 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
 /// <summary>Interface used to compress the stream of data between the SSH server and clients.</summary>
-public interface Compression : CompressionInformation {
+[Sharpen.JavaName("Compression")]
+public interface ICompression : ICompressionInformation {
 	/// <summary>Enum identifying if this object will be used to compress or uncompress data.</summary>
 	public class Type : Sharpen.Enum {
 		public static readonly Type Inflater = (Type)new Type().Init("Inflater", 0);
@@ -47,7 +48,7 @@ public interface Compression : CompressionInformation {
 	/// </summary>
 	/// <param name="type">compression type</param>
 	/// <param name="level">compression level</param>
-	void Init(Compression.Type type, int level);
+	void Init(ICompression.Type type, int level);
 
 	/// <summary>Compress the given buffer in place.</summary>
 	/// <param name="buffer">the buffer containing the data to compress</param>

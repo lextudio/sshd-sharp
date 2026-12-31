@@ -23,16 +23,16 @@ using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using IoInputStream = SshdSharp.Common.Io.IoInputStream;
-using IoReadFuture = SshdSharp.Common.Io.IoReadFuture;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using IIoInputStream = SshdSharp.Common.Io.IIoInputStream;
+using IIoReadFuture = SshdSharp.Common.Io.IIoReadFuture;
+using IReadable = SshdSharp.Common.Util.IReadable;
+using ISession = SshdSharp.Common.Session.ISession;
 using ReadPendingException = SshdSharp.Common.Io.ReadPendingException;
-using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Session = SshdSharp.Common.Session.Session;
 
-public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, ChannelHolder {
-	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
+public class ChannelAsyncInputStream : AbstractCloseable, IIoInputStream, IChannelHolder {
+	private readonly IChannel channelInstance;
 
 	private readonly Buffer buffer = new ByteArrayBuffer();
 
@@ -40,21 +40,21 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 
 	private ChannelAsyncInputStream.IoReadFutureImpl pending;
 
-	public ChannelAsyncInputStream(global::SshdSharp.Common.Channel.Channel channel) {
-		this.channelInstance = Objects.RequireNonNull<global::SshdSharp.Common.Channel.Channel>(channel, "No channel");
+	public ChannelAsyncInputStream(IChannel channel) {
+		this.channelInstance = Objects.RequireNonNull<IChannel>(channel, "No channel");
 		this.readFutureId = ToString();
 	}
 
-	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
+	public virtual IChannel Channel => channelInstance;
 
-	public virtual void Write(Readable src) {
+	public virtual void Write(IReadable src) {
 		lock (buffer) {
 			buffer.PutBuffer(src);
 		}
 		DoRead(true);
 	}
 
-	public virtual IoReadFuture Read(Buffer buf) {
+	public virtual IIoReadFuture Read(Buffer buf) {
 		ChannelAsyncInputStream.IoReadFutureImpl future = new ChannelAsyncInputStream.IoReadFutureImpl(readFutureId, buf);
 		if (IsClosing) {
 			lock (buffer) {
@@ -95,9 +95,9 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 		base.PreClose();
 	}
 
-	protected internal override CloseFuture DoCloseGracefully() {
+	protected internal override ICloseFuture DoCloseGracefully() {
 		lock (buffer) {
-			return Builder().When<IoReadFuture>(pending).Build().Close(false);
+			return Builder().When<IIoReadFuture>(pending).Build().Close(false);
 		}
 	}
 
@@ -128,13 +128,13 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 			}
 		}
 		if (nbRead > 0) {
-			global::SshdSharp.Common.Channel.Channel channel = Channel;
+			IChannel channel = Channel;
 			try {
 				LocalWindow wLocal = channel.LocalWindow;
 				wLocal.Release(nbRead);
 			}
 			catch (System.IO.IOException e) {
-				Session session = channel.Session;
+				ISession session = channel.Session;
 				session.ExceptionCaught(e);
 			}
 			future.Value = nbRead;
@@ -145,7 +145,7 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 		return this.GetType().GetSimpleName() + "[" + Channel + "]";
 	}
 
-	public class IoReadFutureImpl : global::SshdSharp.Common.Future.DefaultVerifiableSshFuture<IoReadFuture>, IoReadFuture {
+	public class IoReadFutureImpl : global::SshdSharp.Common.Future.DefaultVerifiableSshFuture<IIoReadFuture>, IIoReadFuture {
 		internal readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 
 		public IoReadFutureImpl(object id, global::SshdSharp.Common.Util.Buffer.Buffer buffer) : base(id, null) {
@@ -154,7 +154,7 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 
 		public virtual global::SshdSharp.Common.Util.Buffer.Buffer Buffer => IsDone ? buffer : null;
 
-		public override IoReadFuture Verify(long timeoutMillis, params CancelOption[] options) {
+		public override IIoReadFuture Verify(long timeoutMillis, params CancelOption[] options) {
 			long startTime = JavaSystem.NanoTime();
 			object result = VerifyResult<object>(typeof(object), timeoutMillis, options);
 			long endTime = JavaSystem.NanoTime();

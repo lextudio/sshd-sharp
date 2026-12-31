@@ -20,10 +20,10 @@ namespace SshdSharp.Server.Auth.Hostbased;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 
-public class StaticHostBasedAuthenticator : AbstractLoggingBean, HostBasedAuthenticator {
+public class StaticHostBasedAuthenticator : AbstractLoggingBean, IHostBasedAuthenticator {
 	private readonly bool acceptance;
 
 	public StaticHostBasedAuthenticator(bool acceptance) {
@@ -32,7 +32,7 @@ public class StaticHostBasedAuthenticator : AbstractLoggingBean, HostBasedAuthen
 
 	public bool IsAccepted => acceptance;
 
-	public bool Authenticate(ServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
+	public bool Authenticate(IServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
 		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(session, username, clientHostKey, clientHostName, clientUsername, certificates);
@@ -43,12 +43,12 @@ public class StaticHostBasedAuthenticator : AbstractLoggingBean, HostBasedAuthen
 		return accepted;
 	}
 
-	protected internal virtual void HandleAcceptance(ServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
+	protected internal virtual void HandleAcceptance(IServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
 		// accepting without really checking is dangerous, thus the warning
 		log.Warn("authenticate({}[{}]: accepted without checking {}@{} key={} fingerprint={}", username, session, clientUsername, clientHostName, KeyUtils.GetKeyType(clientHostKey), KeyUtils.GetFingerPrint(clientHostKey));
 	}
 
-	protected internal virtual void HandleRejection(ServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
+	protected internal virtual void HandleRejection(IServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("authenticate({}[{}]: rejected {}@{} key={} fingerprint={}", username, session, clientUsername, clientHostName, KeyUtils.GetKeyType(clientHostKey), KeyUtils.GetFingerPrint(clientHostKey));
 		}

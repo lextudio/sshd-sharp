@@ -19,22 +19,23 @@
 namespace SshdSharp.Common.Future;
 
 using Sharpen;
-using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
+using ISshdEventListener = SshdSharp.Common.Util.ISshdEventListener;
 
 /// <summary>
-/// Something interested in being notified when the completion of an asynchronous SSH operation : <see cref="SshFuture{T}"/>.
+/// Something interested in being notified when the completion of an asynchronous SSH operation : <see cref="ISshFuture{T}"/>.
 /// </summary>
 /// <typeparam name="T">type of future</typeparam>
-public interface SshFutureListener<T> : SshdEventListener where T : SshFuture<T> {
+[Sharpen.JavaName("SshFutureListener")]
+public interface ISshFutureListener<T> : ISshdEventListener where T : ISshFuture<T> {
 	/// <summary>
-	/// Invoked when the operation associated with the <see cref="SshFuture{T}"/> has been completed even if you add the listener
+	/// Invoked when the operation associated with the <see cref="ISshFuture{T}"/> has been completed even if you add the listener
 	/// after the completion.
 	/// </summary>
-	/// <param name="future">The source <see cref="SshFuture{T}"/> which called this callback.</param>
+	/// <param name="future">The source <see cref="ISshFuture{T}"/> which called this callback.</param>
 	void OperationComplete(T future);
 }
 
-public sealed class SshFutureListenerLambda<T>(System.Action<T> body) : SshFutureListener<T> where T : SshFuture<T> {
+public sealed class SshFutureListenerLambda<T>(System.Action<T> body) : ISshFutureListener<T> where T : ISshFuture<T> {
 	public void OperationComplete(T a0) {
 		body(a0);
 	}

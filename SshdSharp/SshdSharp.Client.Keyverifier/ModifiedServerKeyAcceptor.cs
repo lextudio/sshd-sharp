@@ -19,23 +19,24 @@
 namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 
-public interface ModifiedServerKeyAcceptor {
+[Sharpen.JavaName("ModifiedServerKeyAcceptor")]
+public interface IModifiedServerKeyAcceptor {
 	/// <summary>Invoked when a matching known host key was found but it does not match the presented one.</summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="entry">Any original <see cref="KnownHostEntry"/> whose key did not match</param>
 	/// <param name="expected">Any expected server <c>PublicKey</c></param>
 	/// <param name="actual">The presented server <c>PublicKey</c></param>
 	/// <returns><c>true</c> if accept the server key anyway</returns>
 	/// <exception cref="System.Exception">if cannot process the request - equivalent to <c>false</c> return value</exception>
-	bool AcceptModifiedServerKey(ClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, PublicKey expected, PublicKey actual);
+	bool AcceptModifiedServerKey(IClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, PublicKey expected, PublicKey actual);
 }
 
-public sealed class ModifiedServerKeyAcceptorLambda(System.Func<ClientSession, SocketAddress, KnownHostEntry, PublicKey, PublicKey, bool> body) : ModifiedServerKeyAcceptor {
-	public bool AcceptModifiedServerKey(ClientSession a0, SocketAddress a1, KnownHostEntry a2, PublicKey a3, PublicKey a4) {
+public sealed class ModifiedServerKeyAcceptorLambda(System.Func<IClientSession, SocketAddress, KnownHostEntry, PublicKey, PublicKey, bool> body) : IModifiedServerKeyAcceptor {
+	public bool AcceptModifiedServerKey(IClientSession a0, SocketAddress a1, KnownHostEntry a2, PublicKey a3, PublicKey a4) {
 		return body(a0, a1, a2, a3, a4);
 	}
 }

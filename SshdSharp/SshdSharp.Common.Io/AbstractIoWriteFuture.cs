@@ -22,11 +22,11 @@ using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-public abstract class AbstractIoWriteFuture : global::SshdSharp.Common.Future.DefaultVerifiableSshFuture<IoWriteFuture>, IoWriteFuture {
+public abstract class AbstractIoWriteFuture : global::SshdSharp.Common.Future.DefaultVerifiableSshFuture<IIoWriteFuture>, IIoWriteFuture {
 	protected internal AbstractIoWriteFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public override IoWriteFuture Verify(long timeout, params CancelOption[] options) {
+	public override IIoWriteFuture Verify(long timeout, params CancelOption[] options) {
 		bool? result = VerifyResult<bool?>(typeof(bool), timeout);
 		if (!result.Value) {
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((a0_) => new SshException(a0_)), "Write failed signalled while wait %d msec.", timeout);
@@ -59,7 +59,7 @@ public abstract class AbstractIoWriteFuture : global::SshdSharp.Common.Future.De
 
 	}
 
-	public static IoWriteFuture Fulfilled(object id, object value) {
+	public static IIoWriteFuture Fulfilled(object id, object value) {
 		AbstractIoWriteFuture result = new AbstractIoWriteFuture_1(id, null);
 		result.Value = Objects.RequireNonNull<object>(value);
 		return result;

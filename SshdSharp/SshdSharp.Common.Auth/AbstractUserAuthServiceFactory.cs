@@ -20,12 +20,12 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using Service = SshdSharp.Common.Service;
-using ServiceFactory = SshdSharp.Common.ServiceFactory;
-using Session = SshdSharp.Common.Session.Session;
+using IService = SshdSharp.Common.IService;
+using IServiceFactory = SshdSharp.Common.IServiceFactory;
+using ISession = SshdSharp.Common.Session.ISession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractUserAuthServiceFactory : AbstractLoggingBean, ServiceFactory {
+public abstract class AbstractUserAuthServiceFactory : AbstractLoggingBean, IServiceFactory {
 	[Sharpen.JavaName("DEFAULT_NAME")] public const string DefaultName = "ssh-userauth";
 
 	private readonly string name;
@@ -39,5 +39,5 @@ public abstract class AbstractUserAuthServiceFactory : AbstractLoggingBean, Serv
 
 	public string Name => name;
 
-	public abstract Service Create(Session a0);
+	public abstract IService Create(ISession a0);
 }

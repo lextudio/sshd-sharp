@@ -22,15 +22,16 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-public interface PortForwardingInformationProvider {
+[Sharpen.JavaName("PortForwardingInformationProvider")]
+public interface IPortForwardingInformationProvider {
 	/// <summary>A <c>List</c> snapshot of the currently started local port forward bindings</summary>
 	/// <value>A <c>List</c> snapshot of the currently started local port forward bindings</value>
 	List<SshdSocketAddress> StartedLocalPortForwards { get; }
 
 	/// <param name="port">The port number</param>
 	/// <returns>The local bound <see cref="SshdSocketAddress"/>-es for the port</returns>
-	/// <seealso cref="PortForwardingInformationProvider.IsLocalPortForwardingStartedForPort"/>
-	/// <seealso cref="PortForwardingInformationProvider.StartedLocalPortForwards"/>
+	/// <seealso cref="IPortForwardingInformationProvider.IsLocalPortForwardingStartedForPort"/>
+	/// <seealso cref="IPortForwardingInformationProvider.StartedLocalPortForwards"/>
 	List<SshdSocketAddress> GetBoundLocalPortForwards(int port);
 
 	/// <summary>
@@ -46,7 +47,7 @@ public interface PortForwardingInformationProvider {
 	/// <summary>Test if local port forwarding is started</summary>
 	/// <param name="port">The local port</param>
 	/// <returns><c>true</c> if local port forwarding is started</returns>
-	/// <seealso cref="PortForwardingInformationProvider.GetBoundLocalPortForwards"/>
+	/// <seealso cref="IPortForwardingInformationProvider.GetBoundLocalPortForwards"/>
 	bool IsLocalPortForwardingStartedForPort(int port) {
 		return GenericUtils.IsNotEmpty(GetBoundLocalPortForwards(port));
 	}
@@ -57,8 +58,8 @@ public interface PortForwardingInformationProvider {
 
 	/// <param name="port">The port number</param>
 	/// <returns>The remote bound <see cref="SshdSocketAddress"/> for the port - <c>null</c> if none bound</returns>
-	/// <seealso cref="PortForwardingInformationProvider.IsRemotePortForwardingStartedForPort"/>
-	/// <seealso cref="PortForwardingInformationProvider.StartedRemotePortForwards"/>
+	/// <seealso cref="IPortForwardingInformationProvider.IsRemotePortForwardingStartedForPort"/>
+	/// <seealso cref="IPortForwardingInformationProvider.StartedRemotePortForwards"/>
 	SshdSocketAddress GetBoundRemotePortForward(int port);
 
 	/// <summary>
@@ -74,7 +75,7 @@ public interface PortForwardingInformationProvider {
 	/// <summary>Test if remote port forwarding is started</summary>
 	/// <param name="port">The remote port</param>
 	/// <returns><c>true</c> if remote port forwarding is started</returns>
-	/// <seealso cref="PortForwardingInformationProvider.GetBoundRemotePortForward"/>
+	/// <seealso cref="IPortForwardingInformationProvider.GetBoundRemotePortForward"/>
 	bool IsRemotePortForwardingStartedForPort(int port) {
 		return GetBoundRemotePortForward(port) != null;
 	}

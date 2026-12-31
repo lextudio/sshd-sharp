@@ -19,25 +19,25 @@
 namespace SshdSharp.Common.Random;
 
 using Sharpen;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 
 /// <summary>
 /// A random factory wrapper that uses a single random instance. The underlying random instance has to be thread safe.
 /// </summary>
-public class SingletonRandomFactory : AbstractRandom, RandomFactory {
-	private readonly global::SshdSharp.Common.NamedFactory<Random> factory;
+public class SingletonRandomFactory : AbstractRandom, IRandomFactory {
+	private readonly global::SshdSharp.Common.INamedFactory<IRandom> factory;
 
-	private readonly Random random;
+	private readonly IRandom random;
 
-	public SingletonRandomFactory(global::SshdSharp.Common.NamedFactory<Random> factory) {
-		this.factory = Objects.RequireNonNull<global::SshdSharp.Common.NamedFactory<Random>>(factory, "No factory");
-		this.random = Objects.RequireNonNull<Random>(factory.Create(), "No random instance created");
+	public SingletonRandomFactory(global::SshdSharp.Common.INamedFactory<IRandom> factory) {
+		this.factory = Objects.RequireNonNull<global::SshdSharp.Common.INamedFactory<IRandom>>(factory, "No factory");
+		this.random = Objects.RequireNonNull<IRandom>(factory.Create(), "No random instance created");
 	}
 
 	public virtual bool IsSupported {
 		get {
-			if (factory is OptionalFeature) {
-				return ((OptionalFeature)(object)factory).IsSupported;
+			if (factory is IOptionalFeature) {
+				return ((IOptionalFeature)(object)factory).IsSupported;
 			}
 			else {
 				return true;
@@ -49,13 +49,13 @@ public class SingletonRandomFactory : AbstractRandom, RandomFactory {
 		random.Fill(bytes, start, len);
 	}
 
-	public override int DoRandom(int max) {
-		return random.DoRandom(max);
+	public override int Random(int max) {
+		return random.Random(max);
 	}
 
 	public override string Name => factory.Name;
 
-	public virtual Random Create() {
+	public virtual IRandom Create() {
 		return this;
 	}
 }

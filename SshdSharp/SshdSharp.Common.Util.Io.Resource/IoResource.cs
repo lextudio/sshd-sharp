@@ -19,10 +19,11 @@
 namespace SshdSharp.Common.Util.Io.Resource;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <typeparam name="T">Type of resource</typeparam>
-public interface IoResource<out T> : NamedResource, ResourceStreamProvider {
+[Sharpen.JavaName("IoResource")]
+public interface IIoResource<out T> : INamedResource, IResourceStreamProvider {
 	/// <summary>The type of resource being represented</summary>
 	/// <value>The type of resource being represented</value>
 	System.Type ResourceType { get; }
@@ -32,7 +33,7 @@ public interface IoResource<out T> : NamedResource, ResourceStreamProvider {
 	T ResourceValue { get; }
 }
 
-public static class IoResource {
+public static class IIoResource {
 	/// <summary>Attempts to find the best wrapper for the resource</summary>
 	/// <param name="resource">The resource object - ignored if <c>null</c></param>
 	/// <returns>
@@ -40,7 +41,7 @@ public static class IoResource {
 	///                                       resource)
 	/// </returns>
 	/// <exception cref="System.NotSupportedException">if no match found</exception>
-	public static IoResource<object> ForResource(object resource) {
+	public static IIoResource<object> ForResource(object resource) {
 		if (resource == null) {
 			return null;
 		}

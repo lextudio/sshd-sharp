@@ -27,23 +27,24 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 /// </summary>
 /// <typeparam name="ARG">Argument type</typeparam>
 /// <typeparam name="RET">Return type</typeparam>
-public interface Invoker<ARG, RET> {
+[Sharpen.JavaName("Invoker")]
+public interface IInvoker<ARG, RET> {
 	RET Invoke(ARG arg);
 }
 
-public static class Invoker {
+public static class IInvoker {
 	/// <summary>
-	/// Wraps a bunch of <see cref="Invoker{ARG,RET}"/>-s that return no value into one that invokes them in the same order as
+	/// Wraps a bunch of <see cref="IInvoker{ARG,RET}"/>-s that return no value into one that invokes them in the same order as
 	/// they appear. Note: all invokers are used and any thrown exceptions are accumulated and
 	/// thrown as a single exception at the end of invoking all of them.
 	/// </summary>
 	/// <typeparam name="ARG">The argument type</typeparam>
 	/// <param name="invokers">The invokers to wrap - ignored if <c>null</c>/empty</param>
 	/// <returns>The wrapper</returns>
-	/// <seealso cref="Invoker.InvokeAll"/>
-	public static Invoker<ARG, object> WrapAll<ARG, T0_>(Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
+	/// <seealso cref="IInvoker.InvokeAll"/>
+	public static IInvoker<ARG, object> WrapAll<ARG, T0_>(Collection<T0_> invokers) where T0_ : class, IInvoker<ARG, object> {
 		return new InvokerLambda<ARG, object>((arg) => {
-			Invoker.InvokeAll(arg, invokers);
+			IInvoker.InvokeAll(arg, invokers);
 			return null;
 		});
 	}
@@ -53,10 +54,10 @@ public static class Invoker {
 	/// thrown at the end.
 	/// </summary>
 	/// <typeparam name="ARG">Argument type</typeparam>
-	/// <param name="arg">The argument to pass to the <see cref="Invoker{ARG,RET}.Invoke"/> method</param>
+	/// <param name="arg">The argument to pass to the <see cref="IInvoker{ARG,RET}.Invoke"/> method</param>
 	/// <param name="invokers">The invokers to scan - ignored if <c>null</c>/empty (also ignores <c>null</c> members)</param>
 	/// <remarks>Throws <c>Throwable</c> If invocation failed</remarks>
-	public static void InvokeAll<ARG, T0_>(ARG arg, Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
+	public static void InvokeAll<ARG, T0_>(ARG arg, Collection<T0_> invokers) where T0_ : class, IInvoker<ARG, object> {
 		if (GenericUtils.IsEmpty(invokers)) {
 			return;
 		}
@@ -78,16 +79,16 @@ public static class Invoker {
 	}
 
 	/// <summary>
-	/// Wraps a bunch of <see cref="Invoker{ARG,RET}"/>-s that return no value into one that invokes them in the same order as
+	/// Wraps a bunch of <see cref="IInvoker{ARG,RET}"/>-s that return no value into one that invokes them in the same order as
 	/// they appear. Note: stops when first invoker throws an exception (otherwise invokes all)
 	/// </summary>
 	/// <typeparam name="ARG">The argument type</typeparam>
 	/// <param name="invokers">The invokers to wrap - ignored if <c>null</c>/empty</param>
 	/// <returns>The wrapper</returns>
-	/// <seealso cref="Invoker.InvokeTillFirstFailure"/>
-	public static Invoker<ARG, object> WrapFirst<ARG, T0_>(Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
+	/// <seealso cref="IInvoker.InvokeTillFirstFailure"/>
+	public static IInvoker<ARG, object> WrapFirst<ARG, T0_>(Collection<T0_> invokers) where T0_ : class, IInvoker<ARG, object> {
 		return new InvokerLambda<ARG, object>((arg) => {
-			Map.Entry<Invoker<ARG, object>, System.Exception> result = Invoker.InvokeTillFirstFailure(arg, invokers);
+			Map.Entry<IInvoker<ARG, object>, System.Exception> result = IInvoker.InvokeTillFirstFailure(arg, invokers);
 			if (result != null) {
 				throw result.GetValue();
 			}
@@ -97,13 +98,13 @@ public static class Invoker {
 
 	/// <summary>Invokes all instances until 1st failure (if any)</summary>
 	/// <typeparam name="ARG">Argument type</typeparam>
-	/// <param name="arg">The argument to pass to the <see cref="Invoker{ARG,RET}.Invoke"/> method</param>
+	/// <param name="arg">The argument to pass to the <see cref="IInvoker{ARG,RET}.Invoke"/> method</param>
 	/// <param name="invokers">The invokers to scan - ignored if <c>null</c>/empty (also ignores <c>null</c> members)</param>
 	/// <returns>
 	/// A <c>SimpleImmutableEntry</c> representing the first failed invocation - <c>null</c> if
 	///                  all were successful (or none invoked).
 	/// </returns>
-	public static AbstractMap.SimpleImmutableEntry<Invoker<ARG, object>, System.Exception> InvokeTillFirstFailure<ARG, T0_>(ARG arg, Collection<T0_> invokers) where T0_ : class, Invoker<ARG, object> {
+	public static AbstractMap.SimpleImmutableEntry<IInvoker<ARG, object>, System.Exception> InvokeTillFirstFailure<ARG, T0_>(ARG arg, Collection<T0_> invokers) where T0_ : class, IInvoker<ARG, object> {
 		if (GenericUtils.IsEmpty(invokers)) {
 			return null;
 		}
@@ -115,14 +116,14 @@ public static class Invoker {
 				i.Invoke(arg);
 			}
 			catch (System.Exception t) {
-				return new AbstractMap.SimpleImmutableEntry<Invoker<ARG, object>, System.Exception>(i, t);
+				return new AbstractMap.SimpleImmutableEntry<IInvoker<ARG, object>, System.Exception>(i, t);
 			}
 		}
 		return null;
 	}
 }
 
-public sealed class InvokerLambda<ARG, RET>(System.Func<ARG, RET> body) : Invoker<ARG, RET> {
+public sealed class InvokerLambda<ARG, RET>(System.Func<ARG, RET> body) : IInvoker<ARG, RET> {
 	public RET Invoke(ARG a0) {
 		return body(a0);
 	}

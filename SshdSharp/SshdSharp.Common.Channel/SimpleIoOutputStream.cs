@@ -22,14 +22,14 @@ using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 
 /// <summary>
-/// An implementation of <see cref="IoOutputStream"/> using a synchronous <see cref="ChannelOutputStream"/>.
+/// An implementation of <see cref="IIoOutputStream"/> using a synchronous <see cref="ChannelOutputStream"/>.
 /// </summary>
-public class SimpleIoOutputStream : AbstractCloseable, IoOutputStream {
+public class SimpleIoOutputStream : AbstractCloseable, IIoOutputStream {
 	protected internal readonly ChannelOutputStream os;
 
 	public SimpleIoOutputStream(ChannelOutputStream os) {
@@ -41,7 +41,7 @@ public class SimpleIoOutputStream : AbstractCloseable, IoOutputStream {
 		base.DoCloseImmediately();
 	}
 
-	public virtual IoWriteFuture WriteBuffer(Buffer buffer) {
+	public virtual IIoWriteFuture WriteBuffer(Buffer buffer) {
 		os.Write(buffer.Array(), buffer.Rpos(), buffer.Available());
 		os.Flush();
 		SimpleIoOutputStream.DefaultIoWriteFuture f = new SimpleIoOutputStream.DefaultIoWriteFuture(this, null);

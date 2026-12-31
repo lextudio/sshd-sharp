@@ -20,14 +20,15 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface KeyIdentityProvider {
-	internal sealed class KeyIdentityProvider_1 : KeyIdentityProvider {
+[Sharpen.JavaName("KeyIdentityProvider")]
+public interface IKeyIdentityProvider {
+	internal sealed class KeyIdentityProvider_1 : IKeyIdentityProvider {
 		internal KeyIdentityProvider_1() {
 		}
 
-		public Iterable<KeyPair> LoadKeys(SessionContext session) {
+		public Iterable<KeyPair> LoadKeys(ISessionContext session) {
 			return Collections.EmptyList<KeyPair>();
 		}
 
@@ -37,79 +38,79 @@ public interface KeyIdentityProvider {
 	}
 
 	/// <summary>
-	/// An &quot;empty&quot; implementation of <see cref="KeyIdentityProvider"/> that returns an empty group of key pairs
+	/// An &quot;empty&quot; implementation of <see cref="IKeyIdentityProvider"/> that returns an empty group of key pairs
 	/// </summary>
-	[Sharpen.JavaName("EMPTY_KEYS_PROVIDER")] public static readonly KeyIdentityProvider EmptyKeysProvider = new KeyIdentityProvider_1();
+	[Sharpen.JavaName("EMPTY_KEYS_PROVIDER")] public static readonly IKeyIdentityProvider EmptyKeysProvider = new KeyIdentityProvider_1();
 
 	/// <summary>Load available keys.</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
 	/// <returns>an <c>Iterable</c> instance of available keys - ignored if <c>null</c></returns>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	Iterable<KeyPair> LoadKeys(SessionContext session);
+	Iterable<KeyPair> LoadKeys(ISessionContext session);
 
-	/// <param name="provider">The <see cref="KeyIdentityProvider"/> instance to verify</param>
+	/// <param name="provider">The <see cref="IKeyIdentityProvider"/> instance to verify</param>
 	/// <returns>
-	/// <c>true</c> if instance is <c>null</c> or the <see cref="KeyIdentityProvider.EmptyKeysProvider"/>
+	/// <c>true</c> if instance is <c>null</c> or the <see cref="IKeyIdentityProvider.EmptyKeysProvider"/>
 	/// </returns>
-	public static bool IsEmpty(KeyIdentityProvider provider) {
-		return (provider == null) || global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<KeyIdentityProvider>(provider, KeyIdentityProvider.EmptyKeysProvider);
+	public static bool IsEmpty(IKeyIdentityProvider provider) {
+		return (provider == null) || global::SshdSharp.Common.Util.Functors.IUnaryEquator.IsSameReference<IKeyIdentityProvider>(provider, IKeyIdentityProvider.EmptyKeysProvider);
 	}
 
 	/// <summary>
-	/// Creates a &quot;unified&quot; <see cref="KeyIdentityProvider"/> out of 2 possible ones as follows:
+	/// Creates a &quot;unified&quot; <see cref="IKeyIdentityProvider"/> out of 2 possible ones as follows:
 	/// </summary>
 	/// <param name="identities">The registered key pair identities</param>
 	/// <param name="keys">The extra available key pairs</param>
 	/// <returns>The resolved provider</returns>
-	/// <seealso cref="KeyIdentityProvider.MultiProvider"/>
+	/// <seealso cref="IKeyIdentityProvider.MultiProvider"/>
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item><description>If both are <c>null</c> then return <c>null</c>.</description></item>
-	/// <item><description>If either one is <c>null</c>/<see cref="KeyIdentityProvider.EmptyKeysProvider">empty</see> then use the non-<c>null</c> one.</description></item>
+	/// <item><description>If either one is <c>null</c>/<see cref="IKeyIdentityProvider.EmptyKeysProvider">empty</see> then use the non-<c>null</c> one.</description></item>
 	/// <item><description>If both are the same instance then use the instance.
 	/// </description></item><item><description>Otherwise, returns a wrapper that groups both providers.</description></item>
 	/// </list>
 	/// </remarks>
-	public static KeyIdentityProvider ResolveKeyIdentityProvider(KeyIdentityProvider identities, KeyIdentityProvider keys) {
-		if (KeyIdentityProvider.IsEmpty(keys) || global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<KeyIdentityProvider>(identities, keys)) {
+	public static IKeyIdentityProvider ResolveKeyIdentityProvider(IKeyIdentityProvider identities, IKeyIdentityProvider keys) {
+		if (IKeyIdentityProvider.IsEmpty(keys) || global::SshdSharp.Common.Util.Functors.IUnaryEquator.IsSameReference<IKeyIdentityProvider>(identities, keys)) {
 			// Prefer EMPTY over null
 			return (identities == null) ? keys : identities;
 		}
-		else if (KeyIdentityProvider.IsEmpty(identities)) {
+		else if (IKeyIdentityProvider.IsEmpty(identities)) {
 			return keys;
 		}
 		else {
-			return KeyIdentityProvider.MultiProvider(identities, keys);
+			return IKeyIdentityProvider.MultiProvider(identities, keys);
 		}
 	}
 
-	/// <summary>Wraps a group of <see cref="KeyIdentityProvider"/> into a single one</summary>
+	/// <summary>Wraps a group of <see cref="IKeyIdentityProvider"/> into a single one</summary>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EmptyKeysProvider"/>)
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="IKeyIdentityProvider.EmptyKeysProvider"/>)
 	/// </param>
 	/// <returns>The wrapping provider</returns>
-	/// <seealso cref="KeyIdentityProvider.MultiProvider"/>
-	public static KeyIdentityProvider MultiProvider(params KeyIdentityProvider[] providers) {
-		return KeyIdentityProvider.MultiProvider(GenericUtils.AsList<KeyIdentityProvider>(providers));
+	/// <seealso cref="IKeyIdentityProvider.MultiProvider"/>
+	public static IKeyIdentityProvider MultiProvider(params IKeyIdentityProvider[] providers) {
+		return IKeyIdentityProvider.MultiProvider(GenericUtils.AsList<IKeyIdentityProvider>(providers));
 	}
 
-	/// <summary>Wraps a group of <see cref="KeyIdentityProvider"/> into a single one</summary>
+	/// <summary>Wraps a group of <see cref="IKeyIdentityProvider"/> into a single one</summary>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EmptyKeysProvider"/>)
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="IKeyIdentityProvider.EmptyKeysProvider"/>)
 	/// </param>
 	/// <returns>The wrapping provider</returns>
 	/// <seealso cref="MultiKeyIdentityProvider"/>
-	public static KeyIdentityProvider MultiProvider(Collection<KeyIdentityProvider> providers) {
+	public static IKeyIdentityProvider MultiProvider(Collection<IKeyIdentityProvider> providers) {
 		int numProviders = GenericUtils.Size(providers);
 		if (numProviders <= 0) {
-			return KeyIdentityProvider.EmptyKeysProvider;
+			return IKeyIdentityProvider.EmptyKeysProvider;
 		}
 		else if (numProviders == 1) {
-			return GenericUtils.Head<KeyIdentityProvider>(providers);
+			return GenericUtils.Head<IKeyIdentityProvider>(providers);
 		}
 		else {
 			return new MultiKeyIdentityProvider(providers);
@@ -117,7 +118,7 @@ public interface KeyIdentityProvider {
 	}
 
 	internal sealed class Iterable_2 : Iterable<KeyPair> {
-		internal Iterable_2(SessionContext val_session, Collection<KeyIdentityProvider> val_providers) {
+		internal Iterable_2(ISessionContext val_session, Collection<IKeyIdentityProvider> val_providers) {
 			this.val_session = val_session;
 			this.val_providers = val_providers;
 		}
@@ -130,16 +131,16 @@ public interface KeyIdentityProvider {
 			return (typeof(Iterable<object>)).GetSimpleName() + "[of(providers)]";
 		}
 
-		internal readonly SessionContext val_session;
+		internal readonly ISessionContext val_session;
 
-		internal readonly Collection<KeyIdentityProvider> val_providers;
+		internal readonly Collection<IKeyIdentityProvider> val_providers;
 	}
 
 	/// <summary>
-	/// Wraps a group of <see cref="KeyIdentityProvider"/> into an <c>Iterable</c> of <c>KeyPair</c>s
+	/// Wraps a group of <see cref="IKeyIdentityProvider"/> into an <c>Iterable</c> of <c>KeyPair</c>s
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="providers">
@@ -147,13 +148,13 @@ public interface KeyIdentityProvider {
 	///                   instance)
 	/// </param>
 	/// <returns>The wrapping iterable</returns>
-	public static Iterable<KeyPair> IterableOf(SessionContext session, Collection<KeyIdentityProvider> providers) {
+	public static Iterable<KeyPair> IterableOf(ISessionContext session, Collection<IKeyIdentityProvider> providers) {
 		int numProviders = GenericUtils.Size(providers);
 		if (numProviders <= 0) {
 			return Collections.EmptyList<KeyPair>();
 		}
 		else if (numProviders == 1) {
-			KeyIdentityProvider p = GenericUtils.Head<KeyIdentityProvider>(providers);
+			IKeyIdentityProvider p = GenericUtils.Head<IKeyIdentityProvider>(providers);
 			try {
 				return p.LoadKeys(session);
 			}
@@ -169,23 +170,23 @@ public interface KeyIdentityProvider {
 		}
 	}
 
-	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="KeyIdentityProvider"/></summary>
+	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="IKeyIdentityProvider"/></summary>
 	/// <param name="pairs">
-	/// The key pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EmptyKeysProvider"/>).
+	/// The key pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="IKeyIdentityProvider.EmptyKeysProvider"/>).
 	/// </param>
 	/// <returns>The provider wrapper</returns>
-	public static KeyIdentityProvider WrapKeyPairs(params KeyPair[] pairs) {
-		return KeyIdentityProvider.WrapKeyPairs(GenericUtils.AsList<KeyPair>(pairs));
+	public static IKeyIdentityProvider WrapKeyPairs(params KeyPair[] pairs) {
+		return IKeyIdentityProvider.WrapKeyPairs(GenericUtils.AsList<KeyPair>(pairs));
 	}
 
-	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="KeyIdentityProvider"/></summary>
+	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="IKeyIdentityProvider"/></summary>
 	/// <param name="pairs">
 	/// The key pairs <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
-	///               <see cref="KeyIdentityProvider.EmptyKeysProvider"/>).
+	///               <see cref="IKeyIdentityProvider.EmptyKeysProvider"/>).
 	/// </param>
 	/// <returns>The provider wrapper</returns>
-	public static KeyIdentityProvider WrapKeyPairs(Iterable<KeyPair> pairs) {
-		return (pairs == null) ? KeyIdentityProvider.EmptyKeysProvider : new KeyIdentityProviderLambda((session) => pairs);
+	public static IKeyIdentityProvider WrapKeyPairs(Iterable<KeyPair> pairs) {
+		return (pairs == null) ? IKeyIdentityProvider.EmptyKeysProvider : new KeyIdentityProviderLambda((session) => pairs);
 	}
 
 	/// <summary>Attempts to find the first non-<c>null</c> <c>KeyPair</c></summary>
@@ -205,8 +206,8 @@ public interface KeyIdentityProvider {
 	}
 }
 
-public sealed class KeyIdentityProviderLambda(System.Func<SessionContext, Iterable<KeyPair>> body) : KeyIdentityProvider {
-	public Iterable<KeyPair> LoadKeys(SessionContext a0) {
+public sealed class KeyIdentityProviderLambda(System.Func<ISessionContext, Iterable<KeyPair>> body) : IKeyIdentityProvider {
+	public Iterable<KeyPair> LoadKeys(ISessionContext a0) {
 		return body(a0);
 	}
 }

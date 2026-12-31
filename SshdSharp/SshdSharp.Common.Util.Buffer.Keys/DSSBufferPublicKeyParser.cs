@@ -20,14 +20,14 @@ namespace SshdSharp.Common.Util.Buffer.Keys;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class DSSBufferPublicKeyParser : AbstractBufferPublicKeyParser<DSAPublicKey> {
 	[Sharpen.JavaName("INSTANCE")] public static readonly DSSBufferPublicKeyParser Instance = new DSSBufferPublicKeyParser();
 
-	public DSSBufferPublicKeyParser() : base(typeof(DSAPublicKey), KeyPairProvider.SshDss) {
+	public DSSBufferPublicKeyParser() : base(typeof(DSAPublicKey), IKeyPairProvider.SshDss) {
 	}
 
 	public override DSAPublicKey GetRawPublicKey(string keyType, Buffer buffer) {

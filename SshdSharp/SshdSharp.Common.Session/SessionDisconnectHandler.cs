@@ -21,15 +21,16 @@ namespace SshdSharp.Common.Session;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
+using IService = SshdSharp.Common.IService;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using Service = SshdSharp.Common.Service;
 using TimeoutIndicator = SshdSharp.Common.Session.Helpers.TimeoutIndicator;
 
 /// <summary>
 /// Invoked when the internal session code decides it should disconnect a session due to some consideration. Usually
 /// allows intervening in the decision and even canceling it.
 /// </summary>
-public interface SessionDisconnectHandler {
+[Sharpen.JavaName("SessionDisconnectHandler")]
+public interface ISessionDisconnectHandler {
 	/// <summary>Invoked when an internal timeout has expired (e.g., authentication, idle).</summary>
 	/// <param name="session">The session whose timeout has expired</param>
 	/// <param name="timeoutStatus">The expired timeout</param>
@@ -38,7 +39,7 @@ public interface SessionDisconnectHandler {
 	///                       then session will disconnect due to the expired timeout
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to handle the event</exception>
-	bool HandleTimeoutDisconnectReason(Session session, TimeoutIndicator timeoutStatus) {
+	bool HandleTimeoutDisconnectReason(ISession session, TimeoutIndicator timeoutStatus) {
 		return false;
 	}
 
@@ -48,7 +49,7 @@ public interface SessionDisconnectHandler {
 	/// been acknowledged to the peer.
 	/// </summary>
 	/// <param name="session">The session that caused the excess</param>
-	/// <param name="service">The <see cref="Service"/> instance through which the request was received</param>
+	/// <param name="service">The <see cref="IService"/> instance through which the request was received</param>
 	/// <param name="username">The authenticated username that is associated with the session.</param>
 	/// <param name="currentSessionCount">The current sessions count</param>
 	/// <param name="maxSessionCount">The maximum allowed sessions count</param>
@@ -62,7 +63,7 @@ public interface SessionDisconnectHandler {
 	///                             will be re-invoked every time the threshold is exceeded.
 	/// </exception>
 	/// <seealso cref="CoreModuleProperties.MaxConcurrentSessions"/>
-	bool HandleSessionsCountDisconnectReason(Session session, Service service, string username, int currentSessionCount, int maxSessionCount) {
+	bool HandleSessionsCountDisconnectReason(ISession session, IService service, string username, int currentSessionCount, int maxSessionCount) {
 		return false;
 	}
 
@@ -76,13 +77,13 @@ public interface SessionDisconnectHandler {
 	/// <param name="buffer">Any extra data received in the packet containing the request</param>
 	/// <returns><c>true</c> if disregard the request (e.g., the handler handled it)</returns>
 	/// <exception cref="System.IO.IOException">If failed to handle the request</exception>
-	bool HandleUnsupportedServiceDisconnectReason(Session session, int cmd, string serviceName, Buffer buffer) {
+	bool HandleUnsupportedServiceDisconnectReason(ISession session, int cmd, string serviceName, Buffer buffer) {
 		return false;
 	}
 
 	/// <summary>Invoked if the number of authentication attempts exceeded the maximum allowed</summary>
 	/// <param name="session">The session being authenticated</param>
-	/// <param name="service">The <see cref="Service"/> instance through which the request was received</param>
+	/// <param name="service">The <see cref="IService"/> instance through which the request was received</param>
 	/// <param name="serviceName">The authentication service name</param>
 	/// <param name="method">The authentication method name</param>
 	/// <param name="user">The authentication username</param>
@@ -94,20 +95,20 @@ public interface SessionDisconnectHandler {
 	///                          - i.e., it will be re-invoked on the next attempt.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to handle the event</exception>
-	bool HandleAuthCountDisconnectReason(Session session, Service service, string serviceName, string method, string user, int currentAuthCount, int maxAuthCount) {
+	bool HandleAuthCountDisconnectReason(ISession session, IService service, string serviceName, string method, string user, int currentAuthCount, int maxAuthCount) {
 		return false;
 	}
 
 	/// <summary>Invoked if the authentication parameters changed in mid-authentication process.</summary>
 	/// <param name="session">The session being authenticated</param>
-	/// <param name="service">The <see cref="Service"/> instance through which the request was received</param>
+	/// <param name="service">The <see cref="IService"/> instance through which the request was received</param>
 	/// <param name="authUser">The original username being authenticated</param>
 	/// <param name="username">The requested username</param>
 	/// <param name="authService">The original authentication service name</param>
 	/// <param name="serviceName">The requested service name</param>
 	/// <returns><c>true</c> if OK to ignore the change</returns>
 	/// <exception cref="System.IO.IOException">If failed to handle the event</exception>
-	bool HandleAuthParamsDisconnectReason(Session session, Service service, string authUser, string username, string authService, string serviceName) {
+	bool HandleAuthParamsDisconnectReason(ISession session, IService service, string authUser, string username, string authService, string serviceName) {
 		return false;
 	}
 
@@ -123,7 +124,7 @@ public interface SessionDisconnectHandler {
 	/// <param name="option">The violating <see cref="KexProposalOption"/></param>
 	/// <returns><c>true</c> if disregard the violation - if <c>false</c> then session will disconnect</returns>
 	/// <exception cref="System.IO.IOException">if attempted to exchange some packets to fix the situation</exception>
-	bool HandleKexDisconnectReason(Session session, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, KexProposalOption option) {
+	bool HandleKexDisconnectReason(ISession session, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, KexProposalOption option) {
 		if (KexProposalOption.S2clang.Equals(option) || KexProposalOption.C2slang.Equals(option)) {
 			return true;
 			// OK if cannot agree on a language

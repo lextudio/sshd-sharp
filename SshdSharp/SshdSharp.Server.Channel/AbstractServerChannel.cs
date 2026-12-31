@@ -21,28 +21,29 @@ namespace SshdSharp.Server.Channel;
 using Sharpen;
 using AbstractChannel = SshdSharp.Common.Channel.AbstractChannel;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>TODO Add javadoc</summary>
-public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
+public abstract class AbstractServerChannel : AbstractChannel, IServerChannel {
 	protected internal readonly AtomicBoolean exitStatusSent = new AtomicBoolean(false);
 
-	protected internal AbstractServerChannel(CloseableExecutorService executor) : base("", false, Collections.EmptyList<global::SshdSharp.Common.Channel.RequestHandler<Channel>>(), executor) {
+	protected internal AbstractServerChannel(ICloseableExecutorService executor) : base("", false, Collections.EmptyList<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>>(), executor) {
 	}
 
-	protected internal AbstractServerChannel(string discriminator, Collection<global::SshdSharp.Common.Channel.RequestHandler<Channel>> handlers, CloseableExecutorService executor) : base(discriminator, false, handlers, executor) {
+	protected internal AbstractServerChannel(string discriminator, Collection<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>> handlers, ICloseableExecutorService executor) : base(discriminator, false, handlers, executor) {
 	}
 
-	public override OpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer) {
+	public override IOpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer) {
 		SetRecipient(recipient);
-		global::SshdSharp.Common.Session.Session s = Session;
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(s.FactoryManager, "No factory manager");
+		ISession s = Session;
+		IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(s.FactoryManager, "No factory manager");
 		global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
 		wRemote.Init(rwSize, packetSize, manager);
 		ConfigureWindow();
@@ -57,8 +58,8 @@ public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
 		throw new System.NotSupportedException("handleOpenFailure() N/A");
 	}
 
-	protected internal virtual OpenFuture DoInit(Buffer buffer) {
-		OpenFuture f = new DefaultOpenFuture(this, this);
+	protected internal virtual IOpenFuture DoInit(Buffer buffer) {
+		IOpenFuture f = new DefaultOpenFuture(this, this);
 		string changeEvent = "doInit";
 		try {
 			SignalChannelOpenSuccess();
@@ -88,7 +89,7 @@ public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendExitStatus({}) SSH_MSG_CHANNEL_REQUEST exit-status={}", this, v);
 		}
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Long.SIZE);
 		buffer.PutUInt(Recipient);
 		buffer.PutString("exit-status");

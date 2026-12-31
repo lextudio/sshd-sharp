@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 
 /// <summary>A channel that can be either configured to use synchronous or asynchrounous streams.</summary>
-public interface StreamingChannel {
+[Sharpen.JavaName("StreamingChannel")]
+public interface IStreamingChannel {
 	public class Streaming : Sharpen.Enum {
 		public static readonly Streaming Async = (Streaming)new Streaming().Init("Async", 0);
 
@@ -38,7 +39,7 @@ public interface StreamingChannel {
 		}
 	}
 
-	StreamingChannel.Streaming GetStreaming();
+	IStreamingChannel.Streaming GetStreaming();
 
-	void SetStreaming(StreamingChannel.Streaming streaming);
+	void SetStreaming(IStreamingChannel.Streaming streaming);
 }

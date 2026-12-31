@@ -20,31 +20,31 @@ namespace SshdSharp.Agent.Local;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using Session = SshdSharp.Common.Session.Session;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentServer = SshdSharp.Agent.SshAgentServer;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentServer = SshdSharp.Agent.ISshAgentServer;
 
 /// <summary>
 /// The server side fake agent, acting as an agent, but actually forwarding the requests to the auth channel on the
 /// client side.
 /// </summary>
-public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
-	private readonly ConnectionService service;
+public class AgentServerProxy : AbstractLoggingBean, ISshAgentServer {
+	private readonly IConnectionService service;
 
 	private readonly string id;
 
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 
-	public AgentServerProxy(ConnectionService service) {
-		this.service = Objects.RequireNonNull<ConnectionService>(service, "No connection service provided");
+	public AgentServerProxy(IConnectionService service) {
+		this.service = Objects.RequireNonNull<IConnectionService>(service, "No connection service provided");
 		this.id = UUID.RandomUUID().ToString();
 	}
 
-	public virtual SshAgent CreateClient() {
+	public virtual ISshAgent CreateClient() {
 		try {
-			Session session = this.service.Session;
+			ISession session = this.service.Session;
 			string channelType = CoreModuleProperties.ProxyChannelType.GetRequired(session);
 			AgentForwardedChannel channel = new AgentForwardedChannel(channelType);
 			this.service.RegisterChannel(channel);

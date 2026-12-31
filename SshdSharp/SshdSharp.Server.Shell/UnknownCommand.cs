@@ -20,15 +20,16 @@ namespace SshdSharp.Server.Shell;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Environment = SshdSharp.Server.Environment;
-using ExitCallback = SshdSharp.Server.ExitCallback;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using IEnvironment = SshdSharp.Server.IEnvironment;
+using IExitCallback = SshdSharp.Server.IExitCallback;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
 /// Implementation of an unknown command that can be returned by <c>CommandFactory</c> when the command is not
 /// known, as it is supposed to always return a valid <c>Command</c> object.
 /// </summary>
-public class UnknownCommand : global::SshdSharp.Server.Command.Command, Runnable {
+public class UnknownCommand : ICommand, Runnable {
 	private readonly string command;
 
 	private readonly string message;
@@ -39,7 +40,7 @@ public class UnknownCommand : global::SshdSharp.Server.Command.Command, Runnable
 
 	private OutputStream err;
 
-	private ExitCallback callback;
+	private IExitCallback callback;
 
 	public UnknownCommand(string command) {
 		this.command = ValidateUtils.CheckNotNullAndNotEmpty(command, "No command");
@@ -62,7 +63,7 @@ public class UnknownCommand : global::SshdSharp.Server.Command.Command, Runnable
 		this.err = err;
 	}
 
-	public virtual void SetExitCallback(ExitCallback callback) {
+	public virtual void SetExitCallback(IExitCallback callback) {
 		this.callback = callback;
 	}
 
@@ -85,7 +86,7 @@ public class UnknownCommand : global::SshdSharp.Server.Command.Command, Runnable
 		}
 	}
 
-	public virtual void Start(ChannelSession channel, Environment env) {
+	public virtual void Start(ChannelSession channel, IEnvironment env) {
 		Thread thread = new Thread(this);
 		thread.SetDaemon(true);
 		thread.Start();

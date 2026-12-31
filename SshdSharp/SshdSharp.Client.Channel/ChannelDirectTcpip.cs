@@ -21,7 +21,8 @@ namespace SshdSharp.Client.Channel;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -49,7 +50,7 @@ public class ChannelDirectTcpip : AsyncCapableClientChannel {
 		this.remote = remote;
 	}
 
-	public override OpenFuture Open() {
+	public override IOpenFuture Open() {
 		lock (this) {
 			if (closeFuture.IsClosed) {
 				throw new SshException("Session has been closed");
@@ -58,7 +59,7 @@ public class ChannelDirectTcpip : AsyncCapableClientChannel {
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) SSH_MSG_CHANNEL_OPEN", this);
 			}
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			string remoteName = remote.HostName;
 			string localName = local.HostName;
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;

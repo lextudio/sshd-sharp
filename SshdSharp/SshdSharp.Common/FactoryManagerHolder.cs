@@ -20,12 +20,13 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-public interface FactoryManagerHolder {
-	/// <summary>The currently associated <see cref="global::SshdSharp.Common.FactoryManager"/></summary>
-	/// <value>The currently associated <see cref="global::SshdSharp.Common.FactoryManager"/></value>
-	global::SshdSharp.Common.FactoryManager FactoryManager { get; }
+[Sharpen.JavaName("FactoryManagerHolder")]
+public interface IFactoryManagerHolder {
+	/// <summary>The currently associated <see cref="IFactoryManager"/></summary>
+	/// <value>The currently associated <see cref="IFactoryManager"/></value>
+	IFactoryManager FactoryManager { get; }
 }
 
-public sealed class FactoryManagerHolderLambda(System.Func<FactoryManager> body) : FactoryManagerHolder {
-	public FactoryManager FactoryManager => body();
+public sealed class FactoryManagerHolderLambda(System.Func<IFactoryManager> body) : IFactoryManagerHolder {
+	public IFactoryManager FactoryManager => body();
 }

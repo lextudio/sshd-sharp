@@ -19,12 +19,12 @@
 namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
-using Digest = SshdSharp.Common.Digest.Digest;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
-using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using IKeySizeIndicator = SshdSharp.Common.Keyprovider.IKeySizeIndicator;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -37,7 +37,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 /// <seealso href="http://sparrow.ece.cmu.edu/~adrian/projects/validation/validation.pdf"/>
 /// <seealso href="http://opensource.apple.com/source/OpenSSH/OpenSSH-175/openssh/key.c"/>
-public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
+public class KeyRandomArt : IAlgorithmNameProvider, IKeySizeIndicator {
 	[Sharpen.JavaName("FLDBASE")] public const int Fldbase = 8;
 
 	[Sharpen.JavaName("FLDSIZE_Y")] public const int FldsizeY = Fldbase + 1;
@@ -55,10 +55,10 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 	public KeyRandomArt(PublicKey key) : this(key, KeyUtils.GetDefaultFingerPrintFactory()) {
 	}
 
-	public KeyRandomArt(PublicKey key, global::SshdSharp.Common.Factory<Digest> f) : this(key, Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No digest factory").Create()) {
+	public KeyRandomArt(PublicKey key, global::SshdSharp.Common.IFactory<IDigest> f) : this(key, Objects.RequireNonNull<global::SshdSharp.Common.IFactory<IDigest>>(f, "No digest factory").Create()) {
 	}
 
-	public KeyRandomArt(PublicKey key, Digest d) : this(Objects.RequireNonNull<PublicKey>(key, "No key provided").GetAlgorithm(), KeyUtils.GetKeySize(key), KeyUtils.GetRawFingerprint(Objects.RequireNonNull<Digest>(d, "No key digest"), key)) {
+	public KeyRandomArt(PublicKey key, IDigest d) : this(Objects.RequireNonNull<PublicKey>(key, "No key provided").GetAlgorithm(), KeyUtils.GetKeySize(key), KeyUtils.GetRawFingerprint(Objects.RequireNonNull<IDigest>(d, "No key digest"), key)) {
 	}
 
 	/// <param name="algorithm">The key algorithm</param>
@@ -170,45 +170,45 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 
 	/// <summary>Creates the combined representation of the random art entries for the provided keys</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="separator">The separator to use between the arts - if empty char ('\0') then no separation is done</param>
-	/// <param name="provider">The <see cref="KeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
+	/// <param name="provider">The <see cref="IKeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
 	/// <returns>The combined representation</returns>
 	/// <exception cref="System.Exception">If failed to extract or combine the entries</exception>
 	/// <seealso cref="KeyRandomArt.Combine"/>
-	public static string Combine(SessionContext session, char separator, KeyIdentityProvider provider) {
+	public static string Combine(ISessionContext session, char separator, IKeyIdentityProvider provider) {
 		return Combine<StringBuilder>(session, new StringBuilder(4 * (FldsizeX + 4) * (FldsizeY + 3)), separator, provider).ToString();
 	}
 
 	/// <summary>Appends the combined random art entries for the provided keys</summary>
 	/// <typeparam name="A">The <c>Appendable</c> output writer</typeparam>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="sb">The writer</param>
 	/// <param name="separator">The separator to use between the arts - if empty char ('\0') then no separation is done</param>
-	/// <param name="provider">The <see cref="KeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
+	/// <param name="provider">The <see cref="IKeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
 	/// <returns>The updated writer instance</returns>
 	/// <exception cref="System.Exception">If failed to extract or write the entries</exception>
 	/// <seealso cref="KeyRandomArt.Generate"/>
 	/// <seealso cref="KeyRandomArt.Combine"/>
-	public static A Combine<A>(SessionContext session, A sb, char separator, KeyIdentityProvider provider) where A : Appendable {
+	public static A Combine<A>(ISessionContext session, A sb, char separator, IKeyIdentityProvider provider) where A : Appendable {
 		return Combine(sb, separator, Generate(session, provider));
 	}
 
 	/// <summary>Extracts and generates random art entries for all key in the provider</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool or session unknown).
 	/// </param>
-	/// <param name="provider">The <see cref="KeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
+	/// <param name="provider">The <see cref="IKeyIdentityProvider"/> - ignored if <c>null</c> or has no keys to provide</param>
 	/// <returns>The extracted <see cref="KeyRandomArt"/>s</returns>
 	/// <exception cref="System.Exception">If failed to extract the entries</exception>
-	/// <seealso cref="KeyIdentityProvider.LoadKeys"/>
-	public static Collection<KeyRandomArt> Generate(SessionContext session, KeyIdentityProvider provider) {
+	/// <seealso cref="IKeyIdentityProvider.LoadKeys"/>
+	public static Collection<KeyRandomArt> Generate(ISessionContext session, IKeyIdentityProvider provider) {
 		Iterable<KeyPair> keys = (provider == null) ? null : provider.LoadKeys(session);
 		Iterator<KeyPair> iter = (keys == null) ? null : keys.Iterator();
 		if ((iter == null) || (!iter.HasNext())) {

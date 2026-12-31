@@ -19,18 +19,19 @@
 namespace SshdSharp.Common.Signature;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
-public interface SignatureFactoriesHolder {
+[Sharpen.JavaName("SignatureFactoriesHolder")]
+public interface ISignatureFactoriesHolder {
 	/// <summary>The list of named <c>Signature</c> factories</summary>
 	/// <value>The list of named <c>Signature</c> factories</value>
-	List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories { get; }
+	List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories { get; }
 
-	string SignatureFactoriesNameList => NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);
+	string SignatureFactoriesNameList => INamedResource.GetNames<global::SshdSharp.Common.INamedFactory<ISignature>>(SignatureFactories);
 
-	List<string> SignatureFactoriesNames => NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);
+	List<string> SignatureFactoriesNames => INamedResource.GetNameList<global::SshdSharp.Common.INamedFactory<ISignature>>(SignatureFactories);
 }
 
-public sealed class SignatureFactoriesHolderLambda(System.Func<List<global::SshdSharp.Common.NamedFactory<Signature>>> body) : SignatureFactoriesHolder {
-	public List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => body();
+public sealed class SignatureFactoriesHolderLambda(System.Func<List<global::SshdSharp.Common.INamedFactory<ISignature>>> body) : ISignatureFactoriesHolder {
+	public List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => body();
 }

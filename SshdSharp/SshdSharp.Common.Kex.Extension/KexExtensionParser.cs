@@ -21,11 +21,12 @@ namespace SshdSharp.Common.Kex.Extension;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <summary>Parses a known KEX extension</summary>
 /// <typeparam name="T">Extension generic type</typeparam>
-public interface KexExtensionParser<out T> : NamedResource {
+[Sharpen.JavaName("KexExtensionParser")]
+public interface IKexExtensionParser<out T> : INamedResource {
 	T ParseExtension(byte[] data) {
 		return ParseExtension(data, 0, data.Length);
 	}

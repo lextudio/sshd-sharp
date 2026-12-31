@@ -20,27 +20,27 @@ namespace SshdSharp.Client.Auth.Hostbased;
 
 using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Client.Auth.AbstractUserAuthFactory;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
 
-public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactoriesManager {
+public class UserAuthHostBasedFactory : AbstractUserAuthFactory, ISignatureFactoriesManager {
 	public const string NAME = "hostbased";
 
 	internal sealed class UserAuthHostBasedFactory_1 : UserAuthHostBasedFactory {
 		internal UserAuthHostBasedFactory_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
+		public override List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => null;
 
-		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+		public override void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
 				throw new System.NotSupportedException("Not allowed to change default instance signature factories");
 			}
 		}
 
-		public override HostKeyIdentityProvider ClientHostKeys {
+		public override IHostKeyIdentityProvider ClientHostKeys {
 			get {
 				return null;
 			}
@@ -76,9 +76,9 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthHostBasedFactory Instance = new UserAuthHostBasedFactory_1();
 
-	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
+	private List<global::SshdSharp.Common.INamedFactory<ISignature>> factories;
 
-	private HostKeyIdentityProvider clientHostKeys;
+	private IHostKeyIdentityProvider clientHostKeys;
 
 	private string clientUsername;
 
@@ -87,13 +87,13 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 	public UserAuthHostBasedFactory() : base(NAME) {
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => factories;
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 		this.factories = factories;
 	}
 
-	public virtual HostKeyIdentityProvider ClientHostKeys {
+	public virtual IHostKeyIdentityProvider ClientHostKeys {
 		get {
 			return clientHostKeys;
 		}
@@ -120,7 +120,7 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 		}
 	}
 
-	public override UserAuthHostBased CreateUserAuth(ClientSession session) {
+	public override UserAuthHostBased CreateUserAuth(IClientSession session) {
 		UserAuthHostBased auth = new UserAuthHostBased(ClientHostKeys);
 		auth.ClientHostname = ClientHostname;
 		auth.ClientUsername = ClientUsername;

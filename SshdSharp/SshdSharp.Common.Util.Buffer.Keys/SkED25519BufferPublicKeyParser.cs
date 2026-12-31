@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Util.Buffer.Keys;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 using SkED25519PublicKey = SshdSharp.Common.Config.Keys.U2f.SkED25519PublicKey;
 using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED25519PublicKeyEntryDecoder;
 
@@ -33,7 +33,7 @@ public class SkED25519BufferPublicKeyParser : AbstractBufferPublicKeyParser<SkED
 	public override SkED25519PublicKey GetRawPublicKey(string keyType, Buffer buffer) {
 		// The "sk-ssh-ed25519@openssh.com" keytype has the same format as the "ssh-ed25519" keytype with an appname on
 		// the end
-		PublicKey publicKey = ED25519BufferPublicKeyParser.Instance.GetRawPublicKey(KeyPairProvider.SshEd25519, buffer);
+		PublicKey publicKey = ED25519BufferPublicKeyParser.Instance.GetRawPublicKey(IKeyPairProvider.SshEd25519, buffer);
 		string appName = buffer.GetString();
 		return new SkED25519PublicKey(appName, false, false, publicKey);
 	}

@@ -20,7 +20,8 @@ namespace SshdSharp.Common.Config.Keys.Loader;
 
 using Sharpen;
 
-public interface PrivateKeyObfuscator {
+[Sharpen.JavaName("PrivateKeyObfuscator")]
+public interface IPrivateKeyObfuscator {
 	/// <summary>Basic cipher used to obfuscate</summary>
 	/// <value>Basic cipher used to obfuscate</value>
 	string CipherName { get; }

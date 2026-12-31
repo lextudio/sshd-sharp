@@ -21,11 +21,11 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 using SshException = SshdSharp.Common.SshException;
 
-public class DefaultKeyExchangeFuture : DefaultVerifiableSshFuture<KeyExchangeFuture>, KeyExchangeFuture {
+public class DefaultKeyExchangeFuture : DefaultVerifiableSshFuture<IKeyExchangeFuture>, IKeyExchangeFuture {
 	public DefaultKeyExchangeFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public override KeyExchangeFuture Verify(long timeoutMillis, params CancelOption[] options) {
+	public override IKeyExchangeFuture Verify(long timeoutMillis, params CancelOption[] options) {
 		bool? result = VerifyResult<bool?>(typeof(bool), timeoutMillis, options);
 		if (!result.Value) {
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((a0_) => new SshException(a0_)), "Key exchange failed while waiting %d msec.", timeoutMillis);

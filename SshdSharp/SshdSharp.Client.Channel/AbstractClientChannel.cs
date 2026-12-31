@@ -22,30 +22,31 @@ using Sharpen;
 using AbstractChannel = SshdSharp.Common.Channel.AbstractChannel;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelAsyncInputStream = SshdSharp.Common.Channel.ChannelAsyncInputStream;
 using ChannelAsyncOutputStream = SshdSharp.Common.Channel.ChannelAsyncOutputStream;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using ExitSignalChannelRequestHandler = SshdSharp.Client.Channel.Exit.ExitSignalChannelRequestHandler;
 using ExitStatusChannelRequestHandler = SshdSharp.Client.Channel.Exit.ExitStatusChannelRequestHandler;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using IoInputStream = SshdSharp.Common.Io.IoInputStream;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
-using IoReadFuture = SshdSharp.Common.Io.IoReadFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoInputStream = SshdSharp.Common.Io.IIoInputStream;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IIoReadFuture = SshdSharp.Common.Io.IIoReadFuture;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using SshChannelOpenException = SshdSharp.Common.Channel.Exception.SshChannelOpenException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>TODO Add javadoc</summary>
-public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
+public abstract class AbstractClientChannel : AbstractChannel, IClientChannel {
 	internal sealed class InputStream_1 : InputStream {
 		internal InputStream_1() {
 		}
@@ -59,7 +60,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	protected internal readonly AtomicBoolean opened = new AtomicBoolean();
 
-	protected internal StreamingChannel.Streaming streaming;
+	protected internal IStreamingChannel.Streaming streaming;
 
 	protected internal ChannelAsyncOutputStream asyncIn;
 
@@ -91,16 +92,16 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	protected internal string openFailureLang;
 
-	protected internal OpenFuture openFuture;
+	protected internal IOpenFuture openFuture;
 
 	private readonly string channelType;
 
-	protected internal AbstractClientChannel(string type) : this(type, Collections.EmptyList<global::SshdSharp.Common.Channel.RequestHandler<Channel>>()) {
+	protected internal AbstractClientChannel(string type) : this(type, Collections.EmptyList<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>>()) {
 	}
 
-	protected internal AbstractClientChannel(string type, Collection<global::SshdSharp.Common.Channel.RequestHandler<Channel>> handlers) : base(true, handlers) {
+	protected internal AbstractClientChannel(string type, Collection<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>> handlers) : base(true, handlers) {
 		this.channelType = ValidateUtils.CheckNotNullAndNotEmpty(type, "No channel type specified");
-		this.streaming = StreamingChannel.Streaming.Sync;
+		this.streaming = IStreamingChannel.Streaming.Sync;
 		AddChannelSignalRequestHandlers(new global::SshdSharp.Common.Util.EventNotifierLambda<string>((@event) => {
 			if (log.IsDebugEnabled()) {
 				log.Debug("notifyEvent({}): {}", this, @event);
@@ -109,26 +110,26 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		}));
 	}
 
-	protected internal virtual void AddChannelSignalRequestHandlers(global::SshdSharp.Common.Util.EventNotifier<string> notifier) {
+	protected internal virtual void AddChannelSignalRequestHandlers(global::SshdSharp.Common.Util.IEventNotifier<string> notifier) {
 		AddRequestHandler(new ExitStatusChannelRequestHandler(exitStatusHolder, notifier));
 		AddRequestHandler(new ExitSignalChannelRequestHandler(exitSignalHolder, notifier));
 	}
 
 	public virtual string ChannelType => channelType;
 
-	public virtual StreamingChannel.Streaming GetStreaming() {
+	public virtual IStreamingChannel.Streaming GetStreaming() {
 		return streaming;
 	}
 
-	public virtual void SetStreaming(StreamingChannel.Streaming streaming) {
+	public virtual void SetStreaming(IStreamingChannel.Streaming streaming) {
 		this.streaming = streaming;
 	}
 
-	public virtual IoOutputStream AsyncIn => asyncIn;
+	public virtual IIoOutputStream AsyncIn => asyncIn;
 
-	public virtual IoInputStream AsyncOut => asyncOut;
+	public virtual IIoInputStream AsyncOut => asyncOut;
 
-	public virtual IoInputStream AsyncErr {
+	public virtual IIoInputStream AsyncErr {
 		get {
 			if (asyncErr == asyncOut) {
 				return AbstractClientChannel.NullIoInputStream.Instance;
@@ -174,8 +175,8 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		this.redirectErrorStream = redirectErrorStream;
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
-		return Builder().When<OpenFuture>(openFuture).Run(ToString(), new RunnableLambda(() => {
+	protected internal override ICloseable GetInnerCloseable() {
+		return Builder().When<IOpenFuture>(openFuture).Run(ToString(), new RunnableLambda(() => {
 			// If the channel has not been opened yet,
 			// skip the SSH_MSG_CHANNEL_CLOSE exchange
 			if (openFuture == null) {
@@ -284,7 +285,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		return state;
 	}
 
-	public virtual OpenFuture Open() {
+	public virtual IOpenFuture Open() {
 		lock (this) {
 			if (IsClosing) {
 				throw new SshException("Session has been closed: " + state);
@@ -294,7 +295,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) Send SSH_MSG_CHANNEL_OPEN - type={}", this, type);
 			}
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelOpen, type.Length + Integer.SIZE);
 			buffer.PutString(type);
@@ -306,14 +307,14 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		}
 	}
 
-	public override OpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer) {
+	public override IOpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer) {
 		throw new System.NotSupportedException("open(" + recipient + "," + rwSize + "," + packetSize + ") N/A");
 	}
 
 	public override void HandleOpenSuccess(long recipient, long rwSize, long packetSize, Buffer buffer) {
 		SetRecipient(recipient);
-		global::SshdSharp.Common.Session.Session session = Session;
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+		ISession session = Session;
+		IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No factory manager");
 		global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
 		wRemote.Init(rwSize, packetSize, manager);
 		string changeEvent = "SSH_MSG_CHANNEL_OPEN_CONFIRMATION";
@@ -321,10 +322,10 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			DoOpen();
 			SignalChannelOpenSuccess();
 			this.opened.Set(true);
-			OpenFuture opened = this.openFuture;
+			IOpenFuture opened = this.openFuture;
 			opened.SetOpened();
 			if (opened.IsCanceled) {
-				Close(false).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((f) => {
+				Close(false).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((f) => {
 					opened.Cancellation.SetCanceled();
 				}));
 			}
@@ -423,7 +424,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 	}
 
 	protected internal override bool MayWrite() {
-		if (asyncIn == null || !StreamingChannel.Streaming.Async.Equals(streaming)) {
+		if (asyncIn == null || !IStreamingChannel.Streaming.Async.Equals(streaming)) {
 			return base.MayWrite();
 		}
 		// We need to allow writing while closing in order to be able to flush the ChannelAsyncOutputStream.
@@ -434,7 +435,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	public virtual string ExitSignal => exitSignalHolder.Get();
 
-	internal class NullIoInputStream : Sharpen.Enum, IoInputStream {
+	internal class NullIoInputStream : Sharpen.Enum, IIoInputStream {
 		[Sharpen.JavaName("INSTANCE")] public static readonly NullIoInputStream Instance = (NullIoInputStream)new NullIoInputStream().Init("INSTANCE", 0);
 
 		private static readonly NullIoInputStream[] values_ = { Instance };
@@ -447,21 +448,21 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			return (NullIoInputStream)Sharpen.Enum.ValueOf(typeof(NullIoInputStream), name);
 		}
 
-		internal readonly CloseFuture closing = new DefaultCloseFuture("", null);
+		internal readonly ICloseFuture closing = new DefaultCloseFuture("", null);
 
 		internal NullIoInputStream() {
 			closing.SetClosed();
 		}
 
-		public virtual CloseFuture Close(bool immediately) {
+		public virtual ICloseFuture Close(bool immediately) {
 			return closing;
 		}
 
-		public virtual void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+		public virtual void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 			closing.AddListener(listener);
 		}
 
-		public virtual void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+		public virtual void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 			closing.RemoveListener(listener);
 		}
 
@@ -469,7 +470,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 		public virtual bool IsClosing => true;
 
-		public virtual IoReadFuture Read(Buffer buffer) {
+		public virtual IIoReadFuture Read(Buffer buffer) {
 			ChannelAsyncInputStream.IoReadFutureImpl future = new ChannelAsyncInputStream.IoReadFutureImpl("", buffer);
 			future.Value = new System.IO.EndOfStreamException("Closed");
 			return future;

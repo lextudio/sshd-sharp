@@ -24,7 +24,8 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 /// <summary>Parses a raw <c>PublicKey</c> from a <see cref="Buffer"/></summary>
 /// <typeparam name="PUB">Type of <c>PublicKey</c> being extracted</typeparam>
-public interface BufferPublicKeyParser<out PUB> where PUB : PublicKey {
+[Sharpen.JavaName("BufferPublicKeyParser")]
+public interface IBufferPublicKeyParser<out PUB> where PUB : PublicKey {
 	/// <param name="keyType">The key type - e.g., "ssh-rsa", "ssh-dss", etc</param>
 	/// <returns><c>true</c> if this key type is supported by the parser</returns>
 	bool IsKeyTypeSupported(string keyType);
@@ -36,8 +37,8 @@ public interface BufferPublicKeyParser<out PUB> where PUB : PublicKey {
 	PUB GetRawPublicKey(string keyType, Buffer buffer);
 }
 
-public static class BufferPublicKeyParser {
-	internal sealed class BufferPublicKeyParser_1 : BufferPublicKeyParser<PublicKey> {
+public static class IBufferPublicKeyParser {
+	internal sealed class BufferPublicKeyParser_1 : IBufferPublicKeyParser<PublicKey> {
 		internal BufferPublicKeyParser_1() {
 		}
 
@@ -54,12 +55,12 @@ public static class BufferPublicKeyParser {
 		}
 	}
 
-	[Sharpen.JavaName("EMPTY")] public static readonly BufferPublicKeyParser<PublicKey> Empty = new BufferPublicKeyParser_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly IBufferPublicKeyParser<PublicKey> Empty = new BufferPublicKeyParser_1();
 
-	[Sharpen.JavaName("DEFAULT")] public static readonly BufferPublicKeyParser<PublicKey> Default = BufferPublicKeyParser.Aggregate(Arrays.AsList<BufferPublicKeyParser<PublicKey>>(RSABufferPublicKeyParser.Instance, DSSBufferPublicKeyParser.Instance, ECBufferPublicKeyParser.Instance, SkECBufferPublicKeyParser.Instance, ED25519BufferPublicKeyParser.Instance, OpenSSHCertPublicKeyParser.Instance, SkED25519BufferPublicKeyParser.Instance));
+	[Sharpen.JavaName("DEFAULT")] public static readonly IBufferPublicKeyParser<PublicKey> Default = IBufferPublicKeyParser.Aggregate(Arrays.AsList<IBufferPublicKeyParser<PublicKey>>(RSABufferPublicKeyParser.Instance, DSSBufferPublicKeyParser.Instance, ECBufferPublicKeyParser.Instance, SkECBufferPublicKeyParser.Instance, ED25519BufferPublicKeyParser.Instance, OpenSSHCertPublicKeyParser.Instance, SkED25519BufferPublicKeyParser.Instance));
 
-	internal sealed class BufferPublicKeyParser_2 : BufferPublicKeyParser<PublicKey> {
-		internal BufferPublicKeyParser_2(Iterable<BufferPublicKeyParser<PublicKey>> val_parsers) {
+	internal sealed class BufferPublicKeyParser_2 : IBufferPublicKeyParser<PublicKey> {
+		internal BufferPublicKeyParser_2(Iterable<IBufferPublicKeyParser<PublicKey>> val_parsers) {
 			this.val_parsers = val_parsers;
 		}
 
@@ -85,12 +86,12 @@ public static class BufferPublicKeyParser {
 			return Strings.ValueOf(val_parsers);
 		}
 
-		internal readonly Iterable<BufferPublicKeyParser<PublicKey>> val_parsers;
+		internal readonly Iterable<IBufferPublicKeyParser<PublicKey>> val_parsers;
 	}
 
-	public static BufferPublicKeyParser<PublicKey> Aggregate(Iterable<BufferPublicKeyParser<PublicKey>> parsers) {
-		if (GenericUtils.IsEmpty<BufferPublicKeyParser<PublicKey>>(parsers)) {
-			return BufferPublicKeyParser.Empty;
+	public static IBufferPublicKeyParser<PublicKey> Aggregate(Iterable<IBufferPublicKeyParser<PublicKey>> parsers) {
+		if (GenericUtils.IsEmpty<IBufferPublicKeyParser<PublicKey>>(parsers)) {
+			return IBufferPublicKeyParser.Empty;
 		}
 		return new BufferPublicKeyParser_2(parsers);
 	}

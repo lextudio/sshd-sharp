@@ -20,42 +20,44 @@ namespace SshdSharp.Common.Io.Nio2;
 
 using Sharpen;
 using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerCloseable;
-using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoService = SshdSharp.Common.Io.IoService;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
+using IIoService = SshdSharp.Common.Io.IIoService;
+using IIoServiceEventListener = SshdSharp.Common.Io.IIoServiceEventListener;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 
-public abstract class Nio2Service : AbstractInnerCloseable, IoService {
-	protected internal readonly Map<long?, IoSession> sessions;
+public abstract class Nio2Service : AbstractInnerCloseable, IIoService {
+	protected internal readonly Map<long?, IIoSession> sessions;
 
 	protected internal readonly AtomicBoolean disposing = new AtomicBoolean();
 
-	protected internal readonly PropertyResolver propertyResolver;
+	protected internal readonly IPropertyResolver propertyResolver;
 
-	private readonly global::SshdSharp.Common.Io.IoHandler handler;
+	private readonly IIoHandler handler;
 
 	private readonly AsynchronousChannelGroup group;
 
 	private readonly global::Sharpen.ExecutorService executor;
 
-	private global::SshdSharp.Common.Io.IoServiceEventListener eventListener;
+	private IIoServiceEventListener eventListener;
 
 	private bool noMoreSessions;
 
-	protected internal Nio2Service(PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) {
+	protected internal Nio2Service(IPropertyResolver propertyResolver, IIoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) {
 		if (log.IsTraceEnabled()) {
 			log.Trace("Creating {}", this.GetType().GetSimpleName());
 		}
-		this.propertyResolver = Objects.RequireNonNull<PropertyResolver>(propertyResolver, "No property resolver provided");
-		this.handler = Objects.RequireNonNull<global::SshdSharp.Common.Io.IoHandler>(handler, "No I/O handler provided");
+		this.propertyResolver = Objects.RequireNonNull<IPropertyResolver>(propertyResolver, "No property resolver provided");
+		this.handler = Objects.RequireNonNull<IIoHandler>(handler, "No I/O handler provided");
 		this.group = Objects.RequireNonNull<AsynchronousChannelGroup>(group, "No async. channel group provided");
 		this.executor = Objects.RequireNonNull<global::Sharpen.ExecutorService>(resumeTasks, "No executor for resuming suspended sessions provided");
-		this.sessions = new ConcurrentHashMap<long?, IoSession>();
+		this.sessions = new ConcurrentHashMap<long?, IIoSession>();
 	}
 
-	public virtual global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener {
+	public virtual IIoServiceEventListener IoServiceEventListener {
 		get {
 			return eventListener;
 		}
@@ -68,14 +70,14 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 
 	protected internal virtual global::Sharpen.ExecutorService ExecutorService => executor;
 
-	public virtual global::SshdSharp.Common.Io.IoHandler IoHandler => handler;
+	public virtual IIoHandler IoHandler => handler;
 
 	public virtual void DoDispose() {
 		try {
 			if (disposing.GetAndSet(true)) {
 				log.Warn("dispose({}) already disposing", this);
 			}
-			Duration maxWait = Closeable.GetMaxCloseWaitTime(propertyResolver);
+			Duration maxWait = ICloseable.GetMaxCloseWaitTime(propertyResolver);
 			bool successful = Close(true).Await(maxWait);
 			if (!successful) {
 				throw new SocketTimeoutException("Failed to receive closure confirmation within " + maxWait);
@@ -86,24 +88,24 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Parallel(ToString(), Snapshot()).Build();
 	}
 
-	public virtual Map<long?, IoSession> ManagedSessions => Collections.UnmodifiableMap<long?, IoSession>(sessions);
+	public virtual Map<long?, IIoSession> ManagedSessions => Collections.UnmodifiableMap<long?, IIoSession>(sessions);
 
 	public virtual void SessionClosed(Nio2Session session) {
 		UnmapSession(session.Id);
 	}
 
-	private Collection<IoSession> Snapshot() {
+	private Collection<IIoSession> Snapshot() {
 		lock (this) {
 			noMoreSessions = true;
 		}
 		return sessions.Values();
 	}
 
-	protected internal virtual IoSession MapSession(IoSession session) {
+	protected internal virtual IIoSession MapSession(IIoSession session) {
 		lock (this) {
 			if (noMoreSessions) {
 				return null;
@@ -115,7 +117,7 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 
 	protected internal virtual void UnmapSession(long? sessionId) {
 		if (sessionId != null) {
-			IoSession ioSession = sessions.Remove(sessionId);
+			IIoSession ioSession = sessions.Remove(sessionId);
 			if (log.IsDebugEnabled()) {
 				log.Debug("unmapSession(id={}): {}", sessionId, ioSession);
 			}
@@ -126,13 +128,13 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 		SetOption(socket, CoreModuleProperties.SocketKeepalive, StandardSocketOptions.SO_KEEPALIVE, null);
 		SetOption(socket, CoreModuleProperties.SocketLinger, StandardSocketOptions.SO_LINGER, null);
 		SetOption(socket, CoreModuleProperties.SocketRcvbuf, StandardSocketOptions.SO_RCVBUF, null);
-		SetOption(socket, CoreModuleProperties.SocketReuseaddr, StandardSocketOptions.SO_REUSEADDR, IoService.DefaultReuseAddress);
+		SetOption(socket, CoreModuleProperties.SocketReuseaddr, StandardSocketOptions.SO_REUSEADDR, IIoService.DefaultReuseAddress);
 		SetOption(socket, CoreModuleProperties.SocketSndbuf, StandardSocketOptions.SO_SNDBUF, null);
 		SetOption(socket, CoreModuleProperties.TcpNodelay, StandardSocketOptions.TCP_NODELAY, null);
 		return socket;
 	}
 
-	protected internal virtual bool SetOption<T, T0_>(NetworkChannel socket, global::SshdSharp.Common.Property<T0_> property, SocketOption<T> option, T defaultValue) {
+	protected internal virtual bool SetOption<T, T0_>(NetworkChannel socket, global::SshdSharp.Common.IProperty<T0_> property, SocketOption<T> option, T defaultValue) {
 		string valStr = propertyResolver.GetString(property.Name);
 		T val = defaultValue;
 		if (!GenericUtils.IsEmpty(Strings.Chars(valStr))) {

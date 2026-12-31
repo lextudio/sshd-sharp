@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Cipher;
 
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using Mac = SshdSharp.Common.Mac.Mac;
+using IMac = SshdSharp.Common.Mac.IMac;
 using Poly1305Mac = SshdSharp.Common.Mac.Poly1305Mac;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -29,14 +29,14 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <see href="https://github.com/openbsd/src/blob/master/usr.bin/ssh/PROTOCOL.chacha20poly1305">OpenSSH
 /// ChaCha20-Poly1305</see> cipher extension.
 /// </summary>
-public class ChaCha20Cipher : Cipher {
+public class ChaCha20Cipher : ICipher {
 	protected internal readonly ChaCha20Cipher.ChaChaEngine headerEngine = new ChaCha20Cipher.ChaChaEngine();
 
 	protected internal readonly ChaCha20Cipher.ChaChaEngine bodyEngine = new ChaCha20Cipher.ChaChaEngine();
 
-	protected internal readonly Mac mac;
+	protected internal readonly IMac mac;
 
-	protected internal Cipher.Mode mode;
+	protected internal ICipher.Mode mode;
 
 	public ChaCha20Cipher() {
 		this.mac = new Poly1305Mac();
@@ -44,7 +44,7 @@ public class ChaCha20Cipher : Cipher {
 
 	public virtual string Algorithm => "ChaCha20";
 
-	public virtual void Init(Cipher.Mode mode, byte[] key, byte[] iv) {
+	public virtual void Init(ICipher.Mode mode, byte[] key, byte[] iv) {
 		this.mode = mode;
 		bodyEngine.InitKey(Arrays.CopyOfRange(key, 0, 32));
 		bodyEngine.InitNonce(iv);
@@ -57,26 +57,26 @@ public class ChaCha20Cipher : Cipher {
 	public virtual void UpdateAAD(byte[] data, int offset, int length) {
 		ValidateUtils.CheckState(mode != null, "Cipher not initialized");
 		ValidateUtils.CheckTrue(length == 4, "AAD only supported for encrypted packet length");
-		if (mode == Cipher.Mode.Decrypt) {
+		if (mode == ICipher.Mode.Decrypt) {
 			mac.Update(data, offset, length);
 		}
 		headerEngine.Crypt(data, offset, length, data, offset);
-		if (mode == Cipher.Mode.Encrypt) {
+		if (mode == ICipher.Mode.Encrypt) {
 			mac.Update(data, offset, length);
 		}
 	}
 
 	public virtual void Update(byte[] input, int inputOffset, int inputLen) {
 		ValidateUtils.CheckState(mode != null, "Cipher not initialized");
-		if (mode == Cipher.Mode.Decrypt) {
+		if (mode == ICipher.Mode.Decrypt) {
 			mac.Update(input, inputOffset, inputLen);
 			byte[] actual = mac.DoFinal();
-			if (!Mac.Equals(input, inputOffset + inputLen, actual, 0, actual.Length)) {
+			if (!IMac.Equals(input, inputOffset + inputLen, actual, 0, actual.Length)) {
 				throw new AEADBadTagException("Tag mismatch");
 			}
 		}
 		bodyEngine.Crypt(input, inputOffset, inputLen, input, inputOffset);
-		if (mode == Cipher.Mode.Encrypt) {
+		if (mode == ICipher.Mode.Encrypt) {
 			mac.Update(input, inputOffset, inputLen);
 			mac.DoFinal(input, inputOffset + inputLen);
 		}

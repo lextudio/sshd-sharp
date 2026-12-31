@@ -19,72 +19,73 @@
 namespace SshdSharp.Common.Signature;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>
 /// Signature interface for SSH used to sign or verify packets. Usually wraps a <c>javax.crypto.Signature</c> object.
 /// The reported algorithm name refers to the signature type being applied.
 /// </summary>
-public interface Signature : AlgorithmNameProvider {
+[Sharpen.JavaName("Signature")]
+public interface ISignature : IAlgorithmNameProvider {
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <param name="key">The <c>PublicKey</c> to be used for verifying signatures</param>
 	/// <exception cref="System.Exception">If failed to initialize</exception>
-	void InitVerifier(SessionContext session, PublicKey key);
+	void InitVerifier(ISessionContext session, PublicKey key);
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <param name="key">The <c>PrivateKey</c> to be used for signing</param>
 	/// <exception cref="System.Exception">If failed to initialize</exception>
-	void InitSigner(SessionContext session, PrivateKey key);
+	void InitSigner(ISessionContext session, PrivateKey key);
 
 	/// <summary>Update the computed signature with the given data</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <param name="hash">The hash data buffer</param>
 	/// <exception cref="System.Exception">If failed to update</exception>
-	/// <seealso cref="Signature.Update"/>
-	void Update(SessionContext session, byte[] hash) {
+	/// <seealso cref="ISignature.Update"/>
+	void Update(ISessionContext session, byte[] hash) {
 		Update(session, hash, 0, NumberUtils.Length(hash));
 	}
 
 	/// <summary>Update the computed signature with the given data</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <param name="hash">The hash data buffer</param>
 	/// <param name="off">Offset of hash data in buffer</param>
 	/// <param name="len">Length of hash data</param>
 	/// <exception cref="System.Exception">If failed to update</exception>
-	void Update(SessionContext session, byte[] hash, int off, int len);
+	void Update(ISessionContext session, byte[] hash, int off, int len);
 
 	/// <summary>Verify against the given signature</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <param name="sig">The signed data</param>
 	/// <returns><c>true</c> if signature is valid</returns>
 	/// <exception cref="System.Exception">If failed to extract signed data for validation</exception>
-	bool Verify(SessionContext session, byte[] sig);
+	bool Verify(ISessionContext session, byte[] sig);
 
 	/// <summary>Compute the signature</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <returns>The signature value</returns>
 	/// <exception cref="System.Exception">If failed to calculate the signature</exception>
-	byte[] Sign(SessionContext session);
+	byte[] Sign(ISessionContext session);
 
 	/// <param name="algo">- the negotiated value</param>
 	/// <returns>The original ssh name of the signature algorithm</returns>

@@ -20,10 +20,10 @@ namespace SshdSharp.Common.Util.Security;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, SecurityProviderRegistrar {
+public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, ISecurityProviderRegistrar {
 	protected internal readonly Map<string, object> props = new TreeMap<string, object>(Strings.CASE_INSENSITIVE_ORDER);
 
 	protected internal readonly Map<System.Type, Map<string, bool?>> supportedEntities = new HashMap<System.Type, Map<string, bool?>>();
@@ -47,7 +47,7 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 		}
 		bool? supportFlag;
 		lock (supportMap) {
-			supportFlag = supportMap.ComputeIfAbsent(name, new FunctionLambda<string, bool?>((k) => SecurityProviderRegistrar.IsSecurityEntitySupported(this, entityType, name, ((SecurityProviderRegistrar)this).GetDefaultSecurityEntitySupportValue(entityType))));
+			supportFlag = supportMap.ComputeIfAbsent(name, new FunctionLambda<string, bool?>((k) => ISecurityProviderRegistrar.IsSecurityEntitySupported(this, entityType, name, ((ISecurityProviderRegistrar)this).GetDefaultSecurityEntitySupportValue(entityType))));
 		}
 		return supportFlag.Value;
 	}
@@ -66,7 +66,7 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 	///                                       to re-resolve the provider
 	/// </returns>
 	/// <exception cref="System.NotSupportedException">If registrar not supported</exception>
-	/// <seealso cref="OptionalFeature.IsSupported"/>
+	/// <seealso cref="IOptionalFeature.IsSupported"/>
 	/// <seealso cref="AbstractSecurityProviderRegistrar.CreateProviderInstance"/>
 	/// <remarks>Throws <c>ReflectiveOperationException</c> If failed to instantiate the provider</remarks>
 	protected internal virtual Provider GetOrCreateProvider(string providerClassName) {
@@ -80,7 +80,7 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 			if (provider != null) {
 				return provider;
 			}
-			provider = Security.GetProvider(((SecurityProviderChoice)this).ProviderName);
+			provider = Security.GetProvider(((ISecurityProviderChoice)this).ProviderName);
 			if (provider == null) {
 				provider = CreateProviderInstance(providerClassName);
 				created = true;
@@ -97,7 +97,7 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 	}
 
 	protected internal virtual Provider CreateProviderInstance(string providerClassName) {
-		return SecurityProviderChoice.CreateProviderInstance(this.GetType(), providerClassName);
+		return ISecurityProviderChoice.CreateProviderInstance(this.GetType(), providerClassName);
 	}
 
 	public override string ToString() {

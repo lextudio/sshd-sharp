@@ -23,8 +23,9 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 /// <summary>TODO Add javadoc</summary>
-public interface PublicKeyEntryDataResolver {
-	internal sealed class PublicKeyEntryDataResolver_1 : PublicKeyEntryDataResolver {
+[Sharpen.JavaName("PublicKeyEntryDataResolver")]
+public interface IPublicKeyEntryDataResolver {
+	internal sealed class PublicKeyEntryDataResolver_1 : IPublicKeyEntryDataResolver {
 		internal PublicKeyEntryDataResolver_1() {
 		}
 
@@ -33,7 +34,7 @@ public interface PublicKeyEntryDataResolver {
 		}
 	}
 
-	[Sharpen.JavaName("DEFAULT")] public static readonly PublicKeyEntryDataResolver Default = new PublicKeyEntryDataResolver_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly IPublicKeyEntryDataResolver Default = new PublicKeyEntryDataResolver_1();
 
 	/// <summary>
 	/// Decodes the public key entry data bytes from their string representation - by default it assume <c>Base64</c>

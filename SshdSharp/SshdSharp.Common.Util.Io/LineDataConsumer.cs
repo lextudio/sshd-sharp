@@ -20,21 +20,22 @@ namespace SshdSharp.Common.Util.Io;
 
 using Sharpen;
 
-public interface LineDataConsumer {
+[Sharpen.JavaName("LineDataConsumer")]
+public interface ILineDataConsumer {
 	/// <summary>Ignores anything provided to it</summary>
-	[Sharpen.JavaName("IGNORE")] public static readonly LineDataConsumer Ignore = new LineDataConsumerLambda((lineData) => {
+	[Sharpen.JavaName("IGNORE")] public static readonly ILineDataConsumer Ignore = new LineDataConsumerLambda((lineData) => {
 		// do nothing
 	});
 
 	/// <summary>Throws <c>StreamCorruptedException</c> with the invoked line data</summary>
-	[Sharpen.JavaName("FAIL")] public static readonly LineDataConsumer Fail = new LineDataConsumerLambda((lineData) => {
+	[Sharpen.JavaName("FAIL")] public static readonly ILineDataConsumer Fail = new LineDataConsumerLambda((lineData) => {
 		throw new StreamCorruptedException(Objects.ToString(lineData));
 	});
 
 	void Consume(CharSequence lineData);
 }
 
-public sealed class LineDataConsumerLambda(System.Action<CharSequence> body) : LineDataConsumer {
+public sealed class LineDataConsumerLambda(System.Action<CharSequence> body) : ILineDataConsumer {
 	public void Consume(CharSequence a0) {
 		body(a0);
 	}

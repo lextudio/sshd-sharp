@@ -19,10 +19,10 @@
 namespace SshdSharp.Sftp.Common;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <summary>Some universal identifiers used in owner and/or group specification strings</summary>
-public class SftpUniversalOwnerAndGroup : Sharpen.Enum, NamedResource {
+public class SftpUniversalOwnerAndGroup : Sharpen.Enum, INamedResource {
 	public static readonly SftpUniversalOwnerAndGroup Owner = (SftpUniversalOwnerAndGroup)new SftpUniversalOwnerAndGroup().Init("Owner", 0);
 
 	// The owner of the file.
@@ -78,6 +78,6 @@ public class SftpUniversalOwnerAndGroup : Sharpen.Enum, NamedResource {
 	}
 
 	public static SftpUniversalOwnerAndGroup FromName(string name) {
-		return NamedResource.FindByName<SftpUniversalOwnerAndGroup>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<SftpUniversalOwnerAndGroup>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 }

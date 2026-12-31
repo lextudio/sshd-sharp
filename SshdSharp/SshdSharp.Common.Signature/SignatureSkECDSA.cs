@@ -32,5 +32,5 @@ public class SignatureSkECDSA : AbstractSecurityKeySignature {
 
 	protected internal override string SignatureKeyType => ECCurves.nistp256.KeyType;
 
-	protected internal override Signature DelegateSignature => new SignatureECDSA.SignatureECDSA256();
+	protected internal override ISignature DelegateSignature => new SignatureECDSA.SignatureECDSA256();
 }

@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 
-public interface CurveSizeIndicator {
+[Sharpen.JavaName("CurveSizeIndicator")]
+public interface ICurveSizeIndicator {
 	/// <summary>Retrieves the length of a point coordinate in bytes.</summary>
 	/// <value>the length</value>
 	int ByteLength { get; }
 }
 
-public sealed class CurveSizeIndicatorLambda(System.Func<int> body) : CurveSizeIndicator {
+public sealed class CurveSizeIndicatorLambda(System.Func<int> body) : ICurveSizeIndicator {
 	public int ByteLength => body();
 }

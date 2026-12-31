@@ -24,12 +24,13 @@ using Sharpen;
 /// Interface used to compute digests, based on algorithms such as MD5 or SHA1. The digest implementation are compared
 /// first by the algorithm name (case insensitive and second according to the block size
 /// </summary>
-public interface Digest : DigestInformation, Comparable<Digest> {
+[Sharpen.JavaName("Digest")]
+public interface IDigest : IDigestInformation, Comparable<IDigest> {
 	void Init();
 
 	void Update(byte[] data);
 
 	void Update(byte[] data, int start, int len);
 
-	byte[] DoDigest();
+	byte[] Digest();
 }

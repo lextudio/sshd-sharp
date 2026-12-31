@@ -20,11 +20,12 @@ namespace SshdSharp.Common.Kex.Extension;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using ISession = SshdSharp.Common.Session.ISession;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using Session = SshdSharp.Common.Session.Session;
 
 /// <summary>Used to support RFC 8308</summary>
-public interface KexExtensionHandler {
+[Sharpen.JavaName("KexExtensionHandler")]
+public interface IKexExtensionHandler {
 	/// <summary>Provides a hint as to the context in which <c>isKexExtensionsAvailable</c> is invoked</summary>
 	public class AvailabilityPhase : Sharpen.Enum {
 		/// <summary>
@@ -59,11 +60,13 @@ public interface KexExtensionHandler {
 		}
 	}
 
-	/// <param name="session">The <see cref="Session"/> about to execute KEX</param>
-	/// <param name="phase">The <see cref="KexExtensionHandler.AvailabilityPhase"/> hint as to why the query is being made</param>
+	/// <param name="session">The <see cref="ISession"/> about to execute KEX</param>
+	/// <param name="phase">
+	/// The <see cref="IKexExtensionHandler.AvailabilityPhase"/> hint as to why the query is being made
+	/// </param>
 	/// <returns><c>true</c> whether to KEX extensions are supported/allowed for the session</returns>
 	/// <exception cref="System.IO.IOException">If failed to process the request</exception>
-	bool IsKexExtensionsAvailable(Session session, KexExtensionHandler.AvailabilityPhase phase) {
+	bool IsKexExtensionsAvailable(ISession session, IKexExtensionHandler.AvailabilityPhase phase) {
 		return true;
 	}
 
@@ -72,7 +75,7 @@ public interface KexExtensionHandler {
 	/// method is called during the negotiation phase even if <c>isKexExtensionsAvailable</c> returns <c>false</c> for
 	/// the session.
 	/// </summary>
-	/// <param name="session">The <see cref="Session"/> initiating or receiving the proposal</param>
+	/// <param name="session">The <see cref="ISession"/> initiating or receiving the proposal</param>
 	/// <param name="initiator">
 	/// <c>true</c> if the proposal is about to be sent, <c>false</c> if this is a proposal received
 	///                   from the peer.
@@ -82,7 +85,7 @@ public interface KexExtensionHandler {
 	///                   handler can modify it before being sent or before being processed (if incoming)
 	/// </param>
 	/// <exception cref="System.Exception">If failed to handle the request</exception>
-	void HandleKexInitProposal(Session session, bool initiator, Map<KexProposalOption, string> proposal) {
+	void HandleKexInitProposal(ISession session, bool initiator, Map<KexProposalOption, string> proposal) {
 		// ignored
 	}
 
@@ -91,7 +94,7 @@ public interface KexExtensionHandler {
 	/// called during the negotiation phase even if <c>isKexExtensionsAvailable</c> returns <c>false</c> for the
 	/// session.
 	/// </summary>
-	/// <param name="session">The <see cref="Session"/> executing the negotiation</param>
+	/// <param name="session">The <see cref="ISession"/> executing the negotiation</param>
 	/// <param name="option">The negotiated <see cref="KexProposalOption"/></param>
 	/// <param name="nValue">The negotiated option value (may be <c>null</c>/empty).</param>
 	/// <param name="c2sOptions">The client proposals</param>
@@ -99,7 +102,7 @@ public interface KexExtensionHandler {
 	/// <param name="s2cOptions">The server proposals</param>
 	/// <param name="sValue">The server-side value for the option (may be <c>null</c>/empty).</param>
 	/// <exception cref="System.Exception">If failed to handle the invocation</exception>
-	void HandleKexExtensionNegotiation(Session session, KexProposalOption option, string nValue, Map<KexProposalOption, string> c2sOptions, string cValue, Map<KexProposalOption, string> s2cOptions, string sValue) {
+	void HandleKexExtensionNegotiation(ISession session, KexProposalOption option, string nValue, Map<KexProposalOption, string> c2sOptions, string cValue, Map<KexProposalOption, string> s2cOptions, string sValue) {
 		// do nothing
 	}
 
@@ -119,17 +122,17 @@ public interface KexExtensionHandler {
 			return (KexPhase)Sharpen.Enum.ValueOf(typeof(KexPhase), name);
 		}
 
-		public static readonly Set<KexExtensionHandler.KexPhase> VALUES = Collections.UnmodifiableSet<KexExtensionHandler.KexPhase>(EnumSet.AllOf<KexExtensionHandler.KexPhase>(typeof(KexExtensionHandler.KexPhase)));
+		public static readonly Set<IKexExtensionHandler.KexPhase> VALUES = Collections.UnmodifiableSet<IKexExtensionHandler.KexPhase>(EnumSet.AllOf<IKexExtensionHandler.KexPhase>(typeof(IKexExtensionHandler.KexPhase)));
 	}
 
 	/// <summary>
 	/// Invoked in order to allow the handler to send an <c>SSH_MSG_EXT_INFO</c> message. Note: this method is
 	/// called only if <c>isKexExtensionsAvailable</c> returns <c>true</c> for the session.
 	/// </summary>
-	/// <param name="session">The <see cref="Session"/></param>
+	/// <param name="session">The <see cref="ISession"/></param>
 	/// <param name="phase">The phase at which the handler is invoked</param>
 	/// <exception cref="System.Exception">If failed to handle the invocation</exception>
-	void SendKexExtensions(Session session, KexExtensionHandler.KexPhase phase) {
+	void SendKexExtensions(ISession session, IKexExtensionHandler.KexPhase phase) {
 		// do nothing
 	}
 
@@ -137,15 +140,15 @@ public interface KexExtensionHandler {
 	/// Parses the <c>SSH_MSG_EXT_INFO</c> message. Note: this method is called regardless of whether
 	/// <c>isKexExtensionsAvailable</c> returns <c>true</c> for the session.
 	/// </summary>
-	/// <param name="session">The <see cref="Session"/> through which the message was received</param>
+	/// <param name="session">The <see cref="ISession"/> through which the message was received</param>
 	/// <param name="buffer">The message buffer</param>
 	/// <returns>
 	/// <c>true</c> if message handled - if <c>false</c> then <c>SSH_MSG_UNIMPLEMENTED</c> will be
 	///                   generated
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to handle the message</exception>
-	/// <seealso cref="KexExtensionHandler.HandleKexExtensionRequest"/>
-	bool HandleKexExtensionsMessage(Session session, Buffer buffer) {
+	/// <seealso cref="IKexExtensionHandler.HandleKexExtensionRequest"/>
+	bool HandleKexExtensionsMessage(ISession session, Buffer buffer) {
 		int count = buffer.GetInt();
 		for (int index = 0; index < count; index++) {
 			string name = buffer.GetString();
@@ -161,28 +164,28 @@ public interface KexExtensionHandler {
 	/// Parses the <c>SSH_MSG_NEWCOMPRESS</c> message. Note: this method is called regardless of whether
 	/// <c>isKexExtensionsAvailable</c> returns <c>true</c> for the session.
 	/// </summary>
-	/// <param name="session">The <see cref="Session"/> through which the message was received</param>
+	/// <param name="session">The <see cref="ISession"/> through which the message was received</param>
 	/// <param name="buffer">The message buffer</param>
 	/// <returns>
 	/// <c>true</c> if message handled - if <c>false</c> then <c>SSH_MSG_UNIMPLEMENTED</c> will be
 	///                   generated
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to handle the message</exception>
-	bool HandleKexCompressionMessage(Session session, Buffer buffer) {
+	bool HandleKexCompressionMessage(ISession session, Buffer buffer) {
 		return true;
 	}
 
 	/// <summary>
-	/// Invoked by <see cref="KexExtensionHandler.HandleKexExtensionsMessage"/> in order to handle a specific extension.
+	/// Invoked by <see cref="IKexExtensionHandler.HandleKexExtensionsMessage"/> in order to handle a specific extension.
 	/// </summary>
-	/// <param name="session">The <see cref="Session"/> through which the message was received</param>
+	/// <param name="session">The <see cref="ISession"/> through which the message was received</param>
 	/// <param name="index">The 0-based extension index</param>
 	/// <param name="count">The total extensions in the message</param>
 	/// <param name="name">The extension name</param>
 	/// <param name="data">The extension data</param>
 	/// <returns><c>true</c> whether to proceed to the next extension or stop processing the rest</returns>
 	/// <exception cref="System.Exception">If failed to handle the extension</exception>
-	bool HandleKexExtensionRequest(Session session, int index, int count, string name, byte[] data) {
+	bool HandleKexExtensionRequest(ISession session, int index, int count, string name, byte[] data) {
 		return true;
 	}
 }

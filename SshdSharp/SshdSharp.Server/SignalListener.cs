@@ -19,23 +19,29 @@
 namespace SshdSharp.Server;
 
 using Sharpen;
-using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ISshdEventListener = SshdSharp.Common.Util.ISshdEventListener;
 
 /// <summary>Define a listener to receive signals</summary>
-public interface SignalListener : SshdEventListener {
-	/// <param name="channel">
-	/// The <see cref="global::SshdSharp.Common.Channel.Channel"/> through which the signal was received
-	/// </param>
+[Sharpen.JavaName("SignalListener")]
+public interface ISignalListener : ISshdEventListener {
+	/// <param name="channel">The <see cref="IChannel"/> through which the signal was received</param>
 	/// <param name="signal">The received <see cref="global::SshdSharp.Server.Signal"/></param>
-	void Signal(global::SshdSharp.Common.Channel.Channel channel, global::SshdSharp.Server.Signal signal);
+	void Signal(IChannel channel, global::SshdSharp.Server.Signal signal);
 
-	public static L ValidateListener<L>(L listener) where L : SignalListener {
-		return SshdEventListener.ValidateListener<L>(listener, (typeof(SignalListener)).GetSimpleName());
+	public static L ValidateListener<L>(L listener) where L : ISignalListener {
+		return ISshdEventListener.ValidateListener<L>(listener, (typeof(ISignalListener)).GetSimpleName());
 	}
+
+/// <summary>A listener that calls what it is given.</summary>
+public sealed class Handlers : ISignalListener {
+	public System.Action<IChannel, global::SshdSharp.Server.Signal> WhenSignal { get; set; }
+	public void Signal(IChannel a0, global::SshdSharp.Server.Signal a1) => WhenSignal?.Invoke(a0, a1);
+}
 }
 
-public sealed class SignalListenerLambda(System.Action<global::SshdSharp.Common.Channel.Channel, Signal> body) : SignalListener {
-	public void Signal(global::SshdSharp.Common.Channel.Channel a0, Signal a1) {
+public sealed class SignalListenerLambda(System.Action<IChannel, Signal> body) : ISignalListener {
+	public void Signal(IChannel a0, Signal a1) {
 		body(a0, a1);
 	}
 }

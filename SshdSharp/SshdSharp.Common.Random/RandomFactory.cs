@@ -21,5 +21,6 @@ namespace SshdSharp.Common.Random;
 using Sharpen;
 
 // CHECKSTYLE:OFF
-public interface RandomFactory : global::SshdSharp.Common.BuiltinFactory<Random> {
+[Sharpen.JavaName("RandomFactory")]
+public interface IRandomFactory : global::SshdSharp.Common.IBuiltinFactory<IRandom> {
 }

@@ -20,24 +20,24 @@ namespace SshdSharp.Common.Kex.Extension;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using ISession = SshdSharp.Common.Session.ISession;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
 using ServerSignatureAlgorithms = SshdSharp.Common.Kex.Extension.Parser.ServerSignatureAlgorithms;
-using Session = SshdSharp.Common.Session.Session;
 
 /// <summary>
-/// A basic default implementation of a server-side <see cref="KexExtensionHandler"/> handling the
+/// A basic default implementation of a server-side <see cref="IKexExtensionHandler"/> handling the
 /// <see cref="ServerSignatureAlgorithms"/> KEX extension.
 /// </summary>
 /// <seealso href="https://tools.ietf.org/html/rfc8308"/>
-public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensionHandler {
+public class DefaultServerKexExtensionHandler : AbstractLoggingBean, IKexExtensionHandler {
 	/// <summary>Default singleton instance.</summary>
 	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultServerKexExtensionHandler Instance = new DefaultServerKexExtensionHandler();
 
 	/// <summary>
-	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing whether the client requested to get the EXT_INFO message. Possible values
+	/// Session <see cref="IAttributeRepository.AttributeKey{T}"/> storing whether the client requested to get the EXT_INFO message. Possible values
 	/// are:
 	/// </summary>
 	/// <remarks>
@@ -49,24 +49,24 @@ public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensio
 	/// We have received the client's KEX proposal, and the client did not request to get the EXT_INFO message. Do
 	/// not send the message.
 	/// </remarks>
-	[Sharpen.JavaName("CLIENT_REQUESTED_EXT_INFO")] public static readonly AttributeRepository.AttributeKey<bool?> ClientRequestedExtInfo = new AttributeRepository.AttributeKey<bool?>();
+	[Sharpen.JavaName("CLIENT_REQUESTED_EXT_INFO")] public static readonly IAttributeRepository.AttributeKey<bool?> ClientRequestedExtInfo = new IAttributeRepository.AttributeKey<bool?>();
 
 	/// <summary>
-	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing whether the server sent an EXT_INFO message at <see cref="KexExtensionHandler.KexPhase.Newkeys"/>. A
+	/// Session <see cref="IAttributeRepository.AttributeKey{T}"/> storing whether the server sent an EXT_INFO message at <see cref="IKexExtensionHandler.KexPhase.Newkeys"/>. A
 	/// server is supposed to send the message at that point only on the very first NEWKEYS message. Possible values are:
 	/// </summary>
 	/// <remarks>
 	/// <c>null</c> or <c>Boolean.FALSE</c>
-	/// The EXT_INFO message at <see cref="KexExtensionHandler.KexPhase.Newkeys"/> was not done yet.
+	/// The EXT_INFO message at <see cref="IKexExtensionHandler.KexPhase.Newkeys"/> was not done yet.
 	/// <c>Boolean.TRUE</c>
-	/// The EXT_INFO message at <see cref="KexExtensionHandler.KexPhase.Newkeys"/> was done.
+	/// The EXT_INFO message at <see cref="IKexExtensionHandler.KexPhase.Newkeys"/> was done.
 	/// </remarks>
-	[Sharpen.JavaName("EXT_INFO_SENT_AT_NEWKEYS")] public static readonly AttributeRepository.AttributeKey<bool?> ExtInfoSentAtNewkeys = new AttributeRepository.AttributeKey<bool?>();
+	[Sharpen.JavaName("EXT_INFO_SENT_AT_NEWKEYS")] public static readonly IAttributeRepository.AttributeKey<bool?> ExtInfoSentAtNewkeys = new IAttributeRepository.AttributeKey<bool?>();
 
 	public DefaultServerKexExtensionHandler() {
 	}
 
-	public virtual void HandleKexInitProposal(Session session, bool initiator, Map<KexProposalOption, string> proposal) {
+	public virtual void HandleKexInitProposal(ISession session, bool initiator, Map<KexProposalOption, string> proposal) {
 		if (!initiator) {
 			if (session.GetAttribute<bool?>(ClientRequestedExtInfo) == null) {
 				// Only the first time, not on re-KEX
@@ -80,8 +80,8 @@ public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensio
 		}
 	}
 
-	public virtual void SendKexExtensions(Session session, KexExtensionHandler.KexPhase phase) {
-		if (phase == KexExtensionHandler.KexPhase.Newkeys) {
+	public virtual void SendKexExtensions(ISession session, IKexExtensionHandler.KexPhase phase) {
+		if (phase == IKexExtensionHandler.KexPhase.Newkeys) {
 			bool? alreadySent = session.GetAttribute<bool?>(ExtInfoSentAtNewkeys);
 			if ((alreadySent != null) && alreadySent.BooleanValue()) {
 				// It's not the first NEWKEYS.
@@ -119,15 +119,15 @@ public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensio
 	/// Collects extension info records, handing them off to the given <c>marshaller</c> for writing into an
 	/// <see cref="KexExtensions.SshMsgExtInfo"/> message.
 	/// </summary>
-	/// <param name="session"><see cref="Session"/> to send the KEX extension information for</param>
-	/// <param name="phase"><see cref="KexExtensionHandler.KexPhase"/> of the SSH protocol</param>
+	/// <param name="session"><see cref="ISession"/> to send the KEX extension information for</param>
+	/// <param name="phase"><see cref="IKexExtensionHandler.KexPhase"/> of the SSH protocol</param>
 	/// <param name="marshaller"><c>BiConsumer</c> writing the extensions into an SSH message</param>
 	/// <remarks>
 	/// This default implementation marshals a <see cref="ServerSignatureAlgorithms"/> extension if the <c>phase</c> is
-	/// <see cref="KexExtensionHandler.KexPhase.Newkeys"/>.
+	/// <see cref="IKexExtensionHandler.KexPhase.Newkeys"/>.
 	/// </remarks>
-	public virtual void CollectExtensions(Session session, KexExtensionHandler.KexPhase phase, BiConsumer<string, object> marshaller) {
-		if (phase == KexExtensionHandler.KexPhase.Newkeys) {
+	public virtual void CollectExtensions(ISession session, IKexExtensionHandler.KexPhase phase, BiConsumer<string, object> marshaller) {
+		if (phase == IKexExtensionHandler.KexPhase.Newkeys) {
 			Collection<string> algorithms = session.SignatureFactoriesNames;
 			if (!GenericUtils.IsEmpty(algorithms)) {
 				marshaller.Accept(ServerSignatureAlgorithms.NAME, algorithms);

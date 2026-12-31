@@ -21,7 +21,8 @@ namespace SshdSharp.Sftp.Client;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-public interface RawSftpClient {
+[Sharpen.JavaName("RawSftpClient")]
+public interface IRawSftpClient {
 	/// <param name="cmd">Command to send - Note: only lower 8-bits are used</param>
 	/// <param name="buffer">The <see cref="Buffer"/> containing the command data</param>
 	/// <returns>The assigned request id</returns>

@@ -23,11 +23,11 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientHolder = SshdSharp.Sftp.Client.ISftpClientHolder;
 using OutputStreamWithChannel = SshdSharp.Common.Util.Io.Output.OutputStreamWithChannel;
 using PacketBuffer = SshdSharp.Common.Session.Helpers.PacketBuffer;
-using Session = SshdSharp.Common.Session.Session;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SftpException = SshdSharp.Sftp.Common.SftpException;
 using SftpMessage = SshdSharp.Sftp.Client.SftpMessage;
@@ -35,7 +35,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Implements an output stream for a given remote file</summary>
-public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
+public class SftpOutputStreamAsync : OutputStreamWithChannel, ISftpClientHolder {
 	protected internal readonly Logger log;
 
 	protected internal readonly byte[] bb = new byte[1];
@@ -44,7 +44,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 
 	protected internal Buffer buffer;
 
-	protected internal SftpClient.CloseableHandle handle;
+	protected internal ISftpClient.CloseableHandle handle;
 
 	protected internal long offset;
 
@@ -77,9 +77,9 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	///                     size such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
 	/// </param>
 	/// <param name="path">remote path to write to</param>
-	/// <param name="mode"><see cref="SftpClient.OpenMode"/>s for opening the file.</param>
+	/// <param name="mode"><see cref="ISftpClient.OpenMode"/>s for opening the file.</param>
 	/// <exception cref="System.IO.IOException">if the remote file cannot be opened</exception>
-	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, Collection<SftpClient.OpenMode> mode) : this(client, bufferSize, path, client.Open(path, mode), true) {
+	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, Collection<ISftpClient.OpenMode> mode) : this(client, bufferSize, path, client.Open(path, mode), true) {
 	}
 
 	/// <summary>Creates a new stream to write data to a remote file.</summary>
@@ -89,10 +89,10 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	///                   such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
 	/// </param>
 	/// <param name="handle">
-	/// <see cref="SftpClient.CloseableHandle"/> of the remote file to write to; will be closed when this output stream
+	/// <see cref="ISftpClient.CloseableHandle"/> of the remote file to write to; will be closed when this output stream
 	///                   is closed
 	/// </param>
-	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, SftpClient.CloseableHandle handle) : this(client, bufferSize, path, handle, true) {
+	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, ISftpClient.CloseableHandle handle) : this(client, bufferSize, path, handle, true) {
 	}
 
 	/// <summary>Creates a new stream to write data to a remote file.</summary>
@@ -101,9 +101,9 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	/// SFTP packet length to use. Most servers have a limit of 256kB. If zero, the stream picks a
 	///                    size such that each SFTP packet fits into a single SSH packet, i.e., roughly 32kB.
 	/// </param>
-	/// <param name="handle"><see cref="SftpClient.CloseableHandle"/> of the remote file to write to</param>
+	/// <param name="handle"><see cref="ISftpClient.CloseableHandle"/> of the remote file to write to</param>
 	/// <param name="closeHandle">whether to close the <c>handle</c> when this output stream is closed</param>
-	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, SftpClient.CloseableHandle handle, bool closeHandle) {
+	public SftpOutputStreamAsync(AbstractSftpClient client, int bufferSize, string path, ISftpClient.CloseableHandle handle, bool closeHandle) {
 		this.log = LoggerFactory.GetLogger(this.GetType());
 		this.clientInstance = Objects.RequireNonNull<AbstractSftpClient>(client, "No SFTP client instance");
 		this.path = path;
@@ -123,7 +123,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 			bufSize = packetSize;
 		}
 		else {
-			ValidateUtils.CheckTrue(bufferSize >= SftpClient.MinWriteBufferSize, "SFTP write buffer too small: %d < %d", bufferSize, SftpClient.MinWriteBufferSize);
+			ValidateUtils.CheckTrue(bufferSize >= ISftpClient.MinWriteBufferSize, "SFTP write buffer too small: %d < %d", bufferSize, ISftpClient.MinWriteBufferSize);
 			bufSize += sftpPreamble;
 		}
 		this.usePacket = bufSize <= packetSize;
@@ -166,7 +166,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		return InternalTransfer(new SftpOutputStreamAsync.ChannelReader(stream, count), false);
 	}
 
-	private Buffer GetBuffer(Session session) {
+	private Buffer GetBuffer(ISession session) {
 		Buffer buf = bufferPool[nextBuffer];
 		if (buf == null) {
 			if (nextBuffer == 1 && lastMsg != null && lastMsg.Future.IsDone) {
@@ -201,17 +201,18 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		return buf;
 	}
 
-	internal interface ByteInput {
+	[Sharpen.JavaName("ByteInput")]
+	internal interface IByteInput {
 		int Read(byte[] buffer, int offset, int length);
 	}
 
-	internal sealed class ByteInputLambda(System.Func<byte[], int, int, int> body) : ByteInput {
+	internal sealed class ByteInputLambda(System.Func<byte[], int, int, int> body) : IByteInput {
 		public int Read(byte[] a0, int a1, int a2) {
 			return body(a0, a1, a2);
 		}
 	}
 
-	internal class ChannelReader : SftpOutputStreamAsync.ByteInput {
+	internal class ChannelReader : SftpOutputStreamAsync.IByteInput {
 		internal readonly ReadableByteChannel src;
 
 		internal long stillToRead;
@@ -237,9 +238,9 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		}
 	}
 
-	private long InternalTransfer(SftpOutputStreamAsync.ByteInput stream, bool forceFlush) {
-		SftpClient client = Client;
-		Session session = client.Session;
+	private long InternalTransfer(SftpOutputStreamAsync.IByteInput stream, bool forceFlush) {
+		ISftpClient client = Client;
+		ISession session = client.Session;
 		bool traceEnabled = log.IsTraceEnabled();
 		long writtenCount = 0;
 		bool eof = false;
@@ -432,9 +433,9 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	}
 
 	public override string ToString() {
-		SftpClient client = Client;
+		ISftpClient client = Client;
 		return this.GetType().GetSimpleName() + "[" + client.Session + "]" + "[" + Path + "]";
 	}
 
-	SftpClient SftpClientHolder.Client => Client;
+	ISftpClient ISftpClientHolder.Client => Client;
 }

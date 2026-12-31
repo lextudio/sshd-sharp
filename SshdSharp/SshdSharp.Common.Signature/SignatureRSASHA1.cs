@@ -19,11 +19,11 @@
 namespace SshdSharp.Common.Signature;
 
 using Sharpen;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 
 public class SignatureRSASHA1 : SignatureRSA {
 	public const string ALGORITHM = "SHA1withRSA";
 
-	public SignatureRSASHA1() : base(ALGORITHM, KeyPairProvider.SshRsa) {
+	public SignatureRSASHA1() : base(ALGORITHM, IKeyPairProvider.SshRsa) {
 	}
 }

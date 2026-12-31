@@ -20,11 +20,12 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 
-public interface KeyPairProviderHolder {
+[Sharpen.JavaName("KeyPairProviderHolder")]
+public interface IKeyPairProviderHolder {
 	/// <summary>
 	/// Retrieve the <c>KeyPairProvider</c> that will be used to find the host key to use on the server side or the
 	/// user key on the client side.
 	/// </summary>
 	/// <value>the <c>KeyPairProvider</c>, never <c>null</c></value>
-	global::SshdSharp.Common.Keyprovider.KeyPairProvider KeyPairProvider { get; set; }
+	IKeyPairProvider KeyPairProvider { get; set; }
 }

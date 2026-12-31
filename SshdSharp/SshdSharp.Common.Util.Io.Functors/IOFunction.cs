@@ -26,7 +26,8 @@ using Sharpen;
 /// </summary>
 /// <typeparam name="T">Type of input</typeparam>
 /// <typeparam name="R">Type of output</typeparam>
-public interface IOFunction<T, R> {
+[Sharpen.JavaName("IOFunction")]
+public interface IIOFunction<T, R> {
 	R Apply(T t);
 
 	/// <summary>
@@ -41,9 +42,9 @@ public interface IOFunction<T, R> {
 	///                              this function
 	/// </returns>
 	/// <exception cref="System.NullReferenceException">if before is null</exception>
-	/// <seealso cref="IOFunction{T,R}.AndThen"/>
-	IOFunction<V, R> Compose<V>(IOFunction<V, T> before) {
-		Objects.RequireNonNull<IOFunction<V, T>>(before, "No composing function provided");
+	/// <seealso cref="IIOFunction{T,R}.AndThen"/>
+	IIOFunction<V, R> Compose<V>(IIOFunction<V, T> before) {
+		Objects.RequireNonNull<IIOFunction<V, T>>(before, "No composing function provided");
 		return new IOFunctionLambda<V, R>((v) => Apply(before.Apply(v)));
 	}
 
@@ -59,23 +60,23 @@ public interface IOFunction<T, R> {
 	///                              <c>after</c> function
 	/// </returns>
 	/// <exception cref="System.NullReferenceException">if after is null</exception>
-	/// <seealso cref="IOFunction{T,R}.Compose"/>
-	IOFunction<T, V> AndThen<V>(IOFunction<R, V> after) {
-		Objects.RequireNonNull<IOFunction<R, V>>(after, "No composing function provided");
+	/// <seealso cref="IIOFunction{T,R}.Compose"/>
+	IIOFunction<T, V> AndThen<V>(IIOFunction<R, V> after) {
+		Objects.RequireNonNull<IIOFunction<R, V>>(after, "No composing function provided");
 		return new IOFunctionLambda<T, V>((t) => after.Apply(Apply(t)));
 	}
 }
 
-public static class IOFunction {
+public static class IIOFunction {
 	/// <summary>Returns a function that always returns its input argument.</summary>
 	/// <typeparam name="T">the type of the input and output objects to the function</typeparam>
 	/// <returns>a function that always returns its input argument</returns>
-	public static IOFunction<T, T> Identity<T>() {
+	public static IIOFunction<T, T> Identity<T>() {
 		return new IOFunctionLambda<T, T>((t) => t);
 	}
 }
 
-public sealed class IOFunctionLambda<T, R>(System.Func<T, R> body) : IOFunction<T, R> {
+public sealed class IOFunctionLambda<T, R>(System.Func<T, R> body) : IIOFunction<T, R> {
 	public R Apply(T a0) {
 		return body(a0);
 	}

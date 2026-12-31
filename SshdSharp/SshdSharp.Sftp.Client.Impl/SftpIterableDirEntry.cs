@@ -19,26 +19,26 @@
 namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientHolder = SshdSharp.Sftp.Client.ISftpClientHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
-/// Provides an <c>Iterable</c> implementation of the <see cref="SftpClient.DirEntry"/>-ies for a remote directory
+/// Provides an <c>Iterable</c> implementation of the <see cref="ISftpClient.DirEntry"/>-ies for a remote directory
 /// </summary>
-public class SftpIterableDirEntry : SftpClientHolder, Iterable<SftpClient.DirEntry> {
-	private readonly SftpClient client;
+public class SftpIterableDirEntry : ISftpClientHolder, Iterable<ISftpClient.DirEntry> {
+	private readonly ISftpClient client;
 
 	private readonly string path;
 
-	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="client">The <see cref="ISftpClient"/> instance to use for the iteration</param>
 	/// <param name="path">The remote directory path</param>
-	public SftpIterableDirEntry(SftpClient client, string path) {
-		this.client = Objects.RequireNonNull<SftpClient>(client, "No client instance");
+	public SftpIterableDirEntry(ISftpClient client, string path) {
+		this.client = Objects.RequireNonNull<ISftpClient>(client, "No client instance");
 		this.path = ValidateUtils.HasContent(path, "No remote path");
 	}
 
-	public SftpClient Client => client;
+	public ISftpClient Client => client;
 
 	/// <summary>The remotely accessed directory path</summary>
 	/// <value>Remote directory path</value>
@@ -53,7 +53,7 @@ public class SftpIterableDirEntry : SftpClientHolder, Iterable<SftpClient.DirEnt
 		}
 	}
 
-	global::Sharpen.Iterator<SftpClient.DirEntry> Iterable<SftpClient.DirEntry>.Iterator() {
+	global::Sharpen.Iterator<ISftpClient.DirEntry> Iterable<ISftpClient.DirEntry>.Iterator() {
 		return Iterator();
 	}
 }

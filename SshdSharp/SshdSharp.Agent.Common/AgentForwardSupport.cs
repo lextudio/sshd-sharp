@@ -19,13 +19,14 @@
 namespace SshdSharp.Agent.Common;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
 /// <summary>
 /// The server side fake agent, acting as an agent, but actually forwarding the requests to the auth channel on the
 /// client side.
 /// </summary>
-public interface AgentForwardSupport : Closeable {
+[Sharpen.JavaName("AgentForwardSupport")]
+public interface IAgentForwardSupport : ICloseable {
 	/// <summary>
 	/// Initializes the agent forwarding if not already done so - i.e., can be called more than once - only first
 	/// successful call counts, the rest will return the identifier of the previously initialized agent.

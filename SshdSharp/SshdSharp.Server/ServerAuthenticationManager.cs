@@ -21,17 +21,23 @@ namespace SshdSharp.Server;
 using Sharpen;
 using BuiltinUserAuthFactories = SshdSharp.Server.Auth.BuiltinUserAuthFactories;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProviderHolder = SshdSharp.Common.Keyprovider.KeyPairProviderHolder;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using UserAuth = SshdSharp.Server.Auth.UserAuth;
-using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
+using IHostBasedAuthenticator = SshdSharp.Server.Auth.Hostbased.IHostBasedAuthenticator;
+using IHostKeyCertificateProvider = SshdSharp.Common.Keyprovider.IHostKeyCertificateProvider;
+using IKeyPairProviderHolder = SshdSharp.Common.Keyprovider.IKeyPairProviderHolder;
+using IKeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.IKeyboardInteractiveAuthenticator;
+using IPasswordAuthenticator = SshdSharp.Server.Auth.Password.IPasswordAuthenticator;
+using IPublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.IPublickeyAuthenticator;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IUserAuth = SshdSharp.Server.Auth.IUserAuth;
+using IUserAuthFactory = SshdSharp.Server.Auth.IUserAuthFactory;
 using UserAuthKeyboardInteractiveFactory = SshdSharp.Server.Auth.Keyboard.UserAuthKeyboardInteractiveFactory;
 using UserAuthPasswordFactory = SshdSharp.Server.Auth.Password.UserAuthPasswordFactory;
 using UserAuthPublicKeyFactory = SshdSharp.Server.Auth.Pubkey.UserAuthPublicKeyFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Holds providers and helpers related to the server side authentication process</summary>
-public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ServerSession, UserAuth, UserAuthFactory>, KeyPairProviderHolder {
+[Sharpen.JavaName("ServerAuthenticationManager")]
+public interface IServerAuthenticationManager : global::SshdSharp.Common.Auth.IUserAuthFactoriesManager<IServerSession, IUserAuth, IUserAuthFactory>, IKeyPairProviderHolder {
 	[Sharpen.JavaName("DEFAULT_USER_AUTH_PUBLIC_KEY_FACTORY")] public static readonly UserAuthPublicKeyFactory DefaultUserAuthPublicKeyFactory = UserAuthPublicKeyFactory.Instance;
 
 	[Sharpen.JavaName("DEFAULT_USER_AUTH_PASSWORD_FACTORY")] public static readonly UserAuthPasswordFactory DefaultUserAuthPasswordFactory = UserAuthPasswordFactory.Instance;
@@ -40,7 +46,7 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 
 	void SetUserAuthFactoriesNames(Collection<string> names) {
 		BuiltinUserAuthFactories.ParseResult result = BuiltinUserAuthFactories.ParseFactoriesList(names);
-		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(result.ParsedFactories, "No supported cipher factories: %s", names);
+		List<IUserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<IUserAuthFactory, List<IUserAuthFactory>>(result.ParsedFactories, "No supported cipher factories: %s", names);
 		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported cipher factories found: %s", unsupported);
 		UserAuthFactories = factories;
@@ -51,60 +57,52 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	/// configured (i.e. this method returns <c>null</c>), then client authentication requests based on keys will be
 	/// rejected.
 	/// </summary>
-	/// <value>the <see cref="global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator"/> or <c>null</c></value>
-	global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator PublickeyAuthenticator { get; set; }
+	/// <value>the <see cref="IPublickeyAuthenticator"/> or <c>null</c></value>
+	IPublickeyAuthenticator PublickeyAuthenticator { get; set; }
 
 	/// <summary>
 	/// Retrieve the <c>PasswordAuthenticator</c> to be used by the SSH server. If no authenticator has been
 	/// configured (i.e. this method returns <c>null</c>), then client authentication requests based on passwords will
 	/// be rejected.
 	/// </summary>
-	/// <value>the <see cref="global::SshdSharp.Server.Auth.Password.PasswordAuthenticator"/> or <c>null</c></value>
-	global::SshdSharp.Server.Auth.Password.PasswordAuthenticator PasswordAuthenticator { get; set; }
+	/// <value>the <see cref="IPasswordAuthenticator"/> or <c>null</c></value>
+	IPasswordAuthenticator PasswordAuthenticator { get; set; }
 
 	/// <summary>
 	/// Retrieve the <c>KeyboardInteractiveAuthenticator</c> to be used by the SSH server. If no authenticator has
 	/// been configured (i.e. this method returns <c>null</c>), then client authentication requests based on this method
 	/// will be rejected.
 	/// </summary>
-	/// <value>
-	/// The <see cref="global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator"/> or <c>null</c>
-	/// </value>
-	global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator { get; set; }
+	/// <value>The <see cref="IKeyboardInteractiveAuthenticator"/> or <c>null</c></value>
+	IKeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator { get; set; }
 
 	/// <summary>
 	/// Retrieve the <c>HostBasedAuthenticator</c> to be used by the SSH server. If no authenticator has been configured
 	/// (i.e. this method returns <c>null</c>), then client authentication requests based on this method will be
 	/// rejected.
 	/// </summary>
-	/// <value>
-	/// the <see cref="global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator"/> or <c>null</c>
-	/// </value>
-	global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator HostBasedAuthenticator { get; set; }
+	/// <value>the <see cref="IHostBasedAuthenticator"/> or <c>null</c></value>
+	IHostBasedAuthenticator HostBasedAuthenticator { get; set; }
 
-	/// <summary>
-	/// A <see cref="global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider"/> if available, null as default
-	/// </summary>
-	/// <value>
-	/// a <see cref="global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider"/> if available, null as default
-	/// </value>
-	global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider HostKeyCertificateProvider { get; set; }
+	/// <summary>A <see cref="IHostKeyCertificateProvider"/> if available, null as default</summary>
+	/// <value>a <see cref="IHostKeyCertificateProvider"/> if available, null as default</value>
+	IHostKeyCertificateProvider HostKeyCertificateProvider { get; set; }
 
 	/// <summary>
 	/// If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
 	/// the individual authenticators available for the manager - password public key, keyboard-interactive, GSS, etc...
 	/// </summary>
-	/// <param name="manager">The <see cref="ServerAuthenticationManager"/> - ignored if <c>null</c></param>
+	/// <param name="manager">The <see cref="IServerAuthenticationManager"/> - ignored if <c>null</c></param>
 	/// <returns>
-	/// The resolved <c>List</c> of <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="UserAuth"/>s
+	/// The resolved <c>List</c> of <see cref="global::SshdSharp.Common.INamedFactory{T}"/> for the <see cref="IUserAuth"/>s
 	/// </returns>
-	/// <seealso cref="ServerAuthenticationManager.ResolveUserAuthFactories"/>
-	public static List<UserAuthFactory> ResolveUserAuthFactories(ServerAuthenticationManager manager) {
+	/// <seealso cref="IServerAuthenticationManager.ResolveUserAuthFactories"/>
+	public static List<IUserAuthFactory> ResolveUserAuthFactories(IServerAuthenticationManager manager) {
 		if (manager == null) {
-			return Collections.EmptyList<UserAuthFactory>();
+			return Collections.EmptyList<IUserAuthFactory>();
 		}
 		else {
-			return ServerAuthenticationManager.ResolveUserAuthFactories(manager, manager.UserAuthFactories);
+			return IServerAuthenticationManager.ResolveUserAuthFactories(manager, manager.UserAuthFactories);
 		}
 	}
 
@@ -112,37 +110,37 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	/// If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
 	/// the individual authenticators available for the manager - password public key, keyboard-interactive, GSS, etc...
 	/// </summary>
-	/// <param name="manager">The <see cref="ServerAuthenticationManager"/> - ignored if <c>null</c></param>
+	/// <param name="manager">The <see cref="IServerAuthenticationManager"/> - ignored if <c>null</c></param>
 	/// <param name="userFactories">
-	/// The currently available <see cref="UserAuth"/> factories - if not <c>null</c>/empty then they
+	/// The currently available <see cref="IUserAuth"/> factories - if not <c>null</c>/empty then they
 	///                       are used as-is.
 	/// </param>
 	/// <returns>
-	/// The resolved <c>List</c> of <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="UserAuth"/>s
+	/// The resolved <c>List</c> of <see cref="global::SshdSharp.Common.INamedFactory{T}"/> for the <see cref="IUserAuth"/>s
 	/// </returns>
-	public static List<UserAuthFactory> ResolveUserAuthFactories(ServerAuthenticationManager manager, List<UserAuthFactory> userFactories) {
+	public static List<IUserAuthFactory> ResolveUserAuthFactories(IServerAuthenticationManager manager, List<IUserAuthFactory> userFactories) {
 		if (GenericUtils.Size(userFactories) > 0) {
 			return userFactories;
 			// use whatever the user decided
 		}
 		if (manager == null) {
-			return Collections.EmptyList<UserAuthFactory>();
+			return Collections.EmptyList<IUserAuthFactory>();
 		}
-		List<UserAuthFactory> factories = new ArrayList<UserAuthFactory>();
+		List<IUserAuthFactory> factories = new ArrayList<IUserAuthFactory>();
 		if (manager.PasswordAuthenticator != null) {
-			factories.Add(ServerAuthenticationManager.DefaultUserAuthPasswordFactory);
-			factories.Add(ServerAuthenticationManager.DefaultUserAuthKbInteractiveFactory);
+			factories.Add(IServerAuthenticationManager.DefaultUserAuthPasswordFactory);
+			factories.Add(IServerAuthenticationManager.DefaultUserAuthKbInteractiveFactory);
 		}
 		else if (manager.KeyboardInteractiveAuthenticator != null) {
-			factories.Add(ServerAuthenticationManager.DefaultUserAuthKbInteractiveFactory);
+			factories.Add(IServerAuthenticationManager.DefaultUserAuthKbInteractiveFactory);
 		}
 		if (manager.PublickeyAuthenticator != null) {
-			factories.Add(ServerAuthenticationManager.DefaultUserAuthPublicKeyFactory);
+			factories.Add(IServerAuthenticationManager.DefaultUserAuthPublicKeyFactory);
 		}
 		return factories;
 	}
 
-	void global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ServerSession, UserAuth, UserAuthFactory>.SetUserAuthFactoriesNames(Collection<string> a0) {
+	void global::SshdSharp.Common.Auth.IUserAuthFactoriesManager<IServerSession, IUserAuth, IUserAuthFactory>.SetUserAuthFactoriesNames(Collection<string> a0) {
 		SetUserAuthFactoriesNames(a0);
 	}
 }

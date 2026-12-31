@@ -19,15 +19,16 @@
 namespace SshdSharp.Agent;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>SSH key agent server</summary>
-public interface SshAgent : Channel {
+[Sharpen.JavaName("SshAgent")]
+public interface ISshAgent : Channel {
 	[Sharpen.JavaName("SSH_AUTHSOCKET_ENV_NAME")] public const string SshAuthsocketEnvName = "SSH_AUTH_SOCK";
 
 	Iterable<Map.Entry<PublicKey, string>> GetIdentities();
 
-	/// <param name="session">The current <see cref="SessionContext"/></param>
+	/// <param name="session">The current <see cref="ISessionContext"/></param>
 	/// <param name="key">The <c>PublicKey</c> to use for signing</param>
 	/// <param name="algo">
 	/// Recommended signature algorithm - if <c>null</c>/empty then one will be selected based on
@@ -37,7 +38,7 @@ public interface SshAgent : Channel {
 	/// <param name="data">Data to sign</param>
 	/// <returns>used algorithm + signed data - using the identity</returns>
 	/// <exception cref="System.IO.IOException">If failed to sign</exception>
-	Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algo, byte[] data);
+	Map.Entry<string, byte[]> Sign(ISessionContext session, PublicKey key, string algo, byte[] data);
 
 	/// <summary>Used for reporting client-side public key authentication via agent</summary>
 	/// <param name="key">The <c>PublicKey</c> that is going to be used</param>

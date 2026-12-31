@@ -20,10 +20,11 @@ namespace SshdSharp.Sftp.Client;
 
 using Sharpen;
 
-public interface SftpClientHolder {
-	SftpClient Client { get; }
+[Sharpen.JavaName("SftpClientHolder")]
+public interface ISftpClientHolder {
+	ISftpClient Client { get; }
 }
 
-public sealed class SftpClientHolderLambda(System.Func<SftpClient> body) : SftpClientHolder {
-	public SftpClient Client => body();
+public sealed class SftpClientHolderLambda(System.Func<ISftpClient> body) : ISftpClientHolder {
+	public ISftpClient Client => body();
 }

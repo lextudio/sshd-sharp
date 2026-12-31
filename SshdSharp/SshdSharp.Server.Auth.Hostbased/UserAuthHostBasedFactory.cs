@@ -21,20 +21,20 @@ namespace SshdSharp.Server.Auth.Hostbased;
 using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Server.Auth.AbstractUserAuthFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
 
-public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactoriesManager {
+public class UserAuthHostBasedFactory : AbstractUserAuthFactory, ISignatureFactoriesManager {
 	public const string NAME = "hostbased";
 
 	internal sealed class UserAuthHostBasedFactory_1 : UserAuthHostBasedFactory {
 		internal UserAuthHostBasedFactory_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
+		public override List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => null;
 
-		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+		public override void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
 				throw new System.NotSupportedException("Not allowed to change default instance signature factories");
 			}
@@ -43,23 +43,23 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthHostBasedFactory Instance = new UserAuthHostBasedFactory_1();
 
-	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
+	private List<global::SshdSharp.Common.INamedFactory<ISignature>> factories;
 
 	public UserAuthHostBasedFactory() : this(null) {
 	}
 
-	public UserAuthHostBasedFactory(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) : base(NAME) {
+	public UserAuthHostBasedFactory(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) : base(NAME) {
 		this.factories = factories;
 		// OK if null/empty
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => factories;
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 		this.factories = factories;
 	}
 
-	public override UserAuthHostBased CreateUserAuth(ServerSession session) {
+	public override UserAuthHostBased CreateUserAuth(IServerSession session) {
 		return new UserAuthHostBased(SignatureFactories);
 	}
 }

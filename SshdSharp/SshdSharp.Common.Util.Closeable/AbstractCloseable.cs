@@ -19,8 +19,8 @@
 namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
 
 /// <summary>Provides some default implementations for managing channel/connection open/close state</summary>
 public abstract class AbstractCloseable : IoBaseCloseable {
@@ -55,7 +55,7 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 	protected internal readonly AtomicReference<AbstractCloseable.State> state = new AtomicReference<AbstractCloseable.State>(AbstractCloseable.State.Opened);
 
 	/// <summary>A future that will be set 'closed' when the object is actually closed</summary>
-	protected internal readonly CloseFuture closeFuture;
+	protected internal readonly ICloseFuture closeFuture;
 
 	protected internal AbstractCloseable() : this("") {
 	}
@@ -66,15 +66,15 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 
 	public virtual object FutureLock => futureLock;
 
-	public override void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public override void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		closeFuture.AddListener(listener);
 	}
 
-	public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		closeFuture.RemoveListener(listener);
 	}
 
-	public sealed override CloseFuture Close(bool immediately) {
+	public sealed override ICloseFuture Close(bool immediately) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (immediately) {
 			if (state.CompareAndSet(AbstractCloseable.State.Opened, AbstractCloseable.State.Immediate) || state.CompareAndSet(AbstractCloseable.State.Graceful, AbstractCloseable.State.Immediate)) {
@@ -96,9 +96,9 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 				log.Debug("close({}) Closing gracefully", this);
 			}
 			PreClose();
-			global::SshdSharp.Common.Future.SshFuture<CloseFuture> grace = DoCloseGracefully();
+			global::SshdSharp.Common.Future.ISshFuture<ICloseFuture> grace = DoCloseGracefully();
 			if (grace != null) {
-				grace.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((future) => {
+				grace.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((future) => {
 					if (state.CompareAndSet(AbstractCloseable.State.Graceful, AbstractCloseable.State.Immediate)) {
 						DoCloseImmediately();
 						if (debugEnabled) {
@@ -132,7 +132,7 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 		// nothing
 	}
 
-	protected internal virtual CloseFuture DoCloseGracefully() {
+	protected internal virtual ICloseFuture DoCloseGracefully() {
 		return null;
 	}
 

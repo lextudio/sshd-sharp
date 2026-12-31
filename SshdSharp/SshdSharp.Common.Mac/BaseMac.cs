@@ -22,7 +22,7 @@ using Sharpen;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 /// <summary>Base class for <c>Mac</c> implementations based on the JCE provider.</summary>
-public class BaseMac : Mac {
+public class BaseMac : IMac {
 	private readonly string algorithm;
 
 	private readonly int defbsize;

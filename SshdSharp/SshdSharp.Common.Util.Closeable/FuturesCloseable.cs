@@ -22,16 +22,16 @@ using Sharpen;
 using SshException = SshdSharp.Common.SshException;
 
 /// <typeparam name="T">Type of future</typeparam>
-public class FuturesCloseable<T> : SimpleCloseable where T : global::SshdSharp.Common.Future.SshFuture<T> {
-	internal readonly Iterable<global::SshdSharp.Common.Future.SshFuture<T>> futures;
+public class FuturesCloseable<T> : SimpleCloseable where T : global::SshdSharp.Common.Future.ISshFuture<T> {
+	internal readonly Iterable<global::SshdSharp.Common.Future.ISshFuture<T>> futures;
 
-	public FuturesCloseable(object id, object @lock, Iterable<global::SshdSharp.Common.Future.SshFuture<T>> futures) : base(id, @lock) {
-		this.futures = (futures == null) ? Collections.EmptyList<global::SshdSharp.Common.Future.SshFuture<T>>() : futures;
+	public FuturesCloseable(object id, object @lock, Iterable<global::SshdSharp.Common.Future.ISshFuture<T>> futures) : base(id, @lock) {
+		this.futures = (futures == null) ? Collections.EmptyList<global::SshdSharp.Common.Future.ISshFuture<T>>() : futures;
 	}
 
 	protected internal override void DoClose(bool immediately) {
 		if (immediately) {
-			foreach (global::SshdSharp.Common.Future.SshFuture<T> f in futures) {
+			foreach (global::SshdSharp.Common.Future.ISshFuture<T> f in futures) {
 				if (f is global::SshdSharp.Common.Future.DefaultSshFuture<T>) {
 					((global::SshdSharp.Common.Future.DefaultSshFuture<T>)(object)f).Value = new SshException("Closed");
 				}
@@ -41,7 +41,7 @@ public class FuturesCloseable<T> : SimpleCloseable where T : global::SshdSharp.C
 		else {
 			AtomicInteger count = new AtomicInteger(1);
 			bool traceEnabled = log.IsTraceEnabled();
-			global::SshdSharp.Common.Future.SshFutureListener<T> listener = new global::SshdSharp.Common.Future.SshFutureListenerLambda<T>((f) => {
+			global::SshdSharp.Common.Future.ISshFutureListener<T> listener = new global::SshdSharp.Common.Future.SshFutureListenerLambda<T>((f) => {
 				int pendingCount = count.DecrementAndGet();
 				if (traceEnabled) {
 					log.Trace("doClose({}) complete pending: {}", immediately, pendingCount);
@@ -50,7 +50,7 @@ public class FuturesCloseable<T> : SimpleCloseable where T : global::SshdSharp.C
 					future.SetClosed();
 				}
 			});
-			foreach (global::SshdSharp.Common.Future.SshFuture<T> f in futures) {
+			foreach (global::SshdSharp.Common.Future.ISshFuture<T> f in futures) {
 				if (f != null) {
 					int pendingCount = count.IncrementAndGet();
 					if (traceEnabled) {

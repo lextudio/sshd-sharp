@@ -20,7 +20,7 @@ namespace SshdSharp.Client.Channel;
 
 using Sharpen;
 
-/// <summary>Various events used by <see cref="ClientChannel.WaitFor"/></summary>
+/// <summary>Various events used by <see cref="IClientChannel.WaitFor"/></summary>
 public class ClientChannelEvent : Sharpen.Enum {
 	/// <summary>
 	/// Timeout while waiting for other events - Note: meaningful only as a member of the returned events
@@ -40,11 +40,11 @@ public class ClientChannelEvent : Sharpen.Enum {
 	[Sharpen.JavaName("EOF")] public static readonly ClientChannelEvent Eof = (ClientChannelEvent)new ClientChannelEvent().Init("EOF", 4);
 
 	/// <summary>Received exit status from remote peer</summary>
-	/// <seealso cref="ClientChannel.ExitStatus"/>
+	/// <seealso cref="IClientChannel.ExitStatus"/>
 	[Sharpen.JavaName("EXIT_STATUS")] public static readonly ClientChannelEvent ExitStatus = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_STATUS", 5);
 
 	/// <summary>Received exit signal from remote peer</summary>
-	/// <seealso cref="ClientChannel.ExitSignal"/>
+	/// <seealso cref="IClientChannel.ExitSignal"/>
 	[Sharpen.JavaName("EXIT_SIGNAL")] public static readonly ClientChannelEvent ExitSignal = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_SIGNAL", 6);
 
 	/// <summary>Channel has been successfully opened</summary>

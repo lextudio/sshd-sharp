@@ -20,16 +20,16 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh.Helpers;
 
 using Sharpen;
 using FstatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.FstatVfsExtensionParser;
+using IOpenSSHStatHandleExtension = SshdSharp.Sftp.Client.Extensions.Openssh.IOpenSSHStatHandleExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using OpenSSHStatExtensionInfo = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHStatExtensionInfo;
-using OpenSSHStatHandleExtension = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHStatHandleExtension;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-public class OpenSSHStatHandleExtensionImpl : AbstractOpenSSHStatCommandExtension, OpenSSHStatHandleExtension {
-	public OpenSSHStatHandleExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(FstatVfsExtensionParser.NAME, client, raw, extensions) {
+public class OpenSSHStatHandleExtensionImpl : AbstractOpenSSHStatCommandExtension, IOpenSSHStatHandleExtension {
+	public OpenSSHStatHandleExtensionImpl(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(FstatVfsExtensionParser.NAME, client, raw, extensions) {
 	}
 
-	public virtual OpenSSHStatExtensionInfo Stat(SftpClient.Handle handle) {
+	public virtual OpenSSHStatExtensionInfo Stat(ISftpClient.Handle handle) {
 		return DoGetStat(handle.Identifier);
 	}
 }

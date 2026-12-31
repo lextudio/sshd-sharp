@@ -21,7 +21,7 @@ namespace SshdSharp.Server.Global;
 using Sharpen;
 using AbstractConnectionServiceRequestHandler = SshdSharp.Common.Session.Helpers.AbstractConnectionServiceRequestHandler;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
 
 /// <summary>Handler for &quot;no-more-sessions@xxx&quot; global request.</summary>
 public class NoMoreSessionsHandler : AbstractConnectionServiceRequestHandler {
@@ -30,10 +30,10 @@ public class NoMoreSessionsHandler : AbstractConnectionServiceRequestHandler {
 	public NoMoreSessionsHandler() {
 	}
 
-	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
+	public override global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
 		if (request.StartsWithOrdinal("no-more-sessions@")) {
 			connectionService.AllowMoreSessions = false;
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		else {
 			return base.Process(connectionService, request, wantReply, buffer);

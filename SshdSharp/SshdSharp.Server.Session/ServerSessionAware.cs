@@ -24,13 +24,14 @@ using Sharpen;
 /// Interface that can be implemented by a command to be able to access the server session in which this command will be
 /// used.
 /// </summary>
-public interface ServerSessionAware {
-	/// <param name="session">The <see cref="ServerSession"/> in which this shell will be executed.</param>
-	void SetSession(ServerSession session);
+[Sharpen.JavaName("ServerSessionAware")]
+public interface IServerSessionAware {
+	/// <param name="session">The <see cref="IServerSession"/> in which this shell will be executed.</param>
+	void SetSession(IServerSession session);
 }
 
-public sealed class ServerSessionAwareLambda(System.Action<ServerSession> body) : ServerSessionAware {
-	public void SetSession(ServerSession a0) {
+public sealed class ServerSessionAwareLambda(System.Action<IServerSession> body) : IServerSessionAware {
+	public void SetSession(IServerSession a0) {
 		body(a0);
 	}
 }

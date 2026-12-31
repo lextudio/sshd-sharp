@@ -25,16 +25,17 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 /// <summary>
 /// Commands are executed on the server side when an &quot;exec&quot; channel is requested by the SSH client.
 /// </summary>
-public interface CommandFactory {
+[Sharpen.JavaName("CommandFactory")]
+public interface ICommandFactory {
 	/// <summary>
 	/// Create a command with the given name. If the command is not known, a dummy command should be returned to allow
 	/// the display output to be sent back to the client.
 	/// </summary>
 	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
 	/// <param name="command">The command that will be run</param>
-	/// <returns>a non <c>null</c> <see cref="Command"/> instance</returns>
+	/// <returns>a non <c>null</c> <see cref="ICommand"/> instance</returns>
 	/// <exception cref="System.IO.IOException">if failed to create the instance</exception>
-	Command CreateCommand(ChannelSession channel, string command);
+	ICommand CreateCommand(ChannelSession channel, string command);
 
 	/// <param name="command">The raw command - ignored if <c>null</c>/empty</param>
 	/// <returns>The parsed command elements while stripping quoted arguments</returns>
@@ -92,8 +93,8 @@ public interface CommandFactory {
 	}
 }
 
-public sealed class CommandFactoryLambda(System.Func<ChannelSession, string, Command> body) : CommandFactory {
-	public Command CreateCommand(ChannelSession a0, string a1) {
+public sealed class CommandFactoryLambda(System.Func<ChannelSession, string, ICommand> body) : ICommandFactory {
+	public ICommand CreateCommand(ChannelSession a0, string a1) {
 		return body(a0, a1);
 	}
 }

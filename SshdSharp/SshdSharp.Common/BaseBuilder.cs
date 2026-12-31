@@ -24,10 +24,20 @@ using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
 using BuiltinDHFactories = SshdSharp.Common.Kex.BuiltinDHFactories;
 using BuiltinMacs = SshdSharp.Common.Mac.BuiltinMacs;
 using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using ChannelStreamWriterResolver = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using IChannelStreamWriterResolver = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolver;
+using ICipher = SshdSharp.Common.Cipher.ICipher;
+using ICompression = SshdSharp.Common.Compression.ICompression;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IFileSystemFactory = SshdSharp.Common.File.IFileSystemFactory;
+using IForwarderFactory = SshdSharp.Common.Forward.IForwarderFactory;
+using IForwardingFilter = SshdSharp.Server.Forward.IForwardingFilter;
+using IKexExtensionHandler = SshdSharp.Common.Kex.Extension.IKexExtensionHandler;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IMac = SshdSharp.Common.Mac.IMac;
+using IRandom = SshdSharp.Common.Random.IRandom;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using IUnknownChannelReferenceHandler = SshdSharp.Common.Session.IUnknownChannelReferenceHandler;
 using NativeFileSystemFactory = SshdSharp.Common.File.Nativefs.NativeFileSystemFactory;
 using RejectAllForwardingFilter = SshdSharp.Server.Forward.RejectAllForwardingFilter;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
@@ -36,36 +46,36 @@ using SingletonRandomFactory = SshdSharp.Common.Random.SingletonRandomFactory;
 /// <summary>Base class for dedicated client/server instance builders</summary>
 /// <typeparam name="T">Type of <see cref="AbstractFactoryManager"/> being built</typeparam>
 /// <typeparam name="S">Type of builder</typeparam>
-public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> where T : AbstractFactoryManager where S : BaseBuilder<T, S> {
-	protected internal global::SshdSharp.Common.Factory<T> factory;
+public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.IObjectBuilder<T> where T : AbstractFactoryManager where S : BaseBuilder<T, S> {
+	protected internal IFactory<T> factory;
 
-	protected internal List<KeyExchangeFactory> keyExchangeFactories;
+	protected internal List<IKeyExchangeFactory> keyExchangeFactories;
 
-	protected internal List<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>> cipherFactories;
+	protected internal List<INamedFactory<ICipher>> cipherFactories;
 
-	protected internal List<NamedFactory<global::SshdSharp.Common.Compression.Compression>> compressionFactories;
+	protected internal List<INamedFactory<ICompression>> compressionFactories;
 
-	protected internal List<NamedFactory<global::SshdSharp.Common.Mac.Mac>> macFactories;
+	protected internal List<INamedFactory<IMac>> macFactories;
 
-	protected internal List<NamedFactory<global::SshdSharp.Common.Signature.Signature>> signatureFactories;
+	protected internal List<INamedFactory<ISignature>> signatureFactories;
 
-	protected internal global::SshdSharp.Common.Factory<global::SshdSharp.Common.Random.Random> randomFactory;
+	protected internal IFactory<IRandom> randomFactory;
 
-	protected internal List<ChannelFactory> channelFactories;
+	protected internal List<IChannelFactory> channelFactories;
 
-	protected internal global::SshdSharp.Common.File.FileSystemFactory fileSystemFactory;
+	protected internal IFileSystemFactory fileSystemFactory;
 
-	protected internal global::SshdSharp.Common.Forward.ForwarderFactory forwarderFactory;
+	protected internal IForwarderFactory forwarderFactory;
 
-	protected internal List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> globalRequestHandlers;
+	protected internal List<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>> globalRequestHandlers;
 
-	protected internal global::SshdSharp.Server.Forward.ForwardingFilter forwardingFilter;
+	protected internal IForwardingFilter forwardingFilter;
 
-	protected internal ChannelStreamWriterResolver channelStreamPacketWriterResolver;
+	protected internal IChannelStreamWriterResolver channelStreamPacketWriterResolver;
 
-	protected internal global::SshdSharp.Common.Session.UnknownChannelReferenceHandler unknownChannelReferenceHandler;
+	protected internal IUnknownChannelReferenceHandler unknownChannelReferenceHandler;
 
-	protected internal global::SshdSharp.Common.Kex.Extension.KexExtensionHandler kexExtensionHandler;
+	protected internal IKexExtensionHandler kexExtensionHandler;
 
 	public BaseBuilder() {
 	}
@@ -95,77 +105,77 @@ public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> 
 		return Me();
 	}
 
-	public virtual S KeyExchangeFactories(List<KeyExchangeFactory> keyExchangeFactories) {
+	public virtual S KeyExchangeFactories(List<IKeyExchangeFactory> keyExchangeFactories) {
 		this.keyExchangeFactories = keyExchangeFactories;
 		return Me();
 	}
 
-	public virtual S KexExtensionHandler(global::SshdSharp.Common.Kex.Extension.KexExtensionHandler kexExtensionHandler) {
+	public virtual S KexExtensionHandler(IKexExtensionHandler kexExtensionHandler) {
 		this.kexExtensionHandler = kexExtensionHandler;
 		return Me();
 	}
 
-	public virtual S SignatureFactories(List<NamedFactory<global::SshdSharp.Common.Signature.Signature>> signatureFactories) {
+	public virtual S SignatureFactories(List<INamedFactory<ISignature>> signatureFactories) {
 		this.signatureFactories = signatureFactories;
 		return Me();
 	}
 
-	public virtual S RandomFactory(global::SshdSharp.Common.Factory<global::SshdSharp.Common.Random.Random> randomFactory) {
+	public virtual S RandomFactory(IFactory<IRandom> randomFactory) {
 		this.randomFactory = randomFactory;
 		return Me();
 	}
 
-	public virtual S CipherFactories(List<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>> cipherFactories) {
+	public virtual S CipherFactories(List<INamedFactory<ICipher>> cipherFactories) {
 		this.cipherFactories = cipherFactories;
 		return Me();
 	}
 
-	public virtual S CompressionFactories(List<NamedFactory<global::SshdSharp.Common.Compression.Compression>> compressionFactories) {
+	public virtual S CompressionFactories(List<INamedFactory<ICompression>> compressionFactories) {
 		this.compressionFactories = compressionFactories;
 		return Me();
 	}
 
-	public virtual S MacFactories(List<NamedFactory<global::SshdSharp.Common.Mac.Mac>> macFactories) {
+	public virtual S MacFactories(List<INamedFactory<IMac>> macFactories) {
 		this.macFactories = macFactories;
 		return Me();
 	}
 
-	public virtual S ChannelFactories(List<ChannelFactory> channelFactories) {
+	public virtual S ChannelFactories(List<IChannelFactory> channelFactories) {
 		this.channelFactories = channelFactories;
 		return Me();
 	}
 
-	public virtual S FileSystemFactory(global::SshdSharp.Common.File.FileSystemFactory fileSystemFactory) {
+	public virtual S FileSystemFactory(IFileSystemFactory fileSystemFactory) {
 		this.fileSystemFactory = fileSystemFactory;
 		return Me();
 	}
 
-	public virtual S ForwardingFilter(global::SshdSharp.Server.Forward.ForwardingFilter filter) {
+	public virtual S ForwardingFilter(IForwardingFilter filter) {
 		this.forwardingFilter = filter;
 		return Me();
 	}
 
-	public virtual S ForwarderFactory(global::SshdSharp.Common.Forward.ForwarderFactory forwarderFactory) {
+	public virtual S ForwarderFactory(IForwarderFactory forwarderFactory) {
 		this.forwarderFactory = forwarderFactory;
 		return Me();
 	}
 
-	public virtual S GlobalRequestHandlers(List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> globalRequestHandlers) {
+	public virtual S GlobalRequestHandlers(List<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>> globalRequestHandlers) {
 		this.globalRequestHandlers = globalRequestHandlers;
 		return Me();
 	}
 
-	public virtual S Factory(global::SshdSharp.Common.Factory<T> factory) {
+	public virtual S Factory(IFactory<T> factory) {
 		this.factory = factory;
 		return Me();
 	}
 
-	public virtual S ChannelStreamPacketWriterResolver(ChannelStreamWriterResolver resolver) {
+	public virtual S ChannelStreamPacketWriterResolver(IChannelStreamWriterResolver resolver) {
 		channelStreamPacketWriterResolver = resolver;
 		return Me();
 	}
 
-	public virtual S UnknownChannelReferenceHandler(global::SshdSharp.Common.Session.UnknownChannelReferenceHandler handler) {
+	public virtual S UnknownChannelReferenceHandler(IUnknownChannelReferenceHandler handler) {
 		unknownChannelReferenceHandler = handler;
 		return Me();
 	}
@@ -202,11 +212,11 @@ public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> 
 }
 
 public static class BaseBuilder {
-	[Sharpen.JavaName("DEFAULT_FILE_SYSTEM_FACTORY")] public static readonly global::SshdSharp.Common.File.FileSystemFactory DefaultFileSystemFactory = NativeFileSystemFactory.Instance;
+	[Sharpen.JavaName("DEFAULT_FILE_SYSTEM_FACTORY")] public static readonly IFileSystemFactory DefaultFileSystemFactory = NativeFileSystemFactory.Instance;
 
-	[Sharpen.JavaName("DEFAULT_FORWARDING_FILTER")] public static readonly global::SshdSharp.Server.Forward.ForwardingFilter DefaultForwardingFilter = RejectAllForwardingFilter.Instance;
+	[Sharpen.JavaName("DEFAULT_FORWARDING_FILTER")] public static readonly IForwardingFilter DefaultForwardingFilter = RejectAllForwardingFilter.Instance;
 
-	[Sharpen.JavaName("DEFAULT_FORWARDER_FACTORY")] public static readonly global::SshdSharp.Common.Forward.ForwarderFactory DefaultForwarderFactory = global::SshdSharp.Common.Forward.DefaultForwarderFactory.Instance;
+	[Sharpen.JavaName("DEFAULT_FORWARDER_FACTORY")] public static readonly IForwarderFactory DefaultForwarderFactory = global::SshdSharp.Common.Forward.DefaultForwarderFactory.Instance;
 
 	/// <summary>
 	/// The default <see cref="BuiltinCiphers"/> setup in order of preference as specified by
@@ -233,7 +243,7 @@ public static class BaseBuilder {
 	/// </summary>
 	[Sharpen.JavaName("DEFAULT_SIGNATURE_PREFERENCE")] public static readonly List<BuiltinSignatures> DefaultSignaturePreference = Collections.UnmodifiableList<BuiltinSignatures>(Arrays.AsList<BuiltinSignatures>(BuiltinSignatures.nistp256_cert, BuiltinSignatures.nistp384_cert, BuiltinSignatures.nistp521_cert, BuiltinSignatures.ed25519_cert, BuiltinSignatures.rsaSHA512_cert, BuiltinSignatures.rsaSHA256_cert, BuiltinSignatures.nistp256, BuiltinSignatures.nistp384, BuiltinSignatures.nistp521, BuiltinSignatures.ed25519, BuiltinSignatures.sk_ecdsa_sha2_nistp256, BuiltinSignatures.sk_ssh_ed25519, BuiltinSignatures.rsaSHA512, BuiltinSignatures.rsaSHA256, BuiltinSignatures.rsa));
 
-	[Sharpen.JavaName("DEFAULT_UNKNOWN_CHANNEL_REFERENCE_HANDLER")] public static readonly global::SshdSharp.Common.Session.UnknownChannelReferenceHandler DefaultUnknownChannelReferenceHandler = global::SshdSharp.Common.Session.Helpers.DefaultUnknownChannelReferenceHandler.Instance;
+	[Sharpen.JavaName("DEFAULT_UNKNOWN_CHANNEL_REFERENCE_HANDLER")] public static readonly IUnknownChannelReferenceHandler DefaultUnknownChannelReferenceHandler = global::SshdSharp.Common.Session.Helpers.DefaultUnknownChannelReferenceHandler.Instance;
 
 	/// <param name="ignoreUnsupported">
 	/// If <c>true</c> then all the default ciphers are included, regardless of whether they
@@ -241,30 +251,30 @@ public static class BaseBuilder {
 	///                           are included
 	/// </param>
 	/// <returns>
-	/// A <c>List</c> of the default <see cref="NamedFactory{T}"/> instances of the <see cref="global::SshdSharp.Common.Cipher.Cipher"/>s
+	/// A <c>List</c> of the default <see cref="INamedFactory{T}"/> instances of the <see cref="ICipher"/>s
 	///                           according to the preference order defined by <see cref="BaseBuilder.DefaultCiphersPreference"/>.
 	///                           Note: the list may be filtered to exclude unsupported JCE ciphers according to
 	///                           the <c>ignoreUnsupported</c> parameter
 	/// </returns>
 	/// <seealso cref="BuiltinCiphers.IsSupported"/>
 	// safe due to the hierarchy
-	public static List<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>> SetUpDefaultCiphers(bool ignoreUnsupported) {
-		return new ArrayList<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(NamedFactory.SetUpBuiltinFactories<BuiltinCiphers>(ignoreUnsupported, BaseBuilder.DefaultCiphersPreference)));
+	public static List<INamedFactory<ICipher>> SetUpDefaultCiphers(bool ignoreUnsupported) {
+		return new ArrayList<INamedFactory<ICipher>>(Collections.ListOf<INamedFactory<ICipher>>(INamedFactory.SetUpBuiltinFactories<BuiltinCiphers>(ignoreUnsupported, BaseBuilder.DefaultCiphersPreference)));
 	}
 
 	/// <param name="ignoreUnsupported">
-	/// If <c>true</c> all the available built-in <see cref="global::SshdSharp.Common.Mac.Mac"/> factories are added, otherwise
+	/// If <c>true</c> all the available built-in <see cref="IMac"/> factories are added, otherwise
 	///                           only those that are supported by the current JDK setup
 	/// </param>
 	/// <returns>
-	/// A <c>List</c> of the default <see cref="NamedFactory{T}"/> instances of the <see cref="global::SshdSharp.Common.Mac.Mac"/>s
+	/// A <c>List</c> of the default <see cref="INamedFactory{T}"/> instances of the <see cref="IMac"/>s
 	///                           according to the preference order defined by <see cref="BaseBuilder.DefaultMacPreference"/>.
 	///                           Note: the list may be filtered to exclude unsupported JCE MACs according to the
 	///                           <c>ignoreUnsupported</c> parameter
 	/// </returns>
 	/// <seealso cref="BuiltinMacs.IsSupported"/>
 	// safe due to the hierarchy
-	public static List<NamedFactory<global::SshdSharp.Common.Mac.Mac>> SetUpDefaultMacs(bool ignoreUnsupported) {
-		return new ArrayList<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(NamedFactory.SetUpBuiltinFactories<BuiltinMacs>(ignoreUnsupported, BaseBuilder.DefaultMacPreference)));
+	public static List<INamedFactory<IMac>> SetUpDefaultMacs(bool ignoreUnsupported) {
+		return new ArrayList<INamedFactory<IMac>>(Collections.ListOf<INamedFactory<IMac>>(INamedFactory.SetUpBuiltinFactories<BuiltinMacs>(ignoreUnsupported, BaseBuilder.DefaultMacPreference)));
 	}
 }

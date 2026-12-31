@@ -21,21 +21,22 @@ namespace SshdSharp.Common.Session;
 using Sharpen;
 using SshChannelNotFoundException = SshdSharp.Common.Channel.Exception.SshChannelNotFoundException;
 
-public interface UnknownChannelReferenceHandlerManager {
+[Sharpen.JavaName("UnknownChannelReferenceHandlerManager")]
+public interface IUnknownChannelReferenceHandlerManager {
 	/// <summary>
-	/// The <see cref="UnknownChannelReferenceHandlerManager"/> to use - if <c>null</c> then any reference to unknown
+	/// The <see cref="IUnknownChannelReferenceHandlerManager"/> to use - if <c>null</c> then any reference to unknown
 	///         channel causes an <see cref="SshChannelNotFoundException"/>
 	/// </summary>
 	/// <value>
-	/// The <see cref="UnknownChannelReferenceHandlerManager"/> to use - if <c>null</c> then any reference to unknown
+	/// The <see cref="IUnknownChannelReferenceHandlerManager"/> to use - if <c>null</c> then any reference to unknown
 	///         channel causes an <see cref="SshChannelNotFoundException"/>
 	/// </value>
-	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler { get; set; }
+	IUnknownChannelReferenceHandler UnknownChannelReferenceHandler { get; set; }
 
 	/// <summary>
 	/// Check if current manager has a specific handler set for it - if not, try and resolve one from the
 	/// &quot;parent&quot; container (if any)
 	/// </summary>
 	/// <returns>The resolved handler instance</returns>
-	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler();
+	IUnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler();
 }

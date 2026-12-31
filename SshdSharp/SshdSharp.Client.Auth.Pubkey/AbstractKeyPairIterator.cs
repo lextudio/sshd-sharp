@@ -19,19 +19,20 @@
 namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
 
-/// <typeparam name="I">Type of <see cref="PublicKeyIdentity"/> being iterated</typeparam>
-public abstract class AbstractKeyPairIterator<I> : Iterator<I>, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder where I : PublicKeyIdentity {
-	internal readonly global::SshdSharp.Client.Session.ClientSession session;
+/// <typeparam name="I">Type of <see cref="IPublicKeyIdentity"/> being iterated</typeparam>
+public abstract class AbstractKeyPairIterator<I> : Iterator<I>, global::SshdSharp.Common.Session.ISessionHolder<IClientSession>, IClientSessionHolder where I : IPublicKeyIdentity {
+	internal readonly IClientSession session;
 
-	protected internal AbstractKeyPairIterator(global::SshdSharp.Client.Session.ClientSession session) {
-		this.session = Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(session, "No session");
+	protected internal AbstractKeyPairIterator(IClientSession session) {
+		this.session = Objects.RequireNonNull<IClientSession>(session, "No session");
 	}
 
-	public global::SshdSharp.Client.Session.ClientSession ClientSession => session;
+	public IClientSession ClientSession => session;
 
-	public global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
+	public IClientSession Session => ClientSession;
 
 	public virtual void Remove() {
 		throw new System.NotSupportedException("No removal allowed");

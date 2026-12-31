@@ -20,10 +20,10 @@ namespace SshdSharp.Server.Auth.Password;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
 /// <summary>Returns the same constant result <c>true/false</c> regardless</summary>
-public class StaticPasswordAuthenticator : AbstractLoggingBean, PasswordAuthenticator {
+public class StaticPasswordAuthenticator : AbstractLoggingBean, IPasswordAuthenticator {
 	private readonly bool acceptance;
 
 	public StaticPasswordAuthenticator(bool acceptance) {
@@ -32,7 +32,7 @@ public class StaticPasswordAuthenticator : AbstractLoggingBean, PasswordAuthenti
 
 	public bool IsAccepted => acceptance;
 
-	public bool Authenticate(string username, string password, ServerSession session) {
+	public bool Authenticate(string username, string password, IServerSession session) {
 		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(username, password, session);
@@ -43,12 +43,12 @@ public class StaticPasswordAuthenticator : AbstractLoggingBean, PasswordAuthenti
 		return accepted;
 	}
 
-	protected internal virtual void HandleAcceptance(string username, string password, ServerSession session) {
+	protected internal virtual void HandleAcceptance(string username, string password, IServerSession session) {
 		// accepting without really checking is dangerous, thus the warning
 		log.Warn("authenticate({}[{}]: accepted without checking", username, session);
 	}
 
-	protected internal virtual void HandleRejection(string username, string password, ServerSession session) {
+	protected internal virtual void HandleRejection(string username, string password, IServerSession session) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("authenticate({}[{}]: rejected", username, session);
 		}

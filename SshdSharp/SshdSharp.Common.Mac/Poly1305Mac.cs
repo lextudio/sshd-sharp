@@ -27,7 +27,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 /// <see href="https://github.com/floodyberry/poly1305-donna">poly1305-donna</see>.
 /// </summary>
 /// <seealso href="http://cr.yp.to/mac/poly1305-20050329.pdf"/>
-public class Poly1305Mac : Mac {
+public class Poly1305Mac : IMac {
 	[Sharpen.JavaName("KEY_BYTES")] public const int KeyBytes = 32;
 
 	private const int BLOCK_SIZE = 16;
@@ -135,7 +135,7 @@ public class Poly1305Mac : Mac {
 	public virtual void UpdateUInt(long value) {
 		byte[] encoded = new byte[Integer.BYTES];
 		BufferUtils.PutUInt(value, encoded);
-		((Mac)this).Update(encoded);
+		((IMac)this).Update(encoded);
 	}
 
 	public virtual void DoFinal(byte[] @out, int offset) {

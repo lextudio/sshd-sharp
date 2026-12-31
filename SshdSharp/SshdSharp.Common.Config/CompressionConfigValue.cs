@@ -20,15 +20,15 @@ namespace SshdSharp.Common.Config;
 
 using Sharpen;
 using BuiltinCompressions = SshdSharp.Common.Compression.BuiltinCompressions;
-using Compression = SshdSharp.Common.Compression.Compression;
-using CompressionFactory = SshdSharp.Common.Compression.CompressionFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICompression = SshdSharp.Common.Compression.ICompression;
+using ICompressionFactory = SshdSharp.Common.Compression.ICompressionFactory;
 
 /// <summary>
 /// Provides a &quot;bridge&quot; between the configuration values and the actual
-/// <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="Compression"/>.
+/// <see cref="global::SshdSharp.Common.INamedFactory{T}"/> for the <see cref="ICompression"/>.
 /// </summary>
-public class CompressionConfigValue : Sharpen.Enum, CompressionFactory {
+public class CompressionConfigValue : Sharpen.Enum, ICompressionFactory {
 	[Sharpen.JavaName("YES")] public static readonly CompressionConfigValue Yes = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.zlib).Init("YES", 0);
 
 	[Sharpen.JavaName("NO")] public static readonly CompressionConfigValue No = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.none).Init("NO", 1);
@@ -47,15 +47,15 @@ public class CompressionConfigValue : Sharpen.Enum, CompressionFactory {
 
 	public static readonly Set<CompressionConfigValue> VALUES = Collections.UnmodifiableSet<CompressionConfigValue>(EnumSet.AllOf<CompressionConfigValue>(typeof(CompressionConfigValue)));
 
-	private readonly CompressionFactory factory;
+	private readonly ICompressionFactory factory;
 
-	internal CompressionConfigValue(CompressionFactory @delegate) {
+	internal CompressionConfigValue(ICompressionFactory @delegate) {
 		factory = @delegate;
 	}
 
 	public string Name => factory.Name;
 
-	public Compression Create() {
+	public ICompression Create() {
 		return factory.Create();
 	}
 

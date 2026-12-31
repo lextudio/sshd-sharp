@@ -21,7 +21,7 @@ namespace SshdSharp.Server.Auth.Password;
 using Sharpen;
 
 /// <summary>
-/// A special exception that can be thrown by the <see cref="PasswordAuthenticator"/> to indicate that the password requires
+/// A special exception that can be thrown by the <see cref="IPasswordAuthenticator"/> to indicate that the password requires
 /// changing or is not strong enough.
 /// </summary>
 public class PasswordChangeRequiredException : Sharpen.RuntimeException {

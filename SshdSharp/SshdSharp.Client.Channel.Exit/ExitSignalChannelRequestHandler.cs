@@ -20,21 +20,21 @@ namespace SshdSharp.Client.Channel.Exit;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 
 public class ExitSignalChannelRequestHandler : AbstractChannelExitRequestHandler<string> {
 	public const string NAME = "exit-signal";
 
-	public ExitSignalChannelRequestHandler(AtomicReference<string> holder, global::SshdSharp.Common.Util.EventNotifier<string> notifier) : base(holder, notifier) {
+	public ExitSignalChannelRequestHandler(AtomicReference<string> holder, global::SshdSharp.Common.Util.IEventNotifier<string> notifier) : base(holder, notifier) {
 	}
 
 	public sealed override string Name => NAME;
 
-	protected internal override string ProcessRequestValue(Channel channel, string request, Buffer buffer) {
+	protected internal override string ProcessRequestValue(IChannel channel, string request, Buffer buffer) {
 		return ProcessRequestValue(channel, buffer.GetString(), buffer.GetBoolean(), buffer.GetString(), buffer.GetString());
 	}
 
-	protected internal virtual string ProcessRequestValue(Channel channel, string signalName, bool coreDumped, string message, string lang) {
+	protected internal virtual string ProcessRequestValue(IChannel channel, string signalName, bool coreDumped, string message, string lang) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("processRequestValue({}) signal={}, core={}, error={}, lang={}", channel, signalName, coreDumped, message, lang);
 		}

@@ -19,8 +19,8 @@
 namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
 
 public abstract class AbstractInnerCloseable : AbstractCloseable {
 	protected internal AbstractInnerCloseable() : this("") {
@@ -29,15 +29,15 @@ public abstract class AbstractInnerCloseable : AbstractCloseable {
 	protected internal AbstractInnerCloseable(string discriminator) : base(discriminator) {
 	}
 
-	protected internal abstract Closeable GetInnerCloseable();
+	protected internal abstract ICloseable GetInnerCloseable();
 
-	protected internal sealed override CloseFuture DoCloseGracefully() {
-		Closeable innerCloser = GetInnerCloseable();
+	protected internal sealed override ICloseFuture DoCloseGracefully() {
+		ICloseable innerCloser = GetInnerCloseable();
 		return innerCloser.Close(false);
 	}
 
 	protected internal sealed override void DoCloseImmediately() {
-		Closeable innerCloser = GetInnerCloseable();
-		innerCloser.Close(true).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((future) => base.DoCloseImmediately()));
+		ICloseable innerCloser = GetInnerCloseable();
+		innerCloser.Close(true).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((future) => base.DoCloseImmediately()));
 	}
 }

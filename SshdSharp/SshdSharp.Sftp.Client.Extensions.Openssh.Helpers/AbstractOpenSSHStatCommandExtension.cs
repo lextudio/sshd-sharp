@@ -22,12 +22,12 @@ using Sharpen;
 using AbstractSftpClientExtension = SshdSharp.Sftp.Client.Extensions.Helpers.AbstractSftpClientExtension;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using OpenSSHStatExtensionInfo = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHStatExtensionInfo;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
 public abstract class AbstractOpenSSHStatCommandExtension : AbstractSftpClientExtension {
-	protected internal AbstractOpenSSHStatCommandExtension(string name, SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(name, client, raw, extensions) {
+	protected internal AbstractOpenSSHStatCommandExtension(string name, ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(name, client, raw, extensions) {
 	}
 
 	protected internal virtual OpenSSHStatExtensionInfo DoGetStat(object target) {

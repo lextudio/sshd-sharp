@@ -19,10 +19,11 @@
 namespace SshdSharp.Common.Kex;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 
-public interface DHFactory : NamedResource, OptionalFeature {
+[Sharpen.JavaName("DHFactory")]
+public interface IDHFactory : INamedResource, IOptionalFeature {
 	bool IsGroupExchange { get; }
 
 	AbstractDH Create(params object[] @params);

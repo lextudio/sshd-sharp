@@ -19,19 +19,20 @@
 namespace SshdSharp.Client.Simple;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>A simplified synchronous API for creating client sessions</summary>
-public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
+[Sharpen.JavaName("SimpleSessionClient")]
+public interface ISimpleSessionClient : ISimpleClientConfigurator, Channel {
 	/// <summary>Creates a session on the default port and logs in using the provided credentials</summary>
 	/// <param name="host">The target host name or address</param>
 	/// <param name="username">Username</param>
 	/// <param name="password">Password</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(string host, string username, string password) {
-		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, password);
+	IClientSession SessionLogin(string host, string username, string password) {
+		return SessionLogin(host, ISimpleClientConfigurator.DefaultPort, username, password);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -39,9 +40,9 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="port">The target port</param>
 	/// <param name="username">Username</param>
 	/// <param name="password">Password</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(string host, int port, string username, string password) {
+	IClientSession SessionLogin(string host, int port, string username, string password) {
 		return SessionLogin(InetAddress.GetByName(ValidateUtils.CheckNotNullAndNotEmpty(host, "No host")), port, username, password);
 	}
 
@@ -49,10 +50,10 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="host">The target host name or address</param>
 	/// <param name="username">Username</param>
 	/// <param name="identity">The <c>KeyPair</c> identity</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(string host, string username, KeyPair identity) {
-		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, identity);
+	IClientSession SessionLogin(string host, string username, KeyPair identity) {
+		return SessionLogin(host, ISimpleClientConfigurator.DefaultPort, username, identity);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -60,9 +61,9 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="port">The target port</param>
 	/// <param name="username">Username</param>
 	/// <param name="identity">The <c>KeyPair</c> identity</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(string host, int port, string username, KeyPair identity) {
+	IClientSession SessionLogin(string host, int port, string username, KeyPair identity) {
 		return SessionLogin(InetAddress.GetByName(ValidateUtils.CheckNotNullAndNotEmpty(host, "No host")), port, username, identity);
 	}
 
@@ -70,10 +71,10 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="host">The target host <c>InetAddress</c></param>
 	/// <param name="username">Username</param>
 	/// <param name="password">Password</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(InetAddress host, string username, string password) {
-		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, password);
+	IClientSession SessionLogin(InetAddress host, string username, string password) {
+		return SessionLogin(host, ISimpleClientConfigurator.DefaultPort, username, password);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -81,9 +82,9 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="port">The target port</param>
 	/// <param name="username">Username</param>
 	/// <param name="password">Password</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(InetAddress host, int port, string username, string password) {
+	IClientSession SessionLogin(InetAddress host, int port, string username, string password) {
 		return SessionLogin(new InetSocketAddress(Objects.RequireNonNull<InetAddress>(host, "No host address"), port), username, password);
 	}
 
@@ -91,10 +92,10 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="host">The target host <c>InetAddress</c></param>
 	/// <param name="username">Username</param>
 	/// <param name="identity">The <c>KeyPair</c> identity</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(InetAddress host, string username, KeyPair identity) {
-		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, identity);
+	IClientSession SessionLogin(InetAddress host, string username, KeyPair identity) {
+		return SessionLogin(host, ISimpleClientConfigurator.DefaultPort, username, identity);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -102,9 +103,9 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="port">The target port</param>
 	/// <param name="username">Username</param>
 	/// <param name="identity">The <c>KeyPair</c> identity</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(InetAddress host, int port, string username, KeyPair identity) {
+	IClientSession SessionLogin(InetAddress host, int port, string username, KeyPair identity) {
 		return SessionLogin(new InetSocketAddress(Objects.RequireNonNull<InetAddress>(host, "No host address"), port), username, identity);
 	}
 
@@ -112,29 +113,29 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <param name="target">The target <c>SocketAddress</c></param>
 	/// <param name="username">Username</param>
 	/// <param name="password">Password</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(SocketAddress target, string username, string password);
+	IClientSession SessionLogin(SocketAddress target, string username, string password);
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
 	/// <param name="target">The target <c>SocketAddress</c></param>
 	/// <param name="username">Username</param>
 	/// <param name="identity">The <c>KeyPair</c> identity</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(SocketAddress target, string username, KeyPair identity);
+	IClientSession SessionLogin(SocketAddress target, string username, KeyPair identity);
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
 	/// <param name="uri">The target uri</param>
 	/// <param name="password">Password</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(string uri, string password);
+	IClientSession SessionLogin(string uri, string password);
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
 	/// <param name="uri">The target uri</param>
 	/// <param name="identity">The <c>KeyPair</c> identity</param>
-	/// <returns>Created <see cref="ClientSession"/></returns>
+	/// <returns>Created <see cref="IClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
-	ClientSession SessionLogin(string uri, KeyPair identity);
+	IClientSession SessionLogin(string uri, KeyPair identity);
 }

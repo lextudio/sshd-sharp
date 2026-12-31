@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Forward;
 using Sharpen;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-public interface PortForwardingManager : PortForwardingInformationProvider {
+[Sharpen.JavaName("PortForwardingManager")]
+public interface IPortForwardingManager : IPortForwardingInformationProvider {
 	/// <summary>Start forwarding the given local port on the client to the given address on the server.</summary>
 	/// <param name="localPort">The local port - if zero then one will be allocated</param>
 	/// <param name="remote">The remote address</param>

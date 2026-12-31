@@ -22,7 +22,7 @@ using Sharpen;
 using AbstractOpenSshHostKeysHandler = SshdSharp.Common.Global.AbstractOpenSshHostKeysHandler;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Session = SshdSharp.Common.Session.Session;
+using ISession = SshdSharp.Common.Session.ISession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -40,16 +40,16 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler {
 		IgnoreInvalidKeys = true;
 	}
 
-	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(Request, parser) {
+	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> parser) : base(Request, parser) {
 		IgnoreInvalidKeys = true;
 	}
 
-	protected internal override global::SshdSharp.Common.Channel.RequestHandler.Result HandleHostKeys<T0_>(Session session, Collection<T0_> keys, bool wantReply, Buffer buffer) {
+	protected internal override global::SshdSharp.Common.Channel.IRequestHandler.Result HandleHostKeys<T0_>(ISession session, Collection<T0_> keys, bool wantReply, Buffer buffer) {
 		// according to the spec, no reply should be required
 		ValidateUtils.CheckTrue(!wantReply, "Unexpected reply required for the host keys of %s", session);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleHostKeys({})[want-reply={}] received {} keys", session, wantReply, GenericUtils.Size(keys));
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.Replied;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied;
 	}
 }

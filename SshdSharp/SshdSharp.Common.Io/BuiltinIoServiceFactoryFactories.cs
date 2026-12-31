@@ -19,12 +19,12 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 using Nio2ServiceFactoryFactory = SshdSharp.Common.Io.Nio2.Nio2ServiceFactoryFactory;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
-public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<IoServiceFactoryFactory>, OptionalFeature {
+public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.Common.INamedFactory<IIoServiceFactoryFactory>, IOptionalFeature {
 	[Sharpen.JavaName("NIO2")] public static readonly BuiltinIoServiceFactoryFactories Nio2 = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories(typeof(Nio2ServiceFactoryFactory)).Init("NIO2", 0);
 
 	[Sharpen.JavaName("MINA")] public static readonly BuiltinIoServiceFactoryFactories Mina = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories("org.apache.sshd.mina.MinaServiceFactoryFactory").Init("MINA", 1);
@@ -89,10 +89,10 @@ public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.
 
 	public string Name => ((Sharpen.Enum)this).Name().ToLowerCase();
 
-	public IoServiceFactoryFactory Create() {
+	public IIoServiceFactoryFactory Create() {
 		System.Type clazz = FactoryClass;
 		try {
-			return ReflectionUtils.NewInstance<IoServiceFactoryFactory>(clazz, typeof(IoServiceFactoryFactory));
+			return ReflectionUtils.NewInstance<IIoServiceFactoryFactory>(clazz, typeof(IIoServiceFactoryFactory));
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			throw e;
@@ -117,11 +117,11 @@ public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.
 	}
 
 	public static BuiltinIoServiceFactoryFactories FromFactoryName(string name) {
-		return NamedResource.FindByName<BuiltinIoServiceFactoryFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<BuiltinIoServiceFactoryFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	public static BuiltinIoServiceFactoryFactories FromFactoryClass(System.Type clazz) {
-		if ((clazz == null) || (!(typeof(IoServiceFactoryFactory)).IsAssignableFrom(clazz))) {
+		if ((clazz == null) || (!(typeof(IIoServiceFactoryFactory)).IsAssignableFrom(clazz))) {
 			return null;
 		}
 		foreach (BuiltinIoServiceFactoryFactories f in VALUES) {

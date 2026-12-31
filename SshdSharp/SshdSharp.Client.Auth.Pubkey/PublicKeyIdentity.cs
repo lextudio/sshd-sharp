@@ -19,17 +19,18 @@
 namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>Represents a public key identity</summary>
-public interface PublicKeyIdentity {
+[Sharpen.JavaName("PublicKeyIdentity")]
+public interface IPublicKeyIdentity {
 	/// <summary>The <c>KeyPair</c> identity value</summary>
 	/// <value>The <c>KeyPair</c> identity value</value>
 	KeyPair KeyIdentity { get; }
 
 	/// <summary>Proves the public key identity by signing the given data</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not called within a
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not called within a
 	///                   session context
 	/// </param>
 	/// <param name="algo">
@@ -40,5 +41,5 @@ public interface PublicKeyIdentity {
 	/// <param name="data">Data to sign</param>
 	/// <returns>used algorithm + signed data - using the identity</returns>
 	/// <exception cref="System.Exception">If failed to sign the data</exception>
-	Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data);
+	Map.Entry<string, byte[]> Sign(ISessionContext session, string algo, byte[] data);
 }

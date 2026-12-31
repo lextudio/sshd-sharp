@@ -19,21 +19,21 @@
 namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
-using CheckFileNameExtension = SshdSharp.Sftp.Client.Extensions.CheckFileNameExtension;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using ICheckFileNameExtension = SshdSharp.Sftp.Client.Extensions.ICheckFileNameExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;check-file-name&quot; extension</summary>
-public class CheckFileNameExtensionImpl : AbstractCheckFileExtension, CheckFileNameExtension {
-	public CheckFileNameExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtCheckFileName, client, raw, extras) {
+public class CheckFileNameExtensionImpl : AbstractCheckFileExtension, ICheckFileNameExtension {
+	public CheckFileNameExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtCheckFileName, client, raw, extras) {
 	}
 
 	public virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> CheckFileName(string name, Collection<string> algorithms, long startOffset, long length, int blockSize) {
 		return DoGetHash(name, algorithms, startOffset, length, blockSize);
 	}
 
-	Map.Entry<string, Collection<byte[]>> CheckFileNameExtension.CheckFileName(string a0, Collection<string> a1, long a2, long a3, int a4) {
+	Map.Entry<string, Collection<byte[]>> ICheckFileNameExtension.CheckFileName(string a0, Collection<string> a1, long a2, long a3, int a4) {
 		return CheckFileName(a0, a1, a2, a3, a4);
 	}
 }

@@ -19,14 +19,14 @@
 namespace SshdSharp.Agent.Common;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SshAgent = SshdSharp.Agent.SshAgent;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 
-public class AgentDelegate : SshAgent {
-	private readonly SshAgent agent;
+public class AgentDelegate : ISshAgent {
+	private readonly ISshAgent agent;
 
-	public AgentDelegate(SshAgent agent) {
+	public AgentDelegate(ISshAgent agent) {
 		this.agent = agent;
 	}
 
@@ -42,7 +42,7 @@ public class AgentDelegate : SshAgent {
 		return agent.GetIdentities();
 	}
 
-	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algo, byte[] data) {
+	public virtual Map.Entry<string, byte[]> Sign(ISessionContext session, PublicKey key, string algo, byte[] data) {
 		return agent.Sign(session, key, algo, data);
 	}
 

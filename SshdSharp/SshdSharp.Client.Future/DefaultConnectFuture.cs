@@ -21,11 +21,12 @@ namespace SshdSharp.Client.Future;
 using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoSession = SshdSharp.Common.Io.IoSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 
-/// <summary>A default implementation of <see cref="ConnectFuture"/>.</summary>
-public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<ConnectFuture>, ConnectFuture {
+/// <summary>A default implementation of <see cref="IConnectFuture"/>.</summary>
+public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<IConnectFuture>, IConnectFuture {
 	public DefaultConnectFuture(object id, object @lock) : base(id, @lock) {
 	}
 
@@ -33,22 +34,22 @@ public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCance
 	/// If no <see cref="CancelOption"/>s are given, this behaves as if <see cref="CancelOption.CancelOnTimeout"/> and
 	/// <see cref="CancelOption.CancelOnInterrupt"/> were set.
 	/// </summary>
-	public override ConnectFuture Verify(long timeout, params CancelOption[] options) {
+	public override IConnectFuture Verify(long timeout, params CancelOption[] options) {
 		CancelOption[] cancellation = options;
 		if (GenericUtils.IsEmpty<CancelOption>(cancellation)) {
 			cancellation = new CancelOption[] { CancelOption.CancelOnTimeout, CancelOption.CancelOnInterrupt };
 		}
 		long startTime = JavaSystem.NanoTime();
-		global::SshdSharp.Client.Session.ClientSession session = VerifyResult<global::SshdSharp.Client.Session.ClientSession>(typeof(global::SshdSharp.Client.Session.ClientSession), timeout, cancellation);
+		IClientSession session = VerifyResult<IClientSession>(typeof(IClientSession), timeout, cancellation);
 		long endTime = JavaSystem.NanoTime();
 		if (log.IsDebugEnabled()) {
-			IoSession ioSession = session.IoSession;
+			IIoSession ioSession = session.IoSession;
 			log.Debug("Connected to {} after {} nanos", ioSession.RemoteAddress, endTime - startTime);
 		}
 		return this;
 	}
 
-	public virtual global::SshdSharp.Client.Session.ClientSession Session {
+	public virtual IClientSession Session {
 		get {
 			object v = Value;
 			if (Sharpen.Throwables.IsRuntime(v)) {
@@ -60,8 +61,8 @@ public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCance
 			else if (v is System.Exception) {
 				throw new RuntimeSshException("Failed to get the session.", (System.Exception)v);
 			}
-			else if (v is global::SshdSharp.Client.Session.ClientSession) {
-				return (global::SshdSharp.Client.Session.ClientSession)v;
+			else if (v is IClientSession) {
+				return (IClientSession)v;
 			}
 			else {
 				return null;
@@ -69,10 +70,10 @@ public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCance
 		}
 	}
 
-	public virtual bool IsConnected => Value is global::SshdSharp.Client.Session.ClientSession;
+	public virtual bool IsConnected => Value is IClientSession;
 
-	public virtual void SetSession(global::SshdSharp.Client.Session.ClientSession session) {
-		Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(session, "No client session provided");
+	public virtual void SetSession(IClientSession session) {
+		Objects.RequireNonNull<IClientSession>(session, "No client session provided");
 		Value = session;
 	}
 }

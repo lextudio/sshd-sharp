@@ -24,30 +24,31 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
+public class UserAuthHostBased : AbstractUserAuth, ISignatureFactoriesManager {
 	public const string NAME = "hostbased";
 
-	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
+	private List<global::SshdSharp.Common.INamedFactory<ISignature>> factories;
 
 	public UserAuthHostBased() : this(null) {
 	}
 
-	public UserAuthHostBased(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) : base(NAME) {
+	public UserAuthHostBased(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) : base(NAME) {
 		this.factories = factories;
 		// OK if null/empty
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => factories;
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 		this.factories = factories;
 	}
 
@@ -55,7 +56,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 		ValidateUtils.CheckTrue(init, "Instance not initialized");
 		int dataLen = buffer.Available();
 		string username = Username;
-		global::SshdSharp.Server.Session.ServerSession session = Session;
+		IServerSession session = Session;
 		string keyType = buffer.GetString();
 		int keyLen = buffer.GetInt();
 		int keyOffset = buffer.Rpos();
@@ -86,7 +87,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 		if (debugEnabled) {
 			log.Debug("doAuth({}@{}) authenticate key type={}, fingerprint={}, client={}@{}, num-certs={}", username, session, keyType, KeyUtils.GetFingerPrint(clientKey), clientUsername, clientHostName, GenericUtils.Size(certs));
 		}
-		HostBasedAuthenticator authenticator = session.HostBasedAuthenticator;
+		IHostBasedAuthenticator authenticator = session.HostBasedAuthenticator;
 		if (authenticator == null) {
 			if (debugEnabled) {
 				log.Debug("doAuth({}@{}) key type={}, fingerprint={}, client={}@{}, num-certs={} - no authenticator", username, session, keyType, KeyUtils.GetFingerPrint(clientKey), clientUsername, clientHostName, GenericUtils.Size(certs));
@@ -108,8 +109,8 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 			return Boolean.FALSE;
 		}
 		// verify signature
-		Collection<global::SshdSharp.Common.NamedFactory<Signature>> factories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Signature>, List<global::SshdSharp.Common.NamedFactory<Signature>>>(SignatureFactoriesManager.ResolveSignatureFactories(this, session), "No signature factories for session=%s", session);
-		Signature verifier = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(factories, keyType), "No verifier located for algorithm=%s", keyType);
+		Collection<global::SshdSharp.Common.INamedFactory<ISignature>> factories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.INamedFactory<ISignature>, List<global::SshdSharp.Common.INamedFactory<ISignature>>>(ISignatureFactoriesManager.ResolveSignatureFactories(this, session), "No signature factories for session=%s", session);
+		ISignature verifier = ValidateUtils.CheckNotNull<ISignature>(global::SshdSharp.Common.INamedFactory.Create<ISignature>(factories, keyType), "No verifier located for algorithm=%s", keyType);
 		verifier.InitVerifier(session, clientKey);
 		byte[] id = session.SessionId;
 		buf = new ByteArrayBuffer(dataLen + id.Length + Long.SIZE, false);

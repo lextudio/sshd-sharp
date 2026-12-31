@@ -21,19 +21,19 @@ namespace SshdSharp.Common.Config.Keys.Loader.Pem;
 using Sharpen;
 using AbstractKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.AbstractKeyPairResourceParser;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceParser;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceParser;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IPrivateKeyObfuscator = SshdSharp.Common.Config.Keys.Loader.IPrivateKeyObfuscator;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using PrivateKeyEncryptionContext = SshdSharp.Common.Config.Keys.Loader.PrivateKeyEncryptionContext;
-using PrivateKeyObfuscator = SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Base class for PEM file key-pair loaders</summary>
-public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResourceParser, KeyPairPEMResourceParser {
+public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResourceParser, IKeyPairPEMResourceParser {
 	private readonly string algo;
 
 	private readonly string algId;
@@ -47,7 +47,7 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 
 	public virtual string AlgorithmIdentifier => algId;
 
-	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, List<string> lines, Map<string, string> headers) {
+	public override Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, List<string> lines, Map<string, string> headers) {
 		if (GenericUtils.IsEmpty(lines)) {
 			return Collections.EmptyList<KeyPair>();
 		}
@@ -101,10 +101,10 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 			if (passwordProvider == null) {
 				throw new CredentialException("Missing password provider for encrypted resource=" + resourceKey);
 			}
-			byte[] encryptedData = KeyPairResourceParser.ExtractDataBytes(dataLines);
+			byte[] encryptedData = IKeyPairResourceParser.ExtractDataBytes(dataLines);
 			string algorithm = algInfo;
 			byte[] iv = initVector;
-			Collection<KeyPair> keys = passwordProvider.Decode<Collection<KeyPair>>(session, resourceKey, new FilePasswordProvider.DecoderLambda<Collection<KeyPair>>((password) => {
+			Collection<KeyPair> keys = passwordProvider.Decode<Collection<KeyPair>>(session, resourceKey, new IFilePasswordProvider.DecoderLambda<Collection<KeyPair>>((password) => {
 				PrivateKeyEncryptionContext encContext = new PrivateKeyEncryptionContext(algorithm);
 				encContext.SetPassword(password);
 				encContext.SetInitVector(iv);
@@ -127,7 +127,7 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 
 	protected internal virtual byte[] ApplyPrivateKeyCipher(byte[] bytes, PrivateKeyEncryptionContext encContext, bool encryptIt) {
 		string cipherName = encContext.CipherName;
-		PrivateKeyObfuscator o = encContext.ResolvePrivateKeyObfuscator();
+		IPrivateKeyObfuscator o = encContext.ResolvePrivateKeyObfuscator();
 		if (o == null) {
 			throw new NoSuchAlgorithmException("decryptPrivateKeyData(" + encContext + ")[encrypt=" + Strings.Of(encryptIt) + "] unknown cipher: " + cipherName);
 		}

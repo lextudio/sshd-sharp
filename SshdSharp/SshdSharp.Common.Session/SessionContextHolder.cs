@@ -20,10 +20,11 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-public interface SessionContextHolder {
-	global::SshdSharp.Common.Session.SessionContext SessionContext { get; }
+[Sharpen.JavaName("SessionContextHolder")]
+public interface ISessionContextHolder {
+	ISessionContext SessionContext { get; }
 }
 
-public sealed class SessionContextHolderLambda(System.Func<SessionContext> body) : SessionContextHolder {
-	public SessionContext SessionContext => body();
+public sealed class SessionContextHolderLambda(System.Func<ISessionContext> body) : ISessionContextHolder {
+	public ISessionContext SessionContext => body();
 }

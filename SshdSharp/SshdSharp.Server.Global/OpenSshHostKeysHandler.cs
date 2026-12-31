@@ -23,29 +23,29 @@ using AbstractOpenSshHostKeysHandler = SshdSharp.Common.Global.AbstractOpenSshHo
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using Session = SshdSharp.Common.Session.Session;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>An initial handler for &quot;hostkeys-prove-00@openssh.com&quot; request</summary>
 /// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL"/>
-public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureFactoriesManager {
+public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, ISignatureFactoriesManager {
 	[Sharpen.JavaName("REQUEST")] public const string Request = "hostkeys-prove-00@openssh.com";
 
 	internal sealed class OpenSshHostKeysHandler_1 : OpenSshHostKeysHandler {
 		internal OpenSshHostKeysHandler_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
+		public override List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => null;
 
-		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+		public override void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
 				throw new System.NotSupportedException("Not allowed to change default instance signature factories");
 			}
@@ -54,35 +54,35 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSshHostKeysHandler Instance = new OpenSshHostKeysHandler_1();
 
-	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
+	private List<global::SshdSharp.Common.INamedFactory<ISignature>> factories;
 
 	public OpenSshHostKeysHandler() : base(Request) {
 	}
 
-	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(Request, parser) {
+	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> parser) : base(Request, parser) {
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => factories;
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 		this.factories = factories;
 	}
 
-	protected internal override global::SshdSharp.Common.Channel.RequestHandler.Result HandleHostKeys<T0_>(Session session, Collection<T0_> keys, bool wantReply, Buffer buffer) {
+	protected internal override global::SshdSharp.Common.Channel.IRequestHandler.Result HandleHostKeys<T0_>(ISession session, Collection<T0_> keys, bool wantReply, Buffer buffer) {
 		// according to the specification there MUST be reply required by the server
 		ValidateUtils.CheckTrue(wantReply, "No reply required for host keys of %s", session);
-		Collection<global::SshdSharp.Common.NamedFactory<Signature>> factories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Signature>, List<global::SshdSharp.Common.NamedFactory<Signature>>>(SignatureFactoriesManager.ResolveSignatureFactories(this, session), "No signature factories available for host keys of session=%s", session);
+		Collection<global::SshdSharp.Common.INamedFactory<ISignature>> factories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.INamedFactory<ISignature>, List<global::SshdSharp.Common.INamedFactory<ISignature>>>(ISignatureFactoriesManager.ResolveSignatureFactories(this, session), "No signature factories available for host keys of session=%s", session);
 		if (log.IsDebugEnabled()) {
-			log.Debug("handleHostKeys({})[want-reply={}] received {} keys - factories={}", session, wantReply, GenericUtils.Size(keys), NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(factories));
+			log.Debug("handleHostKeys({})[want-reply={}] received {} keys - factories={}", session, wantReply, GenericUtils.Size(keys), INamedResource.GetNames<global::SshdSharp.Common.INamedFactory<ISignature>>(factories));
 		}
 		// generate the required signatures
 		buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess);
 		Buffer buf = new ByteArrayBuffer();
 		byte[] sessionId = session.SessionId;
-		KeyPairProvider kpp = Objects.RequireNonNull<KeyPairProvider>(((ServerSession)session).KeyPairProvider, "No server keys provider");
+		IKeyPairProvider kpp = Objects.RequireNonNull<IKeyPairProvider>(((IServerSession)session).KeyPairProvider, "No server keys provider");
 		foreach (PublicKey k in keys) {
 			string keyType = KeyUtils.GetKeyType(k);
-			Signature verifier = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(factories, keyType), "No signer could be located for key type=%s", keyType);
+			ISignature verifier = ValidateUtils.CheckNotNull<ISignature>(global::SshdSharp.Common.INamedFactory.Create<ISignature>(factories, keyType), "No signer could be located for key type=%s", keyType);
 			KeyPair kp;
 			try {
 				kp = ValidateUtils.CheckNotNull<KeyPair>(kpp.LoadKey(session, keyType), "No key of type=%s available", keyType);
@@ -102,6 +102,6 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 			buffer.PutBytes(signature);
 		}
 		session.WritePacket(buffer);
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.Replied;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied;
 	}
 }

@@ -19,13 +19,14 @@
 namespace SshdSharp.Common.Config.Keys.Loader.Pem;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
-using KeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceParser;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
+using IKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceParser;
 
 /// <summary>
 /// The reported algorithm name refers to the encryption algorithm name - e.g., &quot;RSA&quot;, &quot;DSA&quot;
 /// </summary>
-public interface KeyPairPEMResourceParser : AlgorithmNameProvider, KeyPairResourceParser {
+[Sharpen.JavaName("KeyPairPEMResourceParser")]
+public interface IKeyPairPEMResourceParser : IAlgorithmNameProvider, IKeyPairResourceParser {
 	/// <summary>The OID used to identify this algorithm in DER encodings - e.g., RSA=1.2.840.113549.1.1.1</summary>
 	/// <value>The OID used to identify this algorithm in DER encodings - e.g., RSA=1.2.840.113549.1.1.1</value>
 	string AlgorithmIdentifier { get; }

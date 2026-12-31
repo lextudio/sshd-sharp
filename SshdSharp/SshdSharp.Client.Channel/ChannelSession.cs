@@ -20,15 +20,16 @@ namespace SshdSharp.Client.Channel;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using ISession = SshdSharp.Common.Session.ISession;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Client side channel session</summary>
 public class ChannelSession : AsyncCapableClientChannel {
-	protected internal CloseableExecutorService pumperService;
+	protected internal ICloseableExecutorService pumperService;
 
 	protected internal Future<object> pumper;
 
@@ -37,7 +38,7 @@ public class ChannelSession : AsyncCapableClientChannel {
 	public ChannelSession() : base("session", true) {
 	}
 
-	protected internal override global::SshdSharp.Common.Channel.RequestHandler.Result HandleInternalRequest(string req, bool wantReply, Buffer buffer) {
+	protected internal override global::SshdSharp.Common.Channel.IRequestHandler.Result HandleInternalRequest(string req, bool wantReply, Buffer buffer) {
 		switch (req) {
 		case "xon-xoff":
 			return HandleXonXoff(buffer, wantReply);
@@ -47,12 +48,12 @@ public class ChannelSession : AsyncCapableClientChannel {
 	}
 
 	// see RFC4254 section 6.8
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleXonXoff(Buffer buffer, bool wantReply) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result HandleXonXoff(Buffer buffer, bool wantReply) {
 		bool clientCanDo = buffer.GetBoolean();
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleXonXoff({})[want-reply={}] client-can-do={}", this, wantReply, clientCanDo);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 	}
 
 	/// <param name="key">The (never <c>null</c>) key (Note: may be empty...)</param>
@@ -71,7 +72,7 @@ public class ChannelSession : AsyncCapableClientChannel {
 		}
 	}
 
-	protected internal virtual void SendEnvVariables(global::SshdSharp.Common.Session.Session session) {
+	protected internal virtual void SendEnvVariables(ISession session) {
 		if (MapEntryUtils.Size(env) > 0) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("Sending env variables ({}) Send SSH_MSG_CHANNEL_REQUEST env: {}", this, env);

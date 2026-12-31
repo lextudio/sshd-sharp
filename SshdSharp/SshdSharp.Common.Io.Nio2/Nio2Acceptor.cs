@@ -21,20 +21,23 @@ namespace SshdSharp.Common.Io.Nio2;
 using Sharpen;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
-using IoSession = SshdSharp.Common.Io.IoSession;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoAcceptor = SshdSharp.Common.Io.IIoAcceptor;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
+using IIoServiceEventListener = SshdSharp.Common.Io.IIoServiceEventListener;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class Nio2Acceptor : Nio2Service, IoAcceptor {
+public class Nio2Acceptor : Nio2Service, IIoAcceptor {
 	protected internal readonly Map<SocketAddress, AsynchronousServerSocketChannel> channels = new ConcurrentHashMap<SocketAddress, AsynchronousServerSocketChannel>();
 
 	private readonly Nio2ServiceFactory nio2ServiceFactory;
 
 	private int backlog;
 
-	public Nio2Acceptor(Nio2ServiceFactory nio2ServiceFactory, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
+	public Nio2Acceptor(Nio2ServiceFactory nio2ServiceFactory, IPropertyResolver propertyResolver, IIoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
 		this.nio2ServiceFactory = nio2ServiceFactory;
 		backlog = CoreModuleProperties.SocketBacklog.GetRequired(propertyResolver).Value;
 	}
@@ -198,7 +201,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 		base.PreClose();
 	}
 
-	protected internal override global::SshdSharp.Common.Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Close(base.GetInnerCloseable()).Run(ToString(), new RunnableLambda(() => this.CloseImmediately0())).Build();
 	}
 
@@ -248,7 +251,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 			Nio2Session session = null;
 			long? sessionId = null;
 			bool keepAccepting;
-			global::SshdSharp.Common.Io.IoServiceEventListener listener = outer_.IoServiceEventListener;
+			IIoServiceEventListener listener = outer_.IoServiceEventListener;
 			try {
 				if (listener != null) {
 					SocketAddress localAddress = result.GetLocalAddress();
@@ -256,14 +259,14 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 					listener.ConnectionAccepted(this.outer_, localAddress, remoteAddress, address);
 				}
 				// Create a session
-				global::SshdSharp.Common.Io.IoHandler handler = outer_.IoHandler;
+				IIoHandler handler = outer_.IoHandler;
 				outer_.SetSocketOptions<AsynchronousSocketChannel>(result);
 				session = Objects.RequireNonNull<Nio2Session>(CreateSession(this.outer_, address, result, handler), "No NIO2 session created");
 				sessionId = session.Id;
 				handler.SessionCreated(session);
-				IoSession registered = outer_.MapSession(session);
+				IIoSession registered = outer_.MapSession(session);
 				if ((object)registered != (object)session) {
-					((global::SshdSharp.Common.Closeable)session).Close();
+					((ICloseable)session).Close();
 				}
 				else if (session.IsClosing) {
 					try {
@@ -295,7 +298,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 				// fail fast the accepted connection
 				if (session != null) {
 					try {
-						((global::SshdSharp.Common.Closeable)session).Close();
+						((ICloseable)session).Close();
 					}
 					catch (System.Exception t) {
 						outer_.log.Warn("onCompleted(" + address + ") Failed (" + t.GetType().GetSimpleName() + ")" + " to close accepted connection from " + address + ": " + t.Message, t);
@@ -317,7 +320,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 			}
 		}
 
-		protected internal virtual Nio2Session CreateSession(Nio2Acceptor acceptor, SocketAddress address, AsynchronousSocketChannel channel, global::SshdSharp.Common.Io.IoHandler handler) {
+		protected internal virtual Nio2Session CreateSession(Nio2Acceptor acceptor, SocketAddress address, AsynchronousSocketChannel channel, IIoHandler handler) {
 			if (outer_.log.IsTraceEnabled()) {
 				outer_.log.Trace("createNio2Session({}) address={}", acceptor, address);
 			}

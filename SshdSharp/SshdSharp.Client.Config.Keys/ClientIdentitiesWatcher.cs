@@ -20,40 +20,40 @@ namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
 using AbstractKeyPairProvider = SshdSharp.Common.Keyprovider.AbstractKeyPairProvider;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
-using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProviderHolder;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IFilePasswordProviderHolder = SshdSharp.Common.Config.Keys.IFilePasswordProviderHolder;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>Watches over a group of files that contains client identities</summary>
 public class ClientIdentitiesWatcher : AbstractKeyPairProvider {
-	private readonly Collection<ClientIdentityProvider> providers;
+	private readonly Collection<IClientIdentityProvider> providers;
 
-	public ClientIdentitiesWatcher(Collection<Path> paths, ClientIdentityLoader loader, FilePasswordProvider provider) : this(paths, loader, provider, true) {
+	public ClientIdentitiesWatcher(Collection<Path> paths, IClientIdentityLoader loader, IFilePasswordProvider provider) : this(paths, loader, provider, true) {
 	}
 
-	public ClientIdentitiesWatcher(Collection<Path> paths, ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) : this(paths, ClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<ClientIdentityLoader>(loader, "No client identity loader")), FilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<FilePasswordProvider>(provider, "No password provider")), strict) {
+	public ClientIdentitiesWatcher(Collection<Path> paths, IClientIdentityLoader loader, IFilePasswordProvider provider, bool strict) : this(paths, IClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<IClientIdentityLoader>(loader, "No client identity loader")), IFilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<IFilePasswordProvider>(provider, "No password provider")), strict) {
 	}
 
-	public ClientIdentitiesWatcher(Collection<Path> paths, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider) : this(paths, loader, provider, true) {
+	public ClientIdentitiesWatcher(Collection<Path> paths, IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider) : this(paths, loader, provider, true) {
 	}
 
-	public ClientIdentitiesWatcher(Collection<Path> paths, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : this(BuildProviders(paths, loader, provider, strict)) {
+	public ClientIdentitiesWatcher(Collection<Path> paths, IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider, bool strict) : this(BuildProviders(paths, loader, provider, strict)) {
 	}
 
-	public ClientIdentitiesWatcher(Collection<ClientIdentityProvider> providers) {
+	public ClientIdentitiesWatcher(Collection<IClientIdentityProvider> providers) {
 		this.providers = providers;
 	}
 
-	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public override Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return LoadKeys(session, null);
 	}
 
-	protected internal virtual Iterable<KeyPair> LoadKeys(SessionContext session, Predicate<KeyPair> filter) {
-		return ClientIdentityProvider.LazyKeysLoader(providers, new FunctionLambda<ClientIdentityProvider, Iterable<KeyPair>>((p) => DoGetKeyPairs(session, p)), filter);
+	protected internal virtual Iterable<KeyPair> LoadKeys(ISessionContext session, Predicate<KeyPair> filter) {
+		return IClientIdentityProvider.LazyKeysLoader(providers, new FunctionLambda<IClientIdentityProvider, Iterable<KeyPair>>((p) => DoGetKeyPairs(session, p)), filter);
 	}
 
-	protected internal virtual Iterable<KeyPair> DoGetKeyPairs(SessionContext session, ClientIdentityProvider p) {
+	protected internal virtual Iterable<KeyPair> DoGetKeyPairs(ISessionContext session, IClientIdentityProvider p) {
 		try {
 			Iterable<KeyPair> kp = p.GetClientIdentities(session);
 			if (kp == null) {
@@ -69,14 +69,14 @@ public class ClientIdentitiesWatcher : AbstractKeyPairProvider {
 		}
 	}
 
-	public static List<ClientIdentityProvider> BuildProviders<T0_>(Collection<T0_> paths, ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) where T0_ : Path {
-		return BuildProviders(paths, ClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<ClientIdentityLoader>(loader, "No client identity loader")), FilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<FilePasswordProvider>(provider, "No password provider")), strict);
+	public static List<IClientIdentityProvider> BuildProviders<T0_>(Collection<T0_> paths, IClientIdentityLoader loader, IFilePasswordProvider provider, bool strict) where T0_ : Path {
+		return BuildProviders(paths, IClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<IClientIdentityLoader>(loader, "No client identity loader")), IFilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<IFilePasswordProvider>(provider, "No password provider")), strict);
 	}
 
-	public static List<ClientIdentityProvider> BuildProviders<T0_>(Collection<T0_> paths, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) where T0_ : Path {
+	public static List<IClientIdentityProvider> BuildProviders<T0_>(Collection<T0_> paths, IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider, bool strict) where T0_ : Path {
 		if (GenericUtils.IsEmpty(paths)) {
-			return Collections.EmptyList<ClientIdentityProvider>();
+			return Collections.EmptyList<IClientIdentityProvider>();
 		}
-		return GenericUtils.Map<Path, ClientIdentityProvider>(Collections.ListOf<Path>(paths), new FunctionLambda<Path, ClientIdentityProvider>((p) => new ClientIdentityFileWatcher(p, loader, provider, strict)));
+		return GenericUtils.Map<Path, IClientIdentityProvider>(Collections.ListOf<Path>(paths), new FunctionLambda<Path, IClientIdentityProvider>((p) => new ClientIdentityFileWatcher(p, loader, provider, strict)));
 	}
 }

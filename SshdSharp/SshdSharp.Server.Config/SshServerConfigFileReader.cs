@@ -20,46 +20,46 @@ namespace SshdSharp.Server.Config;
 
 using Sharpen;
 using AcceptAllForwardingFilter = SshdSharp.Server.Forward.AcceptAllForwardingFilter;
-using AgentForwardingFilter = SshdSharp.Server.Forward.AgentForwardingFilter;
 using ConfigFileReaderSupport = SshdSharp.Common.Config.ConfigFileReaderSupport;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using ForwardingFilter = SshdSharp.Server.Forward.ForwardingFilter;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAgentForwardingFilter = SshdSharp.Server.Forward.IAgentForwardingFilter;
+using IForwardingFilter = SshdSharp.Server.Forward.IForwardingFilter;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using IServerFactoryManager = SshdSharp.Server.IServerFactoryManager;
+using ISessionHeartbeatController = SshdSharp.Common.Session.ISessionHeartbeatController;
+using ITcpForwardingFilter = SshdSharp.Server.Forward.ITcpForwardingFilter;
+using IX11ForwardingFilter = SshdSharp.Server.Forward.IX11ForwardingFilter;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using ServerBuilder = SshdSharp.Server.ServerBuilder;
-using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
-using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatController;
 using SshConfigFileReader = SshdSharp.Common.Config.SshConfigFileReader;
 using SshServer = SshdSharp.Server.SshServer;
-using TcpForwardingFilter = SshdSharp.Server.Forward.TcpForwardingFilter;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
-using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 
 /// <summary>Reads and interprets some useful configurations from an OpenSSH configuration file.</summary>
 /// <seealso href="http://www.freebsd.org/cgi/man.cgi?query=sshd_config&amp;sektion=5"/>
 public sealed class SshServerConfigFileReader {
 	// Some well known configuration properties names and values
-	[Sharpen.JavaName("ALLOW_TCP_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> AllowTcpForwardingConfigProp = global::SshdSharp.Common.Property.String("AllowTcpForwarding", "yes");
+	[Sharpen.JavaName("ALLOW_TCP_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.IProperty<string> AllowTcpForwardingConfigProp = global::SshdSharp.Common.IProperty.String("AllowTcpForwarding", "yes");
 
-	[Sharpen.JavaName("ALLOW_AGENT_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> AllowAgentForwardingConfigProp = global::SshdSharp.Common.Property.String("AllowAgentForwarding", "yes");
+	[Sharpen.JavaName("ALLOW_AGENT_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.IProperty<string> AllowAgentForwardingConfigProp = global::SshdSharp.Common.IProperty.String("AllowAgentForwarding", "yes");
 
-	[Sharpen.JavaName("ALLOW_X11_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> AllowX11ForwardingConfigProp = global::SshdSharp.Common.Property.String("X11Forwarding", "no");
+	[Sharpen.JavaName("ALLOW_X11_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.IProperty<string> AllowX11ForwardingConfigProp = global::SshdSharp.Common.IProperty.String("X11Forwarding", "no");
 
-	[Sharpen.JavaName("BANNER_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> BannerConfigProp = global::SshdSharp.Common.Property.String("Banner");
+	[Sharpen.JavaName("BANNER_CONFIG_PROP")] public static readonly global::SshdSharp.Common.IProperty<string> BannerConfigProp = global::SshdSharp.Common.IProperty.String("Banner");
 
-	[Sharpen.JavaName("VISUAL_HOST_KEY")] public static readonly global::SshdSharp.Common.Property<string> VisualHostKey = global::SshdSharp.Common.Property.String("VisualHostKey", "no");
+	[Sharpen.JavaName("VISUAL_HOST_KEY")] public static readonly global::SshdSharp.Common.IProperty<string> VisualHostKey = global::SshdSharp.Common.IProperty.String("VisualHostKey", "no");
 
-	[Sharpen.JavaName("SERVER_ALIVE_INTERVAL_PROP")] public static readonly global::SshdSharp.Common.Property<Duration> ServerAliveIntervalProp = global::SshdSharp.Common.Property.Duration("ServerAliveInterval");
+	[Sharpen.JavaName("SERVER_ALIVE_INTERVAL_PROP")] public static readonly global::SshdSharp.Common.IProperty<Duration> ServerAliveIntervalProp = global::SshdSharp.Common.IProperty.Duration("ServerAliveInterval");
 
-	[Sharpen.JavaName("SFTP_FORCED_VERSION_PROP")] public static readonly global::SshdSharp.Common.Property<int?> SftpForcedVersionProp = global::SshdSharp.Common.Property.Integer("sftp-version");
+	[Sharpen.JavaName("SFTP_FORCED_VERSION_PROP")] public static readonly global::SshdSharp.Common.IProperty<int?> SftpForcedVersionProp = global::SshdSharp.Common.IProperty.Integer("sftp-version");
 
 	private SshServerConfigFileReader() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	public static S SetupServerHeartbeat<S>(S server, PropertyResolver props) where S : ServerFactoryManager {
+	public static S SetupServerHeartbeat<S>(S server, IPropertyResolver props) where S : IServerFactoryManager {
 		if ((server == null) || (props == null)) {
 			return server;
 		}
@@ -67,18 +67,18 @@ public sealed class SshServerConfigFileReader {
 		if (interval == null || GenericUtils.IsNegativeOrNull(interval)) {
 			return server;
 		}
-		server.SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.Ignore, interval);
+		server.SetSessionHeartbeat(ISessionHeartbeatController.HeartbeatType.Ignore, interval);
 		return server;
 	}
 
-	public static S SetupServerHeartbeat<S>(S server, Map<string, object> options) where S : ServerFactoryManager {
+	public static S SetupServerHeartbeat<S>(S server, Map<string, object> options) where S : IServerFactoryManager {
 		if ((server == null) || MapEntryUtils.IsEmpty(options)) {
 			return server;
 		}
 		return SetupServerHeartbeat<S>(server, PropertyResolverUtils.ToPropertyResolver(options));
 	}
 
-	public static S SetupSftpSubsystem<S>(S server, PropertyResolver props) where S : ServerFactoryManager {
+	public static S SetupSftpSubsystem<S>(S server, IPropertyResolver props) where S : IServerFactoryManager {
 		if ((server == null) || (props == null)) {
 			return server;
 		}
@@ -89,41 +89,41 @@ public sealed class SshServerConfigFileReader {
 		return server;
 	}
 
-	public static S Configure<S>(S server, PropertyResolver props, bool lenient, bool ignoreUnsupported) where S : SshServer {
+	public static S Configure<S>(S server, IPropertyResolver props, bool lenient, bool ignoreUnsupported) where S : SshServer {
 		SshConfigFileReader.Configure<S>(server, props, lenient, ignoreUnsupported);
 		SshConfigFileReader.ConfigureKeyExchanges<S>(server, props, lenient, ServerBuilder.Dh2kex, ignoreUnsupported);
 		SetupServerHeartbeat<S>(server, props);
 		return server;
 	}
 
-	public static ForwardingFilter ResolveServerForwarding(PropertyResolver options) {
-		if (PropertyResolver.IsEmpty(options)) {
+	public static IForwardingFilter ResolveServerForwarding(IPropertyResolver options) {
+		if (IPropertyResolver.IsEmpty(options)) {
 			return AcceptAllForwardingFilter.Instance;
 		}
-		AgentForwardingFilter agentFilter = ResolveAgentForwardingFilter(options);
-		TcpForwardingFilter tcpFilter = ResolveTcpForwardingFilter(options);
-		X11ForwardingFilter x11Filter = ResolveX11ForwardingFilter(options);
-		return ForwardingFilter.AsForwardingFilter(agentFilter, x11Filter, tcpFilter);
+		IAgentForwardingFilter agentFilter = ResolveAgentForwardingFilter(options);
+		ITcpForwardingFilter tcpFilter = ResolveTcpForwardingFilter(options);
+		IX11ForwardingFilter x11Filter = ResolveX11ForwardingFilter(options);
+		return IForwardingFilter.AsForwardingFilter(agentFilter, x11Filter, tcpFilter);
 	}
 
-	public static AgentForwardingFilter ResolveAgentForwardingFilter(PropertyResolver options) {
+	public static IAgentForwardingFilter ResolveAgentForwardingFilter(IPropertyResolver options) {
 		string value = AllowAgentForwardingConfigProp.GetRequired(options);
-		return AgentForwardingFilter.Of(ConfigFileReaderSupport.ParseBooleanValue(value));
+		return IAgentForwardingFilter.Of(ConfigFileReaderSupport.ParseBooleanValue(value));
 	}
 
-	public static TcpForwardingFilter ResolveTcpForwardingFilter(PropertyResolver options) {
+	public static ITcpForwardingFilter ResolveTcpForwardingFilter(IPropertyResolver options) {
 		string value = AllowTcpForwardingConfigProp.GetRequired(options);
-		TcpForwardingFilter filter = AllowTcpForwardingValue.FromString(value);
-		ValidateUtils.CheckNotNull<TcpForwardingFilter>(filter, "Unknown %s value: %s", AllowTcpForwardingConfigProp, value);
+		ITcpForwardingFilter filter = AllowTcpForwardingValue.FromString(value);
+		ValidateUtils.CheckNotNull<ITcpForwardingFilter>(filter, "Unknown %s value: %s", AllowTcpForwardingConfigProp, value);
 		return filter;
 	}
 
-	public static X11ForwardingFilter ResolveX11ForwardingFilter(PropertyResolver options) {
+	public static IX11ForwardingFilter ResolveX11ForwardingFilter(IPropertyResolver options) {
 		string value = AllowX11ForwardingConfigProp.GetRequired(options);
-		return X11ForwardingFilter.Of(ConfigFileReaderSupport.ParseBooleanValue(value));
+		return IX11ForwardingFilter.Of(ConfigFileReaderSupport.ParseBooleanValue(value));
 	}
 
-	public static object ResolveBanner(PropertyResolver options) {
+	public static object ResolveBanner(IPropertyResolver options) {
 		string bannerOption = BannerConfigProp.GetOrNull(options);
 		if (GenericUtils.IsEmpty(Strings.Chars(bannerOption))) {
 			bannerOption = VisualHostKey.GetRequired(options);

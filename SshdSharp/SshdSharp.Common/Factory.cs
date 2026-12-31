@@ -22,7 +22,8 @@ using Sharpen;
 
 /// <summary>Factory is a simple interface that is used to create other objects.</summary>
 /// <typeparam name="T">type of object this factory will create</typeparam>
-public interface Factory<T> : Supplier<T> {
+[Sharpen.JavaName("Factory")]
+public interface IFactory<T> : Supplier<T> {
 	T Get() {
 		return Create();
 	}
@@ -35,7 +36,7 @@ public interface Factory<T> : Supplier<T> {
 	}
 }
 
-public sealed class FactoryLambda<T>(System.Func<T> body) : Factory<T> {
+public sealed class FactoryLambda<T>(System.Func<T> body) : IFactory<T> {
 	public T Create() {
 		return body();
 	}

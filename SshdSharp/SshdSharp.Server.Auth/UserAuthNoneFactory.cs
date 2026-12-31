@@ -19,7 +19,7 @@
 namespace SshdSharp.Server.Auth;
 
 using Sharpen;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
 public class UserAuthNoneFactory : AbstractUserAuthFactory {
 	public const string NAME = "none";
@@ -29,7 +29,7 @@ public class UserAuthNoneFactory : AbstractUserAuthFactory {
 	public UserAuthNoneFactory() : base(NAME) {
 	}
 
-	public override UserAuthNone CreateUserAuth(ServerSession session) {
+	public override UserAuthNone CreateUserAuth(IServerSession session) {
 		return new UserAuthNone();
 	}
 }

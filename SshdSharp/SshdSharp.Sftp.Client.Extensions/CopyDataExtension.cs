@@ -19,9 +19,10 @@
 namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 
 /// <summary>Implements the &quot;copy-data&quot; extension</summary>
-public interface CopyDataExtension : SftpClientExtension {
-	void CopyData(SftpClient.Handle readHandle, long readOffset, long readLength, SftpClient.Handle writeHandle, long writeOffset);
+[Sharpen.JavaName("CopyDataExtension")]
+public interface ICopyDataExtension : ISftpClientExtension {
+	void CopyData(ISftpClient.Handle readHandle, long readOffset, long readLength, ISftpClient.Handle writeHandle, long writeOffset);
 }

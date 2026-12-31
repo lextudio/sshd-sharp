@@ -20,7 +20,6 @@ namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
 using AbstractUserAuth = SshdSharp.Client.Auth.AbstractUserAuth;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
@@ -28,60 +27,62 @@ using DefaultClientKexExtensionHandler = SshdSharp.Common.Kex.Extension.DefaultC
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using HostBoundPubkeyAuthentication = SshdSharp.Common.Kex.Extension.Parser.HostBoundPubkeyAuthentication;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesHolder = SshdSharp.Common.Signature.ISignatureFactoriesHolder;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
+using IUserAuth = SshdSharp.Client.Auth.IUserAuth;
+using IUserInteraction = SshdSharp.Client.Auth.Keyboard.IUserInteraction;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesHolder = SshdSharp.Common.Signature.SignatureFactoriesHolder;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 using SshConstants = SshdSharp.Common.SshConstants;
-using UserAuth = SshdSharp.Client.Auth.UserAuth;
-using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Implements the &quot;publickey&quot; authentication mechanism</summary>
-public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, UserAuth {
+public class UserAuthPublicKey : AbstractUserAuth, ISignatureFactoriesManager, IUserAuth {
 	public const string NAME = "publickey";
 
 	/// <summary>
-	/// Is set on a <see cref="global::SshdSharp.Client.Session.ClientSession"/> when it is created; if <c>Boolean.FALSE</c>, no default identities shall be
+	/// Is set on a <see cref="IClientSession"/> when it is created; if <c>Boolean.FALSE</c>, no default identities shall be
 	/// used.
 	/// </summary>
-	[Sharpen.JavaName("USE_DEFAULT_IDENTITIES")] public static readonly AttributeRepository.AttributeKey<bool?> UseDefaultIdentities = new AttributeRepository.AttributeKey<bool?>();
+	[Sharpen.JavaName("USE_DEFAULT_IDENTITIES")] public static readonly IAttributeRepository.AttributeKey<bool?> UseDefaultIdentities = new IAttributeRepository.AttributeKey<bool?>();
 
 	/// <summary>
-	/// Is set on a <see cref="global::SshdSharp.Client.Session.ClientSession"/> when it is created; contains the value of the <c>IdentityAgent</c> SSH config
+	/// Is set on a <see cref="IClientSession"/> when it is created; contains the value of the <c>IdentityAgent</c> SSH config
 	/// setting. May be the empty string if not specified in the
 	/// <see cref="HostConfigEntry.IdentityAgent">HostConfigEntry</see>.
 	/// </summary>
-	[Sharpen.JavaName("IDENTITY_AGENT")] public static readonly AttributeRepository.AttributeKey<string> IdentityAgent = new AttributeRepository.AttributeKey<string>();
+	[Sharpen.JavaName("IDENTITY_AGENT")] public static readonly IAttributeRepository.AttributeKey<string> IdentityAgent = new IAttributeRepository.AttributeKey<string>();
 
 	protected internal readonly Deque<string> currentAlgorithms = new LinkedList<string>();
 
-	protected internal Iterator<PublicKeyIdentity> keys;
+	protected internal Iterator<IPublicKeyIdentity> keys;
 
-	protected internal PublicKeyIdentity current;
+	protected internal IPublicKeyIdentity current;
 
-	protected internal List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
+	protected internal List<global::SshdSharp.Common.INamedFactory<ISignature>> factories;
 
 	protected internal string chosenAlgorithm;
 
 	public UserAuthPublicKey() : this(null) {
 	}
 
-	public UserAuthPublicKey(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) : base(NAME) {
+	public UserAuthPublicKey(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) : base(NAME) {
 		this.factories = factories;
 		// OK if null/empty
 		SetCancellable(true);
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => factories;
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 		this.factories = factories;
 	}
 
-	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	public override void Init(IClientSession session, string service) {
 		base.Init(session, service);
 		ReleaseKeys();
 		// just making sure in case multiple calls to the method
@@ -94,11 +95,11 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		}
 	}
 
-	protected internal virtual Iterator<PublicKeyIdentity> CreatePublicKeyIterator(global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager manager) {
+	protected internal virtual Iterator<IPublicKeyIdentity> CreatePublicKeyIterator(IClientSession session, ISignatureFactoriesManager manager) {
 		return new UserAuthPublicKeyIterator(session, manager);
 	}
 
-	protected internal override bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal override bool SendAuthDataRequest(IClientSession session, string service) {
 		bool debugEnabled = log.IsDebugEnabled();
 		string currentAlgorithm = null;
 		if (current == null) {
@@ -123,7 +124,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 				}
 			}
 		}
-		PublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
+		IPublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
 		KeyPair keyPair;
 		PublicKey pubKey;
 		do {
@@ -163,9 +164,9 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 				Set<string> aliases = new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER);
 				aliases.AddAll(KeyUtils.GetAllEquivalentKeyTypes(keyType));
 				aliases.Add(keyType);
-				List<global::SshdSharp.Common.NamedFactory<Signature>> existingFactories = null;
-				if (current is SignatureFactoriesHolder) {
-					existingFactories = ((SignatureFactoriesHolder)current).SignatureFactories;
+				List<global::SshdSharp.Common.INamedFactory<ISignature>> existingFactories = null;
+				if (current is ISignatureFactoriesHolder) {
+					existingFactories = ((ISignatureFactoriesHolder)current).SignatureFactories;
 				}
 				if (GenericUtils.IsEmpty(existingFactories)) {
 					existingFactories = SignatureFactories;
@@ -175,7 +176,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 				}
 				if (existingFactories != null) {
 					// Select the factories by name and in order
-					existingFactories.ForEach(new ConsumerLambda<global::SshdSharp.Common.NamedFactory<Signature>>((f) => {
+					existingFactories.ForEach(new ConsumerLambda<global::SshdSharp.Common.INamedFactory<ISignature>>((f) => {
 						if (aliases.Contains(f.Name)) {
 							currentAlgorithms.Add(f.Name);
 						}
@@ -224,26 +225,26 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		return true;
 	}
 
-	protected internal virtual PublicKeyIdentity ResolveAttemptedPublicKeyIdentity(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal virtual IPublicKeyIdentity ResolveAttemptedPublicKeyIdentity(IClientSession session, string service) {
 		return ResolveAttemptedPublicKeyIdentity(session, service, null);
 	}
 
-	protected internal virtual PublicKeyIdentity ResolveAttemptedPublicKeyIdentity(global::SshdSharp.Client.Session.ClientSession session, string service, PublicKeyAuthenticationReporter reporter) {
+	protected internal virtual IPublicKeyIdentity ResolveAttemptedPublicKeyIdentity(IClientSession session, string service, IPublicKeyAuthenticationReporter reporter) {
 		if (keys != null) {
 			while (keys.HasNext()) {
-				PublicKeyIdentity nextKey = keys.Next();
+				IPublicKeyIdentity nextKey = keys.Next();
 				KeyPair identity = nextKey.KeyIdentity;
 				PublicKey pk = identity.GetPublic();
-				if (pk is OpenSshCertificate) {
-					OpenSshCertificate cert = (OpenSshCertificate)pk;
-					if (!OpenSshCertificate.Type.User.Equals(cert.GetType())) {
+				if (pk is IOpenSshCertificate) {
+					IOpenSshCertificate cert = (IOpenSshCertificate)pk;
+					if (!IOpenSshCertificate.Type.User.Equals(cert.GetType())) {
 						log.Warn("resolveAttemptedPublicKeyIdentity({})[{}]: public key certificate {} {} (id={}) is not a user certificate", session, service, KeyUtils.GetKeyType(cert), KeyUtils.GetFingerPrint(cert), cert.Id);
 						if (reporter != null) {
 							reporter.SignalIdentitySkipped(session, service, identity);
 						}
 						continue;
 					}
-					if (!OpenSshCertificate.IsValidNow(cert)) {
+					if (!IOpenSshCertificate.IsValidNow(cert)) {
 						log.Warn("resolveAttemptedPublicKeyIdentity({})[{}]: public key certificate {} {} (id={}) is not valid now", session, service, KeyUtils.GetKeyType(cert), KeyUtils.GetFingerPrint(cert), cert.Id);
 						if (reporter != null) {
 							reporter.SignalIdentitySkipped(session, service, identity);
@@ -254,7 +255,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 				return nextKey;
 			}
 		}
-		UserInteraction ui = session.UserInteraction;
+		IUserInteraction ui = session.UserInteraction;
 		if ((ui == null) || (!ui.IsInteractionAllowed(session))) {
 			return null;
 		}
@@ -270,9 +271,9 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 	/// installed signature factories. If a non-<c>null</c> non-empty string is returned, it is used as is in
 	/// the authentication.
 	/// </summary>
-	/// <param name="session"><see cref="global::SshdSharp.Client.Session.ClientSession"/> trying to authenticate</param>
+	/// <param name="session"><see cref="IClientSession"/> trying to authenticate</param>
 	/// <param name="service">SSH service name</param>
-	/// <param name="identity"><see cref="PublicKeyIdentity"/> considered to be used for authentication</param>
+	/// <param name="identity"><see cref="IPublicKeyIdentity"/> considered to be used for authentication</param>
 	/// <param name="keyPair"><c>KeyPair</c> from <c>identity</c></param>
 	/// <param name="keyType">the key type of <c>keyPair</c></param>
 	/// <returns>
@@ -293,11 +294,11 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 	/// This default implementation always returns <c>null</c>, skipping the key.
 	/// </para>
 	/// </remarks>
-	protected internal virtual string GetDefaultSignatureAlgorithm(global::SshdSharp.Client.Session.ClientSession session, string service, PublicKeyIdentity identity, KeyPair keyPair, string keyType) {
+	protected internal virtual string GetDefaultSignatureAlgorithm(IClientSession session, string service, IPublicKeyIdentity identity, KeyPair keyPair, string keyType) {
 		return null;
 	}
 
-	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
+	protected internal override bool ProcessAuthDataRequest(IClientSession session, string service, Buffer buffer) {
 		string name = Name;
 		PublicKey serverKey = null;
 		int? hostBoundPubKeyVersion = session.GetAttribute<int?>(DefaultClientKexExtensionHandler.HostboundAuthentication);
@@ -351,7 +352,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 			log.Debug("processAuthDataRequest({})[{}][{}]: signing with algorithm {}", session, service, name, algo);
 		}
 		byte[] sig = AppendSignature(session, service, name, username, algo, pubKey, serverKey, buffer);
-		PublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
+		IPublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalSignatureAttempt(session, service, keyPair, algo, sig);
 		}
@@ -360,7 +361,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		return true;
 	}
 
-	protected internal virtual byte[] AppendSignature(global::SshdSharp.Client.Session.ClientSession session, string service, string name, string username, string algo, PublicKey key, PublicKey serverKey, Buffer buffer) {
+	protected internal virtual byte[] AppendSignature(IClientSession session, string service, string name, string username, string algo, PublicKey key, PublicKey serverKey, Buffer buffer) {
 		byte[] id = session.SessionId;
 		int length = id.Length + username.Length + service.Length + name.Length + algo.Length + ByteArrayBuffer.DefaultSize + Long.SIZE;
 		Buffer bs = new ByteArrayBuffer(length, false);
@@ -394,7 +395,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		}
 		bs.Clear();
 		bs.PutString(signatureAlgo);
-		if (key is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>) {
+		if (key is global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>) {
 			bs.PutRawBytes(sig);
 		}
 		else {
@@ -404,18 +405,18 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		return sig;
 	}
 
-	public virtual void SignalAuthMethodSuccess(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
-		PublicKeyIdentity successfulKey = current;
+	public virtual void SignalAuthMethodSuccess(IClientSession session, string service, Buffer buffer) {
+		IPublicKeyIdentity successfulKey = current;
 		KeyPair identity = (successfulKey == null) ? null : successfulKey.KeyIdentity;
 		current = null;
-		PublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
+		IPublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalAuthenticationSuccess(session, service, identity);
 		}
 	}
 
-	public virtual void SignalAuthMethodFailure(global::SshdSharp.Client.Session.ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
-		PublicKeyIdentity keyUsed = current;
+	public virtual void SignalAuthMethodFailure(IClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
+		IPublicKeyIdentity keyUsed = current;
 		if (partial) {
 			// Actually a pubkey success, but we must continue with either this or another authentication method.
 			//
@@ -436,7 +437,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 			// directives in the host entry in the client-side ~/.ssh/config.
 			current = null;
 		}
-		PublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
+		IPublicKeyAuthenticationReporter reporter = session.PublicKeyAuthenticationReporter;
 		if (reporter != null) {
 			KeyPair identity = (keyUsed == null) ? null : keyUsed.KeyIdentity;
 			reporter.SignalAuthenticationFailure(session, service, identity, partial, serverMethods);

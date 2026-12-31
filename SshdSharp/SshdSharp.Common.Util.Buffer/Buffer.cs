@@ -21,20 +21,20 @@ namespace SshdSharp.Common.Util.Buffer;
 using Sharpen;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using IReadable = SshdSharp.Common.Util.IReadable;
+using ISimplifiedLog = SshdSharp.Common.Util.Logging.ISimplifiedLog;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using Readable = SshdSharp.Common.Util.Readable;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SimplifiedLog = SshdSharp.Common.Util.Logging.SimplifiedLog;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPublicKey;
 
 /// <summary>Provides an abstract message buffer for encoding SSH messages</summary>
-public abstract class Buffer : Readable {
+public abstract class Buffer : IReadable {
 	protected internal readonly byte[] workBuf = new byte[Long.BYTES];
 
 	protected internal Buffer() {
@@ -180,11 +180,11 @@ public abstract class Buffer : Readable {
 		return BufferUtils.ToHex(Array(), Rpos(), Available());
 	}
 
-	public virtual void DumpHex(SimplifiedLog logger, string prefix, PropertyResolver resolver) {
+	public virtual void DumpHex(ISimplifiedLog logger, string prefix, IPropertyResolver resolver) {
 		DumpHex(logger, BufferUtils.DefaultHexdumpLevel, prefix, resolver);
 	}
 
-	public virtual void DumpHex(SimplifiedLog logger, Level level, string prefix, PropertyResolver resolver) {
+	public virtual void DumpHex(ISimplifiedLog logger, Level level, string prefix, IPropertyResolver resolver) {
 		byte[] data = Array();
 		int rpos = Rpos();
 		int length = Available();
@@ -294,7 +294,7 @@ public abstract class Buffer : Readable {
 		return GenericUtils.IsEmpty<string>(values) ? Collections.EmptyList<string>() : Arrays.AsList<string>(values);
 	}
 
-	public virtual List<OpenSshCertificate.CertificateOption> GetCertificateOptions() {
+	public virtual List<IOpenSshCertificate.CertificateOption> GetCertificateOptions() {
 		return GetCertificateOptions(StandardCharsets.UTF_8);
 	}
 
@@ -311,8 +311,8 @@ public abstract class Buffer : Readable {
 	/// </summary>
 	/// <param name="charset"><c>Charset</c> to use for converting bytes to characters</param>
 	/// <returns>the parsed result, never <c>null</c>, but possibly empty</returns>
-	public virtual List<OpenSshCertificate.CertificateOption> GetCertificateOptions(Charset charset) {
-		List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>();
+	public virtual List<IOpenSshCertificate.CertificateOption> GetCertificateOptions(Charset charset) {
+		List<IOpenSshCertificate.CertificateOption> list = new ArrayList<IOpenSshCertificate.CertificateOption>();
 		if (Available() > 0) {
 			// pull out entire Certificate Options section
 			Buffer optionBuffer = new ByteArrayBuffer(GetBytes());
@@ -324,7 +324,7 @@ public abstract class Buffer : Readable {
 					data = GenericUtils.TrimToEmpty(dataBuffer.GetString(charset));
 					data = data.Length > 0 ? data : null;
 				}
-				list.Add(new OpenSshCertificate.CertificateOption(name, data));
+				list.Add(new IOpenSshCertificate.CertificateOption(name, data));
 			}
 		}
 		return list;
@@ -368,7 +368,7 @@ public abstract class Buffer : Readable {
 
 	/// <param name="charset">The <c>Charset</c> to use for the strings</param>
 	/// <returns>The remaining data as a list of strings</returns>
-	/// <seealso cref="Readable.Available"/>
+	/// <seealso cref="IReadable.Available"/>
 	/// <seealso cref="Buffer.GetString"/>
 	public virtual Collection<string> GetAvailableStrings(Charset charset) {
 		Collection<string> list = new LinkedList<string>();
@@ -436,16 +436,16 @@ public abstract class Buffer : Readable {
 	}
 
 	public virtual PublicKey GetPublicKey() {
-		return GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default);
+		return GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser.Default);
 	}
 
 	/// <param name="parser">
-	/// A <see cref="global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser{PUB}"/> to extract the key from the buffer - never <c>null</c>
+	/// A <see cref="global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser{PUB}"/> to extract the key from the buffer - never <c>null</c>
 	/// </param>
 	/// <returns>The extracted <c>PublicKey</c> - may be <c>null</c> if the parser so decided</returns>
 	/// <exception cref="SshException">If failed to extract the key</exception>
 	/// <seealso cref="Buffer.GetRawPublicKey"/>
-	public virtual PublicKey GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) {
+	public virtual PublicKey GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> parser) {
 		int ow = Wpos();
 		int len = EnsureAvailable(GetInt());
 		int afterKey = Rpos() + len;
@@ -461,16 +461,16 @@ public abstract class Buffer : Readable {
 	}
 
 	public virtual PublicKey GetRawPublicKey() {
-		return GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default);
+		return GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser.Default);
 	}
 
 	/// <param name="parser">
-	/// A <see cref="global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser{PUB}"/> to extract the key from the buffer - never <c>null</c>
+	/// A <see cref="global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser{PUB}"/> to extract the key from the buffer - never <c>null</c>
 	/// </param>
 	/// <returns>The extracted <c>PublicKey</c> - may be <c>null</c> if the parser so decided</returns>
 	/// <exception cref="SshException">If failed to extract the key</exception>
-	public virtual PublicKey GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) {
-		Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey>>(parser, "No key data parser");
+	public virtual PublicKey GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> parser) {
+		Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey>>(parser, "No key data parser");
 		try {
 			string keyType = GetString();
 			if (!parser.IsKeyTypeSupported(keyType)) {
@@ -488,7 +488,7 @@ public abstract class Buffer : Readable {
 			PublicKey pub;
 			PrivateKey prv;
 			string keyAlg = GetString();
-			if (KeyPairProvider.SshRsa.Equals(keyAlg)) {
+			if (IKeyPairProvider.SshRsa.Equals(keyAlg)) {
 				BigInteger e = GetMPInt();
 				BigInteger n = GetMPInt();
 				BigInteger d = GetMPInt();
@@ -501,7 +501,7 @@ public abstract class Buffer : Readable {
 				pub = keyFactory.GeneratePublic(new RSAPublicKeySpec(n, e));
 				prv = keyFactory.GeneratePrivate(new RSAPrivateCrtKeySpec(n, e, d, p, q, dP, dQ, qInv));
 			}
-			else if (KeyPairProvider.SshDss.Equals(keyAlg)) {
+			else if (IKeyPairProvider.SshDss.Equals(keyAlg)) {
 				BigInteger p = GetMPInt();
 				BigInteger q = GetMPInt();
 				BigInteger g = GetMPInt();
@@ -511,7 +511,7 @@ public abstract class Buffer : Readable {
 				pub = keyFactory.GeneratePublic(new DSAPublicKeySpec(y, p, q, g));
 				prv = keyFactory.GeneratePrivate(new DSAPrivateKeySpec(x, p, q, g));
 			}
-			else if (KeyPairProvider.SshEd25519.Equals(keyAlg)) {
+			else if (IKeyPairProvider.SshEd25519.Equals(keyAlg)) {
 				return SecurityUtils.ExtractEDDSAKeyPair(this, keyAlg);
 			}
 			else {
@@ -578,7 +578,7 @@ public abstract class Buffer : Readable {
 	}
 
 	/// <summary>
-	/// Checks if the <c>buffer</c> argument is an array of bytes, a <see cref="Readable"/> instance or a <c>ByteBuffer</c>
+	/// Checks if the <c>buffer</c> argument is an array of bytes, a <see cref="IReadable"/> instance or a <c>ByteBuffer</c>
 	/// and invokes the appropriate <c>putXXX</c> method. If <c>null</c> then puts an empty byte array value
 	/// </summary>
 	/// <param name="buffer">The buffered data object to inspect</param>
@@ -593,7 +593,7 @@ public abstract class Buffer : Readable {
 	}
 
 	/// <summary>
-	/// Checks if the <c>buffer</c> argument is an array of bytes, a <see cref="Readable"/> instance or a <c>ByteBuffer</c>
+	/// Checks if the <c>buffer</c> argument is an array of bytes, a <see cref="IReadable"/> instance or a <c>ByteBuffer</c>
 	/// and invokes the appropriate <c>putXXX</c> method.
 	/// </summary>
 	/// <param name="buffer">The (never <c>null</c>) buffer object to put</param>
@@ -603,8 +603,8 @@ public abstract class Buffer : Readable {
 		if (buffer is byte[]) {
 			PutBytes((byte[])buffer);
 		}
-		else if (buffer is Readable) {
-			PutBuffer((Readable)buffer);
+		else if (buffer is IReadable) {
+			PutBuffer((IReadable)buffer);
 		}
 		else if (buffer is ByteBuffer) {
 			PutBuffer((ByteBuffer)buffer);
@@ -614,11 +614,11 @@ public abstract class Buffer : Readable {
 		}
 	}
 
-	public virtual void PutBuffer(Readable buffer) {
+	public virtual void PutBuffer(IReadable buffer) {
 		PutBuffer(buffer, true);
 	}
 
-	public abstract int PutBuffer(Readable buffer, bool expand);
+	public abstract int PutBuffer(IReadable buffer, bool expand);
 
 	public abstract void PutBuffer(ByteBuffer buffer);
 
@@ -724,7 +724,7 @@ public abstract class Buffer : Readable {
 		}
 	}
 
-	public virtual void PutCertificateOptions(List<OpenSshCertificate.CertificateOption> options) {
+	public virtual void PutCertificateOptions(List<IOpenSshCertificate.CertificateOption> options) {
 		PutCertificateOptions(options, StandardCharsets.UTF_8);
 	}
 
@@ -743,14 +743,14 @@ public abstract class Buffer : Readable {
 	/// to write into the buffer, may be <c>null</c> or empty but must not contain <c>null</c> elements
 	/// </param>
 	/// <param name="charset">The <c>Charset</c> to use for string options</param>
-	public virtual void PutCertificateOptions(List<OpenSshCertificate.CertificateOption> options, Charset charset) {
+	public virtual void PutCertificateOptions(List<IOpenSshCertificate.CertificateOption> options, Charset charset) {
 		int numObjects = GenericUtils.Size(options);
 		if (numObjects <= 0) {
 			PutBytes(GenericUtils.EmptyByteArray);
 			return;
 		}
 		ByteArrayBuffer optionBuffer = new ByteArrayBuffer();
-		foreach (OpenSshCertificate.CertificateOption option in options) {
+		foreach (IOpenSshCertificate.CertificateOption option in options) {
 			optionBuffer.PutString(option.Name, charset);
 			if (GenericUtils.IsEmpty(Strings.Chars(option.Data))) {
 				optionBuffer.PutBytes(GenericUtils.EmptyByteArray);
@@ -924,12 +924,12 @@ public abstract class Buffer : Readable {
 		else if (SecurityUtils.Eddsa.Equals(key.GetAlgorithm()) || SecurityUtils.Ed25519.Equals(key.GetAlgorithm())) {
 			SecurityUtils.PutRawEDDSAPublicKey<Buffer>(this, key);
 		}
-		else if (key is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>) {
-			PutRawPublicKeyBytes(((global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key).DelegatePublicKey);
-			PutString(((global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key).AppName);
+		else if (key is global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>) {
+			PutRawPublicKeyBytes(((global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>)(object)key).DelegatePublicKey);
+			PutString(((global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>)(object)key).AppName);
 		}
-		else if (key is OpenSshCertificate) {
-			OpenSshCertificate cert = (OpenSshCertificate)key;
+		else if (key is IOpenSshCertificate) {
+			IOpenSshCertificate cert = (IOpenSshCertificate)key;
 			PutBytes(cert.Nonce);
 			PutRawPublicKeyBytes(cert.CertPubKey);
 			PutLong(cert.Serial);
@@ -964,7 +964,7 @@ public abstract class Buffer : Readable {
 		if (prvKey is RSAPrivateCrtKey) {
 			RSAPublicKey rsaPub = (RSAPublicKey)pubKey;
 			RSAPrivateCrtKey rsaPrv = (RSAPrivateCrtKey)prvKey;
-			PutString(KeyPairProvider.SshRsa);
+			PutString(IKeyPairProvider.SshRsa);
 			PutMPInt(rsaPub.GetPublicExponent());
 			PutMPInt(rsaPub.GetModulus());
 			PutMPInt(rsaPrv.GetPrivateExponent());
@@ -976,7 +976,7 @@ public abstract class Buffer : Readable {
 			DSAPublicKey dsaPub = (DSAPublicKey)pubKey;
 			DSAParams dsaParams = dsaPub.GetParams();
 			DSAPrivateKey dsaPrv = (DSAPrivateKey)prvKey;
-			PutString(KeyPairProvider.SshDss);
+			PutString(IKeyPairProvider.SshDss);
 			PutMPInt(dsaParams.GetP());
 			PutMPInt(dsaParams.GetQ());
 			PutMPInt(dsaParams.GetG());

@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Config.Keys.Loader;
 
 using Sharpen;
 using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
-using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
+using ICipherInformation = SshdSharp.Common.Cipher.ICipherInformation;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
@@ -41,15 +41,15 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 
 	protected internal override int ResolveInitializationVectorLength(PrivateKeyEncryptionContext encContext) {
 		int keyLength = ResolveKeyLength(encContext);
-		CipherInformation ci = ResolveCipherInformation(keyLength, encContext.CipherMode);
+		ICipherInformation ci = ResolveCipherInformation(keyLength, encContext.CipherMode);
 		if (ci == null) {
 			throw new NoSuchAlgorithmException("No match found for " + encContext);
 		}
 		return ci.IVSize;
 	}
 
-	protected internal virtual CipherInformation ResolveCipherInformation(int keyLength, string cipherMode) {
-		Predicate<CipherInformation> selector = CreateCipherSelector(keyLength, cipherMode);
+	protected internal virtual ICipherInformation ResolveCipherInformation(int keyLength, string cipherMode) {
+		Predicate<ICipherInformation> selector = CreateCipherSelector(keyLength, cipherMode);
 		return BuiltinCiphers.VALUES.Stream().Filter(selector).FindFirst().OrElse(null);
 	}
 
@@ -80,9 +80,9 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 		return AESPrivateKeyObfuscator.LazyKeyLengthsHolder.KeyLengths;
 	}
 
-	public static Predicate<CipherInformation> CreateCipherSelector(int keyLength, string cipherMode) {
+	public static Predicate<ICipherInformation> CreateCipherSelector(int keyLength, string cipherMode) {
 		string xformMode = "/" + cipherMode.ToUpperCase() + "/";
-		return new PredicateLambda<CipherInformation>((c) => CIPHER_NAME.EqualsIgnoreCase(c.Algorithm) && (keyLength == c.KeySize) && c.Transformation.Contains(xformMode));
+		return new PredicateLambda<ICipherInformation>((c) => CIPHER_NAME.EqualsIgnoreCase(c.Algorithm) && (keyLength == c.KeySize) && c.Transformation.Contains(xformMode));
 	}
 
 	internal sealed class LazyKeyLengthsHolder {

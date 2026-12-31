@@ -20,27 +20,28 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <typeparam name="S">Type of session being managed</typeparam>
 /// <typeparam name="M">Type of <c>UserAuth</c> being used</typeparam>
 /// <typeparam name="F">Type of user authentication mechanism factory</typeparam>
-public interface UserAuthFactoriesManager<S, M, F> where S : SessionContext where M : UserAuthInstance<S> where F : UserAuthMethodFactory<S, M> {
+[Sharpen.JavaName("UserAuthFactoriesManager")]
+public interface IUserAuthFactoriesManager<S, M, F> where S : ISessionContext where M : IUserAuthInstance<S> where F : IUserAuthMethodFactory<S, M> {
 	/// <summary>Retrieve the list of named factories for <c>UserAuth</c> objects.</summary>
 	/// <value>a list of named <c>UserAuth</c> factories, never <c>null</c>/empty</value>
 	List<F> UserAuthFactories { get; set; }
 
 	string UserAuthFactoriesNameList {
 		get {
-			return NamedResource.GetNames<F>(UserAuthFactories);
+			return INamedResource.GetNames<F>(UserAuthFactories);
 		}
 		set {
 			SetUserAuthFactoriesNames(GenericUtils.Split(value, ','));
 		}
 	}
 
-	List<string> UserAuthFactoriesNames => NamedResource.GetNameList<F>(UserAuthFactories);
+	List<string> UserAuthFactoriesNames => INamedResource.GetNameList<F>(UserAuthFactories);
 
 	void SetUserAuthFactoriesNames(params string[] names) {
 		SetUserAuthFactoriesNames(GenericUtils.IsEmpty<object>((object[])names) ? Collections.EmptyList<string>() : Arrays.AsList<string>(names));

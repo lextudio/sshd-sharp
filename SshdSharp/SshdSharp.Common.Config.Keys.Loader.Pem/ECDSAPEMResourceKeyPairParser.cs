@@ -23,12 +23,12 @@ using ASN1Object = SshdSharp.Common.Util.Io.Der.ASN1Object;
 using ASN1Type = SshdSharp.Common.Util.Io.Der.ASN1Type;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <seealso href="https://tools.ietf.org/html/rfc5915"/>
 public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
@@ -47,7 +47,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	public ECDSAPEMResourceKeyPairParser() : base(KeyUtils.EcAlgorithm, EcdsaOid, BEGINNERS, ENDERS) {
 	}
 
-	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
+	public override Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
 		KeyPair kp = ParseECKeyPair(stream, false);
 		return Collections.SingletonList<KeyPair>(kp);
 	}

@@ -19,14 +19,15 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using Readable = SshdSharp.Common.Util.Readable;
+using IReadable = SshdSharp.Common.Util.IReadable;
 
-public interface IoHandler {
-	void SessionCreated(IoSession session);
+[Sharpen.JavaName("IoHandler")]
+public interface IIoHandler {
+	void SessionCreated(IIoSession session);
 
-	void SessionClosed(IoSession session);
+	void SessionClosed(IIoSession session);
 
-	void ExceptionCaught(IoSession session, System.Exception cause);
+	void ExceptionCaught(IIoSession session, System.Exception cause);
 
-	void MessageReceived(IoSession session, Readable message);
+	void MessageReceived(IIoSession session, IReadable message);
 }

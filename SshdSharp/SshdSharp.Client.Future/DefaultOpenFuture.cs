@@ -22,12 +22,12 @@ using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
 using SshException = SshdSharp.Common.SshException;
 
-/// <summary>A default implementation of <see cref="OpenFuture"/>.</summary>
-public class DefaultOpenFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<OpenFuture>, OpenFuture {
+/// <summary>A default implementation of <see cref="IOpenFuture"/>.</summary>
+public class DefaultOpenFuture : global::SshdSharp.Common.Future.DefaultCancellableSshFuture<IOpenFuture>, IOpenFuture {
 	public DefaultOpenFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public override OpenFuture Verify(long timeoutMillis, params CancelOption[] options) {
+	public override IOpenFuture Verify(long timeoutMillis, params CancelOption[] options) {
 		bool? result = VerifyResult<bool?>(typeof(bool), timeoutMillis, options);
 		if (!result.Value) {
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((a0_) => new SshException(a0_)), "Channel opening failed while waiting %d msec.", timeoutMillis);

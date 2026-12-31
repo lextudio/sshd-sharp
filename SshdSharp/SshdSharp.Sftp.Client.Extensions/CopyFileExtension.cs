@@ -20,7 +20,8 @@ namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
 
-public interface CopyFileExtension : SftpClientExtension {
+[Sharpen.JavaName("CopyFileExtension")]
+public interface ICopyFileExtension : ISftpClientExtension {
 	/// <param name="src">The (remote) file source path</param>
 	/// <param name="dst">The (remote) file destination path</param>
 	/// <param name="overwriteDestination">If <c>true</c> then OK to override destination if exists</param>

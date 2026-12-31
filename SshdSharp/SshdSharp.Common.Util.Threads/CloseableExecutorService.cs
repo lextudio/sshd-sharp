@@ -19,9 +19,10 @@
 namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
-public interface CloseableExecutorService : ExecutorService, Closeable {
+[Sharpen.JavaName("CloseableExecutorService")]
+public interface ICloseableExecutorService : ExecutorService, ICloseable {
 	bool AwaitTermination(Duration timeout) {
 		Objects.RequireNonNull<Duration>(timeout, "No timeout specified");
 		return AwaitTermination(timeout.ToMillis(), TimeUnit.MILLISECONDS);
@@ -29,14 +30,14 @@ public interface CloseableExecutorService : ExecutorService, Closeable {
 
 	void Close() {
 		try {
-			Closeable.Close(this);
+			ICloseable.Close(this);
 		}
 		catch (System.IO.IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	void Closeable.Close() {
+	void ICloseable.Close() {
 		Close();
 	}
 

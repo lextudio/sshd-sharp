@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-public interface ChannelIdentifier {
+[Sharpen.JavaName("ChannelIdentifier")]
+public interface IChannelIdentifier {
 	/// <summary>Local channel UINT32 identifier</summary>
 	/// <value>Local channel UINT32 identifier</value>
 	long ChannelId { get; }
 }
 
-public sealed class ChannelIdentifierLambda(System.Func<long> body) : ChannelIdentifier {
+public sealed class ChannelIdentifierLambda(System.Func<long> body) : IChannelIdentifier {
 	public long ChannelId => body();
 }

@@ -23,10 +23,11 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IPtyChannelConfigurationHolder = SshdSharp.Common.Channel.IPtyChannelConfigurationHolder;
+using IPtyChannelConfigurationMutator = SshdSharp.Common.Channel.IPtyChannelConfigurationMutator;
+using ISession = SshdSharp.Common.Session.ISession;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PtyChannelConfiguration = SshdSharp.Common.Channel.PtyChannelConfiguration;
-using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
-using PtyChannelConfigurationMutator = SshdSharp.Common.Channel.PtyChannelConfigurationMutator;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using SshConstants = SshdSharp.Common.SshConstants;
 
@@ -71,16 +72,16 @@ using SshConstants = SshdSharp.Common.SshConstants;
 /// }
 /// </code>
 /// </remarks>
-public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationMutator {
+public class PtyCapableChannelSession : ChannelSession, IPtyChannelConfigurationMutator {
 	private bool agentForwarding;
 
 	private bool usePty;
 
 	private readonly PtyChannelConfiguration config;
 
-	public PtyCapableChannelSession(bool usePty, PtyChannelConfigurationHolder configHolder, Map<string, object> env) {
+	public PtyCapableChannelSession(bool usePty, IPtyChannelConfigurationHolder configHolder, Map<string, object> env) {
 		this.usePty = usePty;
-		this.config = PtyChannelConfigurationMutator.CopyConfiguration<PtyChannelConfiguration>(configHolder, new PtyChannelConfiguration());
+		this.config = IPtyChannelConfigurationMutator.CopyConfiguration<PtyChannelConfiguration>(configHolder, new PtyChannelConfiguration());
 		this.config.SetPtyType(ResolvePtyType(this.config));
 		if (MapEntryUtils.IsNotEmpty(env)) {
 			foreach (var ee in env.EntrySet()) {
@@ -89,7 +90,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		}
 	}
 
-	protected internal virtual string ResolvePtyType(PtyChannelConfigurationHolder configHolder) {
+	protected internal virtual string ResolvePtyType(IPtyChannelConfigurationHolder configHolder) {
 		string ptyType = configHolder.PtyType;
 		if (GenericUtils.IsNotEmpty(Strings.Chars(ptyType))) {
 			return ptyType;
@@ -98,12 +99,12 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		if (GenericUtils.IsNotEmpty(Strings.Chars(ptyType))) {
 			return ptyType;
 		}
-		return PtyChannelConfigurationHolder.DummyPtyType;
+		return IPtyChannelConfigurationHolder.DummyPtyType;
 	}
 
 	public virtual void SetupSensibleDefaultPty() {
 		try {
-			PtyChannelConfigurationMutator.SetupSensitiveDefaultPtyConfiguration<PtyCapableChannelSession>(this);
+			IPtyChannelConfigurationMutator.SetupSensitiveDefaultPtyConfiguration<PtyCapableChannelSession>(this);
 		}
 		catch (System.Exception t) {
 			Debug("setupSensibleDefaultPty({}) Failed ({}) to setup: {}", this, t.GetType().GetSimpleName(), t.Message, t);
@@ -176,7 +177,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		SetPtyLines(lines);
 		SetPtyHeight(height);
 		SetPtyWidth(width);
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Long.SIZE);
 		buffer.PutUInt(Recipient);
 		buffer.PutString("window-change");
@@ -190,7 +191,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 	}
 
 	protected internal virtual void DoOpenPty() {
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (agentForwarding) {
 			if (debugEnabled) {

@@ -20,17 +20,17 @@ namespace SshdSharp.Common.Cipher;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Provides easy access to the currently implemented ciphers</summary>
-public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
+public abstract class BuiltinCiphers : Sharpen.Enum, ICipherFactory {
 	internal sealed class BuiltinCiphers_1 : BuiltinCiphers {
 		internal BuiltinCiphers_1(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new CipherNone();
 		}
 
@@ -43,7 +43,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_2(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -54,7 +54,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_3(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCTRCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -65,7 +65,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_4(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseGCMCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -76,7 +76,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_5(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseGCMCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -87,7 +87,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_6(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -98,7 +98,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_7(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCTRCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -109,7 +109,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_8(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -120,7 +120,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_9(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCTRCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -131,7 +131,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_10(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseRC4Cipher(IVSize, KdfSize, KeySize, CipherBlockSize);
 		}
 	}
@@ -143,7 +143,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_11(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseRC4Cipher(IVSize, KdfSize, KeySize, CipherBlockSize);
 		}
 	}
@@ -155,7 +155,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_12(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -167,7 +167,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_13(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new ChaCha20Cipher();
 		}
 
@@ -180,7 +180,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		internal BuiltinCiphers_14(string base0_, int base1_, int base2_, string base3_, int base4_, string base5_, int base6_) : base(base0_, base1_, base2_, base3_, base4_, base5_, base6_) {
 		}
 
-		public override Cipher Create() {
+		public override ICipher Create() {
 			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
@@ -200,7 +200,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 
 	public static readonly Set<BuiltinCiphers> VALUES = Collections.UnmodifiableSet<BuiltinCiphers>(EnumSet.AllOf<BuiltinCiphers>(typeof(BuiltinCiphers)));
 
-	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, CipherFactory> Extensions = new TreeMap<string, CipherFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, ICipherFactory> Extensions = new TreeMap<string, ICipherFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string factoryName;
 
@@ -246,7 +246,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		get {
 			bool? value = supported.Get();
 			if (value == null) {
-				value = Cipher.CheckSupported(this.transformation, this.keySize);
+				value = ICipher.CheckSupported(this.transformation, this.keySize);
 				if (!supported.CompareAndSet(null, value)) {
 					value = supported.Get();
 				}
@@ -269,20 +269,20 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 
 	public virtual string Transformation => transformation;
 
-	public virtual Cipher Create() {
+	public virtual ICipher Create() {
 		return new BaseCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 	}
 
 	/// <summary>
-	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing configuration
+	/// Registered a <see cref="global::SshdSharp.Common.INamedFactory{T}"/> to be available besides the built-in ones when parsing configuration
 	/// </summary>
 	/// <param name="extension">The factory to register</param>
 	/// <exception cref="System.ArgumentException">
 	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
 	///                                  another registered factory with the same name (case insensitive).
 	/// </exception>
-	public static void RegisterExtension(CipherFactory extension) {
-		string name = Objects.RequireNonNull<CipherFactory>(extension, "No extension provided").Name;
+	public static void RegisterExtension(ICipherFactory extension) {
+		string name = Objects.RequireNonNull<ICipherFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (Extensions) {
 			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -294,16 +294,16 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 	/// A <c>SortedSet</c> of the currently registered extensions, sorted according to the factory name (case
 	///         insensitive)
 	/// </returns>
-	public static NavigableSet<CipherFactory> GetRegisteredExtensions() {
+	public static NavigableSet<ICipherFactory> GetRegisteredExtensions() {
 		lock (Extensions) {
-			return GenericUtils.AsSortedSet<CipherFactory>(NamedResource.ByNameComparator, Extensions.Values());
+			return GenericUtils.AsSortedSet<ICipherFactory>(INamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
 	/// <summary>Unregisters specified extension</summary>
 	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
 	/// <returns>The registered extension - <c>null</c> if not found</returns>
-	public static global::SshdSharp.Common.NamedFactory<Cipher> UnregisterExtension(string name) {
+	public static global::SshdSharp.Common.INamedFactory<ICipher> UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
@@ -330,14 +330,14 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 	}
 
 	/// <param name="factory">
-	/// The <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the cipher - ignored if <c>null</c>
+	/// The <see cref="global::SshdSharp.Common.INamedFactory{T}"/> for the cipher - ignored if <c>null</c>
 	/// </param>
 	/// <returns>
 	/// The matching <see cref="BuiltinCiphers"/> whose factory name matches (case insensitive) the
 	///                 cipher factory name
 	/// </returns>
 	/// <seealso cref="BuiltinCiphers.FromFactoryName"/>
-	public static BuiltinCiphers FromFactory(global::SshdSharp.Common.NamedFactory<Cipher> factory) {
+	public static BuiltinCiphers FromFactory(global::SshdSharp.Common.INamedFactory<ICipher> factory) {
 		if (factory == null) {
 			return null;
 		}
@@ -352,7 +352,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 	///              provided name - <c>null</c> if no match
 	/// </returns>
 	public static BuiltinCiphers FromFactoryName(string name) {
-		return NamedResource.FindByName<BuiltinCiphers>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<BuiltinCiphers>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	/// <param name="ciphers">A comma-separated list of ciphers' names - ignored if <c>null</c>/empty</param>
@@ -372,10 +372,10 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		if (GenericUtils.IsEmpty(ciphers)) {
 			return BuiltinCiphers.ParseResult.Empty;
 		}
-		List<CipherFactory> factories = new ArrayList<CipherFactory>(ciphers.Size());
+		List<ICipherFactory> factories = new ArrayList<ICipherFactory>(ciphers.Size());
 		List<string> unknown = Collections.EmptyList<string>();
 		foreach (string name in ciphers) {
-			CipherFactory c = ResolveFactory(name);
+			ICipherFactory c = ResolveFactory(name);
 			if (c != null) {
 				factories.Add(c);
 			}
@@ -392,11 +392,11 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 
 	/// <param name="name">The factory name</param>
 	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
-	public static CipherFactory ResolveFactory(string name) {
+	public static ICipherFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		CipherFactory c = FromFactoryName(name);
+		ICipherFactory c = FromFactoryName(name);
 		if (c != null) {
 			return c;
 		}
@@ -406,10 +406,10 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 	}
 
 	/// <summary>Holds the result of <see cref="BuiltinCiphers.ParseCiphersList"/></summary>
-	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Cipher, CipherFactory> {
-		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinCiphers.ParseResult Empty = new BuiltinCiphers.ParseResult(Collections.EmptyList<CipherFactory>(), Collections.EmptyList<string>());
+	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<ICipher, ICipherFactory> {
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinCiphers.ParseResult Empty = new BuiltinCiphers.ParseResult(Collections.EmptyList<ICipherFactory>(), Collections.EmptyList<string>());
 
-		public ParseResult(List<CipherFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
+		public ParseResult(List<ICipherFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 	}
 

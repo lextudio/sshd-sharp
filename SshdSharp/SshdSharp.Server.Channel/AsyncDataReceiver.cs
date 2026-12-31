@@ -20,18 +20,18 @@ namespace SshdSharp.Server.Channel;
 
 using Sharpen;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelAsyncInputStream = SshdSharp.Common.Channel.ChannelAsyncInputStream;
-using IoInputStream = SshdSharp.Common.Io.IoInputStream;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IIoInputStream = SshdSharp.Common.Io.IIoInputStream;
 
-public class AsyncDataReceiver : ChannelDataReceiver {
+public class AsyncDataReceiver : IChannelDataReceiver {
 	private ChannelAsyncInputStream @in;
 
-	public AsyncDataReceiver(Channel channel) {
+	public AsyncDataReceiver(IChannel channel) {
 		@in = new ChannelAsyncInputStream(channel);
 	}
 
-	public virtual IoInputStream In => @in;
+	public virtual IIoInputStream In => @in;
 
 	public virtual int Data(ChannelSession channel, byte[] buf, int start, int len) {
 		@in.Write(new ByteArrayBuffer(buf, start, len));

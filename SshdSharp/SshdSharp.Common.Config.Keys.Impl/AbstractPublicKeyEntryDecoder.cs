@@ -19,14 +19,14 @@
 namespace SshdSharp.Common.Config.Keys.Impl;
 
 using Sharpen;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>Useful base class implementation for a decoder of an <c>OpenSSH</c> encoded key data</summary>
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public abstract class AbstractPublicKeyEntryDecoder<PUB, PRV> : AbstractKeyEntryResolver<PUB, PRV>, global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
+public abstract class AbstractPublicKeyEntryDecoder<PUB, PRV> : AbstractKeyEntryResolver<PUB, PRV>, global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal AbstractPublicKeyEntryDecoder(System.Type pubType, System.Type prvType, Collection<string> names) : base(pubType, prvType, names) {
 	}
 
@@ -51,5 +51,5 @@ public abstract class AbstractPublicKeyEntryDecoder<PUB, PRV> : AbstractKeyEntry
 
 	public abstract string EncodePublicKey(OutputStream a0, PublicKey a1);
 
-	public abstract PUB DecodePublicKey(SessionContext a0, string a1, InputStream a2, Map<string, string> a3);
+	public abstract PUB DecodePublicKey(ISessionContext a0, string a1, InputStream a2, Map<string, string> a3);
 }

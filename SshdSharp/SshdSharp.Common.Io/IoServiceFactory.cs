@@ -19,10 +19,11 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
-public interface IoServiceFactory : Closeable, IoServiceEventListenerManager {
-	IoConnector CreateConnector(IoHandler handler);
+[Sharpen.JavaName("IoServiceFactory")]
+public interface IIoServiceFactory : ICloseable, IIoServiceEventListenerManager {
+	IIoConnector CreateConnector(IIoHandler handler);
 
-	IoAcceptor CreateAcceptor(IoHandler handler);
+	IIoAcceptor CreateAcceptor(IIoHandler handler);
 }

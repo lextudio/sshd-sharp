@@ -22,20 +22,20 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelPipedInputStream = SshdSharp.Common.Channel.ChannelPipedInputStream;
 using ChannelPipedOutputStream = SshdSharp.Common.Channel.ChannelPipedOutputStream;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using LoggingFilterOutputStream = SshdSharp.Common.Util.Io.Output.LoggingFilterOutputStream;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
 /// <summary>
-/// <see cref="ChannelDataReceiver"/> that buffers the received data into byte buffer and provides an <c>InputStream</c> to
+/// <see cref="IChannelDataReceiver"/> that buffers the received data into byte buffer and provides an <c>InputStream</c> to
 /// consume them.
 /// </summary>
-public class PipeDataReceiver : AbstractLoggingBean, ChannelDataReceiver {
+public class PipeDataReceiver : AbstractLoggingBean, IChannelDataReceiver {
 	private InputStream @in;
 
 	private OutputStream @out;
 
-	public PipeDataReceiver(PropertyResolver resolver, LocalWindow localWindow) {
+	public PipeDataReceiver(IPropertyResolver resolver, LocalWindow localWindow) {
 		ChannelPipedInputStream @in = new ChannelPipedInputStream(resolver, localWindow);
 		this.@in = @in;
 		this.@out = new ChannelPipedOutputStream(@in);

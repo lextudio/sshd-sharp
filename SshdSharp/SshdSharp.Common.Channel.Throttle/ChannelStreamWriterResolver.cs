@@ -19,30 +19,31 @@
 namespace SshdSharp.Common.Channel.Throttle;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 
 /// <summary>
 /// A special mechanism that enables users to intervene in the way packets are sent from <c>ChannelOutputStream</c>-s -
 /// e.g., by introducing throttling
 /// </summary>
-public interface ChannelStreamWriterResolver {
+[Sharpen.JavaName("ChannelStreamWriterResolver")]
+public interface IChannelStreamWriterResolver {
 	/// <summary>An identity resolver - i.e., no special intervention - simply use the channel itself</summary>
-	[Sharpen.JavaName("NONE")] public static readonly ChannelStreamWriterResolver None = new ChannelStreamWriterResolverLambda((channel, cmd) => new DefaultChannelStreamWriter(channel));
+	[Sharpen.JavaName("NONE")] public static readonly IChannelStreamWriterResolver None = new ChannelStreamWriterResolverLambda((channel, cmd) => new DefaultChannelStreamWriter(channel));
 
-	/// <param name="channel">The original <see cref="Channel"/></param>
+	/// <param name="channel">The original <see cref="IChannel"/></param>
 	/// <param name="cmd">
 	/// The <c>SSH_MSG_CHANNEL_DATA</c> or <c>SSH_MSG_CHANNEL_EXTENDED_DATA</c> command that triggered
 	///                 the resolution
 	/// </param>
 	/// <returns>
-	/// The <see cref="ChannelStreamWriter"/> to use - Note: if the return value is not a
-	///                 <see cref="Channel"/> then it will be closed when the stream is closed
+	/// The <see cref="IChannelStreamWriter"/> to use - Note: if the return value is not a
+	///                 <see cref="IChannel"/> then it will be closed when the stream is closed
 	/// </returns>
-	ChannelStreamWriter ResolveChannelStreamWriter(Channel channel, byte cmd);
+	IChannelStreamWriter ResolveChannelStreamWriter(IChannel channel, byte cmd);
 }
 
-public sealed class ChannelStreamWriterResolverLambda(System.Func<Channel, byte, ChannelStreamWriter> body) : ChannelStreamWriterResolver {
-	public ChannelStreamWriter ResolveChannelStreamWriter(Channel a0, byte a1) {
+public sealed class ChannelStreamWriterResolverLambda(System.Func<IChannel, byte, IChannelStreamWriter> body) : IChannelStreamWriterResolver {
+	public IChannelStreamWriter ResolveChannelStreamWriter(IChannel a0, byte a1) {
 		return body(a0, a1);
 	}
 }

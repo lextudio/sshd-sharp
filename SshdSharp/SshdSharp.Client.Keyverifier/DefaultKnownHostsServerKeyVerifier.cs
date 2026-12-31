@@ -19,7 +19,7 @@
 namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
@@ -31,16 +31,16 @@ using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 public class DefaultKnownHostsServerKeyVerifier : KnownHostsServerKeyVerifier {
 	private readonly bool strict;
 
-	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate) : this(@delegate, true) {
+	public DefaultKnownHostsServerKeyVerifier(IServerKeyVerifier @delegate) : this(@delegate, true) {
 	}
 
-	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, bool strict) : this(@delegate, strict, KnownHostEntry.GetDefaultKnownHostsFile(), IoUtils.GetLinkOptions(true)) {
+	public DefaultKnownHostsServerKeyVerifier(IServerKeyVerifier @delegate, bool strict) : this(@delegate, strict, KnownHostEntry.GetDefaultKnownHostsFile(), IoUtils.GetLinkOptions(true)) {
 	}
 
-	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, bool strict, File file) : this(@delegate, strict, Objects.RequireNonNull<File>(file, "No file provided").ToPath(), IoUtils.GetLinkOptions(true)) {
+	public DefaultKnownHostsServerKeyVerifier(IServerKeyVerifier @delegate, bool strict, File file) : this(@delegate, strict, Objects.RequireNonNull<File>(file, "No file provided").ToPath(), IoUtils.GetLinkOptions(true)) {
 	}
 
-	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, bool strict, global::Sharpen.Path file, params LinkOption[] options) : base(@delegate, file, options) {
+	public DefaultKnownHostsServerKeyVerifier(IServerKeyVerifier @delegate, bool strict, global::Sharpen.Path file, params LinkOption[] options) : base(@delegate, file, options) {
 		this.strict = strict;
 	}
 
@@ -55,7 +55,7 @@ public class DefaultKnownHostsServerKeyVerifier : KnownHostsServerKeyVerifier {
 	/// <seealso cref="ModifiableFileWatcher.ValidateStrictConfigFilePermissions"/>
 	public bool IsStrict => strict;
 
-	protected internal override List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(ClientSession session, global::Sharpen.Path file) {
+	protected internal override List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(IClientSession session, global::Sharpen.Path file) {
 		if (IsStrict) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("reloadKnownHosts({}) check permissions", file);

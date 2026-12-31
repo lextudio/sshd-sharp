@@ -20,16 +20,18 @@ namespace SshdSharp.Server.Session;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using ServerAuthenticationManager = SshdSharp.Server.ServerAuthenticationManager;
-using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
-using Session = SshdSharp.Common.Session.Session;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFactoryManagerHolder = SshdSharp.Common.IFactoryManagerHolder;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IServerAuthenticationManager = SshdSharp.Server.IServerAuthenticationManager;
+using IServerFactoryManager = SshdSharp.Server.IServerFactoryManager;
+using ISession = SshdSharp.Common.Session.ISession;
 
-public interface ServerSession : Session, ServerProxyAcceptorHolder, ServerAuthenticationManager {
-	/// <summary>The <see cref="ServerFactoryManager"/> for this session</summary>
-	/// <value>The <see cref="ServerFactoryManager"/> for this session</value>
-	ServerFactoryManager FactoryManager { get; }
+[Sharpen.JavaName("ServerSession")]
+public interface IServerSession : ISession, IServerProxyAcceptorHolder, IServerAuthenticationManager {
+	/// <summary>The <see cref="IServerFactoryManager"/> for this session</summary>
+	/// <value>The <see cref="IServerFactoryManager"/> for this session</value>
+	IServerFactoryManager FactoryManager { get; }
 
 	/// <summary>
 	/// The <c>SocketAddress</c> of the remote client. If no proxy wrapping was used then this is the same as
@@ -70,7 +72,7 @@ public interface ServerSession : Session, ServerProxyAcceptorHolder, ServerAuthe
 	/// <param name="authService">The service to start</param>
 	/// <param name="buffer">Any extra data received to use to start the service</param>
 	/// <returns>
-	/// An <see cref="IoWriteFuture"/> that can be used to wait for the <c>SSH_MSG_USERAUTH_SUCCESS</c>
+	/// An <see cref="IIoWriteFuture"/> that can be used to wait for the <c>SSH_MSG_USERAUTH_SUCCESS</c>
 	///                     message send result
 	/// </returns>
 	/// <exception cref="System.Exception">if cannot handle the request</exception>
@@ -87,7 +89,7 @@ public interface ServerSession : Session, ServerProxyAcceptorHolder, ServerAuthe
 	/// Sends the <c>SSH_MSG_USERAUTH_SUCCESS</c> message.
 	/// </para>
 	/// </remarks>
-	IoWriteFuture SignalAuthenticationSuccess(string username, string authService, Buffer buffer);
+	IIoWriteFuture SignalAuthenticationSuccess(string username, string authService, Buffer buffer);
 
-	global::SshdSharp.Common.FactoryManager FactoryManagerHolder.FactoryManager => FactoryManager;
+	IFactoryManager IFactoryManagerHolder.FactoryManager => FactoryManager;
 }

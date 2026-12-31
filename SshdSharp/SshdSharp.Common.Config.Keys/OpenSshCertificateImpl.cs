@@ -24,7 +24,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class OpenSshCertificateImpl : OpenSshCertificate {
+public class OpenSshCertificateImpl : IOpenSshCertificate {
 	private string keyType;
 
 	private byte[] nonce;
@@ -41,10 +41,10 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 	private Collection<string> principals;
 
 	// match ssh-keygen behavior where the default is the epoch
-	private long validAfter = OpenSshCertificate.MinEpoch;
+	private long validAfter = IOpenSshCertificate.MinEpoch;
 
 	// match ssh-keygen behavior where the default would be forever
-	private long validBefore = OpenSshCertificate.Infinity;
+	private long validBefore = IOpenSshCertificate.Infinity;
 
 	private SortedMap<string, string> criticalOptions;
 
@@ -71,8 +71,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 
 	public virtual long Serial => serial;
 
-	public virtual OpenSshCertificate.Type GetType() {
-		return OpenSshCertificate.Type.FromCode(type);
+	public virtual IOpenSshCertificate.Type GetType() {
+		return IOpenSshCertificate.Type.FromCode(type);
 	}
 
 	public virtual string Id => id;
@@ -83,27 +83,27 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 
 	public virtual long ValidBefore => validBefore;
 
-	public virtual List<OpenSshCertificate.CertificateOption> CriticalOptions {
+	public virtual List<IOpenSshCertificate.CertificateOption> CriticalOptions {
 		get {
 			if (criticalOptions == null || criticalOptions.IsEmpty()) {
-				return Collections.EmptyList<OpenSshCertificate.CertificateOption>();
+				return Collections.EmptyList<IOpenSshCertificate.CertificateOption>();
 			}
-			List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>(criticalOptions.Size());
-			criticalOptions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new OpenSshCertificate.CertificateOption(k, v))));
-			return Collections.UnmodifiableList<OpenSshCertificate.CertificateOption>(list);
+			List<IOpenSshCertificate.CertificateOption> list = new ArrayList<IOpenSshCertificate.CertificateOption>(criticalOptions.Size());
+			criticalOptions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new IOpenSshCertificate.CertificateOption(k, v))));
+			return Collections.UnmodifiableList<IOpenSshCertificate.CertificateOption>(list);
 		}
 	}
 
 	public virtual SortedMap<string, string> CriticalOptionsMap => criticalOptions == null ? Collections.EmptySortedMap<string, string>() : Collections.UnmodifiableSortedMap<string, string>(criticalOptions);
 
-	public virtual List<OpenSshCertificate.CertificateOption> Extensions {
+	public virtual List<IOpenSshCertificate.CertificateOption> Extensions {
 		get {
 			if (extensions == null || extensions.IsEmpty()) {
-				return Collections.EmptyList<OpenSshCertificate.CertificateOption>();
+				return Collections.EmptyList<IOpenSshCertificate.CertificateOption>();
 			}
-			List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>(extensions.Size());
-			extensions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new OpenSshCertificate.CertificateOption(k, v))));
-			return Collections.UnmodifiableList<OpenSshCertificate.CertificateOption>(list);
+			List<IOpenSshCertificate.CertificateOption> list = new ArrayList<IOpenSshCertificate.CertificateOption>(extensions.Size());
+			extensions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new IOpenSshCertificate.CertificateOption(k, v))));
+			return Collections.UnmodifiableList<IOpenSshCertificate.CertificateOption>(list);
 		}
 	}
 
@@ -158,7 +158,7 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.serial = serial;
 	}
 
-	public virtual void SetType(OpenSshCertificate.Type type) {
+	public virtual void SetType(IOpenSshCertificate.Type type) {
 		this.type = type.Code;
 	}
 
@@ -174,11 +174,11 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.validAfter = validAfter;
 	}
 
-	/// <summary>If null, uses <see cref="OpenSshCertificate.MinEpoch"/></summary>
+	/// <summary>If null, uses <see cref="IOpenSshCertificate.MinEpoch"/></summary>
 	/// <param name="validAfter"><c>Instant</c> to use for validAfter</param>
 	public virtual void SetValidAfter(Instant validAfter) {
 		if (validAfter == null) {
-			SetValidAfter(OpenSshCertificate.MinEpoch);
+			SetValidAfter(IOpenSshCertificate.MinEpoch);
 		}
 		else if (Instant.EPOCH.CompareTo(validAfter) <= 0) {
 			SetValidAfter(validAfter.GetEpochSecond());
@@ -192,11 +192,11 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.validBefore = validBefore;
 	}
 
-	/// <summary>If null, uses <see cref="OpenSshCertificate.Infinity"/></summary>
+	/// <summary>If null, uses <see cref="IOpenSshCertificate.Infinity"/></summary>
 	/// <param name="validBefore"><c>Instant</c> to use for validBefore</param>
 	public virtual void SetValidBefore(Instant validBefore) {
 		if (validBefore == null) {
-			SetValidBefore(OpenSshCertificate.Infinity);
+			SetValidBefore(IOpenSshCertificate.Infinity);
 		}
 		else if (Instant.EPOCH.CompareTo(validBefore) <= 0) {
 			SetValidBefore(validBefore.GetEpochSecond());
@@ -208,13 +208,13 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 
 	/// <summary>Sets the critical options of the certificate, overriding any options set earlier.</summary>
 	/// <param name="criticalOptions">to set; may be <c>null</c> or empty to remove all previously set options</param>
-	public virtual void SetCriticalOptions(List<OpenSshCertificate.CertificateOption> criticalOptions) {
+	public virtual void SetCriticalOptions(List<IOpenSshCertificate.CertificateOption> criticalOptions) {
 		if (criticalOptions == null || criticalOptions.IsEmpty()) {
 			this.criticalOptions = null;
 		}
 		else {
 			this.criticalOptions = new TreeMap<string, string>();
-			foreach (OpenSshCertificate.CertificateOption option in criticalOptions) {
+			foreach (IOpenSshCertificate.CertificateOption option in criticalOptions) {
 				string data = option.Data;
 				this.criticalOptions.Put(option.Name, data == null ? "" : data);
 			}
@@ -259,13 +259,13 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 
 	/// <summary>Sets the extensions of the certificate, overriding any extensions set earlier.</summary>
 	/// <param name="extensions">to set; may be <c>null</c> or empty to remove all previously set extensions</param>
-	public virtual void SetExtensions(List<OpenSshCertificate.CertificateOption> extensions) {
+	public virtual void SetExtensions(List<IOpenSshCertificate.CertificateOption> extensions) {
 		if (extensions == null || extensions.IsEmpty()) {
 			this.extensions = null;
 		}
 		else {
 			this.extensions = new TreeMap<string, string>();
-			foreach (OpenSshCertificate.CertificateOption option in extensions) {
+			foreach (IOpenSshCertificate.CertificateOption option in extensions) {
 				string data = option.Data;
 				this.extensions.Put(option.Name, data == null ? "" : data);
 			}

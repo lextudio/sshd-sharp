@@ -20,8 +20,8 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 using AbstractUserAuthServiceFactory = SshdSharp.Common.Auth.AbstractUserAuthServiceFactory;
-using Service = SshdSharp.Common.Service;
-using Session = SshdSharp.Common.Session.Session;
+using IService = SshdSharp.Common.IService;
+using ISession = SshdSharp.Common.Session.ISession;
 
 public class ClientUserAuthServiceFactory : AbstractUserAuthServiceFactory {
 	[Sharpen.JavaName("INSTANCE")] public static readonly ClientUserAuthServiceFactory Instance = new ClientUserAuthServiceFactory();
@@ -29,7 +29,7 @@ public class ClientUserAuthServiceFactory : AbstractUserAuthServiceFactory {
 	public ClientUserAuthServiceFactory() {
 	}
 
-	public override Service Create(Session session) {
+	public override IService Create(ISession session) {
 		return new ClientUserAuthService(session);
 	}
 }

@@ -19,39 +19,42 @@
 namespace SshdSharp.Agent;
 
 using Sharpen;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using Session = SshdSharp.Common.Session.Session;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using ISession = SshdSharp.Common.Session.ISession;
 
 /// <summary>The <c>SshAgentFactory</c> is used to communicate with an SshAgent.</summary>
-public interface SshAgentFactory {
+[Sharpen.JavaName("SshAgentFactory")]
+public interface ISshAgentFactory {
 	/// <summary>
 	/// The channels are requested by the ssh server when forwarding a client request. The channel will receive agent
 	/// requests and needs to forward them to the agent, either local or through another proxy.
 	/// </summary>
-	/// <param name="manager">The <see cref="FactoryManager"/> through which the request is made</param>
+	/// <param name="manager">The <see cref="IFactoryManager"/> through which the request is made</param>
 	/// <returns>
-	/// The <see cref="ChannelFactory"/>-ies used to create channels for agent forwarding on the client side.
+	/// The <see cref="IChannelFactory"/>-ies used to create channels for agent forwarding on the client side.
 	///                 If <c>null</c> or empty, agent forwarding is not available.
 	/// </returns>
-	List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager);
+	List<IChannelFactory> GetChannelForwardingFactories(IFactoryManager manager);
 
 	/// <summary>
 	/// Create an SshAgent that can be used on the client side by the authentication process to send possible keys.
 	/// </summary>
-	/// <param name="session">the <see cref="Session"/> the <see cref="SshAgent"/> is to be created for; may be <c>null</c></param>
-	/// <param name="manager">The <see cref="FactoryManager"/> instance</param>
-	/// <returns>The <see cref="SshAgent"/> instance, or <c>null</c> if no SSH agent shall be used</returns>
+	/// <param name="session">
+	/// the <see cref="ISession"/> the <see cref="ISshAgent"/> is to be created for; may be <c>null</c>
+	/// </param>
+	/// <param name="manager">The <see cref="IFactoryManager"/> instance</param>
+	/// <returns>The <see cref="ISshAgent"/> instance, or <c>null</c> if no SSH agent shall be used</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
-	SshAgent CreateClient(Session session, FactoryManager manager);
+	ISshAgent CreateClient(ISession session, IFactoryManager manager);
 
 	/// <summary>
 	/// Create the server side that will be used by other SSH clients. It will usually create a channel that will forward
 	/// the requests to the original client.
 	/// </summary>
-	/// <param name="service">The <see cref="ConnectionService"/> to use</param>
-	/// <returns>The <see cref="SshAgentServer"/> instance</returns>
+	/// <param name="service">The <see cref="IConnectionService"/> to use</param>
+	/// <returns>The <see cref="ISshAgentServer"/> instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the server</exception>
-	SshAgentServer CreateServer(ConnectionService service);
+	ISshAgentServer CreateServer(IConnectionService service);
 }

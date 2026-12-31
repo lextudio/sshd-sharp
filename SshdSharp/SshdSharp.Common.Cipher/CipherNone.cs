@@ -24,7 +24,7 @@ using Sharpen;
 /// Represents a no-op cipher. This cipher can not really be used during authentication and should only be used after, so
 /// that authentication remains secured, but not the remaining of the exchanges.
 /// </summary>
-public class CipherNone : Cipher {
+public class CipherNone : ICipher {
 	public CipherNone() {
 	}
 
@@ -57,7 +57,7 @@ public class CipherNone : Cipher {
 		}
 	}
 
-	public virtual void Init(Cipher.Mode mode, byte[] key, byte[] iv) {
+	public virtual void Init(ICipher.Mode mode, byte[] key, byte[] iv) {
 		// ignored - always succeeds
 	}
 

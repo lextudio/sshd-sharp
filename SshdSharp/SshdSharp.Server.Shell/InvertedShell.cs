@@ -19,18 +19,20 @@
 namespace SshdSharp.Server.Shell;
 
 using Sharpen;
-using CommandLifecycle = SshdSharp.Server.Command.CommandLifecycle;
-using ServerChannelSessionHolder = SshdSharp.Server.Channel.ServerChannelSessionHolder;
-using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
-using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
+using ICommandLifecycle = SshdSharp.Server.Command.ICommandLifecycle;
+using IServerChannelSessionHolder = SshdSharp.Server.Channel.IServerChannelSessionHolder;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionAware = SshdSharp.Server.Session.IServerSessionAware;
+using IServerSessionHolder = SshdSharp.Server.Session.IServerSessionHolder;
 
 /// <summary>
 /// This shell have inverted streams, such as the one obtained when launching a new <c>Process</c> from java. This
 /// interface is meant to be used with <see cref="InvertedShellWrapper"/> class as an implementation of
-/// <see cref="global::SshdSharp.Common.Factory{T}"/>.
+/// <see cref="global::SshdSharp.Common.IFactory{T}"/>.
 /// </summary>
-public interface InvertedShell : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>, ServerSessionHolder, ServerChannelSessionHolder, CommandLifecycle, ServerSessionAware {
-	global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
+[Sharpen.JavaName("InvertedShell")]
+public interface IInvertedShell : global::SshdSharp.Common.Session.ISessionHolder<IServerSession>, IServerSessionHolder, IServerChannelSessionHolder, ICommandLifecycle, IServerSessionAware {
+	IServerSession Session => ServerSession;
 
 	/// <summary>
 	/// Returns the output stream used to feed the shell. This method is called after the shell has been started.
@@ -56,5 +58,5 @@ public interface InvertedShell : global::SshdSharp.Common.Session.SessionHolder<
 	/// <returns>the exit value of the shell</returns>
 	int ExitValue();
 
-	global::SshdSharp.Server.Session.ServerSession global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>.Session => Session;
+	IServerSession global::SshdSharp.Common.Session.ISessionHolder<IServerSession>.Session => Session;
 }

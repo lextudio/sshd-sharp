@@ -21,10 +21,10 @@ namespace SshdSharp.Server.Global;
 using Sharpen;
 using AbstractConnectionServiceRequestHandler = SshdSharp.Common.Session.Helpers.AbstractConnectionServiceRequestHandler;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using Forwarder = SshdSharp.Common.Forward.Forwarder;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IForwarder = SshdSharp.Common.Forward.IForwarder;
+using ISession = SshdSharp.Common.Session.ISession;
 using Int2IntFunction = SshdSharp.Common.Util.Functors.Int2IntFunction;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
@@ -40,7 +40,7 @@ public class CancelTcpipForwardHandler : AbstractConnectionServiceRequestHandler
 	public CancelTcpipForwardHandler() {
 	}
 
-	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
+	public override global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
 		if (!Request.Equals(request)) {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
@@ -50,14 +50,14 @@ public class CancelTcpipForwardHandler : AbstractConnectionServiceRequestHandler
 		if (log.IsDebugEnabled()) {
 			log.Debug("process({})[{}] {} reply={}", connectionService, request, socketAddress, wantReply);
 		}
-		Forwarder forwarder = Objects.RequireNonNull<Forwarder>(connectionService.Forwarder, "No TCP/IP forwarder");
+		IForwarder forwarder = Objects.RequireNonNull<IForwarder>(connectionService.Forwarder, "No TCP/IP forwarder");
 		forwarder.LocalPortForwardingCancelled(socketAddress);
 		if (wantReply) {
-			Session session = connectionService.Session;
+			ISession session = connectionService.Session;
 			buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess, Integer.BYTES);
 			buffer.PutUInt(port);
 			session.WritePacket(buffer);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.Replied;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied;
 	}
 }

@@ -19,9 +19,10 @@
 namespace SshdSharp.Common.Config.Keys.U2f;
 
 using Sharpen;
-using SshPublicKey = SshdSharp.Common.Config.Keys.SshPublicKey;
+using ISshPublicKey = SshdSharp.Common.Config.Keys.ISshPublicKey;
 
-public interface SecurityKeyPublicKey<out K> : SshPublicKey where K : PublicKey {
+[Sharpen.JavaName("SecurityKeyPublicKey")]
+public interface ISecurityKeyPublicKey<out K> : ISshPublicKey where K : PublicKey {
 	string AppName { get; }
 
 	bool IsNoTouchRequired { get; }

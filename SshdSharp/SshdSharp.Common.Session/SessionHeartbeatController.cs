@@ -21,9 +21,10 @@ namespace SshdSharp.Common.Session;
 using Sharpen;
 using CommonModuleProperties = SshdSharp.Common.CommonModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 
-public interface SessionHeartbeatController : PropertyResolver {
+[Sharpen.JavaName("SessionHeartbeatController")]
+public interface ISessionHeartbeatController : IPropertyResolver {
 	public class HeartbeatType : Sharpen.Enum {
 		/// <summary>No heartbeat</summary>
 		[Sharpen.JavaName("NONE")] public static readonly HeartbeatType None = (HeartbeatType)new HeartbeatType().Init("NONE", 0);
@@ -44,14 +45,14 @@ public interface SessionHeartbeatController : PropertyResolver {
 			return (HeartbeatType)Sharpen.Enum.ValueOf(typeof(HeartbeatType), name);
 		}
 
-		public static readonly Set<SessionHeartbeatController.HeartbeatType> VALUES = EnumSet.AllOf<SessionHeartbeatController.HeartbeatType>(typeof(SessionHeartbeatController.HeartbeatType));
+		public static readonly Set<ISessionHeartbeatController.HeartbeatType> VALUES = EnumSet.AllOf<ISessionHeartbeatController.HeartbeatType>(typeof(ISessionHeartbeatController.HeartbeatType));
 
-		public static SessionHeartbeatController.HeartbeatType FromName(string name) {
-			return GenericUtils.IsEmpty(Strings.Chars(name)) ? null : VALUES.Stream().Filter(new PredicateLambda<SessionHeartbeatController.HeartbeatType>((v) => name.EqualsIgnoreCase(v.Name()))).FindAny().OrElse(null);
+		public static ISessionHeartbeatController.HeartbeatType FromName(string name) {
+			return GenericUtils.IsEmpty(Strings.Chars(name)) ? null : VALUES.Stream().Filter(new PredicateLambda<ISessionHeartbeatController.HeartbeatType>((v) => name.EqualsIgnoreCase(v.Name()))).FindAny().OrElse(null);
 		}
 	}
 
-	SessionHeartbeatController.HeartbeatType SessionHeartbeatType => CommonModuleProperties.SessionHeartbeatType.GetRequired(this);
+	ISessionHeartbeatController.HeartbeatType SessionHeartbeatType => CommonModuleProperties.SessionHeartbeatType.GetRequired(this);
 
 	Duration SessionHeartbeatInterval => CommonModuleProperties.SessionHeartbeatInterval.GetRequired(this);
 
@@ -59,19 +60,19 @@ public interface SessionHeartbeatController : PropertyResolver {
 	/// Disables the session heartbeat feature - Note: if heartbeat already in progress then it may be ignored.
 	/// </summary>
 	void DisableSessionHeartbeat() {
-		SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.None, Duration.ZERO);
+		SetSessionHeartbeat(ISessionHeartbeatController.HeartbeatType.None, Duration.ZERO);
 	}
 
-	void SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType type, TimeUnit unit, long count) {
+	void SetSessionHeartbeat(ISessionHeartbeatController.HeartbeatType type, TimeUnit unit, long count) {
 		Objects.RequireNonNull<TimeUnit>(unit, "No heartbeat time unit provided");
 		SetSessionHeartbeat(type, Duration.OfMillis(TimeUnit.MILLISECONDS.Convert(count, unit)));
 	}
 
 	/// <summary>Set the session heartbeat</summary>
-	/// <param name="type">The type of <see cref="SessionHeartbeatController.HeartbeatType">heartbeat</see> to use</param>
+	/// <param name="type">The type of <see cref="ISessionHeartbeatController.HeartbeatType">heartbeat</see> to use</param>
 	/// <param name="interval">The (never <c>null</c>) heartbeat interval - its milliseconds value is used</param>
-	void SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType type, Duration interval) {
-		Objects.RequireNonNull<SessionHeartbeatController.HeartbeatType>(type, "No heartbeat type specified");
+	void SetSessionHeartbeat(ISessionHeartbeatController.HeartbeatType type, Duration interval) {
+		Objects.RequireNonNull<ISessionHeartbeatController.HeartbeatType>(type, "No heartbeat type specified");
 		Objects.RequireNonNull<Duration>(interval, "No heartbeat time interval provided");
 		CommonModuleProperties.SessionHeartbeatType.Set(this, type);
 		CommonModuleProperties.SessionHeartbeatInterval.Set(this, interval);

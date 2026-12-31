@@ -23,14 +23,14 @@ using AbstractConnectionService = SshdSharp.Common.Session.Helpers.AbstractConne
 using SshException = SshdSharp.Common.SshException;
 
 /// <summary>Server side <c>ssh-connection</c> service.</summary>
-public class ServerConnectionService : AbstractConnectionService, ServerSessionHolder {
+public class ServerConnectionService : AbstractConnectionService, IServerSessionHolder {
 	protected internal ServerConnectionService(AbstractServerSession s) : base(s) {
 		if (!s.IsAuthenticated) {
 			throw new SshException("Session is not authenticated");
 		}
 	}
 
-	public global::SshdSharp.Server.Session.ServerSession ServerSession => Session;
+	public IServerSession ServerSession => Session;
 
 	public override AbstractServerSession Session => (AbstractServerSession)base.Session;
 }

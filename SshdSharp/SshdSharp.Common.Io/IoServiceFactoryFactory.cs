@@ -19,11 +19,12 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using FactoryManager = SshdSharp.Common.FactoryManager;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
 
-public interface IoServiceFactoryFactory {
-	IoServiceFactory Create(FactoryManager manager);
+[Sharpen.JavaName("IoServiceFactoryFactory")]
+public interface IIoServiceFactoryFactory {
+	IIoServiceFactory Create(IFactoryManager manager);
 
-	void SetExecutorServiceFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> factory);
+	void SetExecutorServiceFactory(global::SshdSharp.Common.IFactory<ICloseableExecutorService> factory);
 }

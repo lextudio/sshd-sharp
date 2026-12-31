@@ -23,7 +23,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <typeparam name="T">Generic extension type</typeparam>
-public abstract class AbstractKexExtensionParser<T> : global::SshdSharp.Common.Kex.Extension.KexExtensionParser<T> {
+public abstract class AbstractKexExtensionParser<T> : global::SshdSharp.Common.Kex.Extension.IKexExtensionParser<T> {
 	internal readonly string name;
 
 	protected internal AbstractKexExtensionParser(string name) {

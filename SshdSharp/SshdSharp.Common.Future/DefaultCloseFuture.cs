@@ -20,8 +20,8 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/// <summary>A default implementation of <see cref="CloseFuture"/>.</summary>
-public class DefaultCloseFuture : DefaultSshFuture<CloseFuture>, CloseFuture {
+/// <summary>A default implementation of <see cref="ICloseFuture"/>.</summary>
+public class DefaultCloseFuture : DefaultSshFuture<ICloseFuture>, ICloseFuture {
 	/// <summary>Create a new instance</summary>
 	/// <param name="id">Some identifier useful as <c>toString()</c> value</param>
 	/// <param name="lock">

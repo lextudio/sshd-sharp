@@ -19,8 +19,8 @@
 namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
 
 public class SimpleCloseable : IoBaseCloseable {
 	protected internal readonly DefaultCloseFuture future;
@@ -36,15 +36,15 @@ public class SimpleCloseable : IoBaseCloseable {
 
 	public override bool IsClosing => closing.Get();
 
-	public override void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public override void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		future.AddListener(listener);
 	}
 
-	public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		future.RemoveListener(listener);
 	}
 
-	public override CloseFuture Close(bool immediately) {
+	public override ICloseFuture Close(bool immediately) {
 		if (closing.CompareAndSet(false, true)) {
 			DoClose(immediately);
 		}

@@ -19,14 +19,16 @@
 namespace SshdSharp.Client.Future;
 
 using Sharpen;
-using Cancellable = SshdSharp.Common.Future.Cancellable;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
+using ICancellable = SshdSharp.Common.Future.ICancellable;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
 
 /// <summary>
-/// An <see cref="global::SshdSharp.Common.Future.SshFuture{T}"/> for asynchronous connections requests.
+/// An <see cref="global::SshdSharp.Common.Future.ISshFuture{T}"/> for asynchronous connections requests.
 /// </summary>
-public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<ConnectFuture>, global::SshdSharp.Common.Future.VerifiableFuture<ConnectFuture>, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder, Cancellable {
-	global::SshdSharp.Client.Session.ClientSession ClientSession => Session;
+[Sharpen.JavaName("ConnectFuture")]
+public interface IConnectFuture : global::SshdSharp.Common.Future.ISshFuture<IConnectFuture>, global::SshdSharp.Common.Future.IVerifiableFuture<IConnectFuture>, global::SshdSharp.Common.Session.ISessionHolder<IClientSession>, IClientSessionHolder, ICancellable {
+	IClientSession ClientSession => Session;
 
 	/// <summary><c>true</c> if the connect operation is finished successfully.</summary>
 	/// <value><c>true</c> if the connect operation is finished successfully.</value>
@@ -36,11 +38,11 @@ public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<Conne
 	/// Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
 	/// internally. Please do not call this method directly.
 	/// </summary>
-	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
-	void SetSession(global::SshdSharp.Client.Session.ClientSession session);
+	/// <param name="session">The <see cref="IClientSession"/></param>
+	void SetSession(IClientSession session);
 
-	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
+	IClientSession IClientSessionHolder.ClientSession => ClientSession;
 
 /// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<ConnectFuture> GetAwaiter() => Sharpen.Awaiting.Of<ConnectFuture, ConnectFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ConnectFuture>(done)), future => future.Verify());
+public new System.Runtime.CompilerServices.TaskAwaiter<IConnectFuture> GetAwaiter() => Sharpen.Awaiting.Of<IConnectFuture, IConnectFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IConnectFuture>(done)), future => future.Verify());
 }

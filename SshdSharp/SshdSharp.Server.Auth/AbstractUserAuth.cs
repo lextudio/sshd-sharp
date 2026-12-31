@@ -21,12 +21,13 @@ namespace SshdSharp.Server.Auth;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
+public abstract class AbstractUserAuth : AbstractLoggingBean, IUserAuth {
 	private readonly string name;
 
-	private global::SshdSharp.Server.Session.ServerSession session;
+	private IServerSession session;
 
 	private string service;
 
@@ -42,12 +43,12 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 
 	public virtual string Service => service;
 
-	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => session;
+	public virtual IServerSession ServerSession => session;
 
-	public virtual global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
+	public virtual IServerSession Session => ServerSession;
 
-	public virtual bool? Auth(global::SshdSharp.Server.Session.ServerSession session, string username, string service, Buffer buffer) {
-		this.session = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(session, "No server session");
+	public virtual bool? Auth(IServerSession session, string username, string service, Buffer buffer) {
+		this.session = Objects.RequireNonNull<IServerSession>(session, "No server session");
 		this.username = username;
 		this.service = service;
 		return DoAuth(buffer, true);

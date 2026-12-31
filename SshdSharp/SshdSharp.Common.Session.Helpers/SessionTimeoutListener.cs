@@ -21,21 +21,21 @@ namespace SshdSharp.Common.Session.Helpers;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Session = SshdSharp.Common.Session.Session;
-using SessionListener = SshdSharp.Common.Session.SessionListener;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionListener = SshdSharp.Common.Session.ISessionListener;
 
 /// <summary>
-/// Task that iterates over all currently open <see cref="Session"/>s and checks each of them for timeouts. If the
+/// Task that iterates over all currently open <see cref="ISession"/>s and checks each of them for timeouts. If the
 /// <see cref="AbstractSession"/> has timed out (either authentication or idle timeout), the session will be disconnected.
 /// </summary>
 /// <seealso cref="SessionHelper.CheckForTimeouts"/>
-public class SessionTimeoutListener : AbstractLoggingBean, SessionListener, Runnable {
+public class SessionTimeoutListener : AbstractLoggingBean, ISessionListener, Runnable {
 	protected internal readonly Set<SessionHelper> sessions = new CopyOnWriteArraySet<SessionHelper>();
 
 	public SessionTimeoutListener() {
 	}
 
-	public virtual void SessionCreated(Session session) {
+	public virtual void SessionCreated(ISession session) {
 		if ((session is SessionHelper) && (GenericUtils.IsPositive(session.AuthTimeout) || GenericUtils.IsPositive(session.IdleTimeout))) {
 			sessions.Add((SessionHelper)session);
 			if (log.IsDebugEnabled()) {
@@ -49,12 +49,12 @@ public class SessionTimeoutListener : AbstractLoggingBean, SessionListener, Runn
 		}
 	}
 
-	public virtual void SessionException(Session session, System.Exception t) {
+	public virtual void SessionException(ISession session, System.Exception t) {
 		Debug("sessionException({}) {}: {}", session, t.GetType().GetSimpleName(), t.Message, t);
 		SessionClosed(session);
 	}
 
-	public virtual void SessionClosed(Session s) {
+	public virtual void SessionClosed(ISession s) {
 		if (sessions.Remove(s)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("sessionClosed({}) un-tracked", s);

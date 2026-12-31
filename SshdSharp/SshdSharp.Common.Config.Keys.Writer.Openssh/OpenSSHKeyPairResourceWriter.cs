@@ -23,8 +23,9 @@ using AESPrivateKeyObfuscator = SshdSharp.Common.Config.Keys.Loader.AESPrivateKe
 using BCrypt = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.BCrypt;
 using BCryptKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf.BCryptKdfOptions;
 using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
-using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICipherInformation = SshdSharp.Common.Cipher.ICipherInformation;
+using IRandom = SshdSharp.Common.Random.IRandom;
 using JceRandom = SshdSharp.Common.Random.JceRandom;
 using JceRandomFactory = SshdSharp.Common.Random.JceRandomFactory;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
@@ -32,15 +33,14 @@ using OpenSSHKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.Openssh
 using OpenSSHParserContext = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHParserContext;
 using PrivateKeyEncryptionContext = SshdSharp.Common.Config.Keys.Loader.PrivateKeyEncryptionContext;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
-using Random = SshdSharp.Common.Random.Random;
 using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteArrayOutputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 /// <summary>
-/// A <see cref="global::SshdSharp.Common.Config.Keys.Writer.KeyPairResourceWriter{OPTIONS}"/> for writing keys in the modern OpenSSH format, using the OpenBSD bcrypt KDF for
+/// A <see cref="global::SshdSharp.Common.Config.Keys.Writer.IKeyPairResourceWriter{OPTIONS}"/> for writing keys in the modern OpenSSH format, using the OpenBSD bcrypt KDF for
 /// passphrase-protected encrypted private keys.
 /// </summary>
-public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys.Writer.KeyPairResourceWriter<OpenSSHKeyEncryptionContext> {
+public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys.Writer.IKeyPairResourceWriter<OpenSSHKeyEncryptionContext> {
 	[Sharpen.JavaName("DASHES")] public const string Dashes = "-----";
 
 	//$NON-NLS-1$
@@ -71,7 +71,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		// OpenSSH "none" cipher has block size 8
 		if (opt != null) {
 			cipherName = opt.CipherFactoryName;
-			CipherInformation spec = BuiltinCiphers.FromFactoryName(cipherName);
+			ICipherInformation spec = BuiltinCiphers.FromFactoryName(cipherName);
 			if (spec == null) {
 				// Internal error, no translation
 				throw new System.ArgumentException("Unsupported cipher " + cipherName);
@@ -96,13 +96,13 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 					kdfName = BCryptKdfOptions.NAME;
 					kdfOptions = encryptor.KdfOptions;
 				}
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(bytes, cipherName);
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(bytes, kdfName);
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, kdfOptions);
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(bytes, 1);
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(bytes, cipherName);
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(bytes, kdfName);
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(bytes, kdfOptions);
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeInt(bytes, 1);
 				// 1 key only.
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, EncodePublicKey(key.GetPublic(), keyType));
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, privateBytes);
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(bytes, EncodePublicKey(key.GetPublic(), keyType));
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(bytes, privateBytes);
 				Write(@out, bytes.ToByteArray(), LineLength);
 			}
 		}
@@ -132,14 +132,14 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		using (SecureByteArrayOutputStream @out = new SecureByteArrayOutputStream())
 		{
 			int check = JceRandom.GetGlobalInstance().NextInt();
-			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(@out, check);
-			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(@out, check);
-			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(@out, keyType);
-			global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> encoder = (global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>)(object)OpenSSHKeyPairResourceParser.GetPrivateKeyEntryDecoder(keyType);
+			global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeInt(@out, check);
+			global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeInt(@out, check);
+			global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(@out, keyType);
+			global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<PublicKey, PrivateKey> encoder = (global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<PublicKey, PrivateKey>)(object)OpenSSHKeyPairResourceParser.GetPrivateKeyEntryDecoder(keyType);
 			if (encoder.EncodePrivateKey(@out, key.GetPrivate(), key.GetPublic()) == null) {
 				throw new GeneralSecurityException("Cannot encode key of type " + keyType);
 			}
-			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(@out, comment == null ? "" : comment);
+			global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(@out, comment == null ? "" : comment);
 			//$NON-NLS-1$
 			if (blockSize > 1) {
 				// Padding
@@ -156,7 +156,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 	}
 
 	public static byte[] EncodePublicKey(PublicKey key, string keyType) {
-		global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = (global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey>)(object)KeyUtils.GetPublicKeyEntryDecoder(keyType);
+		global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = (global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<PublicKey, PrivateKey>)(object)KeyUtils.GetPublicKeyEntryDecoder(keyType);
 		if (decoder == null) {
 			throw new GeneralSecurityException("Unknown key type: " + keyType);
 		}
@@ -254,7 +254,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 				iv = GenerateInitializationVector(context);
 			}
 			byte[] salt = new byte[BcryptSaltLength];
-			Random random = JceRandomFactory.Instance.Create();
+			IRandom random = JceRandomFactory.Instance.Create();
 			random.Fill(salt);
 			byte[] kdfOutput = new byte[keyLength + iv.Length];
 			BCrypt bcrypt = new BCrypt();
@@ -272,8 +272,8 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 							Arrays.Fill(pwd, unchecked((byte)(0)));
 						}
 					}
-					global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(kdf, salt);
-					global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(kdf, rounds);
+					global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(kdf, salt);
+					global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeInt(kdf, rounds);
 					kdfOptions = kdf.ToByteArray();
 					context.SetInitVector(Arrays.CopyOfRange(kdfOutput, keyLength, kdfOutput.Length));
 					return Arrays.CopyOf(kdfOutput, keyLength);

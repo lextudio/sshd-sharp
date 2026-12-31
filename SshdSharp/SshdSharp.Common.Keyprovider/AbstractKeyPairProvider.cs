@@ -20,12 +20,12 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-/// <summary>Provides a default implementation for some <see cref="KeyPairProvider"/> methods</summary>
-public abstract class AbstractKeyPairProvider : AbstractLoggingBean, KeyPairProvider {
+/// <summary>Provides a default implementation for some <see cref="IKeyPairProvider"/> methods</summary>
+public abstract class AbstractKeyPairProvider : AbstractLoggingBean, IKeyPairProvider {
 	protected internal AbstractKeyPairProvider() {
 	}
 
-	public abstract Iterable<KeyPair> LoadKeys(SessionContext a0);
+	public abstract Iterable<KeyPair> LoadKeys(ISessionContext a0);
 }

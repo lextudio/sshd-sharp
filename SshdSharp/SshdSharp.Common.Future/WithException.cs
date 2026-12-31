@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 
 /// <summary>Something that may carry a failure exception.</summary>
-public interface WithException : HasException {
+[Sharpen.JavaName("WithException")]
+public interface IWithException : IHasException {
 	/// <summary>Sets the exception that caused the operation to fail.</summary>
 	/// <param name="exception">The <c>Throwable</c> to set; must be non-<c>null</c></param>
 	void SetException(System.Exception exception);

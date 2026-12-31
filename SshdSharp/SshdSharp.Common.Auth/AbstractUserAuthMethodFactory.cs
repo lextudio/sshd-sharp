@@ -20,12 +20,12 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/// <typeparam name="S">The type of <see cref="SessionContext"/> being provided</typeparam>
+/// <typeparam name="S">The type of <see cref="ISessionContext"/> being provided</typeparam>
 /// <typeparam name="M">Type of user authentication method</typeparam>
-public abstract class AbstractUserAuthMethodFactory<S, M> : AbstractLoggingBean, UserAuthMethodFactory<S, M> where S : SessionContext where M : UserAuthInstance<S> {
+public abstract class AbstractUserAuthMethodFactory<S, M> : AbstractLoggingBean, IUserAuthMethodFactory<S, M> where S : ISessionContext where M : IUserAuthInstance<S> {
 	internal readonly string name;
 
 	protected internal AbstractUserAuthMethodFactory(string name) {

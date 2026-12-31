@@ -21,13 +21,13 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh.Helpers;
 using Sharpen;
 using AbstractSftpClientExtension = SshdSharp.Sftp.Client.Extensions.Helpers.AbstractSftpClientExtension;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using OpenSSHPosixRenameExtension = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHPosixRenameExtension;
+using IOpenSSHPosixRenameExtension = SshdSharp.Sftp.Client.Extensions.Openssh.IOpenSSHPosixRenameExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using PosixRenameExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.PosixRenameExtensionParser;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-public class OpenSSHPosixRenameExtensionImpl : AbstractSftpClientExtension, OpenSSHPosixRenameExtension {
-	public OpenSSHPosixRenameExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(PosixRenameExtensionParser.NAME, client, raw, extensions) {
+public class OpenSSHPosixRenameExtensionImpl : AbstractSftpClientExtension, IOpenSSHPosixRenameExtension {
+	public OpenSSHPosixRenameExtensionImpl(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(PosixRenameExtensionParser.NAME, client, raw, extensions) {
 	}
 
 	public virtual void PosixRename(string oldPath, string newPath) {

@@ -19,18 +19,18 @@
 namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
-/// Wraps an <c>ExecutorService</c> as a <see cref="CloseableExecutorService"/> and avoids calling its <c>shutdown</c>
+/// Wraps an <c>ExecutorService</c> as a <see cref="ICloseableExecutorService"/> and avoids calling its <c>shutdown</c>
 /// methods when the wrapper is shut down
 /// </summary>
-public class NoCloseExecutor : CloseableExecutorService {
+public class NoCloseExecutor : ICloseableExecutorService {
 	protected internal readonly ExecutorService executor;
 
-	protected internal readonly CloseFuture closeFuture;
+	protected internal readonly ICloseFuture closeFuture;
 
 	public NoCloseExecutor(ExecutorService executor) {
 		this.executor = executor;
@@ -99,16 +99,16 @@ public class NoCloseExecutor : CloseableExecutorService {
 		}
 	}
 
-	public virtual CloseFuture Close(bool immediately) {
+	public virtual ICloseFuture Close(bool immediately) {
 		closeFuture.SetClosed();
 		return closeFuture;
 	}
 
-	public virtual void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public virtual void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		closeFuture.AddListener(listener);
 	}
 
-	public virtual void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public virtual void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		closeFuture.RemoveListener(listener);
 	}
 

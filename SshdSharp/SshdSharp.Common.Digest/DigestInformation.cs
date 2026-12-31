@@ -19,10 +19,11 @@
 namespace SshdSharp.Common.Digest;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
 
 /// <summary>The reported algorithm name refers to the type of digest being calculated.</summary>
-public interface DigestInformation : AlgorithmNameProvider {
+[Sharpen.JavaName("DigestInformation")]
+public interface IDigestInformation : IAlgorithmNameProvider {
 	/// <summary>The number of bytes in the digest's output</summary>
 	/// <value>The number of bytes in the digest's output</value>
 	int BlockSize { get; }

@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-public class BasicCredentialsImpl : MutableBasicCredentials {
+public class BasicCredentialsImpl : IMutableBasicCredentials {
 	private string username;
 
 	private string password;

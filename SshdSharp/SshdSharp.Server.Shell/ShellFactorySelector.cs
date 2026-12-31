@@ -22,28 +22,29 @@ using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public interface ShellFactorySelector {
+[Sharpen.JavaName("ShellFactorySelector")]
+public interface IShellFactorySelector {
 	/// <param name="channelSession">The <see cref="ChannelSession"/></param>
-	/// <returns>The <see cref="ShellFactory"/> to use for the channel - <c>null</c> if none</returns>
+	/// <returns>The <see cref="IShellFactory"/> to use for the channel - <c>null</c> if none</returns>
 	/// <exception cref="System.IO.IOException">If failed the selection</exception>
-	ShellFactory SelectShellFactory(ChannelSession channelSession);
+	IShellFactory SelectShellFactory(ChannelSession channelSession);
 
 	/// <summary>
 	/// Consults each selector whether it wants to provide a factory for the <see cref="ChannelSession"/>
 	/// </summary>
-	/// <param name="selectors">The <see cref="ShellFactorySelector"/>-s to consult - ignored if <c>null</c>/empty</param>
+	/// <param name="selectors">The <see cref="IShellFactorySelector"/>-s to consult - ignored if <c>null</c>/empty</param>
 	/// <param name="channel">The <see cref="ChannelSession"/> instance</param>
 	/// <returns>
-	/// The selected <see cref="ShellFactory"/> - <c>null</c> if no selector matched (in which case the
+	/// The selected <see cref="IShellFactory"/> - <c>null</c> if no selector matched (in which case the
 	///                     default factory is used)
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if any selector threw it</exception>
-	public static ShellFactory SelectShellFactory<T0_>(Collection<T0_> selectors, ChannelSession channel) where T0_ : class, ShellFactorySelector {
+	public static IShellFactory SelectShellFactory<T0_>(Collection<T0_> selectors, ChannelSession channel) where T0_ : class, IShellFactorySelector {
 		if (GenericUtils.IsEmpty(selectors)) {
 			return null;
 		}
-		foreach (ShellFactorySelector sel in selectors) {
-			ShellFactory factory = sel.SelectShellFactory(channel);
+		foreach (IShellFactorySelector sel in selectors) {
+			IShellFactory factory = sel.SelectShellFactory(channel);
 			if (factory != null) {
 				return factory;
 			}
@@ -52,8 +53,8 @@ public interface ShellFactorySelector {
 	}
 }
 
-public sealed class ShellFactorySelectorLambda(System.Func<ChannelSession, ShellFactory> body) : ShellFactorySelector {
-	public ShellFactory SelectShellFactory(ChannelSession a0) {
+public sealed class ShellFactorySelectorLambda(System.Func<ChannelSession, IShellFactory> body) : IShellFactorySelector {
+	public IShellFactory SelectShellFactory(ChannelSession a0) {
 		return body(a0);
 	}
 }

@@ -19,12 +19,12 @@
 namespace SshdSharp.Sftp.Common.Extensions.Openssh;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Base class for various <c>XXX@openssh.com</c> extension data reports</summary>
 public abstract class AbstractOpenSSHExtensionParser : global::SshdSharp.Sftp.Common.Extensions.AbstractParser<AbstractOpenSSHExtensionParser.OpenSSHExtension> {
-	public class OpenSSHExtension : NamedResource {
+	public class OpenSSHExtension : INamedResource {
 		internal readonly string name;
 
 		internal string version;

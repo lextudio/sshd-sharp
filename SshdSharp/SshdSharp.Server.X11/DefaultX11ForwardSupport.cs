@@ -22,32 +22,32 @@ using Sharpen;
 using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerCloseable;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Closeable = SshdSharp.Common.Closeable;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
-using IoServiceFactory = SshdSharp.Common.Io.IoServiceFactory;
-using IoSession = SshdSharp.Common.Io.IoSession;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoAcceptor = SshdSharp.Common.Io.IIoAcceptor;
+using IIoServiceFactory = SshdSharp.Common.Io.IIoServiceFactory;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IReadable = SshdSharp.Common.Util.IReadable;
+using ISession = SshdSharp.Common.Session.ISession;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
-using Readable = SshdSharp.Common.Util.Readable;
-using Session = SshdSharp.Common.Session.Session;
 
-public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSupport, Closeable {
-	private readonly ConnectionService service;
+public class DefaultX11ForwardSupport : AbstractInnerCloseable, IX11ForwardSupport, ICloseable {
+	private readonly IConnectionService service;
 
-	private IoAcceptor acceptor;
+	private IIoAcceptor acceptor;
 
-	public DefaultX11ForwardSupport(ConnectionService service) {
-		this.service = Objects.RequireNonNull<ConnectionService>(service, "No connection service");
+	public DefaultX11ForwardSupport(IConnectionService service) {
+		this.service = Objects.RequireNonNull<IConnectionService>(service, "No connection service");
 	}
 
 	public virtual void Close() {
 		Close(true);
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Close(acceptor).Build();
 	}
 
@@ -68,10 +68,10 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 				}
 				return null;
 			}
-			Session session = Objects.RequireNonNull<Session>(service.Session, "No session");
+			ISession session = Objects.RequireNonNull<ISession>(service.Session, "No session");
 			if (acceptor == null) {
-				FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
-				IoServiceFactory factory = Objects.RequireNonNull<IoServiceFactory>(manager.IoServiceFactory, "No I/O service factory");
+				IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No factory manager");
+				IIoServiceFactory factory = Objects.RequireNonNull<IIoServiceFactory>(manager.IoServiceFactory, "No I/O service factory");
 				acceptor = factory.CreateAcceptor(this);
 			}
 			int minDisplayNumber = CoreModuleProperties.X11DisplayOffset.GetRequired(session).Value;
@@ -114,22 +114,22 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 			int displayNumber_1 = port_1 - basePort;
 			string authDisplay = "unix:" + displayNumber_1 + "." + screen;
 			try {
-				ProcessBuilder processBuilder = new ProcessBuilder(X11ForwardSupport.XauthCommand, "remove", authDisplay);
+				ProcessBuilder processBuilder = new ProcessBuilder(IX11ForwardSupport.XauthCommand, "remove", authDisplay);
 				Process p = processBuilder.Start();
 				int result = p.WaitFor();
 				if (debugEnabled) {
-					log.Debug("createDisplay({}) {} remove result={}", authDisplay, X11ForwardSupport.XauthCommand, result);
+					log.Debug("createDisplay({}) {} remove result={}", authDisplay, IX11ForwardSupport.XauthCommand, result);
 				}
 				if (result == 0) {
-					processBuilder = new ProcessBuilder(X11ForwardSupport.XauthCommand, "add", authDisplay, authenticationProtocol, authenticationCookie);
+					processBuilder = new ProcessBuilder(IX11ForwardSupport.XauthCommand, "add", authDisplay, authenticationProtocol, authenticationCookie);
 					p = processBuilder.Start();
 					result = p.WaitFor();
 					if (debugEnabled) {
-						log.Debug("createDisplay({}) {} add result={}", authDisplay, X11ForwardSupport.XauthCommand, result);
+						log.Debug("createDisplay({}) {} add result={}", authDisplay, IX11ForwardSupport.XauthCommand, result);
 					}
 				}
 				if (result != 0) {
-					throw new System.InvalidOperationException("Bad " + X11ForwardSupport.XauthCommand + " invocation result: " + result);
+					throw new System.InvalidOperationException("Bad " + IX11ForwardSupport.XauthCommand + " invocation result: " + result);
 				}
 				return bindHost + ":" + displayNumber_1 + "." + screen;
 			}
@@ -140,7 +140,7 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 		}
 	}
 
-	public virtual void SessionCreated(IoSession session) {
+	public virtual void SessionCreated(IIoSession session) {
 		ChannelForwardedX11 channel = new ChannelForwardedX11(session);
 		session.SetAttribute(typeof(ChannelForwardedX11), channel);
 		if (log.IsDebugEnabled()) {
@@ -151,9 +151,9 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 		channel.Open().Verify(openTimeout);
 	}
 
-	public virtual void SessionClosed(IoSession session) {
+	public virtual void SessionClosed(IIoSession session) {
 		ChannelForwardedX11 channel = (ChannelForwardedX11)session.RemoveAttribute(typeof(ChannelForwardedX11));
-		System.Exception cause = (System.Exception)session.RemoveAttribute(typeof(X11ForwardingExceptionMarker));
+		System.Exception cause = (System.Exception)session.RemoveAttribute(typeof(IX11ForwardingExceptionMarker));
 		if (channel != null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("sessionClosed({}) close channel={} - cause={}", session, channel, (cause == null) ? null : cause.GetType().GetSimpleName());
@@ -163,7 +163,7 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 		}
 	}
 
-	public virtual void MessageReceived(IoSession session, Readable message) {
+	public virtual void MessageReceived(IIoSession session, IReadable message) {
 		ChannelForwardedX11 channel = (ChannelForwardedX11)session.GetAttribute(typeof(ChannelForwardedX11));
 		Buffer buffer = new ByteArrayBuffer(message.Available() + Long.SIZE, false);
 		buffer.PutBuffer(message);
@@ -175,8 +175,8 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 		outputStream.Flush();
 	}
 
-	public virtual void ExceptionCaught(IoSession session, System.Exception cause) {
-		session.SetAttribute(typeof(X11ForwardingExceptionMarker), cause);
+	public virtual void ExceptionCaught(IIoSession session, System.Exception cause) {
+		session.SetAttribute(typeof(IX11ForwardingExceptionMarker), cause);
 		log.Debug("exceptionCaught({}) {}: {}", session, cause.GetType().GetSimpleName(), cause.Message, cause);
 		session.Close(true);
 	}

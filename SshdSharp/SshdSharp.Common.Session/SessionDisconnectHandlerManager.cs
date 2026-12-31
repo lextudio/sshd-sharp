@@ -21,6 +21,7 @@ namespace SshdSharp.Common.Session;
 using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
-public interface SessionDisconnectHandlerManager {
-	global::SshdSharp.Common.Session.SessionDisconnectHandler SessionDisconnectHandler { get; set; }
+[Sharpen.JavaName("SessionDisconnectHandlerManager")]
+public interface ISessionDisconnectHandlerManager {
+	ISessionDisconnectHandler SessionDisconnectHandler { get; set; }
 }

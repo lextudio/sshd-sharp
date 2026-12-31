@@ -22,14 +22,15 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using Digest = SshdSharp.Common.Digest.Digest;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using ISession = SshdSharp.Common.Session.ISession;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
+public abstract class AbstractDHKeyExchange : AbstractLoggingBean, IKeyExchange {
 	protected internal byte[] v_s;
 
 	protected internal byte[] v_c;
@@ -38,7 +39,7 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 
 	protected internal byte[] i_c;
 
-	protected internal Digest hash;
+	protected internal IDigest hash;
 
 	protected internal byte[] k;
 
@@ -52,10 +53,10 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 
 	private BigInteger fValue;
 
-	private readonly global::SshdSharp.Common.Session.Session session;
+	private readonly ISession session;
 
-	protected internal AbstractDHKeyExchange(global::SshdSharp.Common.Session.Session session) {
-		this.session = Objects.RequireNonNull<global::SshdSharp.Common.Session.Session>(session, "No session provided");
+	protected internal AbstractDHKeyExchange(ISession session) {
+		this.session = Objects.RequireNonNull<ISession>(session, "No session provided");
 	}
 
 	public virtual void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
@@ -65,9 +66,9 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 		this.i_c = ValidateUtils.CheckNotNullAndNotEmpty(i_c, "No i_c value");
 	}
 
-	public virtual global::SshdSharp.Common.Session.Session Session => session;
+	public virtual ISession Session => session;
 
-	public virtual Digest Hash => hash;
+	public virtual IDigest Hash => hash;
 
 	public virtual byte[] H => h;
 
@@ -106,7 +107,7 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 
 	protected internal virtual void ValidateEValue(BigInteger pValue) {
 		BigInteger value = Objects.RequireNonNull<BigInteger>(EValue, "No DH 'e' value set");
-		if (!KeyExchange.IsValidDHValue(value, pValue)) {
+		if (!IKeyExchange.IsValidDHValue(value, pValue)) {
 			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: invalid DH 'e' value");
 		}
 	}
@@ -144,7 +145,7 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 
 	protected internal virtual void ValidateFValue(BigInteger pValue) {
 		BigInteger value = Objects.RequireNonNull<BigInteger>(FValue, "No DH 'f' value set");
-		if (!KeyExchange.IsValidDHValue(value, pValue)) {
+		if (!IKeyExchange.IsValidDHValue(value, pValue)) {
 			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: invalid DH 'f' value");
 		}
 	}

@@ -22,15 +22,15 @@ using Sharpen;
 using ASN1Object = SshdSharp.Common.Util.Io.Der.ASN1Object;
 using ASN1Type = SshdSharp.Common.Util.Io.Der.ASN1Type;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
-using Decryptor = SshdSharp.Common.Util.Security.Decryptor;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IDecryptor = SshdSharp.Common.Util.Security.IDecryptor;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <seealso href="https://tools.ietf.org/html/rfc5208"/>
@@ -54,7 +54,7 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	public PKCS8PEMResourceKeyPairParser() : base(Pkcs8Format, Pkcs8Format, BEGINNERS, ENDERS) {
 	}
 
-	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
+	public override Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
 		byte[] privateBytes = IoUtils.ToByteArray(stream);
 		if (beginMarker.Contains(BeginEncryptedMarker)) {
 			// RFC 5958 EncryptedPrivateKeyInfo.
@@ -70,15 +70,15 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		}
 	}
 
-	public virtual Collection<KeyPair> DecryptKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, byte[] encrypted) {
+	public virtual Collection<KeyPair> DecryptKeyPairs(ISessionContext session, INamedResource resourceKey, IFilePasswordProvider passwordProvider, byte[] encrypted) {
 		if (passwordProvider == null) {
 			throw new CredentialException("Missing password provider for encrypted resource=" + resourceKey);
 		}
 		// This requires Bouncy Castle due to various bugs regarding PBES2 in various Java versions.
 		//
 		// See https://stackoverflow.com/questions/66286457/load-an-encrypted-pcks8-pem-private-key-in-java
-		Decryptor decryptor = SecurityUtils.GetBouncycastleEncryptedPrivateKeyInfoDecryptor();
-		Collection<KeyPair> keyPairs = passwordProvider.Decode<Collection<KeyPair>>(session, resourceKey, new FilePasswordProvider.DecoderLambda<Collection<KeyPair>>((password) => {
+		IDecryptor decryptor = SecurityUtils.GetBouncycastleEncryptedPrivateKeyInfoDecryptor();
+		Collection<KeyPair> keyPairs = passwordProvider.Decode<Collection<KeyPair>>(session, resourceKey, new IFilePasswordProvider.DecoderLambda<Collection<KeyPair>>((password) => {
 			char[] key = password.ToCharArray();
 			try {
 				byte[] decrypted = decryptor.Decrypt(encrypted, key);
@@ -119,9 +119,9 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 				kp = ECDSAPEMResourceKeyPairParser.ParseECKeyPair(curve, parser);
 			}
 		}
-		else if (SecurityUtils.IsEDDSACurveSupported() && global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.Ed25519Oid.EndsWithOrdinal(oid)) {
+		else if (SecurityUtils.IsEDDSACurveSupported() && global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport.Ed25519Oid.EndsWithOrdinal(oid)) {
 			ASN1Object privateKeyBytes = pkcs8Info.PrivateKeyBytes;
-			kp = global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.DecodeEd25519KeyPair(privateKeyBytes.PureValueBytes);
+			kp = global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport.DecodeEd25519KeyPair(privateKeyBytes.PureValueBytes);
 		}
 		else {
 			PrivateKey prvKey = DecodePEMPrivateKeyPKCS8(oidAlgorithm, encBytes);
@@ -137,7 +137,7 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	}
 
 	public static PrivateKey DecodePEMPrivateKeyPKCS8(string oid, byte[] keyBytes) {
-		KeyPairPEMResourceParser parser = PEMResourceParserUtils.GetPEMResourceParserByOid(ValidateUtils.CheckNotNullAndNotEmpty(oid, "No PKCS8 algorithm OID"));
+		IKeyPairPEMResourceParser parser = PEMResourceParserUtils.GetPEMResourceParserByOid(ValidateUtils.CheckNotNullAndNotEmpty(oid, "No PKCS8 algorithm OID"));
 		if (parser == null) {
 			throw new NoSuchAlgorithmException("decodePEMPrivateKeyPKCS8(" + oid + ") unknown algorithm identifier");
 		}

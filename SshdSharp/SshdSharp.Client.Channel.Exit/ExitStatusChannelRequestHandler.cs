@@ -20,21 +20,21 @@ namespace SshdSharp.Client.Channel.Exit;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 
 public class ExitStatusChannelRequestHandler : AbstractChannelExitRequestHandler<int?> {
 	public const string NAME = "exit-status";
 
-	public ExitStatusChannelRequestHandler(AtomicReference<int?> holder, global::SshdSharp.Common.Util.EventNotifier<string> notifier) : base(holder, notifier) {
+	public ExitStatusChannelRequestHandler(AtomicReference<int?> holder, global::SshdSharp.Common.Util.IEventNotifier<string> notifier) : base(holder, notifier) {
 	}
 
 	public sealed override string Name => NAME;
 
-	protected internal override int? ProcessRequestValue(Channel channel, string request, Buffer buffer) {
+	protected internal override int? ProcessRequestValue(IChannel channel, string request, Buffer buffer) {
 		return ProcessRequestValue(channel, buffer.GetInt());
 	}
 
-	protected internal virtual int? ProcessRequestValue(Channel channel, int exitStatus) {
+	protected internal virtual int? ProcessRequestValue(IChannel channel, int exitStatus) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("processRequestValue({}) status={}", channel, exitStatus);
 		}

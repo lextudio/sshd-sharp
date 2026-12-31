@@ -20,9 +20,10 @@ namespace SshdSharp.Client.Channel;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IPtyChannelConfigurationHolder = SshdSharp.Common.Channel.IPtyChannelConfigurationHolder;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -32,15 +33,15 @@ public class ChannelExec : PtyCapableChannelSession {
 
 	private readonly byte[] cmdBytes;
 
-	public ChannelExec(string command, PtyChannelConfigurationHolder configHolder, Map<string, object> env) : this(command, StandardCharsets.UTF_8, configHolder, env) {
+	public ChannelExec(string command, IPtyChannelConfigurationHolder configHolder, Map<string, object> env) : this(command, StandardCharsets.UTF_8, configHolder, env) {
 	}
 
-	public ChannelExec(string command, Charset charset, PtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(false, configHolder, env) {
+	public ChannelExec(string command, Charset charset, IPtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(false, configHolder, env) {
 		this.command = ValidateUtils.CheckNotNullAndNotEmpty(command, "Command may not be null/empty");
 		this.cmdBytes = this.command.GetBytes(charset);
 	}
 
-	public ChannelExec(byte[] command, PtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(false, configHolder, env) {
+	public ChannelExec(byte[] command, IPtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(false, configHolder, env) {
 		this.cmdBytes = ValidateUtils.CheckNotNullAndNotEmpty(command, "Command may not be null/empty");
 		// UTF-8 is likely to be incorrect; if someone uses this constructor, it is likely that the command contains
 		// some mixed encoding using different character sets. But the value is used only for logging.
@@ -52,27 +53,27 @@ public class ChannelExec : PtyCapableChannelSession {
 		if (log.IsDebugEnabled()) {
 			log.Debug("doOpen({}) send SSH_MSG_CHANNEL_REQUEST exec command={}", this, command);
 		}
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		bool wantReply = CoreModuleProperties.RequestExecReply.GetRequired(this).Value;
 		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, cmdBytes.Length + Integer.SIZE);
 		buffer.PutUInt(Recipient);
-		buffer.PutString(Channel.ChannelExec);
+		buffer.PutString(IChannel.ChannelExec);
 		buffer.PutBoolean(wantReply);
 		buffer.PutBytes(cmdBytes);
-		AddPendingRequest(Channel.ChannelExec, wantReply);
+		AddPendingRequest(IChannel.ChannelExec, wantReply);
 		WritePacket(buffer);
 		base.DoOpen();
 	}
 
 	public override void HandleSuccess() {
-		Date pending = RemovePendingRequest(Channel.ChannelExec);
+		Date pending = RemovePendingRequest(IChannel.ChannelExec);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSuccess({}) pending={}, command={}", this, pending, command);
 		}
 	}
 
 	public override void HandleFailure() {
-		Date pending = RemovePendingRequest(Channel.ChannelExec);
+		Date pending = RemovePendingRequest(IChannel.ChannelExec);
 		if (pending != null) {
 			log.Warn("handleFailure({}) pending since={}, command={}", this, pending, command);
 			Close(true);

@@ -23,9 +23,10 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>An OpenSSH certificate key as specified by OpenSSH.</summary>
 /// <seealso href="https://cvsweb.openbsd.org/src/usr.bin/ssh/PROTOCOL.certkeys?annotate=HEAD"/>
-public interface OpenSshCertificate : SshPublicKey, PrivateKey {
+[Sharpen.JavaName("OpenSshCertificate")]
+public interface IOpenSshCertificate : ISshPublicKey, PrivateKey {
 	/// <summary>
-	/// <see cref="OpenSshCertificate"/>s have a type indicating whether the certificate if for a host key (certifying a host
+	/// <see cref="IOpenSshCertificate"/>s have a type indicating whether the certificate if for a host key (certifying a host
 	/// identity) or for a user key (certifying a user identity). Note: values order is significant
 	/// </summary>
 	public class Type : Sharpen.Enum {
@@ -45,25 +46,25 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 			return (Type)Sharpen.Enum.ValueOf(typeof(Type), name);
 		}
 
-		public static readonly List<OpenSshCertificate.Type> VALUES = Collections.UnmodifiableList<OpenSshCertificate.Type>(Arrays.AsList<OpenSshCertificate.Type>(Values()));
+		public static readonly List<IOpenSshCertificate.Type> VALUES = Collections.UnmodifiableList<IOpenSshCertificate.Type>(Arrays.AsList<IOpenSshCertificate.Type>(Values()));
 
 		public virtual int Code => Ordinal() + 1;
 
-		public static OpenSshCertificate.Type FromCode(int code) {
+		public static IOpenSshCertificate.Type FromCode(int code) {
 			ValidateUtils.CheckTrue((code > 0) && (code <= VALUES.Size()), "Invalid type code: %d", code);
 			return VALUES.Get(code - 1);
 		}
 	}
 
 	/// <summary>
-	/// The minimal <see cref="OpenSshCertificate.ValidAfter"/> or <see cref="OpenSshCertificate.ValidBefore"/> value, corresponding to <c>Instant#EPOCH</c>.
+	/// The minimal <see cref="IOpenSshCertificate.ValidAfter"/> or <see cref="IOpenSshCertificate.ValidBefore"/> value, corresponding to <c>Instant#EPOCH</c>.
 	/// </summary>
 	[Sharpen.JavaName("MIN_EPOCH")] public const long MinEpoch = 0L;
 
 	/// <summary>
-	/// The maximum <see cref="OpenSshCertificate.ValidAfter"/> or <see cref="OpenSshCertificate.ValidBefore"/> value.
+	/// The maximum <see cref="IOpenSshCertificate.ValidAfter"/> or <see cref="IOpenSshCertificate.ValidBefore"/> value.
 	/// </summary>
-	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
+	/// <seealso cref="IOpenSshCertificate.IsValidNow"/>
 	/// <remarks>Note that timestamps in OpenSSH certificates are unsigned 64-bit values.</remarks>
 	[Sharpen.JavaName("INFINITY")] public const long Infinity = unchecked((long)0xffff_ffff_ffff_ffffUL);
 
@@ -98,8 +99,8 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	long Serial { get; }
 
 	/// <summary>Retrieves the type of certificate.</summary>
-	/// <returns>the <see cref="OpenSshCertificate.Type"/></returns>
-	OpenSshCertificate.Type GetType();
+	/// <returns>the <see cref="IOpenSshCertificate.Type"/></returns>
+	IOpenSshCertificate.Type GetType();
 
 	/// <summary>
 	/// Retrieves a free-form text set by the CA when the certificate was generated; intended to identify the identity
@@ -117,7 +118,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	/// becomes or became valid.
 	/// </summary>
 	/// <value>the number of seconds since the <c>java.time.Instant.EPOCH</c> as an unsigned 64bit value</value>
-	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
+	/// <seealso cref="IOpenSshCertificate.IsValidNow"/>
 	long ValidAfter { get; }
 
 	/// <summary>
@@ -125,13 +126,13 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	/// becomes or became invalid.
 	/// </summary>
 	/// <value>the number of seconds since the <c>java.time.Instant.EPOCH</c> as an unsigned 64bit value</value>
-	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
+	/// <seealso cref="IOpenSshCertificate.IsValidNow"/>
 	long ValidBefore { get; }
 
 	/// <summary>Retrieves the critical options set in the certificate.</summary>
 	/// <value>the critical options as an unmodifiable list, never <c>null</c> but possibly empty</value>
-	/// <seealso cref="OpenSshCertificate.CriticalOptionsMap"/>
-	List<OpenSshCertificate.CertificateOption> CriticalOptions { get; }
+	/// <seealso cref="IOpenSshCertificate.CriticalOptionsMap"/>
+	List<IOpenSshCertificate.CertificateOption> CriticalOptions { get; }
 
 	/// <summary>Retrieves the critical options set in the certificate.</summary>
 	/// <value>the critical options as an unmodifiable map, never <c>null</c> but possibly empty</value>
@@ -139,8 +140,8 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 
 	/// <summary>Retrieves the extensions set in the certificate.</summary>
 	/// <value>the extensions as an unmodifiable list, never <c>null</c> but possibly empty</value>
-	/// <seealso cref="OpenSshCertificate.ExtensionsMap"/>
-	List<OpenSshCertificate.CertificateOption> Extensions { get; }
+	/// <seealso cref="IOpenSshCertificate.ExtensionsMap"/>
+	List<IOpenSshCertificate.CertificateOption> Extensions { get; }
 
 	/// <summary>Retrieves the extensions set in the certificate.</summary>
 	/// <value>the extensions as an unmodifiable map, never <c>null</c> but possibly empty</value>
@@ -164,7 +165,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 
 	/// <summary>Retrieves the signature of the certificate, including the signature algorithm.</summary>
 	/// <value>the signature bytes</value>
-	/// <seealso cref="OpenSshCertificate.RawSignature"/>
+	/// <seealso cref="IOpenSshCertificate.RawSignature"/>
 	byte[] Signature { get; }
 
 	/// <summary>Retrieves the signature algorithm used for the signature.</summary>
@@ -173,24 +174,24 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 
 	/// <summary>Retrieves the raw signature bytes, without the signature algorithm.</summary>
 	/// <value>the signature bytes</value>
-	/// <seealso cref="OpenSshCertificate.Signature"/>
+	/// <seealso cref="IOpenSshCertificate.Signature"/>
 	byte[] RawSignature { get; }
 
 	/// <summary>
-	/// Determines whether the given <see cref="OpenSshCertificate"/> is valid at the current local system time.
+	/// Determines whether the given <see cref="IOpenSshCertificate"/> is valid at the current local system time.
 	/// </summary>
 	/// <param name="cert">to check</param>
 	/// <returns><c>true</c> if the certificate is valid according to its timestamps, <c>false</c> otherwise</returns>
-	public static bool IsValidNow(OpenSshCertificate cert) {
-		return OpenSshCertificate.IsValidAt(cert, Instant.Now());
+	public static bool IsValidNow(IOpenSshCertificate cert) {
+		return IOpenSshCertificate.IsValidAt(cert, Instant.Now());
 	}
 
 	/// <summary>
-	/// Determines whether the given <see cref="OpenSshCertificate"/> is valid at the given <c>Instant</c>.
+	/// Determines whether the given <see cref="IOpenSshCertificate"/> is valid at the given <c>Instant</c>.
 	/// </summary>
 	/// <param name="cert">to check</param>
 	/// <returns><c>true</c> if the certificate is valid according to its timestamps, <c>false</c> otherwise</returns>
-	public static bool IsValidAt(OpenSshCertificate cert, Instant time) {
+	public static bool IsValidAt(IOpenSshCertificate cert, Instant time) {
 		long at = time.GetEpochSecond();
 		if (at < 0) {
 			return false;
@@ -215,7 +216,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 		internal readonly string data;
 
 		/// <summary>
-		/// Creates a new <see cref="OpenSshCertificate.CertificateOption"/> with the given name and data.
+		/// Creates a new <see cref="IOpenSshCertificate.CertificateOption"/> with the given name and data.
 		/// </summary>
 		/// <param name="name">of the option; must be neither <c>null</c> nor empty</param>
 		/// <param name="data">for the option; may be <c>null</c> or empty</param>
@@ -224,7 +225,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 			this.data = data;
 		}
 
-		/// <summary>Creates a new <see cref="OpenSshCertificate.CertificateOption"/> with a name without data.</summary>
+		/// <summary>Creates a new <see cref="IOpenSshCertificate.CertificateOption"/> with a name without data.</summary>
 		/// <param name="name">of the option; must be neither <c>null</c> nor empty</param>
 		public CertificateOption(string name) : this(name, null) {
 		}
@@ -251,7 +252,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 			if (this.GetType() != obj.GetType()) {
 				return false;
 			}
-			OpenSshCertificate.CertificateOption other = (OpenSshCertificate.CertificateOption)obj;
+			IOpenSshCertificate.CertificateOption other = (IOpenSshCertificate.CertificateOption)obj;
 			return Objects.Equals(name, other.name) && Objects.Equals(data, other.data);
 		}
 

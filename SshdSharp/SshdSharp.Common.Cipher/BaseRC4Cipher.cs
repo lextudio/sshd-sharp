@@ -27,14 +27,14 @@ public class BaseRC4Cipher : BaseCipher {
 	public BaseRC4Cipher(int ivsize, int kdfSize, int keySize, int blkSize) : base(ivsize, 0, kdfSize, "ARCFOUR", keySize, "RC4", blkSize) {
 	}
 
-	protected internal override byte[] InitializeIVData(Cipher.Mode mode, byte[] iv, int reqLen) {
+	protected internal override byte[] InitializeIVData(ICipher.Mode mode, byte[] iv, int reqLen) {
 		return iv;
 		// not used in any way
 	}
 
-	protected internal override global::Sharpen.Cipher CreateCipherInstance(Cipher.Mode mode, byte[] key, byte[] iv) {
+	protected internal override global::Sharpen.Cipher CreateCipherInstance(ICipher.Mode mode, byte[] key, byte[] iv) {
 		global::Sharpen.Cipher instance = SecurityUtils.GetCipher(Transformation);
-		instance.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, new SecretKeySpec(key, Algorithm));
+		instance.Init(ICipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, new SecretKeySpec(key, Algorithm));
 		byte[] foo = new byte[1];
 		for (int i = 0; i < SkipSize; i++) {
 			instance.Update(foo, 0, 1, foo, 0);

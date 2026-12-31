@@ -20,9 +20,9 @@ namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
 
-public class SshThreadPoolExecutor : ThreadPoolExecutor, CloseableExecutorService {
+public class SshThreadPoolExecutor : ThreadPoolExecutor, ICloseableExecutorService {
 	protected internal SshThreadPoolExecutor.DelegateCloseable closeable;
 
 	protected internal class DelegateCloseable : AbstractCloseable {
@@ -30,7 +30,7 @@ public class SshThreadPoolExecutor : ThreadPoolExecutor, CloseableExecutorServic
 			this.outer_ = outer_;
 		}
 
-		protected internal override CloseFuture DoCloseGracefully() {
+		protected internal override ICloseFuture DoCloseGracefully() {
 			outer_.Shutdown();
 			return closeFuture;
 		}
@@ -91,15 +91,15 @@ public class SshThreadPoolExecutor : ThreadPoolExecutor, CloseableExecutorServic
 		return base.AwaitTermination(timeout, unit);
 	}
 
-	public virtual CloseFuture Close(bool immediately) {
+	public virtual ICloseFuture Close(bool immediately) {
 		return closeable.Close(immediately);
 	}
 
-	public virtual void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public virtual void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		closeable.AddCloseFutureListener(listener);
 	}
 
-	public virtual void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+	public virtual void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 		closeable.RemoveCloseFutureListener(listener);
 	}
 

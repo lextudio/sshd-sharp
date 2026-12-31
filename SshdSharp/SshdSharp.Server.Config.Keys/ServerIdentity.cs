@@ -20,11 +20,11 @@ namespace SshdSharp.Server.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
 using IdentityUtils = SshdSharp.Common.Config.Keys.IdentityUtils;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SshServer = SshdSharp.Server.SshServer;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -47,7 +47,7 @@ public sealed class ServerIdentity {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/// <summary>Sets the server's <see cref="KeyPairProvider"/> with the loaded identities - if any</summary>
+	/// <summary>Sets the server's <see cref="IKeyPairProvider"/> with the loaded identities - if any</summary>
 	/// <typeparam name="S">The generic server type</typeparam>
 	/// <param name="server">The <see cref="SshServer"/> to configure</param>
 	/// <param name="props">
@@ -60,7 +60,7 @@ public sealed class ServerIdentity {
 	/// <seealso cref="ServerIdentity.LoadKeyPairProvider"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static S SetKeyPairProvider<S>(S server, Properties props, bool supportedOnly) where S : SshServer {
-		KeyPairProvider provider = LoadKeyPairProvider(props, supportedOnly, IoUtils.GetLinkOptions(true));
+		IKeyPairProvider provider = LoadKeyPairProvider(props, supportedOnly, IoUtils.GetLinkOptions(true));
 		if (provider != null) {
 			server.KeyPairProvider = provider;
 		}
@@ -81,7 +81,7 @@ public sealed class ServerIdentity {
 	/// <seealso cref="ServerIdentity.LoadIdentities"/>
 	/// <seealso cref="IdentityUtils.CreateKeyPairProvider"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static KeyPairProvider LoadKeyPairProvider(Properties props, bool supportedOnly, params LinkOption[] options) {
+	public static IKeyPairProvider LoadKeyPairProvider(Properties props, bool supportedOnly, params LinkOption[] options) {
 		Map<string, KeyPair> ids = LoadIdentities(props, options);
 		return IdentityUtils.CreateKeyPairProvider(ids, supportedOnly);
 	}
@@ -170,7 +170,7 @@ public sealed class ServerIdentity {
 		}
 	}
 
-	public static string GetIdentityFileName(NamedResource r) {
+	public static string GetIdentityFileName(INamedResource r) {
 		return GetIdentityFileName((r == null) ? null : r.Name);
 	}
 

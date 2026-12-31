@@ -24,5 +24,6 @@ using Sharpen;
 /// Special marker interface used to signal to the forwarding filter that an exception has been caught on the forwarded
 /// channel
 /// </summary>
-public interface X11ForwardingExceptionMarker {
+[Sharpen.JavaName("X11ForwardingExceptionMarker")]
+public interface IX11ForwardingExceptionMarker {
 }

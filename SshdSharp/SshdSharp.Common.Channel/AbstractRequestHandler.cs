@@ -23,9 +23,9 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
 /// <typeparam name="T">Request type</typeparam>
-public abstract class AbstractRequestHandler<T> : AbstractLoggingBean, RequestHandler<T> {
+public abstract class AbstractRequestHandler<T> : AbstractLoggingBean, IRequestHandler<T> {
 	protected internal AbstractRequestHandler() {
 	}
 
-	public abstract RequestHandler.Result Process(T a0, string a1, bool a2, Buffer a3);
+	public abstract IRequestHandler.Result Process(T a0, string a1, bool a2, Buffer a3);
 }

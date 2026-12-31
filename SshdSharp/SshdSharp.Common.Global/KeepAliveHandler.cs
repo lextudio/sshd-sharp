@@ -21,8 +21,8 @@ namespace SshdSharp.Common.Global;
 using Sharpen;
 using AbstractConnectionServiceRequestHandler = SshdSharp.Common.Session.Helpers.AbstractConnectionServiceRequestHandler;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using Session = SshdSharp.Common.Session.Session;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>Handler for &quot;keepalive@xxx&quot; global request.</summary>
@@ -32,16 +32,16 @@ public class KeepAliveHandler : AbstractConnectionServiceRequestHandler {
 	public KeepAliveHandler() {
 	}
 
-	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
+	public override global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
 		// some clients use different strings - e.g., keep-alive@bitvise.com, keepalive@putty.projects.tartarus.org
 		if ((!request.StartsWithOrdinal("keepalive@")) && (!request.StartsWithOrdinal("keep-alive@"))) {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
 		if (wantReply) {
-			Session session = connectionService.Session;
+			ISession session = connectionService.Session;
 			buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess, Integer.BYTES);
 			session.WritePacket(buffer);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.Replied;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.Replied;
 	}
 }

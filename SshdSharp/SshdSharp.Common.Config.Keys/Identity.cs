@@ -19,15 +19,16 @@
 namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
-using NamedResource = SshdSharp.Common.NamedResource;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 
 /// <summary>
 /// Represents an SSH key type - the referenced algorithm is the one used to generate the key - e.g., &quot;RSA&quot;,
 /// &quot;DSA&quot;, &quot;EC&quot;.
 /// </summary>
-public interface Identity : AlgorithmNameProvider, NamedResource, OptionalFeature, KeyTypeNamesSupport {
+[Sharpen.JavaName("Identity")]
+public interface IIdentity : IAlgorithmNameProvider, INamedResource, IOptionalFeature, IKeyTypeNamesSupport {
 	System.Type PublicKeyType { get; }
 
 	System.Type PrivateKeyType { get; }

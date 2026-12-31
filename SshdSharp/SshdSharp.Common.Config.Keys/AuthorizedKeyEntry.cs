@@ -20,10 +20,10 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using NoCloseReader = SshdSharp.Common.Util.Io.Input.NoCloseReader;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -67,11 +67,11 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="fallbackResolver">
-	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	/// The <see cref="IPublicKeyEntryResolver"/> to consult if none of the built-in ones can
 	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
 	///                                  <c>InvalidKeySpecException</c> is thrown.
 	/// </param>
@@ -83,11 +83,11 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
 	/// <seealso cref="PublicKeyEntry.ResolvePublicKey"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	public virtual PublicKey ResolvePublicKey(SessionContext session, PublicKeyEntryResolver fallbackResolver) {
+	public virtual PublicKey ResolvePublicKey(ISessionContext session, IPublicKeyEntryResolver fallbackResolver) {
 		return ResolvePublicKey(session, LoginOptions, fallbackResolver);
 	}
 
-	public override PublicKey AppendPublicKey(SessionContext session, Appendable sb, PublicKeyEntryResolver fallbackResolver) {
+	public override PublicKey AppendPublicKey(ISessionContext session, Appendable sb, IPublicKeyEntryResolver fallbackResolver) {
 		Map<string, string> options = LoginOptions;
 		if (MapEntryUtils.IsNotEmpty(options)) {
 			int index = 0;
@@ -233,7 +233,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 
 	/// <param name="value">Original line from an <c>authorized_keys</c> file</param>
 	/// <param name="resolver">
-	/// The <see cref="PublicKeyEntryDataResolver"/> to use - if <c>null</c> one will be
+	/// The <see cref="IPublicKeyEntryDataResolver"/> to use - if <c>null</c> one will be
 	///                                  automatically resolved from the key type
 	/// </param>
 	/// <returns>
@@ -241,7 +241,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	///                                  a comment line
 	/// </returns>
 	/// <exception cref="System.ArgumentException">If failed to parse/decode the line</exception>
-	public static AuthorizedKeyEntry ParseAuthorizedKeyEntry(string value, PublicKeyEntryDataResolver resolver) {
+	public static AuthorizedKeyEntry ParseAuthorizedKeyEntry(string value, IPublicKeyEntryDataResolver resolver) {
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(value);
 		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.CommentChar)) {
 			return null;

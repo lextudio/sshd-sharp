@@ -22,16 +22,16 @@ using Sharpen;
 using AbstractSftpClientExtension = SshdSharp.Sftp.Client.Extensions.Helpers.AbstractSftpClientExtension;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using FsyncExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.FsyncExtensionParser;
+using IOpenSSHFsyncExtension = SshdSharp.Sftp.Client.Extensions.Openssh.IOpenSSHFsyncExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using OpenSSHFsyncExtension = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHFsyncExtension;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-public class OpenSSHFsyncExtensionImpl : AbstractSftpClientExtension, OpenSSHFsyncExtension {
-	public OpenSSHFsyncExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(FsyncExtensionParser.NAME, client, raw, extensions) {
+public class OpenSSHFsyncExtensionImpl : AbstractSftpClientExtension, IOpenSSHFsyncExtension {
+	public OpenSSHFsyncExtensionImpl(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(FsyncExtensionParser.NAME, client, raw, extensions) {
 	}
 
-	public virtual void Fsync(SftpClient.Handle fileHandle) {
+	public virtual void Fsync(ISftpClient.Handle fileHandle) {
 		byte[] handle = fileHandle.Identifier;
 		Buffer buffer = GetCommandBuffer(Integer.BYTES + NumberUtils.Length(handle));
 		buffer.PutBytes(handle);

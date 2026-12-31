@@ -20,14 +20,16 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Digest = SshdSharp.Common.Digest.Digest;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISession = SshdSharp.Common.Session.ISession;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>Key exchange algorithm.</summary>
-public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
+[Sharpen.JavaName("KeyExchange")]
+public interface IKeyExchange : INamedResource, global::SshdSharp.Common.Session.ISessionHolder<ISession> {
 	[Sharpen.JavaName("GROUP_KEX_OPCODES_MAP")] public static readonly NavigableMap<int?, string> GroupKexOpcodesMap = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEX_DH_GEX_"));
 
 	[Sharpen.JavaName("SIMPLE_KEX_OPCODES_MAP")] public static readonly NavigableMap<int?, string> SimpleKexOpcodesMap = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEXDH_"));
@@ -49,7 +51,7 @@ public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.S
 
 	/// <summary>The message digest used by this key exchange algorithm.</summary>
 	/// <value>the message digest</value>
-	Digest Hash { get; }
+	IDigest Hash { get; }
 
 	/// <summary>Retrieves the computed <c>h</c> parameter</summary>
 	/// <value>The <c>h</c> parameter</value>
@@ -60,7 +62,7 @@ public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.S
 	byte[] K { get; }
 
 	public static string GetGroupKexOpcodeName(int cmd) {
-		string name = KeyExchange.GroupKexOpcodesMap.Get(cmd);
+		string name = IKeyExchange.GroupKexOpcodesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return SshConstants.GetCommandMessageName(cmd);
 		}
@@ -70,7 +72,7 @@ public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.S
 	}
 
 	public static string GetSimpleKexOpcodeName(int cmd) {
-		string name = KeyExchange.SimpleKexOpcodesMap.Get(cmd);
+		string name = IKeyExchange.SimpleKexOpcodesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return SshConstants.GetCommandMessageName(cmd);
 		}

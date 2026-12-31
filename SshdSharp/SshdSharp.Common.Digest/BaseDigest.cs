@@ -25,7 +25,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Base class for Digest algorithms based on the JCE provider.</summary>
-public class BaseDigest : Digest {
+public class BaseDigest : IDigest {
 	private readonly string algorithm;
 
 	private readonly int bsize;
@@ -72,7 +72,7 @@ public class BaseDigest : Digest {
 	/// </value>
 	protected internal virtual global::Sharpen.MessageDigest MessageDigest => md;
 
-	public virtual byte[] DoDigest() {
+	public virtual byte[] Digest() {
 		return Objects.RequireNonNull<global::Sharpen.MessageDigest>(md, "Digest not initialized").Digest();
 	}
 
@@ -88,7 +88,7 @@ public class BaseDigest : Digest {
 		return h;
 	}
 
-	public virtual int CompareTo(Digest that) {
+	public virtual int CompareTo(IDigest that) {
 		if (that == null) {
 			return -1;
 			// push null(s) to end
@@ -121,7 +121,7 @@ public class BaseDigest : Digest {
 		if (this.GetType() != obj.GetType()) {
 			return false;
 		}
-		int nRes = CompareTo((Digest)obj);
+		int nRes = CompareTo((IDigest)obj);
 		return nRes == 0;
 	}
 

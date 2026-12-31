@@ -20,7 +20,7 @@ namespace SshdSharp.Server.Forward;
 
 using Sharpen;
 
-/// <summary>A <see cref="ForwardingFilter"/> that rejects all requests</summary>
+/// <summary>A <see cref="IForwardingFilter"/> that rejects all requests</summary>
 public class RejectAllForwardingFilter : StaticDecisionForwardingFilter {
 	[Sharpen.JavaName("INSTANCE")] public static readonly RejectAllForwardingFilter Instance = new RejectAllForwardingFilter();
 

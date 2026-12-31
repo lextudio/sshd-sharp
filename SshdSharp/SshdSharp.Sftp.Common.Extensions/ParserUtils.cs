@@ -30,18 +30,18 @@ using PosixRenameExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.Posi
 using StatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.StatVfsExtensionParser;
 
 public sealed class ParserUtils {
-	[Sharpen.JavaName("BUILT_IN_PARSERS")] public static readonly Collection<ExtensionParser<object>> BuiltInParsers = Collections.UnmodifiableList<ExtensionParser<object>>(Arrays.AsList<ExtensionParser<object>>(VendorIdParser.Instance, NewlineParser.Instance, VersionsParser.Instance, SupportedParser.Instance, Supported2Parser.Instance, AclSupportedParser.Instance, FilenameCharsetParser.Instance, PosixRenameExtensionParser.Instance, StatVfsExtensionParser.Instance, FstatVfsExtensionParser.Instance, HardLinkExtensionParser.Instance, FsyncExtensionParser.Instance, LSetStatExtensionParser.Instance, LimitsExtensionParser.Instance));
+	[Sharpen.JavaName("BUILT_IN_PARSERS")] public static readonly Collection<IExtensionParser<object>> BuiltInParsers = Collections.UnmodifiableList<IExtensionParser<object>>(Arrays.AsList<IExtensionParser<object>>(VendorIdParser.Instance, NewlineParser.Instance, VersionsParser.Instance, SupportedParser.Instance, Supported2Parser.Instance, AclSupportedParser.Instance, FilenameCharsetParser.Instance, PosixRenameExtensionParser.Instance, StatVfsExtensionParser.Instance, FstatVfsExtensionParser.Instance, HardLinkExtensionParser.Instance, FsyncExtensionParser.Instance, LSetStatExtensionParser.Instance, LimitsExtensionParser.Instance));
 
-	[Sharpen.JavaName("PARSERS_MAP")] private static readonly NavigableMap<string, ExtensionParser<object>> ParsersMap = Collections.UnmodifiableNavigableMap<string, ExtensionParser<object>>(BuiltInParsers.Stream().Collect<TreeMap<string, ExtensionParser<object>>, object>(Collectors.ToMap<ExtensionParser<object>, string, ExtensionParser<object>, TreeMap<string, ExtensionParser<object>>>(new FunctionLambda<ExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<ExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<ExtensionParser<object>>(), new SupplierLambda<TreeMap<string, ExtensionParser<object>>>(() => new TreeMap<string, ExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER)))));
+	[Sharpen.JavaName("PARSERS_MAP")] private static readonly NavigableMap<string, IExtensionParser<object>> ParsersMap = Collections.UnmodifiableNavigableMap<string, IExtensionParser<object>>(BuiltInParsers.Stream().Collect<TreeMap<string, IExtensionParser<object>>, object>(Collectors.ToMap<IExtensionParser<object>, string, IExtensionParser<object>, TreeMap<string, IExtensionParser<object>>>(new FunctionLambda<IExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<IExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<IExtensionParser<object>>(), new SupplierLambda<TreeMap<string, IExtensionParser<object>>>(() => new TreeMap<string, IExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER)))));
 
 	private ParserUtils() {
 		throw new System.NotSupportedException("No instance");
 	}
 
-	/// <param name="parser">The <see cref="ExtensionParser{T}"/> to register</param>
+	/// <param name="parser">The <see cref="IExtensionParser{T}"/> to register</param>
 	/// <returns>The replaced parser (by name) - <c>null</c> if no previous parser for this extension name</returns>
-	public static ExtensionParser<object> RegisterParser(ExtensionParser<object> parser) {
-		Objects.RequireNonNull<ExtensionParser<object>>(parser, "No parser instance");
+	public static IExtensionParser<object> RegisterParser(IExtensionParser<object> parser) {
+		Objects.RequireNonNull<IExtensionParser<object>>(parser, "No parser instance");
 		lock (ParsersMap) {
 			return ParsersMap.Put(parser.Name, parser);
 		}
@@ -49,9 +49,9 @@ public sealed class ParserUtils {
 
 	/// <param name="name">The extension name - ignored if <c>null</c>/empty</param>
 	/// <returns>
-	/// The removed <see cref="ExtensionParser{T}"/> - <c>null</c> if none registered for this extension name
+	/// The removed <see cref="IExtensionParser{T}"/> - <c>null</c> if none registered for this extension name
 	/// </returns>
-	public static ExtensionParser<object> UnregisterParser(string name) {
+	public static IExtensionParser<object> UnregisterParser(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
@@ -62,9 +62,9 @@ public sealed class ParserUtils {
 
 	/// <param name="name">The extension name - ignored if <c>null</c>/empty</param>
 	/// <returns>
-	/// The registered <see cref="ExtensionParser{T}"/> - <c>null</c> if none registered for this extension name
+	/// The registered <see cref="IExtensionParser{T}"/> - <c>null</c> if none registered for this extension name
 	/// </returns>
-	public static ExtensionParser<object> GetRegisteredParser(string name) {
+	public static IExtensionParser<object> GetRegisteredParser(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
@@ -85,14 +85,14 @@ public sealed class ParserUtils {
 		}
 	}
 
-	public static List<ExtensionParser<object>> GetRegisteredParsers() {
+	public static List<IExtensionParser<object>> GetRegisteredParsers() {
 		lock (ParsersMap) {
 			if (ParsersMap.IsEmpty()) {
-				return Collections.EmptyList<ExtensionParser<object>>();
+				return Collections.EmptyList<IExtensionParser<object>>();
 			}
 			else {
 				// return a copy in order to avoid concurrent modification issues
-				return new ArrayList<ExtensionParser<object>>(ParsersMap.Values());
+				return new ArrayList<IExtensionParser<object>>(ParsersMap.Values());
 			}
 		}
 	}
@@ -124,7 +124,7 @@ public sealed class ParserUtils {
 	///                    registered parser are ignored
 	/// </returns>
 	/// <seealso cref="ParserUtils.GetRegisteredParser"/>
-	/// <seealso cref="ExtensionParser{T}.Parse"/>
+	/// <seealso cref="IExtensionParser{T}.Parse"/>
 	public static Map<string, object> Parse(Map<string, byte[]> extensions) {
 		if (MapEntryUtils.IsEmpty(extensions)) {
 			return Collections.EmptyMap<string, object>();
@@ -141,7 +141,7 @@ public sealed class ParserUtils {
 	}
 
 	public static object Parse(string name, params byte[] encoded) {
-		ExtensionParser<object> parser = GetRegisteredParser(name);
+		IExtensionParser<object> parser = GetRegisteredParser(name);
 		if (parser == null) {
 			return null;
 		}

@@ -19,10 +19,11 @@
 namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientExtension = SshdSharp.Sftp.Client.Extensions.ISftpClientExtension;
 
 /// <summary>Implements the &quot;fstatvfs@openssh.com&quot; extension command</summary>
-public interface OpenSSHStatHandleExtension : SftpClientExtension {
-	OpenSSHStatExtensionInfo Stat(SftpClient.Handle handle);
+[Sharpen.JavaName("OpenSSHStatHandleExtension")]
+public interface IOpenSSHStatHandleExtension : ISftpClientExtension {
+	OpenSSHStatExtensionInfo Stat(ISftpClient.Handle handle);
 }

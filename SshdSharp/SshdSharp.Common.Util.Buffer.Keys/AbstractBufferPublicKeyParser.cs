@@ -25,7 +25,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <typeparam name="PUB">Type of <c>PublicKey</c> being extracted</typeparam>
-public abstract class AbstractBufferPublicKeyParser<PUB> : BufferPublicKeyParser<PUB> where PUB : PublicKey {
+public abstract class AbstractBufferPublicKeyParser<PUB> : IBufferPublicKeyParser<PUB> where PUB : PublicKey {
 	internal readonly System.Type keyClass;
 
 	internal readonly Collection<string> supported;

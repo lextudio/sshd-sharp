@@ -19,9 +19,10 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
 
-public interface IoConnector : IoService {
+[Sharpen.JavaName("IoConnector")]
+public interface IIoConnector : IIoService {
 	/// <param name="targetAddress">The target address to connect to</param>
 	/// <param name="context">
 	/// An optional &quot;context&quot; to be attached to the established session if successfully
@@ -31,6 +32,6 @@ public interface IoConnector : IoService {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                       used
 	/// </param>
-	/// <returns>The <see cref="IoConnectFuture">future</see> representing the connection request</returns>
-	IoConnectFuture Connect(SocketAddress targetAddress, AttributeRepository context, SocketAddress localAddress);
+	/// <returns>The <see cref="IIoConnectFuture">future</see> representing the connection request</returns>
+	IIoConnectFuture Connect(SocketAddress targetAddress, IAttributeRepository context, SocketAddress localAddress);
 }

@@ -20,25 +20,25 @@ namespace SshdSharp.Server.Keyprovider;
 
 using Sharpen;
 using AbstractKeyPairProvider = SshdSharp.Common.Keyprovider.AbstractKeyPairProvider;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
 using BuiltinIdentities = SshdSharp.Common.Config.Keys.BuiltinIdentities;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
+using IKeySizeIndicator = SshdSharp.Common.Keyprovider.IKeySizeIndicator;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>
 /// Holds a single <c>KeyPair</c> which is generated the 1st time <see cref="AbstractGeneratorHostKeyProvider.LoadKeys"/> is called. If
 /// there is a file backing it up and the file exists, the key is loaded from it. Otherwise a new key pair is generated
 /// and saved (provided a path is configured and <see cref="AbstractGeneratorHostKeyProvider.IsOverwriteAllowed"/>
 /// </summary>
-public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider, AlgorithmNameProvider, KeySizeIndicator {
+public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider, IAlgorithmNameProvider, IKeySizeIndicator {
 	[Sharpen.JavaName("DEFAULT_ALGORITHM")] public const string DefaultAlgorithm = "EC";
 
 	[Sharpen.JavaName("DEFAULT_ALLOWED_TO_OVERWRITE")] public const bool DefaultAllowedToOverwrite = true;
@@ -122,7 +122,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		}
 	}
 
-	public override List<KeyPair> LoadKeys(SessionContext session) {
+	public override List<KeyPair> LoadKeys(ISessionContext session) {
 		lock (this) {
 			global::Sharpen.Path keyPath = Path;
 			Iterable<KeyPair> ids;
@@ -157,7 +157,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		}
 	}
 
-	protected internal virtual Iterable<KeyPair> ResolveKeyPairs(SessionContext session, global::Sharpen.Path keyPath) {
+	protected internal virtual Iterable<KeyPair> ResolveKeyPairs(ISessionContext session, global::Sharpen.Path keyPath) {
 		string alg = Algorithm;
 		if (keyPath != null) {
 			try {
@@ -198,7 +198,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		return Collections.SingletonList<KeyPair>(kp_1);
 	}
 
-	protected internal virtual Iterable<KeyPair> LoadFromFile(SessionContext session, string alg, global::Sharpen.Path keyPath) {
+	protected internal virtual Iterable<KeyPair> LoadFromFile(ISessionContext session, string alg, global::Sharpen.Path keyPath) {
 		LinkOption[] options = IoUtils.GetLinkOptions(true);
 		if ((!Files.Exists(keyPath, options)) || (!Files.IsRegularFile(keyPath, options))) {
 			return null;
@@ -228,7 +228,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		return null;
 	}
 
-	protected internal virtual Iterable<KeyPair> ReadKeyPairs(SessionContext session, global::Sharpen.Path keyPath, params OpenOption[] options) {
+	protected internal virtual Iterable<KeyPair> ReadKeyPairs(ISessionContext session, global::Sharpen.Path keyPath, params OpenOption[] options) {
 		PathResource location = new PathResource(keyPath, options);
 		using (InputStream inputStream = location.OpenInputStream())
 		{
@@ -236,7 +236,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		}
 	}
 
-	protected internal virtual Iterable<KeyPair> DoReadKeyPairs(SessionContext session, NamedResource resourceKey, InputStream inputStream) {
+	protected internal virtual Iterable<KeyPair> DoReadKeyPairs(ISessionContext session, INamedResource resourceKey, InputStream inputStream) {
 		return SecurityUtils.LoadKeyPairIdentities(session, resourceKey, inputStream, null);
 	}
 
@@ -314,7 +314,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		log.Warn("Host key file {}: cannot set file permissions correctly (readable and writeable only by owner)", path, t);
 	}
 
-	protected internal abstract void DoWriteKeyPair(NamedResource resourceKey, KeyPair kp, OutputStream outputStream);
+	protected internal abstract void DoWriteKeyPair(INamedResource resourceKey, KeyPair kp, OutputStream outputStream);
 
 	protected internal virtual KeyPair GenerateKeyPair(string algorithm) {
 		KeyPairGenerator generator = SecurityUtils.GetKeyPairGenerator(algorithm);

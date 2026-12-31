@@ -21,12 +21,13 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 
 /// <summary>Something that may have a failure exception.</summary>
-public interface HasException {
+[Sharpen.JavaName("HasException")]
+public interface IHasException {
 	/// <summary>Returns the cause of the failure.</summary>
 	/// <value>the <c>Throwable</c> of the failure, or <c>null</c> if not failed (yet).</value>
 	System.Exception Exception { get; }
 }
 
-public sealed class HasExceptionLambda(System.Func<System.Exception> body) : HasException {
+public sealed class HasExceptionLambda(System.Func<System.Exception> body) : IHasException {
 	public System.Exception Exception => body();
 }

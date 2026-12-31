@@ -24,18 +24,19 @@ using AbstractDH = SshdSharp.Common.Kex.AbstractDH;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using CurveSizeIndicator = SshdSharp.Common.Kex.CurveSizeIndicator;
-using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using DHG = SshdSharp.Common.Kex.DHG;
-using Digest = SshdSharp.Common.Digest.Digest;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICurveSizeIndicator = SshdSharp.Common.Kex.ICurveSizeIndicator;
+using IDHFactory = SshdSharp.Common.Kex.IDHFactory;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IKeyEncapsulationMethod = SshdSharp.Common.Kex.IKeyEncapsulationMethod;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KeyEncapsulationMethod = SshdSharp.Common.Kex.KeyEncapsulationMethod;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -46,37 +47,37 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <see cref="DHG"/> class in the <see cref="DHGClient.DH"/> method.
 /// </summary>
 public class DHGClient : AbstractDHClientKeyExchange {
-	protected internal readonly DHFactory factory;
+	protected internal readonly IDHFactory factory;
 
 	protected internal AbstractDH dh;
 
-	private KeyEncapsulationMethod.Client kemClient;
+	private IKeyEncapsulationMethod.IClient kemClient;
 
-	protected internal DHGClient(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
-		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
+	protected internal DHGClient(IDHFactory factory, ISession session) : base(session) {
+		this.factory = Objects.RequireNonNull<IDHFactory>(factory, "No factory");
 	}
 
 	public sealed override string Name => factory.Name;
 
-	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
-		internal KeyExchangeFactory_1(DHFactory val_delegate) {
+	internal sealed class KeyExchangeFactory_1 : IKeyExchangeFactory {
+		internal KeyExchangeFactory_1(IDHFactory val_delegate) {
 			this.val_delegate = val_delegate;
 		}
 
 		public string Name => val_delegate.Name;
 
-		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
+		public IKeyExchange CreateKeyExchange(ISession session) {
 			return new DHGClient(val_delegate, session);
 		}
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
+			return (typeof(global::SshdSharp.Common.INamedFactory<object>)).GetSimpleName() + "<" + (typeof(IKeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
-		internal readonly DHFactory val_delegate;
+		internal readonly IDHFactory val_delegate;
 	}
 
-	public static KeyExchangeFactory NewFactory(DHFactory @delegate) {
+	public static IKeyExchangeFactory NewFactory(IDHFactory @delegate) {
 		return new KeyExchangeFactory_1(@delegate);
 	}
 
@@ -85,7 +86,7 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		dh = DH;
 		hash = dh.Hash;
 		hash.Init();
-		KeyEncapsulationMethod kem = dh.KeyEncapsulation;
+		IKeyEncapsulationMethod kem = dh.KeyEncapsulation;
 		byte[] e;
 		if (kem == null) {
 			e = UpdateE(dh.E);
@@ -100,7 +101,7 @@ public class DHGClient : AbstractDHClientKeyExchange {
 			JavaSystem.Arraycopy(dhE, 0, e, l, dhE.Length);
 			e = UpdateE(e);
 		}
-		global::SshdSharp.Common.Session.Session s = Session;
+		ISession s = Session;
 		if (log.IsDebugEnabled()) {
 			log.Debug("init({})[{}] Send SSH_MSG_KEXDH_INIT", this, s);
 		}
@@ -114,10 +115,10 @@ public class DHGClient : AbstractDHClientKeyExchange {
 	public override bool Next(int cmd, Buffer buffer) {
 		AbstractClientSession session = ClientSession;
 		if (log.IsDebugEnabled()) {
-			log.Debug("next({})[{}] process command={}", this, session, KeyExchange.GetSimpleKexOpcodeName(cmd));
+			log.Debug("next({})[{}] process command={}", this, session, IKeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
 		if (cmd != (sbyte)SshConstants.SshMsgKexdhReply) {
-			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet SSH_MSG_KEXDH_REPLY, got " + KeyExchange.GetSimpleKexOpcodeName(cmd));
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet SSH_MSG_KEXDH_REPLY, got " + IKeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
 		byte[] k_s = buffer.GetBytes();
 		byte[] f = UpdateF(buffer);
@@ -129,8 +130,8 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		else {
 			try {
 				int l = kemClient.EncapsulationLength;
-				if (dh is CurveSizeIndicator) {
-					int expectedLength = l + ((CurveSizeIndicator)dh).ByteLength;
+				if (dh is ICurveSizeIndicator) {
+					int expectedLength = l + ((ICurveSizeIndicator)dh).ByteLength;
 					if (f.Length != expectedLength) {
 						throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Wrong F length (should be " + expectedLength + " bytes): " + f.Length);
 					}
@@ -139,11 +140,11 @@ public class DHGClient : AbstractDHClientKeyExchange {
 					throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Strange F length: " + f.Length + "  <= " + l);
 				}
 				dh.SetF(Arrays.CopyOfRange(f, l, f.Length));
-				Digest keyHash = dh.Hash;
+				IDigest keyHash = dh.Hash;
 				keyHash.Init();
 				keyHash.Update(kemClient.ExtractSecret(Arrays.CopyOf(f, l)));
 				keyHash.Update(dh.K);
-				k = keyHash.DoDigest();
+				k = keyHash.Digest();
 			}
 			catch (System.ArgumentException ex) {
 				log.Error("Key encapsulation error", ex);
@@ -155,8 +156,8 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		buffer = new ByteArrayBuffer(k_s);
 		PublicKey serverKey = buffer.GetRawPublicKey();
 		PublicKey serverPublicHostKey = serverKey;
-		if (serverKey is OpenSshCertificate) {
-			OpenSshCertificate openSshKey = (OpenSshCertificate)serverKey;
+		if (serverKey is IOpenSshCertificate) {
+			IOpenSshCertificate openSshKey = (IOpenSshCertificate)serverKey;
 			if (!wantCert) {
 				log.Error("Got a server key certificate, but negotiated algorithm is {}", keyAlg);
 				throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "OpenSshCertificate found with KEX algorithm " + keyAlg);
@@ -190,8 +191,8 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		dh.PutF(buffer, f);
 		buffer.PutBytes(k);
 		hash.Update(buffer.Array(), 0, buffer.Available());
-		h = hash.DoDigest();
-		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, keyAlg), "No verifier located for algorithm=%s", keyAlg);
+		h = hash.Digest();
+		ISignature verif = ValidateUtils.CheckNotNull<ISignature>(global::SshdSharp.Common.INamedFactory.Create<ISignature>(session.SignatureFactories, keyAlg), "No verifier located for algorithm=%s", keyAlg);
 		verif.InitVerifier(session, serverPublicHostKey);
 		verif.Update(session, h);
 		if (!verif.Verify(session, sig)) {
@@ -201,21 +202,21 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		return true;
 	}
 
-	protected internal virtual void VerifyCertificate(global::SshdSharp.Common.Session.Session session, OpenSshCertificate openSshKey) {
+	protected internal virtual void VerifyCertificate(ISession session, IOpenSshCertificate openSshKey) {
 		PublicKey signatureKey = openSshKey.CaPubKey;
 		string keyAlg = KeyUtils.GetKeyType(signatureKey);
 		string keyId = openSshKey.Id;
-		if (!OpenSshCertificate.Type.Host.Equals(openSshKey.GetType())) {
+		if (!IOpenSshCertificate.Type.Host.Equals(openSshKey.GetType())) {
 			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "KeyExchange signature verification failed, not a host key (2) " + openSshKey.GetType() + " for key ID=" + keyId);
 		}
-		if (!OpenSshCertificate.IsValidNow(openSshKey)) {
+		if (!IOpenSshCertificate.IsValidNow(openSshKey)) {
 			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "KeyExchange signature verification failed, CA expired for key ID=" + keyId);
 		}
 		string sigAlg = openSshKey.SignatureAlgorithm;
 		if (!keyAlg.Equals(KeyUtils.GetCanonicalKeyType(sigAlg))) {
 			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Found invalid signature alg " + sigAlg + " for key ID=" + keyId + " using a " + keyAlg + " CA key");
 		}
-		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, sigAlg), "No KeyExchange CA verifier located for algorithm=%s of key ID=%s", sigAlg, keyId);
+		ISignature verif = ValidateUtils.CheckNotNull<ISignature>(global::SshdSharp.Common.INamedFactory.Create<ISignature>(session.SignatureFactories, sigAlg), "No KeyExchange CA verifier located for algorithm=%s of key ID=%s", sigAlg, keyId);
 		verif.InitVerifier(session, signatureKey);
 		verif.Update(session, openSshKey.Message);
 		if (!verif.Verify(session, openSshKey.Signature)) {

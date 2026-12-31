@@ -19,8 +19,9 @@
 namespace SshdSharp.Server.Auth;
 
 using Sharpen;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
 // CHECKSTYLE:OFF
-public interface UserAuthFactory : global::SshdSharp.Common.Auth.UserAuthMethodFactory<ServerSession, UserAuth> {
+[Sharpen.JavaName("UserAuthFactory")]
+public interface IUserAuthFactory : global::SshdSharp.Common.Auth.IUserAuthMethodFactory<IServerSession, IUserAuth> {
 }

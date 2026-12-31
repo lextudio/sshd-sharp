@@ -23,48 +23,50 @@ using AbstractDH = SshdSharp.Common.Kex.AbstractDH;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using CurveSizeIndicator = SshdSharp.Common.Kex.CurveSizeIndicator;
-using DHFactory = SshdSharp.Common.Kex.DHFactory;
-using Digest = SshdSharp.Common.Digest.Digest;
+using ICurveSizeIndicator = SshdSharp.Common.Kex.ICurveSizeIndicator;
+using IDHFactory = SshdSharp.Common.Kex.IDHFactory;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IKeyEncapsulationMethod = SshdSharp.Common.Kex.IKeyEncapsulationMethod;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KeyEncapsulationMethod = SshdSharp.Common.Kex.KeyEncapsulationMethod;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
-using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class DHGServer : AbstractDHServerKeyExchange {
-	protected internal readonly DHFactory factory;
+	protected internal readonly IDHFactory factory;
 
 	protected internal AbstractDH dh;
 
-	protected internal DHGServer(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
-		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
+	protected internal DHGServer(IDHFactory factory, ISession session) : base(session) {
+		this.factory = Objects.RequireNonNull<IDHFactory>(factory, "No factory");
 	}
 
 	public sealed override string Name => factory.Name;
 
-	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
-		internal KeyExchangeFactory_1(DHFactory val_factory) {
+	internal sealed class KeyExchangeFactory_1 : IKeyExchangeFactory {
+		internal KeyExchangeFactory_1(IDHFactory val_factory) {
 			this.val_factory = val_factory;
 		}
 
-		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
+		public IKeyExchange CreateKeyExchange(ISession session) {
 			return new DHGServer(val_factory, session);
 		}
 
 		public string Name => val_factory.Name;
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
+			return (typeof(global::SshdSharp.Common.INamedFactory<object>)).GetSimpleName() + "<" + (typeof(IKeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
-		internal readonly DHFactory val_factory;
+		internal readonly IDHFactory val_factory;
 	}
 
-	public static KeyExchangeFactory NewFactory(DHFactory factory) {
+	public static IKeyExchangeFactory NewFactory(IDHFactory factory) {
 		return new KeyExchangeFactory_1(factory);
 	}
 
@@ -77,24 +79,24 @@ public class DHGServer : AbstractDHServerKeyExchange {
 	}
 
 	public override bool Next(int cmd, Buffer buffer) {
-		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+		IServerSession session = ServerSession;
 		if (log.IsDebugEnabled()) {
-			log.Debug("next({})[{}] process command={}", this, session, KeyExchange.GetSimpleKexOpcodeName(cmd));
+			log.Debug("next({})[{}] process command={}", this, session, IKeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
 		if (cmd != (sbyte)SshConstants.SshMsgKexdhInit) {
-			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet SSH_MSG_KEXDH_INIT, got " + KeyExchange.GetSimpleKexOpcodeName(cmd));
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet SSH_MSG_KEXDH_INIT, got " + IKeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
 		byte[] e = UpdateE(buffer);
-		KeyEncapsulationMethod kem = dh.KeyEncapsulation;
+		IKeyEncapsulationMethod kem = dh.KeyEncapsulation;
 		if (kem == null) {
 			dh.SetF(e);
 			k = Normalize(dh.K);
 		}
 		else {
 			try {
-				KeyEncapsulationMethod.Server kemServer = kem.GetServer();
-				if (dh is CurveSizeIndicator) {
-					int expectedLength = kemServer.PublicKeyLength + ((CurveSizeIndicator)dh).ByteLength;
+				IKeyEncapsulationMethod.IServer kemServer = kem.GetServer();
+				if (dh is ICurveSizeIndicator) {
+					int expectedLength = kemServer.PublicKeyLength + ((ICurveSizeIndicator)dh).ByteLength;
 					if (e.Length != expectedLength) {
 						throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Wrong E length (should be " + expectedLength + " bytes): " + e.Length);
 					}
@@ -107,11 +109,11 @@ public class DHGServer : AbstractDHServerKeyExchange {
 				}
 				dh.SetF(kemServer.Init(e));
 				byte[] dhK = dh.K;
-				Digest keyHash = dh.Hash;
+				IDigest keyHash = dh.Hash;
 				keyHash.Init();
 				keyHash.Update(kemServer.Secret);
 				keyHash.Update(dhK);
-				k = keyHash.DoDigest();
+				k = keyHash.Digest();
 				byte[] newF = kemServer.Encapsulation;
 				int l = newF.Length;
 				newF = Arrays.CopyOf(newF, l + dh.E.Length);
@@ -125,7 +127,7 @@ public class DHGServer : AbstractDHServerKeyExchange {
 		}
 		KeyPair kp = Objects.RequireNonNull<KeyPair>(session.HostKey, "No server key pair available");
 		string algo = session.GetNegotiatedKexParameter(KexProposalOption.Serverkeys);
-		Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, algo), "Unknown negotiated server keys: %s", algo);
+		ISignature sig = ValidateUtils.CheckNotNull<ISignature>(global::SshdSharp.Common.INamedFactory.Create<ISignature>(session.SignatureFactories, algo), "Unknown negotiated server keys: %s", algo);
 		sig.InitSigner(session, kp.GetPrivate());
 		buffer = new ByteArrayBuffer();
 		buffer.PutRawPublicKey(kp.GetPublic());
@@ -141,7 +143,7 @@ public class DHGServer : AbstractDHServerKeyExchange {
 		dh.PutF(buffer, f);
 		buffer.PutBytes(k);
 		hash.Update(buffer.Array(), 0, buffer.Available());
-		h = hash.DoDigest();
+		h = hash.Digest();
 		sig.Update(session, h);
 		buffer.Clear();
 		buffer.PutString(sig.GetSshAlgorithmName(algo));

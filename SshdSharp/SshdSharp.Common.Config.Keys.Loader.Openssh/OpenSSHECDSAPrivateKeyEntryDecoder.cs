@@ -21,19 +21,19 @@ namespace SshdSharp.Common.Config.Keys.Loader.Openssh;
 using Sharpen;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using ECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.ECDSAPublicKeyEntryDecoder;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteArrayOutputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<ECPublicKey, ECPrivateKey> {
+public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.IKeyEntryResolver<ECPublicKey, ECPrivateKey> {
 	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHECDSAPrivateKeyEntryDecoder Instance = new OpenSSHECDSAPrivateKeyEntryDecoder();
 
 	public OpenSSHECDSAPrivateKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KeyTypes) {
 	}
 
-	public override ECPrivateKey DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData) {
+	public override ECPrivateKey DecodePrivateKey(ISessionContext session, string keyType, IFilePasswordProvider passwordProvider, InputStream keyData) {
 		ECCurves curve = ECCurves.FromKeyType(keyType);
 		if (curve == null) {
 			throw new InvalidKeySpecException("Not an EC curve name: " + keyType);
@@ -43,14 +43,14 @@ public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Confi
 		}
 		string keyCurveName = curve.Name;
 		// see rfc5656 section 3.1
-		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, ECDSAPublicKeyEntryDecoder.MaxCurveNameLength);
+		string encCurveName = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeString(keyData, ECDSAPublicKeyEntryDecoder.MaxCurveNameLength);
 		if (!keyCurveName.Equals(encCurveName)) {
 			throw new InvalidKeySpecException("Mismatched key curve name (" + keyCurveName + ") vs. encoded one (" + encCurveName + ")");
 		}
-		byte[] pubKey = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, ECDSAPublicKeyEntryDecoder.MaxAllowedPointSize);
+		byte[] pubKey = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.ReadRLEBytes(keyData, ECDSAPublicKeyEntryDecoder.MaxAllowedPointSize);
 		Objects.RequireNonNull<byte[]>(pubKey, "No public point");
 		// TODO validate it is a valid ECPoint
-		BigInteger s = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
+		BigInteger s = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeBigInt(keyData);
 		ECParameterSpec @params = curve.Parameters;
 		return GeneratePrivateKey(new ECPrivateKeySpec(s, @params));
 	}
@@ -65,9 +65,9 @@ public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Confi
 			return null;
 		}
 		string curveName = curve.Name;
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, curveName);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(s, curveName);
 		ECCurves.ECPointCompression.Uncompressed.WriteECPoint(s, curveName, pubKey.GetW());
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, key.GetS());
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeBigInt(s, key.GetS());
 		return curve.KeyType;
 	}
 

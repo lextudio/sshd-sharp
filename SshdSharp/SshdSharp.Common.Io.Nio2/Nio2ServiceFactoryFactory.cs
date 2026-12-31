@@ -20,24 +20,24 @@ namespace SshdSharp.Common.Io.Nio2;
 
 using Sharpen;
 using AbstractIoServiceFactoryFactory = SshdSharp.Common.Io.AbstractIoServiceFactoryFactory;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using IoServiceFactory = SshdSharp.Common.Io.IoServiceFactory;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoServiceFactory = SshdSharp.Common.Io.IIoServiceFactory;
 
 public class Nio2ServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 	public Nio2ServiceFactoryFactory() : this(null) {
 	}
 
 	/// <param name="executors">
-	/// The <see cref="CloseableExecutorService"/> to use for spawning threads. If <c>null</c> then an
+	/// The <see cref="ICloseableExecutorService"/> to use for spawning threads. If <c>null</c> then an
 	///                  internal service is allocated - in which case it is automatically shutdown
 	/// </param>
-	public Nio2ServiceFactoryFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> executors) : base(executors) {
+	public Nio2ServiceFactoryFactory(global::SshdSharp.Common.IFactory<ICloseableExecutorService> executors) : base(executors) {
 		// Make sure NIO2 is available
 		Objects.RequireNonNull<System.Type>(typeof(AsynchronousChannel), "Missing NIO2 class");
 	}
 
-	public override IoServiceFactory Create(FactoryManager manager) {
+	public override IIoServiceFactory Create(IFactoryManager manager) {
 		return new Nio2ServiceFactory(manager, NewExecutor(), NewExecutor());
 	}
 }

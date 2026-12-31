@@ -21,30 +21,31 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 
 /// <summary>
-/// Cancellations may not always be effective immediately. While a cancelled <see cref="Cancellable"/> future is considered
+/// Cancellations may not always be effective immediately. While a cancelled <see cref="ICancellable"/> future is considered
 /// canceled immediately, it may take some time until the underlying asynchronous operation is really canceled. A
-/// cancellation through <see cref="Cancellable.Cancel"/> returns a <c>CancelFuture</c> that can be used to wait for the
+/// cancellation through <see cref="ICancellable.Cancel"/> returns a <c>CancelFuture</c> that can be used to wait for the
 /// cancellation to have been effected.
 /// </summary>
-/// <seealso cref="Cancellable"/>
+/// <seealso cref="ICancellable"/>
 /// <remarks>A <c>CancelFuture</c> is not cancellable itself.</remarks>
-public interface CancelFuture : SshFuture<CancelFuture>, VerifiableFuture<bool?> {
+[Sharpen.JavaName("CancelFuture")]
+public interface ICancelFuture : ISshFuture<ICancelFuture>, IVerifiableFuture<bool?> {
 	/// <summary>Obtains an exception describing the stack trace of where the cancellation was initiated.</summary>
 	/// <value>a <c>CancellationException</c></value>
 	CancellationException BackTrace { get; set; }
 
 	/// <summary>
-	/// Tells whether the cancellation has been effected. (<see cref="WaitableFuture.IsDone"/> <c>&amp;&amp; !isCanceled()</c>) means the
+	/// Tells whether the cancellation has been effected. (<see cref="IWaitableFuture.IsDone"/> <c>&amp;&amp; !isCanceled()</c>) means the
 	/// cancellation was not effected. In that case check the original operation for a success or failure value.
 	/// </summary>
 	/// <value><c>true</c> if the cancellation was done; <c>false</c> otherwise</value>
 	bool IsCanceled { get; }
 
-	/// <summary>Marks this <see cref="CancelFuture"/> as the cancellation having been effected.</summary>
+	/// <summary>Marks this <see cref="ICancelFuture"/> as the cancellation having been effected.</summary>
 	/// <remarks>This is a framework-internal method.</remarks>
 	void SetCanceled();
 
-	/// <summary>Marks this <see cref="CancelFuture"/> as the cancellation having been effected.</summary>
+	/// <summary>Marks this <see cref="ICancelFuture"/> as the cancellation having been effected.</summary>
 	/// <param name="error">optional <c>Throwable</c>, if non-<c>null</c>, it'll be attached to the backtrace.</param>
 	/// <remarks>This is a framework-internal method.</remarks>
 	void SetCanceled(System.Exception error);
@@ -53,5 +54,5 @@ public interface CancelFuture : SshFuture<CancelFuture>, VerifiableFuture<bool?>
 	void SetNotCanceled();
 
 /// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<bool?> GetAwaiter() => Sharpen.Awaiting.Of<CancelFuture, bool?>(done => AddListener(new SshFutureListenerLambda<CancelFuture>(done)), future => future.Verify());
+public new System.Runtime.CompilerServices.TaskAwaiter<bool?> GetAwaiter() => Sharpen.Awaiting.Of<ICancelFuture, bool?>(done => AddListener(new SshFutureListenerLambda<ICancelFuture>(done)), future => future.Verify());
 }

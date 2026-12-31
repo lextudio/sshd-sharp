@@ -23,6 +23,6 @@ using Sharpen;
 public class DirectTcpipFactory : TcpipServerChannel.TcpipFactory {
 	[Sharpen.JavaName("INSTANCE")] public static readonly DirectTcpipFactory Instance = new DirectTcpipFactory();
 
-	public DirectTcpipFactory() : base(TcpForwardingFilter.Type.Direct) {
+	public DirectTcpipFactory() : base(ITcpForwardingFilter.Type.Direct) {
 	}
 }

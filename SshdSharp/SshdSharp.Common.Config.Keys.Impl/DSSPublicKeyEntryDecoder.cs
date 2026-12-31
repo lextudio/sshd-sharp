@@ -19,26 +19,26 @@
 namespace SshdSharp.Common.Config.Keys.Impl;
 
 using Sharpen;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicKey, DSAPrivateKey> {
 	[Sharpen.JavaName("INSTANCE")] public static readonly DSSPublicKeyEntryDecoder Instance = new DSSPublicKeyEntryDecoder();
 
-	public DSSPublicKeyEntryDecoder() : base(typeof(DSAPublicKey), typeof(DSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SshDss))) {
+	public DSSPublicKeyEntryDecoder() : base(typeof(DSAPublicKey), typeof(DSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(IKeyPairProvider.SshDss))) {
 	}
 
-	public override DSAPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
-		if (!KeyPairProvider.SshDss.Equals(keyType)) {
+	public override DSAPublicKey DecodePublicKey(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+		if (!IKeyPairProvider.SshDss.Equals(keyType)) {
 			// just in case we were invoked directly
 			throw new InvalidKeySpecException("Unexpected key type: " + keyType);
 		}
-		BigInteger p = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
-		BigInteger q = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
-		BigInteger g = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
-		BigInteger y = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
+		BigInteger p = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeBigInt(keyData);
+		BigInteger q = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeBigInt(keyData);
+		BigInteger g = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeBigInt(keyData);
+		BigInteger y = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeBigInt(keyData);
 		return GeneratePublicKey(new DSAPublicKeySpec(y, p, q, g));
 	}
 
@@ -46,12 +46,12 @@ public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicK
 		DSAPublicKey key = (DSAPublicKey)key0;
 		Objects.RequireNonNull<DSAPublicKey>(key, "No public key provided");
 		DSAParams keyParams = Objects.RequireNonNull<DSAParams>(key.GetParams(), "No DSA params available");
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SshDss);
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, keyParams.GetP());
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, keyParams.GetQ());
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, keyParams.GetG());
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, key.GetY());
-		return KeyPairProvider.SshDss;
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(s, IKeyPairProvider.SshDss);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeBigInt(s, keyParams.GetP());
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeBigInt(s, keyParams.GetQ());
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeBigInt(s, keyParams.GetG());
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeBigInt(s, key.GetY());
+		return IKeyPairProvider.SshDss;
 	}
 
 	public override DSAPublicKey ClonePublicKey(PublicKey key0) {

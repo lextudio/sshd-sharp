@@ -20,8 +20,8 @@ namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientHolder = SshdSharp.Sftp.Client.ISftpClientHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -29,65 +29,65 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// more entries are available, then no need to close the iterator. Otherwise, it is recommended to close it so as to
 /// release the internal handle.
 /// </summary>
-public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Iterator<SftpClient.DirEntry>, Channel {
+public class SftpDirEntryIterator : AbstractLoggingBean, ISftpClientHolder, Iterator<ISftpClient.DirEntry>, Channel {
 	private readonly AtomicReference<bool?> eolIndicator = new AtomicReference<bool?>();
 
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 
-	private readonly SftpClient client;
+	private readonly ISftpClient client;
 
 	private readonly string dirPath;
 
 	private readonly bool closeOnFinished;
 
-	private SftpClient.Handle dirHandle;
+	private ISftpClient.Handle dirHandle;
 
-	private List<SftpClient.DirEntry> dirEntries;
+	private List<ISftpClient.DirEntry> dirEntries;
 
 	private int index;
 
-	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="client">The <see cref="ISftpClient"/> instance to use for the iteration</param>
 	/// <param name="path">The remote directory path</param>
 	/// <exception cref="System.IO.IOException">If failed to gain access to the remote directory path</exception>
-	public SftpDirEntryIterator(SftpClient client, string path) : this(client, path, client.OpenDir(path), true) {
+	public SftpDirEntryIterator(ISftpClient client, string path) : this(client, path, client.OpenDir(path), true) {
 	}
 
-	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
-	/// <param name="dirHandle">The directory <see cref="SftpClient.Handle"/> to use for listing the entries</param>
-	public SftpDirEntryIterator(SftpClient client, SftpClient.Handle dirHandle) : this(client, Objects.ToString(dirHandle, null), dirHandle, false) {
+	/// <param name="client">The <see cref="ISftpClient"/> instance to use for the iteration</param>
+	/// <param name="dirHandle">The directory <see cref="ISftpClient.Handle"/> to use for listing the entries</param>
+	public SftpDirEntryIterator(ISftpClient client, ISftpClient.Handle dirHandle) : this(client, Objects.ToString(dirHandle, null), dirHandle, false) {
 	}
 
-	/// <param name="client">The <see cref="SftpClient"/> instance to use for the iteration</param>
+	/// <param name="client">The <see cref="ISftpClient"/> instance to use for the iteration</param>
 	/// <param name="path">A hint as to the remote directory path - used only for logging</param>
-	/// <param name="dirHandle">The directory <see cref="SftpClient.Handle"/> to use for listing the entries</param>
+	/// <param name="dirHandle">The directory <see cref="ISftpClient.Handle"/> to use for listing the entries</param>
 	/// <param name="closeOnFinished">If <c>true</c> then close the directory handle when all entries have been exhausted</param>
-	public SftpDirEntryIterator(SftpClient client, string path, SftpClient.Handle dirHandle, bool closeOnFinished) {
-		this.client = Objects.RequireNonNull<SftpClient>(client, "No SFTP client instance");
+	public SftpDirEntryIterator(ISftpClient client, string path, ISftpClient.Handle dirHandle, bool closeOnFinished) {
+		this.client = Objects.RequireNonNull<ISftpClient>(client, "No SFTP client instance");
 		this.dirPath = ValidateUtils.HasContent(path, "No path");
-		this.dirHandle = Objects.RequireNonNull<SftpClient.Handle>(dirHandle, "No directory handle");
+		this.dirHandle = Objects.RequireNonNull<ISftpClient.Handle>(dirHandle, "No directory handle");
 		this.closeOnFinished = closeOnFinished;
 		this.dirEntries = Load(dirHandle);
 	}
 
-	public SftpClient Client => client;
+	public ISftpClient Client => client;
 
 	/// <summary>The remotely accessed directory path</summary>
 	/// <value>
-	/// Remote directory hint - may be the handle's value if accessed directly via a <see cref="SftpClient.Handle"/> instead of
+	/// Remote directory hint - may be the handle's value if accessed directly via a <see cref="ISftpClient.Handle"/> instead of
 	///         via a path - used only for logging
 	/// </value>
 	public string Path => dirPath;
 
-	/// <summary>The directory <see cref="SftpClient.Handle"/> used to access the remote directory</summary>
-	/// <value>The directory <see cref="SftpClient.Handle"/> used to access the remote directory</value>
-	public SftpClient.Handle Handle => dirHandle;
+	/// <summary>The directory <see cref="ISftpClient.Handle"/> used to access the remote directory</summary>
+	/// <value>The directory <see cref="ISftpClient.Handle"/> used to access the remote directory</value>
+	public ISftpClient.Handle Handle => dirHandle;
 
 	public virtual bool HasNext() {
 		return (dirEntries != null) && (index < dirEntries.Size());
 	}
 
-	public virtual SftpClient.DirEntry Next() {
-		SftpClient.DirEntry entry = dirEntries.Get(index++);
+	public virtual ISftpClient.DirEntry Next() {
+		ISftpClient.DirEntry entry = dirEntries.Get(index++);
 		if (index >= dirEntries.Size()) {
 			index = 0;
 			try {
@@ -109,7 +109,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 
 	public virtual void Close() {
 		if (open.GetAndSet(false)) {
-			SftpClient.Handle handle = Handle;
+			ISftpClient.Handle handle = Handle;
 			if ((handle is Closeable) && IsCloseOnFinished) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("close({}) handle={}", Path, handle);
@@ -119,7 +119,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 		}
 	}
 
-	protected internal virtual List<SftpClient.DirEntry> Load(SftpClient.Handle handle) {
+	protected internal virtual List<ISftpClient.DirEntry> Load(ISftpClient.Handle handle) {
 		try {
 			// check if previous call yielded an end-of-list indication
 			bool? eolReached = eolIndicator.GetAndSet(null);
@@ -129,7 +129,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 				}
 				return null;
 			}
-			List<SftpClient.DirEntry> entries = client.ReadDir(handle, eolIndicator);
+			List<ISftpClient.DirEntry> entries = client.ReadDir(handle, eolIndicator);
 			eolReached = eolIndicator.Get();
 			if ((entries == null) || ((eolReached != null) && eolReached.Value)) {
 				if (log.IsTraceEnabled()) {

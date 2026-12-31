@@ -21,13 +21,13 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICommand = SshdSharp.Server.Command.ICommand;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
-/// A <see cref="global::SshdSharp.Common.Factory{T}"/> of <see cref="Command"/> that will create a new process executing the given command in an OS shell.
+/// A <see cref="global::SshdSharp.Common.IFactory{T}"/> of <see cref="ICommand"/> that will create a new process executing the given command in an OS shell.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -39,7 +39,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// It is in general not recommended to use this class as is in a production server.
 /// </para>
 /// </remarks>
-public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
+public class ProcessShellFactory : AbstractLoggingBean, IShellFactory {
 	private string command;
 
 	private List<string> elements;
@@ -74,12 +74,12 @@ public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 		this.elements = ValidateUtils.CheckNotNullAndNotEmpty<string, List<string>>(elements, "No parsed elements");
 	}
 
-	public virtual global::SshdSharp.Server.Command.Command CreateShell(ChannelSession channel) {
-		InvertedShell shell = CreateInvertedShell(channel);
+	public virtual ICommand CreateShell(ChannelSession channel) {
+		IInvertedShell shell = CreateInvertedShell(channel);
 		return new InvertedShellWrapper(shell);
 	}
 
-	protected internal virtual InvertedShell CreateInvertedShell(ChannelSession channel) {
+	protected internal virtual IInvertedShell CreateInvertedShell(ChannelSession channel) {
 		return new ProcessShell(ResolveEffectiveCommand(channel, Command, Elements));
 	}
 

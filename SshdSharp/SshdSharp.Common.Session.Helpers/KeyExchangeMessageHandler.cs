@@ -22,17 +22,17 @@ using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Closeable = SshdSharp.Common.Closeable;
 using DefaultKeyExchangeFuture = SshdSharp.Common.Future.DefaultKeyExchangeFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IKeyExchangeFuture = SshdSharp.Common.Future.IKeyExchangeFuture;
+using IWaitableFuture = SshdSharp.Common.Future.IWaitableFuture;
 using KexState = SshdSharp.Common.Kex.KexState;
-using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
-using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 
 /// <summary>
 /// Manages SSH message sending during a key exchange. RFC 4253 specifies that during a key exchange, no high-level
@@ -195,7 +195,7 @@ public class KeyExchangeMessageHandler {
 	/// <param name="timeout">number of <c>TimeUnit</c>s to wait at most if the calling thread is blocked</param>
 	/// <param name="unit"><c>TimeUnit</c> of <c>timeout</c></param>
 	/// <returns>
-	/// an <see cref="IoWriteFuture"/> that will be fulfilled once the packet has indeed been written.
+	/// an <see cref="IIoWriteFuture"/> that will be fulfilled once the packet has indeed been written.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	/// <remarks>
@@ -207,13 +207,13 @@ public class KeyExchangeMessageHandler {
 	/// only if the calling thread is blocked.
 	/// </para>
 	/// </remarks>
-	public virtual IoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit) {
+	public virtual IIoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit) {
 		// While exchanging key, queue high level packets.
 		byte[] bufData = buffer.Array();
 		int cmd = bufData[buffer.Rpos()] & 0xFF;
 		bool enqueued = false;
 		bool isLowLevelMessage = cmd <= (sbyte)SshConstants.SshMsgKexLast && cmd != (sbyte)SshConstants.SshMsgServiceRequest && cmd != (sbyte)SshConstants.SshMsgServiceAccept;
-		IoWriteFuture future = null;
+		IIoWriteFuture future = null;
 		try {
 			if (isLowLevelMessage) {
 				// Low-level messages can always be sent.
@@ -256,14 +256,14 @@ public class KeyExchangeMessageHandler {
 	/// <param name="timeout">number of <c>TimeUnit</c>s to wait at most if the calling thread is blocked</param>
 	/// <param name="unit"><c>TimeUnit</c> of <c>timeout</c></param>
 	/// <returns>
-	/// an <see cref="IoWriteFuture"/> that will be fulfilled once the packet has indeed been written.
+	/// an <see cref="IIoWriteFuture"/> that will be fulfilled once the packet has indeed been written.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	/// <remarks>
 	/// If <c>timeout &lt;= 0</c> or <c>unit == null</c>, a time-out of "forever" is assumed. Note that a timeout applies
 	/// only if the calling thread is blocked.
 	/// </remarks>
-	protected internal virtual IoWriteFuture WriteOrEnqueue(int cmd, Buffer buffer, long timeout, TimeUnit unit) {
+	protected internal virtual IIoWriteFuture WriteOrEnqueue(int cmd, Buffer buffer, long timeout, TimeUnit unit) {
 		bool holdsFutureLock = Thread.HoldsLock(session.FutureLock);
 		for (; ; ) {
 			DefaultKeyExchangeFuture block = null;
@@ -330,13 +330,13 @@ public class KeyExchangeMessageHandler {
 					if (log.IsDebugEnabled()) {
 						log.Debug("writeOrEnqueue({})[{}]: Blocking thread {} until KEX is over", session, SshConstants.GetCommandMessageName(cmd), Thread.CurrentThread());
 					}
-					((WaitableFuture)block).Await();
+					((IWaitableFuture)block).Await();
 				}
 				else {
 					if (log.IsDebugEnabled()) {
 						log.Debug("writeOrEnqueue({})[{}]: Blocking thread {} until KEX is over or timeout {} {}", session, SshConstants.GetCommandMessageName(cmd), Thread.CurrentThread(), timeout, unit);
 					}
-					((WaitableFuture)block).Await(timeout, unit);
+					((IWaitableFuture)block).Await(timeout, unit);
 				}
 				if (log.IsDebugEnabled()) {
 					log.Debug("writeOrEnqueue({})[{}]: Thread {} awakens after KEX done", session, SshConstants.GetCommandMessageName(cmd), Thread.CurrentThread());
@@ -415,7 +415,7 @@ public class KeyExchangeMessageHandler {
 		// kexFlushed must be set to true in all cases when this thread exits, **except** if a new KEX has started while
 		// flushing.
 		flushRunner.Submit(new RunnableLambda(() => {
-			List<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>> pendingFutures = new ArrayList<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>>();
+			List<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>> pendingFutures = new ArrayList<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>>();
 			bool allFlushed = false;
 			DefaultKeyExchangeFuture newFuture = null;
 			// A Throwable when doWritePacket fails, or Boolean.FALSE if the session closes while flushing.
@@ -440,7 +440,7 @@ public class KeyExchangeMessageHandler {
 							allFlushed = true;
 							break;
 						}
-						if (!((Closeable)session).IsOpen()) {
+						if (!((ICloseable)session).IsOpen()) {
 							log.Info("flushQueue({}): Session closed while flushing pending packets at end of KEX", session);
 							AbstractIoWriteFuture aborted = new AbstractIoWriteFuture_1(this, session, null);
 							aborted.Value = new SshException("Session closed while flushing pending packets at end of KEX");
@@ -482,7 +482,7 @@ public class KeyExchangeMessageHandler {
 							if (pending == null) {
 								break;
 							}
-							IoWriteFuture written;
+							IIoWriteFuture written;
 							try {
 								if (log.IsTraceEnabled()) {
 									log.Trace("flushQueue({}): Flushing a packet at end of KEX for {}", session, pending.Id);
@@ -493,14 +493,14 @@ public class KeyExchangeMessageHandler {
 								log.Error("flushQueue({}): Exception while flushing packet at end of KEX for {}", session, pending.Id, e);
 								AbstractIoWriteFuture aborted = new AbstractIoWriteFuture_2(this, pending.Id, null);
 								aborted.Value = e;
-								pendingFutures.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>(pending, aborted));
+								pendingFutures.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>(pending, aborted));
 								DrainQueueTo(pendingFutures, aborted);
 								kexFlushed.Set(true);
 								// Remember the error, but close the session outside of the lock critical region.
 								error = e;
 								return;
 							}
-							pendingFutures.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>(pending, written));
+							pendingFutures.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>(pending, written));
 							if (log.IsTraceEnabled()) {
 								log.Trace("flushQueue({}): Flushed a packet at end of KEX for {}", session, pending.Id);
 							}
@@ -532,22 +532,22 @@ public class KeyExchangeMessageHandler {
 					}
 				}
 				else if (newFuture != null) {
-					newFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<KeyExchangeFuture>((f) => {
+					newFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IKeyExchangeFuture>((f) => {
 						System.Exception failed = f.Exception;
 						flushDone.Value = failed != null ? failed : Boolean.TRUE;
 					}));
 				}
 				// Connect all futures of packets that we wrote. We do this at the end instead of one-by-one inside the
 				// loop to minimize the risk that woken up threads waiting on these futures queue up additional packets.
-				pendingFutures.ForEach(new ConsumerLambda<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>>((e) => e.GetValue().AddListener(e.GetKey())));
+				pendingFutures.ForEach(new ConsumerLambda<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>>((e) => e.GetValue().AddListener(e.GetKey())));
 			}
 		}));
 	}
 
-	private void DrainQueueTo(List<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>> pendingAborted, IoWriteFuture aborted) {
+	private void DrainQueueTo(List<AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>> pendingAborted, IIoWriteFuture aborted) {
 		PendingWriteFuture pending = pendingPackets.Poll();
 		while (pending != null) {
-			pendingAborted.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>(pending, aborted));
+			pendingAborted.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IIoWriteFuture>(pending, aborted));
 			pending = pendingPackets.Poll();
 		}
 	}

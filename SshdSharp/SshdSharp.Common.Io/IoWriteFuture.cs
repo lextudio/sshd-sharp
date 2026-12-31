@@ -19,13 +19,14 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using HasException = SshdSharp.Common.Future.HasException;
+using IHasException = SshdSharp.Common.Future.IHasException;
 
-public interface IoWriteFuture : HasException, global::SshdSharp.Common.Future.SshFuture<IoWriteFuture>, global::SshdSharp.Common.Future.VerifiableFuture<IoWriteFuture> {
+[Sharpen.JavaName("IoWriteFuture")]
+public interface IIoWriteFuture : IHasException, global::SshdSharp.Common.Future.ISshFuture<IIoWriteFuture>, global::SshdSharp.Common.Future.IVerifiableFuture<IIoWriteFuture> {
 	/// <summary><c>true</c> if the write operation is finished successfully.</summary>
 	/// <value><c>true</c> if the write operation is finished successfully.</value>
 	bool IsWritten { get; }
 
 /// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IoWriteFuture> GetAwaiter() => Sharpen.Awaiting.Of<IoWriteFuture, IoWriteFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>(done)), future => future.Verify());
+public new System.Runtime.CompilerServices.TaskAwaiter<IIoWriteFuture> GetAwaiter() => Sharpen.Awaiting.Of<IIoWriteFuture, IIoWriteFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>(done)), future => future.Verify());
 }

@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 
-public interface KeySizeIndicator {
+[Sharpen.JavaName("KeySizeIndicator")]
+public interface IKeySizeIndicator {
 	/// <summary>The number of bits used in the key</summary>
 	/// <value>The number of bits used in the key</value>
 	int KeySize { get; }
 }
 
-public sealed class KeySizeIndicatorLambda(System.Func<int> body) : KeySizeIndicator {
+public sealed class KeySizeIndicatorLambda(System.Func<int> body) : IKeySizeIndicator {
 	public int KeySize => body();
 }

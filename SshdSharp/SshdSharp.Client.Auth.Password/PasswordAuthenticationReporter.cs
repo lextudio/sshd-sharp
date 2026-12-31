@@ -19,49 +19,50 @@
 namespace SshdSharp.Client.Auth.Password;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 /// <summary>Used to inform the about the progress of a password authentication</summary>
 /// <seealso href="https://tools.ietf.org/html/rfc4252#section-8"/>
-public interface PasswordAuthenticationReporter {
-	/// <param name="session">The <see cref="ClientSession"/></param>
+[Sharpen.JavaName("PasswordAuthenticationReporter")]
+public interface IPasswordAuthenticationReporter {
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <param name="oldPassword">The password being attempted</param>
 	/// <param name="modified"><c>true</c> if this is an attempt due to <c>SSH_MSG_USERAUTH_PASSWD_CHANGEREQ</c></param>
 	/// <param name="newPassword">The changed password</param>
 	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
-	void SignalAuthenticationAttempt(ClientSession session, string service, string oldPassword, bool modified, string newPassword) {
+	void SignalAuthenticationAttempt(IClientSession session, string service, string oldPassword, bool modified, string newPassword) {
 		// ignored
 	}
 
 	/// <summary>
 	/// Signals end of passwords attempts and optionally switching to other authentication methods. Note: neither
-	/// <see cref="PasswordAuthenticationReporter.SignalAuthenticationSuccess">signalAuthenticationSuccess</see> nor
-	/// <see cref="PasswordAuthenticationReporter.SignalAuthenticationFailure">signalAuthenticationFailure</see>
+	/// <see cref="IPasswordAuthenticationReporter.SignalAuthenticationSuccess">signalAuthenticationSuccess</see> nor
+	/// <see cref="IPasswordAuthenticationReporter.SignalAuthenticationFailure">signalAuthenticationFailure</see>
 	/// are invoked.
 	/// </summary>
-	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
-	void SignalAuthenticationExhausted(ClientSession session, string service) {
+	void SignalAuthenticationExhausted(IClientSession session, string service) {
 		// ignored
 	}
 
-	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <param name="password">The password that was attempted</param>
 	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
-	void SignalAuthenticationSuccess(ClientSession session, string service, string password) {
+	void SignalAuthenticationSuccess(IClientSession session, string service, string password) {
 		// ignored
 	}
 
-	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <param name="password">The password that was attempted</param>
 	/// <param name="partial"><c>true</c> if some partial authentication success so far</param>
 	/// <param name="serverMethods">The <c>List</c> of authentication methods that can continue</param>
 	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
-	void SignalAuthenticationFailure(ClientSession session, string service, string password, bool partial, List<string> serverMethods) {
+	void SignalAuthenticationFailure(IClientSession session, string service, string password, bool partial, List<string> serverMethods) {
 		// ignored
 	}
 }

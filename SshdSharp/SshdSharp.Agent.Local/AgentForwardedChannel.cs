@@ -24,15 +24,16 @@ using AbstractClientChannel = SshdSharp.Client.Channel.AbstractClientChannel;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
-using SshAgent = SshdSharp.Agent.SshAgent;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class AgentForwardedChannel : AbstractClientChannel {
@@ -48,7 +49,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	public AgentForwardedChannel(string channelType) : base(channelType) {
 		// Wake up waitForMessageBuffer to sense the closure
-		AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((f) => {
+		AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((f) => {
 			lock (messages) {
 				Sharpen.Monitors.NotifyAll(messages);
 			}
@@ -56,7 +57,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 	}
 
 	internal sealed class AbstractAgentProxy_1 : AbstractAgentProxy {
-		internal AbstractAgentProxy_1(AgentForwardedChannel outer_, CloseableExecutorService base0_) : base(base0_) {
+		internal AbstractAgentProxy_1(AgentForwardedChannel outer_, ICloseableExecutorService base0_) : base(base0_) {
 			this.outer_ = outer_;
 		}
 
@@ -80,7 +81,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 		internal readonly AgentForwardedChannel outer_;
 	}
 
-	public virtual SshAgent GetAgent() {
+	public virtual ISshAgent GetAgent() {
 		AbstractAgentProxy rtn = new AbstractAgentProxy_1(this, null);
 		string chType = PropertyResolverUtils.GetString(Session, CoreModuleProperties.AgentForwardingType);
 		rtn.ChannelType = chType;
@@ -101,14 +102,14 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	// NOTE: assumes messages lock is obtained prior to calling this method
 	protected internal virtual Buffer WaitForMessageBuffer() {
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		long idleTimeout = PropertyResolverUtils.GetLongProperty(session, MessagePollFrequency, DefaultMessagePollFrequency);
 		if (idleTimeout <= 0L) {
 			idleTimeout = DefaultMessagePollFrequency;
 		}
 		bool traceEnabled = log.IsTraceEnabled();
 		for (int count = 1; ; count++) {
-			if (IsClosing || (!((Closeable)this).IsOpen())) {
+			if (IsClosing || (!((ICloseable)this).IsOpen())) {
 				throw new SshException("Channel is being closed");
 			}
 			if (!messages.IsEmpty()) {
@@ -127,7 +128,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 	}
 
 	protected internal override void DoOpen() {
-		ValidateUtils.CheckTrue(!StreamingChannel.Streaming.Async.Equals(streaming), "Asynchronous streaming isn't supported yet on this channel");
+		ValidateUtils.CheckTrue(!IStreamingChannel.Streaming.Async.Equals(streaming), "Asynchronous streaming isn't supported yet on this channel");
 		invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
 	}
 

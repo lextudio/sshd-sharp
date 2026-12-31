@@ -20,10 +20,10 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyTypeIndicator = SshdSharp.Common.Keyprovider.KeyTypeIndicator;
+using IKeyTypeIndicator = SshdSharp.Common.Keyprovider.IKeyTypeIndicator;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using PathUtils = SshdSharp.Common.Util.Io.PathUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -35,7 +35,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// &lt;key-type&gt; &lt;base64-encoded-public-key-data&gt;
 /// </code>
 /// </remarks>
-public class PublicKeyEntry : KeyTypeIndicator {
+public class PublicKeyEntry : IKeyTypeIndicator {
 	/// <summary>Character used to denote a comment line in the keys file</summary>
 	[Sharpen.JavaName("COMMENT_CHAR")] public const char CommentChar = '#';
 
@@ -45,13 +45,13 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <summary>Standard suffix for SSH public key files</summary>
 	[Sharpen.JavaName("PUBKEY_FILE_SUFFIX")] public const string PubkeyFileSuffix = ".pub";
 
-	[Sharpen.JavaName("KEY_DATA_RESOLVERS")] private static readonly NavigableMap<string, PublicKeyEntryDataResolver> KeyDataResolvers = new TreeMap<string, PublicKeyEntryDataResolver>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("KEY_DATA_RESOLVERS")] private static readonly NavigableMap<string, IPublicKeyEntryDataResolver> KeyDataResolvers = new TreeMap<string, IPublicKeyEntryDataResolver>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private string keyType;
 
 	private byte[] keyData;
 
-	private PublicKeyEntryDataResolver keyDataResolver = PublicKeyEntryDataResolver.Default;
+	private IPublicKeyEntryDataResolver keyDataResolver = IPublicKeyEntryDataResolver.Default;
 
 	public PublicKeyEntry() {
 	}
@@ -76,7 +76,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 	}
 
-	public virtual PublicKeyEntryDataResolver KeyDataResolver {
+	public virtual IPublicKeyEntryDataResolver KeyDataResolver {
 		get {
 			return keyDataResolver;
 		}
@@ -86,22 +86,22 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	}
 
 	/// <summary>
-	/// If a <see cref="PublicKeyEntryDataResolver"/> has been set, then uses it - otherwise uses the
-	/// <see cref="PublicKeyEntryDataResolver.Default">default one</see>.
+	/// If a <see cref="IPublicKeyEntryDataResolver"/> has been set, then uses it - otherwise uses the
+	/// <see cref="IPublicKeyEntryDataResolver.Default">default one</see>.
 	/// </summary>
 	/// <returns>The resolved instance</returns>
-	public virtual PublicKeyEntryDataResolver ResolvePublicKeyEntryDataResolver() {
-		PublicKeyEntryDataResolver resolver = KeyDataResolver;
-		return (resolver == null) ? PublicKeyEntryDataResolver.Default : resolver;
+	public virtual IPublicKeyEntryDataResolver ResolvePublicKeyEntryDataResolver() {
+		IPublicKeyEntryDataResolver resolver = KeyDataResolver;
+		return (resolver == null) ? IPublicKeyEntryDataResolver.Default : resolver;
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="headers">Any headers that may have been available when data was read</param>
 	/// <param name="fallbackResolver">
-	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	/// The <see cref="IPublicKeyEntryResolver"/> to consult if none of the built-in ones can
 	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
 	///                                  <c>InvalidKeySpecException</c> is thrown.
 	/// </param>
@@ -112,9 +112,9 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	public virtual PublicKey ResolvePublicKey(SessionContext session, Map<string, string> headers, PublicKeyEntryResolver fallbackResolver) {
+	public virtual PublicKey ResolvePublicKey(ISessionContext session, Map<string, string> headers, IPublicKeyEntryResolver fallbackResolver) {
 		string kt = KeyType;
-		PublicKeyEntryResolver decoder = KeyUtils.GetPublicKeyEntryDecoder(kt);
+		IPublicKeyEntryResolver decoder = KeyUtils.GetPublicKeyEntryDecoder(kt);
 		if (decoder == null) {
 			decoder = fallbackResolver;
 		}
@@ -125,12 +125,12 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	/// The <see cref="ISessionContext"/> for invoking this command - may be <c>null</c> if
 	///                                  not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="sb">The <c>Appendable</c> instance to encode the data into</param>
 	/// <param name="fallbackResolver">
-	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	/// The <see cref="IPublicKeyEntryResolver"/> to consult if none of the built-in ones can
 	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
 	///                                  <c>InvalidKeySpecException</c> is thrown.
 	/// </param>
@@ -138,7 +138,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <exception cref="System.IO.IOException">If failed to decode/encode the key</exception>
 	/// <seealso cref="PublicKeyEntry.ResolvePublicKey"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	public virtual PublicKey AppendPublicKey(SessionContext session, Appendable sb, PublicKeyEntryResolver fallbackResolver) {
+	public virtual PublicKey AppendPublicKey(ISessionContext session, Appendable sb, IPublicKeyEntryResolver fallbackResolver) {
 		PublicKey key = ResolvePublicKey(session, Collections.EmptyMap<string, string>(), fallbackResolver);
 		if (key != null) {
 			AppendPublicKeyEntry<Appendable>(sb, key, ResolvePublicKeyEntryDataResolver());
@@ -174,18 +174,18 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	}
 
 	public override string ToString() {
-		PublicKeyEntryDataResolver resolver = ResolvePublicKeyEntryDataResolver();
+		IPublicKeyEntryDataResolver resolver = ResolvePublicKeyEntryDataResolver();
 		string encData = resolver.EncodeEntryKeyData(KeyData);
 		return KeyType + " " + (GenericUtils.IsEmpty(Strings.Chars(encData)) ? "<no-key>" : encData);
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	/// The <see cref="ISessionContext"/> for invoking this command - may be <c>null</c> if
 	///                                  not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="entries">The entries to convert - ignored if <c>null</c>/empty</param>
 	/// <param name="fallbackResolver">
-	/// The <see cref="PublicKeyEntryResolver"/> to consult if none of the built-in ones can
+	/// The <see cref="IPublicKeyEntryResolver"/> to consult if none of the built-in ones can
 	///                                  be used. If <c>null</c> and no built-in resolver can be used then an
 	///                                  <c>InvalidKeySpecException</c> is thrown.
 	/// </param>
@@ -195,7 +195,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <remarks>
 	/// Throws <c>GeneralSecurityException</c> If failed to generate the <c>PublicKey</c> from the decoded data
 	/// </remarks>
-	public static List<PublicKey> ResolvePublicKeyEntries<T0_>(SessionContext session, Collection<T0_> entries, PublicKeyEntryResolver fallbackResolver) where T0_ : PublicKeyEntry {
+	public static List<PublicKey> ResolvePublicKeyEntries<T0_>(ISessionContext session, Collection<T0_> entries, IPublicKeyEntryResolver fallbackResolver) where T0_ : PublicKeyEntry {
 		int numEntries = GenericUtils.Size(entries);
 		if (numEntries <= 0) {
 			return Collections.EmptyList<PublicKey>();
@@ -213,16 +213,16 @@ public class PublicKeyEntry : KeyTypeIndicator {
 
 	/// <summary>
 	/// Registers a specialized decoder for the public key entry data bytes instead of the
-	/// <see cref="PublicKeyEntryDataResolver.Default">default</see> one.
+	/// <see cref="IPublicKeyEntryDataResolver.Default">default</see> one.
 	/// </summary>
 	/// <param name="keyType">
 	/// The key-type value (case insensitive) that will trigger the usage of this decoder - e.g.,
 	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
 	/// </param>
 	/// <param name="resolver">The decoder to use</param>
-	public static void RegisterKeyDataEntryResolver(string keyType, PublicKeyEntryDataResolver resolver) {
+	public static void RegisterKeyDataEntryResolver(string keyType, IPublicKeyEntryDataResolver resolver) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		Objects.RequireNonNull<PublicKeyEntryDataResolver>(resolver, "No resolver provided");
+		Objects.RequireNonNull<IPublicKeyEntryDataResolver>(resolver, "No resolver provided");
 		lock (KeyDataResolvers) {
 			KeyDataResolvers.Put(keyType, resolver);
 		}
@@ -234,7 +234,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
 	/// </param>
 	/// <returns>The registered resolver instance - <c>null</c> if none was registered</returns>
-	public static PublicKeyEntryDataResolver GetKeyDataEntryResolver(string keyType) {
+	public static IPublicKeyEntryDataResolver GetKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		lock (KeyDataResolvers) {
 			return KeyDataResolvers.Get(keyType);
@@ -247,7 +247,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	///                 &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.
 	/// </param>
 	/// <returns>The un-registered resolver instance - <c>null</c> if none was registered</returns>
-	public static PublicKeyEntryDataResolver UnregisterKeyDataEntryResolver(string keyType) {
+	public static IPublicKeyEntryDataResolver UnregisterKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		lock (KeyDataResolvers) {
 			return KeyDataResolvers.Remove(keyType);
@@ -261,30 +261,30 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <returns>
 	/// If a specific resolver has been previously
 	///                 <see cref="PublicKeyEntry.RegisterKeyDataEntryResolver">registered</see> then uses
-	///                 it, otherwise the <see cref="PublicKeyEntryDataResolver.Default">default</see> one.
+	///                 it, otherwise the <see cref="IPublicKeyEntryDataResolver.Default">default</see> one.
 	/// </returns>
-	public static PublicKeyEntryDataResolver ResolveKeyDataEntryResolver(string keyType) {
+	public static IPublicKeyEntryDataResolver ResolveKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		PublicKeyEntryDataResolver resolver = GetKeyDataEntryResolver(keyType);
+		IPublicKeyEntryDataResolver resolver = GetKeyDataEntryResolver(keyType);
 		if (resolver != null) {
 			return resolver;
 			// debug breakpoint
 		}
-		return PublicKeyEntryDataResolver.Default;
+		return IPublicKeyEntryDataResolver.Default;
 	}
 
 	/// <returns>
-	/// A snapshot of the currently registered specialized <see cref="PublicKeyEntryDataResolver"/>-s, where key=the
+	/// A snapshot of the currently registered specialized <see cref="IPublicKeyEntryDataResolver"/>-s, where key=the
 	///         key-type value (case insensitive) - e.g., &quot;ssh-rsa&quot;, &quot;pgp-sign-dss&quot;, etc.,
-	///         value=the associated <see cref="PublicKeyEntryDataResolver"/> for the key type
+	///         value=the associated <see cref="IPublicKeyEntryDataResolver"/> for the key type
 	/// </returns>
-	public static NavigableMap<string, PublicKeyEntryDataResolver> GetRegisteredKeyDataEntryResolvers() {
-		NavigableMap<string, PublicKeyEntryDataResolver> decoders;
+	public static NavigableMap<string, IPublicKeyEntryDataResolver> GetRegisteredKeyDataEntryResolvers() {
+		NavigableMap<string, IPublicKeyEntryDataResolver> decoders;
 		lock (KeyDataResolvers) {
 			if (KeyDataResolvers.IsEmpty()) {
-				return Collections.EmptyNavigableMap<string, PublicKeyEntryDataResolver>();
+				return Collections.EmptyNavigableMap<string, IPublicKeyEntryDataResolver>();
 			}
-			decoders = new TreeMap<string, PublicKeyEntryDataResolver>(KeyDataResolvers.Comparator());
+			decoders = new TreeMap<string, IPublicKeyEntryDataResolver>(KeyDataResolvers.Comparator());
 			decoders.PutAll(KeyDataResolvers);
 		}
 		return decoders;
@@ -298,7 +298,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <exception cref="System.ArgumentException">if bad format found</exception>
 	/// <seealso cref="PublicKeyEntry.ParsePublicKeyEntry"/>
 	public static PublicKeyEntry ParsePublicKeyEntry(string encData) {
-		return ParsePublicKeyEntry(encData, (PublicKeyEntryDataResolver)(null));
+		return ParsePublicKeyEntry(encData, (IPublicKeyEntryDataResolver)(null));
 	}
 
 	/// <param name="encData">
@@ -306,14 +306,14 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	///                                  BASE64 data is ignored) - ignored if <c>null</c>/empty
 	/// </param>
 	/// <param name="decoder">
-	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to decode the key data
+	/// The <see cref="IPublicKeyEntryDataResolver"/> to use in order to decode the key data
 	///                                  string into its bytes - if <c>null</c> then one is automatically
 	///                                  <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
 	/// </param>
 	/// <returns>A <see cref="PublicKeyEntry"/> or <c>null</c> if no data</returns>
 	/// <exception cref="System.ArgumentException">if bad format found</exception>
 	/// <seealso cref="PublicKeyEntry.ParsePublicKeyEntry"/>
-	public static PublicKeyEntry ParsePublicKeyEntry(string encData, PublicKeyEntryDataResolver decoder) {
+	public static PublicKeyEntry ParsePublicKeyEntry(string encData, IPublicKeyEntryDataResolver decoder) {
 		string data = GenericUtils.ReplaceWhitespaceAndTrim(encData);
 		if (GenericUtils.IsEmpty(Strings.Chars(data))) {
 			return null;
@@ -349,13 +349,13 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	///                                  BASE64 data is ignored) - ignored if <c>null</c>/empty
 	/// </param>
 	/// <param name="decoder">
-	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to decode the key data
+	/// The <see cref="IPublicKeyEntryDataResolver"/> to use in order to decode the key data
 	///                                  string into its bytes - if <c>null</c> then one is automatically
 	///                                  <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
 	/// </param>
 	/// <returns>The updated entry instance</returns>
 	/// <exception cref="System.ArgumentException">if bad format found</exception>
-	public static E ParsePublicKeyEntry<E>(E entry, string encData, PublicKeyEntryDataResolver decoder) where E : PublicKeyEntry {
+	public static E ParsePublicKeyEntry<E>(E entry, string encData, IPublicKeyEntryDataResolver decoder) where E : PublicKeyEntry {
 		string data = GenericUtils.ReplaceWhitespaceAndTrim(encData);
 		if (GenericUtils.IsEmpty(Strings.Chars(data)) || (entry == null)) {
 			return entry;
@@ -394,14 +394,14 @@ public class PublicKeyEntry : KeyTypeIndicator {
 
 	/// <param name="key">The <c>PublicKey</c></param>
 	/// <param name="encoder">
-	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to encode the key data
+	/// The <see cref="IPublicKeyEntryDataResolver"/> to use in order to encode the key data
 	///                                  bytes into a string representation - if <c>null</c> then one is automatically
 	///                                  <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
 	/// </param>
 	/// <returns>The <c>OpenSSH</c> encoded data</returns>
 	/// <exception cref="System.ArgumentException">If failed to encode</exception>
 	/// <seealso cref="PublicKeyEntry.AppendPublicKeyEntry"/>
-	public static string ToString(PublicKey key, PublicKeyEntryDataResolver encoder) {
+	public static string ToString(PublicKey key, IPublicKeyEntryDataResolver encoder) {
 		try {
 			return AppendPublicKeyEntry<StringBuilder>(new StringBuilder((sbyte)Byte.MAX_VALUE), key, encoder).ToString();
 		}
@@ -427,13 +427,13 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <param name="sb">The <c>Appendable</c> instance to encode the data into</param>
 	/// <param name="key">The <c>PublicKey</c> - ignored if <c>null</c></param>
 	/// <param name="encoder">
-	/// The <see cref="PublicKeyEntryDataResolver"/> to use in order to encode the key data bytes into a
+	/// The <see cref="IPublicKeyEntryDataResolver"/> to use in order to encode the key data bytes into a
 	///                     string representation - if <c>null</c> then one is automatically
 	///                     <see cref="PublicKeyEntry.ResolveKeyDataEntryResolver">resolved</see>
 	/// </param>
 	/// <returns>The updated appendable instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to append the data</exception>
-	public static A AppendPublicKeyEntry<A>(A sb, PublicKey key, PublicKeyEntryDataResolver encoder) where A : Appendable {
+	public static A AppendPublicKeyEntry<A>(A sb, PublicKey key, IPublicKeyEntryDataResolver encoder) where A : Appendable {
 		if (key == null) {
 			return sb;
 		}
@@ -445,7 +445,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 			bytes = unsupported.KeyData;
 		}
 		else {
-			PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = (PublicKeyEntryDecoder<PublicKey, PrivateKey>)(object)KeyUtils.GetPublicKeyEntryDecoder(key);
+			IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = (IPublicKeyEntryDecoder<PublicKey, PrivateKey>)(object)KeyUtils.GetPublicKeyEntryDecoder(key);
 			if (decoder == null) {
 				throw new StreamCorruptedException("Cannot retrieve decoder for key=" + key.GetAlgorithm());
 			}

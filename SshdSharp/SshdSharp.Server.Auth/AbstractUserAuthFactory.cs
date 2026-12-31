@@ -19,9 +19,9 @@
 namespace SshdSharp.Server.Auth;
 
 using Sharpen;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
-public abstract class AbstractUserAuthFactory : global::SshdSharp.Common.Auth.AbstractUserAuthMethodFactory<ServerSession, UserAuth>, UserAuthFactory {
+public abstract class AbstractUserAuthFactory : global::SshdSharp.Common.Auth.AbstractUserAuthMethodFactory<IServerSession, IUserAuth>, IUserAuthFactory {
 	protected internal AbstractUserAuthFactory(string name) : base(name) {
 	}
 }

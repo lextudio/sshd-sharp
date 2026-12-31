@@ -21,18 +21,22 @@ namespace SshdSharp.Server.Command;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
-using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IEnvironment = SshdSharp.Server.IEnvironment;
+using IExecutorServiceCarrier = SshdSharp.Common.Util.Threads.IExecutorServiceCarrier;
+using IExitCallback = SshdSharp.Server.IExitCallback;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionAware = SshdSharp.Server.Session.IServerSessionAware;
+using IServerSessionHolder = SshdSharp.Server.Session.IServerSessionHolder;
+using ISession = SshdSharp.Common.Session.ISession;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
-/// <summary>Provides a basic useful skeleton for <see cref="Command"/> executions</summary>
-public abstract class AbstractCommandSupport : AbstractLoggingBean, global::SshdSharp.Server.Command.Command, Runnable, ExecutorServiceCarrier, ServerSessionAware, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>, ServerSessionHolder {
+/// <summary>Provides a basic useful skeleton for <see cref="ICommand"/> executions</summary>
+public abstract class AbstractCommandSupport : AbstractLoggingBean, ICommand, Runnable, IExecutorServiceCarrier, IServerSessionAware, global::SshdSharp.Common.Session.ISessionHolder<IServerSession>, IServerSessionHolder {
 	protected internal volatile Thread cmdRunner;
 
-	protected internal CloseableExecutorService executorService;
+	protected internal ICloseableExecutorService executorService;
 
 	protected internal bool cbCalled;
 
@@ -44,15 +48,15 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, global::Sshd
 
 	private global::Sharpen.OutputStream err;
 
-	private global::SshdSharp.Server.ExitCallback callback;
+	private IExitCallback callback;
 
-	private global::SshdSharp.Server.Environment environment;
+	private IEnvironment environment;
 
 	private Future<object> cmdFuture;
 
-	private global::SshdSharp.Server.Session.ServerSession serverSession;
+	private IServerSession serverSession;
 
-	protected internal AbstractCommandSupport(string command, CloseableExecutorService executorService) {
+	protected internal AbstractCommandSupport(string command, ICloseableExecutorService executorService) {
 		this.command = command;
 		if (executorService == null) {
 			string poolName = GenericUtils.IsEmpty(Strings.Chars(command)) ? this.GetType().GetSimpleName() : command.Replace(' ', '_').Replace('/', ':');
@@ -65,15 +69,15 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, global::Sshd
 
 	public virtual string Command => command;
 
-	public virtual global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
+	public virtual IServerSession Session => ServerSession;
 
-	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => serverSession;
+	public virtual IServerSession ServerSession => serverSession;
 
-	public virtual void SetSession(global::SshdSharp.Server.Session.ServerSession session) {
+	public virtual void SetSession(IServerSession session) {
 		serverSession = session;
 	}
 
-	public virtual CloseableExecutorService ExecutorService => executorService;
+	public virtual ICloseableExecutorService ExecutorService => executorService;
 
 	public virtual global::Sharpen.InputStream InputStream => @in;
 
@@ -93,24 +97,24 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, global::Sshd
 		this.err = err;
 	}
 
-	public virtual global::SshdSharp.Server.ExitCallback ExitCallback => callback;
+	public virtual IExitCallback ExitCallback => callback;
 
-	public virtual void SetExitCallback(global::SshdSharp.Server.ExitCallback callback) {
+	public virtual void SetExitCallback(IExitCallback callback) {
 		this.callback = callback;
 	}
 
-	public virtual global::SshdSharp.Server.Environment Environment => environment;
+	public virtual IEnvironment Environment => environment;
 
 	protected internal virtual Future<object> StartedCommandFuture => cmdFuture;
 
-	public virtual void Start(ChannelSession channel, global::SshdSharp.Server.Environment env) {
+	public virtual void Start(ChannelSession channel, IEnvironment env) {
 		environment = env;
 		string cmd = Command;
 		try {
 			if (log.IsDebugEnabled()) {
 				log.Debug("start({}) starting runner for command={}", channel, cmd);
 			}
-			CloseableExecutorService executors = ExecutorService;
+			ICloseableExecutorService executors = ExecutorService;
 			cmdFuture = executors.Submit(new RunnableLambda(() => {
 				cmdRunner = Thread.CurrentThread();
 				this.Run();
@@ -133,7 +137,7 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, global::Sshd
 			}
 		}
 		cmdFuture = null;
-		CloseableExecutorService executors = ExecutorService;
+		ICloseableExecutorService executors = ExecutorService;
 		if ((executors != null) && (!executors.IsShutdown())) {
 			Collection<Runnable> runners = executors.ShutdownNow();
 			if (debugEnabled) {
@@ -148,14 +152,14 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, global::Sshd
 	}
 
 	protected internal virtual void OnExit(int exitValue, string exitMessage) {
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		if (cbCalled) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("onExit({})[{}] ignore exitValue={}, message={} - already called", session, this, exitValue, exitMessage);
 			}
 			return;
 		}
-		global::SshdSharp.Server.ExitCallback cb = ExitCallback;
+		IExitCallback cb = ExitCallback;
 		try {
 			if (log.IsDebugEnabled()) {
 				log.Debug("onExit({})[{}] exiting - value={}, message={}", session, this, exitValue, exitMessage);

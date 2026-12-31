@@ -20,12 +20,12 @@ namespace SshdSharp.Common.Config.Keys.Impl;
 
 using Sharpen;
 using EdDSAUtils = SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSAUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SkED25519PublicKey = SshdSharp.Common.Config.Keys.U2f.SkED25519PublicKey;
 
-public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED25519PublicKey, PrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<SkED25519PublicKey, PrivateKey> {
+public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED25519PublicKey, PrivateKey>, global::SshdSharp.Common.Config.Keys.IKeyEntryResolver<SkED25519PublicKey, PrivateKey> {
 	[Sharpen.JavaName("KEY_TYPE")] public const string KeyType = "sk-ssh-ed25519@openssh.com";
 
 	[Sharpen.JavaName("MAX_APP_NAME_LENGTH")] public const int MaxAppNameLength = 1024;
@@ -39,14 +39,14 @@ public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED
 	public SkED25519PublicKeyEntryDecoder() : base(typeof(SkED25519PublicKey), typeof(PrivateKey), Collections.Singleton<string>(KeyType)) {
 	}
 
-	public override SkED25519PublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+	public override SkED25519PublicKey DecodePublicKey(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		if (!KeyType.Equals(keyType)) {
 			throw new InvalidKeySpecException("Invalid keyType: " + keyType);
 		}
 		bool noTouchRequired = ParseBooleanHeader(headers, NoTouchRequiredHeader, false);
 		bool verifyRequired = ParseBooleanHeader(headers, VerifyRequiredHeader, false);
-		PublicKey pk = SecurityUtils.GetEDDSAPublicKeyEntryDecoder().DecodePublicKey(session, KeyPairProvider.SshEd25519, keyData, headers);
-		string appName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MaxAppNameLength);
+		PublicKey pk = SecurityUtils.GetEDDSAPublicKeyEntryDecoder().DecodePublicKey(session, IKeyPairProvider.SshEd25519, keyData, headers);
+		string appName = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeString(keyData, MaxAppNameLength);
 		return new SkED25519PublicKey(appName, noTouchRequired, verifyRequired, pk);
 	}
 
@@ -61,15 +61,15 @@ public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
 		SkED25519PublicKey key = (SkED25519PublicKey)key0;
 		Objects.RequireNonNull<SkED25519PublicKey>(key, "No public key provided");
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyType);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(s, KeyType);
 		try {
 			byte[] keyData = EdDSAUtils.GetBytes(key.DelegatePublicKey);
-			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, keyData);
+			global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(s, keyData);
 		}
 		catch (InvalidKeyException e) {
 			throw new System.IO.IOException(e.Message, e);
 		}
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.AppName);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeString(s, key.AppName);
 		return KeyType;
 	}
 

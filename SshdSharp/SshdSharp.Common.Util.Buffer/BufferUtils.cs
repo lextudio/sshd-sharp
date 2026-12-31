@@ -21,10 +21,10 @@ namespace SshdSharp.Common.Util.Buffer;
 using Sharpen;
 using CommonModuleProperties = SshdSharp.Common.CommonModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using ISimplifiedLog = SshdSharp.Common.Util.Logging.ISimplifiedLog;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using SimplifiedLog = SshdSharp.Common.Util.Logging.SimplifiedLog;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>General utilities for working with byte-encoded data.</summary>
@@ -83,19 +83,19 @@ public sealed class BufferUtils {
 		return -1;
 	}
 
-	public static void DumpHex(SimplifiedLog logger, Level level, string prefix, PropertyResolver resolver, char sep, params byte[] data) {
+	public static void DumpHex(ISimplifiedLog logger, Level level, string prefix, IPropertyResolver resolver, char sep, params byte[] data) {
 		DumpHex(logger, level, prefix, resolver, sep, data, 0, NumberUtils.Length(data));
 	}
 
-	public static void DumpHex(SimplifiedLog logger, Level level, string prefix, PropertyResolver resolver, char sep, byte[] data, int offset, int len) {
+	public static void DumpHex(ISimplifiedLog logger, Level level, string prefix, IPropertyResolver resolver, char sep, byte[] data, int offset, int len) {
 		DumpHex(logger, level, prefix, sep, CommonModuleProperties.HexdumpChunkSize.GetRequired(resolver).Value, data, offset, len);
 	}
 
-	public static void DumpHex(SimplifiedLog logger, Level level, string prefix, char sep, int chunkSize, params byte[] data) {
+	public static void DumpHex(ISimplifiedLog logger, Level level, string prefix, char sep, int chunkSize, params byte[] data) {
 		DumpHex(logger, level, prefix, sep, chunkSize, data, 0, NumberUtils.Length(data));
 	}
 
-	public static void DumpHex(SimplifiedLog logger, Level level, string prefix, char sep, int chunkSize, byte[] data, int offset, int len) {
+	public static void DumpHex(ISimplifiedLog logger, Level level, string prefix, char sep, int chunkSize, byte[] data, int offset, int len) {
 		if ((logger == null) || (level == null) || (!logger.IsEnabledLevel(level))) {
 			return;
 		}

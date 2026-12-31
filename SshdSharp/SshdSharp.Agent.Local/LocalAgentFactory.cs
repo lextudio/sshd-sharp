@@ -20,38 +20,38 @@ namespace SshdSharp.Agent.Local;
 
 using Sharpen;
 using AgentDelegate = SshdSharp.Agent.Common.AgentDelegate;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using Session = SshdSharp.Common.Session.Session;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
-using SshAgentServer = SshdSharp.Agent.SshAgentServer;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
+using ISshAgentServer = SshdSharp.Agent.ISshAgentServer;
 
-public class LocalAgentFactory : SshAgentFactory {
-	[Sharpen.JavaName("DEFAULT_FORWARDING_CHANNELS")] public static readonly List<ChannelFactory> DefaultForwardingChannels = Collections.UnmodifiableList<ChannelFactory>(Collections.ListOf<ChannelFactory>(Arrays.AsList<ChannelAgentForwardingFactory>(ChannelAgentForwardingFactory.Openssh, ChannelAgentForwardingFactory.Ietf)));
+public class LocalAgentFactory : ISshAgentFactory {
+	[Sharpen.JavaName("DEFAULT_FORWARDING_CHANNELS")] public static readonly List<IChannelFactory> DefaultForwardingChannels = Collections.UnmodifiableList<IChannelFactory>(Collections.ListOf<IChannelFactory>(Arrays.AsList<ChannelAgentForwardingFactory>(ChannelAgentForwardingFactory.Openssh, ChannelAgentForwardingFactory.Ietf)));
 
-	private readonly SshAgent agent;
+	private readonly ISshAgent agent;
 
 	public LocalAgentFactory() {
 		this.agent = new AgentImpl();
 	}
 
-	public LocalAgentFactory(SshAgent agent) {
+	public LocalAgentFactory(ISshAgent agent) {
 		this.agent = agent;
 	}
 
-	public virtual SshAgent Agent => agent;
+	public virtual ISshAgent Agent => agent;
 
-	public virtual List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager) {
+	public virtual List<IChannelFactory> GetChannelForwardingFactories(IFactoryManager manager) {
 		return DefaultForwardingChannels;
 	}
 
-	public virtual SshAgent CreateClient(Session session, FactoryManager manager) {
+	public virtual ISshAgent CreateClient(ISession session, IFactoryManager manager) {
 		return new AgentDelegate(agent);
 	}
 
-	public virtual SshAgentServer CreateServer(ConnectionService service) {
+	public virtual ISshAgentServer CreateServer(IConnectionService service) {
 		return null;
 	}
 }

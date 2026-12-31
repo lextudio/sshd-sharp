@@ -20,16 +20,18 @@ namespace SshdSharp.Client.Subsystem;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
+using IClientChannel = SshdSharp.Client.Channel.IClientChannel;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
-public abstract class AbstractSubsystemClient : AbstractLoggingBean, SubsystemClient {
+public abstract class AbstractSubsystemClient : AbstractLoggingBean, ISubsystemClient {
 	protected internal AbstractSubsystemClient() {
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[name=" + Name + ", session=" + ((SubsystemClient)this).Session + "]";
+		return this.GetType().GetSimpleName() + "[name=" + Name + ", session=" + ((ISubsystemClient)this).Session + "]";
 	}
 
-	public abstract global::SshdSharp.Client.Session.ClientSession ClientSession { get; }
+	public abstract IClientSession ClientSession { get; }
 
 	public abstract string Name { get; }
 
@@ -37,5 +39,5 @@ public abstract class AbstractSubsystemClient : AbstractLoggingBean, SubsystemCl
 
 	public abstract bool IsOpen();
 
-	public abstract global::SshdSharp.Client.Channel.ClientChannel ClientChannel { get; }
+	public abstract IClientChannel ClientChannel { get; }
 }

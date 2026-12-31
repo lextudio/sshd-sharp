@@ -19,32 +19,32 @@
 namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientHolder = SshdSharp.Sftp.Client.ISftpClientHolder;
 
-public class StfpIterableDirHandle : SftpClientHolder, Iterable<SftpClient.DirEntry> {
-	private readonly SftpClient client;
+public class StfpIterableDirHandle : ISftpClientHolder, Iterable<ISftpClient.DirEntry> {
+	private readonly ISftpClient client;
 
-	private readonly SftpClient.Handle handle;
+	private readonly ISftpClient.Handle handle;
 
-	/// <param name="client">The <see cref="SftpClient"/> to use for iteration</param>
-	/// <param name="handle">The remote directory <see cref="SftpClient.Handle"/></param>
-	public StfpIterableDirHandle(SftpClient client, SftpClient.Handle handle) {
-		this.client = Objects.RequireNonNull<SftpClient>(client, "No client instance");
+	/// <param name="client">The <see cref="ISftpClient"/> to use for iteration</param>
+	/// <param name="handle">The remote directory <see cref="ISftpClient.Handle"/></param>
+	public StfpIterableDirHandle(ISftpClient client, ISftpClient.Handle handle) {
+		this.client = Objects.RequireNonNull<ISftpClient>(client, "No client instance");
 		this.handle = handle;
 	}
 
-	public SftpClient Client => client;
+	public ISftpClient Client => client;
 
-	/// <summary>The remote directory <see cref="SftpClient.Handle"/></summary>
-	/// <value>The remote directory <see cref="SftpClient.Handle"/></value>
-	public SftpClient.Handle Handle => handle;
+	/// <summary>The remote directory <see cref="ISftpClient.Handle"/></summary>
+	/// <value>The remote directory <see cref="ISftpClient.Handle"/></value>
+	public ISftpClient.Handle Handle => handle;
 
 	public virtual SftpDirEntryIterator Iterator() {
 		return new SftpDirEntryIterator(Client, Handle);
 	}
 
-	global::Sharpen.Iterator<SftpClient.DirEntry> Iterable<SftpClient.DirEntry>.Iterator() {
+	global::Sharpen.Iterator<ISftpClient.DirEntry> Iterable<ISftpClient.DirEntry>.Iterator() {
 		return Iterator();
 	}
 }

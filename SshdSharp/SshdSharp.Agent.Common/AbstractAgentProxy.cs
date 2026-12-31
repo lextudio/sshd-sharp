@@ -24,23 +24,23 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferException = SshdSharp.Common.Util.Buffer.BufferException;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IExecutorServiceCarrier = SshdSharp.Common.Util.Threads.IExecutorServiceCarrier;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentConstants = SshdSharp.Agent.SshAgentConstants;
 using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshException = SshdSharp.Common.SshException;
 
-public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, ExecutorServiceCarrier {
-	private CloseableExecutorService executor;
+public abstract class AbstractAgentProxy : AbstractLoggingBean, ISshAgent, IExecutorServiceCarrier {
+	private ICloseableExecutorService executor;
 
 	private string channelType = CoreModuleProperties.AgentForwardingTypeOpenssh;
 
-	protected internal AbstractAgentProxy(CloseableExecutorService executorService) {
+	protected internal AbstractAgentProxy(ICloseableExecutorService executorService) {
 		executor = executorService;
 	}
 
@@ -53,7 +53,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		}
 	}
 
-	public virtual CloseableExecutorService ExecutorService => executor;
+	public virtual ICloseableExecutorService ExecutorService => executor;
 
 	public virtual Iterable<Map.Entry<PublicKey, string>> GetIdentities() {
 		int cmd = (sbyte)SshAgentConstants.Ssh2AgentcRequestIdentities;
@@ -100,7 +100,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		return keys;
 	}
 
-	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algo, byte[] data) {
+	public virtual Map.Entry<string, byte[]> Sign(ISessionContext session, PublicKey key, string algo, byte[] data) {
 		int cmd = (sbyte)SshAgentConstants.Ssh2AgentcSignRequest;
 		int okcmd = (sbyte)SshAgentConstants.Ssh2AgentSignResponse;
 		if (CoreModuleProperties.AgentForwardingTypeIetf.Equals(channelType)) {
@@ -156,7 +156,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		else {
 			Buffer buf = new ByteArrayBuffer(signature);
 			string algorithm = buf.GetString();
-			if (key is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>) {
+			if (key is global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>) {
 				signature = GetSecurityKeySignature(buf);
 			}
 			else {
@@ -241,7 +241,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	}
 
 	public virtual void Close() {
-		CloseableExecutorService service = ExecutorService;
+		ICloseableExecutorService service = ExecutorService;
 		if ((service != null) && (!service.IsShutdown())) {
 			Collection<object> runners = Collections.ListOf<object>(service.ShutdownNow());
 			if (log.IsDebugEnabled()) {

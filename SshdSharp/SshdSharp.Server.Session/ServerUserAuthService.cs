@@ -24,35 +24,37 @@ using AsyncAuthException = SshdSharp.Server.Auth.AsyncAuthException;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IServerFactoryManager = SshdSharp.Server.IServerFactoryManager;
+using IService = SshdSharp.Common.IService;
+using IServiceFactory = SshdSharp.Common.IServiceFactory;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionDisconnectHandler = SshdSharp.Common.Session.ISessionDisconnectHandler;
+using IUserAuth = SshdSharp.Server.Auth.IUserAuth;
+using IUserAuthFactory = SshdSharp.Server.Auth.IUserAuthFactory;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KeyRandomArt = SshdSharp.Common.Config.Keys.KeyRandomArt;
-using NamedResource = SshdSharp.Common.NamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
-using Service = SshdSharp.Common.Service;
-using ServiceFactory = SshdSharp.Common.ServiceFactory;
-using SessionDisconnectHandler = SshdSharp.Common.Session.SessionDisconnectHandler;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using UserAuth = SshdSharp.Server.Auth.UserAuth;
-using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
 using UserAuthKeyboardInteractive = SshdSharp.Client.Auth.Keyboard.UserAuthKeyboardInteractive;
 using UserAuthNoneFactory = SshdSharp.Server.Auth.UserAuthNoneFactory;
 using UserAuthPassword = SshdSharp.Client.Auth.Password.UserAuthPassword;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using WelcomeBannerPhase = SshdSharp.Server.Auth.WelcomeBannerPhase;
 
-public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHolder {
+public class ServerUserAuthService : AbstractCloseable, IService, IServerSessionHolder {
 	private readonly AtomicBoolean welcomeSent = new AtomicBoolean(false);
 
 	private readonly Map<string, object> properties = new ConcurrentHashMap<string, object>();
 
-	private readonly global::SshdSharp.Server.Session.ServerSession serverSession;
+	private readonly IServerSession serverSession;
 
 	private readonly WelcomeBannerPhase welcomePhase;
 
-	private List<UserAuthFactory> userAuthFactories;
+	private List<IUserAuthFactory> userAuthFactories;
 
 	private List<List<string>> authMethods;
 
@@ -62,7 +64,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 
 	private string authService;
 
-	private UserAuth currentAuth;
+	private IUserAuth currentAuth;
 
 	private AsyncAuthException pendingAuth;
 
@@ -70,21 +72,21 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 
 	private int nbAuthRequests;
 
-	public ServerUserAuthService(global::SshdSharp.Common.Session.Session s) {
+	public ServerUserAuthService(ISession s) {
 		bool debugEnabled = log.IsDebugEnabled();
-		serverSession = ValidateUtils.CheckInstanceOf<global::SshdSharp.Server.Session.ServerSession>(s, typeof(global::SshdSharp.Server.Session.ServerSession), "Server side service used on client side: %s", s);
+		serverSession = ValidateUtils.CheckInstanceOf<IServerSession>(s, typeof(IServerSession), "Server side service used on client side: %s", s);
 		if (s.IsAuthenticated) {
 			throw new SshException("Session already authenticated");
 		}
 		welcomePhase = CoreModuleProperties.WelcomeBannerPhase.GetRequired(this);
 		maxAuthRequests = CoreModuleProperties.MaxAuthRequests.GetRequired(this).Value;
-		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(serverSession.UserAuthFactories, "No user auth factories for %s", s);
-		userAuthFactories = new ArrayList<UserAuthFactory>(factories);
+		List<IUserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<IUserAuthFactory, List<IUserAuthFactory>>(serverSession.UserAuthFactories, "No user auth factories for %s", s);
+		userAuthFactories = new ArrayList<IUserAuthFactory>(factories);
 		// Get authentication methods
 		authMethods = new ArrayList<List<string>>();
 		string mths = CoreModuleProperties.AuthMethods.GetOrNull(this);
 		if (GenericUtils.IsEmpty(Strings.Chars(mths))) {
-			foreach (UserAuthFactory uaf in factories) {
+			foreach (IUserAuthFactory uaf in factories) {
 				authMethods.Add(new ArrayList<string>(Collections.SingletonList<string>(uaf.Name)));
 			}
 		}
@@ -99,14 +101,14 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		// Verify all required methods are supported
 		foreach (List<string> l in authMethods) {
 			foreach (string m in l) {
-				UserAuthFactory factory = NamedResource.FindByName<UserAuthFactory>(m, Strings.CASE_INSENSITIVE_ORDER, userAuthFactories);
+				IUserAuthFactory factory = INamedResource.FindByName<IUserAuthFactory>(m, Strings.CASE_INSENSITIVE_ORDER, userAuthFactories);
 				if (factory == null) {
 					throw new SshException("Configured method is not supported: " + m);
 				}
 			}
 		}
 		if (debugEnabled) {
-			log.Debug("ServerUserAuthService({}) authorized authentication methods: {}", s, NamedResource.GetNames<UserAuthFactory>(userAuthFactories));
+			log.Debug("ServerUserAuthService({}) authorized authentication methods: {}", s, INamedResource.GetNames<IUserAuthFactory>(userAuthFactories));
 		}
 		s.ResetAuthTimeout();
 	}
@@ -117,15 +119,15 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		// do nothing
 	}
 
-	public virtual global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
+	public virtual IServerSession Session => ServerSession;
 
-	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => serverSession;
+	public virtual IServerSession ServerSession => serverSession;
 
 	public virtual Map<string, object> Properties => properties;
 
 	public virtual void Process(int cmd, Buffer buffer) {
 		lock (this) {
-			global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+			IServerSession session = ServerSession;
 			if (cmd < (sbyte)SshConstants.SshMsgUserauthRequest || cmd >= (sbyte)SshConstants.SshMsgGlobalRequest) {
 				log.Error("process({}) received non-authentication command {}", session, SshConstants.GetCommandMessageName(cmd));
 				throw new SshException(SshConstants.Ssh2DisconnectProtocolError, "Received non-authentication message in authentication service");
@@ -181,7 +183,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		}
 	}
 
-	protected internal virtual bool HandleUserAuthRequestMessage(global::SshdSharp.Server.Session.ServerSession session, Buffer buffer, AtomicReference<bool?> authHolder) {
+	protected internal virtual bool HandleUserAuthRequestMessage(IServerSession session, Buffer buffer, AtomicReference<bool?> authHolder) {
 		bool debugEnabled = log.IsDebugEnabled();
 		/*
 		 * According to RFC4252 section 5.1:
@@ -226,8 +228,8 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			string currentService = Session.CurrentServiceName;
 			bool wrongService = currentService == null || currentService.Equals(service_1);
 			if (!wrongService) {
-				global::SshdSharp.Common.FactoryManager manager = FactoryManager;
-				ServiceFactory serviceFactory = NamedResource.FindByName<ServiceFactory>(service_1, new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToOrdinal(a1_)), manager.ServiceFactories);
+				IFactoryManager manager = FactoryManager;
+				IServiceFactory serviceFactory = INamedResource.FindByName<IServiceFactory>(service_1, new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToOrdinal(a1_)), manager.ServiceFactories);
 				wrongService = serviceFactory == null;
 			}
 			if (wrongService) {
@@ -268,14 +270,14 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		if (debugEnabled) {
 			log.Debug("handleUserAuthRequestMessage({}) Authenticating user '{}' with service '{}' and method '{}' (attempt {} / {})", session, username_1, service_1, method_1, nbAuthRequests, maxAuthRequests);
 		}
-		UserAuthFactory factory = NamedResource.FindByName<UserAuthFactory>(method_1, Strings.CASE_INSENSITIVE_ORDER, userAuthFactories);
+		IUserAuthFactory factory = INamedResource.FindByName<IUserAuthFactory>(method_1, Strings.CASE_INSENSITIVE_ORDER, userAuthFactories);
 		if (factory == null) {
 			if (debugEnabled) {
 				log.Debug("handleUserAuthRequestMessage({}) no authentication factory for method={}", session, method_1);
 			}
 			return true;
 		}
-		currentAuth = ValidateUtils.CheckNotNull<UserAuth>(factory.CreateUserAuth(session), "No authenticator created for method=%s", method_1);
+		currentAuth = ValidateUtils.CheckNotNull<IUserAuth>(factory.CreateUserAuth(session), "No authenticator created for method=%s", method_1);
 		try {
 			bool? authed = currentAuth.Auth(session, username_1, service_1, buffer);
 			authHolder.Set(authed);
@@ -294,10 +296,10 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		return true;
 	}
 
-	private bool Disconnect(global::SshdSharp.Server.Session.ServerSession session, int reason, string message, string username, string service, string method) {
+	private bool Disconnect(IServerSession session, int reason, string message, string username, string service, string method) {
 		bool disconnectSession = true;
 		try {
-			SessionDisconnectHandler handler = session.SessionDisconnectHandler;
+			ISessionDisconnectHandler handler = session.SessionDisconnectHandler;
 			if (handler != null) {
 				if (reason == SshConstants.Ssh2DisconnectNoMoreAuthMethodsAvailable) {
 					disconnectSession = !handler.HandleAuthCountDisconnectReason(session, this, service, method, username, nbAuthRequests, maxAuthRequests);
@@ -320,7 +322,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	}
 
 	private void AddAsyncAuthListener(AsyncAuthException async, int cmd, Buffer buffer) {
-		UserAuth auth = currentAuth;
+		IUserAuth auth = currentAuth;
 		pendingAuth = async;
 		async.AddListener(new ConsumerLambda<bool?>((authenticated) => {
 			lock (this) {
@@ -328,7 +330,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 					return;
 				}
 				pendingAuth = null;
-				global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+				IServerSession session = ServerSession;
 				if (currentAuth != auth || IsClosing || session.IsClosing || session.IsAuthenticated) {
 					return;
 				}
@@ -348,7 +350,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 				}
 			}
 			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-				global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+				IServerSession session = ServerSession;
 				Warn("asyncAuth({}) Error ({}) performing async authentication via cmd={}: {}", session, e.GetType().GetSimpleName(), cmd, e.Message, e);
 			}
 		}
@@ -362,8 +364,8 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	}
 
 	protected internal virtual void HandleAuthenticationSuccess(int cmd, Buffer buffer) {
-		string username = Objects.RequireNonNull<UserAuth>(currentAuth, "No current auth").Username;
-		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+		string username = Objects.RequireNonNull<IUserAuth>(currentAuth, "No current auth").Username;
+		IServerSession session = ServerSession;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
 			log.Debug("handleAuthenticationSuccess({}@{}) {}", username, session, SshConstants.GetCommandMessageName(cmd));
@@ -382,7 +384,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 				if (currentSessionCount >= maxSessionCount.Value) {
 					bool disconnectSession = true;
 					try {
-						SessionDisconnectHandler handler = session.SessionDisconnectHandler;
+						ISessionDisconnectHandler handler = session.SessionDisconnectHandler;
 						disconnectSession = (handler == null) || (!handler.HandleSessionsCountDisconnectReason(session, this, username, currentSessionCount, maxSessionCount.Value));
 					}
 					catch (System.IO.IOException e) {
@@ -425,7 +427,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	}
 
 	protected internal virtual void HandleAuthenticationFailure(int cmd, Buffer buffer) {
-		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+		IServerSession session = ServerSession;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (WelcomeBannerPhase.FirstFailure.Equals(WelcomePhase)) {
 			SendWelcomeBanner(session);
@@ -466,10 +468,10 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	}
 
 	/// <summary>Sends the welcome banner (if any configured) and if not already invoked</summary>
-	/// <param name="session">The <see cref="global::SshdSharp.Server.Session.ServerSession"/> to send the welcome banner to</param>
-	/// <returns>The sent welcome banner <see cref="IoWriteFuture"/> - <c>null</c> if none sent</returns>
+	/// <param name="session">The <see cref="IServerSession"/> to send the welcome banner to</param>
+	/// <returns>The sent welcome banner <see cref="IIoWriteFuture"/> - <c>null</c> if none sent</returns>
 	/// <exception cref="System.IO.IOException">If failed to send the banner</exception>
-	public virtual IoWriteFuture SendWelcomeBanner(global::SshdSharp.Server.Session.ServerSession session) {
+	public virtual IIoWriteFuture SendWelcomeBanner(IServerSession session) {
 		if (welcomeSent.GetAndSet(true)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("sendWelcomeBanner({}) already sent", session);
@@ -490,7 +492,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		return session.WritePacket(buffer);
 	}
 
-	protected internal virtual string ResolveWelcomeBanner(global::SshdSharp.Server.Session.ServerSession session) {
+	protected internal virtual string ResolveWelcomeBanner(IServerSession session) {
 		object bannerValue = CoreModuleProperties.WelcomeBanner.GetOrNull(this);
 		if (bannerValue == null) {
 			return null;
@@ -548,7 +550,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		return bannerValue.ToString();
 	}
 
-	protected internal virtual string LoadWelcomeBanner(global::SshdSharp.Server.Session.ServerSession session, URL url, Charset cs) {
+	protected internal virtual string LoadWelcomeBanner(IServerSession session, URL url, Charset cs) {
 		using (InputStream stream = url.OpenStream())
 		{
 			byte[] bytes = IoUtils.ToByteArray(stream);
@@ -556,7 +558,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		}
 	}
 
-	public virtual ServerFactoryManager FactoryManager => serverSession.FactoryManager;
+	public virtual IServerFactoryManager FactoryManager => serverSession.FactoryManager;
 
-	global::SshdSharp.Common.Session.Session global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>.Session => Session;
+	ISession global::SshdSharp.Common.Session.ISessionHolder<ISession>.Session => Session;
 }

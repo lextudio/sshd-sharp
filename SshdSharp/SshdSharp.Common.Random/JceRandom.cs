@@ -64,7 +64,7 @@ public class JceRandom : AbstractRandom {
 		}
 	}
 
-	public override int DoRandom(int n) {
+	public override int Random(int n) {
 		lock (this) {
 			return random.NextInt(n);
 		}

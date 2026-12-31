@@ -20,23 +20,23 @@ namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
 
-public abstract class IoBaseCloseable : AbstractLoggingBean, Closeable {
+public abstract class IoBaseCloseable : AbstractLoggingBean, ICloseable {
 	protected internal IoBaseCloseable() : this("") {
 	}
 
 	protected internal IoBaseCloseable(string discriminator) : base(discriminator) {
 	}
 
-	public abstract void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> a0);
+	public abstract void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> a0);
 
-	public abstract CloseFuture Close(bool a0);
+	public abstract ICloseFuture Close(bool a0);
 
 	public abstract bool IsClosed { get; }
 
 	public abstract bool IsClosing { get; }
 
-	public abstract void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> a0);
+	public abstract void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> a0);
 }

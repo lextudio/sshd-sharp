@@ -20,33 +20,33 @@ namespace SshdSharp.Agent.Common;
 
 using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
-using Closeable = SshdSharp.Common.Closeable;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using Session = SshdSharp.Common.Session.Session;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
-using SshAgentServer = SshdSharp.Agent.SshAgentServer;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
+using ISshAgentServer = SshdSharp.Agent.ISshAgentServer;
 using SshException = SshdSharp.Common.SshException;
 
-public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport, Closeable {
-	private readonly ConnectionService serviceInstance;
+public class DefaultAgentForwardSupport : AbstractCloseable, IAgentForwardSupport, ICloseable {
+	private readonly IConnectionService serviceInstance;
 
-	private readonly AtomicReference<SshAgentServer> agentServerHolder = new AtomicReference<SshAgentServer>();
+	private readonly AtomicReference<ISshAgentServer> agentServerHolder = new AtomicReference<ISshAgentServer>();
 
-	public DefaultAgentForwardSupport(ConnectionService service) {
-		serviceInstance = Objects.RequireNonNull<ConnectionService>(service, "No connection service");
+	public DefaultAgentForwardSupport(IConnectionService service) {
+		serviceInstance = Objects.RequireNonNull<IConnectionService>(service, "No connection service");
 	}
 
 	public virtual string Initialize() {
-		Session session = serviceInstance.Session;
+		ISession session = serviceInstance.Session;
 		try {
-			SshAgentServer agentServer;
+			ISshAgentServer agentServer;
 			lock (agentServerHolder) {
 				agentServer = agentServerHolder.Get();
 				if (agentServer != null) {
 					return agentServer.Id;
 				}
-				agentServer = Objects.RequireNonNull<SshAgentServer>(CreateSshAgentServer(serviceInstance, session), "No agent server created");
+				agentServer = Objects.RequireNonNull<ISshAgentServer>(CreateSshAgentServer(serviceInstance, session), "No agent server created");
 				agentServerHolder.Set(agentServer);
 			}
 			string agentId = agentServer.Id;
@@ -66,14 +66,14 @@ public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport
 		}
 	}
 
-	protected internal virtual SshAgentServer CreateSshAgentServer(ConnectionService service, Session session) {
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No session factory manager");
-		SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.AgentFactory, "No agent factory");
+	protected internal virtual ISshAgentServer CreateSshAgentServer(IConnectionService service, ISession session) {
+		IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No session factory manager");
+		ISshAgentFactory factory = Objects.RequireNonNull<ISshAgentFactory>(manager.AgentFactory, "No agent factory");
 		return factory.CreateServer(service);
 	}
 
 	public virtual void Close() {
-		SshAgentServer agentServer = agentServerHolder.GetAndSet(null);
+		ISshAgentServer agentServer = agentServerHolder.GetAndSet(null);
 		if (agentServer != null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("close({}) closing server={}", serviceInstance.Session, agentServer);

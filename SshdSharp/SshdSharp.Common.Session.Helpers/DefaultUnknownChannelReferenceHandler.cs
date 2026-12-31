@@ -21,22 +21,22 @@ namespace SshdSharp.Common.Session.Helpers;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using Session = SshdSharp.Common.Session.Session;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using IUnknownChannelReferenceHandler = SshdSharp.Common.Session.IUnknownChannelReferenceHandler;
 using SshConstants = SshdSharp.Common.SshConstants;
-using UnknownChannelReferenceHandler = SshdSharp.Common.Session.UnknownChannelReferenceHandler;
 
-public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, UnknownChannelReferenceHandler {
+public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, IUnknownChannelReferenceHandler {
 	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultUnknownChannelReferenceHandler Instance = new DefaultUnknownChannelReferenceHandler();
 
 	public DefaultUnknownChannelReferenceHandler() {
 	}
 
-	public virtual Channel HandleUnknownChannelCommand(ConnectionService service, byte cmd, long channelId, Buffer buffer) {
-		Session session = service.Session;
+	public virtual IChannel HandleUnknownChannelCommand(IConnectionService service, byte cmd, long channelId, Buffer buffer) {
+		ISession session = service.Session;
 		// Use DEBUG level to avoid log overflow due to invalid messages flood
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
@@ -78,8 +78,8 @@ public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, Unknow
 		return null;
 	}
 
-	protected internal virtual IoWriteFuture SendFailureResponse(ConnectionService service, byte cmd, long channelId) {
-		Session session = service.Session;
+	protected internal virtual IIoWriteFuture SendFailureResponse(IConnectionService service, byte cmd, long channelId) {
+		ISession session = service.Session;
 		// Use DEBUG level to avoid log overflow due to invalid messages flood
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendFailureResponse({}) send SSH_MSG_CHANNEL_FAILURE for {} command on unknown channel: {}", session, SshConstants.GetCommandMessageName((sbyte)cmd), channelId);

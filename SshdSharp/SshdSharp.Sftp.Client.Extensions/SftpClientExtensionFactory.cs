@@ -19,16 +19,17 @@
 namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using ParserUtils = SshdSharp.Sftp.Common.Extensions.ParserUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-public interface SftpClientExtensionFactory : NamedResource {
-	SftpClientExtension Create(SftpClient client, RawSftpClient raw) {
+[Sharpen.JavaName("SftpClientExtensionFactory")]
+public interface ISftpClientExtensionFactory : INamedResource {
+	ISftpClientExtension Create(ISftpClient client, IRawSftpClient raw) {
 		Map<string, byte[]> extensions = client.ServerExtensions;
 		return Create(client, raw, extensions, ParserUtils.Parse(extensions));
 	}
 
-	SftpClientExtension Create(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions, Map<string, object> parsed);
+	ISftpClientExtension Create(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions, Map<string, object> parsed);
 }

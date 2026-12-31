@@ -20,19 +20,20 @@ namespace SshdSharp.Common.Io.Nio2;
 
 using Sharpen;
 using AbstractIoServiceFactory = SshdSharp.Common.Io.AbstractIoServiceFactory;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
-using IoConnector = SshdSharp.Common.Io.IoConnector;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoAcceptor = SshdSharp.Common.Io.IIoAcceptor;
+using IIoConnector = SshdSharp.Common.Io.IIoConnector;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
 public class Nio2ServiceFactory : AbstractIoServiceFactory {
 	private readonly AsynchronousChannelGroup group;
 
-	private readonly CloseableExecutorService resuming;
+	private readonly ICloseableExecutorService resuming;
 
-	public Nio2ServiceFactory(global::SshdSharp.Common.FactoryManager factoryManager, CloseableExecutorService service, CloseableExecutorService resumeTasks) : base(factoryManager, ThreadUtils.NewFixedThreadPoolIf(service, factoryManager.ToString() + "-nio2", AbstractIoServiceFactory.GetNioWorkers(factoryManager))) {
+	public Nio2ServiceFactory(IFactoryManager factoryManager, ICloseableExecutorService service, ICloseableExecutorService resumeTasks) : base(factoryManager, ThreadUtils.NewFixedThreadPoolIf(service, factoryManager.ToString() + "-nio2", AbstractIoServiceFactory.GetNioWorkers(factoryManager))) {
 		try {
 			group = AsynchronousChannelGroup.WithThreadPool(ThreadUtils.NoClose(ExecutorService));
 			resuming = ThreadUtils.NewFixedThreadPoolIf(resumeTasks, factoryManager.ToString() + "-nio2-resume", AbstractIoServiceFactory.GetNioWorkers(factoryManager));
@@ -43,15 +44,15 @@ public class Nio2ServiceFactory : AbstractIoServiceFactory {
 		}
 	}
 
-	public override IoConnector CreateConnector(IoHandler handler) {
+	public override IIoConnector CreateConnector(IIoHandler handler) {
 		return AutowireCreatedService<Nio2Connector>(new Nio2Connector(this, FactoryManager, handler, group, resuming));
 	}
 
-	public override IoAcceptor CreateAcceptor(IoHandler handler) {
+	public override IIoAcceptor CreateAcceptor(IIoHandler handler) {
 		return AutowireCreatedService<Nio2Acceptor>(new Nio2Acceptor(this, FactoryManager, handler, group, resuming));
 	}
 
-	public virtual Nio2Session CreateSession(Nio2Service service, IoHandler handler, AsynchronousSocketChannel socket, SocketAddress address) {
+	public virtual Nio2Session CreateSession(Nio2Service service, IIoHandler handler, AsynchronousSocketChannel socket, SocketAddress address) {
 		return new Nio2Session(service, FactoryManager, handler, socket, address);
 	}
 

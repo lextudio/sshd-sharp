@@ -20,6 +20,7 @@ namespace SshdSharp.Server.Session;
 
 using Sharpen;
 
-public interface ServerProxyAcceptorHolder {
-	global::SshdSharp.Server.Session.ServerProxyAcceptor ServerProxyAcceptor { get; set; }
+[Sharpen.JavaName("ServerProxyAcceptorHolder")]
+public interface IServerProxyAcceptorHolder {
+	IServerProxyAcceptor ServerProxyAcceptor { get; set; }
 }

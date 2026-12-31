@@ -19,42 +19,44 @@
 namespace SshdSharp.Client.Channel;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
-using IoInputStream = SshdSharp.Common.Io.IoInputStream;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
+using IIoInputStream = SshdSharp.Common.Io.IIoInputStream;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using SshConstants = SshdSharp.Common.SshConstants;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 
 /// <summary>
 /// A client channel used to communicate with the SSH server. Client channels can be shells, simple commands or
 /// subsystems. Note: client channels may be associated with a server session if they are opened by the
 /// server - e.g., for agent proxy, port forwarding, etc..
 /// </summary>
-public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder {
-	global::SshdSharp.Client.Session.ClientSession ClientSession => (global::SshdSharp.Client.Session.ClientSession)Session;
+[Sharpen.JavaName("ClientChannel")]
+public interface IClientChannel : IChannel, IStreamingChannel, IClientSessionHolder {
+	IClientSession ClientSession => (IClientSession)Session;
 
 	/// <summary>The type of channel reported when it was created</summary>
 	/// <value>The type of channel reported when it was created</value>
 	string ChannelType { get; }
 
-	IoOutputStream AsyncIn { get; }
+	IIoOutputStream AsyncIn { get; }
 
-	IoInputStream AsyncOut { get; }
+	IIoInputStream AsyncOut { get; }
 
-	IoInputStream AsyncErr { get; }
+	IIoInputStream AsyncErr { get; }
 
 	/// <summary>
 	/// Obtains an <c>OutputStream</c> to send data directly to the remote end of the channel. This can be used instead
-	/// of using <see cref="ClientChannel.SetIn"/> method and having the channel polling for data in that stream.
+	/// of using <see cref="IClientChannel.SetIn"/> method and having the channel polling for data in that stream.
 	/// </summary>
 	/// <value>
 	/// an <c>OutputStream</c> for sending data, or <c>null</c> if an input stream was set via
-	///         <see cref="ClientChannel.SetIn"/>
+	///         <see cref="IClientChannel.SetIn"/>
 	/// </value>
-	/// <seealso cref="ClientChannel.SetIn"/>
+	/// <seealso cref="IClientChannel.SetIn"/>
 	/// <remarks>
 	/// <para>
 	/// When the channel closes, it will <c>close</c> the returned stream.
@@ -67,16 +69,16 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 
 	/// <summary>
 	/// Obtains an <c>InputStream</c> to read received <see cref="SshConstants.SshMsgChannelData"/> data directly from the
-	/// channel. This is an alternative to <see cref="ClientChannel.SetOut"/>. If the error stream is redirected to the output
-	/// stream via <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, this stream will also receive
+	/// channel. This is an alternative to <see cref="IClientChannel.SetOut"/>. If the error stream is redirected to the output
+	/// stream via <see cref="IClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, this stream will also receive
 	/// <see cref="SshConstants.SshMsgChannelExtendedData"/> data.
 	/// </summary>
 	/// <value>
 	/// an <c>InputStream</c> for reading received data, or <c>null</c> if an output stream was set via
-	///         <see cref="ClientChannel.SetOut"/>
+	///         <see cref="IClientChannel.SetOut"/>
 	/// </value>
-	/// <seealso cref="ClientChannel.SetOut"/>
-	/// <seealso cref="ClientChannel.SetRedirectErrorStream"/>
+	/// <seealso cref="IClientChannel.SetOut"/>
+	/// <seealso cref="IClientChannel.SetRedirectErrorStream"/>
 	/// <remarks>
 	/// <para>
 	/// When the channel closes, it will not close the returned stream. It is the caller's responsibility to
@@ -97,16 +99,16 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 
 	/// <summary>
 	/// Obtains an <c>InputStream</c> to read received <see cref="SshConstants.SshMsgChannelExtendedData"/> data directly
-	/// from the channel. This is an alternative to <see cref="ClientChannel.SetErr"/>. If the error stream is redirected to
-	/// the output stream via <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, the returned stream
+	/// from the channel. This is an alternative to <see cref="IClientChannel.SetErr"/>. If the error stream is redirected to
+	/// the output stream via <see cref="IClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, the returned stream
 	/// will not receive any data and be always at EOF.
 	/// </summary>
 	/// <value>
 	/// an <c>InputStream</c> for reading received data, or <c>null</c> if an output stream was set via
-	///         <see cref="ClientChannel.SetErr"/>
+	///         <see cref="IClientChannel.SetErr"/>
 	/// </value>
-	/// <seealso cref="ClientChannel.SetErr"/>
-	/// <seealso cref="ClientChannel.SetRedirectErrorStream"/>
+	/// <seealso cref="IClientChannel.SetErr"/>
+	/// <seealso cref="IClientChannel.SetRedirectErrorStream"/>
 	/// <remarks>
 	/// <para>
 	/// When the channel closes, it will not close the returned stream. It is the caller's responsibility to
@@ -130,10 +132,10 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	/// Sets an <c>InputStream</c> that will be read by this channel and forwarded to the remote channel. Note that
 	/// using such a stream will create an additional thread for pumping the stream which will only be able to end when
 	/// that stream is actually closed or EOF on the stream is reached. It is recommended to use the
-	/// <see cref="ClientChannel.InvertedIn"/> method instead and write data directly.
+	/// <see cref="IClientChannel.InvertedIn"/> method instead and write data directly.
 	/// </summary>
 	/// <param name="in">an <c>InputStream</c> to be polled and forwarded</param>
-	/// <seealso cref="ClientChannel.InvertedIn"/>
+	/// <seealso cref="IClientChannel.InvertedIn"/>
 	/// <remarks>
 	/// The stream must be set before the channel is opened. When the channel closes, it will <c>close</c> the given stream. If the stream should not be closed (for instance, if it is <c>System.in</c>), wrap it in an <see cref="NoCloseInputStream">NoCloseInputStream</see>.
 	/// </remarks>
@@ -142,19 +144,19 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	/// <summary>
 	/// Sets an output stream for the channel to write received <see cref="SshConstants.SshMsgChannelData"/> data to. For
 	/// remote command execution, this is typically the remote command's <c>stdout</c>. If the error stream is
-	/// redirected to the output stream via <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, this
+	/// redirected to the output stream via <see cref="IClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, this
 	/// stream will also receive <see cref="SshConstants.SshMsgChannelExtendedData"/> data.
 	/// </summary>
 	/// <param name="out">the <c>OutputStream</c></param>
-	/// <seealso cref="ClientChannel.InvertedOut"/>
-	/// <seealso cref="ClientChannel.SetRedirectErrorStream"/>
+	/// <seealso cref="IClientChannel.InvertedOut"/>
+	/// <seealso cref="IClientChannel.SetRedirectErrorStream"/>
 	/// <remarks>
 	/// <para>
 	/// The stream must be set before the channel is opened. When the channel closes, it will <c>close</c> the given stream.
 	/// </para>
 	/// <para>
 	/// If no stream is set by the time the channel is opened, the channel will internally forward data to a stream that
-	/// can be read via the <c>InputStream</c> obtained via <see cref="ClientChannel.InvertedOut"/>.
+	/// can be read via the <c>InputStream</c> obtained via <see cref="IClientChannel.InvertedOut"/>.
 	/// </para>
 	/// </remarks>
 	void SetOut(OutputStream @out);
@@ -164,32 +166,32 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	/// to. For remote command execution, this is typically the remote command's <c>stderr</c>.
 	/// </summary>
 	/// <param name="err">the <c>OutputStream</c></param>
-	/// <seealso cref="ClientChannel.InvertedErr"/>
-	/// <seealso cref="ClientChannel.SetRedirectErrorStream"/>
+	/// <seealso cref="IClientChannel.InvertedErr"/>
+	/// <seealso cref="IClientChannel.SetRedirectErrorStream"/>
 	/// <remarks>
 	/// <para>
 	/// The stream must be set before the channel is opened. When the channel closes, it will <c>close</c> the given stream.
 	/// </para>
 	/// <para>
 	/// If no stream is set by the time the channel is opened, the channel will internally forward data to a stream that
-	/// can be read via the <c>InputStream</c> obtained via <see cref="ClientChannel.InvertedErr"/>. (Or it might forward the data to
-	/// the output stream if <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see> is set.)
+	/// can be read via the <c>InputStream</c> obtained via <see cref="IClientChannel.InvertedErr"/>. (Or it might forward the data to
+	/// the output stream if <see cref="IClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see> is set.)
 	/// </para>
 	/// </remarks>
 	void SetErr(OutputStream err);
 
 	/// <summary>
 	/// Defines whether to redirect the error stream into the output stream; has no effect if
-	/// <see cref="ClientChannel.SetErr"/> has also been called by the time the channel is opened.
+	/// <see cref="IClientChannel.SetErr"/> has also been called by the time the channel is opened.
 	/// </summary>
 	/// <param name="redirectErrorStream">whether to redirect the error stream to the output stream.</param>
 	void SetRedirectErrorStream(bool redirectErrorStream);
 
-	OpenFuture Open();
+	IOpenFuture Open();
 
 	/// <summary>A snapshot of the current channel state</summary>
 	/// <value>A snapshot of the current channel state</value>
-	/// <seealso cref="ClientChannel.WaitFor"/>
+	/// <seealso cref="IClientChannel.WaitFor"/>
 	Set<ClientChannelEvent> ChannelState { get; }
 
 	/// <summary>Waits until any of the specified events in the mask is signaled</summary>
@@ -233,5 +235,5 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 		}
 	}
 
-	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
+	IClientSession IClientSessionHolder.ClientSession => ClientSession;
 }

@@ -20,13 +20,14 @@ namespace SshdSharp.Common.Util.Io.Resource;
 
 using Sharpen;
 
-public interface ResourceStreamProvider {
+[Sharpen.JavaName("ResourceStreamProvider")]
+public interface IResourceStreamProvider {
 	/// <returns>an <c>InputStream</c> for the resource's data</returns>
 	/// <exception cref="System.IO.IOException">If failed to open the stream</exception>
 	InputStream OpenInputStream();
 }
 
-public sealed class ResourceStreamProviderLambda(System.Func<InputStream> body) : ResourceStreamProvider {
+public sealed class ResourceStreamProviderLambda(System.Func<InputStream> body) : IResourceStreamProvider {
 	public InputStream OpenInputStream() {
 		return body();
 	}

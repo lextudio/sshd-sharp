@@ -22,6 +22,7 @@ using Sharpen;
 using AbstractUserAuth = SshdSharp.Server.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -35,8 +36,8 @@ public class UserAuthPassword : AbstractUserAuth {
 
 	public override bool? DoAuth(Buffer buffer, bool init) {
 		ValidateUtils.CheckTrue(init, "Instance not initialized");
-		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
-		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
+		IServerSession session = ServerSession;
+		if (!global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("doAuth({}) session is not secure", session);
 			}
@@ -54,15 +55,13 @@ public class UserAuthPassword : AbstractUserAuth {
 	}
 
 	/// <summary>
-	/// Invokes the configured <see cref="PasswordAuthenticator"/> and returns the result. If
+	/// Invokes the configured <see cref="IPasswordAuthenticator"/> and returns the result. If
 	/// <see cref="PasswordChangeRequiredException"/> thrown by the authenticator then
 	/// <see cref="UserAuthPassword.HandleServerPasswordChangeRequest"/>
 	/// is invoked
 	/// </summary>
 	/// <param name="buffer">The received <see cref="Buffer"/> to be re-used if need to send a password change request</param>
-	/// <param name="session">
-	/// The <see cref="global::SshdSharp.Server.Session.ServerSession"/> through which the request was received
-	/// </param>
+	/// <param name="session">The <see cref="IServerSession"/> through which the request was received</param>
 	/// <param name="username">The username</param>
 	/// <param name="password">The password</param>
 	/// <returns>
@@ -73,9 +72,9 @@ public class UserAuthPassword : AbstractUserAuth {
 	/// If internal error during authentication (exception for <see cref="PasswordChangeRequiredException"/>
 	///                   which is handled internally)
 	/// </exception>
-	protected internal virtual bool? CheckPassword(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string password) {
+	protected internal virtual bool? CheckPassword(Buffer buffer, IServerSession session, string username, string password) {
 		bool debugEnabled = log.IsDebugEnabled();
-		PasswordAuthenticator auth = session.PasswordAuthenticator;
+		IPasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (debugEnabled) {
 				log.Debug("checkPassword({}) no password authenticator", session);
@@ -109,7 +108,7 @@ public class UserAuthPassword : AbstractUserAuth {
 	/// <see cref="System.NotSupportedException"/> by default
 	/// </summary>
 	/// <param name="buffer">The <see cref="Buffer"/> to re-use in order to respond</param>
-	/// <param name="session">The associated <see cref="global::SshdSharp.Server.Session.ServerSession"/></param>
+	/// <param name="session">The associated <see cref="IServerSession"/></param>
 	/// <param name="username">The username</param>
 	/// <param name="oldPassword">The old password</param>
 	/// <param name="newPassword">The new password</param>
@@ -118,15 +117,15 @@ public class UserAuthPassword : AbstractUserAuth {
 	///                     i.e., handler has sent some extra query.
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to handle the request.</exception>
-	protected internal virtual bool? HandleClientPasswordChangeRequest(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string oldPassword, string newPassword) {
+	protected internal virtual bool? HandleClientPasswordChangeRequest(Buffer buffer, IServerSession session, string username, string oldPassword, string newPassword) {
 		bool debugEnabled = log.IsDebugEnabled();
-		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport(session)) {
+		if (!global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsDataIntegrityAuthenticationTransport(session)) {
 			if (debugEnabled) {
 				log.Debug("handleClientPasswordChangeRequest({}) session is not validated via MAC", session);
 			}
 			return false;
 		}
-		PasswordAuthenticator auth = session.PasswordAuthenticator;
+		IPasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (debugEnabled) {
 				log.Debug("handleClientPasswordChangeRequest({}) no password authenticator", session);
@@ -142,15 +141,13 @@ public class UserAuthPassword : AbstractUserAuth {
 	/// exception.
 	/// </summary>
 	/// <param name="buffer">The received <see cref="Buffer"/> to be re-used if need to send a password change request</param>
-	/// <param name="session">
-	/// The <see cref="global::SshdSharp.Server.Session.ServerSession"/> through which the request was received
-	/// </param>
+	/// <param name="session">The <see cref="IServerSession"/> through which the request was received</param>
 	/// <param name="username">The username</param>
 	/// <param name="password">The (rejected) password</param>
 	/// <param name="e">The original thrown exception</param>
 	/// <returns><c>null</c> by default to indicate incomplete authentication</returns>
 	/// <exception cref="System.Exception">If failed to dispatch the message</exception>
-	protected internal virtual bool? HandleServerPasswordChangeRequest(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string password, PasswordChangeRequiredException e) {
+	protected internal virtual bool? HandleServerPasswordChangeRequest(Buffer buffer, IServerSession session, string username, string password, PasswordChangeRequiredException e) {
 		string prompt = e.Prompt;
 		string lang = e.Language;
 		if (log.IsDebugEnabled()) {

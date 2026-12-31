@@ -19,16 +19,17 @@
 namespace SshdSharp.Client.Session.Forward;
 
 using Sharpen;
-using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
-using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.IConnectionEndpointsIndicator;
+using IPortForwardingManager = SshdSharp.Common.Forward.IPortForwardingManager;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-public class ExplicitPortForwardingTracker : PortForwardingTracker, ConnectionEndpointsIndicator {
+public class ExplicitPortForwardingTracker : PortForwardingTracker, IConnectionEndpointsIndicator {
 	private readonly bool localForwarding;
 
 	private readonly SshdSocketAddress remoteAddress;
 
-	public ExplicitPortForwardingTracker(global::SshdSharp.Client.Session.ClientSession session, bool localForwarding, SshdSocketAddress localAddress, SshdSocketAddress remoteAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
+	public ExplicitPortForwardingTracker(IClientSession session, bool localForwarding, SshdSocketAddress localAddress, SshdSocketAddress remoteAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
 		this.localForwarding = localForwarding;
 		this.remoteAddress = Objects.RequireNonNull<SshdSocketAddress>(remoteAddress, "No remote address specified");
 	}
@@ -39,7 +40,7 @@ public class ExplicitPortForwardingTracker : PortForwardingTracker, ConnectionEn
 
 	public override void Close() {
 		if (open.GetAndSet(false)) {
-			PortForwardingManager manager = ClientSession;
+			IPortForwardingManager manager = ClientSession;
 			if (IsLocalForwarding) {
 				manager.StopLocalPortForwarding(BoundAddress);
 			}
@@ -53,7 +54,7 @@ public class ExplicitPortForwardingTracker : PortForwardingTracker, ConnectionEn
 		return base.ToString() + "[localForwarding=" + Strings.Of(IsLocalForwarding) + ", remote=" + RemoteAddress + "]";
 	}
 
-	SocketAddress ConnectionEndpointsIndicator.LocalAddress => LocalAddress;
+	SocketAddress IConnectionEndpointsIndicator.LocalAddress => LocalAddress;
 
-	SocketAddress ConnectionEndpointsIndicator.RemoteAddress => RemoteAddress;
+	SocketAddress IConnectionEndpointsIndicator.RemoteAddress => RemoteAddress;
 }

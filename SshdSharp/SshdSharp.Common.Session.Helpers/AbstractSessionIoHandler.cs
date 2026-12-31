@@ -20,18 +20,18 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using Readable = SshdSharp.Common.Util.Readable;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>TODO Add javadoc</summary>
-public abstract class AbstractSessionIoHandler : AbstractLoggingBean, IoHandler {
+public abstract class AbstractSessionIoHandler : AbstractLoggingBean, IIoHandler {
 	protected internal AbstractSessionIoHandler() {
 	}
 
-	public virtual void SessionCreated(IoSession ioSession) {
+	public virtual void SessionCreated(IIoSession ioSession) {
 		AbstractSession sshSession = ValidateUtils.CheckNotNull<AbstractSession>(CreateSession(ioSession), "No session created for %s", ioSession);
 		// Now that the session was created, emit the "created" event and start it.
 		sshSession.SignalSessionCreated(ioSession);
@@ -46,12 +46,12 @@ public abstract class AbstractSessionIoHandler : AbstractLoggingBean, IoHandler 
 		sshSession.Start();
 	}
 
-	public virtual void SessionClosed(IoSession ioSession) {
+	public virtual void SessionClosed(IIoSession ioSession) {
 		AbstractSession session = AbstractSession.GetSession(ioSession);
 		session.Close(true);
 	}
 
-	public virtual void ExceptionCaught(IoSession ioSession, System.Exception cause) {
+	public virtual void ExceptionCaught(IIoSession ioSession, System.Exception cause) {
 		AbstractSession session = AbstractSession.GetSession(ioSession, true);
 		if (session != null) {
 			session.ExceptionCaught(cause);
@@ -61,7 +61,7 @@ public abstract class AbstractSessionIoHandler : AbstractLoggingBean, IoHandler 
 		}
 	}
 
-	public virtual void MessageReceived(IoSession ioSession, Readable message) {
+	public virtual void MessageReceived(IIoSession ioSession, IReadable message) {
 		AbstractSession session = AbstractSession.GetSession(ioSession);
 		try {
 			session.MessageReceived(message);
@@ -74,5 +74,5 @@ public abstract class AbstractSessionIoHandler : AbstractLoggingBean, IoHandler 
 		}
 	}
 
-	protected internal abstract AbstractSession CreateSession(IoSession ioSession);
+	protected internal abstract AbstractSession CreateSession(IIoSession ioSession);
 }

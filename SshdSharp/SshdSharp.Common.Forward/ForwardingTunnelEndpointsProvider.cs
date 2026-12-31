@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Forward;
 using Sharpen;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-public interface ForwardingTunnelEndpointsProvider {
+[Sharpen.JavaName("ForwardingTunnelEndpointsProvider")]
+public interface IForwardingTunnelEndpointsProvider {
 	SshdSocketAddress TunnelEntrance { get; }
 
 	SshdSocketAddress TunnelExit { get; }

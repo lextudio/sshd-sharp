@@ -20,10 +20,10 @@ namespace SshdSharp.Common.Signature;
 
 using Sharpen;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-public abstract class AbstractSecurityKeySignature : Signature {
+public abstract class AbstractSecurityKeySignature : ISignature {
 	[Sharpen.JavaName("FLAG_USER_PRESENCE")] private const int FlagUserPresence = 1 << 0;
 
 	[Sharpen.JavaName("FLAG_VERIFIED")] private const int FlagVerified = 1 << 2;
@@ -32,21 +32,21 @@ public abstract class AbstractSecurityKeySignature : Signature {
 
 	private readonly string keyType;
 
-	private global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey> publicKey;
+	private global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey> publicKey;
 
 	protected internal AbstractSecurityKeySignature(string keyType) {
 		this.keyType = keyType;
 	}
 
-	public virtual void InitVerifier(SessionContext session, PublicKey key) {
-		if (!(key is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)) {
+	public virtual void InitVerifier(ISessionContext session, PublicKey key) {
+		if (!(key is global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>)) {
 			throw new System.ArgumentException("Only instances of SecurityKeyPublicKey can be used");
 		}
-		this.publicKey = (global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key;
+		this.publicKey = (global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>)(object)key;
 		this.challengeDigest = SecurityUtils.GetMessageDigest("SHA-256");
 	}
 
-	public virtual void Update(SessionContext session, byte[] hash, int off, int len) {
+	public virtual void Update(ISessionContext session, byte[] hash, int off, int len) {
 		if (challengeDigest == null) {
 			throw new System.InvalidOperationException("initVerifier must be called before update");
 		}
@@ -55,9 +55,9 @@ public abstract class AbstractSecurityKeySignature : Signature {
 
 	protected internal abstract string SignatureKeyType { get; }
 
-	protected internal abstract Signature DelegateSignature { get; }
+	protected internal abstract ISignature DelegateSignature { get; }
 
-	public virtual bool Verify(SessionContext session, byte[] sig) {
+	public virtual bool Verify(ISessionContext session, byte[] sig) {
 		if (challengeDigest == null) {
 			throw new System.InvalidOperationException("initVerifier must be called before verify");
 		}
@@ -88,7 +88,7 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		byte[] challenge = this.challengeDigest.Digest();
 		ByteArrayBuffer counterData = new ByteArrayBuffer(Integer.BYTES, false);
 		counterData.PutUInt(counter);
-		Signature @delegate = DelegateSignature;
+		ISignature @delegate = DelegateSignature;
 		@delegate.InitVerifier(session, publicKey.DelegatePublicKey);
 		@delegate.Update(session, appNameDigest);
 		@delegate.Update(session, new byte[] { flags });
@@ -97,11 +97,11 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		return @delegate.Verify(session, encoded.CompactData);
 	}
 
-	public virtual void InitSigner(SessionContext session, PrivateKey key) {
+	public virtual void InitSigner(ISessionContext session, PrivateKey key) {
 		throw new System.NotSupportedException("Security key private key signatures are unsupported.");
 	}
 
-	public virtual byte[] Sign(SessionContext session) {
+	public virtual byte[] Sign(ISessionContext session) {
 		throw new System.NotSupportedException("Security key private key signatures are unsupported.");
 	}
 

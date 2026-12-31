@@ -19,36 +19,36 @@
 namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
 
 /// <summary>
-/// Waits for a group of <see cref="Closeable"/>s to complete in the given order, then signals the completion by setting the
+/// Waits for a group of <see cref="ICloseable"/>s to complete in the given order, then signals the completion by setting the
 /// &quot;parent&quot; future as closed
 /// </summary>
 public class SequentialCloseable : SimpleCloseable {
-	private readonly Iterable<Closeable> closeables;
+	private readonly Iterable<ICloseable> closeables;
 
-	public SequentialCloseable(object id, object @lock, Iterable<Closeable> closeables) : base(id, @lock) {
-		this.closeables = (closeables == null) ? Collections.EmptyList<Closeable>() : closeables;
+	public SequentialCloseable(object id, object @lock, Iterable<ICloseable> closeables) : base(id, @lock) {
+		this.closeables = (closeables == null) ? Collections.EmptyList<ICloseable>() : closeables;
 	}
 
-	internal sealed class SshFutureListener_1 : global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> {
-		internal SshFutureListener_1(SequentialCloseable outer_, Iterator<Closeable> val_iterator, bool val_immediately) {
+	internal sealed class SshFutureListener_1 : global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> {
+		internal SshFutureListener_1(SequentialCloseable outer_, Iterator<ICloseable> val_iterator, bool val_immediately) {
 			this.outer_ = outer_;
 			this.val_iterator = val_iterator;
 			this.val_immediately = val_immediately;
 		}
 
-		public void OperationComplete(CloseFuture previousFuture) {
+		public void OperationComplete(ICloseFuture previousFuture) {
 			bool traceEnabled = outer_.log.IsTraceEnabled();
 			while (val_iterator.HasNext()) {
-				Closeable c = val_iterator.Next();
+				ICloseable c = val_iterator.Next();
 				if (c != null) {
 					if (traceEnabled) {
 						outer_.log.Trace("doClose({}) closing {} immediately={}", this, c, val_immediately);
 					}
-					CloseFuture nextFuture = c.Close(val_immediately);
+					ICloseFuture nextFuture = c.Close(val_immediately);
 					nextFuture.AddListener(this);
 					return;
 				}
@@ -61,7 +61,7 @@ public class SequentialCloseable : SimpleCloseable {
 			}
 		}
 
-		internal readonly Iterator<Closeable> val_iterator;
+		internal readonly Iterator<ICloseable> val_iterator;
 
 		internal readonly bool val_immediately;
 
@@ -69,8 +69,8 @@ public class SequentialCloseable : SimpleCloseable {
 	}
 
 	protected internal override void DoClose(bool immediately) {
-		Iterator<Closeable> iterator = closeables.Iterator();
-		global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener = new SshFutureListener_1(this, iterator, immediately);
+		Iterator<ICloseable> iterator = closeables.Iterator();
+		global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener = new SshFutureListener_1(this, iterator, immediately);
 		listener.OperationComplete(null);
 	}
 }

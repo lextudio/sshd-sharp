@@ -19,14 +19,15 @@
 namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface PublicKeyEntryResolver {
-	internal sealed class PublicKeyEntryResolver_1 : PublicKeyEntryResolver {
+[Sharpen.JavaName("PublicKeyEntryResolver")]
+public interface IPublicKeyEntryResolver {
+	internal sealed class PublicKeyEntryResolver_1 : IPublicKeyEntryResolver {
 		internal PublicKeyEntryResolver_1() {
 		}
 
-		public PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
+		public PublicKey Resolve(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 			return null;
 		}
 
@@ -36,13 +37,13 @@ public interface PublicKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that ignores all input</summary>
-	[Sharpen.JavaName("IGNORING")] public static readonly PublicKeyEntryResolver Ignoring = new PublicKeyEntryResolver_1();
+	[Sharpen.JavaName("IGNORING")] public static readonly IPublicKeyEntryResolver Ignoring = new PublicKeyEntryResolver_1();
 
-	internal sealed class PublicKeyEntryResolver_2 : PublicKeyEntryResolver {
+	internal sealed class PublicKeyEntryResolver_2 : IPublicKeyEntryResolver {
 		internal PublicKeyEntryResolver_2() {
 		}
 
-		public PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
+		public PublicKey Resolve(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 			throw new InvalidKeySpecException("Failing resolver on key type=" + keyType);
 		}
 
@@ -52,13 +53,13 @@ public interface PublicKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that fails on all input</summary>
-	[Sharpen.JavaName("FAILING")] public static readonly PublicKeyEntryResolver Failing = new PublicKeyEntryResolver_2();
+	[Sharpen.JavaName("FAILING")] public static readonly IPublicKeyEntryResolver Failing = new PublicKeyEntryResolver_2();
 
-	internal sealed class PublicKeyEntryResolver_3 : PublicKeyEntryResolver {
+	internal sealed class PublicKeyEntryResolver_3 : IPublicKeyEntryResolver {
 		internal PublicKeyEntryResolver_3() {
 		}
 
-		public PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
+		public PublicKey Resolve(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 			return new UnsupportedSshPublicKey(keyType, keyData);
 		}
 
@@ -68,10 +69,10 @@ public interface PublicKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that returns an <see cref="UnsupportedSshPublicKey"/> for any input.</summary>
-	[Sharpen.JavaName("UNSUPPORTED")] public static readonly PublicKeyEntryResolver Unsupported = new PublicKeyEntryResolver_3();
+	[Sharpen.JavaName("UNSUPPORTED")] public static readonly IPublicKeyEntryResolver Unsupported = new PublicKeyEntryResolver_3();
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="keyType">The <c>OpenSSH</c> reported key type</param>
@@ -80,11 +81,11 @@ public interface PublicKeyEntryResolver {
 	/// <returns>The extracted <c>PublicKey</c> - ignored if <c>null</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to parse the key data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers);
+	PublicKey Resolve(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers);
 }
 
-public sealed class PublicKeyEntryResolverLambda(System.Func<SessionContext, string, byte[], Map<string, string>, PublicKey> body) : PublicKeyEntryResolver {
-	public PublicKey Resolve(SessionContext a0, string a1, byte[] a2, Map<string, string> a3) {
+public sealed class PublicKeyEntryResolverLambda(System.Func<ISessionContext, string, byte[], Map<string, string>, PublicKey> body) : IPublicKeyEntryResolver {
+	public PublicKey Resolve(ISessionContext a0, string a1, byte[] a2, Map<string, string> a3) {
 		return body(a0, a1, a2, a3);
 	}
 }

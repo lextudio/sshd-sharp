@@ -19,21 +19,22 @@
 namespace SshdSharp.Common.Session;
 
 using Sharpen;
-using AttributeStore = SshdSharp.Common.AttributeStore;
 using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
-using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
-using Closeable = SshdSharp.Common.Closeable;
-using CompressionInformation = SshdSharp.Common.Compression.CompressionInformation;
-using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAttributeStore = SshdSharp.Common.IAttributeStore;
+using ICipherInformation = SshdSharp.Common.Cipher.ICipherInformation;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICompressionInformation = SshdSharp.Common.Compression.ICompressionInformation;
+using IConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.IConnectionEndpointsIndicator;
+using IMacInformation = SshdSharp.Common.Mac.IMacInformation;
+using IUsernameHolder = SshdSharp.Common.Auth.IUsernameHolder;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using MacInformation = SshdSharp.Common.Mac.MacInformation;
 using SshConstants = SshdSharp.Common.SshConstants;
-using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>A &quot;succinct&quot; summary of the most important attributes of an SSH session</summary>
-public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, SessionHeartbeatController, AttributeStore, Closeable {
+[Sharpen.JavaName("SessionContext")]
+public interface ISessionContext : IConnectionEndpointsIndicator, IUsernameHolder, ISessionHeartbeatController, IAttributeStore, ICloseable {
 	/// <summary>Default prefix expected for the client / server identification string</summary>
 	[Sharpen.JavaName("DEFAULT_SSH_VERSION_PREFIX")] public const string DefaultSshVersionPrefix = "SSH-2.0-";
 
@@ -74,7 +75,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	/// An un-modifiable map of the latest KEX client proposal options May be empty if KEX not yet
 	///         completed or re-keying in progress
 	/// </value>
-	/// <seealso cref="SessionContext.KexState"/>
+	/// <seealso cref="ISessionContext.KexState"/>
 	Map<KexProposalOption, string> ClientKexProposals { get; }
 
 	/// <summary>Retrieve the server version for this session.</summary>
@@ -89,7 +90,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	/// An un-modifiable map of the latest KEX client proposal options. May be empty if KEX not yet
 	///         completed or re-keying in progress
 	/// </value>
-	/// <seealso cref="SessionContext.KexState"/>
+	/// <seealso cref="ISessionContext.KexState"/>
 	Map<KexProposalOption, string> ServerKexProposals { get; }
 
 	global::SshdSharp.Common.Kex.KexState KexState { get; }
@@ -99,23 +100,23 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	/// <summary>Retrieve one of the negotiated values during the KEX stage</summary>
 	/// <param name="paramType">The request <see cref="KexProposalOption"/> value - ignored if <c>null</c></param>
 	/// <returns>The negotiated parameter value - <c>null</c> if invalid parameter or no negotiated value.</returns>
-	/// <seealso cref="SessionContext.KexState"/>
+	/// <seealso cref="ISessionContext.KexState"/>
 	string GetNegotiatedKexParameter(KexProposalOption paramType);
 
 	/// <summary>Retrieves current cipher information - Note: may change if key re-exchange executed</summary>
 	/// <param name="incoming">If <c>true</c> then the cipher for the incoming data, otherwise for the outgoing data</param>
-	/// <returns>The <see cref="CipherInformation"/> - or <c>null</c> if not negotiated yet.</returns>
-	CipherInformation GetCipherInformation(bool incoming);
+	/// <returns>The <see cref="ICipherInformation"/> - or <c>null</c> if not negotiated yet.</returns>
+	ICipherInformation GetCipherInformation(bool incoming);
 
 	/// <summary>Retrieves current compression information - Note: may change if key re-exchange executed</summary>
 	/// <param name="incoming">If <c>true</c> then the compression for the incoming data, otherwise for the outgoing data</param>
-	/// <returns>The <see cref="CompressionInformation"/> - or <c>null</c> if not negotiated yet.</returns>
-	CompressionInformation GetCompressionInformation(bool incoming);
+	/// <returns>The <see cref="ICompressionInformation"/> - or <c>null</c> if not negotiated yet.</returns>
+	ICompressionInformation GetCompressionInformation(bool incoming);
 
 	/// <summary>Retrieves current MAC information - Note: may change if key re-exchange executed</summary>
 	/// <param name="incoming">If <c>true</c> then the MAC for the incoming data, otherwise for the outgoing data</param>
-	/// <returns>The <see cref="MacInformation"/> - or <c>null</c> if not negotiated yet.</returns>
-	MacInformation GetMacInformation(bool incoming);
+	/// <returns>The <see cref="IMacInformation"/> - or <c>null</c> if not negotiated yet.</returns>
+	IMacInformation GetMacInformation(bool incoming);
 
 	/// <summary><c>true</c> if session has successfully completed the authentication phase</summary>
 	/// <value><c>true</c> if session has successfully completed the authentication phase</value>
@@ -127,17 +128,17 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	///                 <c>#FALLBACK_SSH_VERSION_PREFIX</c>
 	/// </returns>
 	public static bool IsValidVersionPrefix(string version) {
-		return GenericUtils.IsNotEmpty(Strings.Chars(version)) && (version.StartsWithOrdinal(SessionContext.DefaultSshVersionPrefix) || version.StartsWithOrdinal(SessionContext.FallbackSshVersionPrefix));
+		return GenericUtils.IsNotEmpty(Strings.Chars(version)) && (version.StartsWithOrdinal(ISessionContext.DefaultSshVersionPrefix) || version.StartsWithOrdinal(ISessionContext.FallbackSshVersionPrefix));
 	}
 
-	/// <param name="session">The <see cref="SessionContext"/> to be examined</param>
+	/// <param name="session">The <see cref="ISessionContext"/> to be examined</param>
 	/// <returns>
 	/// <c>true</c> if the context is not <c>null</c> and the ciphers have been established to anything
 	///                 other than &quot;none&quot;.
 	/// </returns>
-	/// <seealso cref="SessionContext.GetNegotiatedKexParameter"/>
+	/// <seealso cref="ISessionContext.GetNegotiatedKexParameter"/>
 	/// <seealso cref="KexProposalOption.CipherProposals"/>
-	public static bool IsSecureSessionTransport(SessionContext session) {
+	public static bool IsSecureSessionTransport(ISessionContext session) {
 		if (session == null) {
 			return false;
 		}
@@ -150,14 +151,14 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 		return true;
 	}
 
-	/// <param name="session">The <see cref="SessionContext"/> to be examined</param>
+	/// <param name="session">The <see cref="ISessionContext"/> to be examined</param>
 	/// <returns>
 	/// <c>true</c> if the context is not <c>null</c> and the MAC(s) used to verify packet integrity
 	///                 have been established.
 	/// </returns>
-	/// <seealso cref="SessionContext.GetNegotiatedKexParameter"/>
+	/// <seealso cref="ISessionContext.GetNegotiatedKexParameter"/>
 	/// <seealso cref="KexProposalOption.MacProposals"/>
-	public static bool IsDataIntegrityTransport(SessionContext session) {
+	public static bool IsDataIntegrityTransport(ISessionContext session) {
 		if (session == null) {
 			return false;
 		}
@@ -175,7 +176,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	}
 
 	public static long ValidateSessionPayloadSize(long value, string format) {
-		ValidateUtils.CheckTrue(SessionContext.IsValidSessionPayloadSize(value), format, value);
+		ValidateUtils.CheckTrue(ISessionContext.IsValidSessionPayloadSize(value), format, value);
 		return value;
 	}
 }

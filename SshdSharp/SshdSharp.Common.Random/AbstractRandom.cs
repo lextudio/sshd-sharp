@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Random;
 
 using Sharpen;
 
-public abstract class AbstractRandom : Random {
+public abstract class AbstractRandom : IRandom {
 	protected internal AbstractRandom() {
 	}
 
@@ -30,7 +30,7 @@ public abstract class AbstractRandom : Random {
 
 	public abstract void Fill(byte[] a0, int a1, int a2);
 
-	public abstract int DoRandom(int a0);
+	public abstract int Random(int a0);
 
 	public abstract string Name { get; }
 }

@@ -20,6 +20,7 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-public interface MutablePassword : PasswordHolder {
+[Sharpen.JavaName("MutablePassword")]
+public interface IMutablePassword : IPasswordHolder {
 	void SetPassword(string password);
 }

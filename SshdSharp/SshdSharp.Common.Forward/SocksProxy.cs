@@ -22,42 +22,42 @@ using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using Readable = SshdSharp.Common.Util.Readable;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using IReadable = SshdSharp.Common.Util.IReadable;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
 /// <summary>SOCKS proxy server, supporting simple socks4/5 protocols.</summary>
-public class SocksProxy : AbstractCloseable, IoHandler {
-	private readonly ConnectionService service;
+public class SocksProxy : AbstractCloseable, IIoHandler {
+	private readonly IConnectionService service;
 
-	private readonly Map<IoSession, SocksProxy.Proxy> proxies = new ConcurrentHashMap<IoSession, SocksProxy.Proxy>();
+	private readonly Map<IIoSession, SocksProxy.Proxy> proxies = new ConcurrentHashMap<IIoSession, SocksProxy.Proxy>();
 
-	public SocksProxy(ConnectionService service) {
+	public SocksProxy(IConnectionService service) {
 		this.service = service;
 	}
 
-	public virtual void SessionCreated(IoSession session) {
+	public virtual void SessionCreated(IIoSession session) {
 		if (IsClosing) {
 			throw new SshException("SocksProxy is closing or closed: " + state);
 		}
 	}
 
-	public virtual void SessionClosed(IoSession session) {
+	public virtual void SessionClosed(IIoSession session) {
 		SocksProxy.Proxy proxy = proxies.Remove(session);
 		if (proxy != null) {
 			proxy.Close();
 		}
 	}
 
-	public virtual void MessageReceived(IoSession session, Readable message) {
+	public virtual void MessageReceived(IIoSession session, IReadable message) {
 		Buffer buffer = new ByteArrayBuffer(message.Available() + Long.SIZE, false);
 		buffer.PutBuffer(message);
 		SocksProxy.Proxy proxy = proxies.Get(session);
@@ -80,23 +80,23 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 		}
 	}
 
-	public virtual void ExceptionCaught(IoSession session, System.Exception cause) {
+	public virtual void ExceptionCaught(IIoSession session, System.Exception cause) {
 		log.Warn("Exception caught, closing socks proxy", cause);
 		session.Close(false);
 	}
 
 	public abstract class Proxy : Closeable {
-		protected internal IoSession session;
+		protected internal IIoSession session;
 
 		protected internal TcpipClientChannel channel;
 
-		protected internal Proxy(IoSession session) {
+		protected internal Proxy(IIoSession session) {
 			this.session = session;
 		}
 
 		protected internal virtual void OnMessage(Buffer buffer) {
 			session.SuspendRead();
-			ThreadUtils.RunAsInternal<IoOutputStream, IoWriteFuture>(channel.AsyncIn, new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IoOutputStream, IoWriteFuture>((@out) => @out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => session.ResumeRead()))));
+			ThreadUtils.RunAsInternal<IIoOutputStream, IIoWriteFuture>(channel.AsyncIn, new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IIoOutputStream, IIoWriteFuture>((@out) => @out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => session.ResumeRead()))));
 		}
 
 		public virtual void Close() {
@@ -115,7 +115,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 	}
 
 	public class Socks4 : SocksProxy.Proxy {
-		public Socks4(SocksProxy outer_, IoSession session) : base(session) {
+		public Socks4(SocksProxy outer_, IIoSession session) : base(session) {
 			this.outer_ = outer_;
 		}
 
@@ -137,17 +137,17 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 				}
 				SshdSocketAddress remote = new SshdSocketAddress(host, port);
 				channel = new TcpipClientChannel(TcpipClientChannel.Type.Direct, session, remote);
-				channel.SetStreaming(StreamingChannel.Streaming.Async);
+				channel.SetStreaming(IStreamingChannel.Streaming.Async);
 				session.SuspendRead();
 				outer_.service.RegisterChannel(channel);
-				channel.Open().AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>((a0_) => this.OnChannelOpened(a0_)));
+				channel.Open().AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IOpenFuture>((a0_) => this.OnChannelOpened(a0_)));
 			}
 			else {
 				base.OnMessage(buffer);
 			}
 		}
 
-		protected internal virtual void OnChannelOpened(OpenFuture future) {
+		protected internal virtual void OnChannelOpened(IOpenFuture future) {
 			session.ResumeRead();
 			Buffer buffer = new ByteArrayBuffer(Long.SIZE, false);
 			buffer.PutByte(unchecked((byte)(0x00)));
@@ -214,7 +214,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 
 		internal Buffer pending = new ByteArrayBuffer();
 
-		public Socks5(SocksProxy outer_, IoSession session) : base(session) {
+		public Socks5(SocksProxy outer_, IIoSession session) : base(session) {
 			this.outer_ = outer_;
 		}
 
@@ -336,15 +336,15 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 				}
 				SshdSocketAddress remote = new SshdSocketAddress(host, port);
 				channel = new TcpipClientChannel(TcpipClientChannel.Type.Direct, session, remote);
-				channel.SetStreaming(StreamingChannel.Streaming.Async);
+				channel.SetStreaming(IStreamingChannel.Streaming.Async);
 				session.SuspendRead();
 				outer_.service.RegisterChannel(channel);
 				state = SocksProxy.Socks5State.OpeningChannel;
-				channel.Open().AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>((a0_) => this.OnChannelOpened(a0_)));
+				channel.Open().AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IOpenFuture>((a0_) => this.OnChannelOpened(a0_)));
 			}
 		}
 
-		protected internal virtual void OnChannelOpened(OpenFuture future) {
+		protected internal virtual void OnChannelOpened(IOpenFuture future) {
 			lock (this) {
 				System.Exception t = future.Exception;
 				if (t != null) {
@@ -365,7 +365,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 			// VER, REP, RSV, ATYP=IPv4, BND.ADDR=0.0.0.0, BND.PORT=0
 			response.PutRawBytes(new byte[] { 0x05, status, 0x00, 0x01, 0, 0, 0, 0, 0, 0 });
 			try {
-				session.WriteBuffer(response).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+				session.WriteBuffer(response).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 					if (future.IsWritten) {
 						completion.Run();
 					}
@@ -394,7 +394,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 				int payloadSize = payload.Available();
 				session.SuspendRead();
 				try {
-					ThreadUtils.RunAsInternal<IoOutputStream, IoWriteFuture>(channel.AsyncIn, new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IoOutputStream, IoWriteFuture>((@out) => @out.WriteBuffer(payload).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+					ThreadUtils.RunAsInternal<IIoOutputStream, IIoWriteFuture>(channel.AsyncIn, new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IIoOutputStream, IIoWriteFuture>((@out) => @out.WriteBuffer(payload).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 						if (future.Exception == null) {
 							if (outer_.log.IsDebugEnabled()) {
 								outer_.log.Debug("Forwarded {} queued socks5 bytes", payloadSize);

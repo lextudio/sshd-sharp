@@ -20,15 +20,15 @@ namespace SshdSharp.Common.Compression;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
+public abstract class BuiltinCompressions : Sharpen.Enum, ICompressionFactory {
 	internal sealed class BuiltinCompressions_1 : BuiltinCompressions {
 		internal BuiltinCompressions_1(string base0_) : base(base0_) {
 		}
 
-		public override Compression Create() {
+		public override ICompression Create() {
 			return new CompressionNone();
 		}
 
@@ -41,7 +41,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		internal BuiltinCompressions_2(string base0_) : base(base0_) {
 		}
 
-		public override Compression Create() {
+		public override ICompression Create() {
 			return new CompressionZlib();
 		}
 	}
@@ -52,7 +52,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		internal BuiltinCompressions_3(string base0_) : base(base0_) {
 		}
 
-		public override Compression Create() {
+		public override ICompression Create() {
 			return new CompressionDelayedZlib();
 		}
 
@@ -73,7 +73,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 
 	public static readonly Set<BuiltinCompressions> VALUES = Collections.UnmodifiableSet<BuiltinCompressions>(EnumSet.AllOf<BuiltinCompressions>(typeof(BuiltinCompressions)));
 
-	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, CompressionFactory> Extensions = new TreeMap<string, CompressionFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, ICompressionFactory> Extensions = new TreeMap<string, ICompressionFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string name;
 
@@ -94,7 +94,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	public bool IsSupported => true;
 
 	/// <summary>
-	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing
+	/// Registered a <see cref="global::SshdSharp.Common.INamedFactory{T}"/> to be available besides the built-in ones when parsing
 	/// configuration
 	/// </summary>
 	/// <param name="extension">The factory to register</param>
@@ -102,8 +102,8 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
 	///                                  another registered factory with the same name (case insensitive).
 	/// </exception>
-	public static void RegisterExtension(CompressionFactory extension) {
-		string name = Objects.RequireNonNull<CompressionFactory>(extension, "No extension provided").Name;
+	public static void RegisterExtension(ICompressionFactory extension) {
+		string name = Objects.RequireNonNull<ICompressionFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (Extensions) {
 			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -115,16 +115,16 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	/// A <c>SortedSet</c> of the currently registered extensions, sorted according to the factory name (case
 	///         insensitive)
 	/// </returns>
-	public static NavigableSet<CompressionFactory> GetRegisteredExtensions() {
+	public static NavigableSet<ICompressionFactory> GetRegisteredExtensions() {
 		lock (Extensions) {
-			return GenericUtils.AsSortedSet<CompressionFactory>(NamedResource.ByNameComparator, Extensions.Values());
+			return GenericUtils.AsSortedSet<ICompressionFactory>(INamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
 	/// <summary>Unregisters specified extension</summary>
 	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
 	/// <returns>The registered extension - <c>null</c> if not found</returns>
-	public static CompressionFactory UnregisterExtension(string name) {
+	public static ICompressionFactory UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
@@ -134,7 +134,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	}
 
 	public static BuiltinCompressions FromFactoryName(string name) {
-		return NamedResource.FindByName<BuiltinCompressions>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<BuiltinCompressions>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	/// <param name="compressions">A comma-separated list of Compressions' names - ignored if <c>null</c>/empty</param>
@@ -154,10 +154,10 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		if (GenericUtils.IsEmpty(compressions)) {
 			return BuiltinCompressions.ParseResult.Empty;
 		}
-		List<CompressionFactory> factories = new ArrayList<CompressionFactory>(compressions.Size());
+		List<ICompressionFactory> factories = new ArrayList<ICompressionFactory>(compressions.Size());
 		List<string> unknown = Collections.EmptyList<string>();
 		foreach (string name in compressions) {
-			CompressionFactory c = ResolveFactory(name);
+			ICompressionFactory c = ResolveFactory(name);
 			if (c != null) {
 				factories.Add(c);
 			}
@@ -174,11 +174,11 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 
 	/// <param name="name">The factory name</param>
 	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
-	public static CompressionFactory ResolveFactory(string name) {
+	public static ICompressionFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		CompressionFactory c = FromFactoryName(name);
+		ICompressionFactory c = FromFactoryName(name);
 		if (c != null) {
 			return c;
 		}
@@ -188,10 +188,10 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	}
 
 	/// <summary>Holds the result of <see cref="BuiltinCompressions.ParseCompressionsList"/></summary>
-	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Compression, CompressionFactory> {
-		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinCompressions.ParseResult Empty = new BuiltinCompressions.ParseResult(Collections.EmptyList<CompressionFactory>(), Collections.EmptyList<string>());
+	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<ICompression, ICompressionFactory> {
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinCompressions.ParseResult Empty = new BuiltinCompressions.ParseResult(Collections.EmptyList<ICompressionFactory>(), Collections.EmptyList<string>());
 
-		public ParseResult(List<CompressionFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
+		public ParseResult(List<ICompressionFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 	}
 
@@ -207,5 +207,5 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		}
 	}
 
-	public abstract Compression Create();
+	public abstract ICompression Create();
 }

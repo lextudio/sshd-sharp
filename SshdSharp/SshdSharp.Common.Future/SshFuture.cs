@@ -22,24 +22,25 @@ using Sharpen;
 
 /// <summary>
 /// Represents the completion of an asynchronous SSH operation on a given object (it may be an SSH session or an SSH
-/// channel). Can be listened for completion using a <see cref="SshFutureListener{T}"/>.
+/// channel). Can be listened for completion using a <see cref="ISshFutureListener{T}"/>.
 /// </summary>
 /// <typeparam name="T">Type of future</typeparam>
-public interface SshFuture<T> : WaitableFuture where T : SshFuture<T> {
+[Sharpen.JavaName("SshFuture")]
+public interface ISshFuture<T> : IWaitableFuture where T : ISshFuture<T> {
 	/// <summary>
 	/// Adds an event <c>listener</c> which is notified when this future is completed. If the listener is added after
 	/// the completion, the listener is directly notified.
 	/// </summary>
-	/// <param name="listener">The <see cref="SshFutureListener{T}"/> instance to add</param>
+	/// <param name="listener">The <see cref="ISshFutureListener{T}"/> instance to add</param>
 	/// <returns>The future instance</returns>
-	T AddListener(SshFutureListener<T> listener);
+	T AddListener(ISshFutureListener<T> listener);
 
 	/// <summary>
 	/// Removes an existing event <c>listener</c> so it won't be notified when the future is completed.
 	/// </summary>
-	/// <param name="listener">The <see cref="SshFutureListener{T}"/> instance to remove</param>
+	/// <param name="listener">The <see cref="ISshFutureListener{T}"/> instance to remove</param>
 	/// <returns>The future instance</returns>
-	T RemoveListener(SshFutureListener<T> listener);
+	T RemoveListener(ISshFutureListener<T> listener);
 
 /// <summary>Waits until the future is done.</summary>
 public System.Runtime.CompilerServices.TaskAwaiter<T> GetAwaiter() => Sharpen.Awaiting.Of<T, T>(done => AddListener(new SshFutureListenerLambda<T>(done)), future => future);

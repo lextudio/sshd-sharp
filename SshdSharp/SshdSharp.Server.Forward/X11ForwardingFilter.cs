@@ -19,29 +19,30 @@
 namespace SshdSharp.Server.Forward;
 
 using Sharpen;
-using Session = SshdSharp.Common.Session.Session;
+using ISession = SshdSharp.Common.Session.ISession;
 
-public interface X11ForwardingFilter {
+[Sharpen.JavaName("X11ForwardingFilter")]
+public interface IX11ForwardingFilter {
 	// According to https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
-	[Sharpen.JavaName("DEFAULT")] public static readonly X11ForwardingFilter Default = new X11ForwardingFilterLambda((session, request) => false);
+	[Sharpen.JavaName("DEFAULT")] public static readonly IX11ForwardingFilter Default = new X11ForwardingFilterLambda((session, request) => false);
 
 	/// <summary>Determine if the session may arrange for X11 forwarding.</summary>
-	/// <param name="session">The <see cref="Session"/> requesting permission to forward X11 connections.</param>
+	/// <param name="session">The <see cref="ISession"/> requesting permission to forward X11 connections.</param>
 	/// <param name="requestType">The request type string that triggered this call</param>
 	/// <returns>true if the X11 forwarding is permitted, false if denied.</returns>
 	/// <remarks>
 	/// This server process will open a new listen socket locally and export the address in the environment so X11
 	/// clients can be tunneled to the user's X11 display server.
 	/// </remarks>
-	bool CanForwardX11(Session session, string requestType);
+	bool CanForwardX11(ISession session, string requestType);
 
-	public static X11ForwardingFilter Of(bool enabled) {
+	public static IX11ForwardingFilter Of(bool enabled) {
 		return new X11ForwardingFilterLambda((session, request) => enabled);
 	}
 }
 
-public sealed class X11ForwardingFilterLambda(System.Func<Session, string, bool> body) : X11ForwardingFilter {
-	public bool CanForwardX11(Session a0, string a1) {
+public sealed class X11ForwardingFilterLambda(System.Func<ISession, string, bool> body) : IX11ForwardingFilter {
+	public bool CanForwardX11(ISession a0, string a1) {
 		return body(a0, a1);
 	}
 }

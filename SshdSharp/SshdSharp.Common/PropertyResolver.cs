@@ -29,12 +29,13 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 /// differ from each other only in case sensitivity. Also, implementations may choose to trim whitespaces, thus such are
 /// also highly discouraged.
 /// </summary>
-public interface PropertyResolver {
-	internal sealed class PropertyResolver_1 : PropertyResolver {
+[Sharpen.JavaName("PropertyResolver")]
+public interface IPropertyResolver {
+	internal sealed class PropertyResolver_1 : IPropertyResolver {
 		internal PropertyResolver_1() {
 		}
 
-		public PropertyResolver ParentPropertyResolver => null;
+		public IPropertyResolver ParentPropertyResolver => null;
 
 		public Map<string, object> Properties => Collections.EmptyMap<string, object>();
 
@@ -48,7 +49,7 @@ public interface PropertyResolver {
 	}
 
 	/// <summary>An &quot;empty&quot; resolver with no properties and no parent</summary>
-	[Sharpen.JavaName("EMPTY")] public static readonly PropertyResolver Empty = new PropertyResolver_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly IPropertyResolver Empty = new PropertyResolver_1();
 
 	/// <summary>
 	/// The parent resolver that can be used to query for missing properties - <c>null</c> if no parent
@@ -56,7 +57,7 @@ public interface PropertyResolver {
 	/// <value>
 	/// The parent resolver that can be used to query for missing properties - <c>null</c> if no parent
 	/// </value>
-	PropertyResolver ParentPropertyResolver { get; }
+	IPropertyResolver ParentPropertyResolver { get; }
 
 	/// <summary>
 	/// A map of properties that can be used to configure the SSH server or client. This map will never be changed by
@@ -123,7 +124,7 @@ public interface PropertyResolver {
 		return (value == null) ? defaultValue : PropertyResolverUtils.ToCharset(value);
 	}
 
-	public static bool IsEmpty(PropertyResolver resolver) {
+	public static bool IsEmpty(IPropertyResolver resolver) {
 		return (resolver == null) || resolver.IsEmpty();
 	}
 }

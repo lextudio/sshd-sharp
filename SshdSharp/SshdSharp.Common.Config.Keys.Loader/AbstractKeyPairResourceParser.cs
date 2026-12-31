@@ -21,13 +21,13 @@ namespace SshdSharp.Common.Config.Keys.Loader;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPairResourceParser {
+public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, IKeyPairResourceParser {
 	private readonly List<string> beginners;
 
 	private readonly List<string> enders;
@@ -58,21 +58,21 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	/// </value>
 	public virtual List<List<string>> EndingMarkers => endingMarkers;
 
-	public virtual bool CanExtractKeyPairs(NamedResource resourceKey, List<string> lines) {
-		return KeyPairResourceParser.ContainsMarkerLine(lines, Beginners);
+	public virtual bool CanExtractKeyPairs(INamedResource resourceKey, List<string> lines) {
+		return IKeyPairResourceParser.ContainsMarkerLine(lines, Beginners);
 	}
 
-	public virtual Collection<KeyPair> LoadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, List<string> lines) {
+	public virtual Collection<KeyPair> LoadKeyPairs(ISessionContext session, INamedResource resourceKey, IFilePasswordProvider passwordProvider, List<string> lines) {
 		Collection<KeyPair> keyPairs = Collections.EmptyList<KeyPair>();
 		List<string> beginMarkers = Beginners;
 		List<List<string>> endMarkers = EndingMarkers;
-		for (Map.Entry<int?, int?> markerPos = KeyPairResourceParser.FindMarkerLine(lines, beginMarkers); markerPos != null; ) {
+		for (Map.Entry<int?, int?> markerPos = IKeyPairResourceParser.FindMarkerLine(lines, beginMarkers); markerPos != null; ) {
 			int startIndex = markerPos.GetKey().Value;
 			string startLine = lines.Get(startIndex);
 			startIndex++;
 			int markerIndex = markerPos.GetValue().Value;
 			List<string> ender = endMarkers.Get(markerIndex);
-			markerPos = KeyPairResourceParser.FindMarkerLine(lines, startIndex, ender);
+			markerPos = IKeyPairResourceParser.FindMarkerLine(lines, startIndex, ender);
 			if (markerPos == null) {
 				throw new StreamCorruptedException("Missing end marker (" + ender + ") after line #" + startIndex);
 			}
@@ -91,12 +91,12 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 				}
 			}
 			// see if there are more
-			markerPos = KeyPairResourceParser.FindMarkerLine(lines, endIndex + 1, beginMarkers);
+			markerPos = IKeyPairResourceParser.FindMarkerLine(lines, endIndex + 1, beginMarkers);
 		}
 		return keyPairs;
 	}
 
-	protected internal virtual Map.Entry<Map<string, string>, List<string>> SeparateDataLinesFromHeaders(SessionContext session, NamedResource resourceKey, string startLine, string endLine, List<string> dataLines) {
+	protected internal virtual Map.Entry<Map<string, string>, List<string>> SeparateDataLinesFromHeaders(ISessionContext session, INamedResource resourceKey, string startLine, string endLine, List<string> dataLines) {
 		return new AbstractMap.SimpleImmutableEntry<Map<string, string>, List<string>>(Collections.EmptyMap<string, string>(), dataLines);
 	}
 
@@ -105,14 +105,14 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	/// lines, joins them and converts them from BASE64
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="resourceKey">A hint as to the origin of the text lines</param>
 	/// <param name="beginMarker">The line containing the begin marker</param>
 	/// <param name="endMarker">The line containing the end marker</param>
 	/// <param name="passwordProvider">
-	/// The <see cref="FilePasswordProvider"/> to use in case the data is encrypted - may be
+	/// The <see cref="IFilePasswordProvider"/> to use in case the data is encrypted - may be
 	///                                  <c>null</c> if no encrypted
 	/// </param>
 	/// <param name="lines">The block of lines between the markers</param>
@@ -120,8 +120,8 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	/// <returns>The extracted <c>KeyPair</c>s - may be <c>null</c>/empty if none.</returns>
 	/// <exception cref="System.IO.IOException">If failed to parse the data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	public virtual Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, List<string> lines, Map<string, string> headers) {
-		byte[] dataBytes = KeyPairResourceParser.ExtractDataBytes(lines);
+	public virtual Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, List<string> lines, Map<string, string> headers) {
+		byte[] dataBytes = IKeyPairResourceParser.ExtractDataBytes(lines);
 		try {
 			return ExtractKeyPairs(session, resourceKey, beginMarker, endMarker, passwordProvider, dataBytes, headers);
 		}
@@ -132,14 +132,14 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="resourceKey">A hint as to the origin of the text lines</param>
 	/// <param name="beginMarker">The line containing the begin marker</param>
 	/// <param name="endMarker">The line containing the end marker</param>
 	/// <param name="passwordProvider">
-	/// The <see cref="FilePasswordProvider"/> to use in case the data is encrypted - may be
+	/// The <see cref="IFilePasswordProvider"/> to use in case the data is encrypted - may be
 	///                                  <c>null</c> if no encrypted
 	/// </param>
 	/// <param name="bytes">The decoded bytes from the lines containing the data</param>
@@ -147,7 +147,7 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	/// <returns>The extracted <c>KeyPair</c>s - may be <c>null</c>/empty if none.</returns>
 	/// <exception cref="System.IO.IOException">If failed to parse the data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	public virtual Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, byte[] bytes, Map<string, string> headers) {
+	public virtual Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, byte[] bytes, Map<string, string> headers) {
 		if (log.IsTraceEnabled()) {
 			BufferUtils.DumpHex(SimplifiedLogger, Level.FINER, beginMarker, ':', 16, bytes);
 		}
@@ -158,14 +158,14 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="resourceKey">A hint as to the origin of the text lines</param>
 	/// <param name="beginMarker">The line containing the begin marker</param>
 	/// <param name="endMarker">The line containing the end marker</param>
 	/// <param name="passwordProvider">
-	/// The <see cref="FilePasswordProvider"/> to use in case the data is encrypted - may be
+	/// The <see cref="IFilePasswordProvider"/> to use in case the data is encrypted - may be
 	///                                  <c>null</c> if no encrypted
 	/// </param>
 	/// <param name="stream">The decoded data <c>InputStream</c></param>
@@ -173,5 +173,5 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	/// <returns>The extracted <c>KeyPair</c>s - may be <c>null</c>/empty if none.</returns>
 	/// <exception cref="System.IO.IOException">If failed to parse the data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	public abstract Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers);
+	public abstract Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers);
 }

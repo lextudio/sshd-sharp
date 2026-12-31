@@ -19,16 +19,17 @@
 namespace SshdSharp.Client.Session.Forward;
 
 using Sharpen;
-using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IPortForwardingManager = SshdSharp.Common.Forward.IPortForwardingManager;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
 public class DynamicPortForwardingTracker : PortForwardingTracker {
-	public DynamicPortForwardingTracker(global::SshdSharp.Client.Session.ClientSession session, SshdSocketAddress localAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
+	public DynamicPortForwardingTracker(IClientSession session, SshdSocketAddress localAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
 	}
 
 	public override void Close() {
 		if (open.GetAndSet(false)) {
-			PortForwardingManager manager = ClientSession;
+			IPortForwardingManager manager = ClientSession;
 			manager.StopDynamicPortForwarding(BoundAddress);
 		}
 	}

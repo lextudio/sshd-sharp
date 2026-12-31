@@ -19,14 +19,15 @@
 namespace SshdSharp.Client.Config.Hosts;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
 
-public interface HostConfigEntryResolver {
-	internal sealed class HostConfigEntryResolver_1 : HostConfigEntryResolver {
+[Sharpen.JavaName("HostConfigEntryResolver")]
+public interface IHostConfigEntryResolver {
+	internal sealed class HostConfigEntryResolver_1 : IHostConfigEntryResolver {
 		internal HostConfigEntryResolver_1() {
 		}
 
-		public HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository context) {
+		public HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, IAttributeRepository context) {
 			return null;
 		}
 
@@ -38,7 +39,7 @@ public interface HostConfigEntryResolver {
 	/// <summary>
 	/// An &quot;empty&quot; implementation that does not resolve any entry - i.e., uses the original entry as-is
 	/// </summary>
-	[Sharpen.JavaName("EMPTY")] public static readonly HostConfigEntryResolver Empty = new HostConfigEntryResolver_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly IHostConfigEntryResolver Empty = new HostConfigEntryResolver_1();
 
 	/// <summary>
 	/// Invoked when creating a new client session in order to allow for overriding of the original parameters
@@ -59,11 +60,11 @@ public interface HostConfigEntryResolver {
 	///                      must be resolved prior to returning the value
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the configuration</exception>
-	HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository context);
+	HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, IAttributeRepository context);
 }
 
-public sealed class HostConfigEntryResolverLambda(System.Func<string, int, SocketAddress, string, string, AttributeRepository, HostConfigEntry> body) : HostConfigEntryResolver {
-	public HostConfigEntry ResolveEffectiveHost(string a0, int a1, SocketAddress a2, string a3, string a4, AttributeRepository a5) {
+public sealed class HostConfigEntryResolverLambda(System.Func<string, int, SocketAddress, string, string, IAttributeRepository, HostConfigEntry> body) : IHostConfigEntryResolver {
+	public HostConfigEntry ResolveEffectiveHost(string a0, int a1, SocketAddress a2, string a3, string a4, IAttributeRepository a5) {
 		return body(a0, a1, a2, a3, a4, a5);
 	}
 }

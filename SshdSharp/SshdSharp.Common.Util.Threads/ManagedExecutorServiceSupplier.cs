@@ -20,10 +20,11 @@ namespace SshdSharp.Common.Util.Threads;
 
 using Sharpen;
 
-public interface ManagedExecutorServiceSupplier : ExecutorServiceProvider {
+[Sharpen.JavaName("ManagedExecutorServiceSupplier")]
+public interface IManagedExecutorServiceSupplier : IExecutorServiceProvider {
 	/// <param name="provider">
-	/// The <c>Supplier</c> of <see cref="CloseableExecutorService"/>-s to be used when asynchronous execution
+	/// The <c>Supplier</c> of <see cref="ICloseableExecutorService"/>-s to be used when asynchronous execution
 	///                 is required. If <c>null</c> then a single-threaded ad-hoc service is used.
 	/// </param>
-	void SetExecutorServiceProvider(Supplier<CloseableExecutorService> provider);
+	void SetExecutorServiceProvider(Supplier<ICloseableExecutorService> provider);
 }

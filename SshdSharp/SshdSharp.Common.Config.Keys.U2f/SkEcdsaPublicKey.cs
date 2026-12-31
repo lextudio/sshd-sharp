@@ -22,7 +22,7 @@ using Sharpen;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SkECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkECDSAPublicKeyEntryDecoder;
 
-public class SkEcdsaPublicKey : SecurityKeyPublicKey<ECPublicKey> {
+public class SkEcdsaPublicKey : ISecurityKeyPublicKey<ECPublicKey> {
 	[Sharpen.JavaName("ALGORITHM")] public const string Algorithm = "ECDSA-SK";
 
 	private readonly string appName;

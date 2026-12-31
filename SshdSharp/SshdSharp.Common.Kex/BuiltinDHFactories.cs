@@ -20,14 +20,14 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 using BuiltinDigests = SshdSharp.Common.Digest.BuiltinDigests;
-using Digest = SshdSharp.Common.Digest.Digest;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using INamedResource = SshdSharp.Common.INamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
+public abstract class BuiltinDHFactories : Sharpen.Enum, IDHFactory {
 	internal sealed class BuiltinDHFactories_1 : BuiltinDHFactories {
 		internal BuiltinDHFactories_1(string base0_) : base(base0_) {
 		}
@@ -255,7 +255,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override Digest Hash => BuiltinDigests.sha256.Create();
+			public override IDigest Hash => BuiltinDigests.sha256.Create();
 
 			internal readonly BuiltinDHFactories_13 outer_;
 		}
@@ -295,7 +295,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override Digest Hash => BuiltinDigests.sha512.Create();
+			public override IDigest Hash => BuiltinDigests.sha512.Create();
 
 			internal readonly BuiltinDHFactories_16 outer_;
 		}
@@ -322,9 +322,9 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem768;
+			public override IKeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem768;
 
-			public override Digest Hash => BuiltinDigests.sha256.Create();
+			public override IDigest Hash => BuiltinDigests.sha256.Create();
 
 			internal readonly BuiltinDHFactories_18 outer_;
 		}
@@ -351,7 +351,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem768;
+			public override IKeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem768;
 
 			internal readonly BuiltinDHFactories_20 outer_;
 		}
@@ -378,7 +378,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem1024;
+			public override IKeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem1024;
 
 			internal readonly BuiltinDHFactories_22 outer_;
 		}
@@ -405,9 +405,9 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.sntrup761;
+			public override IKeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.sntrup761;
 
-			public override Digest Hash => BuiltinDigests.sha512.Create();
+			public override IDigest Hash => BuiltinDigests.sha512.Create();
 
 			internal readonly BuiltinDHFactories_24 outer_;
 		}
@@ -451,7 +451,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 	public static readonly Set<BuiltinDHFactories> VALUES = Collections.UnmodifiableSet<BuiltinDHFactories>(EnumSet.AllOf<BuiltinDHFactories>(typeof(BuiltinDHFactories)));
 
-	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, DHFactory> Extensions = new TreeMap<string, DHFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, IDHFactory> Extensions = new TreeMap<string, IDHFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string factoryName;
 
@@ -468,7 +468,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <summary>
-	/// Registered a <see cref="global::SshdSharp.Common.NamedFactory{T}"/> to be available besides the built-in ones when parsing
+	/// Registered a <see cref="global::SshdSharp.Common.INamedFactory{T}"/> to be available besides the built-in ones when parsing
 	/// configuration
 	/// </summary>
 	/// <param name="extension">The factory to register</param>
@@ -476,8 +476,8 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	/// if factory instance is <c>null</c>, or overrides a built-in one or overrides
 	///                                  another registered factory with the same name (case insensitive).
 	/// </exception>
-	public static void RegisterExtension(DHFactory extension) {
-		string name = Objects.RequireNonNull<DHFactory>(extension, "No extension provided").Name;
+	public static void RegisterExtension(IDHFactory extension) {
+		string name = Objects.RequireNonNull<IDHFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (Extensions) {
 			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -489,16 +489,16 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	/// A <c>NavigableSet</c> of the currently registered extensions, sorted according to the factory name (case
 	///         insensitive)
 	/// </returns>
-	public static NavigableSet<DHFactory> GetRegisteredExtensions() {
+	public static NavigableSet<IDHFactory> GetRegisteredExtensions() {
 		lock (Extensions) {
-			return GenericUtils.AsSortedSet<DHFactory>(NamedResource.ByNameComparator, Extensions.Values());
+			return GenericUtils.AsSortedSet<IDHFactory>(INamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
 	/// <summary>Unregisters specified extension</summary>
 	/// <param name="name">The factory name - ignored if <c>null</c>/empty</param>
 	/// <returns>The registered extension - <c>null</c> if not found</returns>
-	public static DHFactory UnregisterExtension(string name) {
+	public static IDHFactory UnregisterExtension(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
@@ -512,14 +512,14 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	/// The matching <see cref="BuiltinDHFactories"/> (case insensitive) or <c>null</c> if no match found
 	/// </returns>
 	public static BuiltinDHFactories FromFactoryName(string name) {
-		return NamedResource.FindByName<BuiltinDHFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<BuiltinDHFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	public virtual bool IsGroupExchange => false;
 
 	/// <param name="dhList">A comma-separated list of ciphers' names - ignored if <c>null</c>/empty</param>
 	/// <returns>
-	/// A <see cref="BuiltinDHFactories.ParseResult"/> of all the <see cref="DHFactory"/>-ies whose name appears in the string and
+	/// A <see cref="BuiltinDHFactories.ParseResult"/> of all the <see cref="IDHFactory"/>-ies whose name appears in the string and
 	///                represent a built-in value. Any unknown name is ignored. The order of the returned result
 	///                is the same as the original order - bar the unknown ones. Note: it is up to caller to
 	///                ensure that the list does not contain duplicates
@@ -536,10 +536,10 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		if (GenericUtils.IsEmpty(dhList)) {
 			return BuiltinDHFactories.ParseResult.Empty;
 		}
-		List<DHFactory> factories = new ArrayList<DHFactory>(dhList.Size());
+		List<IDHFactory> factories = new ArrayList<IDHFactory>(dhList.Size());
 		List<string> unknown = Collections.EmptyList<string>();
 		foreach (string name in dhList) {
-			DHFactory f = ResolveFactory(name);
+			IDHFactory f = ResolveFactory(name);
 			if (f != null) {
 				factories.Add(f);
 			}
@@ -556,11 +556,11 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 	/// <param name="name">The factory name</param>
 	/// <returns>The factory or <c>null</c> if it is neither a built-in one or a registered extension</returns>
-	public static DHFactory ResolveFactory(string name) {
+	public static IDHFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		DHFactory s = FromFactoryName(name);
+		IDHFactory s = FromFactoryName(name);
 		if (s != null) {
 			return s;
 		}
@@ -570,13 +570,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <summary>Represents the result of <see cref="BuiltinDHFactories.ParseDHFactoriesList"/></summary>
-	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedResourceListParseResult<DHFactory> {
-		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinDHFactories.ParseResult Empty = new BuiltinDHFactories.ParseResult(Collections.EmptyList<DHFactory>(), Collections.EmptyList<string>());
+	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedResourceListParseResult<IDHFactory> {
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinDHFactories.ParseResult Empty = new BuiltinDHFactories.ParseResult(Collections.EmptyList<IDHFactory>(), Collections.EmptyList<string>());
 
-		public ParseResult(List<DHFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
+		public ParseResult(List<IDHFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 
-		public List<DHFactory> ParsedFactories => ParsedResources;
+		public List<IDHFactory> ParsedFactories => ParsedResources;
 
 		public List<string> UnsupportedFactories => UnsupportedResources;
 	}

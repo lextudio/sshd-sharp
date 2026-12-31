@@ -21,13 +21,13 @@ namespace SshdSharp.Common.Signature;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/// <summary>Useful base class for <see cref="Signature"/> implementation</summary>
-public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Signature {
+/// <summary>Useful base class for <see cref="ISignature"/> implementation</summary>
+public abstract class AbstractSignature : ISignature {
 	private global::Sharpen.Signature signatureInstance;
 
 	private readonly string algorithm;
@@ -47,7 +47,7 @@ public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Sig
 
 	/// <summary>Initializes the internal signature instance</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for calling this method - may be <c>null</c> if not
+	/// The <see cref="ISessionContext"/> for calling this method - may be <c>null</c> if not
 	///                                  called within a session context
 	/// </param>
 	/// <param name="algo">The signature's algorithm name</param>
@@ -61,7 +61,7 @@ public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Sig
 	/// </param>
 	/// <returns>The <c>java.security.Signature</c> instance</returns>
 	/// <remarks>Throws <c>GeneralSecurityException</c> if failed to initialize</remarks>
-	protected internal virtual global::Sharpen.Signature DoInitSignature(SessionContext session, string algo, Key key, bool forSigning) {
+	protected internal virtual global::Sharpen.Signature DoInitSignature(ISessionContext session, string algo, Key key, bool forSigning) {
 		return SecurityUtils.GetSignature(algo);
 	}
 
@@ -70,24 +70,24 @@ public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Sig
 	/// <seealso cref="AbstractSignature.DoInitSignature"/>
 	protected internal virtual global::Sharpen.Signature Signature => signatureInstance;
 
-	public virtual byte[] Sign(SessionContext session) {
+	public virtual byte[] Sign(ISessionContext session) {
 		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(Signature, "Signature not initialized");
 		return signature.Sign();
 	}
 
-	public virtual void InitVerifier(SessionContext session, PublicKey key) {
+	public virtual void InitVerifier(ISessionContext session, PublicKey key) {
 		string algo = Algorithm;
 		signatureInstance = Objects.RequireNonNull<global::Sharpen.Signature>(DoInitSignature(session, algo, key, false), "No signature instance create");
 		signatureInstance.InitVerify(Objects.RequireNonNull<PublicKey>(key, "No public key provided"));
 	}
 
-	public virtual void InitSigner(SessionContext session, PrivateKey key) {
+	public virtual void InitSigner(ISessionContext session, PrivateKey key) {
 		string algo = Algorithm;
 		signatureInstance = Objects.RequireNonNull<global::Sharpen.Signature>(DoInitSignature(session, algo, key, true), "No signature instance create");
 		signatureInstance.InitSign(Objects.RequireNonNull<PrivateKey>(key, "No private key provided"));
 	}
 
-	public virtual void Update(SessionContext session, byte[] hash, int off, int len) {
+	public virtual void Update(ISessionContext session, byte[] hash, int off, int len) {
 		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(Signature, "Signature not initialized");
 		signature.Update(hash, off, len);
 	}
@@ -144,5 +144,5 @@ public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Sig
 		return this.GetType().GetSimpleName() + "[" + Algorithm + "]";
 	}
 
-	public abstract bool Verify(SessionContext a0, byte[] a1);
+	public abstract bool Verify(ISessionContext a0, byte[] a1);
 }

@@ -19,13 +19,14 @@
 namespace SshdSharp.Common.Cipher;
 
 using Sharpen;
-using AlgorithmNameProvider = SshdSharp.Common.AlgorithmNameProvider;
-using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
+using IAlgorithmNameProvider = SshdSharp.Common.IAlgorithmNameProvider;
+using IKeySizeIndicator = SshdSharp.Common.Keyprovider.IKeySizeIndicator;
 
 /// <summary>
 /// The reported algorithm name refers to the cipher base name - e.g., &quot;AES&quot;, &quot;ARCFOUR&quot;, etc.
 /// </summary>
-public interface CipherInformation : AlgorithmNameProvider, KeySizeIndicator {
+[Sharpen.JavaName("CipherInformation")]
+public interface ICipherInformation : IAlgorithmNameProvider, IKeySizeIndicator {
 	/// <summary>The actual transformation used - e.g., AES/CBC/NoPadding</summary>
 	/// <value>The actual transformation used - e.g., AES/CBC/NoPadding</value>
 	string Transformation { get; }

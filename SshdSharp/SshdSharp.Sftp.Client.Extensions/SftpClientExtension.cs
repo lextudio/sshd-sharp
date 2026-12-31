@@ -19,9 +19,10 @@
 namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
-using SftpClientHolder = SshdSharp.Sftp.Client.SftpClientHolder;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
+using ISftpClientHolder = SshdSharp.Sftp.Client.ISftpClientHolder;
 
-public interface SftpClientExtension : NamedResource, OptionalFeature, SftpClientHolder {
+[Sharpen.JavaName("SftpClientExtension")]
+public interface ISftpClientExtension : INamedResource, IOptionalFeature, ISftpClientHolder {
 }

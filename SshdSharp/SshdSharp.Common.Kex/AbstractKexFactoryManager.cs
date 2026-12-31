@@ -20,91 +20,92 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerCloseable;
-using Cipher = SshdSharp.Common.Cipher.Cipher;
-using Compression = SshdSharp.Common.Compression.Compression;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Mac = SshdSharp.Common.Mac.Mac;
-using Signature = SshdSharp.Common.Signature.Signature;
+using ICipher = SshdSharp.Common.Cipher.ICipher;
+using ICompression = SshdSharp.Common.Compression.ICompression;
+using IKexExtensionHandler = SshdSharp.Common.Kex.Extension.IKexExtensionHandler;
+using IMac = SshdSharp.Common.Mac.IMac;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 
-public abstract class AbstractKexFactoryManager : AbstractInnerCloseable, KexFactoryManager {
-	private readonly KexFactoryManager @delegate;
+public abstract class AbstractKexFactoryManager : AbstractInnerCloseable, IKexFactoryManager {
+	private readonly IKexFactoryManager @delegate;
 
-	private List<KeyExchangeFactory> keyExchangeFactories;
+	private List<IKeyExchangeFactory> keyExchangeFactories;
 
-	private List<global::SshdSharp.Common.NamedFactory<Cipher>> cipherFactories;
+	private List<global::SshdSharp.Common.INamedFactory<ICipher>> cipherFactories;
 
-	private List<global::SshdSharp.Common.NamedFactory<Compression>> compressionFactories;
+	private List<global::SshdSharp.Common.INamedFactory<ICompression>> compressionFactories;
 
-	private List<global::SshdSharp.Common.NamedFactory<Mac>> macFactories;
+	private List<global::SshdSharp.Common.INamedFactory<IMac>> macFactories;
 
-	private List<global::SshdSharp.Common.NamedFactory<Signature>> signatureFactories;
+	private List<global::SshdSharp.Common.INamedFactory<ISignature>> signatureFactories;
 
-	private global::SshdSharp.Common.Kex.Extension.KexExtensionHandler kexExtensionHandler;
+	private IKexExtensionHandler kexExtensionHandler;
 
 	protected internal AbstractKexFactoryManager() : this(null) {
 	}
 
-	protected internal AbstractKexFactoryManager(KexFactoryManager @delegate) {
+	protected internal AbstractKexFactoryManager(IKexFactoryManager @delegate) {
 		this.@delegate = @delegate;
 	}
 
-	protected internal virtual KexFactoryManager Delegate => @delegate;
+	protected internal virtual IKexFactoryManager Delegate => @delegate;
 
-	public virtual List<KeyExchangeFactory> KeyExchangeFactories {
+	public virtual List<IKeyExchangeFactory> KeyExchangeFactories {
 		get {
-			KexFactoryManager parent = Delegate;
-			return ResolveEffectiveFactories<KeyExchangeFactory, List<KeyExchangeFactory>>(keyExchangeFactories, (parent == null) ? Collections.EmptyList<KeyExchangeFactory>() : parent.KeyExchangeFactories);
+			IKexFactoryManager parent = Delegate;
+			return ResolveEffectiveFactories<IKeyExchangeFactory, List<IKeyExchangeFactory>>(keyExchangeFactories, (parent == null) ? Collections.EmptyList<IKeyExchangeFactory>() : parent.KeyExchangeFactories);
 		}
 		set {
 			this.keyExchangeFactories = value;
 		}
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Cipher>> CipherFactories {
+	public virtual List<global::SshdSharp.Common.INamedFactory<ICipher>> CipherFactories {
 		get {
-			KexFactoryManager parent = Delegate;
-			return ResolveEffectiveFactories<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(cipherFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.NamedFactory<Cipher>>() : parent.CipherFactories);
+			IKexFactoryManager parent = Delegate;
+			return ResolveEffectiveFactories<global::SshdSharp.Common.INamedFactory<ICipher>, List<global::SshdSharp.Common.INamedFactory<ICipher>>>(cipherFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.INamedFactory<ICipher>>() : parent.CipherFactories);
 		}
 		set {
 			this.cipherFactories = value;
 		}
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Compression>> CompressionFactories {
+	public virtual List<global::SshdSharp.Common.INamedFactory<ICompression>> CompressionFactories {
 		get {
-			KexFactoryManager parent = Delegate;
-			return ResolveEffectiveFactories<global::SshdSharp.Common.NamedFactory<Compression>, List<global::SshdSharp.Common.NamedFactory<Compression>>>(compressionFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.NamedFactory<Compression>>() : parent.CompressionFactories);
+			IKexFactoryManager parent = Delegate;
+			return ResolveEffectiveFactories<global::SshdSharp.Common.INamedFactory<ICompression>, List<global::SshdSharp.Common.INamedFactory<ICompression>>>(compressionFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.INamedFactory<ICompression>>() : parent.CompressionFactories);
 		}
 		set {
 			this.compressionFactories = value;
 		}
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Mac>> MacFactories {
+	public virtual List<global::SshdSharp.Common.INamedFactory<IMac>> MacFactories {
 		get {
-			KexFactoryManager parent = Delegate;
-			return ResolveEffectiveFactories<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(macFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.NamedFactory<Mac>>() : parent.MacFactories);
+			IKexFactoryManager parent = Delegate;
+			return ResolveEffectiveFactories<global::SshdSharp.Common.INamedFactory<IMac>, List<global::SshdSharp.Common.INamedFactory<IMac>>>(macFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.INamedFactory<IMac>>() : parent.MacFactories);
 		}
 		set {
 			this.macFactories = value;
 		}
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories {
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories {
 		get {
-			KexFactoryManager parent = Delegate;
-			return ResolveEffectiveFactories<global::SshdSharp.Common.NamedFactory<Signature>, List<global::SshdSharp.Common.NamedFactory<Signature>>>(signatureFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.NamedFactory<Signature>>() : parent.SignatureFactories);
+			IKexFactoryManager parent = Delegate;
+			return ResolveEffectiveFactories<global::SshdSharp.Common.INamedFactory<ISignature>, List<global::SshdSharp.Common.INamedFactory<ISignature>>>(signatureFactories, (parent == null) ? Collections.EmptyList<global::SshdSharp.Common.INamedFactory<ISignature>>() : parent.SignatureFactories);
 		}
 	}
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> signatureFactories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> signatureFactories) {
 		this.signatureFactories = signatureFactories;
 	}
 
-	public virtual global::SshdSharp.Common.Kex.Extension.KexExtensionHandler KexExtensionHandler {
+	public virtual IKexExtensionHandler KexExtensionHandler {
 		get {
-			KexFactoryManager parent = Delegate;
-			return ResolveEffectiveProvider<global::SshdSharp.Common.Kex.Extension.KexExtensionHandler>(typeof(global::SshdSharp.Common.Kex.Extension.KexExtensionHandler), kexExtensionHandler, (parent == null) ? null : parent.KexExtensionHandler);
+			IKexFactoryManager parent = Delegate;
+			return ResolveEffectiveProvider<IKexExtensionHandler>(typeof(IKexExtensionHandler), kexExtensionHandler, (parent == null) ? null : parent.KexExtensionHandler);
 		}
 		set {
 			this.kexExtensionHandler = value;

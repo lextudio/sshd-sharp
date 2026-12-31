@@ -21,14 +21,16 @@ namespace SshdSharp.Client.Kex;
 using Sharpen;
 using AbstractClientSession = SshdSharp.Client.Session.AbstractClientSession;
 using AbstractDHKeyExchange = SshdSharp.Common.Kex.Dh.AbstractDHKeyExchange;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
+using ISession = SshdSharp.Common.Session.ISession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractDHClientKeyExchange : AbstractDHKeyExchange, ClientSessionHolder {
-	protected internal AbstractDHClientKeyExchange(global::SshdSharp.Common.Session.Session session) : base(ValidateUtils.CheckInstanceOf<AbstractClientSession>(session, typeof(AbstractClientSession), "Non-AbstractClientSession: %s", session)) {
+public abstract class AbstractDHClientKeyExchange : AbstractDHKeyExchange, IClientSessionHolder {
+	protected internal AbstractDHClientKeyExchange(ISession session) : base(ValidateUtils.CheckInstanceOf<AbstractClientSession>(session, typeof(AbstractClientSession), "Non-AbstractClientSession: %s", session)) {
 	}
 
 	public AbstractClientSession ClientSession => (AbstractClientSession)Session;
 
-	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
+	IClientSession IClientSessionHolder.ClientSession => ClientSession;
 }

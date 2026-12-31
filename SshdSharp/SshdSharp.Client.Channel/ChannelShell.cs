@@ -20,14 +20,15 @@ namespace SshdSharp.Client.Channel;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IPtyChannelConfigurationHolder = SshdSharp.Common.Channel.IPtyChannelConfigurationHolder;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>Client channel to open a remote shell</summary>
 public class ChannelShell : PtyCapableChannelSession {
-	public ChannelShell(PtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(true, configHolder, env) {
+	public ChannelShell(IPtyChannelConfigurationHolder configHolder, Map<string, object> env) : base(true, configHolder, env) {
 	}
 
 	protected internal override void DoOpen() {
@@ -35,26 +36,26 @@ public class ChannelShell : PtyCapableChannelSession {
 		if (log.IsDebugEnabled()) {
 			log.Debug("doOpen({}) send SSH_MSG_CHANNEL_REQUEST shell", this);
 		}
-		global::SshdSharp.Common.Session.Session session = Session;
+		ISession session = Session;
 		bool wantReply = CoreModuleProperties.RequestShellReply.GetRequired(this).Value;
 		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Integer.SIZE);
 		buffer.PutUInt(Recipient);
-		buffer.PutString(Channel.ChannelShell);
+		buffer.PutString(IChannel.ChannelShell);
 		buffer.PutBoolean(wantReply);
-		AddPendingRequest(Channel.ChannelShell, wantReply);
+		AddPendingRequest(IChannel.ChannelShell, wantReply);
 		WritePacket(buffer);
 		base.DoOpen();
 	}
 
 	public override void HandleSuccess() {
-		Date pending = RemovePendingRequest(Channel.ChannelShell);
+		Date pending = RemovePendingRequest(IChannel.ChannelShell);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSuccess({}) pending={}", this, pending);
 		}
 	}
 
 	public override void HandleFailure() {
-		Date pending = RemovePendingRequest(Channel.ChannelShell);
+		Date pending = RemovePendingRequest(IChannel.ChannelShell);
 		if (pending != null) {
 			log.Warn("handleFailure({}) pending={}", this, pending);
 			Close(true);

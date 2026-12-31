@@ -19,23 +19,23 @@
 namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>
-/// Aggregates several <see cref="KeyIdentityProvider"/>-s into a single logical one that (lazily) exposes the keys from each
+/// Aggregates several <see cref="IKeyIdentityProvider"/>-s into a single logical one that (lazily) exposes the keys from each
 /// aggregated provider
 /// </summary>
-public class MultiKeyIdentityProvider : KeyIdentityProvider {
-	protected internal readonly Iterable<KeyIdentityProvider> providers;
+public class MultiKeyIdentityProvider : IKeyIdentityProvider {
+	protected internal readonly Iterable<IKeyIdentityProvider> providers;
 
-	public MultiKeyIdentityProvider(Iterable<KeyIdentityProvider> providers) {
+	public MultiKeyIdentityProvider(Iterable<IKeyIdentityProvider> providers) {
 		this.providers = providers;
 	}
 
-	public virtual Iterable<KeyIdentityProvider> Providers => providers == null ? new IterableLambda<KeyIdentityProvider>(() => Collections.EmptyIterator<KeyIdentityProvider>()) : providers;
+	public virtual Iterable<IKeyIdentityProvider> Providers => providers == null ? new IterableLambda<IKeyIdentityProvider>(() => Collections.EmptyIterator<IKeyIdentityProvider>()) : providers;
 
 	internal sealed class Iterable_1 : Iterable<KeyPair> {
-		internal Iterable_1(MultiKeyIdentityProvider outer_, SessionContext val_session) {
+		internal Iterable_1(MultiKeyIdentityProvider outer_, ISessionContext val_session) {
 			this.outer_ = outer_;
 			this.val_session = val_session;
 		}
@@ -48,12 +48,12 @@ public class MultiKeyIdentityProvider : KeyIdentityProvider {
 			return (typeof(Iterable<object>)).GetSimpleName() + "[" + (typeof(MultiKeyIdentityProvider)).GetSimpleName() + "]";
 		}
 
-		internal readonly SessionContext val_session;
+		internal readonly ISessionContext val_session;
 
 		internal readonly MultiKeyIdentityProvider outer_;
 	}
 
-	public virtual Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public virtual Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return new Iterable_1(this, session);
 	}
 }

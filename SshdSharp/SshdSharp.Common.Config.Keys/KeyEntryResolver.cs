@@ -24,7 +24,8 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
+[Sharpen.JavaName("KeyEntryResolver")]
+public interface IKeyEntryResolver<out PUB, out PRV> : IIdentityResourceLoader<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	/// <param name="keySize">Key size in bits</param>
 	/// <returns>A <c>KeyPair</c> with the specified key size</returns>
 	/// <remarks>Throws <c>GeneralSecurityException</c> if unable to generate the pair</remarks>
@@ -36,8 +37,8 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 
 	/// <param name="kp">The <c>KeyPair</c> to be cloned - ignored if <c>null</c></param>
 	/// <returns>A cloned pair (or <c>null</c> if no original pair)</returns>
-	/// <seealso cref="IdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
-	/// <seealso cref="IdentityResourceLoader{PUB,PRV}.PrivateKeyType"/>
+	/// <seealso cref="IIdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
+	/// <seealso cref="IIdentityResourceLoader{PUB,PRV}.PrivateKeyType"/>
 	/// <remarks>
 	/// Throws <c>GeneralSecurityException</c> If failed to clone - e.g., provided key pair does not contain keys of the
 	///                                  expected type
@@ -92,29 +93,29 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 	KeyFactory KeyFactoryInstance { get; }
 }
 
-public static class KeyEntryResolver {
+public static class IKeyEntryResolver {
 	public static int EncodeString(OutputStream s, string v) {
-		return KeyEntryResolver.EncodeString(s, v, StandardCharsets.UTF_8);
+		return IKeyEntryResolver.EncodeString(s, v, StandardCharsets.UTF_8);
 	}
 
 	public static int EncodeString(OutputStream s, string v, string charset) {
-		return KeyEntryResolver.EncodeString(s, v, Charset.ForName(charset));
+		return IKeyEntryResolver.EncodeString(s, v, Charset.ForName(charset));
 	}
 
 	public static int EncodeString(OutputStream s, string v, Charset cs) {
-		return KeyEntryResolver.WriteRLEBytes(s, v.GetBytes(cs));
+		return IKeyEntryResolver.WriteRLEBytes(s, v.GetBytes(cs));
 	}
 
 	public static int EncodeBigInt(OutputStream s, BigInteger v) {
-		return KeyEntryResolver.WriteRLEBytes(s, v.ToByteArray());
+		return IKeyEntryResolver.WriteRLEBytes(s, v.ToByteArray());
 	}
 
 	public static int WriteRLEBytes(OutputStream s, params byte[] bytes) {
-		return KeyEntryResolver.WriteRLEBytes(s, bytes, 0, bytes.Length);
+		return IKeyEntryResolver.WriteRLEBytes(s, bytes, 0, bytes.Length);
 	}
 
 	public static int WriteRLEBytes(OutputStream s, byte[] bytes, int off, int len) {
-		byte[] lenBytes = KeyEntryResolver.EncodeInt(s, len);
+		byte[] lenBytes = IKeyEntryResolver.EncodeInt(s, len);
 		s.Write(bytes, off, len);
 		return lenBytes.Length + len;
 	}
@@ -126,24 +127,24 @@ public static class KeyEntryResolver {
 	}
 
 	public static string DecodeString(InputStream s, int maxChars) {
-		return KeyEntryResolver.DecodeString(s, StandardCharsets.UTF_8, maxChars);
+		return IKeyEntryResolver.DecodeString(s, StandardCharsets.UTF_8, maxChars);
 	}
 
 	public static string DecodeString(InputStream s, string charset, int maxChars) {
-		return KeyEntryResolver.DecodeString(s, Charset.ForName(charset), maxChars);
+		return IKeyEntryResolver.DecodeString(s, Charset.ForName(charset), maxChars);
 	}
 
 	public static string DecodeString(InputStream s, Charset cs, int maxChars) {
-		byte[] bytes = KeyEntryResolver.ReadRLEBytes(s, maxChars * 4);
+		byte[] bytes = IKeyEntryResolver.ReadRLEBytes(s, maxChars * 4);
 		return Strings.New(bytes, cs);
 	}
 
 	public static BigInteger DecodeBigInt(InputStream s) {
-		return new BigInteger(KeyEntryResolver.ReadRLEBytes(s, IdentityResourceLoader.MaxBigintOctetsCount));
+		return new BigInteger(IKeyEntryResolver.ReadRLEBytes(s, IIdentityResourceLoader.MaxBigintOctetsCount));
 	}
 
 	public static byte[] ReadRLEBytes(InputStream s, int maxAllowed) {
-		int len = KeyEntryResolver.DecodeInt(s);
+		int len = IKeyEntryResolver.DecodeInt(s);
 		if (len > maxAllowed) {
 			throw new StreamCorruptedException("Requested block length (" + len + ") exceeds max. allowed (" + maxAllowed + ")");
 		}
@@ -162,15 +163,15 @@ public static class KeyEntryResolver {
 	}
 
 	public static Map.Entry<string, int?> DecodeString(byte[] buf, int maxChars) {
-		return KeyEntryResolver.DecodeString(buf, 0, NumberUtils.Length(buf), maxChars);
+		return IKeyEntryResolver.DecodeString(buf, 0, NumberUtils.Length(buf), maxChars);
 	}
 
 	public static Map.Entry<string, int?> DecodeString(byte[] buf, int offset, int available, int maxChars) {
-		return KeyEntryResolver.DecodeString(buf, offset, available, StandardCharsets.UTF_8, maxChars);
+		return IKeyEntryResolver.DecodeString(buf, offset, available, StandardCharsets.UTF_8, maxChars);
 	}
 
 	public static Map.Entry<string, int?> DecodeString(byte[] buf, Charset cs, int maxChars) {
-		return KeyEntryResolver.DecodeString(buf, 0, NumberUtils.Length(buf), cs, maxChars);
+		return IKeyEntryResolver.DecodeString(buf, 0, NumberUtils.Length(buf), cs, maxChars);
 	}
 
 	/// <summary>Decodes a run-length encoded string</summary>
@@ -183,16 +184,16 @@ public static class KeyEntryResolver {
 	///                   <c>IndexOutOfBoundsException</c> will be thrown
 	/// </param>
 	/// <returns>The decoded string + the offset of the next byte after it</returns>
-	/// <seealso cref="KeyEntryResolver.ReadRLEBytes"/>
+	/// <seealso cref="IKeyEntryResolver.ReadRLEBytes"/>
 	public static Map.Entry<string, int?> DecodeString(byte[] buf, int offset, int available, Charset cs, int maxChars) {
-		Map.Entry<byte[], int?> result = KeyEntryResolver.ReadRLEBytes(buf, offset, available, maxChars * 4);
+		Map.Entry<byte[], int?> result = IKeyEntryResolver.ReadRLEBytes(buf, offset, available, maxChars * 4);
 		byte[] bytes = result.GetKey();
 		int? nextOffset = result.GetValue();
 		return new AbstractMap.SimpleImmutableEntry<string, int?>(Strings.New(bytes, cs), nextOffset);
 	}
 
 	public static Map.Entry<byte[], int?> ReadRLEBytes(byte[] buf, int maxAllowed) {
-		return KeyEntryResolver.ReadRLEBytes(buf, 0, NumberUtils.Length(buf), maxAllowed);
+		return IKeyEntryResolver.ReadRLEBytes(buf, 0, NumberUtils.Length(buf), maxAllowed);
 	}
 
 	/// <summary>Decodes a run-length encoded byte array</summary>
@@ -205,7 +206,7 @@ public static class KeyEntryResolver {
 	/// </param>
 	/// <returns>The decoded data buffer + the offset of the next byte after it</returns>
 	public static Map.Entry<byte[], int?> ReadRLEBytes(byte[] buf, int offset, int available, int maxAllowed) {
-		int len = KeyEntryResolver.DecodeInt(buf, offset, available);
+		int len = IKeyEntryResolver.DecodeInt(buf, offset, available);
 		if (len > maxAllowed) {
 			throw new System.IndexOutOfRangeException("Requested block length (" + len + ") exceeds max. allowed (" + maxAllowed + ")");
 		}
@@ -223,7 +224,7 @@ public static class KeyEntryResolver {
 	}
 
 	public static int DecodeInt(byte[] buf) {
-		return KeyEntryResolver.DecodeInt(buf, 0, NumberUtils.Length(buf));
+		return IKeyEntryResolver.DecodeInt(buf, 0, NumberUtils.Length(buf));
 	}
 
 	public static int DecodeInt(byte[] buf, int offset, int available) {

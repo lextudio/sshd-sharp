@@ -20,26 +20,26 @@ namespace SshdSharp.Server.Session;
 
 using Sharpen;
 using AbstractConnectionServiceFactory = SshdSharp.Common.Session.AbstractConnectionServiceFactory;
-using PortForwardingEventListener = SshdSharp.Common.Forward.PortForwardingEventListener;
-using Service = SshdSharp.Common.Service;
-using ServiceFactory = SshdSharp.Common.ServiceFactory;
-using Session = SshdSharp.Common.Session.Session;
+using IPortForwardingEventListener = SshdSharp.Common.Forward.IPortForwardingEventListener;
+using IService = SshdSharp.Common.IService;
+using IServiceFactory = SshdSharp.Common.IServiceFactory;
+using ISession = SshdSharp.Common.Session.ISession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class ServerConnectionServiceFactory : AbstractConnectionServiceFactory, ServiceFactory {
+public class ServerConnectionServiceFactory : AbstractConnectionServiceFactory, IServiceFactory {
 	internal sealed class ServerConnectionServiceFactory_1 : ServerConnectionServiceFactory {
 		internal ServerConnectionServiceFactory_1() {
 		}
 
-		public override void AddPortForwardingEventListener(PortForwardingEventListener listener) {
+		public override void AddPortForwardingEventListener(IPortForwardingEventListener listener) {
 			throw new System.NotSupportedException("addPortForwardingListener(" + listener + ") N/A on default instance");
 		}
 
-		public override void RemovePortForwardingEventListener(PortForwardingEventListener listener) {
+		public override void RemovePortForwardingEventListener(IPortForwardingEventListener listener) {
 			throw new System.NotSupportedException("removePortForwardingEventListener(" + listener + ") N/A on default instance");
 		}
 
-		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.Empty;
+		public override IPortForwardingEventListener PortForwardingEventListenerProxy => IPortForwardingEventListener.Empty;
 	}
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly ServerConnectionServiceFactory Instance = new ServerConnectionServiceFactory_1();
@@ -49,7 +49,7 @@ public class ServerConnectionServiceFactory : AbstractConnectionServiceFactory, 
 
 	public virtual string Name => "ssh-connection";
 
-	public virtual Service Create(Session session) {
+	public virtual IService Create(ISession session) {
 		AbstractServerSession abstractSession = ValidateUtils.CheckInstanceOf<AbstractServerSession>(session, typeof(AbstractServerSession), "Not a server session: %s", session);
 		ServerConnectionService service = new ServerConnectionService(abstractSession);
 		service.AddPortForwardingEventListenerManager(this);

@@ -21,14 +21,15 @@ namespace SshdSharp.Server.Auth.Pubkey;
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
 /// <summary>
 /// The <c>PublickeyAuthenticator</c> is used on the server side to authenticate user public keys.
 /// </summary>
-public interface PublickeyAuthenticator {
+[Sharpen.JavaName("PublickeyAuthenticator")]
+public interface IPublickeyAuthenticator {
 	/// <summary>
 	/// Checks whether the given <c>PublicKey</c> is allowed to be used for authenticating user "username" in a session.
 	/// </summary>
@@ -37,18 +38,18 @@ public interface PublickeyAuthenticator {
 	/// <param name="session">the server session</param>
 	/// <returns><c>true</c> if the key may be used; <c>false</c> otherwise</returns>
 	/// <remarks>
-	/// Note that the <c>key</c> may be a <see cref="OpenSshCertificate"/>. A typical
+	/// Note that the <c>key</c> may be a <see cref="IOpenSshCertificate"/>. A typical
 	/// implementation for a certificate would check that the certificate's CA key is known to be trusted as a
 	/// certificate authority, and that the given user name is listed in the certificate's principals.
 	/// </remarks>
-	bool Authenticate(string username, PublicKey key, ServerSession session);
+	bool Authenticate(string username, PublicKey key, IServerSession session);
 
 	/// <param name="id">
 	/// Some kind of mnemonic identifier for the authenticator - used also in
 	///                                  <c>toString()</c>
 	/// </param>
 	/// <param name="session">
-	/// The <see cref="ServerSession"/> that triggered this call - may be <c>null</c> if
+	/// The <see cref="IServerSession"/> that triggered this call - may be <c>null</c> if
 	///                                  invoked by offline tool (e.g., unit test) or session context unknown to caller.
 	/// </param>
 	/// <param name="entries">The entries to parse - ignored if <c>null</c>/empty</param>
@@ -58,7 +59,7 @@ public interface PublickeyAuthenticator {
 	/// <remarks>
 	/// Throws <c>GeneralSecurityException</c> If failed to generate the relevant keys from the parsed data
 	/// </remarks>
-	public static PublickeyAuthenticator FromAuthorizedEntries<T0_>(object id, ServerSession session, Collection<T0_> entries, PublicKeyEntryResolver fallbackResolver) where T0_ : AuthorizedKeyEntry {
+	public static IPublickeyAuthenticator FromAuthorizedEntries<T0_>(object id, IServerSession session, Collection<T0_> entries, IPublicKeyEntryResolver fallbackResolver) where T0_ : AuthorizedKeyEntry {
 		if (GenericUtils.IsEmpty(entries)) {
 			return RejectAllPublickeyAuthenticator.Instance;
 		}
@@ -68,8 +69,8 @@ public interface PublickeyAuthenticator {
 	}
 }
 
-public sealed class PublickeyAuthenticatorLambda(System.Func<string, PublicKey, ServerSession, bool> body) : PublickeyAuthenticator {
-	public bool Authenticate(string a0, PublicKey a1, ServerSession a2) {
+public sealed class PublickeyAuthenticatorLambda(System.Func<string, PublicKey, IServerSession, bool> body) : IPublickeyAuthenticator {
+	public bool Authenticate(string a0, PublicKey a1, IServerSession a2) {
 		return body(a0, a1, a2);
 	}
 }

@@ -20,22 +20,23 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Environment = SshdSharp.Server.Environment;
+using IEnvironment = SshdSharp.Server.IEnvironment;
 
-public interface CommandLifecycle {
+[Sharpen.JavaName("CommandLifecycle")]
+public interface ICommandLifecycle {
 	/// <summary>
 	/// Starts the command execution. All streams must have been set before calling this method. The command
 	/// should implement <c>java.lang.Runnable</c>, and this method should spawn a new thread like:
 	/// </summary>
 	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
-	/// <param name="env">The <see cref="Environment"/></param>
+	/// <param name="env">The <see cref="IEnvironment"/></param>
 	/// <exception cref="System.IO.IOException">If failed to start</exception>
 	/// <remarks>
 	/// <code>
 	/// Thread(this).start();
 	/// </code>
 	/// </remarks>
-	void Start(ChannelSession channel, Environment env);
+	void Start(ChannelSession channel, IEnvironment env);
 
 	/// <summary>
 	/// This method is called by the SSH server to destroy the command because the client has disconnected somehow.

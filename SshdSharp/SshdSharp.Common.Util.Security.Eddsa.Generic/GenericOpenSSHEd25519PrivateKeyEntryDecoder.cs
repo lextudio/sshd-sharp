@@ -19,22 +19,22 @@
 namespace SshdSharp.Common.Util.Security.Eddsa.Generic;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteArrayOutputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<PUB, PRV>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
-	protected internal readonly EdDSASupport<PUB, PRV> edDSASupport;
+public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<PUB, PRV>, global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
+	protected internal readonly IEdDSASupport<PUB, PRV> edDSASupport;
 
-	public GenericOpenSSHEd25519PrivateKeyEntryDecoder(System.Type pubType, System.Type prvType, EdDSASupport<PUB, PRV> edDSASupport) : base(pubType, prvType, Collections.SingletonList<string>(KeyPairProvider.SshEd25519)) {
+	public GenericOpenSSHEd25519PrivateKeyEntryDecoder(System.Type pubType, System.Type prvType, IEdDSASupport<PUB, PRV> edDSASupport) : base(pubType, prvType, Collections.SingletonList<string>(IKeyPairProvider.SshEd25519)) {
 		this.edDSASupport = edDSASupport;
 	}
 
-	public override PRV DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData) {
-		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
+	public override PRV DecodePrivateKey(ISessionContext session, string keyType, IFilePasswordProvider passwordProvider, InputStream keyData) {
+		if (!IKeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
 		if (!SecurityUtils.IsEDDSACurveSupported()) {
@@ -46,8 +46,8 @@ public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::Ssh
 		byte[] pk = GenericUtils.EmptyByteArray;
 		byte[] keypair = GenericUtils.EmptyByteArray;
 		try {
-			pk = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize * 2);
-			keypair = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize * 2);
+			pk = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize * 2);
+			keypair = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize * 2);
 			if (pk.Length != GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize) {
 				throw new InvalidKeyException(Strings.Format("Unexpected pk size: %s (expected %s)", pk.Length, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize));
 			}
@@ -87,9 +87,9 @@ public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::Ssh
 		byte[] keypair = new byte[GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize];
 		JavaSystem.Arraycopy(sk, 0, keypair, 0, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize);
 		JavaSystem.Arraycopy(pk, 0, keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize);
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, pk);
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, keypair);
-		return KeyPairProvider.SshEd25519;
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(s, pk);
+		global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.WriteRLEBytes(s, keypair);
+		return IKeyPairProvider.SshEd25519;
 	}
 
 	public virtual bool IsPublicKeyRecoverySupported => true;

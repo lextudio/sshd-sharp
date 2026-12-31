@@ -22,14 +22,14 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 
-public class SessionWorkBuffer : ByteArrayBuffer, SessionHolder<global::SshdSharp.Common.Session.Session> {
-	private readonly global::SshdSharp.Common.Session.Session session;
+public class SessionWorkBuffer : ByteArrayBuffer, ISessionHolder<ISession> {
+	private readonly ISession session;
 
-	public SessionWorkBuffer(global::SshdSharp.Common.Session.Session session) {
-		this.session = Objects.RequireNonNull<global::SshdSharp.Common.Session.Session>(session, "No session");
+	public SessionWorkBuffer(ISession session) {
+		this.session = Objects.RequireNonNull<ISession>(session, "No session");
 	}
 
-	public virtual global::SshdSharp.Common.Session.Session Session => session;
+	public virtual ISession Session => session;
 
 	public override Buffer Clear(bool wipeData) {
 		throw new System.NotSupportedException("Not allowed to clear session work buffer of " + Session);

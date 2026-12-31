@@ -19,14 +19,14 @@
 namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
-using MD5FileExtension = SshdSharp.Sftp.Client.Extensions.MD5FileExtension;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using IMD5FileExtension = SshdSharp.Sftp.Client.Extensions.IMD5FileExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;md5-hash&quot; extension</summary>
-public class MD5FileExtensionImpl : AbstractMD5HashExtension, MD5FileExtension {
-	public MD5FileExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtMd5Hash, client, raw, extra) {
+public class MD5FileExtensionImpl : AbstractMD5HashExtension, IMD5FileExtension {
+	public MD5FileExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtMd5Hash, client, raw, extra) {
 	}
 
 	public virtual byte[] GetHash(string path, long offset, long length, byte[] quickHash) {

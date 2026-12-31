@@ -27,23 +27,24 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 /// protocol. The implementor should use the <c>IoSession#write(Buffer)</c> method to send any packets with the
 /// meta-data.
 /// </summary>
-public interface ClientProxyConnector {
+[Sharpen.JavaName("ClientProxyConnector")]
+public interface IClientProxyConnector {
 	/// <summary>
 	/// Invoked once initial connection has been established so that the proxy can open its channel and send the
 	/// meta-data to its peer. Upon successful return the SSH identification line is eventually sent and the protocol
 	/// proceeds as usual.
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="ClientSession"/> instance - Note: at this stage the client's identification
+	/// The <see cref="IClientSession"/> instance - Note: at this stage the client's identification
 	///                   line is not set yet.
 	/// </param>
 	/// <exception cref="System.Exception">If failed to initialize the proxy - which will also terminate the session</exception>
 	/// <seealso cref="CoreModuleProperties.SendImmediateIdentification"/>
-	void SendClientProxyMetadata(ClientSession session);
+	void SendClientProxyMetadata(IClientSession session);
 }
 
-public sealed class ClientProxyConnectorLambda(System.Action<ClientSession> body) : ClientProxyConnector {
-	public void SendClientProxyMetadata(ClientSession a0) {
+public sealed class ClientProxyConnectorLambda(System.Action<IClientSession> body) : IClientProxyConnector {
+	public void SendClientProxyMetadata(IClientSession a0) {
 		body(a0);
 	}
 }

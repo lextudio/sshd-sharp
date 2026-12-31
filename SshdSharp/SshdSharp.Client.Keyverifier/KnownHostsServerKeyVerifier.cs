@@ -20,26 +20,26 @@ namespace SshdSharp.Client.Keyverifier;
 
 using Sharpen;
 using AuthorizedKeyEntry = SshdSharp.Common.Config.Keys.AuthorizedKeyEntry;
-using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ConfigFileReaderSupport = SshdSharp.Common.Config.ConfigFileReaderSupport;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IClientFactoryManager = SshdSharp.Client.IClientFactoryManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IMac = SshdSharp.Common.Mac.IMac;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IPublicKeyEntryResolver = SshdSharp.Common.Config.Keys.IPublicKeyEntryResolver;
+using IRandom = SshdSharp.Common.Random.IRandom;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using KnownHostEntry = SshdSharp.Client.Config.Hosts.KnownHostEntry;
 using KnownHostHashValue = SshdSharp.Client.Config.Hosts.KnownHostHashValue;
-using Mac = SshdSharp.Common.Mac.Mac;
 using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
-using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
-using Random = SshdSharp.Common.Random.Random;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using UnsupportedSshPublicKey = SshdSharp.Common.Config.Keys.UnsupportedSshPublicKey;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerifier, global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor {
+public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, IServerKeyVerifier, IModifiedServerKeyAcceptor {
 	/// <summary>
 	/// Standard option used to indicate whether to use strict host key checking or not. Values may be
 	/// &quot;yes/no&quot;, &quot;true/false&quot; or &quot;on/off&quot;
@@ -88,31 +88,31 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 
 	protected internal readonly object updateLock = new object();
 
-	private readonly ServerKeyVerifier @delegate;
+	private readonly IServerKeyVerifier @delegate;
 
 	private AtomicReference<Supplier<Collection<KnownHostsServerKeyVerifier.HostEntryPair>>> keysSupplier;
 
-	private global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor modKeyAcceptor;
+	private IModifiedServerKeyAcceptor modKeyAcceptor;
 
-	public KnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, global::Sharpen.Path file) : this(@delegate, file, IoUtils.EmptyLinkOptions) {
+	public KnownHostsServerKeyVerifier(IServerKeyVerifier @delegate, global::Sharpen.Path file) : this(@delegate, file, IoUtils.EmptyLinkOptions) {
 	}
 
-	public KnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
+	public KnownHostsServerKeyVerifier(IServerKeyVerifier @delegate, global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
 		Init_();
-		this.@delegate = Objects.RequireNonNull<ServerKeyVerifier>(@delegate, "No delegate");
+		this.@delegate = Objects.RequireNonNull<IServerKeyVerifier>(@delegate, "No delegate");
 	}
 
-	public virtual ServerKeyVerifier DelegateVerifier => @delegate;
+	public virtual IServerKeyVerifier DelegateVerifier => @delegate;
 
 	/// <summary>
-	/// The delegate <see cref="global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor"/> to consult if a server presents a modified key. If
+	/// The delegate <see cref="IModifiedServerKeyAcceptor"/> to consult if a server presents a modified key. If
 	///         <c>null</c> then assumed to reject such a modification
 	/// </summary>
 	/// <value>
-	/// The delegate <see cref="global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor"/> to consult if a server presents a modified key. If
+	/// The delegate <see cref="IModifiedServerKeyAcceptor"/> to consult if a server presents a modified key. If
 	///         <c>null</c> then assumed to reject such a modification
 	/// </value>
-	public virtual global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor ModifiedServerKeyAcceptor {
+	public virtual IModifiedServerKeyAcceptor ModifiedServerKeyAcceptor {
 		get {
 			return modKeyAcceptor;
 		}
@@ -121,7 +121,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		}
 	}
 
-	public virtual bool VerifyServerKey(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	public virtual bool VerifyServerKey(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		try {
 			if (CheckReloadRequired()) {
 				global::Sharpen.Path file = Path;
@@ -144,7 +144,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		return AcceptKnownHostEntries(clientSession, remoteAddress, serverKey, knownHosts);
 	}
 
-	protected internal virtual Supplier<Collection<KnownHostsServerKeyVerifier.HostEntryPair>> GetKnownHostSupplier(ClientSession clientSession, global::Sharpen.Path file) {
+	protected internal virtual Supplier<Collection<KnownHostsServerKeyVerifier.HostEntryPair>> GetKnownHostSupplier(IClientSession clientSession, global::Sharpen.Path file) {
 		return new SupplierLambda<Collection<KnownHostsServerKeyVerifier.HostEntryPair>>(() => {
 			try {
 				return ReloadKnownHosts(clientSession, file);
@@ -160,14 +160,14 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		keysSupplier.Set(new SupplierLambda<Collection<KnownHostsServerKeyVerifier.HostEntryPair>>(() => keys));
 	}
 
-	/// <param name="session">The <see cref="ClientSession"/> that triggered this request</param>
+	/// <param name="session">The <see cref="IClientSession"/> that triggered this request</param>
 	/// <param name="file">The <c>Path</c> to reload from</param>
 	/// <returns>
 	/// A <c>List</c> of the loaded <see cref="KnownHostsServerKeyVerifier.HostEntryPair"/>s - may be <c>null</c>/empty
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to parse the file</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to resolve the encoded public keys</remarks>
-	protected internal virtual List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(ClientSession session, global::Sharpen.Path file) {
+	protected internal virtual List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(IClientSession session, global::Sharpen.Path file) {
 		Collection<KnownHostEntry> entries = KnownHostEntry.ReadKnownHostEntries(file);
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
@@ -178,7 +178,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 			return Collections.EmptyList<KnownHostsServerKeyVerifier.HostEntryPair>();
 		}
 		List<KnownHostsServerKeyVerifier.HostEntryPair> keys = new ArrayList<KnownHostsServerKeyVerifier.HostEntryPair>(entries.Size());
-		PublicKeyEntryResolver resolver = FallbackPublicKeyEntryResolver;
+		IPublicKeyEntryResolver resolver = FallbackPublicKeyEntryResolver;
 		foreach (KnownHostEntry entry in entries) {
 			try {
 				PublicKey key = ResolveHostKey(session, entry, resolver);
@@ -194,10 +194,10 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	}
 
 	/// <summary>Recover the associated public key from a known host entry</summary>
-	/// <param name="session">The <see cref="ClientSession"/> that triggered this request</param>
+	/// <param name="session">The <see cref="IClientSession"/> that triggered this request</param>
 	/// <param name="entry">The <see cref="KnownHostEntry"/> - ignored if <c>null</c></param>
 	/// <param name="resolver">
-	/// The <see cref="PublicKeyEntryResolver"/> to use if immediate - decoding does not work
+	/// The <see cref="IPublicKeyEntryResolver"/> to use if immediate - decoding does not work
 	///                                  - ignored if <c>null</c>
 	/// </param>
 	/// <returns>The extracted <c>PublicKey</c> - <c>null</c> if none</returns>
@@ -205,7 +205,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// <seealso cref="KnownHostsServerKeyVerifier.FallbackPublicKeyEntryResolver"/>
 	/// <seealso cref="AuthorizedKeyEntry.ResolvePublicKey"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	protected internal virtual PublicKey ResolveHostKey(ClientSession session, KnownHostEntry entry, PublicKeyEntryResolver resolver) {
+	protected internal virtual PublicKey ResolveHostKey(IClientSession session, KnownHostEntry entry, IPublicKeyEntryResolver resolver) {
 		if (entry == null) {
 			return null;
 		}
@@ -217,15 +217,15 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		return key;
 	}
 
-	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.Unsupported;
+	protected internal virtual IPublicKeyEntryResolver FallbackPublicKeyEntryResolver => IPublicKeyEntryResolver.Unsupported;
 
-	protected internal virtual bool AcceptKnownHostEntries(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
+	protected internal virtual bool AcceptKnownHostEntries(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
 		List<KnownHostsServerKeyVerifier.HostEntryPair> hostMatches = FindKnownHostEntries(clientSession, remoteAddress, knownHosts);
 		if (hostMatches.IsEmpty()) {
 			return AcceptUnknownHostKey(clientSession, remoteAddress, serverKey);
 		}
-		PublicKey keyToCheck = serverKey is OpenSshCertificate ? ((OpenSshCertificate)serverKey).CaPubKey : serverKey;
-		bool isCert = serverKey is OpenSshCertificate;
+		PublicKey keyToCheck = serverKey is IOpenSshCertificate ? ((IOpenSshCertificate)serverKey).CaPubKey : serverKey;
+		bool isCert = serverKey is IOpenSshCertificate;
 		string keyType = KeyUtils.GetKeyType(keyToCheck);
 		List<KnownHostsServerKeyVerifier.HostEntryPair> keyMatches = hostMatches.Stream().Filter(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((entry) => keyType.Equals(entry.HostEntry.KeyEntry.KeyType))).Filter(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((k) => KeyUtils.CompareKeys(k.ServerKey, keyToCheck))).Collect<List<KnownHostsServerKeyVerifier.HostEntryPair>, object>(Collectors.ToList<KnownHostsServerKeyVerifier.HostEntryPair>());
 		if (keyMatches.Stream().AnyMatch(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((k) => "revoked".Equals(k.HostEntry.Marker)))) {
@@ -234,9 +234,9 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		}
 		keyMatches = keyMatches.Stream().Filter(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((e) => isCert == "cert-authority".Equals(e.HostEntry.Marker))).Collect<List<KnownHostsServerKeyVerifier.HostEntryPair>, object>(Collectors.ToList<KnownHostsServerKeyVerifier.HostEntryPair>());
 		if (!keyMatches.IsEmpty()) {
-			if (serverKey is OpenSshCertificate) {
+			if (serverKey is IOpenSshCertificate) {
 				// Also check whether the certified key has been revoked.
-				PublicKey certifiedKey = ((OpenSshCertificate)serverKey).CertPubKey;
+				PublicKey certifiedKey = ((IOpenSshCertificate)serverKey).CertPubKey;
 				string certKeyType = KeyUtils.GetKeyType(certifiedKey);
 				if (hostMatches.Stream().Filter(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((entry) => certKeyType.Equals(entry.HostEntry.KeyEntry.KeyType))).Filter(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((k) => KeyUtils.CompareKeys(k.ServerKey, certifiedKey))).AnyMatch(new PredicateLambda<KnownHostsServerKeyVerifier.HostEntryPair>((entry) => "revoked".Equals(entry.HostEntry.Marker)))) {
 					HandleRevokedKey(clientSession, remoteAddress, certifiedKey);
@@ -266,7 +266,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		return false;
 	}
 
-	protected internal virtual void UpdateModifiedServerKey(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts, KnownHostsServerKeyVerifier.HostEntryPair match) {
+	protected internal virtual void UpdateModifiedServerKey(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts, KnownHostsServerKeyVerifier.HostEntryPair match) {
 		global::Sharpen.Path file = Path;
 		try {
 			UpdateModifiedServerKey(clientSession, remoteAddress, match, serverKey, file, knownHosts);
@@ -282,14 +282,14 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// <c>true</c>. By default it locates the line to be updated and updates only its key data, marking the file for
 	/// reload on next verification just to be on the safe side.
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="match">The <see cref="KnownHostsServerKeyVerifier.HostEntryPair"/> whose key does not match</param>
 	/// <param name="actual">The presented server <c>PublicKey</c> to be updated</param>
 	/// <param name="file">The file <c>Path</c> to be updated</param>
 	/// <param name="knownHosts">The currently loaded entries</param>
 	/// <exception cref="System.Exception">If failed to update the file - Note: this may mean the file is now corrupted</exception>
-	protected internal virtual void UpdateModifiedServerKey(ClientSession clientSession, SocketAddress remoteAddress, KnownHostsServerKeyVerifier.HostEntryPair match, PublicKey actual, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
+	protected internal virtual void UpdateModifiedServerKey(IClientSession clientSession, SocketAddress remoteAddress, KnownHostsServerKeyVerifier.HostEntryPair match, PublicKey actual, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
 		if (match.ServerKey is UnsupportedSshPublicKey) {
 			// Never replace unsupported keys, always add.
 			UpdateKnownHostsFile(clientSession, remoteAddress, actual, file, knownHosts);
@@ -368,7 +368,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// <see cref="KnownHostsServerKeyVerifier.UpdateModifiedServerKey"/> in
 	/// order to prepare the replacement - by default it replaces the key part with the new one
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="entry">The <see cref="KnownHostEntry"/></param>
 	/// <param name="curLine">The current entry line data</param>
@@ -376,7 +376,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// <param name="actual">The present key to be update</param>
 	/// <returns>The updated line - ignored if <c>null</c>/empty or same as original one</returns>
 	/// <exception cref="System.Exception">if failed to prepare the line</exception>
-	protected internal virtual string PrepareModifiedServerKeyLine(ClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, string curLine, PublicKey expected, PublicKey actual) {
+	protected internal virtual string PrepareModifiedServerKeyLine(IClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, string curLine, PublicKey expected, PublicKey actual) {
 		if ((entry == null) || GenericUtils.IsEmpty(Strings.Chars(curLine))) {
 			return curLine;
 			// just to be on the safe side
@@ -404,19 +404,19 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// an exception. This may mean the file is corrupted, but it can be recovered from the known hosts that are being
 	/// provided. By default, it only logs a warning and does not attempt to recover the file
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="match">The <see cref="KnownHostsServerKeyVerifier.HostEntryPair"/> whose key does not match</param>
 	/// <param name="serverKey">The presented server <c>PublicKey</c> to be updated</param>
 	/// <param name="file">The file <c>Path</c> to be updated</param>
 	/// <param name="knownHosts">The currently cached entries (may be <c>null</c>/empty)</param>
 	/// <param name="reason">The failure reason</param>
-	protected internal virtual void HandleModifiedServerKeyUpdateFailure(ClientSession clientSession, SocketAddress remoteAddress, KnownHostsServerKeyVerifier.HostEntryPair match, PublicKey serverKey, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts, System.Exception reason) {
+	protected internal virtual void HandleModifiedServerKeyUpdateFailure(IClientSession clientSession, SocketAddress remoteAddress, KnownHostsServerKeyVerifier.HostEntryPair match, PublicKey serverKey, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts, System.Exception reason) {
 		// NOTE !!! this may mean the file is corrupted, but it can be recovered from the known hosts
 		Warn("acceptKnownHostEntries({})[{}] failed ({}) to update modified server key of {}: {}", clientSession, remoteAddress, reason.GetType().GetSimpleName(), match, reason.Message, reason);
 	}
 
-	protected internal virtual List<KnownHostsServerKeyVerifier.HostEntryPair> FindKnownHostEntries(ClientSession clientSession, SocketAddress remoteAddress, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
+	protected internal virtual List<KnownHostsServerKeyVerifier.HostEntryPair> FindKnownHostEntries(IClientSession clientSession, SocketAddress remoteAddress, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
 		if (GenericUtils.IsEmpty(knownHosts)) {
 			return Collections.EmptyList<KnownHostsServerKeyVerifier.HostEntryPair>();
 		}
@@ -453,10 +453,10 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	}
 
 	/// <summary>Invoked if any matching host entry has a 'revoked' marker</summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="serverKey">The presented server <c>PublicKey</c></param>
-	protected internal virtual void HandleRevokedKey(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	protected internal virtual void HandleRevokedKey(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		log.Debug("acceptKnownHostEntry({})[{}] key={}-{} marked as revoked", clientSession, remoteAddress, KeyUtils.GetKeyType(serverKey), KeyUtils.GetFingerPrint(serverKey));
 	}
 
@@ -464,13 +464,13 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// Called if failed to reload known hosts - by default invokes
 	/// <see cref="KnownHostsServerKeyVerifier.AcceptUnknownHostKey"/>
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="serverKey">The presented server <c>PublicKey</c></param>
 	/// <param name="reason">The <c>Throwable</c> that indicates the reload failure</param>
 	/// <returns><c>true</c> if accept the server key anyway</returns>
 	/// <seealso cref="KnownHostsServerKeyVerifier.AcceptUnknownHostKey"/>
-	protected internal virtual bool AcceptIncompleteHostKeys(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, System.Exception reason) {
+	protected internal virtual bool AcceptIncompleteHostKeys(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, System.Exception reason) {
 		Warn("Failed ({}) to reload server keys from {}: {}", reason.GetType().GetSimpleName(), Path, reason.Message, reason);
 		return AcceptUnknownHostKey(clientSession, remoteAddress, serverKey);
 	}
@@ -479,16 +479,16 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// Invoked if none of the known hosts matches the current one - by default invokes the delegate. If the delegate
 	/// accepts the key, then it is appended to the currently monitored entries and the file is updated
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="serverKey">The presented server <c>PublicKey</c></param>
 	/// <returns><c>true</c> if accept the server key</returns>
 	/// <seealso cref="KnownHostsServerKeyVerifier.UpdateKnownHostsFile"/>
-	protected internal virtual bool AcceptUnknownHostKey(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	protected internal virtual bool AcceptUnknownHostKey(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("acceptUnknownHostKey({}) host={}, key={}", clientSession, remoteAddress, KeyUtils.GetFingerPrint(serverKey));
 		}
-		if (@delegate.VerifyServerKey(clientSession, remoteAddress, serverKey) && !(serverKey is OpenSshCertificate)) {
+		if (@delegate.VerifyServerKey(clientSession, remoteAddress, serverKey) && !(serverKey is IOpenSshCertificate)) {
 			global::Sharpen.Path file = Path;
 			Collection<KnownHostsServerKeyVerifier.HostEntryPair> keys = keysSupplier.Get().Get();
 			try {
@@ -508,13 +508,13 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// re-used, so we provide a way to recover it via overriding this method and using the cached entries to re-created
 	/// it.
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="serverKey">The server <c>PublicKey</c> that was attempted to update</param>
 	/// <param name="file">The file <c>Path</c> to be updated</param>
 	/// <param name="knownHosts">The currently known entries (may be <c>null</c>/empty</param>
 	/// <param name="reason">The failure reason</param>
-	protected internal virtual void HandleKnownHostsFileUpdateFailure(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts, System.Exception reason) {
+	protected internal virtual void HandleKnownHostsFileUpdateFailure(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts, System.Exception reason) {
 		Warn("handleKnownHostsFileUpdateFailure({})[{}] failed ({}) to update key={}-{} in {}: {}", clientSession, remoteAddress, reason.GetType().GetSimpleName(), KeyUtils.GetKeyType(serverKey), KeyUtils.GetFingerPrint(serverKey), file, reason.Message, reason);
 	}
 
@@ -522,7 +522,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// Invoked if a new previously unknown host key has been accepted - by default appends a new entry at the end of the
 	/// currently monitored known hosts file
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="serverKey">The server <c>PublicKey</c> that to update</param>
 	/// <param name="file">The file <c>Path</c> to be updated</param>
@@ -538,7 +538,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	///                       will be called in order to enable recovery of its data
 	/// </exception>
 	/// <seealso cref="ModifiableFileWatcher.ResetReloadAttributes"/>
-	protected internal virtual KnownHostEntry UpdateKnownHostsFile(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
+	protected internal virtual KnownHostEntry UpdateKnownHostsFile(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, global::Sharpen.Path file, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
 		KnownHostEntry entry = PrepareKnownHostEntry(clientSession, remoteAddress, serverKey);
 		if (entry == null) {
 			if (log.IsDebugEnabled()) {
@@ -575,7 +575,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// Invoked by <see cref="KnownHostsServerKeyVerifier.UpdateKnownHostsFile"/> in order to
 	/// generate the host entry to be written
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="serverKey">The server <c>PublicKey</c> that was attempted to update</param>
 	/// <returns>
@@ -584,25 +584,25 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// <exception cref="System.Exception">If failed to generate the entry - e.g. failed to hash</exception>
 	/// <seealso cref="KnownHostsServerKeyVerifier.ResolveHostNetworkIdentities"/>
 	/// <seealso cref="KnownHostEntry.ConfigLine"/>
-	protected internal virtual KnownHostEntry PrepareKnownHostEntry(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
+	protected internal virtual KnownHostEntry PrepareKnownHostEntry(IClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		Collection<SshdSocketAddress> patterns = ResolveHostNetworkIdentities(clientSession, remoteAddress);
 		if (GenericUtils.IsEmpty(patterns)) {
 			return null;
 		}
 		StringBuilder sb = new StringBuilder((sbyte)Byte.MAX_VALUE);
-		Random rnd = null;
+		IRandom rnd = null;
 		foreach (SshdSocketAddress hostIdentity in patterns) {
 			if (sb.Length() > 0) {
 				sb.Append(',');
 			}
-			global::SshdSharp.Common.NamedFactory<Mac> digester = GetHostValueDigester(clientSession, remoteAddress, hostIdentity);
+			global::SshdSharp.Common.INamedFactory<IMac> digester = GetHostValueDigester(clientSession, remoteAddress, hostIdentity);
 			if (digester != null) {
 				if (rnd == null) {
-					FactoryManager manager = Objects.RequireNonNull<ClientFactoryManager>(clientSession.FactoryManager, "No factory manager");
-					global::SshdSharp.Common.Factory<Random> factory = Objects.RequireNonNull<global::SshdSharp.Common.Factory<Random>>(manager.RandomFactory, "No random factory");
-					rnd = Objects.RequireNonNull<Random>(factory.Create(), "No randomizer created");
+					IFactoryManager manager = Objects.RequireNonNull<IClientFactoryManager>(clientSession.FactoryManager, "No factory manager");
+					global::SshdSharp.Common.IFactory<IRandom> factory = Objects.RequireNonNull<global::SshdSharp.Common.IFactory<IRandom>>(manager.RandomFactory, "No random factory");
+					rnd = Objects.RequireNonNull<IRandom>(factory.Create(), "No randomizer created");
 				}
-				Mac mac = digester.Create();
+				IMac mac = digester.Create();
 				int blockSize = mac.DefaultBlockSize;
 				byte[] salt = new byte[blockSize];
 				rnd.Fill(salt);
@@ -622,13 +622,13 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// use a hashed value instead of a plain one for the written host name/address - default returns <c>null</c> -
 	/// i.e., no hashing
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <param name="hostIdentity">The entry's host name/address</param>
 	/// <returns>
-	/// The digester <see cref="global::SshdSharp.Common.NamedFactory{T}"/> - <c>null</c> if no hashing is to be made
+	/// The digester <see cref="global::SshdSharp.Common.INamedFactory{T}"/> - <c>null</c> if no hashing is to be made
 	/// </returns>
-	protected internal virtual global::SshdSharp.Common.NamedFactory<Mac> GetHostValueDigester(ClientSession clientSession, SocketAddress remoteAddress, SshdSocketAddress hostIdentity) {
+	protected internal virtual global::SshdSharp.Common.INamedFactory<IMac> GetHostValueDigester(IClientSession clientSession, SocketAddress remoteAddress, SshdSocketAddress hostIdentity) {
 		return null;
 	}
 
@@ -637,15 +637,15 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// reported remote address and the original connection target host name/address (if same, then only one value is
 	/// returned)
 	/// </summary>
-	/// <param name="clientSession">The <see cref="ClientSession"/></param>
+	/// <param name="clientSession">The <see cref="IClientSession"/></param>
 	/// <param name="remoteAddress">The remote host address</param>
 	/// <returns>
 	/// A <c>Collection</c> of the <c>InetSocketAddress</c>-es to use - if <c>null</c>/empty
 	///                       then ignored (i.e., no matching is done or no entry is generated)
 	/// </returns>
-	/// <seealso cref="ClientSession.ConnectAddress"/>
+	/// <seealso cref="IClientSession.ConnectAddress"/>
 	/// <seealso cref="SshdSocketAddress.ToSshdSocketAddress"/>
-	protected internal virtual Collection<SshdSocketAddress> ResolveHostNetworkIdentities(ClientSession clientSession, SocketAddress remoteAddress) {
+	protected internal virtual Collection<SshdSocketAddress> ResolveHostNetworkIdentities(IClientSession clientSession, SocketAddress remoteAddress) {
 		/*
 		 * NOTE !!! we do not resolve the fully-qualified name to avoid long DNS timeouts. Instead we use the reported
 		 * peer address and the original connection target host
@@ -657,8 +657,8 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		return candidates;
 	}
 
-	public virtual bool AcceptModifiedServerKey(ClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, PublicKey expected, PublicKey actual) {
-		global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor acceptor = ModifiedServerKeyAcceptor;
+	public virtual bool AcceptModifiedServerKey(IClientSession clientSession, SocketAddress remoteAddress, KnownHostEntry entry, PublicKey expected, PublicKey actual) {
+		IModifiedServerKeyAcceptor acceptor = ModifiedServerKeyAcceptor;
 		if (acceptor != null) {
 			return acceptor.AcceptModifiedServerKey(clientSession, remoteAddress, entry, expected, actual);
 		}

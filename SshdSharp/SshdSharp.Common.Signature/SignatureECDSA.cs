@@ -24,7 +24,7 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
 using DERWriter = SshdSharp.Common.Util.Io.Der.DERWriter;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Signature algorithm for EC keys using ECDSA.</summary>
@@ -53,7 +53,7 @@ public class SignatureECDSA : AbstractSignature {
 	protected internal SignatureECDSA(string algo, string sshAlgorithmName) : base(algo, sshAlgorithmName) {
 	}
 
-	public override byte[] Sign(SessionContext session) {
+	public override byte[] Sign(ISessionContext session) {
 		byte[] sig = base.Sign(session);
 		using (DERParser parser = new DERParser(sig))
 		{
@@ -82,7 +82,7 @@ public class SignatureECDSA : AbstractSignature {
 		}
 	}
 
-	public override bool Verify(SessionContext session, byte[] sig) {
+	public override bool Verify(ISessionContext session, byte[] sig) {
 		byte[] data = sig;
 		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, ECCurves.KeyTypes);
 		if (encoding != null) {

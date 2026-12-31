@@ -25,11 +25,12 @@ using Sharpen;
 /// the <c>verifyXXX</c> method returns without an exception then the operation was completed successfully
 /// </summary>
 /// <typeparam name="T">Type of verification result</typeparam>
-public interface VerifiableFuture<out T> {
+[Sharpen.JavaName("VerifiableFuture")]
+public interface IVerifiableFuture<out T> {
 	/// <summary>Wait <c>Long.MAX_VALUE</c> msec. and verify that the operation was successful</summary>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
-	/// <seealso cref="VerifiableFuture{T}.Verify"/>
+	/// <seealso cref="IVerifiableFuture{T}.Verify"/>
 	T Verify() {
 		return Verify(Long.MAX_VALUE, new CancelOption[0]);
 	}
@@ -37,11 +38,11 @@ public interface VerifiableFuture<out T> {
 	/// <summary>Wait <c>Long.MAX_VALUE</c> msec. and verify that the operation was successful</summary>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
-	///                     future is not <see cref="Cancellable"/>.
+	///                     future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
-	/// <seealso cref="VerifiableFuture{T}.Verify"/>
+	/// <seealso cref="IVerifiableFuture{T}.Verify"/>
 	T Verify(params CancelOption[] options) {
 		return Verify(Long.MAX_VALUE, options);
 	}
@@ -51,7 +52,7 @@ public interface VerifiableFuture<out T> {
 	/// <param name="unit">The wait <c>TimeUnit</c></param>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
-	/// <seealso cref="VerifiableFuture{T}.Verify"/>
+	/// <seealso cref="IVerifiableFuture{T}.Verify"/>
 	T Verify(long timeout, TimeUnit unit) {
 		return Verify(timeout, unit, new CancelOption[0]);
 	}
@@ -61,11 +62,11 @@ public interface VerifiableFuture<out T> {
 	/// <param name="unit">The wait <c>TimeUnit</c></param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
-	///                     future is not <see cref="Cancellable"/>.
+	///                     future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
-	/// <seealso cref="VerifiableFuture{T}.Verify"/>
+	/// <seealso cref="IVerifiableFuture{T}.Verify"/>
 	T Verify(long timeout, TimeUnit unit, params CancelOption[] options) {
 		return Verify(unit.ToMillis(timeout), options);
 	}
@@ -74,7 +75,7 @@ public interface VerifiableFuture<out T> {
 	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
-	/// <seealso cref="VerifiableFuture{T}.Verify"/>
+	/// <seealso cref="IVerifiableFuture{T}.Verify"/>
 	T Verify(Duration timeout) {
 		return Verify(timeout, new CancelOption[0]);
 	}
@@ -83,11 +84,11 @@ public interface VerifiableFuture<out T> {
 	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
-	///                     future is not <see cref="Cancellable"/>.
+	///                     future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
-	/// <seealso cref="VerifiableFuture{T}.Verify"/>
+	/// <seealso cref="IVerifiableFuture{T}.Verify"/>
 	T Verify(Duration timeout, params CancelOption[] options) {
 		return timeout != null ? Verify(timeout.ToMillis(), options) : Verify(options);
 	}
@@ -104,14 +105,14 @@ public interface VerifiableFuture<out T> {
 	/// <param name="timeoutMillis">Wait timeout in milliseconds</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if
-	///                       the future is not <see cref="Cancellable"/>.
+	///                       the future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns>The (same) future instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to verify successfully on time</exception>
 	T Verify(long timeoutMillis, params CancelOption[] options);
 }
 
-public sealed class VerifiableFutureLambda<T>(System.Func<long, CancelOption[], T> body) : VerifiableFuture<T> {
+public sealed class VerifiableFutureLambda<T>(System.Func<long, CancelOption[], T> body) : IVerifiableFuture<T> {
 	public T Verify(long a0, CancelOption[] a1) {
 		return body(a0, a1);
 	}

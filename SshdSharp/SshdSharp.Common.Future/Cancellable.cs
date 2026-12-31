@@ -23,25 +23,26 @@ using Sharpen;
 /// <summary>Some operation that can be cancelled.</summary>
 /// <remarks>
 /// Classes implementing this interface that support state listeners are expected to notify the listeners when
-/// <see cref="Cancellable.Cancel"/> changes the state of the operation.
+/// <see cref="ICancellable.Cancel"/> changes the state of the operation.
 /// </remarks>
-public interface Cancellable : WithException {
+[Sharpen.JavaName("Cancellable")]
+public interface ICancellable : IWithException {
 	/// <summary>Attempts to cancel the operation.</summary>
 	/// <returns>
-	/// A <see cref="CancelFuture"/> that can be used to wait for the cancellation to have been effected, or
+	/// A <see cref="ICancelFuture"/> that can be used to wait for the cancellation to have been effected, or
 	///         <c>null</c> if the future cannot be canceled or is already completed.
 	/// </returns>
-	CancelFuture Cancel();
+	ICancelFuture Cancel();
 
 	/// <summary>Tells whether this operation was canceled.</summary>
 	/// <value><c>true</c> if the operation was cancelled, <c>false</c> otherwise.</value>
 	bool IsCanceled { get; }
 
 	/// <summary>
-	/// Retrieves the <see cref="CancelFuture"/>, if <see cref="Cancellable.Cancel"/> had been called.
+	/// Retrieves the <see cref="ICancelFuture"/>, if <see cref="ICancellable.Cancel"/> had been called.
 	/// </summary>
 	/// <value>
-	/// The <see cref="CancelFuture"/> if the <see cref="Cancellable"/> has already been canceled, or <c>null</c> otherwise
+	/// The <see cref="ICancelFuture"/> if the <see cref="ICancellable"/> has already been canceled, or <c>null</c> otherwise
 	/// </value>
-	CancelFuture Cancellation { get; }
+	ICancelFuture Cancellation { get; }
 }

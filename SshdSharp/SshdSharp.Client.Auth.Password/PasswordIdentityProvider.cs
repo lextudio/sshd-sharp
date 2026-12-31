@@ -20,14 +20,15 @@ namespace SshdSharp.Client.Auth.Password;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface PasswordIdentityProvider {
-	internal sealed class PasswordIdentityProvider_1 : PasswordIdentityProvider {
+[Sharpen.JavaName("PasswordIdentityProvider")]
+public interface IPasswordIdentityProvider {
+	internal sealed class PasswordIdentityProvider_1 : IPasswordIdentityProvider {
 		internal PasswordIdentityProvider_1() {
 		}
 
-		public Iterable<string> LoadPasswords(SessionContext session) {
+		public Iterable<string> LoadPasswords(ISessionContext session) {
 			return Collections.EmptyList<string>();
 		}
 
@@ -37,24 +38,24 @@ public interface PasswordIdentityProvider {
 	}
 
 	/// <summary>
-	/// An empty implementation of <see cref="PasswordIdentityProvider"/> that returns an empty group of passwords.
+	/// An empty implementation of <see cref="IPasswordIdentityProvider"/> that returns an empty group of passwords.
 	/// </summary>
-	[Sharpen.JavaName("EMPTY_PASSWORDS_PROVIDER")] public static readonly PasswordIdentityProvider EmptyPasswordsProvider = new PasswordIdentityProvider_1();
+	[Sharpen.JavaName("EMPTY_PASSWORDS_PROVIDER")] public static readonly IPasswordIdentityProvider EmptyPasswordsProvider = new PasswordIdentityProvider_1();
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <returns>The currently available passwords - ignored if <c>null</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to load the passwords</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If some security issue with the passwords</remarks>
-	Iterable<string> LoadPasswords(SessionContext session);
+	Iterable<string> LoadPasswords(ISessionContext session);
 
 	/// <summary>
-	/// Creates a &quot;unified&quot; <c>Iterator</c> of passwords out of 2 possible <see cref="PasswordIdentityProvider"/>
+	/// Creates a &quot;unified&quot; <c>Iterator</c> of passwords out of 2 possible <see cref="IPasswordIdentityProvider"/>
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="identities">The registered passwords</param>
@@ -62,37 +63,37 @@ public interface PasswordIdentityProvider {
 	/// <returns>The wrapping iterator</returns>
 	/// <exception cref="System.IO.IOException">If failed to load the passwords</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If some security issue with the passwords</remarks>
-	public static Iterator<string> IteratorOf(SessionContext session, PasswordIdentityProvider identities, PasswordIdentityProvider passwords) {
-		return PasswordIdentityProvider.IteratorOf(session, PasswordIdentityProvider.ResolvePasswordIdentityProvider(session, identities, passwords));
+	public static Iterator<string> IteratorOf(ISessionContext session, IPasswordIdentityProvider identities, IPasswordIdentityProvider passwords) {
+		return IPasswordIdentityProvider.IteratorOf(session, IPasswordIdentityProvider.ResolvePasswordIdentityProvider(session, identities, passwords));
 	}
 
 	/// <summary>Resolves a non-<c>null</c> iterator of the available passwords</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="provider">
-	/// The <see cref="PasswordIdentityProvider"/> - ignored if <c>null</c> (i.e., return an
+	/// The <see cref="IPasswordIdentityProvider"/> - ignored if <c>null</c> (i.e., return an
 	///                                  empty iterator)
 	/// </param>
 	/// <returns>A non-<c>null</c> iterator - which may be empty if no provider or no passwords</returns>
 	/// <exception cref="System.IO.IOException">If failed to load the passwords</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If some security issue with the passwords</remarks>
-	public static Iterator<string> IteratorOf(SessionContext session, PasswordIdentityProvider provider) {
+	public static Iterator<string> IteratorOf(ISessionContext session, IPasswordIdentityProvider provider) {
 		return GenericUtils.IteratorOf<string>((provider == null) ? null : provider.LoadPasswords(session));
 	}
 
 	/// <summary>
-	/// Creates a &quot;unified&quot; <see cref="PasswordIdentityProvider"/> out of 2 possible ones as follows:
+	/// Creates a &quot;unified&quot; <see cref="IPasswordIdentityProvider"/> out of 2 possible ones as follows:
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                    within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="identities">The registered passwords</param>
 	/// <param name="passwords">The extra available passwords</param>
 	/// <returns>The resolved provider</returns>
-	/// <seealso cref="PasswordIdentityProvider.MultiProvider"/>
+	/// <seealso cref="IPasswordIdentityProvider.MultiProvider"/>
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item><description>If both are <c>null</c> then return <c>null</c>.</description></item>
@@ -101,7 +102,7 @@ public interface PasswordIdentityProvider {
 	/// </description></item><item><description>Otherwise, returns a wrapper that groups both providers.</description></item>
 	/// </list>
 	/// </remarks>
-	public static PasswordIdentityProvider ResolvePasswordIdentityProvider(SessionContext session, PasswordIdentityProvider identities, PasswordIdentityProvider passwords) {
+	public static IPasswordIdentityProvider ResolvePasswordIdentityProvider(ISessionContext session, IPasswordIdentityProvider identities, IPasswordIdentityProvider passwords) {
 		if ((passwords == null) || (identities == passwords)) {
 			return identities;
 		}
@@ -109,48 +110,48 @@ public interface PasswordIdentityProvider {
 			return passwords;
 		}
 		else {
-			return PasswordIdentityProvider.MultiProvider(session, identities, passwords);
+			return IPasswordIdentityProvider.MultiProvider(session, identities, passwords);
 		}
 	}
 
-	/// <summary>Wraps a group of <see cref="PasswordIdentityProvider"/> into a single one</summary>
+	/// <summary>Wraps a group of <see cref="IPasswordIdentityProvider"/> into a single one</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="IPasswordIdentityProvider.EmptyPasswordsProvider"/>
 	/// </param>
 	/// <returns>The wrapping provider</returns>
-	/// <seealso cref="PasswordIdentityProvider.MultiProvider"/>
-	public static PasswordIdentityProvider MultiProvider(SessionContext session, params PasswordIdentityProvider[] providers) {
-		return PasswordIdentityProvider.MultiProvider(session, GenericUtils.AsList<PasswordIdentityProvider>(providers));
+	/// <seealso cref="IPasswordIdentityProvider.MultiProvider"/>
+	public static IPasswordIdentityProvider MultiProvider(ISessionContext session, params IPasswordIdentityProvider[] providers) {
+		return IPasswordIdentityProvider.MultiProvider(session, GenericUtils.AsList<IPasswordIdentityProvider>(providers));
 	}
 
-	/// <summary>Wraps a group of <see cref="PasswordIdentityProvider"/> into a single one</summary>
+	/// <summary>Wraps a group of <see cref="IPasswordIdentityProvider"/> into a single one</summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="IPasswordIdentityProvider.EmptyPasswordsProvider"/>
 	/// </param>
 	/// <returns>The wrapping provider</returns>
-	public static PasswordIdentityProvider MultiProvider<T0_>(SessionContext session, Collection<T0_> providers) where T0_ : class, PasswordIdentityProvider {
-		return GenericUtils.IsEmpty(providers) ? PasswordIdentityProvider.EmptyPasswordsProvider : PasswordIdentityProvider.WrapPasswords(PasswordIdentityProvider.IterableOf(session, providers));
+	public static IPasswordIdentityProvider MultiProvider<T0_>(ISessionContext session, Collection<T0_> providers) where T0_ : class, IPasswordIdentityProvider {
+		return GenericUtils.IsEmpty(providers) ? IPasswordIdentityProvider.EmptyPasswordsProvider : IPasswordIdentityProvider.WrapPasswords(IPasswordIdentityProvider.IterableOf(session, providers));
 	}
 
 	/// <summary>
-	/// Wraps a group of <see cref="PasswordIdentityProvider"/> into an <c>Iterable</c> of their combined passwords
+	/// Wraps a group of <see cref="IPasswordIdentityProvider"/> into an <c>Iterable</c> of their combined passwords
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not invoked
 	///                   within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="providers">The providers - ignored if <c>null</c>/empty (i.e., returns an empty iterable instance)</param>
 	/// <returns>The wrapping iterable</returns>
-	public static Iterable<string> IterableOf<T0_>(SessionContext session, Collection<T0_> providers) where T0_ : class, PasswordIdentityProvider {
-		Iterable<Supplier<Iterable<string>>> passwordSuppliers = GenericUtils.WrapIterable<PasswordIdentityProvider, Supplier<Iterable<string>>>(providers, new FunctionLambda<PasswordIdentityProvider, Supplier<Iterable<string>>>((p) => new SupplierLambda<Iterable<string>>(() => {
+	public static Iterable<string> IterableOf<T0_>(ISessionContext session, Collection<T0_> providers) where T0_ : class, IPasswordIdentityProvider {
+		Iterable<Supplier<Iterable<string>>> passwordSuppliers = GenericUtils.WrapIterable<IPasswordIdentityProvider, Supplier<Iterable<string>>>(providers, new FunctionLambda<IPasswordIdentityProvider, Supplier<Iterable<string>>>((p) => new SupplierLambda<Iterable<string>>(() => {
 			try {
 				return p.LoadPasswords(session);
 			}
@@ -164,28 +165,28 @@ public interface PasswordIdentityProvider {
 		return GenericUtils.MultiIterableSuppliers<string>(passwordSuppliers);
 	}
 
-	/// <summary>Wraps a group of passwords into a <see cref="PasswordIdentityProvider"/></summary>
+	/// <summary>Wraps a group of passwords into a <see cref="IPasswordIdentityProvider"/></summary>
 	/// <param name="passwords">
-	/// The passwords - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>)
+	/// The passwords - ignored if <c>null</c>/empty (i.e., returns <see cref="IPasswordIdentityProvider.EmptyPasswordsProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
-	public static PasswordIdentityProvider WrapPasswords(params string[] passwords) {
-		return PasswordIdentityProvider.WrapPasswords(GenericUtils.AsList<string>(passwords));
+	public static IPasswordIdentityProvider WrapPasswords(params string[] passwords) {
+		return IPasswordIdentityProvider.WrapPasswords(GenericUtils.AsList<string>(passwords));
 	}
 
-	/// <summary>Wraps a group of passwords into a <see cref="PasswordIdentityProvider"/></summary>
+	/// <summary>Wraps a group of passwords into a <see cref="IPasswordIdentityProvider"/></summary>
 	/// <param name="passwords">
 	/// The passwords <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
-	///                   <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>)
+	///                   <see cref="IPasswordIdentityProvider.EmptyPasswordsProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
-	public static PasswordIdentityProvider WrapPasswords(Iterable<string> passwords) {
-		return (passwords == null) ? PasswordIdentityProvider.EmptyPasswordsProvider : new PasswordIdentityProviderLambda((session) => passwords);
+	public static IPasswordIdentityProvider WrapPasswords(Iterable<string> passwords) {
+		return (passwords == null) ? IPasswordIdentityProvider.EmptyPasswordsProvider : new PasswordIdentityProviderLambda((session) => passwords);
 	}
 }
 
-public sealed class PasswordIdentityProviderLambda(System.Func<SessionContext, Iterable<string>> body) : PasswordIdentityProvider {
-	public Iterable<string> LoadPasswords(SessionContext a0) {
+public sealed class PasswordIdentityProviderLambda(System.Func<ISessionContext, Iterable<string>> body) : IPasswordIdentityProvider {
+	public Iterable<string> LoadPasswords(ISessionContext a0) {
 		return body(a0);
 	}
 }

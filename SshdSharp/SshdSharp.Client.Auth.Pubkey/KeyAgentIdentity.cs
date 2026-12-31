@@ -19,13 +19,13 @@
 namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SshAgent = SshdSharp.Agent.SshAgent;
 
-/// <summary>Uses an <see cref="SshAgent"/> to generate the identity signature</summary>
-public class KeyAgentIdentity : PublicKeyIdentity {
-	private readonly SshAgent agent;
+/// <summary>Uses an <see cref="ISshAgent"/> to generate the identity signature</summary>
+public class KeyAgentIdentity : IPublicKeyIdentity {
+	private readonly ISshAgent agent;
 
 	private readonly KeyPair keyPair;
 
@@ -33,8 +33,8 @@ public class KeyAgentIdentity : PublicKeyIdentity {
 
 	private readonly string comment;
 
-	public KeyAgentIdentity(SshAgent agent, PublicKey key, string comment) {
-		this.agent = Objects.RequireNonNull<SshAgent>(agent, "No signing agent");
+	public KeyAgentIdentity(ISshAgent agent, PublicKey key, string comment) {
+		this.agent = Objects.RequireNonNull<ISshAgent>(agent, "No signing agent");
 		this.keyPair = new KeyPair(Objects.RequireNonNull<PublicKey>(key, "No public key"), null);
 		this.comment = comment;
 	}
@@ -50,7 +50,7 @@ public class KeyAgentIdentity : PublicKeyIdentity {
 
 	public virtual string Comment => comment;
 
-	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data) {
+	public virtual Map.Entry<string, byte[]> Sign(ISessionContext session, string algo, byte[] data) {
 		KeyPair kp = KeyIdentity;
 		return agent.Sign(session, kp.GetPublic(), algo, data);
 	}

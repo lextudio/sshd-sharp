@@ -19,7 +19,7 @@
 namespace SshdSharp.Common.Signature;
 
 using Sharpen;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED25519PublicKeyEntryDecoder;
 
@@ -31,7 +31,7 @@ public class SignatureSkED25519 : AbstractSecurityKeySignature {
 
 	public override string Algorithm => ALGORITHM;
 
-	protected internal override string SignatureKeyType => KeyPairProvider.SshEd25519;
+	protected internal override string SignatureKeyType => IKeyPairProvider.SshEd25519;
 
-	protected internal override Signature DelegateSignature => SecurityUtils.GetEDDSASigner();
+	protected internal override ISignature DelegateSignature => SecurityUtils.GetEDDSASigner();
 }

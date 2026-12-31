@@ -20,7 +20,8 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 
-public interface ChannelPipedSink : global::Sharpen.Channel {
+[Sharpen.JavaName("ChannelPipedSink")]
+public interface IChannelPipedSink : global::Sharpen.Channel {
 	/// <param name="bytes">Bytes to be sent to the sink</param>
 	/// <param name="off">Offset in buffer</param>
 	/// <param name="len">Number of bytes</param>

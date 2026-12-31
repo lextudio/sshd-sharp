@@ -20,15 +20,16 @@ namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using SshAgent = SshdSharp.Agent.SshAgent;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 
 public class SshAgentPublicKeyIterator : AbstractKeyPairIterator<KeyAgentIdentity> {
-	private readonly SshAgent agent;
+	private readonly ISshAgent agent;
 
 	private readonly Iterator<Map.Entry<PublicKey, string>> keys;
 
-	public SshAgentPublicKeyIterator(global::SshdSharp.Client.Session.ClientSession session, SshAgent agent) : base(session) {
-		this.agent = Objects.RequireNonNull<SshAgent>(agent, "No agent");
+	public SshAgentPublicKeyIterator(IClientSession session, ISshAgent agent) : base(session) {
+		this.agent = Objects.RequireNonNull<ISshAgent>(agent, "No agent");
 		keys = GenericUtils.IteratorOf<Map.Entry<PublicKey, string>>(agent.GetIdentities());
 	}
 

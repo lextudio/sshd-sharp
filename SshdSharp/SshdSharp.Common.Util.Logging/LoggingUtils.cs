@@ -178,7 +178,7 @@ public sealed class LoggingUtils {
 		}));
 	}
 
-	internal sealed class SimplifiedLog_1 : SimplifiedLog {
+	internal sealed class SimplifiedLog_1 : ISimplifiedLog {
 		internal SimplifiedLog_1(Logger val_logger) {
 			this.val_logger = val_logger;
 		}
@@ -196,9 +196,9 @@ public sealed class LoggingUtils {
 		internal readonly Logger val_logger;
 	}
 
-	public static SimplifiedLog Wrap(Logger logger) {
+	public static ISimplifiedLog Wrap(Logger logger) {
 		if (logger == null) {
-			return SimplifiedLog.Empty;
+			return ISimplifiedLog.Empty;
 		}
 		else {
 			return new SimplifiedLog_1(logger);

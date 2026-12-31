@@ -22,27 +22,27 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Channel = SshdSharp.Common.Channel.Channel;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
 using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Implements forwarding messages received from a channel to a port in TCP/IP port forwarding.</summary>
 public class ChannelToPortHandler : AbstractLoggingBean {
-	private readonly IoSession port;
+	private readonly IIoSession port;
 
-	private readonly Channel channel;
+	private readonly IChannel channel;
 
-	public ChannelToPortHandler(IoSession port, Channel channel) {
-		this.port = Objects.RequireNonNull<IoSession>(port, "No port IoSession");
-		this.channel = Objects.RequireNonNull<Channel>(channel, "No Channel");
+	public ChannelToPortHandler(IIoSession port, IChannel channel) {
+		this.port = Objects.RequireNonNull<IIoSession>(port, "No port IoSession");
+		this.channel = Objects.RequireNonNull<IChannel>(channel, "No Channel");
 	}
 
-	/// <summary>Retrieves the <see cref="IoSession"/> for the port connection.</summary>
-	/// <value>the <see cref="IoSession"/>, never <c>null</c></value>
-	public virtual IoSession PortSession => port;
+	/// <summary>Retrieves the <see cref="IIoSession"/> for the port connection.</summary>
+	/// <value>the <see cref="IIoSession"/>, never <c>null</c></value>
+	public virtual IIoSession PortSession => port;
 
 	/// <summary>
 	/// Perform appropriate actions on the port session when the channel received an SSH_MSG_CHANNEL_EOF message.
@@ -55,9 +55,9 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 
 	/// <summary>Write data to the port directly without adjusting the channel window.</summary>
 	/// <param name="buffer">data to write to the port</param>
-	/// <returns>an <see cref="IoWriteFuture"/> fulfilled once the data has been written</returns>
+	/// <returns>an <see cref="IIoWriteFuture"/> fulfilled once the data has been written</returns>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
-	public virtual IoWriteFuture SendToPort(Buffer buffer) {
+	public virtual IIoWriteFuture SendToPort(Buffer buffer) {
 		return port.WriteBuffer(buffer);
 	}
 
@@ -73,7 +73,7 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 	public virtual void SendToPort(byte cmd, byte[] data, int off, long len) {
 		ValidateUtils.CheckTrue(len <= Integer.MAX_VALUE, "Data length exceeds int boundaries: %d", len);
 		Buffer buf = ByteArrayBuffer.GetCompactClone(data, off, (int)len);
-		SendToPort(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+		SendToPort(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 			if (future.IsWritten) {
 				HandleWriteDataSuccess(cmd, buf.Array(), 0, (int)len);
 			}

@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Digest = SshdSharp.Common.Digest.Digest;
+using IDigest = SshdSharp.Common.Digest.IDigest;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 /// <summary>Base class for the Diffie-Hellman key agreement.</summary>
@@ -107,9 +107,9 @@ public abstract class AbstractDH {
 		}
 	}
 
-	public abstract Digest Hash { get; }
+	public abstract IDigest Hash { get; }
 
-	public virtual KeyEncapsulationMethod KeyEncapsulation => null;
+	public virtual IKeyEncapsulationMethod KeyEncapsulation => null;
 
 	public override string ToString() {
 		return this.GetType().GetSimpleName() + "[publicDataAvailable=" + Strings.Of(IsPublicDataAvailable) + ", sharedSecretAvailable=" + Strings.Of(IsSharedSecretAvailable) + "]";

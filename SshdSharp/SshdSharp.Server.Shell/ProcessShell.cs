@@ -21,8 +21,9 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Environment = SshdSharp.Server.Environment;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IEnvironment = SshdSharp.Server.IEnvironment;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
@@ -30,12 +31,12 @@ using PuttyRequestHandler = SshdSharp.Server.Channel.PuttyRequestHandler;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Bridges the I/O streams between the SSH command and the process that executes it</summary>
-public class ProcessShell : AbstractLoggingBean, InvertedShell {
+public class ProcessShell : AbstractLoggingBean, IInvertedShell {
 	private readonly List<string> command;
 
 	private string cmdValue;
 
-	private global::SshdSharp.Server.Session.ServerSession session;
+	private IServerSession session;
 
 	private ChannelSession channelSession;
 
@@ -60,16 +61,16 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 		this.cmdValue = GenericUtils.Join<string>(command, ' ');
 	}
 
-	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => session;
+	public virtual IServerSession ServerSession => session;
 
-	public virtual void SetSession(global::SshdSharp.Server.Session.ServerSession session) {
-		this.session = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(session, "No server session");
+	public virtual void SetSession(IServerSession session) {
+		this.session = Objects.RequireNonNull<IServerSession>(session, "No server session");
 		ValidateUtils.CheckTrue(process == null, "Session set after process started");
 	}
 
 	public virtual ChannelSession ServerChannelSession => channelSession;
 
-	public virtual void Start(ChannelSession channel, Environment env) {
+	public virtual void Start(ChannelSession channel, IEnvironment env) {
 		this.channelSession = channel;
 		Map<string, string> varsMap = ResolveShellEnvironment(env.Env);
 		for (int i = 0; i < command.Size(); i++) {

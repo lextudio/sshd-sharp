@@ -19,13 +19,14 @@
 namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <typeparam name="PUB">Generic <c>PublicKey</c> type</typeparam>
-public interface PublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
+[Sharpen.JavaName("PublicKeyRawDataDecoder")]
+public interface IPublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	/// The <see cref="ISessionContext"/> for invoking this command - may be <c>null</c> if
 	///                                  not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="keyType">The <c>OpenSSH</c> reported key type</param>
@@ -37,11 +38,11 @@ public interface PublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
 	/// <returns>The decoded <c>PublicKey</c> - or <c>null</c> if no data</returns>
 	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	PUB DecodePublicKey(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
+	PUB DecodePublicKey(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		return DecodePublicKey(session, keyType, keyData, 0, NumberUtils.Length(keyData), headers);
 	}
 
-	PUB DecodePublicKey(SessionContext session, string keyType, byte[] keyData, int offset, int length, Map<string, string> headers) {
+	PUB DecodePublicKey(ISessionContext session, string keyType, byte[] keyData, int offset, int length, Map<string, string> headers) {
 		if (length <= 0) {
 			return default;
 		}
@@ -51,10 +52,10 @@ public interface PublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
 		}
 	}
 
-	PUB DecodePublicKeyByType(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers);
+	PUB DecodePublicKeyByType(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers);
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this command - may be <c>null</c> if
+	/// The <see cref="ISessionContext"/> for invoking this command - may be <c>null</c> if
 	///                                  not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="keyType">The reported / encode key type</param>
@@ -66,5 +67,5 @@ public interface PublicKeyRawDataDecoder<out PUB> where PUB : PublicKey {
 	/// <returns>The decoded <c>PublicKey</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to read from the data stream</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	PUB DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers);
+	PUB DecodePublicKey(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers);
 }

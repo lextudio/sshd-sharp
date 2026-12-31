@@ -19,7 +19,7 @@
 namespace SshdSharp.Server.Command;
 
 using Sharpen;
-using ExitCallback = SshdSharp.Server.ExitCallback;
+using IExitCallback = SshdSharp.Server.IExitCallback;
 using InvertedShellWrapper = SshdSharp.Server.Shell.InvertedShellWrapper;
 
 /// <summary>Represents a command, shell or subsystem that can be used to send command.</summary>
@@ -31,8 +31,9 @@ using InvertedShellWrapper = SshdSharp.Server.Shell.InvertedShellWrapper;
 /// </para>
 /// see <see cref="InvertedShellWrapper"/>.
 /// </remarks>
-public interface Command : CommandLifecycle, CommandDirectStreamsAware {
+[Sharpen.JavaName("Command")]
+public interface ICommand : ICommandLifecycle, ICommandDirectStreamsAware {
 	/// <summary>Set the callback that the shell has to call when it is closed.</summary>
-	/// <param name="callback">The <see cref="ExitCallback"/> to call when shell is closed</param>
-	void SetExitCallback(ExitCallback callback);
+	/// <param name="callback">The <see cref="IExitCallback"/> to call when shell is closed</param>
+	void SetExitCallback(IExitCallback callback);
 }

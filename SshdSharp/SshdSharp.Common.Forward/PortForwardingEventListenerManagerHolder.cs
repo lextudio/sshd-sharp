@@ -20,7 +20,8 @@ namespace SshdSharp.Common.Forward;
 
 using Sharpen;
 
-public interface PortForwardingEventListenerManagerHolder {
+[Sharpen.JavaName("PortForwardingEventListenerManagerHolder")]
+public interface IPortForwardingEventListenerManagerHolder {
 	/// <summary>
 	/// The currently registered managers. Note: it is highly recommended that implementors return either
 	///         an un-modifiable collection or a copy of the current one. Callers, should avoid modifying the
@@ -31,9 +32,9 @@ public interface PortForwardingEventListenerManagerHolder {
 	///         an un-modifiable collection or a copy of the current one. Callers, should avoid modifying the
 	///         retrieved value.
 	/// </value>
-	Collection<PortForwardingEventListenerManager> RegisteredManagers { get; }
+	Collection<IPortForwardingEventListenerManager> RegisteredManagers { get; }
 
-	bool AddPortForwardingEventListenerManager(PortForwardingEventListenerManager manager);
+	bool AddPortForwardingEventListenerManager(IPortForwardingEventListenerManager manager);
 
-	bool RemovePortForwardingEventListenerManager(PortForwardingEventListenerManager manager);
+	bool RemovePortForwardingEventListenerManager(IPortForwardingEventListenerManager manager);
 }

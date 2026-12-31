@@ -21,38 +21,38 @@ namespace SshdSharp.Common.Global;
 using Sharpen;
 using AbstractConnectionServiceRequestHandler = SshdSharp.Common.Session.Helpers.AbstractConnectionServiceRequestHandler;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using ISession = SshdSharp.Common.Session.ISession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using Session = SshdSharp.Common.Session.Session;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionServiceRequestHandler {
 	private readonly string request;
 
-	private readonly global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser;
+	private readonly global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> parser;
 
 	private bool ignoreInvalidKeys;
 
-	protected internal AbstractOpenSshHostKeysHandler(string request) : this(request, global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default) {
+	protected internal AbstractOpenSshHostKeysHandler(string request) : this(request, global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser.Default) {
 	}
 
-	protected internal AbstractOpenSshHostKeysHandler(string request, global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) {
+	protected internal AbstractOpenSshHostKeysHandler(string request, global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> parser) {
 		this.request = ValidateUtils.CheckNotNullAndNotEmpty(request, "No request identifier");
-		this.parser = Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey>>(parser, "No public keys extractor");
+		this.parser = Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey>>(parser, "No public keys extractor");
 	}
 
 	public string RequestName => request;
 
-	public virtual global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> PublicKeysParser => parser;
+	public virtual global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> PublicKeysParser => parser;
 
-	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
+	public override global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
 		string expected = RequestName;
 		if (!expected.Equals(request)) {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
 		Collection<PublicKey> keys = new LinkedList<PublicKey>();
-		global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> p = PublicKeysParser;
+		global::SshdSharp.Common.Util.Buffer.Keys.IBufferPublicKeyParser<PublicKey> p = PublicKeysParser;
 		if (p != null) {
 			bool debugEnabled = log.IsDebugEnabled();
 			while (buffer.Available() > 0) {
@@ -88,7 +88,7 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 		}
 	}
 
-	protected internal abstract global::SshdSharp.Common.Channel.RequestHandler.Result HandleHostKeys<T0_>(Session session, Collection<T0_> keys, bool wantReply, Buffer buffer) where T0_ : class, PublicKey;
+	protected internal abstract global::SshdSharp.Common.Channel.IRequestHandler.Result HandleHostKeys<T0_>(ISession session, Collection<T0_> keys, bool wantReply, Buffer buffer) where T0_ : class, PublicKey;
 
 	public override string ToString() {
 		return RequestName;

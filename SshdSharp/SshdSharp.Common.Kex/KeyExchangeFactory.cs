@@ -19,12 +19,13 @@
 namespace SshdSharp.Common.Kex;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
-using Session = SshdSharp.Common.Session.Session;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISession = SshdSharp.Common.Session.ISession;
 
-public interface KeyExchangeFactory : NamedResource {
-	/// <param name="session">The <see cref="Session"/> for which the factory is invoked</param>
-	/// <returns>The <see cref="KeyExchange"/> instance to be used</returns>
+[Sharpen.JavaName("KeyExchangeFactory")]
+public interface IKeyExchangeFactory : INamedResource {
+	/// <param name="session">The <see cref="ISession"/> for which the factory is invoked</param>
+	/// <returns>The <see cref="IKeyExchange"/> instance to be used</returns>
 	/// <exception cref="System.Exception">If failed to create</exception>
-	KeyExchange CreateKeyExchange(Session session);
+	IKeyExchange CreateKeyExchange(ISession session);
 }

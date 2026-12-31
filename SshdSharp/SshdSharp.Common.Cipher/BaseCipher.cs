@@ -23,23 +23,24 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Base class for all Cipher implementations delegating to the JCE provider.</summary>
-public class BaseCipher : Cipher {
+public class BaseCipher : ICipher {
 	// For tests
-	internal interface CipherFactory {
+	[Sharpen.JavaName("CipherFactory")]
+	internal interface ICipherFactory {
 		global::Sharpen.Cipher GetCipher(string transformation);
 	}
 
-	internal sealed class CipherFactoryLambda(System.Func<string, global::Sharpen.Cipher> body) : CipherFactory {
+	internal sealed class CipherFactoryLambda(System.Func<string, global::Sharpen.Cipher> body) : ICipherFactory {
 		public global::Sharpen.Cipher GetCipher(string a0) {
 			return body(a0);
 		}
 	}
 
-	internal static BaseCipher.CipherFactory factory = new BaseCipher.CipherFactoryLambda((a0_) => SecurityUtils.GetCipher(a0_));
+	internal static BaseCipher.ICipherFactory factory = new BaseCipher.CipherFactoryLambda((a0_) => SecurityUtils.GetCipher(a0_));
 
 	internal static bool alwaysReInit;
 
-	protected internal Cipher.Mode mode;
+	protected internal ICipher.Mode mode;
 
 	private global::Sharpen.Cipher cipher;
 
@@ -85,7 +86,7 @@ public class BaseCipher : Cipher {
 
 	public virtual int CipherBlockSize => blkSize;
 
-	public virtual void Init(Cipher.Mode mode, byte[] key, byte[] iv) {
+	public virtual void Init(ICipher.Mode mode, byte[] key, byte[] iv) {
 		key = InitializeKeyData(mode, key, KdfSize);
 		iv = InitializeIVData(mode, iv, IVSize);
 		cipher = CreateCipherInstance(mode, key, iv);
@@ -93,19 +94,19 @@ public class BaseCipher : Cipher {
 
 	protected internal virtual global::Sharpen.Cipher CipherInstance => cipher;
 
-	protected internal virtual global::Sharpen.Cipher CreateCipherInstance(Cipher.Mode mode, byte[] key, byte[] iv) {
+	protected internal virtual global::Sharpen.Cipher CreateCipherInstance(ICipher.Mode mode, byte[] key, byte[] iv) {
 		global::Sharpen.Cipher instance = factory.GetCipher(Transformation);
 		this.mode = mode;
 		this.secretKey = new SecretKeySpec(key, Algorithm);
-		instance.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(iv));
+		instance.Init(ICipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(iv));
 		return instance;
 	}
 
-	protected internal virtual byte[] InitializeKeyData(Cipher.Mode mode, byte[] key, int reqLen) {
+	protected internal virtual byte[] InitializeKeyData(ICipher.Mode mode, byte[] key, int reqLen) {
 		return Resize(key, reqLen);
 	}
 
-	protected internal virtual byte[] InitializeIVData(Cipher.Mode mode, byte[] iv, int reqLen) {
+	protected internal virtual byte[] InitializeIVData(ICipher.Mode mode, byte[] iv, int reqLen) {
 		return Resize(iv, reqLen);
 	}
 
@@ -130,7 +131,7 @@ public class BaseCipher : Cipher {
 	}
 
 	protected internal virtual void ReInit(byte[] processed, int offset, int length) {
-		cipher.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, DetermineNewParameters(processed, offset, length));
+		cipher.Init(ICipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, DetermineNewParameters(processed, offset, length));
 	}
 
 	protected internal virtual AlgorithmParameterSpec DetermineNewParameters(byte[] processed, int offset, int length) {

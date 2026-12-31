@@ -20,14 +20,16 @@ namespace SshdSharp.Client.Auth;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
 
 /// <summary>Represents a user authentication mechanism</summary>
-public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<global::SshdSharp.Client.Session.ClientSession> {
-	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+[Sharpen.JavaName("UserAuth")]
+public interface IUserAuth : IClientSessionHolder, global::SshdSharp.Common.Auth.IUserAuthInstance<IClientSession> {
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <exception cref="System.Exception">If failed to initialize the mechanism</exception>
-	void Init(global::SshdSharp.Client.Session.ClientSession session, string service);
+	void Init(IClientSession session, string service);
 
 	/// <param name="buffer">
 	/// The <see cref="Buffer"/> to process - <c>null</c> if not a response buffer, i.e., the underlying
@@ -41,19 +43,19 @@ public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.U
 	bool Process(Buffer buffer);
 
 	/// <summary>Signal reception of <c>SSH_MSG_USERAUTH_SUCCESS</c> message</summary>
-	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <param name="buffer">
 	/// The <see cref="Buffer"/> containing the success message (after having consumed the relevant data from
 	///                   it)
 	/// </param>
 	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
-	void SignalAuthMethodSuccess(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
+	void SignalAuthMethodSuccess(IClientSession session, string service, Buffer buffer) {
 		// ignored
 	}
 
 	/// <summary>Signals reception of <c>SSH_MSG_USERAUTH_FAILURE</c> message</summary>
-	/// <param name="session">The <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <param name="service">The requesting service name</param>
 	/// <param name="partial"><c>true</c> if some partial authentication success so far</param>
 	/// <param name="serverMethods">The <c>List</c> of authentication methods that can continue</param>
@@ -62,7 +64,7 @@ public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.U
 	///                       from it)
 	/// </param>
 	/// <exception cref="System.Exception">If failed to handle the callback - Note: may cause session close</exception>
-	void SignalAuthMethodFailure(global::SshdSharp.Client.Session.ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
+	void SignalAuthMethodFailure(IClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
 		// ignored
 	}
 

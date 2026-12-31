@@ -19,17 +19,18 @@
 namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
-using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using ResourceStreamProvider = SshdSharp.Common.Util.Io.Resource.ResourceStreamProvider;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IFilePasswordProviderManager = SshdSharp.Common.Config.Keys.IFilePasswordProviderManager;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IResourceStreamProvider = SshdSharp.Common.Util.Io.Resource.IResourceStreamProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <typeparam name="R">Type of resource from which the <c>KeyPair</c> is generated</typeparam>
-public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvider, FilePasswordProviderManager {
-	internal global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordFinder;
+public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvider, IFilePasswordProviderManager {
+	internal IFilePasswordProvider passwordFinder;
 
 	/*
 	 * NOTE: the map is case insensitive even for Linux, as it is (very) bad practice to have 2 key files that differ
@@ -43,13 +44,13 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 	/// <summary>
 	/// For those who set the password finder of a provider without knowing what it loads its keys from.
 	/// </summary>
-	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider => PasswordFinder;
+	public virtual IFilePasswordProvider FilePasswordProvider => PasswordFinder;
 
-	public virtual void SetFilePasswordProvider(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
+	public virtual void SetFilePasswordProvider(IFilePasswordProvider provider) {
 		PasswordFinder = provider;
 	}
 
-	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider PasswordFinder {
+	public virtual IFilePasswordProvider PasswordFinder {
 		get {
 			return passwordFinder;
 		}
@@ -94,7 +95,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		}
 	}
 
-	protected internal virtual Iterable<KeyPair> LoadKeys(SessionContext session, Collection<R> resources) {
+	protected internal virtual Iterable<KeyPair> LoadKeys(ISessionContext session, Collection<R> resources) {
 		if (GenericUtils.IsEmpty(resources)) {
 			return Collections.EmptyList<KeyPair>();
 		}
@@ -103,12 +104,12 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		}
 	}
 
-	protected internal virtual global::SshdSharp.Common.Util.Io.Resource.IoResource<object> GetIoResource(SessionContext session, R resource) {
-		return global::SshdSharp.Common.Util.Io.Resource.IoResource.ForResource(resource);
+	protected internal virtual global::SshdSharp.Common.Util.Io.Resource.IIoResource<object> GetIoResource(ISessionContext session, R resource) {
+		return global::SshdSharp.Common.Util.Io.Resource.IIoResource.ForResource(resource);
 	}
 
-	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, R resource) {
-		global::SshdSharp.Common.Util.Io.Resource.IoResource<object> ioResource = ValidateUtils.CheckNotNull<global::SshdSharp.Common.Util.Io.Resource.IoResource<object>>(GetIoResource(session, resource), "No I/O resource available for %s", resource);
+	protected internal virtual Iterable<KeyPair> DoLoadKeys(ISessionContext session, R resource) {
+		global::SshdSharp.Common.Util.Io.Resource.IIoResource<object> ioResource = ValidateUtils.CheckNotNull<global::SshdSharp.Common.Util.Io.Resource.IIoResource<object>>(GetIoResource(session, resource), "No I/O resource available for %s", resource);
 		string resourceKey = ValidateUtils.HasContent(ioResource.Name, "No resource string value for %s", resource);
 		Iterable<KeyPair> ids;
 		lock (cacheMap) {
@@ -146,26 +147,26 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		return ids;
 	}
 
-	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, NamedResource resourceKey, R resource, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
+	protected internal virtual Iterable<KeyPair> DoLoadKeys(ISessionContext session, INamedResource resourceKey, R resource, IFilePasswordProvider provider) {
 		using (InputStream inputStream = OpenKeyPairResource(session, resourceKey, resource))
 		{
 			return DoLoadKeys(session, resourceKey, inputStream, provider);
 		}
 	}
 
-	protected internal virtual InputStream OpenKeyPairResource(SessionContext session, NamedResource resourceKey, R resource) {
-		if (resourceKey is ResourceStreamProvider) {
-			return ((ResourceStreamProvider)resourceKey).OpenInputStream();
+	protected internal virtual InputStream OpenKeyPairResource(ISessionContext session, INamedResource resourceKey, R resource) {
+		if (resourceKey is IResourceStreamProvider) {
+			return ((IResourceStreamProvider)resourceKey).OpenInputStream();
 		}
 		throw new StreamCorruptedException("Cannot open resource data for " + resource);
 	}
 
-	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, NamedResource resourceKey, InputStream inputStream, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
+	protected internal virtual Iterable<KeyPair> DoLoadKeys(ISessionContext session, INamedResource resourceKey, InputStream inputStream, IFilePasswordProvider provider) {
 		return SecurityUtils.LoadKeyPairIdentities(session, resourceKey, inputStream, provider);
 	}
 
 	public class KeyPairIterator : Iterator<KeyPair> {
-		protected internal readonly SessionContext session;
+		protected internal readonly ISessionContext session;
 
 		internal readonly Iterator<R> iterator;
 
@@ -175,7 +176,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 
 		internal bool nextKeyPairSet;
 
-		protected internal KeyPairIterator(AbstractResourceKeyPairProvider<R> outer_, SessionContext session, Collection<R> resources) {
+		protected internal KeyPairIterator(AbstractResourceKeyPairProvider<R> outer_, ISessionContext session, Collection<R> resources) {
 			this.outer_ = outer_;
 			this.session = session;
 			this.iterator = resources.Iterator();
@@ -198,7 +199,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		}
 
 		internal bool SetNextObject() {
-			nextKeyPair = KeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
+			nextKeyPair = IKeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
 			if (nextKeyPair != null) {
 				nextKeyPairSet = true;
 				return true;
@@ -208,7 +209,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 				try {
 					Iterable<KeyPair> ids = outer_.DoLoadKeys(session, r);
 					currentIdentities = (ids == null) ? null : ids.Iterator();
-					nextKeyPair = KeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
+					nextKeyPair = IKeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
 				}
 				catch (System.Exception e) {
 					outer_.Warn("Failed ({}) to load key resource={}: {}", e.GetType().GetSimpleName(), r, e.Message, e);

@@ -21,7 +21,8 @@ namespace SshdSharp.Common;
 using Sharpen;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-public interface AttributeRepository {
+[Sharpen.JavaName("AttributeRepository")]
+public interface IAttributeRepository {
 	/// <summary>
 	/// Type safe key for storage of user attributes. Typically it is used as a static variable that is shared between
 	/// the producer and the consumer. To further restrict access the setting or getting it from the store one can add
@@ -56,7 +57,7 @@ public interface AttributeRepository {
 	/// <typeparam name="T">The generic attribute type</typeparam>
 	/// <param name="key">The key of the attribute; must not be <c>null</c>.</param>
 	/// <returns><c>null</c> if there is no value associated with the specified key</returns>
-	T GetAttribute<T>(AttributeRepository.AttributeKey<T> key);
+	T GetAttribute<T>(IAttributeRepository.AttributeKey<T> key);
 
 	/// <summary>Attempts to resolve the associated value by going up the store's hierarchy (if any)</summary>
 	/// <typeparam name="T">The generic attribute type</typeparam>
@@ -65,28 +66,28 @@ public interface AttributeRepository {
 	/// <c>null</c> if there is no value associated with the specified key either in this repository or any
 	///             of its ancestors (if any available)
 	/// </returns>
-	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
+	T ResolveAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
 		return GetAttribute<T>(key);
 	}
 
 	/// <returns>A <c>Collection</c> snapshot of all the currently registered attributes in the repository</returns>
 	Collection<object> AttributeKeys();
 
-	public static AttributeRepository OfKeyValuePair<A>(AttributeRepository.AttributeKey<A> key, A value) {
-		Objects.RequireNonNull<AttributeRepository.AttributeKey<A>>(key, "No key provided");
+	public static IAttributeRepository OfKeyValuePair<A>(IAttributeRepository.AttributeKey<A> key, A value) {
+		Objects.RequireNonNull<IAttributeRepository.AttributeKey<A>>(key, "No key provided");
 		Objects.RequireNonNull<A>(value, "No value provided");
-		return AttributeRepository.OfAttributesMap(Collections.SingletonMap<object, object>(key, value));
+		return IAttributeRepository.OfAttributesMap(Collections.SingletonMap<object, object>(key, value));
 	}
 
-	internal sealed class AttributeRepository_1 : AttributeRepository {
+	internal sealed class AttributeRepository_1 : IAttributeRepository {
 		internal AttributeRepository_1(Map<object, object> val_attributes) {
 			this.val_attributes = val_attributes;
 		}
 
 		public int AttributesCount => val_attributes.Size();
 
-		public T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-			Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key provided");
+		public T GetAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+			Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key provided");
 			return MapEntryUtils.IsEmpty(val_attributes) ? default : (T)(object)val_attributes.Get(key);
 		}
 
@@ -95,13 +96,13 @@ public interface AttributeRepository {
 		}
 
 		public override string ToString() {
-			return (typeof(AttributeRepository)).GetSimpleName() + "[" + val_attributes + "]";
+			return (typeof(IAttributeRepository)).GetSimpleName() + "[" + val_attributes + "]";
 		}
 
 		internal readonly Map<object, object> val_attributes;
 	}
 
-	public static AttributeRepository OfAttributesMap(Map<object, object> attributes) {
+	public static IAttributeRepository OfAttributesMap(Map<object, object> attributes) {
 		return new AttributeRepository_1(attributes);
 	}
 }

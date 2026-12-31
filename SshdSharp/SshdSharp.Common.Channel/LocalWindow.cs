@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 
 /// <summary>
 /// A <see cref="Window"/> that describes how much data this side is prepared to receive from the peer. Initialized when the
@@ -48,7 +48,7 @@ public class LocalWindow : Window {
 	/// Initializes the <see cref="LocalWindow"/> with the packet and window sizes from the <c>resolver</c>.
 	/// </summary>
 	/// <param name="resolver">to access properties</param>
-	public virtual void Init(PropertyResolver resolver) {
+	public virtual void Init(IPropertyResolver resolver) {
 		Init(CoreModuleProperties.WindowSize.GetRequired(resolver).Value, CoreModuleProperties.MaxPacketSize.GetRequired(resolver).Value, resolver);
 		released = 0;
 	}

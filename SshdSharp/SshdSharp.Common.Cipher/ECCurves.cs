@@ -20,20 +20,20 @@ namespace SshdSharp.Common.Cipher;
 
 using Sharpen;
 using BuiltinDigests = SshdSharp.Common.Digest.BuiltinDigests;
-using Digest = SshdSharp.Common.Digest.Digest;
-using DigestFactory = SshdSharp.Common.Digest.DigestFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeySizeIndicator = SshdSharp.Common.Keyprovider.KeySizeIndicator;
-using KeyTypeIndicator = SshdSharp.Common.Keyprovider.KeyTypeIndicator;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IDigestFactory = SshdSharp.Common.Digest.IDigestFactory;
+using IKeySizeIndicator = SshdSharp.Common.Keyprovider.IKeySizeIndicator;
+using IKeyTypeIndicator = SshdSharp.Common.Keyprovider.IKeyTypeIndicator;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Utilities for working with elliptic curves.</summary>
-public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedResource, OptionalFeature {
+public class ECCurves : Sharpen.Enum, IKeyTypeIndicator, IKeySizeIndicator, INamedResource, IOptionalFeature {
 	// See RFC 5656: https://datatracker.ietf.org/doc/html/rfc5656#section-10.1
 	public static readonly ECCurves nistp256 = (ECCurves)new ECCurves(ECCurves.Constants.Nistp256, "secp256r1", new int[] { 1, 2, 840, 10045, 3, 1, 7 }, 32, BuiltinDigests.sha256).Init("nistp256", 0);
 
@@ -84,16 +84,16 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 
 	private readonly int numOctets;
 
-	private readonly DigestFactory digestFactory;
+	private readonly IDigestFactory digestFactory;
 
-	internal ECCurves(string name, string secName, int[] oid, int numOctets, DigestFactory digestFactory) {
+	internal ECCurves(string name, string secName, int[] oid, int numOctets, IDigestFactory digestFactory) {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No curve name");
 		this.secName = ValidateUtils.CheckNotNullAndNotEmpty(secName, "No SEC curve name");
 		this.oidString = NumberUtils.Join('.', ValidateUtils.CheckNotNullAndNotEmpty(oid, "No OID"));
 		this.oidValue = Collections.UnmodifiableList<int?>(NumberUtils.AsList(oid));
 		this.keyType = ECCurves.Constants.EcdsaSha2Prefix + name;
 		this.numOctets = numOctets;
-		this.digestFactory = Objects.RequireNonNull<DigestFactory>(digestFactory, "No digestFactory");
+		this.digestFactory = Objects.RequireNonNull<IDigestFactory>(digestFactory, "No digestFactory");
 	}
 
 	private ECParameterSpec GetParams(string secName) {
@@ -150,9 +150,9 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 	/// <value>The number of octets used to represent the point(s) for the curve</value>
 	public int NumPointOctets => numOctets;
 
-	/// <summary>The <see cref="Digest"/> to use when hashing the curve's parameters</summary>
-	/// <value>The <see cref="Digest"/> to use when hashing the curve's parameters</value>
-	public Digest DigestForParams => digestFactory.Create();
+	/// <summary>The <see cref="IDigest"/> to use when hashing the curve's parameters</summary>
+	/// <value>The <see cref="IDigest"/> to use when hashing the curve's parameters</value>
+	public IDigest DigestForParams => digestFactory.Create();
 
 	/// <param name="type">The key type value - ignored if <c>null</c>/empty</param>
 	/// <returns>
@@ -173,7 +173,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 	/// <param name="name">The curve name (case insensitive - ignored if <c>null</c>/empty</param>
 	/// <returns>The matching <see cref="ECCurves"/> instance - <c>null</c> if no match found</returns>
 	public static ECCurves FromCurveName(string name) {
-		return NamedResource.FindByName<ECCurves>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<ECCurves>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	/// <param name="key">The <c>ECKey</c> - ignored if <c>null</c></param>
@@ -410,7 +410,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 					throw new StreamCorruptedException("writeECPoint(" + Name() + ")[" + curveName + "] cannot determine octets count");
 				}
 				int numElements = curve.NumPointOctets;
-				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(s, 1 + 2 * numElements);
+				global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.EncodeInt(s, 1 + 2 * numElements);
 				s.Write((sbyte)IndicatorValue);
 				WriteCoordinate(s, "X", p.GetAffineX(), numElements);
 				WriteCoordinate(s, "Y", p.GetAffineY(), numElements);

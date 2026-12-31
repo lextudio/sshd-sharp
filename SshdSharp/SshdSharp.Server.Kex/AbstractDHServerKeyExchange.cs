@@ -20,12 +20,14 @@ namespace SshdSharp.Server.Kex;
 
 using Sharpen;
 using AbstractDHKeyExchange = SshdSharp.Common.Kex.Dh.AbstractDHKeyExchange;
-using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionHolder = SshdSharp.Server.Session.IServerSessionHolder;
+using ISession = SshdSharp.Common.Session.ISession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractDHServerKeyExchange : AbstractDHKeyExchange, ServerSessionHolder {
-	protected internal AbstractDHServerKeyExchange(global::SshdSharp.Common.Session.Session s) : base(ValidateUtils.CheckInstanceOf<global::SshdSharp.Server.Session.ServerSession>(s, typeof(global::SshdSharp.Server.Session.ServerSession), "Using a client side KeyExchange on a server: %s", s)) {
+public abstract class AbstractDHServerKeyExchange : AbstractDHKeyExchange, IServerSessionHolder {
+	protected internal AbstractDHServerKeyExchange(ISession s) : base(ValidateUtils.CheckInstanceOf<IServerSession>(s, typeof(IServerSession), "Using a client side KeyExchange on a server: %s", s)) {
 	}
 
-	public global::SshdSharp.Server.Session.ServerSession ServerSession => (global::SshdSharp.Server.Session.ServerSession)Session;
+	public IServerSession ServerSession => (IServerSession)Session;
 }

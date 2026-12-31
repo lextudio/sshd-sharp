@@ -20,11 +20,11 @@ namespace SshdSharp.Server.Auth.Pubkey;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 
 /// <summary>Returns the same constant result <c>true/false</c> regardless</summary>
-public abstract class StaticPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
+public abstract class StaticPublickeyAuthenticator : AbstractLoggingBean, IPublickeyAuthenticator {
 	private readonly bool acceptance;
 
 	protected internal StaticPublickeyAuthenticator(bool acceptance) {
@@ -33,7 +33,7 @@ public abstract class StaticPublickeyAuthenticator : AbstractLoggingBean, Public
 
 	public bool IsAccepted => acceptance;
 
-	public bool Authenticate(string username, PublicKey key, ServerSession session) {
+	public bool Authenticate(string username, PublicKey key, IServerSession session) {
 		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(username, key, session);
@@ -41,12 +41,12 @@ public abstract class StaticPublickeyAuthenticator : AbstractLoggingBean, Public
 		return accepted;
 	}
 
-	protected internal virtual void HandleAcceptance(string username, PublicKey key, ServerSession session) {
+	protected internal virtual void HandleAcceptance(string username, PublicKey key, IServerSession session) {
 		// accepting without really checking is dangerous, thus the warning
 		log.Warn("authenticate({}[{}][{}][{}]: accepted without checking", username, session, (key == null) ? "null" : key.GetAlgorithm(), KeyUtils.GetFingerPrint(key));
 	}
 
-	protected internal virtual void HandleRejection(string username, PublicKey key, ServerSession session) {
+	protected internal virtual void HandleRejection(string username, PublicKey key, IServerSession session) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("authenticate({}[{}][{}][{}]: rejected", username, session, (key == null) ? "null" : key.GetAlgorithm(), KeyUtils.GetFingerPrint(key));
 		}

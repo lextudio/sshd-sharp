@@ -20,5 +20,6 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-public interface AsyncCommandStreamsAware : AsyncCommandInputStreamAware, AsyncCommandOutputStreamAware, AsyncCommandErrorStreamAware {
+[Sharpen.JavaName("AsyncCommandStreamsAware")]
+public interface IAsyncCommandStreamsAware : IAsyncCommandInputStreamAware, IAsyncCommandOutputStreamAware, IAsyncCommandErrorStreamAware {
 }

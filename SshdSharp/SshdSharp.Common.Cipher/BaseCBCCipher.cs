@@ -27,7 +27,7 @@ public class BaseCBCCipher : BaseCipher {
 	}
 
 	public override void Update(byte[] input, int inputOffset, int inputLen) {
-		if (mode == Cipher.Mode.Decrypt) {
+		if (mode == ICipher.Mode.Decrypt) {
 			lastEncryptedBlock = Arrays.CopyOfRange(input, inputOffset + inputLen - CipherBlockSize, inputOffset + inputLen);
 		}
 		base.Update(input, inputOffset, inputLen);
@@ -35,7 +35,7 @@ public class BaseCBCCipher : BaseCipher {
 
 	protected internal override AlgorithmParameterSpec DetermineNewParameters(byte[] processed, int offset, int length) {
 		// The IV is the last encrypted block
-		if (mode == Cipher.Mode.Decrypt) {
+		if (mode == ICipher.Mode.Decrypt) {
 			byte[] result = lastEncryptedBlock;
 			lastEncryptedBlock = null;
 			return new IvParameterSpec(result);

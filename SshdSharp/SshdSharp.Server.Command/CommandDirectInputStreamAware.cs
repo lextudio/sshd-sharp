@@ -20,13 +20,14 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-public interface CommandDirectInputStreamAware {
+[Sharpen.JavaName("CommandDirectInputStreamAware")]
+public interface ICommandDirectInputStreamAware {
 	/// <summary>Set the input stream that can be used by the shell to read input.</summary>
 	/// <param name="in">The <c>InputStream</c> used by the shell to read input.</param>
 	void SetInputStream(InputStream @in);
 }
 
-public sealed class CommandDirectInputStreamAwareLambda(System.Action<InputStream> body) : CommandDirectInputStreamAware {
+public sealed class CommandDirectInputStreamAwareLambda(System.Action<InputStream> body) : ICommandDirectInputStreamAware {
 	public void SetInputStream(InputStream a0) {
 		body(a0);
 	}

@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
 /// <summary>Represents a stream that can be read asynchronously.</summary>
-public interface IoInputStream : Closeable {
+[Sharpen.JavaName("IoInputStream")]
+public interface IIoInputStream : ICloseable {
 	/// <summary>NOTE: the buffer must not be touched until the returned read future is completed.</summary>
 	/// <param name="buffer">the <see cref="Buffer"/> to use</param>
-	/// <returns>The <see cref="IoReadFuture"/> for the operation</returns>
-	IoReadFuture Read(Buffer buffer);
+	/// <returns>The <see cref="IIoReadFuture"/> for the operation</returns>
+	IIoReadFuture Read(Buffer buffer);
 }

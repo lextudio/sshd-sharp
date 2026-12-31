@@ -20,20 +20,20 @@ namespace SshdSharp.Common.Channel.Throttle;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
 
-/// <summary>A ChannelStreamWriter that simply calls the <see cref="Channel.WritePacket"/> method.</summary>
-public class DefaultChannelStreamWriter : ChannelStreamWriter {
-	protected internal readonly Channel channel;
+/// <summary>A ChannelStreamWriter that simply calls the <see cref="IChannel.WritePacket"/> method.</summary>
+public class DefaultChannelStreamWriter : IChannelStreamWriter {
+	protected internal readonly IChannel channel;
 
 	protected internal volatile bool closed;
 
-	public DefaultChannelStreamWriter(Channel channel) {
+	public DefaultChannelStreamWriter(IChannel channel) {
 		this.channel = channel;
 	}
 
-	public virtual IoWriteFuture WriteData(Buffer buffer) {
+	public virtual IIoWriteFuture WriteData(Buffer buffer) {
 		if (closed) {
 			throw new System.IO.IOException("ChannelStreamPacketWriter has been closed");
 		}

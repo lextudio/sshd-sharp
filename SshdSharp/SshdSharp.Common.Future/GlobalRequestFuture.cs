@@ -19,8 +19,8 @@
 namespace SshdSharp.Common.Future;
 
 using Sharpen;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using Session = SshdSharp.Common.Session.Session;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 
@@ -28,15 +28,16 @@ using SshException = SshdSharp.Common.SshException;
 /// A <see cref="DefaultSshFuture{T}"/> that can be used to wait for the reply of an SSH_MSG_GLOBAL_REQUEST sent with
 /// <c>want-reply = true</c>.
 /// </summary>
-/// <seealso cref="Session.Request"/>
-public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasException, SshFutureListener<IoWriteFuture> {
+/// <seealso cref="ISession.Request"/>
+public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, IHasException, ISshFutureListener<IIoWriteFuture> {
 	/// <summary>
 	/// A <c>ReplyHandler</c> is invoked asynchronously when the reply for a request with <c>want-reply = true</c> is
 	/// received. It is not invoked if the request could not be sent; to catch such cases
-	/// <see cref="WaitableFuture.Await"/> the <see cref="GlobalRequestFuture"/> and check
+	/// <see cref="IWaitableFuture.Await"/> the <see cref="GlobalRequestFuture"/> and check
 	/// <see cref="GlobalRequestFuture.Exception"/>.
 	/// </summary>
-	public interface ReplyHandler {
+	[Sharpen.JavaName("ReplyHandler")]
+	public interface IReplyHandler {
 		/// <summary>
 		/// Invoked by the framework upon reception of the reply. If the global request was sent with
 		/// <c>want-reply = false</c>, it is invoked with <see cref="SshConstants.SshMsgRequestSuccess"/> and an empty
@@ -50,13 +51,13 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 		void Accept(int cmd, global::SshdSharp.Common.Util.Buffer.Buffer buffer);
 	}
 
-	public sealed class ReplyHandlerLambda(System.Action<int, global::SshdSharp.Common.Util.Buffer.Buffer> body) : ReplyHandler {
+	public sealed class ReplyHandlerLambda(System.Action<int, global::SshdSharp.Common.Util.Buffer.Buffer> body) : IReplyHandler {
 		public void Accept(int a0, global::SshdSharp.Common.Util.Buffer.Buffer a1) {
 			body(a0, a1);
 		}
 	}
 
-	private readonly GlobalRequestFuture.ReplyHandler handler;
+	private readonly GlobalRequestFuture.IReplyHandler handler;
 
 	private long sequenceNumber;
 
@@ -75,8 +76,8 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 	/// handler will be invoked with an empty buffer if the request was successfully sent.
 	/// </summary>
 	/// <param name="request">the request identifier</param>
-	/// <param name="handler">the <see cref="GlobalRequestFuture.ReplyHandler"/>, or <c>null</c></param>
-	public GlobalRequestFuture(string request, GlobalRequestFuture.ReplyHandler handler) : base(request, null) {
+	/// <param name="handler">the <see cref="GlobalRequestFuture.IReplyHandler"/>, or <c>null</c></param>
+	public GlobalRequestFuture(string request, GlobalRequestFuture.IReplyHandler handler) : base(request, null) {
 		this.handler = handler;
 	}
 
@@ -96,9 +97,9 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 		}
 	}
 
-	/// <summary>Retrieves the <see cref="GlobalRequestFuture.ReplyHandler"/> of this future, if any.</summary>
+	/// <summary>Retrieves the <see cref="GlobalRequestFuture.IReplyHandler"/> of this future, if any.</summary>
 	/// <value>the handler, or <c>null</c> if none was set</value>
-	public virtual GlobalRequestFuture.ReplyHandler Handler => handler;
+	public virtual GlobalRequestFuture.IReplyHandler Handler => handler;
 
 	/// <summary>
 	/// Obtains the reply <see cref="global::SshdSharp.Common.Util.Buffer.Buffer"/> if the request was successful. If called after <see cref="DefaultSshFuture{T}.IsDone"/> is
@@ -132,7 +133,7 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 		}
 	}
 
-	public virtual void OperationComplete(IoWriteFuture future) {
+	public virtual void OperationComplete(IIoWriteFuture future) {
 		if (!future.IsWritten) {
 			// Sending the request message failed
 			System.Exception ioe = future.Exception;

@@ -20,21 +20,21 @@ namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Client.Auth.AbstractUserAuthFactory;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
 
-public class UserAuthPublicKeyFactory : AbstractUserAuthFactory, SignatureFactoriesManager {
+public class UserAuthPublicKeyFactory : AbstractUserAuthFactory, ISignatureFactoriesManager {
 	public const string NAME = "publickey";
 
 	internal sealed class UserAuthPublicKeyFactory_1 : UserAuthPublicKeyFactory {
 		internal UserAuthPublicKeyFactory_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
+		public override List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => null;
 
-		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+		public override void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
 				throw new System.NotSupportedException("Not allowed to change default instance signature factories");
 			}
@@ -43,23 +43,23 @@ public class UserAuthPublicKeyFactory : AbstractUserAuthFactory, SignatureFactor
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthPublicKeyFactory Instance = new UserAuthPublicKeyFactory_1();
 
-	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
+	private List<global::SshdSharp.Common.INamedFactory<ISignature>> factories;
 
 	public UserAuthPublicKeyFactory() : this(null) {
 	}
 
-	public UserAuthPublicKeyFactory(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) : base(NAME) {
+	public UserAuthPublicKeyFactory(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) : base(NAME) {
 		this.factories = factories;
 		// OK if null/empty
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
+	public virtual List<global::SshdSharp.Common.INamedFactory<ISignature>> SignatureFactories => factories;
 
-	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
+	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.INamedFactory<ISignature>> factories) {
 		this.factories = factories;
 	}
 
-	public override UserAuthPublicKey CreateUserAuth(ClientSession session) {
+	public override UserAuthPublicKey CreateUserAuth(IClientSession session) {
 		return new UserAuthPublicKey(SignatureFactories);
 	}
 }

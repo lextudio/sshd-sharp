@@ -25,17 +25,18 @@ using Sharpen;
 /// beginning of the SSH connection.
 /// </summary>
 /// <typeparam name="T">The create object instance type</typeparam>
-public interface NamedFactory<T> : Factory<T>, NamedResource {
+[Sharpen.JavaName("NamedFactory")]
+public interface INamedFactory<T> : IFactory<T>, INamedResource {
 }
 
-public static class NamedFactory {
+public static class INamedFactory {
 	/// <summary>Create an instance of the specified name by looking up the needed factory in the list.</summary>
 	/// <param name="factories">list of available factories</param>
 	/// <param name="name">the factory name to use</param>
 	/// <typeparam name="T">type of object to create</typeparam>
 	/// <returns>a newly created object or <c>null</c> if the factory is not in the list</returns>
-	public static T Create<T>(Iterable<NamedFactory<T>> factories, string name) {
-		NamedFactory<T> f = NamedResource.FindByName<NamedFactory<T>>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
+	public static T Create<T>(Iterable<INamedFactory<T>> factories, string name) {
+		INamedFactory<T> f = INamedResource.FindByName<INamedFactory<T>>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (f != null) {
 			return f.Create();
 		}
@@ -53,7 +54,7 @@ public static class NamedFactory {
 	/// <param name="preferred">initial list to filter</param>
 	/// <param name="xform">the transformation to apply</param>
 	/// <returns>the filtered list of transformed factories</returns>
-	public static List<E> SetUpTransformedFactories<S, E>(bool ignoreUnsupported, Collection<S> preferred, Function<S, E> xform) where S : OptionalFeature where E : NamedResource {
+	public static List<E> SetUpTransformedFactories<S, E>(bool ignoreUnsupported, Collection<S> preferred, Function<S, E> xform) where S : IOptionalFeature where E : INamedResource {
 		return preferred.Stream().Filter(new PredicateLambda<S>((f) => ignoreUnsupported ? f.IsSupported : true)).Map<E>(xform).Collect<List<E>, object>(Collectors.ToList<E>());
 	}
 
@@ -62,7 +63,7 @@ public static class NamedFactory {
 	/// <param name="ignoreUnsupported">whether to filter out unsupported factories from <c>preferred</c></param>
 	/// <param name="preferred">initial list to filter</param>
 	/// <returns>the filtered list of factories</returns>
-	public static List<E> SetUpBuiltinFactories<E>(bool ignoreUnsupported, Collection<E> preferred) where E : NamedResource, OptionalFeature {
+	public static List<E> SetUpBuiltinFactories<E>(bool ignoreUnsupported, Collection<E> preferred) where E : INamedResource, IOptionalFeature {
 		return preferred.Stream().Filter(new PredicateLambda<E>((f) => ignoreUnsupported ? f.IsSupported : true)).Collect<List<E>, object>(Collectors.ToList<E>());
 	}
 }

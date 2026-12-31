@@ -22,6 +22,7 @@ using Sharpen;
 using SpaceAvailableExtensionInfo = SshdSharp.Sftp.Common.Extensions.SpaceAvailableExtensionInfo;
 
 /// <summary>Implements the &quot;space-available&quot; extension</summary>
-public interface SpaceAvailableExtension : SftpClientExtension {
+[Sharpen.JavaName("SpaceAvailableExtension")]
+public interface ISpaceAvailableExtension : ISftpClientExtension {
 	SpaceAvailableExtensionInfo Available(string path);
 }

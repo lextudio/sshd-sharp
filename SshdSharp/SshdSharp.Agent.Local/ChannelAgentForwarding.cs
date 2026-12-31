@@ -23,16 +23,17 @@ using AbstractAgentClient = SshdSharp.Agent.Common.AbstractAgentClient;
 using AbstractServerChannel = SshdSharp.Server.Channel.AbstractServerChannel;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
-using Closeable = SshdSharp.Common.Closeable;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -40,21 +41,21 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public class ChannelAgentForwarding : AbstractServerChannel {
 	private OutputStream @out;
 
-	private SshAgent agent;
+	private ISshAgent agent;
 
 	private ChannelAgentForwarding.AgentClient client;
 
-	public ChannelAgentForwarding(CloseableExecutorService executor) : base("", Collections.EmptyList<global::SshdSharp.Common.Channel.RequestHandler<Channel>>(), executor) {
+	public ChannelAgentForwarding(ICloseableExecutorService executor) : base("", Collections.EmptyList<global::SshdSharp.Common.Channel.IRequestHandler<IChannel>>(), executor) {
 	}
 
-	protected internal override OpenFuture DoInit(Buffer buffer) {
-		OpenFuture f = new DefaultOpenFuture(this, this);
+	protected internal override IOpenFuture DoInit(Buffer buffer) {
+		IOpenFuture f = new DefaultOpenFuture(this, this);
 		string changeEvent = "auth-agent";
 		try {
 			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
-			global::SshdSharp.Common.Session.Session session = Session;
-			FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
-			SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.AgentFactory, "No agent factory");
+			ISession session = Session;
+			IFactoryManager manager = Objects.RequireNonNull<IFactoryManager>(session.FactoryManager, "No factory manager");
+			ISshAgentFactory factory = Objects.RequireNonNull<ISshAgentFactory>(manager.AgentFactory, "No agent factory");
 			agent = factory.CreateClient(session, manager);
 			client = new ChannelAgentForwarding.AgentClient(this);
 			SignalChannelOpenSuccess();
@@ -104,7 +105,7 @@ public class ChannelAgentForwarding : AbstractServerChannel {
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Close(base.GetInnerCloseable()).Run(ToString(), new RunnableLambda(() => this.CloseImmediately0())).Build();
 	}
 

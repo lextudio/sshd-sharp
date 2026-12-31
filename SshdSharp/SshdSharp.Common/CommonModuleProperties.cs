@@ -19,42 +19,42 @@
 namespace SshdSharp.Common;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatController;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ISessionHeartbeatController = SshdSharp.Common.Session.ISessionHeartbeatController;
 
 /// <summary>Configurable properties for sshd-common.</summary>
 public sealed class CommonModuleProperties {
 	/// <summary>
 	/// If set to <c>true</c> then
-	/// <see cref="global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport"/> returns
+	/// <see cref="global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsSecureAuthenticationTransport"/> returns
 	/// <c>true</c> even if transport is insecure.
 	/// </summary>
-	[Sharpen.JavaName("ALLOW_INSECURE_AUTH")] public static readonly Property<bool?> AllowInsecureAuth = Property.Bool("allow-insecure-auth", false);
+	[Sharpen.JavaName("ALLOW_INSECURE_AUTH")] public static readonly IProperty<bool?> AllowInsecureAuth = IProperty.Bool("allow-insecure-auth", false);
 
 	/// <summary>
 	/// If set to <c>true</c> then
-	/// <see cref="global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport"/>
+	/// <see cref="global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsDataIntegrityAuthenticationTransport"/>
 	/// returns <c>true</c> even if transport has no MAC(s) to verify message integrity
 	/// </summary>
-	[Sharpen.JavaName("ALLOW_NON_INTEGRITY_AUTH")] public static readonly Property<bool?> AllowNonIntegrityAuth = Property.Bool("allow-non-integrity-auth", false);
+	[Sharpen.JavaName("ALLOW_NON_INTEGRITY_AUTH")] public static readonly IProperty<bool?> AllowNonIntegrityAuth = IProperty.Bool("allow-non-integrity-auth", false);
 
 	/// <summary>
-	/// Property used to register the <see cref="SessionHeartbeatController.HeartbeatType"/> -
+	/// Property used to register the <see cref="ISessionHeartbeatController.HeartbeatType"/> -
 	/// if non-existent or <c>NONE</c> then disabled. Same if some unknown string value is set as the property value.
 	/// </summary>
-	[Sharpen.JavaName("SESSION_HEARTBEAT_TYPE")] public static readonly Property<SessionHeartbeatController.HeartbeatType> SessionHeartbeatType = Property.Enum_<SessionHeartbeatController.HeartbeatType>("session-connection-heartbeat-type", typeof(SessionHeartbeatController.HeartbeatType), SessionHeartbeatController.HeartbeatType.None);
+	[Sharpen.JavaName("SESSION_HEARTBEAT_TYPE")] public static readonly IProperty<ISessionHeartbeatController.HeartbeatType> SessionHeartbeatType = IProperty.Enum_<ISessionHeartbeatController.HeartbeatType>("session-connection-heartbeat-type", typeof(ISessionHeartbeatController.HeartbeatType), ISessionHeartbeatController.HeartbeatType.None);
 
 	/// <summary>
 	/// Property used to register the interval for the heartbeat - if not set or non-positive then disabled
 	/// </summary>
-	[Sharpen.JavaName("SESSION_HEARTBEAT_INTERVAL")] public static readonly Property<Duration> SessionHeartbeatInterval = Property.Duration("session-connection-heartbeat-interval", Duration.ZERO);
+	[Sharpen.JavaName("SESSION_HEARTBEAT_INTERVAL")] public static readonly IProperty<Duration> SessionHeartbeatInterval = IProperty.Duration("session-connection-heartbeat-interval", Duration.ZERO);
 
-	[Sharpen.JavaName("HEXDUMP_CHUNK_SIZE")] public static readonly Property<int?> HexdumpChunkSize = Property.Integer("sshd-hexdump-chunk-size", 64);
+	[Sharpen.JavaName("HEXDUMP_CHUNK_SIZE")] public static readonly IProperty<int?> HexdumpChunkSize = IProperty.Integer("sshd-hexdump-chunk-size", 64);
 
 	/// <summary>
-	/// Timeout (milliseconds) for waiting on a <see cref="CloseFuture"/> to successfully complete its action.
+	/// Timeout (milliseconds) for waiting on a <see cref="ICloseFuture"/> to successfully complete its action.
 	/// </summary>
-	[Sharpen.JavaName("CLOSE_WAIT_TIMEOUT")] public static readonly Property<Duration> CloseWaitTimeout = Property.Duration("sshd-close-wait-time", Duration.OfSeconds(15L));
+	[Sharpen.JavaName("CLOSE_WAIT_TIMEOUT")] public static readonly IProperty<Duration> CloseWaitTimeout = IProperty.Duration("sshd-close-wait-time", Duration.OfSeconds(15L));
 
 	private CommonModuleProperties() {
 		throw new System.NotSupportedException("No instance");

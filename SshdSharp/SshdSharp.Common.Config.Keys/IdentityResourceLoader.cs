@@ -22,7 +22,8 @@ using Sharpen;
 
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public interface IdentityResourceLoader<out PUB, out PRV> : KeyTypeNamesSupport where PUB : PublicKey where PRV : PrivateKey {
+[Sharpen.JavaName("IdentityResourceLoader")]
+public interface IIdentityResourceLoader<out PUB, out PRV> : IKeyTypeNamesSupport where PUB : PublicKey where PRV : PrivateKey {
 	/// <summary>The <c>Class</c> of the <c>PublicKey</c> that is the result of decoding</summary>
 	/// <value>The <c>Class</c> of the <c>PublicKey</c> that is the result of decoding</value>
 	System.Type PublicKeyType { get; }
@@ -32,7 +33,7 @@ public interface IdentityResourceLoader<out PUB, out PRV> : KeyTypeNamesSupport 
 	System.Type PrivateKeyType { get; }
 }
 
-public static class IdentityResourceLoader {
+public static class IIdentityResourceLoader {
 	/// <summary>
 	/// A reasonable max. number of octets used for a <c>BigInteger</c> in the context of keys based on such numbers
 	/// </summary>

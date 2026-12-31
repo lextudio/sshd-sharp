@@ -19,14 +19,14 @@
 namespace SshdSharp.Sftp.Client.Extensions.Openssh.Helpers;
 
 using Sharpen;
+using IOpenSSHStatPathExtension = SshdSharp.Sftp.Client.Extensions.Openssh.IOpenSSHStatPathExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using OpenSSHStatExtensionInfo = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHStatExtensionInfo;
-using OpenSSHStatPathExtension = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHStatPathExtension;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using StatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.StatVfsExtensionParser;
 
-public class OpenSSHStatPathExtensionImpl : AbstractOpenSSHStatCommandExtension, OpenSSHStatPathExtension {
-	public OpenSSHStatPathExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(StatVfsExtensionParser.NAME, client, raw, extensions) {
+public class OpenSSHStatPathExtensionImpl : AbstractOpenSSHStatCommandExtension, IOpenSSHStatPathExtension {
+	public OpenSSHStatPathExtensionImpl(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(StatVfsExtensionParser.NAME, client, raw, extensions) {
 	}
 
 	public virtual OpenSSHStatExtensionInfo Stat(string path) {

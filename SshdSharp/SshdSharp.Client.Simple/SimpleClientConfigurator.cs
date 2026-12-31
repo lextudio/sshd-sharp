@@ -21,15 +21,16 @@ namespace SshdSharp.Client.Simple;
 using Sharpen;
 using SshConstants = SshdSharp.Common.SshConstants;
 
-public interface SimpleClientConfigurator {
+[Sharpen.JavaName("SimpleClientConfigurator")]
+public interface ISimpleClientConfigurator {
 	/// <summary>
-	/// Default connect timeout (msec.) unless <see cref="SimpleClientConfigurator.ConnectTimeout"/> is used
+	/// Default connect timeout (msec.) unless <see cref="ISimpleClientConfigurator.ConnectTimeout"/> is used
 	/// </summary>
 	[Sharpen.JavaName("DEFAULT_CONNECT_TIMEOUT")] public const long DefaultConnectTimeout = Long.MAX_VALUE;
 
 	// virtually infinite
 	/// <summary>
-	/// Default authentication timeout (msec.) unless <see cref="SimpleClientConfigurator.AuthenticationTimeout"/> is used
+	/// Default authentication timeout (msec.) unless <see cref="ISimpleClientConfigurator.AuthenticationTimeout"/> is used
 	/// </summary>
 	[Sharpen.JavaName("DEFAULT_AUTHENTICATION_TIMEOUT")] public const long DefaultAuthenticationTimeout = Long.MAX_VALUE;
 

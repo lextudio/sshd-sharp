@@ -20,12 +20,13 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 
-public interface ClientSessionHolder {
-	/// <summary>The underlying <see cref="global::SshdSharp.Client.Session.ClientSession"/> used</summary>
-	/// <value>The underlying <see cref="global::SshdSharp.Client.Session.ClientSession"/> used</value>
-	global::SshdSharp.Client.Session.ClientSession ClientSession { get; }
+[Sharpen.JavaName("ClientSessionHolder")]
+public interface IClientSessionHolder {
+	/// <summary>The underlying <see cref="IClientSession"/> used</summary>
+	/// <value>The underlying <see cref="IClientSession"/> used</value>
+	IClientSession ClientSession { get; }
 }
 
-public sealed class ClientSessionHolderLambda(System.Func<ClientSession> body) : ClientSessionHolder {
-	public ClientSession ClientSession => body();
+public sealed class ClientSessionHolderLambda(System.Func<IClientSession> body) : IClientSessionHolder {
+	public IClientSession ClientSession => body();
 }

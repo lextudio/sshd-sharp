@@ -22,7 +22,7 @@ using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <typeparam name="T">Parse result type</typeparam>
-public abstract class AbstractParser<T> : ExtensionParser<T> {
+public abstract class AbstractParser<T> : IExtensionParser<T> {
 	internal readonly string name;
 
 	protected internal AbstractParser(string name) {

@@ -20,18 +20,18 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ChannelStreamWriter = SshdSharp.Common.Channel.Throttle.ChannelStreamWriter;
-using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IChannelStreamWriter = SshdSharp.Common.Channel.Throttle.IChannelStreamWriter;
+using IChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolverManager;
+using ISession = SshdSharp.Common.Session.ISession;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
-using Session = SshdSharp.Common.Session.Session;
 using SshChannelClosedException = SshdSharp.Common.Channel.Exception.SshChannelClosedException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, ChannelHolder {
+public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, IChannelHolder {
 	protected internal class WriteState : Sharpen.Enum {
 		[Sharpen.JavaName("BUFFERED")] public static readonly WriteState Buffered = (WriteState)new WriteState().Init("BUFFERED", 0);
 
@@ -74,7 +74,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 
 	private readonly AbstractChannel channelInstance;
 
-	private readonly ChannelStreamWriter packetWriter;
+	private readonly IChannelStreamWriter packetWriter;
 
 	private readonly RemoteWindow remoteWindow;
 
@@ -104,7 +104,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 
 	public ChannelOutputStream(AbstractChannel channel, RemoteWindow remoteWindow, Duration maxWaitTimeout, Logger log, byte cmd, bool eofOnClose) {
 		this.channelInstance = Objects.RequireNonNull<AbstractChannel>(channel, "No channel");
-		this.packetWriter = ((ChannelStreamWriterResolverManager)channelInstance).ResolveChannelStreamWriter(channel, cmd);
+		this.packetWriter = ((IChannelStreamWriterResolverManager)channelInstance).ResolveChannelStreamWriter(channel, cmd);
 		this.remoteWindow = Objects.RequireNonNull<RemoteWindow>(remoteWindow, "No remote window");
 		Objects.RequireNonNull<Duration>(maxWaitTimeout, "No maxWaitTimeout");
 		ValidateUtils.CheckTrue(GenericUtils.IsPositive(maxWaitTimeout), "Non-positive max. wait time: %s", maxWaitTimeout);
@@ -152,11 +152,11 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	public override void Write(byte[] buf, int s, int l) {
 		lock (this) {
 			// This is the only use of this instance's monitor; it's used exclusively to synchronize concurrent writes.
-			global::SshdSharp.Common.Channel.Channel channel = Channel;
+			IChannel channel = Channel;
 			if (!IsOpen()) {
 				throw new SshChannelClosedException(channel.ChannelId, "write(" + this + ") len=" + l + " - channel already closed");
 			}
-			Session session = channel.Session;
+			ISession session = channel.Session;
 			bool debugEnabled = log.IsDebugEnabled();
 			bool traceEnabled = log.IsTraceEnabled();
 			bool flushed = false;
@@ -253,11 +253,11 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		//
 		// The framework may flush concurrently when it closes the stream if there is an exception at an inopportune
 		// moment, for instance during KEX.
-		global::SshdSharp.Common.Channel.Channel channel = Channel;
+		IChannel channel = Channel;
 		if (ChannelOutputStream.OpenState.Closed.Equals(openState.Get())) {
 			throw new SshChannelClosedException(channel.ChannelId, "flush(" + this + ") length=" + bufferLength + " - stream is already closed");
 		}
-		Session session = channel.Session;
+		ISession session = channel.Session;
 		bool traceEnabled = log.IsTraceEnabled();
 		Buffer buf;
 		int remaining;
@@ -363,7 +363,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		}
 		finally {
 			try {
-				if (!(packetWriter is global::SshdSharp.Common.Channel.Channel)) {
+				if (!(packetWriter is IChannel)) {
 					packetWriter.Close();
 				}
 			}
@@ -374,8 +374,8 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	protected internal virtual Buffer NewBuffer(int size) {
-		global::SshdSharp.Common.Channel.Channel channel = Channel;
-		Session session = channel.Session;
+		IChannel channel = Channel;
+		ISession session = channel.Session;
 		Buffer buf = session.CreateBuffer(cmd, size <= 0 ? 12 : 12 + size);
 		buf.PutUInt(channel.Recipient);
 		if (cmd == SshConstants.SshMsgChannelExtendedData) {
@@ -389,5 +389,5 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		return this.GetType().GetSimpleName() + "[" + Channel + "] " + SshConstants.GetCommandMessageName(cmd & 0xFF);
 	}
 
-	global::SshdSharp.Common.Channel.Channel ChannelHolder.Channel => Channel;
+	IChannel IChannelHolder.Channel => Channel;
 }

@@ -22,13 +22,14 @@ using Sharpen;
 
 /// <summary>Notify about the occurrence of an event</summary>
 /// <typeparam name="E">type of event being notified</typeparam>
-public interface EventNotifier<E> {
+[Sharpen.JavaName("EventNotifier")]
+public interface IEventNotifier<E> {
 	/// <param name="event">The event</param>
 	/// <exception cref="System.Exception">If failed to process the event notification</exception>
 	void NotifyEvent(E @event);
 }
 
-public sealed class EventNotifierLambda<E>(System.Action<E> body) : EventNotifier<E> {
+public sealed class EventNotifierLambda<E>(System.Action<E> body) : IEventNotifier<E> {
 	public void NotifyEvent(E a0) {
 		body(a0);
 	}

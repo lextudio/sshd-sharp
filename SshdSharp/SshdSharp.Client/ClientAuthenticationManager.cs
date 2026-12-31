@@ -19,60 +19,66 @@
 namespace SshdSharp.Client;
 
 using Sharpen;
-using AuthenticationIdentitiesProvider = SshdSharp.Client.Auth.AuthenticationIdentitiesProvider;
 using BuiltinUserAuthFactories = SshdSharp.Client.Auth.BuiltinUserAuthFactories;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyIdentityProviderHolder = SshdSharp.Common.Keyprovider.KeyIdentityProviderHolder;
-using UserAuth = SshdSharp.Client.Auth.UserAuth;
-using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
+using IAuthenticationIdentitiesProvider = SshdSharp.Client.Auth.IAuthenticationIdentitiesProvider;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IHostBasedAuthenticationReporter = SshdSharp.Client.Auth.Hostbased.IHostBasedAuthenticationReporter;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using IKeyIdentityProviderHolder = SshdSharp.Common.Keyprovider.IKeyIdentityProviderHolder;
+using IPasswordAuthenticationReporter = SshdSharp.Client.Auth.Password.IPasswordAuthenticationReporter;
+using IPasswordIdentityProvider = SshdSharp.Client.Auth.Password.IPasswordIdentityProvider;
+using IPublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.IPublicKeyAuthenticationReporter;
+using IServerKeyVerifier = SshdSharp.Client.Keyverifier.IServerKeyVerifier;
+using IUserAuth = SshdSharp.Client.Auth.IUserAuth;
+using IUserAuthFactory = SshdSharp.Client.Auth.IUserAuthFactory;
+using IUserInteraction = SshdSharp.Client.Auth.Keyboard.IUserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Holds information required for the client to perform authentication with the server</summary>
-public interface ClientAuthenticationManager : global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ClientSession, UserAuth, UserAuthFactory>, KeyIdentityProviderHolder {
+[Sharpen.JavaName("ClientAuthenticationManager")]
+public interface IClientAuthenticationManager : global::SshdSharp.Common.Auth.IUserAuthFactoriesManager<IClientSession, IUserAuth, IUserAuthFactory>, IKeyIdentityProviderHolder {
 	/// <summary>
-	/// The <see cref="AuthenticationIdentitiesProvider"/> to be used for attempting password or public key
+	/// The <see cref="IAuthenticationIdentitiesProvider"/> to be used for attempting password or public key
 	///         authentication
 	/// </summary>
 	/// <value>
-	/// The <see cref="AuthenticationIdentitiesProvider"/> to be used for attempting password or public key
+	/// The <see cref="IAuthenticationIdentitiesProvider"/> to be used for attempting password or public key
 	///         authentication
 	/// </value>
-	AuthenticationIdentitiesProvider RegisteredIdentities { get; }
+	IAuthenticationIdentitiesProvider RegisteredIdentities { get; }
 
-	/// <summary>
-	/// Retrieve <see cref="global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider"/> used to provide password candidates
-	/// </summary>
+	/// <summary>Retrieve <see cref="IPasswordIdentityProvider"/> used to provide password candidates</summary>
 	/// <value>
-	/// The <see cref="global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider"/> instance - ignored if <c>null</c> (i.e., no passwords available).
+	/// The <see cref="IPasswordIdentityProvider"/> instance - ignored if <c>null</c> (i.e., no passwords available).
 	/// </value>
-	/// <seealso cref="ClientAuthenticationManager.AddPasswordIdentity"/>
-	global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider PasswordIdentityProvider { get; set; }
+	/// <seealso cref="IClientAuthenticationManager.AddPasswordIdentity"/>
+	IPasswordIdentityProvider PasswordIdentityProvider { get; set; }
 
 	/// <param name="password">
 	/// Password to be added - may not be <c>null</c>/empty. Note: this password is in
-	///                 addition to whatever passwords are available via the <see cref="global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider"/> (if
+	///                 addition to whatever passwords are available via the <see cref="IPasswordIdentityProvider"/> (if
 	///                 any)
 	/// </param>
 	void AddPasswordIdentity(string password);
 
 	/// <param name="password">The password to remove - ignored if <c>null</c>/empty</param>
 	/// <returns>
-	/// The removed password - same one that was added via <see cref="ClientAuthenticationManager.AddPasswordIdentity"/> - or
+	/// The removed password - same one that was added via <see cref="IClientAuthenticationManager.AddPasswordIdentity"/> - or
 	///                  <c>null</c> if no match found
 	/// </returns>
 	string RemovePasswordIdentity(string password);
 
 	/// <param name="key">
 	/// The <c>KeyPair</c> to add - may not be <c>null</c> Note: this key is in addition to
-	///            whatever keys are available via the <see cref="global::SshdSharp.Common.Keyprovider.KeyIdentityProvider"/> (if
+	///            whatever keys are available via the <see cref="IKeyIdentityProvider"/> (if
 	///            any)
 	/// </param>
 	void AddPublicKeyIdentity(KeyPair key);
 
 	/// <param name="kp">The <c>KeyPair</c> to remove - ignored if <c>null</c></param>
 	/// <returns>
-	/// The removed <c>KeyPair</c> - same one that was added via <see cref="ClientAuthenticationManager.AddPublicKeyIdentity"/> - or
+	/// The removed <c>KeyPair</c> - same one that was added via <see cref="IClientAuthenticationManager.AddPublicKeyIdentity"/> - or
 	///            <c>null</c> if no match found
 	/// </returns>
 	KeyPair RemovePublicKeyIdentity(KeyPair kp);
@@ -80,36 +86,34 @@ public interface ClientAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	/// <summary>
 	/// Retrieve the server key verifier to be used to check the key when connecting to an SSH server.
 	/// </summary>
-	/// <value>
-	/// the <see cref="global::SshdSharp.Client.Keyverifier.ServerKeyVerifier"/> to use - never <c>null</c>
-	/// </value>
-	global::SshdSharp.Client.Keyverifier.ServerKeyVerifier ServerKeyVerifier { get; set; }
+	/// <value>the <see cref="IServerKeyVerifier"/> to use - never <c>null</c></value>
+	IServerKeyVerifier ServerKeyVerifier { get; set; }
 
 	/// <summary>
-	/// A <see cref="global::SshdSharp.Client.Auth.Keyboard.UserInteraction"/> object to communicate with the user (may be <c>null</c> to indicate that no
+	/// A <see cref="IUserInteraction"/> object to communicate with the user (may be <c>null</c> to indicate that no
 	///         such communication is allowed)
 	/// </summary>
 	/// <value>
-	/// A <see cref="global::SshdSharp.Client.Auth.Keyboard.UserInteraction"/> object to communicate with the user (may be <c>null</c> to indicate that no
+	/// A <see cref="IUserInteraction"/> object to communicate with the user (may be <c>null</c> to indicate that no
 	///         such communication is allowed)
 	/// </value>
-	global::SshdSharp.Client.Auth.Keyboard.UserInteraction UserInteraction { get; set; }
+	IUserInteraction UserInteraction { get; set; }
 
-	global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter PasswordAuthenticationReporter { get; set; }
+	IPasswordAuthenticationReporter PasswordAuthenticationReporter { get; set; }
 
-	global::SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter PublicKeyAuthenticationReporter { get; set; }
+	IPublicKeyAuthenticationReporter PublicKeyAuthenticationReporter { get; set; }
 
-	global::SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter HostBasedAuthenticationReporter { get; set; }
+	IHostBasedAuthenticationReporter HostBasedAuthenticationReporter { get; set; }
 
 	void SetUserAuthFactoriesNames(Collection<string> names) {
 		BuiltinUserAuthFactories.ParseResult result = BuiltinUserAuthFactories.ParseFactoriesList(names);
-		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(result.ParsedFactories, "No supported user authentication factories: %s", names);
+		List<IUserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<IUserAuthFactory, List<IUserAuthFactory>>(result.ParsedFactories, "No supported user authentication factories: %s", names);
 		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported user authentication factories found: %s", unsupported);
 		UserAuthFactories = factories;
 	}
 
-	void global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ClientSession, UserAuth, UserAuthFactory>.SetUserAuthFactoriesNames(Collection<string> a0) {
+	void global::SshdSharp.Common.Auth.IUserAuthFactoriesManager<IClientSession, IUserAuth, IUserAuthFactory>.SetUserAuthFactoriesNames(Collection<string> a0) {
 		SetUserAuthFactoriesNames(a0);
 	}
 }

@@ -21,9 +21,9 @@ namespace SshdSharp.Client.Config.Hosts;
 using Sharpen;
 using ConfigFileReaderSupport = SshdSharp.Common.Config.ConfigFileReaderSupport;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IMutableUserHolder = SshdSharp.Common.Auth.IMutableUserHolder;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using MutableUserHolder = SshdSharp.Common.Auth.MutableUserHolder;
 using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using NoCloseOutputStream = SshdSharp.Common.Util.Io.Output.NoCloseOutputStream;
 using NoCloseReader = SshdSharp.Common.Util.Io.Input.NoCloseReader;
@@ -37,7 +37,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// Represents an entry in the client's configuration file as defined by the
 /// ssh_config configuration file format
 /// </summary>
-public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
+public class HostConfigEntry : HostPatternsHolder, IMutableUserHolder {
 	/// <summary>Standard OpenSSH config file name</summary>
 	[Sharpen.JavaName("STD_CONFIG_FILENAME")] public const string StdConfigFilename = "config";
 
@@ -569,10 +569,10 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	}
 
 	/// <param name="entries">The entries - ignored if <c>null</c>/empty</param>
-	/// <returns>A <see cref="HostConfigEntryResolver"/> wrapper using the entries</returns>
-	public static HostConfigEntryResolver ToHostConfigEntryResolver<T0_>(Collection<T0_> entries) where T0_ : HostConfigEntry {
+	/// <returns>A <see cref="IHostConfigEntryResolver"/> wrapper using the entries</returns>
+	public static IHostConfigEntryResolver ToHostConfigEntryResolver<T0_>(Collection<T0_> entries) where T0_ : HostConfigEntry {
 		if (GenericUtils.IsEmpty(entries)) {
-			return HostConfigEntryResolver.Empty;
+			return IHostConfigEntryResolver.Empty;
 		}
 		else {
 			return new HostConfigEntryResolverLambda((host, port, lclAddress, username, proxyJump, ctx) => {

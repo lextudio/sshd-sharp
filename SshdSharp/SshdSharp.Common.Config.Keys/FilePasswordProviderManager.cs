@@ -21,6 +21,7 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
-public interface FilePasswordProviderManager : FilePasswordProviderHolder {
-	void SetFilePasswordProvider(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider);
+[Sharpen.JavaName("FilePasswordProviderManager")]
+public interface IFilePasswordProviderManager : IFilePasswordProviderHolder {
+	void SetFilePasswordProvider(IFilePasswordProvider provider);
 }

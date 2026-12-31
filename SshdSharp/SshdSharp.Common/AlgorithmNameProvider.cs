@@ -20,10 +20,11 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 
-public interface AlgorithmNameProvider {
+[Sharpen.JavaName("AlgorithmNameProvider")]
+public interface IAlgorithmNameProvider {
 	string Algorithm { get; }
 }
 
-public sealed class AlgorithmNameProviderLambda(System.Func<string> body) : AlgorithmNameProvider {
+public sealed class AlgorithmNameProviderLambda(System.Func<string> body) : IAlgorithmNameProvider {
 	public string Algorithm => body();
 }

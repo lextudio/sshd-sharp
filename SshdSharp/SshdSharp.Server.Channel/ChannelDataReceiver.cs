@@ -19,27 +19,28 @@
 namespace SshdSharp.Server.Channel;
 
 using Sharpen;
-using Command = SshdSharp.Server.Command.Command;
-using CommandDirectInputStreamAware = SshdSharp.Server.Command.CommandDirectInputStreamAware;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using ICommandDirectInputStreamAware = SshdSharp.Server.Command.ICommandDirectInputStreamAware;
 
 /// <summary>Receiving end of the data stream from the client.</summary>
 /// <seealso cref="ChannelSession.SetDataReceiver"/>
-/// <seealso cref="ChannelSessionAware"/>
+/// <seealso cref="IChannelSessionAware"/>
 /// <remarks>
 /// Sequence of bytes that SSH client sends to the server is eventually sent to this interface to be passed on to the
 /// final consumer. By default <see cref="ChannelSession"/> spools this in a buffer so that you can read it from the input
-/// stream you get from <see cref="CommandDirectInputStreamAware.SetInputStream"/>, but if
+/// stream you get from <see cref="ICommandDirectInputStreamAware.SetInputStream"/>, but if
 /// command wants to do a callback-driven I/O for the data it receives from the client, it can call
 /// <see cref="ChannelSession.SetDataReceiver"/> to do so. (And to grab a reference to
-/// <see cref="ChannelSession"/>, a <see cref="Command"/> should implement
-/// <see cref="ChannelSessionAware"/>.)
+/// <see cref="ChannelSession"/>, a <see cref="ICommand"/> should implement
+/// <see cref="IChannelSessionAware"/>.)
 /// </remarks>
-public interface ChannelDataReceiver : Closeable {
+[Sharpen.JavaName("ChannelDataReceiver")]
+public interface IChannelDataReceiver : Closeable {
 	/// <summary>
 	/// Called when the server receives additional bytes from the client. When <c>close()</c>-d then indicates EOF -
 	/// The client will no longer send us any more data.
 	/// </summary>
-	/// <param name="channel">The caller to which this <see cref="ChannelDataReceiver"/> is assigned. Never null.</param>
+	/// <param name="channel">The caller to which this <see cref="IChannelDataReceiver"/> is assigned. Never null.</param>
 	/// <param name="buf">
 	/// Holds the bytes received. This buffer belongs to the caller, and it might get reused by the
 	///                     caller as soon as this method returns.

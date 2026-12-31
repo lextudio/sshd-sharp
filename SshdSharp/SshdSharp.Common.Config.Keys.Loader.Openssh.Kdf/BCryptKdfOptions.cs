@@ -21,17 +21,17 @@ namespace SshdSharp.Common.Config.Keys.Loader.Openssh.Kdf;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using BuiltinCiphers = SshdSharp.Common.Cipher.BuiltinCiphers;
-using Cipher = SshdSharp.Common.Cipher.Cipher;
-using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using ICipher = SshdSharp.Common.Cipher.ICipher;
+using ICipherFactory = SshdSharp.Common.Cipher.ICipherFactory;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOpenSSHKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.IOpenSSHKdfOptions;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using OpenSSHKdfOptions = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHKdfOptions;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class BCryptKdfOptions : OpenSSHKdfOptions {
+public class BCryptKdfOptions : IOpenSSHKdfOptions {
 	public const string NAME = "bcrypt";
 
 	/// <summary>
@@ -71,13 +71,13 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 	}
 
 	protected internal virtual void Initialize(InputStream stream, int maxSaltSize) {
-		Salt = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, maxSaltSize);
-		NumRounds = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
+		Salt = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.ReadRLEBytes(stream, maxSaltSize);
+		NumRounds = global::SshdSharp.Common.Config.Keys.IKeyEntryResolver.DecodeInt(stream);
 	}
 
 	public virtual bool IsEncrypted => true;
 
-	public virtual byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password) {
+	public virtual byte[] DecodePrivateKeyBytes(ISessionContext session, INamedResource resourceKey, ICipherFactory cipherSpec, byte[] privateDataBytes, string password) {
 		if (NumberUtils.IsEmpty(privateDataBytes)) {
 			return privateDataBytes;
 		}
@@ -102,11 +102,11 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 			if (!isChaCha) {
 				JavaSystem.Arraycopy(cipherInput, keySize, iv, 0, ivSize);
 			}
-			Cipher cipher = cipherSpec.Create();
+			ICipher cipher = cipherSpec.Create();
 			// cipher.update() does an in-place decryption, so copy the encrypted data
 			sensitive = Arrays.CopyOf(privateDataBytes, privateDataBytes.Length);
 			int macLength = cipherSpec.AuthenticationTagSize;
-			cipher.Init(Cipher.Mode.Decrypt, kv, iv);
+			cipher.Init(ICipher.Mode.Decrypt, kv, iv);
 			cipher.Update(sensitive, 0, sensitive.Length - macLength);
 			if (macLength == 0) {
 				// Avoid an extra copy

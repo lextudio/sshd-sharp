@@ -20,20 +20,20 @@ namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientFactory = SshdSharp.Sftp.Client.SftpClientFactory;
-using SftpErrorDataHandler = SshdSharp.Sftp.Client.SftpErrorDataHandler;
-using SftpVersionSelector = SshdSharp.Sftp.Client.SftpVersionSelector;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientFactory = SshdSharp.Sftp.Client.ISftpClientFactory;
+using ISftpErrorDataHandler = SshdSharp.Sftp.Client.ISftpErrorDataHandler;
+using ISftpVersionSelector = SshdSharp.Sftp.Client.ISftpVersionSelector;
 
 /// <summary>TODO Add javadoc</summary>
-public class DefaultSftpClientFactory : AbstractLoggingBean, SftpClientFactory {
+public class DefaultSftpClientFactory : AbstractLoggingBean, ISftpClientFactory {
 	public static readonly DefaultSftpClientFactory INSTANCE = new DefaultSftpClientFactory();
 
 	public DefaultSftpClientFactory() {
 	}
 
-	public virtual SftpClient CreateSftpClient(ClientSession session, SftpVersionSelector selector, SftpErrorDataHandler errorDataHandler) {
+	public virtual ISftpClient CreateSftpClient(IClientSession session, ISftpVersionSelector selector, ISftpErrorDataHandler errorDataHandler) {
 		DefaultSftpClient client = CreateDefaultSftpClient(session, selector, errorDataHandler);
 		try {
 			client.NegotiateVersion(selector);
@@ -56,7 +56,7 @@ public class DefaultSftpClientFactory : AbstractLoggingBean, SftpClientFactory {
 		return client;
 	}
 
-	protected internal virtual DefaultSftpClient CreateDefaultSftpClient(ClientSession session, SftpVersionSelector selector, SftpErrorDataHandler errorDataHandler) {
+	protected internal virtual DefaultSftpClient CreateDefaultSftpClient(IClientSession session, ISftpVersionSelector selector, ISftpErrorDataHandler errorDataHandler) {
 		return new DefaultSftpClient(session, selector, errorDataHandler);
 	}
 }

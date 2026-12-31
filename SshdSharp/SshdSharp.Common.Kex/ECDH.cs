@@ -20,8 +20,8 @@ namespace SshdSharp.Common.Kex;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Digest = SshdSharp.Common.Digest.Digest;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
+using IDigest = SshdSharp.Common.Digest.IDigest;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -97,7 +97,7 @@ public class ECDH : AbstractDH {
 		buffer.PutBytes(f);
 	}
 
-	public override Digest Hash => FindCurve().DigestForParams;
+	public override IDigest Hash => FindCurve().DigestForParams;
 
 	private ECCurves FindCurve() {
 		if (curve == null) {

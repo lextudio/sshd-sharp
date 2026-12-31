@@ -19,22 +19,23 @@
 namespace SshdSharp.Common.Channel;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
-using Session = SshdSharp.Common.Session.Session;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISession = SshdSharp.Common.Session.ISession;
 
-public interface ChannelFactory : NamedResource {
-	/// <param name="session">The <see cref="Session"/> through which the request is made</param>
-	/// <returns>The relevant <see cref="Channel"/></returns>
+[Sharpen.JavaName("ChannelFactory")]
+public interface IChannelFactory : INamedResource {
+	/// <param name="session">The <see cref="ISession"/> through which the request is made</param>
+	/// <returns>The relevant <see cref="IChannel"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested instance</exception>
-	Channel CreateChannel(Session session);
+	IChannel CreateChannel(ISession session);
 
-	/// <param name="session">The <see cref="Session"/> through which the request is made</param>
+	/// <param name="session">The <see cref="ISession"/> through which the request is made</param>
 	/// <param name="factories">The available factories</param>
 	/// <param name="name">The required factory name to use</param>
-	/// <returns>The created <see cref="Channel"/> - <c>null</c> if no match found</returns>
+	/// <returns>The created <see cref="IChannel"/> - <c>null</c> if no match found</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the requested instance</exception>
-	public static Channel CreateChannel<T0_>(Session session, Collection<T0_> factories, string name) where T0_ : class, ChannelFactory {
-		ChannelFactory f = NamedResource.FindByName<ChannelFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
+	public static IChannel CreateChannel<T0_>(ISession session, Collection<T0_> factories, string name) where T0_ : class, IChannelFactory {
+		IChannelFactory f = INamedResource.FindByName<IChannelFactory>(name, Strings.CASE_INSENSITIVE_ORDER, factories);
 		if (f != null) {
 			return f.CreateChannel(session);
 		}

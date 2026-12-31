@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Random;
 using Sharpen;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractRandomFactory : RandomFactory {
+public abstract class AbstractRandomFactory : IRandomFactory {
 	private readonly string name;
 
 	protected internal AbstractRandomFactory(string name) {
@@ -36,5 +36,5 @@ public abstract class AbstractRandomFactory : RandomFactory {
 
 	public abstract bool IsSupported { get; }
 
-	public abstract Random Create();
+	public abstract IRandom Create();
 }

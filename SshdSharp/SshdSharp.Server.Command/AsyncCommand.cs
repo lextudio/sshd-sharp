@@ -24,5 +24,6 @@ using Sharpen;
 /// Represents a command capable of doing non-blocking io. If this interface is implemented by a command, the usual
 /// blocking input / output / error streams won't be set.
 /// </summary>
-public interface AsyncCommand : Command, AsyncCommandStreamsAware {
+[Sharpen.JavaName("AsyncCommand")]
+public interface IAsyncCommand : ICommand, IAsyncCommandStreamsAware {
 }

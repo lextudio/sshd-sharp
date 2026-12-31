@@ -19,21 +19,21 @@
 namespace SshdSharp.Client.Simple;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using AuthFuture = SshdSharp.Client.Future.AuthFuture;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
-using ClientSessionCreator = SshdSharp.Client.Session.ClientSessionCreator;
-using ConnectFuture = SshdSharp.Client.Future.ConnectFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IAuthFuture = SshdSharp.Client.Future.IAuthFuture;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionCreator = SshdSharp.Client.Session.IClientSessionCreator;
+using IConnectFuture = SshdSharp.Client.Future.IConnectFuture;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient, ClientSessionCreator {
+public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient, IClientSessionCreator {
 	private long connectTimeout;
 
 	private long authenticateTimeout;
 
-	protected internal AbstractSimpleClientSessionCreator() : this(SimpleClientConfigurator.DefaultConnectTimeout, SimpleClientConfigurator.DefaultAuthenticationTimeout) {
+	protected internal AbstractSimpleClientSessionCreator() : this(ISimpleClientConfigurator.DefaultConnectTimeout, ISimpleClientConfigurator.DefaultAuthenticationTimeout) {
 	}
 
 	protected internal AbstractSimpleClientSessionCreator(long connTimeout, long authTimeout) {
@@ -61,47 +61,47 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 		}
 	}
 
-	public override ClientSession SessionLogin(SocketAddress target, string username, string password) {
-		return LoginSession(((ClientSessionCreator)this).Connect(username, target), password);
+	public override IClientSession SessionLogin(SocketAddress target, string username, string password) {
+		return LoginSession(((IClientSessionCreator)this).Connect(username, target), password);
 	}
 
-	public override ClientSession SessionLogin(SocketAddress target, string username, KeyPair identity) {
-		return LoginSession(((ClientSessionCreator)this).Connect(username, target), identity);
+	public override IClientSession SessionLogin(SocketAddress target, string username, KeyPair identity) {
+		return LoginSession(((IClientSessionCreator)this).Connect(username, target), identity);
 	}
 
-	public override ClientSession SessionLogin(string uri, string password) {
+	public override IClientSession SessionLogin(string uri, string password) {
 		return LoginSession(Connect(uri), password);
 	}
 
-	public override ClientSession SessionLogin(string uri, KeyPair identity) {
+	public override IClientSession SessionLogin(string uri, KeyPair identity) {
 		return LoginSession(Connect(uri), identity);
 	}
 
-	protected internal virtual ClientSession LoginSession(ConnectFuture future, string password) {
+	protected internal virtual IClientSession LoginSession(IConnectFuture future, string password) {
 		return AuthSession(future.Verify(ConnectTimeout), password);
 	}
 
-	protected internal virtual ClientSession LoginSession(ConnectFuture future, KeyPair identity) {
+	protected internal virtual IClientSession LoginSession(IConnectFuture future, KeyPair identity) {
 		return AuthSession(future.Verify(ConnectTimeout), identity);
 	}
 
-	protected internal virtual ClientSession AuthSession(ConnectFuture future, string password) {
-		ClientSession session = future.Session;
+	protected internal virtual IClientSession AuthSession(IConnectFuture future, string password) {
+		IClientSession session = future.Session;
 		session.AddPasswordIdentity(password);
 		return AuthSession(session);
 	}
 
-	protected internal virtual ClientSession AuthSession(ConnectFuture future, KeyPair identity) {
-		ClientSession session = future.Session;
+	protected internal virtual IClientSession AuthSession(IConnectFuture future, KeyPair identity) {
+		IClientSession session = future.Session;
 		session.AddPublicKeyIdentity(identity);
 		return AuthSession(session);
 	}
 
-	protected internal virtual ClientSession AuthSession(ClientSession clientSession) {
-		ClientSession session = clientSession;
+	protected internal virtual IClientSession AuthSession(IClientSession clientSession) {
+		IClientSession session = clientSession;
 		System.IO.IOException err = null;
 		try {
-			AuthFuture auth = session.Auth();
+			IAuthFuture auth = session.Auth();
 			auth.Verify(AuthenticationTimeout);
 			session = null;
 			// disable auto-close
@@ -125,61 +125,61 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 		return clientSession;
 	}
 
-	internal sealed class AbstractSimpleClientSessionCreator_1 : AbstractSimpleClientSessionCreator, ClientSessionCreator {
-		internal AbstractSimpleClientSessionCreator_1(ClientSessionCreator val_creator, Channel val_channel) {
+	internal sealed class AbstractSimpleClientSessionCreator_1 : AbstractSimpleClientSessionCreator, IClientSessionCreator {
+		internal AbstractSimpleClientSessionCreator_1(IClientSessionCreator val_creator, Channel val_channel) {
 			this.val_creator = val_creator;
 			this.val_channel = val_channel;
 		}
 
-		public override ConnectFuture Connect(string uri) {
+		public override IConnectFuture Connect(string uri) {
 			return val_creator.Connect(uri);
 		}
 
-		public ConnectFuture Connect(string username, string host, int port) {
+		public IConnectFuture Connect(string username, string host, int port) {
 			return val_creator.Connect(username, host, port);
 		}
 
-		public ConnectFuture Connect(string username, string host, int port, SocketAddress localAddress) {
+		public IConnectFuture Connect(string username, string host, int port, SocketAddress localAddress) {
 			return val_creator.Connect(username, host, port, localAddress);
 		}
 
-		public ConnectFuture Connect(string username, SocketAddress address) {
+		public IConnectFuture Connect(string username, SocketAddress address) {
 			return val_creator.Connect(username, address);
 		}
 
-		public ConnectFuture Connect(string username, SocketAddress targetAddress, SocketAddress localAddress) {
+		public IConnectFuture Connect(string username, SocketAddress targetAddress, SocketAddress localAddress) {
 			return val_creator.Connect(username, targetAddress, localAddress);
 		}
 
-		public ConnectFuture Connect(HostConfigEntry hostConfig) {
+		public IConnectFuture Connect(HostConfigEntry hostConfig) {
 			return val_creator.Connect(hostConfig);
 		}
 
-		public ConnectFuture Connect(HostConfigEntry hostConfig, SocketAddress localAddress) {
+		public IConnectFuture Connect(HostConfigEntry hostConfig, SocketAddress localAddress) {
 			return val_creator.Connect(hostConfig, localAddress);
 		}
 
-		public override ConnectFuture Connect(HostConfigEntry hostConfig, AttributeRepository context, SocketAddress localAddress) {
+		public override IConnectFuture Connect(HostConfigEntry hostConfig, IAttributeRepository context, SocketAddress localAddress) {
 			return val_creator.Connect(hostConfig, context, localAddress);
 		}
 
-		public override ConnectFuture Connect(string username, SocketAddress targetAddress, AttributeRepository context, SocketAddress localAddress) {
+		public override IConnectFuture Connect(string username, SocketAddress targetAddress, IAttributeRepository context, SocketAddress localAddress) {
 			return val_creator.Connect(username, targetAddress, context, localAddress);
 		}
 
-		public override ConnectFuture Connect(string username, string host, int port, AttributeRepository context, SocketAddress localAddress) {
+		public override IConnectFuture Connect(string username, string host, int port, IAttributeRepository context, SocketAddress localAddress) {
 			return val_creator.Connect(username, host, port, context, localAddress);
 		}
 
-		public ConnectFuture Connect(HostConfigEntry hostConfig, AttributeRepository context) {
+		public IConnectFuture Connect(HostConfigEntry hostConfig, IAttributeRepository context) {
 			return val_creator.Connect(hostConfig, context);
 		}
 
-		public ConnectFuture Connect(string username, SocketAddress address, AttributeRepository context) {
+		public IConnectFuture Connect(string username, SocketAddress address, IAttributeRepository context) {
 			return val_creator.Connect(username, address, context);
 		}
 
-		public ConnectFuture Connect(string username, string host, int port, AttributeRepository context) {
+		public IConnectFuture Connect(string username, string host, int port, IAttributeRepository context) {
 			return val_creator.Connect(username, host, port, context);
 		}
 
@@ -192,35 +192,35 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 		}
 
 		public override string ToString() {
-			return (typeof(SimpleClient)).GetSimpleName() + "[" + val_channel + "]";
+			return (typeof(ISimpleClient)).GetSimpleName() + "[" + val_channel + "]";
 		}
 
-		internal readonly ClientSessionCreator val_creator;
+		internal readonly IClientSessionCreator val_creator;
 
 		internal readonly Channel val_channel;
 	}
 
-	/// <summary>Wraps an existing <see cref="ClientSessionCreator"/> into a <see cref="SimpleClient"/></summary>
-	/// <param name="creator">The <see cref="ClientSessionCreator"/> - never <c>null</c></param>
+	/// <summary>Wraps an existing <see cref="IClientSessionCreator"/> into a <see cref="ISimpleClient"/></summary>
+	/// <param name="creator">The <see cref="IClientSessionCreator"/> - never <c>null</c></param>
 	/// <param name="channel">
 	/// The <c>Channel</c> representing the creator for relaying <c>isOpen()</c> and <c>close()</c>
 	///                 calls
 	/// </param>
 	/// <returns>
-	/// The <see cref="SimpleClient"/> wrapper. Note: closing the wrapper also closes the underlying
+	/// The <see cref="ISimpleClient"/> wrapper. Note: closing the wrapper also closes the underlying
 	///                 sessions creator.
 	/// </returns>
-	public static SimpleClient Wrap(ClientSessionCreator creator, Channel channel) {
-		Objects.RequireNonNull<ClientSessionCreator>(creator, "No sessions creator");
+	public static ISimpleClient Wrap(IClientSessionCreator creator, Channel channel) {
+		Objects.RequireNonNull<IClientSessionCreator>(creator, "No sessions creator");
 		Objects.RequireNonNull<Channel>(channel, "No channel");
 		return new AbstractSimpleClientSessionCreator_1(creator, channel);
 	}
 
-	public abstract ConnectFuture Connect(string a0);
+	public abstract IConnectFuture Connect(string a0);
 
-	public abstract ConnectFuture Connect(string a0, string a1, int a2, AttributeRepository a3, SocketAddress a4);
+	public abstract IConnectFuture Connect(string a0, string a1, int a2, IAttributeRepository a3, SocketAddress a4);
 
-	public abstract ConnectFuture Connect(string a0, SocketAddress a1, AttributeRepository a2, SocketAddress a3);
+	public abstract IConnectFuture Connect(string a0, SocketAddress a1, IAttributeRepository a2, SocketAddress a3);
 
-	public abstract ConnectFuture Connect(HostConfigEntry a0, AttributeRepository a1, SocketAddress a2);
+	public abstract IConnectFuture Connect(HostConfigEntry a0, IAttributeRepository a1, SocketAddress a2);
 }

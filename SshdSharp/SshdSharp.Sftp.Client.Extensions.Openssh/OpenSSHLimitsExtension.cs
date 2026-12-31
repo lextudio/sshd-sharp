@@ -19,8 +19,9 @@
 namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 
 using Sharpen;
-using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
+using ISftpClientExtension = SshdSharp.Sftp.Client.Extensions.ISftpClientExtension;
 
-public interface OpenSSHLimitsExtension : SftpClientExtension {
+[Sharpen.JavaName("OpenSSHLimitsExtension")]
+public interface IOpenSSHLimitsExtension : ISftpClientExtension {
 	OpenSSHLimitsExtensionInfo Limits();
 }

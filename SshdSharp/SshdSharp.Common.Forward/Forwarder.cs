@@ -19,11 +19,12 @@
 namespace SshdSharp.Common.Forward;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
 /// <summary>TODO Add javadoc</summary>
-public interface Forwarder : PortForwardingManager, PortForwardingEventListenerManager, PortForwardingEventListenerManagerHolder, Closeable {
+[Sharpen.JavaName("Forwarder")]
+public interface IForwarder : IPortForwardingManager, IPortForwardingEventListenerManager, IPortForwardingEventListenerManagerHolder, ICloseable {
 	/// <param name="remotePort">The remote port</param>
 	/// <returns>The local <see cref="SshdSocketAddress"/> that the remote port is forwarded to</returns>
 	SshdSocketAddress GetForwardedPort(int remotePort);

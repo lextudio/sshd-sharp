@@ -23,14 +23,15 @@ using AbstractUserAuth = SshdSharp.Client.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IUserAuth = SshdSharp.Client.Auth.IUserAuth;
+using IUserInteraction = SshdSharp.Client.Auth.Keyboard.IUserInteraction;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
-using UserAuth = SshdSharp.Client.Auth.UserAuth;
-using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 
 /// <summary>Implements the client-side &quot;password&quot; authentication mechanism</summary>
-public class UserAuthPassword : AbstractUserAuth, UserAuth {
+public class UserAuthPassword : AbstractUserAuth, IUserAuth {
 	public const string NAME = "password";
 
 	private Iterator<string> passwords;
@@ -44,14 +45,14 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 	public UserAuthPassword() : base(NAME) {
 	}
 
-	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	public override void Init(IClientSession session, string service) {
 		base.Init(session, service);
-		passwords = global::SshdSharp.Client.Session.ClientSession.PasswordIteratorOf(session);
+		passwords = IClientSession.PasswordIteratorOf(session);
 		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PasswordPrompts.GetRequired(session).Value);
 	}
 
-	protected internal override bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
-		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
+	protected internal override bool SendAuthDataRequest(IClientSession session, string service) {
+		if (!global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("sendAuthDataRequest({})[{}] session is not secure", session, service);
 			}
@@ -62,7 +63,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 			if (log.IsDebugEnabled()) {
 				log.Debug("resolveAttemptedPassword({})[{}] no more passwords to send", session, service);
 			}
-			PasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
+			IPasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
 			if (reporter != null) {
 				reporter.SignalAuthenticationExhausted(session, service);
 			}
@@ -75,7 +76,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 		return true;
 	}
 
-	protected internal virtual string ResolveAttemptedPassword(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal virtual string ResolveAttemptedPassword(IClientSession session, string service) {
 		if ((passwords != null) && passwords.HasNext()) {
 			return passwords.Next();
 		}
@@ -86,26 +87,26 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 			}
 			return null;
 		}
-		UserInteraction ui = session.UserInteraction;
+		IUserInteraction ui = session.UserInteraction;
 		if ((ui == null) || (!ui.IsInteractionAllowed(session))) {
 			return null;
 		}
 		return ui.ResolveAuthPasswordAttempt(session);
 	}
 
-	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
+	protected internal override bool ProcessAuthDataRequest(IClientSession session, string service, Buffer buffer) {
 		int cmd = buffer.GetUByte();
 		if (cmd != (sbyte)SshConstants.SshMsgUserauthPasswdChangereq) {
 			throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
 		}
 		bool debugEnabled = log.IsDebugEnabled();
-		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
+		if (!global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
 			if (debugEnabled) {
 				log.Debug("processAuthDataRequest({})[{}] session is not secure", session, service);
 			}
 			return false;
 		}
-		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport(session)) {
+		if (!global::SshdSharp.Common.Auth.IUserAuthMethodFactory.IsDataIntegrityAuthenticationTransport(session)) {
 			if (debugEnabled) {
 				log.Debug("processAuthDataRequest({})[{}] session is not validated via MAC", session, service);
 			}
@@ -113,7 +114,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 		}
 		string prompt = buffer.GetString();
 		string lang = buffer.GetString();
-		UserInteraction ui = session.UserInteraction;
+		IUserInteraction ui = session.UserInteraction;
 		bool interactive;
 		string password;
 		try {
@@ -148,15 +149,15 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 	/// feature).
 	/// </summary>
 	/// <param name="buffer">The <see cref="Buffer"/> to re-use for sending the message</param>
-	/// <param name="session">The target <see cref="global::SshdSharp.Client.Session.ClientSession"/></param>
+	/// <param name="session">The target <see cref="IClientSession"/></param>
 	/// <param name="oldPassword">The previous password</param>
 	/// <param name="newPassword">The new password</param>
 	/// <returns>
-	/// An <see cref="IoWriteFuture"/> that can be used to wait and check on the success/failure of the
+	/// An <see cref="IIoWriteFuture"/> that can be used to wait and check on the success/failure of the
 	///                     request packet being sent
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to send the message.</exception>
-	protected internal virtual IoWriteFuture SendPassword(Buffer buffer, global::SshdSharp.Client.Session.ClientSession session, string oldPassword, string newPassword) {
+	protected internal virtual IIoWriteFuture SendPassword(Buffer buffer, IClientSession session, string oldPassword, string newPassword) {
 		string username = session.Username;
 		string service = Service;
 		string name = Name;
@@ -175,22 +176,22 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 		if (modified) {
 			buffer.PutString(newPassword);
 		}
-		PasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
+		IPasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalAuthenticationAttempt(session, service, oldPassword, modified, newPassword);
 		}
 		return session.WritePacket(buffer);
 	}
 
-	public virtual void SignalAuthMethodSuccess(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
-		PasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
+	public virtual void SignalAuthMethodSuccess(IClientSession session, string service, Buffer buffer) {
+		IPasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalAuthenticationSuccess(session, service, current);
 		}
 	}
 
-	public virtual void SignalAuthMethodFailure(global::SshdSharp.Client.Session.ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
-		PasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
+	public virtual void SignalAuthMethodFailure(IClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
+		IPasswordAuthenticationReporter reporter = session.PasswordAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalAuthenticationFailure(session, service, current, partial, serverMethods);
 		}

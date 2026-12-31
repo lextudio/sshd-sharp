@@ -19,27 +19,27 @@
 namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
-using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProviderHolder;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IFilePasswordProviderHolder = SshdSharp.Common.Config.Keys.IFilePasswordProviderHolder;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
 
 public class DefaultClientIdentitiesWatcher : BuiltinClientIdentitiesWatcher {
-	public DefaultClientIdentitiesWatcher(ClientIdentityLoader loader, FilePasswordProvider provider) : this(loader, provider, true) {
+	public DefaultClientIdentitiesWatcher(IClientIdentityLoader loader, IFilePasswordProvider provider) : this(loader, provider, true) {
 	}
 
-	public DefaultClientIdentitiesWatcher(ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) : this(true, loader, provider, strict) {
+	public DefaultClientIdentitiesWatcher(IClientIdentityLoader loader, IFilePasswordProvider provider, bool strict) : this(true, loader, provider, strict) {
 	}
 
-	public DefaultClientIdentitiesWatcher(bool supportedOnly, ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) : this(supportedOnly, ClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<ClientIdentityLoader>(loader, "No client identity loader")), FilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<FilePasswordProvider>(provider, "No password provider")), strict) {
+	public DefaultClientIdentitiesWatcher(bool supportedOnly, IClientIdentityLoader loader, IFilePasswordProvider provider, bool strict) : this(supportedOnly, IClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<IClientIdentityLoader>(loader, "No client identity loader")), IFilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<IFilePasswordProvider>(provider, "No password provider")), strict) {
 	}
 
-	public DefaultClientIdentitiesWatcher(ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider) : this(loader, provider, true) {
+	public DefaultClientIdentitiesWatcher(IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider) : this(loader, provider, true) {
 	}
 
-	public DefaultClientIdentitiesWatcher(ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : this(true, loader, provider, strict) {
+	public DefaultClientIdentitiesWatcher(IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider, bool strict) : this(true, loader, provider, strict) {
 	}
 
-	public DefaultClientIdentitiesWatcher(bool supportedOnly, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : base(PublicKeyEntry.GetDefaultKeysFolderPath(), supportedOnly, loader, provider, strict) {
+	public DefaultClientIdentitiesWatcher(bool supportedOnly, IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider, bool strict) : base(PublicKeyEntry.GetDefaultKeysFolderPath(), supportedOnly, loader, provider, strict) {
 	}
 
 	public static List<Path> GetDefaultBuiltinIdentitiesPaths() {

@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Compression;
 using Sharpen;
 
 /// <summary>ZLib delayed compression.</summary>
-/// <seealso cref="CompressionInformation.IsDelayed"/>
+/// <seealso cref="ICompressionInformation.IsDelayed"/>
 public class CompressionDelayedZlib : CompressionZlib {
 	/// <summary>Create a new instance of a delayed ZLib compression</summary>
 	public CompressionDelayedZlib() : base(BuiltinCompressions.Constants.DelayedZlib) {

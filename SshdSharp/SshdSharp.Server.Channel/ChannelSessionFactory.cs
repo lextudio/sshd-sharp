@@ -19,11 +19,11 @@
 namespace SshdSharp.Server.Channel;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using Session = SshdSharp.Common.Session.Session;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using ISession = SshdSharp.Common.Session.ISession;
 
-public class ChannelSessionFactory : ChannelFactory {
+public class ChannelSessionFactory : IChannelFactory {
 	[Sharpen.JavaName("INSTANCE")] public static readonly ChannelSessionFactory Instance = new ChannelSessionFactory();
 
 	public ChannelSessionFactory() {
@@ -31,7 +31,7 @@ public class ChannelSessionFactory : ChannelFactory {
 
 	public virtual string Name => "session";
 
-	public virtual Channel CreateChannel(Session session) {
+	public virtual IChannel CreateChannel(ISession session) {
 		return new ChannelSession();
 	}
 }

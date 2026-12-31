@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
@@ -36,7 +36,7 @@ public class RemoteWindow : Window {
 	/// <summary>Default <c>Predicate</c> used to test if space became available</summary>
 	[Sharpen.JavaName("SPACE_AVAILABLE_PREDICATE")] private static readonly Predicate<Window> SpaceAvailablePredicate = Window.LargerThan(0);
 
-	public RemoteWindow(global::SshdSharp.Common.Channel.Channel channel, bool isClient) : base(channel, isClient) {
+	public RemoteWindow(IChannel channel, bool isClient) : base(channel, isClient) {
 	}
 
 	/// <summary>
@@ -45,7 +45,7 @@ public class RemoteWindow : Window {
 	/// <param name="size">the initial window size</param>
 	/// <param name="packetSize">the peer's advertised maximum packet size</param>
 	/// <param name="resolver">to access properties</param>
-	public override void Init(long size, long packetSize, PropertyResolver resolver) {
+	public override void Init(long size, long packetSize, IPropertyResolver resolver) {
 		base.Init(size, packetSize, resolver);
 	}
 

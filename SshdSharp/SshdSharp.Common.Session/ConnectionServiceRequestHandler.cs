@@ -22,13 +22,14 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public interface ConnectionServiceRequestHandler : global::SshdSharp.Common.Channel.RequestHandler<ConnectionService> {
+[Sharpen.JavaName("ConnectionServiceRequestHandler")]
+public interface IConnectionServiceRequestHandler : global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService> {
 	// required because of generics issues
-	[Sharpen.JavaName("SVC2HNDLR")] public static readonly Function<ConnectionServiceRequestHandler, global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> Svc2hndlr = GenericUtils.Downcast<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>, ConnectionServiceRequestHandler>();
+	[Sharpen.JavaName("SVC2HNDLR")] public static readonly Function<IConnectionServiceRequestHandler, global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>> Svc2hndlr = GenericUtils.Downcast<global::SshdSharp.Common.Channel.IRequestHandler<IConnectionService>, IConnectionServiceRequestHandler>();
 }
 
-public sealed class ConnectionServiceRequestHandlerLambda(System.Func<ConnectionService, string, bool, Buffer, global::SshdSharp.Common.Channel.RequestHandler.Result> body) : ConnectionServiceRequestHandler {
-	public global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService a0, string a1, bool a2, Buffer a3) {
+public sealed class ConnectionServiceRequestHandlerLambda(System.Func<IConnectionService, string, bool, Buffer, global::SshdSharp.Common.Channel.IRequestHandler.Result> body) : IConnectionServiceRequestHandler {
+	public global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IConnectionService a0, string a1, bool a2, Buffer a3) {
 		return body(a0, a1, a2, a3);
 	}
 }

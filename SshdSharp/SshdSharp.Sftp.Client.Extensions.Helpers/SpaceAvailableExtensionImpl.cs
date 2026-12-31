@@ -20,15 +20,15 @@ namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISpaceAvailableExtension = SshdSharp.Sftp.Client.Extensions.ISpaceAvailableExtension;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
-using SpaceAvailableExtension = SshdSharp.Sftp.Client.Extensions.SpaceAvailableExtension;
 using SpaceAvailableExtensionInfo = SshdSharp.Sftp.Common.Extensions.SpaceAvailableExtensionInfo;
 
 /// <summary>Implements &quot;space-available&quot; extension</summary>
-public class SpaceAvailableExtensionImpl : AbstractSftpClientExtension, SpaceAvailableExtension {
-	public SpaceAvailableExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtSpaceAvailable, client, raw, extra) {
+public class SpaceAvailableExtensionImpl : AbstractSftpClientExtension, ISpaceAvailableExtension {
+	public SpaceAvailableExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtSpaceAvailable, client, raw, extra) {
 	}
 
 	public virtual SpaceAvailableExtensionInfo Available(string path) {

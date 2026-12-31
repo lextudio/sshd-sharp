@@ -22,22 +22,22 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using EdDSAUtils = SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSAUtils;
 using GenericSignatureEd25519 = SshdSharp.Common.Util.Security.Eddsa.Generic.GenericSignatureEd25519;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using Signature = SshdSharp.Common.Signature.Signature;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class BouncyCastleEdDSASupport : global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<EdDSAPublicKey, EdDSAPrivateKey> {
+public class BouncyCastleEdDSASupport : global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<EdDSAPublicKey, EdDSAPrivateKey> {
 	public BouncyCastleEdDSASupport() {
 	}
 
-	public virtual global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> EDDSAPublicKeyEntryDecoder => new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericEd25519PublicKeyDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
+	public virtual global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> EDDSAPublicKeyEntryDecoder => new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericEd25519PublicKeyDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
 
-	public virtual global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> OpenSSHEDDSAPrivateKeyEntryDecoder => new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericOpenSSHEd25519PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
+	public virtual global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> OpenSSHEDDSAPrivateKeyEntryDecoder => new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericOpenSSHEd25519PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
 
-	public virtual Signature EDDSASigner => new GenericSignatureEd25519(SecurityUtils.Eddsa);
+	public virtual ISignature EDDSASigner => new GenericSignatureEd25519(SecurityUtils.Eddsa);
 
 	public virtual int GetEDDSAKeySize(Key key) {
-		return key is EdDSAKey ? global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.KeySize : -1;
+		return key is EdDSAKey ? global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport.KeySize : -1;
 	}
 
 	public virtual System.Type EDDSAPublicKeyType => typeof(EdDSAPublicKey);

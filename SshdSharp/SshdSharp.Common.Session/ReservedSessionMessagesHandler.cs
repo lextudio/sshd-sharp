@@ -20,15 +20,16 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using ISshdEventListener = SshdSharp.Common.Util.ISshdEventListener;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using SshdEventListener = SshdSharp.Common.Util.SshdEventListener;
 
 /// <summary>
 /// Provides a way to listen and handle the <c>SSH_MSG_IGNORE</c> and <c>SSH_MSG_DEBUG</c> messages that are received
 /// by a session, as well as proprietary and/or extension messages and behavior.
 /// </summary>
-public interface ReservedSessionMessagesHandler : SshdEventListener {
+[Sharpen.JavaName("ReservedSessionMessagesHandler")]
+public interface IReservedSessionMessagesHandler : ISshdEventListener {
 	/// <summary>Send the initial version exchange identification in and independent manner</summary>
 	/// <param name="session">The <c>Session</c> through which the version is exchange is being managed</param>
 	/// <param name="version">
@@ -42,12 +43,12 @@ public interface ReservedSessionMessagesHandler : SshdEventListener {
 	///                    identification
 	/// </param>
 	/// <returns>
-	/// A <see cref="IoWriteFuture"/> that can be used to wait for the data to be sent successfully. If
+	/// A <see cref="IIoWriteFuture"/> that can be used to wait for the data to be sent successfully. If
 	///                    <c>null</c> then the session will send the identification, otherwise it is assumed that the
 	///                    handler has sent it.
 	/// </returns>
 	/// <exception cref="System.Exception">if failed to handle the callback</exception>
-	IoWriteFuture SendIdentification(Session session, string version, List<string> extraLines) {
+	IIoWriteFuture SendIdentification(ISession session, string version, List<string> extraLines) {
 		return null;
 	}
 
@@ -59,11 +60,11 @@ public interface ReservedSessionMessagesHandler : SshdEventListener {
 	///                   part of the key generation, so care must be taken if manipulating it.
 	/// </param>
 	/// <returns>
-	/// A non-<c>null</c> <see cref="IoWriteFuture"/> to signal that handler took care of the KEX packet
+	/// A non-<c>null</c> <see cref="IIoWriteFuture"/> to signal that handler took care of the KEX packet
 	///                   delivery.
 	/// </returns>
 	/// <exception cref="System.Exception">if failed to handle the callback</exception>
-	IoWriteFuture SendKexInitRequest(Session session, Map<KexProposalOption, string> proposal, Buffer packet) {
+	IIoWriteFuture SendKexInitRequest(ISession session, Map<KexProposalOption, string> proposal, Buffer packet) {
 		return null;
 	}
 
@@ -71,7 +72,7 @@ public interface ReservedSessionMessagesHandler : SshdEventListener {
 	/// <param name="session">The <c>Session</c> through which the message was received</param>
 	/// <param name="buffer">The <c>Buffer</c> containing the data</param>
 	/// <exception cref="System.Exception">If failed to handle the message</exception>
-	void HandleIgnoreMessage(Session session, Buffer buffer) {
+	void HandleIgnoreMessage(ISession session, Buffer buffer) {
 		// ignored
 	}
 
@@ -79,7 +80,7 @@ public interface ReservedSessionMessagesHandler : SshdEventListener {
 	/// <param name="session">The <c>Session</c> through which the message was received</param>
 	/// <param name="buffer">The <c>Buffer</c> containing the data</param>
 	/// <exception cref="System.Exception">If failed to handle the message</exception>
-	void HandleDebugMessage(Session session, Buffer buffer) {
+	void HandleDebugMessage(ISession session, Buffer buffer) {
 		// ignored
 	}
 
@@ -94,7 +95,7 @@ public interface ReservedSessionMessagesHandler : SshdEventListener {
 	///                   <c>SSH_MSG_UNIMPLEMENTED</c> reply (default behavior)
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to handle the message</exception>
-	bool HandleUnimplementedMessage(Session session, int cmd, Buffer buffer) {
+	bool HandleUnimplementedMessage(ISession session, int cmd, Buffer buffer) {
 		return false;
 	}
 
@@ -103,10 +104,10 @@ public interface ReservedSessionMessagesHandler : SshdEventListener {
 	/// <c>UnsupportedOperationException</c> so users who configure a proprietary heartbeat mechanism option must
 	/// provide an implementation for this method.
 	/// </summary>
-	/// <param name="service">The <see cref="ConnectionService"/> through which the heartbeat is being executed.</param>
+	/// <param name="service">The <see cref="IConnectionService"/> through which the heartbeat is being executed.</param>
 	/// <returns><c>true</c> whether heartbeat actually sent - Note: used mainly for debugging purposes.</returns>
 	/// <exception cref="System.Exception">If failed to send the heartbeat - Note: causes associated session termination.</exception>
-	bool SendReservedHeartbeat(ConnectionService service) {
+	bool SendReservedHeartbeat(IConnectionService service) {
 		throw new System.NotSupportedException("Reserved heartbeat not implemented for " + service);
 	}
 }

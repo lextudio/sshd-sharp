@@ -20,25 +20,27 @@ namespace SshdSharp.Server;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 
 /// <summary>
 /// Interface providing access to the environment map and allowing the registration of listeners for certain signals.
 /// </summary>
 /// <seealso cref="Signal"/>
-public interface Environment {
+[Sharpen.JavaName("Environment")]
+public interface IEnvironment {
 	/// <summary>Key for the user environment variable</summary>
 	[Sharpen.JavaName("ENV_USER")] public const string EnvUser = "USER";
 
 	/// <summary>
 	/// Key for the lines environment variable. Specifies the number of lines visible on the client side.
-	/// <see cref="Environment.EnvLines"/> and <see cref="Environment.EnvColumns"/> make up the console screen size.
+	/// <see cref="IEnvironment.EnvLines"/> and <see cref="IEnvironment.EnvColumns"/> make up the console screen size.
 	/// </summary>
 	[Sharpen.JavaName("ENV_LINES")] public const string EnvLines = "LINES";
 
 	/// <summary>
 	/// Key for the columns environment variable. Specifies the number of columns visible on the client side.
-	/// <see cref="Environment.EnvLines"/> and <see cref="Environment.EnvColumns"/> make up the console screen size.
+	/// <see cref="IEnvironment.EnvLines"/> and <see cref="IEnvironment.EnvColumns"/> make up the console screen size.
 	/// </summary>
 	[Sharpen.JavaName("ENV_COLUMNS")] public const string EnvColumns = "COLUMNS";
 
@@ -56,24 +58,36 @@ public interface Environment {
 	Map<PtyMode, int?> PtyModes { get; }
 
 	/// <summary>Add a qualified listener for the specific signals</summary>
-	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
-	/// <param name="signals">The (never <c>null</c>/empty) <see cref="Signal"/>s the listener is interested in</param>
-	void AddSignalListener(SignalListener listener, params Signal[] signals) {
-		AddSignalListener(listener, GenericUtils.Of<Signal>(signals));
+	/// <param name="listener">the <see cref="ISignalListener"/> to register</param>
+	/// <param name="signals">
+	/// The (never <c>null</c>/empty) <see cref="global::SshdSharp.Server.Signal"/>s the listener is interested in
+	/// </param>
+	void AddSignalListener(ISignalListener listener, params global::SshdSharp.Server.Signal[] signals) {
+		AddSignalListener(listener, GenericUtils.Of<global::SshdSharp.Server.Signal>(signals));
 	}
 
 	/// <summary>Add a global listener for all signals</summary>
-	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
-	void AddSignalListener(SignalListener listener) {
-		AddSignalListener(listener, Signal.Signals);
+	/// <param name="listener">the <see cref="ISignalListener"/> to register</param>
+	void AddSignalListener(ISignalListener listener) {
+		AddSignalListener(listener, global::SshdSharp.Server.Signal.Signals);
 	}
 
 	/// <summary>Add a qualified listener for the specific signals</summary>
-	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
-	/// <param name="signals">the <see cref="Signal"/>s the listener is interested in</param>
-	void AddSignalListener(SignalListener listener, Collection<Signal> signals);
+	/// <param name="listener">the <see cref="ISignalListener"/> to register</param>
+	/// <param name="signals">the <see cref="global::SshdSharp.Server.Signal"/>s the listener is interested in</param>
+	void AddSignalListener(ISignalListener listener, Collection<global::SshdSharp.Server.Signal> signals);
 
 	/// <summary>Remove a previously registered listener for all the signals it was registered</summary>
-	/// <param name="listener">the <see cref="SignalListener"/> to remove</param>
-	void RemoveSignalListener(SignalListener listener);
+	/// <param name="listener">the <see cref="ISignalListener"/> to remove</param>
+	void RemoveSignalListener(ISignalListener listener);
+
+/// <summary>Raised where <see cref="AddSignalListener"/> would tell a listener.</summary>
+event System.Action<IChannel, global::SshdSharp.Server.Signal> Signal {
+	add => Sharpen.Events.Add(this, "Signal", value, () => {
+		var listener = new ISignalListener.Handlers { WhenSignal = value };
+		AddSignalListener(listener);
+		return () => RemoveSignalListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "Signal", value);
+}
 }

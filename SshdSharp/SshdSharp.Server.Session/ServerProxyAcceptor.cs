@@ -26,7 +26,8 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 /// SSH protocol is executed - e.g., the PROXY
 /// protocol.
 /// </summary>
-public interface ServerProxyAcceptor {
+[Sharpen.JavaName("ServerProxyAcceptor")]
+public interface IServerProxyAcceptor {
 	/// <summary>
 	/// Invoked before any attempt is made to retrieve the SSH client identification data of the standard SSH
 	/// protocol. The implementor should extract whatever data it needs from the data buffer. Note: the method may
@@ -34,7 +35,7 @@ public interface ServerProxyAcceptor {
 	/// extracted. This happens in case the client identification line following it is incomplete and thus requires
 	/// waiting for more incoming packets.
 	/// </summary>
-	/// <param name="session">The <see cref="ServerSession"/> instance</param>
+	/// <param name="session">The <see cref="IServerSession"/> instance</param>
 	/// <param name="buffer">
 	/// The received data <see cref="Buffer"/> - if not the 1st time this method is called because data was
 	///                   lacking on last invocation, then the buffer is guaranteed to contain the data from all the
@@ -51,11 +52,11 @@ public interface ServerProxyAcceptor {
 	/// If failed to correctly extract and parse the meta-data, in which case the session will be
 	///                   closed
 	/// </exception>
-	bool AcceptServerProxyMetadata(ServerSession session, Buffer buffer);
+	bool AcceptServerProxyMetadata(IServerSession session, Buffer buffer);
 }
 
-public sealed class ServerProxyAcceptorLambda(System.Func<ServerSession, Buffer, bool> body) : ServerProxyAcceptor {
-	public bool AcceptServerProxyMetadata(ServerSession a0, Buffer a1) {
+public sealed class ServerProxyAcceptorLambda(System.Func<IServerSession, Buffer, bool> body) : IServerProxyAcceptor {
+	public bool AcceptServerProxyMetadata(IServerSession a0, Buffer a1) {
 		return body(a0, a1);
 	}
 }

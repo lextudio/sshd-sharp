@@ -19,10 +19,11 @@
 namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientExtension = SshdSharp.Sftp.Client.Extensions.ISftpClientExtension;
 
 /// <summary>Implements the &quot;fsync@openssh.com&quot; extension</summary>
-public interface OpenSSHFsyncExtension : SftpClientExtension {
-	void Fsync(SftpClient.Handle fileHandle);
+[Sharpen.JavaName("OpenSSHFsyncExtension")]
+public interface IOpenSSHFsyncExtension : ISftpClientExtension {
+	void Fsync(ISftpClient.Handle fileHandle);
 }

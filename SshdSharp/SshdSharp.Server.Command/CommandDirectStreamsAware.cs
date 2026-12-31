@@ -20,5 +20,6 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-public interface CommandDirectStreamsAware : CommandDirectInputStreamAware, CommandDirectOutputStreamAware, CommandDirectErrorStreamAware {
+[Sharpen.JavaName("CommandDirectStreamsAware")]
+public interface ICommandDirectStreamsAware : ICommandDirectInputStreamAware, ICommandDirectOutputStreamAware, ICommandDirectErrorStreamAware {
 }

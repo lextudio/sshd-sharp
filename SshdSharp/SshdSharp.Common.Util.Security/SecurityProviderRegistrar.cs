@@ -20,26 +20,27 @@ namespace SshdSharp.Common.Util.Security;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 using SyspropsMapWrapper = SshdSharp.Common.SyspropsMapWrapper;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFeature, PropertyResolver {
+[Sharpen.JavaName("SecurityProviderRegistrar")]
+public interface ISecurityProviderRegistrar : ISecurityProviderChoice, IOptionalFeature, IPropertyResolver {
 	/// <summary>Base name for configuration properties related to security providers</summary>
 	[Sharpen.JavaName("CONFIG_PROP_BASE")] public const string ConfigPropBase = "org.apache.sshd.security.provider";
 
 	/// <summary>
 	/// Property used to configure whether the provider is enabled regardless of whether it is supported.
 	/// </summary>
-	/// <seealso cref="SecurityProviderRegistrar.IsEnabled"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsEnabled"/>
 	[Sharpen.JavaName("ENABLED_PROPERTY")] public const string EnabledProperty = "enabled";
 
 	/// <summary>
 	/// Property used to configure whether to use the provider's name rather than its <c>Provider</c> instance
 	/// </summary>
-	/// <seealso cref="SecurityProviderRegistrar.IsNamedProviderUsed"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsNamedProviderUsed"/>
 	[Sharpen.JavaName("NAMED_PROVIDER_PROPERTY")] public const string NamedProviderProperty = "useNamed";
 
 	[Sharpen.JavaName("ALL_OPTIONS_VALUE")] public const string AllOptionsValue = "all";
@@ -49,11 +50,11 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	[Sharpen.JavaName("NO_OPTIONS_VALUE")] public const string NoOptionsValue = "none";
 
 	/// <summary>
-	/// All the entities that are used in calls to <see cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// All the entities that are used in calls to <see cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	/// </summary>
 	[Sharpen.JavaName("SECURITY_ENTITIES")] public static readonly List<System.Type> SecurityEntities = Collections.UnmodifiableList<System.Type>(Arrays.AsList<System.Type>(typeof(Cipher), typeof(KeyFactory), typeof(MessageDigest), typeof(KeyPairGenerator), typeof(KeyAgreement), typeof(Mac), typeof(Signature), typeof(CertificateFactory)));
 
-	string BasePropertyName => SecurityProviderRegistrar.ConfigPropBase + "." + Name;
+	string BasePropertyName => ISecurityProviderRegistrar.ConfigPropBase + "." + Name;
 
 	string GetConfigurationPropertyName(string name) {
 		return BasePropertyName + "." + name;
@@ -69,91 +70,91 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	///         Note: checks if the provider has been programmatically disabled via
 	///         <see cref="SecurityUtils.SetAPrioriDisabledProvider"/>
 	/// </value>
-	/// <seealso cref="SecurityProviderRegistrar.EnabledProperty"/>
+	/// <seealso cref="ISecurityProviderRegistrar.EnabledProperty"/>
 	bool IsEnabled {
 		get {
 			if (SecurityUtils.IsAPrioriDisabledProvider(Name)) {
 				return false;
 			}
-			string configPropName = GetConfigurationPropertyName(SecurityProviderRegistrar.EnabledProperty);
+			string configPropName = GetConfigurationPropertyName(ISecurityProviderRegistrar.EnabledProperty);
 			return this.GetBooleanProperty(configPropName, true);
 		}
 	}
 
-	PropertyResolver ParentPropertyResolver => SyspropsMapWrapper.RawPropsResolver;
+	IPropertyResolver ParentPropertyResolver => SyspropsMapWrapper.RawPropsResolver;
 
 	Map<string, object> Properties => global::SshdSharp.Common.Util.IgnoringEmptyMap.GetInstance<string, object>();
 
 	/// <param name="transformation">The requested <c>Cipher</c> transformation</param>
 	/// <returns><c>true</c> if this security provider supports the transformation</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsCipherSupported(string transformation) {
 		return IsSecurityEntitySupported(typeof(Cipher), transformation);
 	}
 
 	/// <param name="algorithm">The <c>KeyFactory</c> algorithm</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsKeyFactorySupported(string algorithm) {
 		return IsSecurityEntitySupported(typeof(KeyFactory), algorithm);
 	}
 
 	/// <param name="algorithm">The <c>MessageDigest</c> algorithm</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsMessageDigestSupported(string algorithm) {
 		return IsSecurityEntitySupported(typeof(MessageDigest), algorithm);
 	}
 
 	/// <param name="algorithm">The <c>KeyPairGenerator</c> algorithm</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsKeyPairGeneratorSupported(string algorithm) {
 		return IsSecurityEntitySupported(typeof(KeyPairGenerator), algorithm);
 	}
 
 	/// <param name="algorithm">The <c>KeyAgreement</c> algorithm</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsKeyAgreementSupported(string algorithm) {
 		return IsSecurityEntitySupported(typeof(KeyAgreement), algorithm);
 	}
 
 	/// <param name="algorithm">The <c>Mac</c> algorithm</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsMacSupported(string algorithm) {
 		return IsSecurityEntitySupported(typeof(Mac), algorithm);
 	}
 
 	/// <param name="algorithm">The <c>Signature</c> algorithm</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsSignatureSupported(string algorithm) {
 		return IsSecurityEntitySupported(typeof(Signature), algorithm);
 	}
 
 	/// <param name="type">The <c>CertificateFactory</c> type</param>
 	/// <returns><c>true</c> if this security provider supports the algorithm</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	bool IsCertificateFactorySupported(string type) {
 		return IsSecurityEntitySupported(typeof(CertificateFactory), type);
 	}
 
 	/// <summary>The EdDSA support implementation associated with the security provider (if applicable)</summary>
 	/// <value>the EdDSA support implementation associated with the security provider (if applicable)</value>
-	Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> EdDSASupport => Optional.Empty<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>>();
+	Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> EdDSASupport => Optional.Empty<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>>();
 
 	/// <param name="entityType">The requested entity type - its simple name serves to build the configuration property name.</param>
 	/// <returns>Configuration value to use if no specific configuration provided - default=empty</returns>
-	/// <seealso cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	string GetDefaultSecurityEntitySupportValue(System.Type entityType) {
 		return "";
 	}
 
 	bool IsSecurityEntitySupported(System.Type entityType, string name) {
 		string defaultValue = GetDefaultSecurityEntitySupportValue(entityType);
-		return SecurityProviderRegistrar.IsSecurityEntitySupported(this, entityType, name, defaultValue);
+		return ISecurityProviderRegistrar.IsSecurityEntitySupported(this, entityType, name, defaultValue);
 	}
 
 	/// <summary>
@@ -164,24 +165,24 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	/// <c>true</c> if to use the provider's name rather than its <c>Provider</c> instance -
 	///         default=<c>true</c>
 	/// </value>
-	/// <seealso cref="SecurityProviderRegistrar.NamedProviderProperty"/>
-	/// <seealso cref="SecurityProviderChoice.SecurityProvider"/>
-	/// <seealso cref="SecurityProviderRegistrar.RegisterSecurityProvider"/>
-	bool IsNamedProviderUsed => PropertyResolverUtils.GetBooleanProperty(this, GetConfigurationPropertyName(SecurityProviderRegistrar.NamedProviderProperty), true);
+	/// <seealso cref="ISecurityProviderRegistrar.NamedProviderProperty"/>
+	/// <seealso cref="ISecurityProviderChoice.SecurityProvider"/>
+	/// <seealso cref="ISecurityProviderRegistrar.RegisterSecurityProvider"/>
+	bool IsNamedProviderUsed => PropertyResolverUtils.GetBooleanProperty(this, GetConfigurationPropertyName(ISecurityProviderRegistrar.NamedProviderProperty), true);
 
 	/// <param name="v">Value to be examined</param>
 	/// <returns>
-	/// <c>true</c> if the value equals (case insensitive) to either <see cref="SecurityProviderRegistrar.AllOptionsValue"/> or
-	///           <see cref="SecurityProviderRegistrar.AllOptionsWildcard"/>
+	/// <c>true</c> if the value equals (case insensitive) to either <see cref="ISecurityProviderRegistrar.AllOptionsValue"/> or
+	///           <see cref="ISecurityProviderRegistrar.AllOptionsWildcard"/>
 	/// </returns>
 	public static bool IsAllOptionsValue(string v) {
-		return SecurityProviderRegistrar.AllOptionsValue.EqualsIgnoreCase(v) || SecurityProviderRegistrar.AllOptionsWildcard.EqualsIgnoreCase(v);
+		return ISecurityProviderRegistrar.AllOptionsValue.EqualsIgnoreCase(v) || ISecurityProviderRegistrar.AllOptionsWildcard.EqualsIgnoreCase(v);
 	}
 
 	/// <summary>
 	/// Checks whether the requested entity type algorithm/name is listed as supported by the registrar's configuration
 	/// </summary>
-	/// <param name="registrar">The <see cref="SecurityProviderRegistrar"/></param>
+	/// <param name="registrar">The <see cref="ISecurityProviderRegistrar"/></param>
 	/// <param name="entityType">The requested entity type - its simple name serves to build the configuration property name.</param>
 	/// <param name="name">
 	/// The requested algorithm/name - Note: if the requested entity is a <c>Cipher</c> then
@@ -193,13 +194,13 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	/// <c>true</c> registrar is supported and the value is listed (case insensitive) or *
 	///                      the property is one of the &quot;all&quot; markers
 	/// </returns>
-	/// <seealso cref="OptionalFeature.IsSupported"/>
-	/// <seealso cref="SecurityProviderRegistrar.IsAllOptionsValue"/>
-	public static bool IsSecurityEntitySupported(SecurityProviderRegistrar registrar, System.Type entityType, string name, string defaultValue) {
-		return Objects.RequireNonNull<SecurityProviderRegistrar>(registrar, "No registrar instance").IsSupported && SecurityProviderRegistrar.IsSecurityEntitySupported(registrar, registrar.GetConfigurationPropertyName(entityType.GetSimpleName()), entityType, name, defaultValue);
+	/// <seealso cref="IOptionalFeature.IsSupported"/>
+	/// <seealso cref="ISecurityProviderRegistrar.IsAllOptionsValue"/>
+	public static bool IsSecurityEntitySupported(ISecurityProviderRegistrar registrar, System.Type entityType, string name, string defaultValue) {
+		return Objects.RequireNonNull<ISecurityProviderRegistrar>(registrar, "No registrar instance").IsSupported && ISecurityProviderRegistrar.IsSecurityEntitySupported(registrar, registrar.GetConfigurationPropertyName(entityType.GetSimpleName()), entityType, name, defaultValue);
 	}
 
-	public static bool IsSecurityEntitySupported(PropertyResolver resolver, string propName, System.Type entityType, string name, string defaultValue) {
+	public static bool IsSecurityEntitySupported(IPropertyResolver resolver, string propName, System.Type entityType, string name, string defaultValue) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return false;
 		}
@@ -207,17 +208,17 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 		if (GenericUtils.IsEmpty(Strings.Chars(propValue))) {
 			propValue = defaultValue;
 		}
-		if (SecurityProviderRegistrar.NoOptionsValue.EqualsIgnoreCase(propValue)) {
+		if (ISecurityProviderRegistrar.NoOptionsValue.EqualsIgnoreCase(propValue)) {
 			return false;
 		}
 		string[] values = GenericUtils.Split(propValue, ',');
 		if (GenericUtils.IsEmpty<string>(values)) {
 			return false;
 		}
-		if ((values.Length == 1) && SecurityProviderRegistrar.IsAllOptionsValue(values[0])) {
+		if ((values.Length == 1) && ISecurityProviderRegistrar.IsAllOptionsValue(values[0])) {
 			return true;
 		}
-		string effectiveName = SecurityProviderRegistrar.GetEffectiveSecurityEntityName(entityType, name);
+		string effectiveName = ISecurityProviderRegistrar.GetEffectiveSecurityEntityName(entityType, name);
 		int index = Arrays.BinarySearch<string>(values, effectiveName, Strings.CASE_INSENSITIVE_ORDER);
 		return index >= 0;
 	}
@@ -240,13 +241,13 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 
 	/// <summary>
 	/// Attempts to register the security provider represented by the registrar if not already registered. Note:
-	/// if <see cref="SecurityProviderRegistrar.IsNamedProviderUsed"/> is <c>true</c> then the generated provider will be
+	/// if <see cref="ISecurityProviderRegistrar.IsNamedProviderUsed"/> is <c>true</c> then the generated provider will be
 	/// added to the system's list of known providers.
 	/// </summary>
-	/// <param name="registrar">The <see cref="SecurityProviderRegistrar"/></param>
+	/// <param name="registrar">The <see cref="ISecurityProviderRegistrar"/></param>
 	/// <returns><c>true</c> if no provider was previously registered</returns>
-	/// <seealso cref="SecurityProviderChoice.SecurityProvider"/>
-	public static bool RegisterSecurityProvider(SecurityProviderRegistrar registrar) {
+	/// <seealso cref="ISecurityProviderChoice.SecurityProvider"/>
+	public static bool RegisterSecurityProvider(ISecurityProviderRegistrar registrar) {
 		string name = ValidateUtils.CheckNotNullAndNotEmpty((registrar == null) ? null : registrar.ProviderName, "No name for registrar=%s", registrar);
 		Provider p = Security.GetProvider(name);
 		if (p != null) {
@@ -259,13 +260,13 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 		return true;
 	}
 
-	public static SecurityProviderRegistrar FindSecurityProviderRegistrarBySecurityEntity<T0_>(Predicate<SecurityProviderRegistrar> entitySelector, Collection<T0_> registrars) where T0_ : class, SecurityProviderRegistrar {
-		return GenericUtils.FindFirstMatchingMember<SecurityProviderRegistrar>(new PredicateLambda<SecurityProviderRegistrar>((r) => ((SecurityProviderRegistrar)r).IsEnabled && r.IsSupported && entitySelector.Test(r)), Collections.ListOf<SecurityProviderRegistrar>(registrars));
+	public static ISecurityProviderRegistrar FindSecurityProviderRegistrarBySecurityEntity<T0_>(Predicate<ISecurityProviderRegistrar> entitySelector, Collection<T0_> registrars) where T0_ : class, ISecurityProviderRegistrar {
+		return GenericUtils.FindFirstMatchingMember<ISecurityProviderRegistrar>(new PredicateLambda<ISecurityProviderRegistrar>((r) => ((ISecurityProviderRegistrar)r).IsEnabled && r.IsSupported && entitySelector.Test(r)), Collections.ListOf<ISecurityProviderRegistrar>(registrars));
 	}
 
-	PropertyResolver PropertyResolver.ParentPropertyResolver => ParentPropertyResolver;
+	IPropertyResolver IPropertyResolver.ParentPropertyResolver => ParentPropertyResolver;
 
-	Map<string, object> PropertyResolver.Properties => Properties;
+	Map<string, object> IPropertyResolver.Properties => Properties;
 
-	bool SecurityProviderChoice.IsNamedProviderUsed => IsNamedProviderUsed;
+	bool ISecurityProviderChoice.IsNamedProviderUsed => IsNamedProviderUsed;
 }

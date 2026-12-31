@@ -19,13 +19,13 @@
 namespace SshdSharp.Common.Config.Keys.U2f;
 
 using Sharpen;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED25519PublicKeyEntryDecoder;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class SkED25519PublicKey : SecurityKeyPublicKey<PublicKey> {
+public class SkED25519PublicKey : ISecurityKeyPublicKey<PublicKey> {
 	[Sharpen.JavaName("ALGORITHM")] public const string Algorithm = "ED25519-SK";
 
 	private readonly string appName;
@@ -48,7 +48,7 @@ public class SkED25519PublicKey : SecurityKeyPublicKey<PublicKey> {
 		this.appName = appName;
 		this.noTouchRequired = noTouchRequired;
 		this.verifyRequired = verifyRequired;
-		ValidateUtils.CheckTrue(KeyPairProvider.SshEd25519.Equals(KeyUtils.GetKeyType(delegatePublicKey)), "Key is not an ed25519 key");
+		ValidateUtils.CheckTrue(IKeyPairProvider.SshEd25519.Equals(KeyUtils.GetKeyType(delegatePublicKey)), "Key is not an ed25519 key");
 		this.delegatePublicKey = delegatePublicKey;
 	}
 

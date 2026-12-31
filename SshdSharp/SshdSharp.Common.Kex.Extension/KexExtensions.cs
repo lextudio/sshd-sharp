@@ -23,9 +23,9 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using DelayCompression = SshdSharp.Common.Kex.Extension.Parser.DelayCompression;
 using Elevation = SshdSharp.Common.Kex.Extension.Parser.Elevation;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using NoFlowControl = SshdSharp.Common.Kex.Extension.Parser.NoFlowControl;
-using Readable = SshdSharp.Common.Util.Readable;
 using ServerSignatureAlgorithms = SshdSharp.Common.Kex.Extension.Parser.ServerSignatureAlgorithms;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -55,16 +55,16 @@ public sealed class KexExtensions {
 	[Sharpen.JavaName("STRICT_KEX_SERVER_EXTENSION")] public const string StrictKexServerExtension = "kex-strict-s-v00@openssh.com";
 
 	/// <summary>
-	/// A case insensitive map of all the default known <see cref="KexExtensionParser{T}"/> where key=the extension name
+	/// A case insensitive map of all the default known <see cref="IKexExtensionParser{T}"/> where key=the extension name
 	/// </summary>
-	[Sharpen.JavaName("EXTENSION_PARSERS")] private static readonly NavigableMap<string, KexExtensionParser<object>> ExtensionParsers = Stream.Of<KexExtensionParser<object>>(ServerSignatureAlgorithms.Instance, NoFlowControl.Instance, Elevation.Instance, DelayCompression.Instance).Collect<TreeMap<string, KexExtensionParser<object>>, object>(Collectors.ToMap<KexExtensionParser<object>, string, KexExtensionParser<object>, TreeMap<string, KexExtensionParser<object>>>(new FunctionLambda<KexExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<KexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<KexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, KexExtensionParser<object>>>(() => new TreeMap<string, KexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
+	[Sharpen.JavaName("EXTENSION_PARSERS")] private static readonly NavigableMap<string, IKexExtensionParser<object>> ExtensionParsers = Stream.Of<IKexExtensionParser<object>>(ServerSignatureAlgorithms.Instance, NoFlowControl.Instance, Elevation.Instance, DelayCompression.Instance).Collect<TreeMap<string, IKexExtensionParser<object>>, object>(Collectors.ToMap<IKexExtensionParser<object>, string, IKexExtensionParser<object>, TreeMap<string, IKexExtensionParser<object>>>(new FunctionLambda<IKexExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<IKexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<IKexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, IKexExtensionParser<object>>>(() => new TreeMap<string, IKexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
 
 	private KexExtensions() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
 	/// <returns>
-	/// A case insensitive copy of the currently registered <see cref="KexExtensionParser{T}"/>s names
+	/// A case insensitive copy of the currently registered <see cref="IKexExtensionParser{T}"/>s names
 	/// </returns>
 	public static NavigableSet<string> GetRegisteredExtensionParserNames() {
 		lock (ExtensionParsers) {
@@ -77,34 +77,34 @@ public sealed class KexExtensions {
 	/// The registered <c>KexExtensionParser</c> for the (case insensitive) extension name -
 	///              <c>null</c> if no match found
 	/// </returns>
-	public static KexExtensionParser<object> GetRegisteredExtensionParser(string name) {
+	public static IKexExtensionParser<object> GetRegisteredExtensionParser(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name provided");
 		lock (ExtensionParsers) {
 			return ExtensionParsers.Get(name);
 		}
 	}
 
-	/// <summary>Registers a <see cref="KexExtensionParser{T}"/> for a named extension</summary>
+	/// <summary>Registers a <see cref="IKexExtensionParser{T}"/> for a named extension</summary>
 	/// <param name="parser">The (never <c>null</c>) parser to register</param>
 	/// <returns>
 	/// The replaced parser for the named extension (case insensitive) - <c>null</c> if no
 	///                previous parser registered for this extension
 	/// </returns>
-	public static KexExtensionParser<object> RegisterExtensionParser(KexExtensionParser<object> parser) {
-		Objects.RequireNonNull<KexExtensionParser<object>>(parser, "No parser provided");
+	public static IKexExtensionParser<object> RegisterExtensionParser(IKexExtensionParser<object> parser) {
+		Objects.RequireNonNull<IKexExtensionParser<object>>(parser, "No parser provided");
 		string name = ValidateUtils.CheckNotNullAndNotEmpty(parser.Name, "No extension name provided");
 		lock (ExtensionParsers) {
 			return ExtensionParsers.Put(name, parser);
 		}
 	}
 
-	/// <summary>Registers <see cref="KexExtensionParser{T}"/> for a named extension</summary>
+	/// <summary>Registers <see cref="IKexExtensionParser{T}"/> for a named extension</summary>
 	/// <param name="name">The (never <c>null</c>/empty) extension name</param>
 	/// <returns>
 	/// The removed <c>KexExtensionParser</c> for the (case insensitive) extension name -
 	///              <c>null</c> if no match found
 	/// </returns>
-	public static KexExtensionParser<object> UnregisterExtensionParser(string name) {
+	public static IKexExtensionParser<object> UnregisterExtensionParser(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name provided");
 		lock (ExtensionParsers) {
 			return ExtensionParsers.Remove(name);
@@ -115,7 +115,7 @@ public sealed class KexExtensions {
 	/// <param name="buffer">The <see cref="Buffer"/> containing the message</param>
 	/// <returns>
 	/// A <c>List</c> of key/value &quot;pairs&quot; where key=the extension name, value=the parsed
-	///                     value using the matching registered <see cref="KexExtensionParser{T}"/>. If no such parser found then
+	///                     value using the matching registered <see cref="IKexExtensionParser{T}"/>. If no such parser found then
 	///                     the raw value bytes are set as the extension value.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to parse one of the extensions</exception>
@@ -130,7 +130,7 @@ public sealed class KexExtensions {
 		for (int index = 0; index < count; index++) {
 			string name = buffer.GetString();
 			byte[] data = buffer.GetBytes();
-			KexExtensionParser<object> parser = GetRegisteredExtensionParser(name);
+			IKexExtensionParser<object> parser = GetRegisteredExtensionParser(name);
 			object value = (parser == null) ? data : parser.ParseExtension(data);
 			entries.Add(new AbstractMap.SimpleImmutableEntry<string, object>(name, value));
 		}
@@ -140,10 +140,10 @@ public sealed class KexExtensions {
 	/// <summary>Creates an <c>SSH_MSG_EXT_INFO</c> message using the provided extensions.</summary>
 	/// <param name="exts">
 	/// A <c>Collection</c> of key/value &quot;pairs&quot; where key=the extension name, value=the
-	///                     extension value. Note: if a registered <see cref="KexExtensionParser{T}"/> exists for the name,
+	///                     extension value. Note: if a registered <see cref="IKexExtensionParser{T}"/> exists for the name,
 	///                     then it is assumed that the value is of the correct type. If no registered parser found the
 	///                     value is assumed to be either the encoded value as an array of bytes or as another
-	///                     <see cref="Readable"/> (e.g., another <see cref="Buffer"/>) or a <c>ByteBuffer</c>.
+	///                     <see cref="IReadable"/> (e.g., another <see cref="Buffer"/>) or a <c>ByteBuffer</c>.
 	/// </param>
 	/// <param name="buffer">
 	/// The target <see cref="Buffer"/> - assumed to already contain the <c>SSH_MSG_EXT_INFO</c> opcode
@@ -158,7 +158,7 @@ public sealed class KexExtensions {
 		foreach (var ee in exts) {
 			string name = ee.GetKey();
 			object value = ee.GetValue();
-			KexExtensionParser<object> parser = GetRegisteredExtensionParser(name);
+			IKexExtensionParser<object> parser = GetRegisteredExtensionParser(name);
 			if (parser != null) {
 				parser.PutExtension(value, buffer);
 			}

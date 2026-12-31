@@ -26,7 +26,7 @@ using JceRandom = SshdSharp.Common.Random.JceRandom;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
+public abstract class AbstractPrivateKeyObfuscator : IPrivateKeyObfuscator {
 	private readonly string algName;
 
 	protected internal AbstractPrivateKeyObfuscator(string name) {

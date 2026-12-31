@@ -19,18 +19,19 @@
 namespace SshdSharp.Common.Forward;
 
 using Sharpen;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
 
 /// <summary>A factory for creating forwarder objects for client port forwarding</summary>
-public interface ForwarderFactory {
+[Sharpen.JavaName("ForwarderFactory")]
+public interface IForwarderFactory {
 	/// <summary>Creates the forwarder to be used for TCP/IP port forwards for this session.</summary>
-	/// <param name="service">the <see cref="ConnectionService"/> the connections are forwarded through</param>
-	/// <returns>the <see cref="Forwarder"/> that will listen for connections and set up forwarding</returns>
-	Forwarder Create(ConnectionService service);
+	/// <param name="service">the <see cref="IConnectionService"/> the connections are forwarded through</param>
+	/// <returns>the <see cref="IForwarder"/> that will listen for connections and set up forwarding</returns>
+	IForwarder Create(IConnectionService service);
 }
 
-public sealed class ForwarderFactoryLambda(System.Func<ConnectionService, Forwarder> body) : ForwarderFactory {
-	public Forwarder Create(ConnectionService a0) {
+public sealed class ForwarderFactoryLambda(System.Func<IConnectionService, IForwarder> body) : IForwarderFactory {
+	public IForwarder Create(IConnectionService a0) {
 		return body(a0);
 	}
 }

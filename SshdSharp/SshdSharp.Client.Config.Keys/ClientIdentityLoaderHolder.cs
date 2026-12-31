@@ -20,20 +20,21 @@ namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
 
-public interface ClientIdentityLoaderHolder {
+[Sharpen.JavaName("ClientIdentityLoaderHolder")]
+public interface IClientIdentityLoaderHolder {
 	/// <summary>
-	/// The <see cref="global::SshdSharp.Client.Config.Keys.ClientIdentityLoader"/> to use in order to load client key pair identities - never <c>null</c>
+	/// The <see cref="IClientIdentityLoader"/> to use in order to load client key pair identities - never <c>null</c>
 	/// </summary>
 	/// <value>
-	/// The <see cref="global::SshdSharp.Client.Config.Keys.ClientIdentityLoader"/> to use in order to load client key pair identities - never <c>null</c>
+	/// The <see cref="IClientIdentityLoader"/> to use in order to load client key pair identities - never <c>null</c>
 	/// </value>
-	global::SshdSharp.Client.Config.Keys.ClientIdentityLoader ClientIdentityLoader { get; }
+	IClientIdentityLoader ClientIdentityLoader { get; }
 
-	public static ClientIdentityLoaderHolder LoaderHolderOf(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader) {
+	public static IClientIdentityLoaderHolder LoaderHolderOf(IClientIdentityLoader loader) {
 		return new ClientIdentityLoaderHolderLambda(() => loader);
 	}
 }
 
-public sealed class ClientIdentityLoaderHolderLambda(System.Func<ClientIdentityLoader> body) : ClientIdentityLoaderHolder {
-	public ClientIdentityLoader ClientIdentityLoader => body();
+public sealed class ClientIdentityLoaderHolderLambda(System.Func<IClientIdentityLoader> body) : IClientIdentityLoaderHolder {
+	public IClientIdentityLoader ClientIdentityLoader => body();
 }

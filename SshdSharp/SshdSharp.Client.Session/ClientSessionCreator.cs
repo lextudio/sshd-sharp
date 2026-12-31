@@ -19,30 +19,31 @@
 namespace SshdSharp.Client.Session;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using ConnectFuture = SshdSharp.Client.Future.ConnectFuture;
 using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IConnectFuture = SshdSharp.Client.Future.IConnectFuture;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-public interface ClientSessionCreator {
-	[Sharpen.JavaName("TARGET_SERVER")] public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> TargetServer = new AttributeRepository.AttributeKey<SshdSocketAddress>();
+[Sharpen.JavaName("ClientSessionCreator")]
+public interface IClientSessionCreator {
+	[Sharpen.JavaName("TARGET_SERVER")] public static readonly IAttributeRepository.AttributeKey<SshdSocketAddress> TargetServer = new IAttributeRepository.AttributeKey<SshdSocketAddress>();
 
 	/// <summary>Resolves the effective <see cref="HostConfigEntry"/> and connects to it</summary>
 	/// <param name="uri">The server uri to connect to</param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	/// <seealso cref="ClientSessionCreator.Connect"/>
-	ConnectFuture Connect(string uri);
+	/// <seealso cref="IClientSessionCreator.Connect"/>
+	IConnectFuture Connect(string uri);
 
 	/// <summary>Resolves the effective <see cref="HostConfigEntry"/> and connects to it</summary>
 	/// <param name="username">The intended username</param>
 	/// <param name="host">The target host name/address - never <c>null</c>/empty</param>
 	/// <param name="port">The target port</param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	/// <seealso cref="ClientSessionCreator.Connect"/>
-	ConnectFuture Connect(string username, string host, int port) {
-		return Connect(username, host, port, (AttributeRepository)(null));
+	/// <seealso cref="IClientSessionCreator.Connect"/>
+	IConnectFuture Connect(string username, string host, int port) {
+		return Connect(username, host, port, (IAttributeRepository)(null));
 	}
 
 	/// <summary>Resolves the effective <see cref="HostConfigEntry"/> and connects to it</summary>
@@ -53,9 +54,9 @@ public interface ClientSessionCreator {
 	/// An optional &quot;context&quot; to be attached to the established session if successfully
 	///                     connected
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	ConnectFuture Connect(string username, string host, int port, AttributeRepository context) {
+	IConnectFuture Connect(string username, string host, int port, IAttributeRepository context) {
 		return Connect(username, host, port, context, null);
 	}
 
@@ -67,10 +68,10 @@ public interface ClientSessionCreator {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                      used
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	/// <seealso cref="ClientSessionCreator.Connect"/>
-	ConnectFuture Connect(string username, string host, int port, SocketAddress localAddress) {
+	/// <seealso cref="IClientSessionCreator.Connect"/>
+	IConnectFuture Connect(string username, string host, int port, SocketAddress localAddress) {
 		return Connect(username, host, port, null, localAddress);
 	}
 
@@ -86,9 +87,9 @@ public interface ClientSessionCreator {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                      used
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	ConnectFuture Connect(string username, string host, int port, AttributeRepository context, SocketAddress localAddress);
+	IConnectFuture Connect(string username, string host, int port, IAttributeRepository context, SocketAddress localAddress);
 
 	/// <summary>Resolves the effective <see cref="HostConfigEntry"/> and connects to it</summary>
 	/// <param name="username">The intended username</param>
@@ -97,11 +98,11 @@ public interface ClientSessionCreator {
 	///                     <c>java.net.InetSocketAddress</c> then the effective <see cref="HostConfigEntry"/> is
 	///                     resolved and used.
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	/// <seealso cref="ClientSessionCreator.Connect"/>
-	ConnectFuture Connect(string username, SocketAddress address) {
-		return Connect(username, address, (AttributeRepository)(null));
+	/// <seealso cref="IClientSessionCreator.Connect"/>
+	IConnectFuture Connect(string username, SocketAddress address) {
+		return Connect(username, address, (IAttributeRepository)(null));
 	}
 
 	/// <summary>Resolves the effective <see cref="HostConfigEntry"/> and connects to it</summary>
@@ -115,9 +116,9 @@ public interface ClientSessionCreator {
 	/// An optional &quot;context&quot; to be attached to the established session if successfully
 	///                     connected
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	ConnectFuture Connect(string username, SocketAddress address, AttributeRepository context) {
+	IConnectFuture Connect(string username, SocketAddress address, IAttributeRepository context) {
 		return Connect(username, address, context, null);
 	}
 
@@ -132,10 +133,10 @@ public interface ClientSessionCreator {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                       used
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	/// <seealso cref="ClientSessionCreator.Connect"/>
-	ConnectFuture Connect(string username, SocketAddress targetAddress, SocketAddress localAddress) {
+	/// <seealso cref="IClientSessionCreator.Connect"/>
+	IConnectFuture Connect(string username, SocketAddress targetAddress, SocketAddress localAddress) {
 		return Connect(username, targetAddress, null, localAddress);
 	}
 
@@ -154,15 +155,15 @@ public interface ClientSessionCreator {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                       used
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to resolve the effective target or connect to it</exception>
-	ConnectFuture Connect(string username, SocketAddress targetAddress, AttributeRepository context, SocketAddress localAddress);
+	IConnectFuture Connect(string username, SocketAddress targetAddress, IAttributeRepository context, SocketAddress localAddress);
 
 	/// <param name="hostConfig">The effective <see cref="HostConfigEntry"/> to connect to - never <c>null</c></param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the connection future</exception>
-	ConnectFuture Connect(HostConfigEntry hostConfig) {
-		return Connect(hostConfig, (AttributeRepository)(null));
+	IConnectFuture Connect(HostConfigEntry hostConfig) {
+		return Connect(hostConfig, (IAttributeRepository)(null));
 	}
 
 	/// <param name="hostConfig">The effective <see cref="HostConfigEntry"/> to connect to - never <c>null</c></param>
@@ -170,9 +171,9 @@ public interface ClientSessionCreator {
 	/// An optional &quot;context&quot; to be attached to the established session if successfully
 	///                     connected
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the connection future</exception>
-	ConnectFuture Connect(HostConfigEntry hostConfig, AttributeRepository context) {
+	IConnectFuture Connect(HostConfigEntry hostConfig, IAttributeRepository context) {
 		return Connect(hostConfig, context, null);
 	}
 
@@ -181,9 +182,9 @@ public interface ClientSessionCreator {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                      used
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the connection future</exception>
-	ConnectFuture Connect(HostConfigEntry hostConfig, SocketAddress localAddress) {
+	IConnectFuture Connect(HostConfigEntry hostConfig, SocketAddress localAddress) {
 		return Connect(hostConfig, null, localAddress);
 	}
 
@@ -196,7 +197,7 @@ public interface ClientSessionCreator {
 	/// The local address to use - if <c>null</c> an automatic ephemeral port and bind address is
 	///                      used
 	/// </param>
-	/// <returns>A <see cref="ConnectFuture"/></returns>
+	/// <returns>A <see cref="IConnectFuture"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to create the connection future</exception>
-	ConnectFuture Connect(HostConfigEntry hostConfig, AttributeRepository context, SocketAddress localAddress);
+	IConnectFuture Connect(HostConfigEntry hostConfig, IAttributeRepository context, SocketAddress localAddress);
 }

@@ -20,10 +20,11 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
 /// <summary>Represents a stream that can be written asynchronously.</summary>
-public interface IoOutputStream : Closeable {
+[Sharpen.JavaName("IoOutputStream")]
+public interface IIoOutputStream : ICloseable {
 	/// <summary>Write the given buffer.</summary>
 	/// <param name="buffer">
 	/// the data to write. NOTE: the buffer must not be touched until the returned write
@@ -31,5 +32,5 @@ public interface IoOutputStream : Closeable {
 	/// </param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the data has actually been written.</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when writing the data</exception>
-	IoWriteFuture WriteBuffer(Buffer buffer);
+	IIoWriteFuture WriteBuffer(Buffer buffer);
 }

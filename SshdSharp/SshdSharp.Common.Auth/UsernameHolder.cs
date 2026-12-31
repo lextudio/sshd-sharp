@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-public interface UsernameHolder {
+[Sharpen.JavaName("UsernameHolder")]
+public interface IUsernameHolder {
 	/// <summary>The attached username - may be <c>null</c>/empty if holder not yet initialized</summary>
 	/// <value>The attached username - may be <c>null</c>/empty if holder not yet initialized</value>
 	string Username { get; }
 }
 
-public sealed class UsernameHolderLambda(System.Func<string> body) : UsernameHolder {
+public sealed class UsernameHolderLambda(System.Func<string> body) : IUsernameHolder {
 	public string Username => body();
 }

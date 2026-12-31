@@ -21,5 +21,6 @@ namespace SshdSharp.Common.Compression;
 using Sharpen;
 
 // CHECKSTYLE:OFF
-public interface CompressionFactory : global::SshdSharp.Common.BuiltinFactory<Compression>, CompressionInformation {
+[Sharpen.JavaName("CompressionFactory")]
+public interface ICompressionFactory : global::SshdSharp.Common.IBuiltinFactory<ICompression>, ICompressionInformation {
 }

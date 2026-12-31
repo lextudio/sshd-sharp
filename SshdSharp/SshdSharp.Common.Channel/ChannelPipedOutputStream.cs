@@ -22,13 +22,13 @@ using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
 public class ChannelPipedOutputStream : OutputStream, global::Sharpen.Channel {
-	private readonly ChannelPipedSink sink;
+	private readonly IChannelPipedSink sink;
 
 	private readonly byte[] b = new byte[1];
 
 	private bool closed;
 
-	public ChannelPipedOutputStream(ChannelPipedSink sink) {
+	public ChannelPipedOutputStream(IChannelPipedSink sink) {
 		this.sink = sink;
 	}
 

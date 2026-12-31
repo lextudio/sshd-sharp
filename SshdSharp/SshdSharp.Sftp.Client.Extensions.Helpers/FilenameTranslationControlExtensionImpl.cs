@@ -20,19 +20,19 @@ namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using FilenameTranslationControlExtension = SshdSharp.Sftp.Client.Extensions.FilenameTranslationControlExtension;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFilenameTranslationControlExtension = SshdSharp.Sftp.Client.Extensions.IFilenameTranslationControlExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;filename-translation-control&quot; extension command</summary>
-public class FilenameTranslationControlExtensionImpl : AbstractSftpClientExtension, FilenameTranslationControlExtension {
-	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtFilenameXlateControl, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(SftpConstants.ExtFilenameCharset)) {
+public class FilenameTranslationControlExtensionImpl : AbstractSftpClientExtension, IFilenameTranslationControlExtension {
+	public FilenameTranslationControlExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtFilenameXlateControl, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(SftpConstants.ExtFilenameCharset)) {
 	}
 
-	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(SftpConstants.ExtFilenameXlateControl, client, raw, MapEntryUtils.IsNotEmpty(extensions) && extensions.ContainsKey(SftpConstants.ExtFilenameCharset)) {
+	public FilenameTranslationControlExtensionImpl(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(SftpConstants.ExtFilenameXlateControl, client, raw, MapEntryUtils.IsNotEmpty(extensions) && extensions.ContainsKey(SftpConstants.ExtFilenameCharset)) {
 	}
 
 	public virtual void SetFilenameTranslationControl(bool doTranslate) {

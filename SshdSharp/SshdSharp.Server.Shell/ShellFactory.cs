@@ -20,18 +20,19 @@ namespace SshdSharp.Server.Shell;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
+using ICommand = SshdSharp.Server.Command.ICommand;
 
 /// <summary>Shell(s) are executed on the server side when a &quot;shell&quot; channel is established</summary>
-public interface ShellFactory {
+[Sharpen.JavaName("ShellFactory")]
+public interface IShellFactory {
 	/// <param name="channel">The <see cref="ChannelSession"/> through which the command has been received</param>
-	/// <returns>The <see cref="Command"/> representing the shell to be executed</returns>
+	/// <returns>The <see cref="ICommand"/> representing the shell to be executed</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the shell</exception>
-	Command CreateShell(ChannelSession channel);
+	ICommand CreateShell(ChannelSession channel);
 }
 
-public sealed class ShellFactoryLambda(System.Func<ChannelSession, Command> body) : ShellFactory {
-	public Command CreateShell(ChannelSession a0) {
+public sealed class ShellFactoryLambda(System.Func<ChannelSession, ICommand> body) : IShellFactory {
+	public ICommand CreateShell(ChannelSession a0) {
 		return body(a0);
 	}
 }

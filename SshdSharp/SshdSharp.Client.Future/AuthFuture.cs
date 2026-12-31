@@ -19,22 +19,23 @@
 namespace SshdSharp.Client.Future;
 
 using Sharpen;
-using CancelFuture = SshdSharp.Common.Future.CancelFuture;
-using Cancellable = SshdSharp.Common.Future.Cancellable;
-using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
+using ICancelFuture = SshdSharp.Common.Future.ICancelFuture;
+using ICancellable = SshdSharp.Common.Future.ICancellable;
+using IWaitableFuture = SshdSharp.Common.Future.IWaitableFuture;
 
 /// <summary>
-/// An <see cref="global::SshdSharp.Common.Future.SshFuture{T}"/> for asynchronous authentication requests.
+/// An <see cref="global::SshdSharp.Common.Future.ISshFuture{T}"/> for asynchronous authentication requests.
 /// </summary>
-public interface AuthFuture : global::SshdSharp.Common.Future.SshFuture<AuthFuture>, global::SshdSharp.Common.Future.VerifiableFuture<AuthFuture>, Cancellable {
+[Sharpen.JavaName("AuthFuture")]
+public interface IAuthFuture : global::SshdSharp.Common.Future.ISshFuture<IAuthFuture>, global::SshdSharp.Common.Future.IVerifiableFuture<IAuthFuture>, ICancellable {
 	/// <summary>
 	/// <c>true</c> if the authentication operation is finished successfully. Note: calling this
-	///         method while the operation is in progress returns <c>false</c>. Should check <see cref="WaitableFuture.IsDone"/> in order
+	///         method while the operation is in progress returns <c>false</c>. Should check <see cref="IWaitableFuture.IsDone"/> in order
 	///         to ensure that the result is valid.
 	/// </summary>
 	/// <value>
 	/// <c>true</c> if the authentication operation is finished successfully. Note: calling this
-	///         method while the operation is in progress returns <c>false</c>. Should check <see cref="WaitableFuture.IsDone"/> in order
+	///         method while the operation is in progress returns <c>false</c>. Should check <see cref="IWaitableFuture.IsDone"/> in order
 	///         to ensure that the result is valid.
 	/// </value>
 	bool IsSuccess { get; }
@@ -42,12 +43,12 @@ public interface AuthFuture : global::SshdSharp.Common.Future.SshFuture<AuthFutu
 	/// <summary>
 	/// <c>false</c> if the authentication operation failed. Note: the operation is considered
 	///         failed if an exception is received instead of a success/fail response code or the operation is in
-	///         progress. Should check <see cref="WaitableFuture.IsDone"/> in order to ensure that the result is valid.
+	///         progress. Should check <see cref="IWaitableFuture.IsDone"/> in order to ensure that the result is valid.
 	/// </summary>
 	/// <value>
 	/// <c>false</c> if the authentication operation failed. Note: the operation is considered
 	///         failed if an exception is received instead of a success/fail response code or the operation is in
-	///         progress. Should check <see cref="WaitableFuture.IsDone"/> in order to ensure that the result is valid.
+	///         progress. Should check <see cref="IWaitableFuture.IsDone"/> in order to ensure that the result is valid.
 	/// </value>
 	bool IsFailure { get; }
 
@@ -58,22 +59,24 @@ public interface AuthFuture : global::SshdSharp.Common.Future.SshFuture<AuthFutu
 	/// <param name="authed">Authentication success state</param>
 	void SetAuthed(bool authed);
 
-	/// <summary>Enables or disables cancellation of this <see cref="AuthFuture"/>.</summary>
+	/// <summary>Enables or disables cancellation of this <see cref="IAuthFuture"/>.</summary>
 	/// <param name="cancellable">whether this future is currently cancellable</param>
 	/// <remarks>This is a framework method; do not call directly.</remarks>
 	void SetCancellable(bool cancellable);
 
-	/// <summary>Tells whether <see cref="Cancellable.Cancel"/> was called on this <see cref="AuthFuture"/>.</summary>
-	/// <returns><c>true</c> if <see cref="Cancellable.Cancel"/> was called, <c>false</c> otherwise</returns>
+	/// <summary>
+	/// Tells whether <see cref="ICancellable.Cancel"/> was called on this <see cref="IAuthFuture"/>.
+	/// </summary>
+	/// <returns><c>true</c> if <see cref="ICancellable.Cancel"/> was called, <c>false</c> otherwise</returns>
 	/// <remarks>
-	/// This is different from <see cref="Cancellable.IsCanceled"/>. Canceling an on-going authentication may not be possible;
-	/// <see cref="Cancellable.Cancel"/> is only a request to cancel the authentication. That request may not be honored and
-	/// the <see cref="CancelFuture">CancelFuture</see> may actually be
-	/// <see cref="CancelFuture.IsCanceled">isCanceled()</see> <c>== false</c>.
-	/// <see cref="AuthFuture"/>.<see cref="Cancellable.IsCanceled"/> is then <c>false</c>, too.
+	/// This is different from <see cref="ICancellable.IsCanceled"/>. Canceling an on-going authentication may not be possible;
+	/// <see cref="ICancellable.Cancel"/> is only a request to cancel the authentication. That request may not be honored and
+	/// the <see cref="ICancelFuture">CancelFuture</see> may actually be
+	/// <see cref="ICancelFuture.IsCanceled">isCanceled()</see> <c>== false</c>.
+	/// <see cref="IAuthFuture"/>.<see cref="ICancellable.IsCanceled"/> is then <c>false</c>, too.
 	/// </remarks>
 	bool WasCanceled();
 
 /// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<AuthFuture> GetAwaiter() => Sharpen.Awaiting.Of<AuthFuture, AuthFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<AuthFuture>(done)), future => future.Verify());
+public new System.Runtime.CompilerServices.TaskAwaiter<IAuthFuture> GetAwaiter() => Sharpen.Awaiting.Of<IAuthFuture, IAuthFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IAuthFuture>(done)), future => future.Verify());
 }

@@ -22,7 +22,7 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public class ServerSignatureAlgorithms : AbstractKexExtensionParser<List<string>>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<List<string>> {
+public class ServerSignatureAlgorithms : AbstractKexExtensionParser<List<string>>, global::SshdSharp.Common.Kex.Extension.IKexExtensionParser<List<string>> {
 	public const string NAME = "server-sig-algs";
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly ServerSignatureAlgorithms Instance = new ServerSignatureAlgorithms();

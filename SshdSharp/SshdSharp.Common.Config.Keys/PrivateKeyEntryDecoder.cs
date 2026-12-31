@@ -20,30 +20,31 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader;
+using IKeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceLoader;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using SecureByteArrayOutputStream = SshdSharp.Common.Util.Io.Output.SecureByteArrayOutputStream;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB, PRV>, PrivateKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
-	PrivateKey Resolve(SessionContext session, string keyType, byte[] keyData) {
+[Sharpen.JavaName("PrivateKeyEntryDecoder")]
+public interface IPrivateKeyEntryDecoder<out PUB, out PRV> : IKeyEntryResolver<PUB, PRV>, IPrivateKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
+	PrivateKey Resolve(ISessionContext session, string keyType, byte[] keyData) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
-			return DecodePrivateKey(session, FilePasswordProvider.Empty, keyData);
+			return DecodePrivateKey(session, IFilePasswordProvider.Empty, keyData);
 		}
 		throw new InvalidKeySpecException("resolve(" + keyType + ") not in listed supported types: " + supported);
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="passwordProvider">
-	/// The <see cref="FilePasswordProvider"/> to use in case the data is encrypted - may be
+	/// The <see cref="IFilePasswordProvider"/> to use in case the data is encrypted - may be
 	///                                  <c>null</c> if no encrypted data is expected
 	/// </param>
 	/// <param name="keyData">
@@ -53,11 +54,11 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 	/// <returns>The decoded <c>PrivateKey</c> - or <c>null</c> if no data</returns>
 	/// <exception cref="System.IO.IOException">If failed to decode the key</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	PRV DecodePrivateKey(SessionContext session, FilePasswordProvider passwordProvider, params byte[] keyData) {
+	PRV DecodePrivateKey(ISessionContext session, IFilePasswordProvider passwordProvider, params byte[] keyData) {
 		return DecodePrivateKey(session, passwordProvider, keyData, 0, NumberUtils.Length(keyData));
 	}
 
-	PRV DecodePrivateKey(SessionContext session, FilePasswordProvider passwordProvider, byte[] keyData, int offset, int length) {
+	PRV DecodePrivateKey(ISessionContext session, IFilePasswordProvider passwordProvider, byte[] keyData, int offset, int length) {
 		if (length <= 0) {
 			return default;
 		}
@@ -67,9 +68,9 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 		}
 	}
 
-	PRV DecodePrivateKey(SessionContext session, FilePasswordProvider passwordProvider, InputStream keyData) {
+	PRV DecodePrivateKey(ISessionContext session, IFilePasswordProvider passwordProvider, InputStream keyData) {
 		// the actual data is preceded by a string that repeats the key type
-		string type = KeyEntryResolver.DecodeString(keyData, KeyPairResourceLoader.MaxKeyTypeNameLength);
+		string type = IKeyEntryResolver.DecodeString(keyData, IKeyPairResourceLoader.MaxKeyTypeNameLength);
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			throw new StreamCorruptedException("Missing key type string");
 		}
@@ -81,12 +82,12 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="keyType">The reported / encode key type</param>
 	/// <param name="passwordProvider">
-	/// The <see cref="FilePasswordProvider"/> to use in case the data is encrypted - may be
+	/// The <see cref="IFilePasswordProvider"/> to use in case the data is encrypted - may be
 	///                                  <c>null</c> if no encrypted data is expected
 	/// </param>
 	/// <param name="keyData">
@@ -96,7 +97,7 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 	/// <returns>The decoded <c>PrivateKey</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to read from the data stream</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key</remarks>
-	PRV DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData);
+	PRV DecodePrivateKey(ISessionContext session, string keyType, IFilePasswordProvider passwordProvider, InputStream keyData);
 
 	/// <summary>
 	/// Encodes the <c>PrivateKey</c> using the <c>OpenSSH</c> format - same one used by the <c>decodePublicKey</c>
@@ -106,10 +107,10 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 	/// <param name="key">The <c>PrivateKey</c> - may not be <c>null</c></param>
 	/// <param name="pubKey">
 	/// The <c>PublicKey</c> belonging to the private key - must be non-<c>null</c> if
-	///                     <see cref="PrivateKeyEntryDecoder{PUB,PRV}.IsPublicKeyRecoverySupported">public key recovery</see> is not supported
+	///                     <see cref="IPrivateKeyEntryDecoder{PUB,PRV}.IsPublicKeyRecoverySupported">public key recovery</see> is not supported
 	/// </param>
 	/// <returns>
-	/// The key type value - one of the <see cref="KeyTypeNamesSupport.SupportedKeyTypes"/> or <c>null</c> if encoding
+	/// The key type value - one of the <see cref="IKeyTypeNamesSupport.SupportedKeyTypes"/> or <c>null</c> if encoding
 	///                     not supported
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to generate the encoding</exception>
@@ -128,7 +129,7 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 		return default;
 	}
 
-	PrivateKey PrivateKeyEntryResolver.Resolve(SessionContext a0, string a1, byte[] a2) {
+	PrivateKey IPrivateKeyEntryResolver.Resolve(ISessionContext a0, string a1, byte[] a2) {
 		return Resolve(a0, a1, a2);
 	}
 }

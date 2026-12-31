@@ -20,17 +20,17 @@ namespace SshdSharp.Agent.Local;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISignature = SshdSharp.Common.Signature.ISignature;
+using ISignatureFactory = SshdSharp.Common.Signature.ISignatureFactory;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using Signature = SshdSharp.Common.Signature.Signature;
-using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
-using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentKeyConstraint = SshdSharp.Agent.SshAgentKeyConstraint;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>A local SSH agent implementation</summary>
-public class AgentImpl : SshAgent {
+public class AgentImpl : ISshAgent {
 	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(AgentImpl));
 
 	private readonly List<Map.Entry<KeyPair, string>> keys = new ArrayList<Map.Entry<KeyPair, string>>();
@@ -51,7 +51,7 @@ public class AgentImpl : SshAgent {
 		return GenericUtils.Map<Map.Entry<KeyPair, string>, AbstractMap.SimpleImmutableEntry<PublicKey, string>>(keys, new FunctionLambda<Map.Entry<KeyPair, string>, AbstractMap.SimpleImmutableEntry<PublicKey, string>>((kp) => new AbstractMap.SimpleImmutableEntry<PublicKey, string>(kp.GetKey().GetPublic(), kp.GetValue())));
 	}
 
-	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algo, byte[] data) {
+	public virtual Map.Entry<string, byte[]> Sign(ISessionContext session, PublicKey key, string algo, byte[] data) {
 		if (!IsOpen()) {
 			throw new SshException("Agent closed");
 		}
@@ -60,8 +60,8 @@ public class AgentImpl : SshAgent {
 			string agentName = pp.GetValue();
 			KeyPair kp = ValidateUtils.CheckNotNull<KeyPair>(pp.GetKey(), "No key pair for agent=%s", agentName);
 			PublicKey pubKey = ValidateUtils.CheckNotNull<PublicKey>(kp.GetPublic(), "No public key for agent=%s", agentName);
-			global::SshdSharp.Common.NamedFactory<Signature> factory = SignatureFactory.ResolveSignatureFactoryByPublicKey(pubKey, algo);
-			Signature verif = (factory == null) ? null : factory.Create();
+			global::SshdSharp.Common.INamedFactory<ISignature> factory = ISignatureFactory.ResolveSignatureFactoryByPublicKey(pubKey, algo);
+			ISignature verif = (factory == null) ? null : factory.Create();
 			if (verif == null) {
 				throw new InvalidKeySpecException("No signer found for " + pubKey.GetType().GetSimpleName() + " when algorithm=" + algo + " requested for " + KeyUtils.GetKeyType(pubKey));
 			}

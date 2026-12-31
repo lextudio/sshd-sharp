@@ -19,37 +19,38 @@
 namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
-using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
-using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
-using SshAgent = SshdSharp.Agent.SshAgent;
-using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
+using IClientFactoryManager = SshdSharp.Client.IClientFactoryManager;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using ISignatureFactoriesManager = SshdSharp.Common.Signature.ISignatureFactoriesManager;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
+using ISshAgentFactory = SshdSharp.Agent.ISshAgentFactory;
 
-public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdentity>, Channel {
+public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<IPublicKeyIdentity>, Channel {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 
-	private Iterator<PublicKeyIdentity> current;
+	private Iterator<IPublicKeyIdentity> current;
 
-	private SshAgent agent;
+	private ISshAgent agent;
 
-	public UserAuthPublicKeyIterator(global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager signatureFactories) : base(session) {
+	public UserAuthPublicKeyIterator(IClientSession session, ISignatureFactoriesManager signatureFactories) : base(session) {
 		try {
-			Collection<Iterable<PublicKeyIdentity>> identities = new ArrayList<Iterable<PublicKeyIdentity>>(2);
-			Iterable<PublicKeyIdentity> agentIds = InitializeAgentIdentities(session);
+			Collection<Iterable<IPublicKeyIdentity>> identities = new ArrayList<Iterable<IPublicKeyIdentity>>(2);
+			Iterable<IPublicKeyIdentity> agentIds = InitializeAgentIdentities(session);
 			if (agentIds != null) {
 				identities.Add(agentIds);
 			}
-			Iterable<PublicKeyIdentity> sessionIds = InitializeSessionIdentities(session, signatureFactories);
+			Iterable<IPublicKeyIdentity> sessionIds = InitializeSessionIdentities(session, signatureFactories);
 			if (sessionIds != null) {
 				identities.Add(sessionIds);
 			}
 			if (identities.IsEmpty()) {
-				current = Collections.EmptyIterator<PublicKeyIdentity>();
+				current = Collections.EmptyIterator<IPublicKeyIdentity>();
 			}
 			else {
-				Iterable<PublicKeyIdentity> keys = global::SshdSharp.Common.Util.Helper.LazyIterablesConcatenator.LazyConcatenateIterables<PublicKeyIdentity>(identities);
-				current = global::SshdSharp.Common.Util.Helper.LazyMatchingTypeIterator.LazySelectMatchingTypes<PublicKeyIdentity>(keys.Iterator(), typeof(PublicKeyIdentity));
+				Iterable<IPublicKeyIdentity> keys = global::SshdSharp.Common.Util.Helper.LazyIterablesConcatenator.LazyConcatenateIterables<IPublicKeyIdentity>(identities);
+				current = global::SshdSharp.Common.Util.Helper.LazyMatchingTypeIterator.LazySelectMatchingTypes<IPublicKeyIdentity>(keys.Iterator(), typeof(IPublicKeyIdentity));
 			}
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
@@ -64,7 +65,7 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 	}
 
 	internal sealed class Iterable_1 : Iterable<KeyPairIdentity> {
-		internal Iterable_1(UserAuthPublicKeyIterator outer_, global::SshdSharp.Client.Session.ClientSession val_session, SignatureFactoriesManager val_signatureFactories) {
+		internal Iterable_1(UserAuthPublicKeyIterator outer_, IClientSession val_session, ISignatureFactoriesManager val_signatureFactories) {
 			this.outer_ = outer_;
 			this.val_session = val_session;
 			this.val_signatureFactories = val_signatureFactories;
@@ -76,7 +77,7 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 		internal readonly AtomicReference<Iterable<KeyPair>> keysHolder = new AtomicReference<Iterable<KeyPair>>();
 
 		internal sealed class Iterator_2 : global::Sharpen.Iterator<KeyPairIdentity> {
-			internal Iterator_2(Iterable_1 outer_, SignatureFactoriesManager val_signatureFactories, global::SshdSharp.Client.Session.ClientSession val_session) {
+			internal Iterator_2(Iterable_1 outer_, ISignatureFactoriesManager val_signatureFactories, IClientSession val_session) {
 				this.outer_ = outer_;
 				this.val_signatureFactories = val_signatureFactories;
 				this.val_session = val_session;
@@ -105,9 +106,9 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 				}
 			}
 
-			internal readonly SignatureFactoriesManager val_signatureFactories;
+			internal readonly ISignatureFactoriesManager val_signatureFactories;
 
-			internal readonly global::SshdSharp.Client.Session.ClientSession val_session;
+			internal readonly IClientSession val_session;
 
 			internal readonly Iterable_1 outer_;
 		}
@@ -116,7 +117,7 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 			// Lazy load the keys the 1st time the iterator is called
 			if (keysHolder.Get() == null) {
 				try {
-					KeyIdentityProvider sessionKeysProvider = global::SshdSharp.Client.Session.ClientSession.ProviderOf(val_session);
+					IKeyIdentityProvider sessionKeysProvider = IClientSession.ProviderOf(val_session);
 					keysHolder.Set(sessionKeysProvider.LoadKeys(val_session));
 				}
 				catch (System.IO.IOException e) {
@@ -137,14 +138,14 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 			sessionId = val_session.ToString();
 		}
 
-		internal readonly global::SshdSharp.Client.Session.ClientSession val_session;
+		internal readonly IClientSession val_session;
 
-		internal readonly SignatureFactoriesManager val_signatureFactories;
+		internal readonly ISignatureFactoriesManager val_signatureFactories;
 
 		internal readonly UserAuthPublicKeyIterator outer_;
 	}
 
-	protected internal virtual Iterable<KeyPairIdentity> InitializeSessionIdentities(global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager signatureFactories) {
+	protected internal virtual Iterable<KeyPairIdentity> InitializeSessionIdentities(IClientSession session, ISignatureFactoriesManager signatureFactories) {
 		return new Iterable_1(this, session, signatureFactories);
 	}
 
@@ -202,9 +203,9 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 		internal readonly UserAuthPublicKeyIterator outer_;
 	}
 
-	protected internal virtual Iterable<KeyAgentIdentity> InitializeAgentIdentities(global::SshdSharp.Client.Session.ClientSession session) {
-		FactoryManager manager = Objects.RequireNonNull<ClientFactoryManager>(session.FactoryManager, "No session factory manager");
-		SshAgentFactory factory = manager.AgentFactory;
+	protected internal virtual Iterable<KeyAgentIdentity> InitializeAgentIdentities(IClientSession session) {
+		IFactoryManager manager = Objects.RequireNonNull<IClientFactoryManager>(session.FactoryManager, "No session factory manager");
+		ISshAgentFactory factory = manager.AgentFactory;
 		if (factory == null) {
 			return null;
 		}
@@ -222,7 +223,7 @@ public class UserAuthPublicKeyIterator : AbstractKeyPairIterator<PublicKeyIdenti
 		return current.HasNext();
 	}
 
-	public override PublicKeyIdentity Next() {
+	public override IPublicKeyIdentity Next() {
 		if (!IsOpen()) {
 			throw new NoSuchElementException("Iterator is closed");
 		}

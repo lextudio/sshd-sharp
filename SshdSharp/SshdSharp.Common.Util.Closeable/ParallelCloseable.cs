@@ -19,24 +19,24 @@
 namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
 
 /// <summary>
-/// Waits for a group of <see cref="Closeable"/>s to complete in any order, then signals the completion by setting the
+/// Waits for a group of <see cref="ICloseable"/>s to complete in any order, then signals the completion by setting the
 /// &quot;parent&quot; future as closed
 /// </summary>
 public class ParallelCloseable : SimpleCloseable {
-	private readonly Iterable<Closeable> closeables;
+	private readonly Iterable<ICloseable> closeables;
 
-	public ParallelCloseable(object id, object @lock, Iterable<Closeable> closeables) : base(id, @lock) {
-		this.closeables = (closeables == null) ? Collections.EmptyList<Closeable>() : closeables;
+	public ParallelCloseable(object id, object @lock, Iterable<ICloseable> closeables) : base(id, @lock) {
+		this.closeables = (closeables == null) ? Collections.EmptyList<ICloseable>() : closeables;
 	}
 
 	protected internal override void DoClose(bool immediately) {
 		AtomicInteger count = new AtomicInteger(1);
 		bool traceEnabled = log.IsTraceEnabled();
-		global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener = new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((f) => {
+		global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener = new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((f) => {
 			int pendingCount = count.DecrementAndGet();
 			if (traceEnabled) {
 				log.Trace("doClose({}) completed pending: {}", immediately, pendingCount);
@@ -45,7 +45,7 @@ public class ParallelCloseable : SimpleCloseable {
 				future.SetClosed();
 			}
 		});
-		foreach (Closeable c in closeables) {
+		foreach (ICloseable c in closeables) {
 			if (c == null) {
 				continue;
 			}

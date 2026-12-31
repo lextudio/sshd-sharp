@@ -23,17 +23,19 @@ using AbstractSubsystemClient = SshdSharp.Client.Subsystem.AbstractSubsystemClie
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BuiltinSftpClientExtensions = SshdSharp.Sftp.Client.Extensions.BuiltinSftpClientExtensions;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ClientChannelHolder = SshdSharp.Client.Channel.ClientChannelHolder;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using FullAccessSftpClient = SshdSharp.Sftp.Client.FullAccessSftpClient;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IClientChannel = SshdSharp.Client.Channel.IClientChannel;
+using IClientChannelHolder = SshdSharp.Client.Channel.IClientChannelHolder;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFullAccessSftpClient = SshdSharp.Sftp.Client.IFullAccessSftpClient;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientExtension = SshdSharp.Sftp.Client.Extensions.ISftpClientExtension;
+using ISftpClientExtensionFactory = SshdSharp.Sftp.Client.Extensions.ISftpClientExtensionFactory;
+using ISftpErrorDataHandler = SshdSharp.Sftp.Client.ISftpErrorDataHandler;
 using ParserUtils = SshdSharp.Sftp.Common.Extensions.ParserUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
-using SftpClientExtensionFactory = SshdSharp.Sftp.Client.Extensions.SftpClientExtensionFactory;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
-using SftpErrorDataHandler = SshdSharp.Sftp.Client.SftpErrorDataHandler;
 using SftpException = SshdSharp.Sftp.Common.SftpException;
 using SftpHelper = SshdSharp.Sftp.Common.SftpHelper;
 using SftpMessage = SshdSharp.Sftp.Client.SftpMessage;
@@ -42,31 +44,31 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSftpClient, SftpErrorDataHandler, ClientChannelHolder {
+public abstract class AbstractSftpClient : AbstractSubsystemClient, IFullAccessSftpClient, ISftpErrorDataHandler, IClientChannelHolder {
 	[Sharpen.JavaName("INIT_COMMAND_SIZE")] public const int InitCommandSize = Byte.BYTES + Integer.BYTES;
 
 	/// <summary>
-	/// Property that can be used on the <see cref="FactoryManager"/> to control the internal timeout
-	/// used by the client to complete the buffer sending in <see cref="RawSftpClient.Send"/>.
+	/// Property that can be used on the <see cref="IFactoryManager"/> to control the internal timeout
+	/// used by the client to complete the buffer sending in <see cref="IRawSftpClient.Send"/>.
 	/// </summary>
-	[Sharpen.JavaName("SFTP_CLIENT_CMD_TIMEOUT")] public static readonly global::SshdSharp.Common.Property<Duration> SftpClientCmdTimeout = global::SshdSharp.Common.Property.Duration("sftp-client-cmd-timeout", Duration.OfSeconds(30L));
+	[Sharpen.JavaName("SFTP_CLIENT_CMD_TIMEOUT")] public static readonly global::SshdSharp.Common.IProperty<Duration> SftpClientCmdTimeout = global::SshdSharp.Common.IProperty.Duration("sftp-client-cmd-timeout", Duration.OfSeconds(30L));
 
-	protected internal readonly SftpErrorDataHandler errorDataHandler;
+	protected internal readonly ISftpErrorDataHandler errorDataHandler;
 
-	private readonly SftpClient.Attributes fileOpenAttributes = new SftpClient.Attributes();
+	private readonly ISftpClient.Attributes fileOpenAttributes = new ISftpClient.Attributes();
 
 	private readonly AtomicReference<Map<string, object>> parsedExtensionsHolder = new AtomicReference<Map<string, object>>(null);
 
-	protected internal AbstractSftpClient(SftpErrorDataHandler delegateHandler) {
-		errorDataHandler = (delegateHandler == null) ? SftpErrorDataHandler.Empty : delegateHandler;
+	protected internal AbstractSftpClient(ISftpErrorDataHandler delegateHandler) {
+		errorDataHandler = (delegateHandler == null) ? ISftpErrorDataHandler.Empty : delegateHandler;
 		fileOpenAttributes.Type = SftpConstants.SshFilexferTypeRegular;
 	}
 
 	public override string Name => SftpConstants.SftpSubsystemName;
 
-	public virtual global::SshdSharp.Common.Channel.Channel Channel => ClientChannel;
+	public virtual IChannel Channel => ClientChannel;
 
-	public virtual E GetExtension<E>(System.Type extensionType) where E : SftpClientExtension {
+	public virtual E GetExtension<E>(System.Type extensionType) where E : ISftpClientExtension {
 		object instance = GetExtension(BuiltinSftpClientExtensions.FromType(extensionType));
 		if (instance == null) {
 			return default;
@@ -76,7 +78,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 	}
 
-	public virtual SftpClientExtension GetExtension(SftpClientExtensionFactory factory) {
+	public virtual ISftpClientExtension GetExtension(ISftpClientExtensionFactory factory) {
 		if (factory == null) {
 			return null;
 		}
@@ -187,8 +189,8 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 	/// <param name="cmd">The command to send</param>
 	/// <param name="request">The request <see cref="Buffer"/></param>
 	/// <exception cref="System.IO.IOException">If failed to send, receive or check the returned status</exception>
-	/// <seealso cref="RawSftpClient.Send"/>
-	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="IRawSftpClient.Send"/>
+	/// <seealso cref="IRawSftpClient.Receive"/>
 	/// <seealso cref="AbstractSftpClient.CheckResponseStatus"/>
 	protected internal virtual void CheckCommandStatus(int cmd, Buffer request) {
 		CheckResponseStatus(Rpc(cmd, request));
@@ -235,8 +237,8 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 	/// <param name="request">The <see cref="Buffer"/> containing the request</param>
 	/// <returns>The received handle identifier</returns>
 	/// <exception cref="System.IO.IOException">If failed to send/receive or process the response</exception>
-	/// <seealso cref="RawSftpClient.Send"/>
-	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="IRawSftpClient.Send"/>
+	/// <seealso cref="IRawSftpClient.Receive"/>
 	/// <seealso cref="AbstractSftpClient.CheckHandleResponse"/>
 	protected internal virtual byte[] CheckHandle(int cmd, Buffer request) {
 		return CheckHandleResponse(Rpc(cmd, request));
@@ -266,14 +268,14 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 	/// <param name="request">Request <see cref="Buffer"/></param>
 	/// <returns>The decoded response <c>Attributes</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to send/receive or process the response</exception>
-	/// <seealso cref="RawSftpClient.Send"/>
-	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="IRawSftpClient.Send"/>
+	/// <seealso cref="IRawSftpClient.Receive"/>
 	/// <seealso cref="AbstractSftpClient.CheckAttributesResponse"/>
-	protected internal virtual SftpClient.Attributes CheckAttributes(int cmd, Buffer request) {
+	protected internal virtual ISftpClient.Attributes CheckAttributes(int cmd, Buffer request) {
 		return CheckAttributesResponse(Rpc(cmd, request));
 	}
 
-	protected internal virtual SftpClient.Attributes CheckAttributesResponse(SftpResponse response) {
+	protected internal virtual ISftpClient.Attributes CheckAttributesResponse(SftpResponse response) {
 		switch (response.Type) {
 		case SftpConstants.SshFxpAttrs:
 			return ReadAttributes(response.Cmd, response.Buffer, new AtomicInteger(0));
@@ -285,7 +287,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 	}
 
-	protected internal virtual SftpClient.Attributes HandleUnexpectedAttributesPacket(SftpResponse response) {
+	protected internal virtual ISftpClient.Attributes HandleUnexpectedAttributesPacket(SftpResponse response) {
 		System.IO.IOException err = HandleUnexpectedPacket(SftpConstants.SshFxpAttrs, response);
 		if (err != null) {
 			throw err;
@@ -297,8 +299,8 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 	/// <param name="request">The request <see cref="Buffer"/></param>
 	/// <returns>The retrieved name</returns>
 	/// <exception cref="System.IO.IOException">If failed to send/receive or process the response</exception>
-	/// <seealso cref="RawSftpClient.Send"/>
-	/// <seealso cref="RawSftpClient.Receive"/>
+	/// <seealso cref="IRawSftpClient.Send"/>
+	/// <seealso cref="IRawSftpClient.Receive"/>
 	/// <seealso cref="AbstractSftpClient.CheckOneNameResponse"/>
 	protected internal virtual string CheckOneName(int cmd, Buffer request) {
 		return CheckOneNameResponse(Rpc(cmd, request));
@@ -320,7 +322,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 			if (version == SftpConstants.SftpV3) {
 				longName = GetReferencedName(cmd, buffer, nameIndex.GetAndIncrement());
 			}
-			SftpClient.Attributes attrs = SftpHelper.Complete(ReadAttributes(cmd, buffer, nameIndex), longName);
+			ISftpClient.Attributes attrs = SftpHelper.Complete(ReadAttributes(cmd, buffer, nameIndex), longName);
 			bool? indicator = SftpHelper.GetEndOfListIndicatorValue(buffer, version);
 			// TODO decide what to do if not-null and not TRUE
 			if (log.IsTraceEnabled()) {
@@ -343,8 +345,8 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return null;
 	}
 
-	protected internal virtual SftpClient.Attributes ReadAttributes(int cmd, Buffer buffer, AtomicInteger nameIndex) {
-		SftpClient.Attributes attrs = new SftpClient.Attributes();
+	protected internal virtual ISftpClient.Attributes ReadAttributes(int cmd, Buffer buffer, AtomicInteger nameIndex) {
+		ISftpClient.Attributes attrs = new ISftpClient.Attributes();
 		int flags = buffer.GetInt();
 		int version = Version;
 		if (version == SftpConstants.SftpV3) {
@@ -438,11 +440,11 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return attrs;
 	}
 
-	protected internal virtual B WriteAttributes<B>(int cmd, B buffer, SftpClient.Attributes attributes) where B : Buffer {
+	protected internal virtual B WriteAttributes<B>(int cmd, B buffer, ISftpClient.Attributes attributes) where B : Buffer {
 		return SftpHelper.WriteAttributes<B>(buffer, attributes, Version);
 	}
 
-	public virtual SftpClient.CloseableHandle Open(string path, Collection<SftpClient.OpenMode> options) {
+	public virtual ISftpClient.CloseableHandle Open(string path, Collection<ISftpClient.OpenMode> options) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("open(" + path + ")[" + options + "] client is closed");
 		}
@@ -450,14 +452,14 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		 * Be consistent with FileChannel#open - if no mode specified then READ is assumed
 		 */
 		if (GenericUtils.IsEmpty(options)) {
-			options = EnumSet.Of<SftpClient.OpenMode>(SftpClient.OpenMode.Read);
+			options = EnumSet.Of<ISftpClient.OpenMode>(ISftpClient.OpenMode.Read);
 		}
 		Buffer buffer = new ByteArrayBuffer(path.Length + Long.SIZE, false);
 		buffer = PutReferencedName<Buffer>(SftpConstants.SshFxpOpen, buffer, path, 0);
 		int version = Version;
 		int mode = 0;
 		if (version < SftpConstants.SftpV5) {
-			foreach (SftpClient.OpenMode m in options) {
+			foreach (ISftpClient.OpenMode m in options) {
 				switch (m.Ordinal()) {
 				case 0 /* Read */:
 					mode |= SftpConstants.SshFxfRead;
@@ -485,27 +487,27 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 		else {
 			int access = 0;
-			if (options.Contains(SftpClient.OpenMode.Read)) {
+			if (options.Contains(ISftpClient.OpenMode.Read)) {
 				access |= SftpConstants.Ace4ReadData | SftpConstants.Ace4ReadAttributes;
 			}
-			if (options.Contains(SftpClient.OpenMode.Write)) {
+			if (options.Contains(ISftpClient.OpenMode.Write)) {
 				access |= SftpConstants.Ace4WriteData | SftpConstants.Ace4WriteAttributes;
 			}
-			if (options.Contains(SftpClient.OpenMode.Append)) {
+			if (options.Contains(ISftpClient.OpenMode.Append)) {
 				access |= SftpConstants.Ace4AppendData;
 				mode |= SftpConstants.SshFxfAppendData;
 			}
 			buffer.PutInt(access);
-			if (options.Contains(SftpClient.OpenMode.Create) && options.Contains(SftpClient.OpenMode.Exclusive)) {
+			if (options.Contains(ISftpClient.OpenMode.Create) && options.Contains(ISftpClient.OpenMode.Exclusive)) {
 				mode |= SftpConstants.SshFxfCreateNew;
 			}
-			else if (options.Contains(SftpClient.OpenMode.Create) && options.Contains(SftpClient.OpenMode.Truncate)) {
+			else if (options.Contains(ISftpClient.OpenMode.Create) && options.Contains(ISftpClient.OpenMode.Truncate)) {
 				mode |= SftpConstants.SshFxfCreateTruncate;
 			}
-			else if (options.Contains(SftpClient.OpenMode.Create)) {
+			else if (options.Contains(ISftpClient.OpenMode.Create)) {
 				mode |= SftpConstants.SshFxfOpenOrCreate;
 			}
-			else if (options.Contains(SftpClient.OpenMode.Truncate)) {
+			else if (options.Contains(ISftpClient.OpenMode.Truncate)) {
 				mode |= SftpConstants.SshFxfTruncateExisting;
 			}
 			else {
@@ -517,21 +519,21 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		if (log.IsDebugEnabled()) {
 			log.Debug("open({}): send SSH_FXP_OPEN {} mode={}", ClientChannel, path, Strings.Format("0x%04x", mode));
 		}
-		SftpClient.CloseableHandle handle = new DefaultCloseableHandle(this, path, CheckHandle(SftpConstants.SshFxpOpen, buffer));
+		ISftpClient.CloseableHandle handle = new DefaultCloseableHandle(this, path, CheckHandle(SftpConstants.SshFxpOpen, buffer));
 		if (log.IsTraceEnabled()) {
 			log.Trace("open({})[{}] options={}: {}", ClientChannel, path, options, handle);
 		}
 		return handle;
 	}
 
-	public virtual void Close(SftpClient.Handle handle) {
+	public virtual void Close(ISftpClient.Handle handle) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("close(" + handle + ") client is closed");
 		}
 		if (log.IsTraceEnabled()) {
 			log.Trace("close({}) {}", ClientChannel, handle);
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + Long.SIZE, false);
 		buffer.PutBytes(id);
 		if (log.IsDebugEnabled()) {
@@ -552,7 +554,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(SftpConstants.SshFxpRemove, buffer);
 	}
 
-	public virtual void Rename(string oldPath, string newPath, Collection<SftpClient.CopyMode> options) {
+	public virtual void Rename(string oldPath, string newPath, Collection<ISftpClient.CopyMode> options) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("rename(" + oldPath + " => " + newPath + ")[" + options + "] client is closed");
 		}
@@ -567,7 +569,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		if (version >= SftpConstants.SftpV5) {
 			int opts = 0;
 			if (numOptions > 0) {
-				foreach (SftpClient.CopyMode opt in options) {
+				foreach (ISftpClient.CopyMode opt in options) {
 					switch (opt.Ordinal()) {
 					case 0 /* Atomic */:
 						opts |= SftpConstants.SshFxpRenameAtomic;
@@ -589,11 +591,11 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(SftpConstants.SshFxpRename, buffer);
 	}
 
-	public virtual int Read(SftpClient.Handle handle, long fileOffset, byte[] dst, int dstOffset, int len, AtomicReference<bool?> eofSignalled) {
+	public virtual int Read(ISftpClient.Handle handle, long fileOffset, byte[] dst, int dstOffset, int len, AtomicReference<bool?> eofSignalled) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("read(" + handle + "/" + fileOffset + ")[" + dstOffset + "/" + len + "] client is closed");
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + Long.SIZE, false);
 		buffer.PutBytes(id);
 		buffer.PutLong(fileOffset);
@@ -699,7 +701,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 	}
 
-	public virtual void Write(SftpClient.Handle handle, long fileOffset, byte[] src, int srcOffset, int len) {
+	public virtual void Write(ISftpClient.Handle handle, long fileOffset, byte[] src, int srcOffset, int len) {
 		// do some bounds checking first
 		if ((fileOffset < 0L) || (srcOffset < 0) || (len < 0)) {
 			throw new System.ArgumentException("write(" + handle + ") please ensure all parameters " + " are non-negative values: file-offset=" + fileOffset + ", src-offset=" + srcOffset + ", len=" + len);
@@ -711,10 +713,10 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 			throw new System.IO.IOException("write(" + handle + "/" + fileOffset + ")[" + srcOffset + "/" + len + "] client is closed");
 		}
 		bool traceEnabled = log.IsTraceEnabled();
-		global::SshdSharp.Common.Channel.Channel clientChannel = ClientChannel;
+		IChannel clientChannel = ClientChannel;
 		int chunkSize = SftpModuleProperties.WriteChunkSize.GetRequired(clientChannel).Value;
 		ValidateUtils.CheckState(chunkSize > ByteArrayBuffer.DefaultSize, "Write chunk size too small: %d", chunkSize);
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		// NOTE: we don't want to filter out zero-length write requests
 		int remLen = len;
 		do {
@@ -762,7 +764,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(SftpConstants.SshFxpRmdir, buffer);
 	}
 
-	public virtual SftpClient.CloseableHandle OpenDir(string path) {
+	public virtual ISftpClient.CloseableHandle OpenDir(string path) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("openDir(" + path + ") client is closed");
 		}
@@ -771,14 +773,14 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		if (log.IsDebugEnabled()) {
 			log.Debug("openDir({}): send SSH_FXP_OPENDIR {}", ClientChannel, path);
 		}
-		SftpClient.CloseableHandle handle = new DefaultCloseableHandle(this, path, CheckHandle(SftpConstants.SshFxpOpendir, buffer));
+		ISftpClient.CloseableHandle handle = new DefaultCloseableHandle(this, path, CheckHandle(SftpConstants.SshFxpOpendir, buffer));
 		if (log.IsTraceEnabled()) {
 			log.Trace("openDir({})[{}]: {}", ClientChannel, path, handle);
 		}
 		return handle;
 	}
 
-	public virtual List<SftpClient.DirEntry> ReadDir(SftpClient.Handle handle, AtomicReference<bool?> eolIndicator) {
+	public virtual List<ISftpClient.DirEntry> ReadDir(ISftpClient.Handle handle, AtomicReference<bool?> eolIndicator) {
 		if (eolIndicator != null) {
 			eolIndicator.Set(null);
 			// assume unknown information
@@ -786,7 +788,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		if (!IsOpen()) {
 			throw new System.IO.IOException("readDir(" + handle + ") client is closed");
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + Byte.SIZE, false);
 		buffer.PutBytes(id);
 		if (log.IsDebugEnabled()) {
@@ -795,7 +797,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return CheckDirResponse(Rpc(SftpConstants.SshFxpReaddir, buffer), eolIndicator);
 	}
 
-	protected internal virtual List<SftpClient.DirEntry> CheckDirResponse(SftpResponse response, AtomicReference<bool?> eolIndicator) {
+	protected internal virtual List<ISftpClient.DirEntry> CheckDirResponse(SftpResponse response, AtomicReference<bool?> eolIndicator) {
 		if (eolIndicator != null) {
 			eolIndicator.Set(null);
 			// assume unknown
@@ -803,7 +805,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		bool traceEnabled = log.IsTraceEnabled();
 		switch (response.Type) {
 		case SftpConstants.SshFxpName:
-			global::SshdSharp.Client.Channel.ClientChannel channel = ClientChannel;
+			IClientChannel channel = ClientChannel;
 			Buffer buffer = response.Buffer;
 			int cmd = response.Cmd;
 			int count = buffer.GetInt();
@@ -817,7 +819,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 			if (debugEnabled) {
 				log.Debug("checkDirResponse({})[id={}] reading {} entries", channel, response.Id, count);
 			}
-			List<SftpClient.DirEntry> entries = new ArrayList<SftpClient.DirEntry>(count);
+			List<ISftpClient.DirEntry> entries = new ArrayList<ISftpClient.DirEntry>(count);
 			AtomicInteger nameIndex = new AtomicInteger(0);
 			for (int index = 1; index <= count; index++) {
 				string name = GetReferencedName(cmd, buffer, nameIndex.GetAndIncrement());
@@ -825,11 +827,11 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 				if (version == SftpConstants.SftpV3) {
 					longName = GetReferencedName(cmd, buffer, nameIndex.GetAndIncrement());
 				}
-				SftpClient.Attributes attrs = SftpHelper.Complete(ReadAttributes(cmd, buffer, nameIndex), longName);
+				ISftpClient.Attributes attrs = SftpHelper.Complete(ReadAttributes(cmd, buffer, nameIndex), longName);
 				if (traceEnabled) {
 					log.Trace("checkDirResponse({})[id={}][{}/{}] ({})[{}]: {}", channel, response.Id, index, count, name, longName, attrs);
 				}
-				entries.Add(new SftpClient.DirEntry(name, longName, attrs));
+				entries.Add(new ISftpClient.DirEntry(name, longName, attrs));
 			}
 			bool? indicator = SftpHelper.GetEndOfListIndicatorValue(buffer, version);
 			if (eolIndicator != null) {
@@ -853,12 +855,12 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 	}
 
-	protected internal virtual List<SftpClient.DirEntry> HandleUnknownDirListingPacket(SftpResponse response) {
+	protected internal virtual List<ISftpClient.DirEntry> HandleUnknownDirListingPacket(SftpResponse response) {
 		System.IO.IOException err = HandleUnexpectedPacket(SftpConstants.SshFxpName, response);
 		if (err != null) {
 			throw err;
 		}
-		return Collections.EmptyList<SftpClient.DirEntry>();
+		return Collections.EmptyList<ISftpClient.DirEntry>();
 	}
 
 	/// <param name="expected">The expected packet type</param>
@@ -884,7 +886,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return CheckOneName(SftpConstants.SshFxpRealpath, buffer);
 	}
 
-	public virtual SftpClient.Attributes Stat(string path) {
+	public virtual ISftpClient.Attributes Stat(string path) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("stat(" + path + ") client is closed");
 		}
@@ -900,7 +902,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return CheckAttributes(SftpConstants.SshFxpStat, buffer);
 	}
 
-	public virtual SftpClient.Attributes Lstat(string path) {
+	public virtual ISftpClient.Attributes Lstat(string path) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("lstat(" + path + ") client is closed");
 		}
@@ -916,11 +918,11 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return CheckAttributes(SftpConstants.SshFxpLstat, buffer);
 	}
 
-	public virtual SftpClient.Attributes Stat(SftpClient.Handle handle) {
+	public virtual ISftpClient.Attributes Stat(ISftpClient.Handle handle) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("stat(" + handle + ") client is closed");
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + Byte.SIZE, false);
 		buffer.PutBytes(id);
 		int version = Version;
@@ -933,7 +935,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return CheckAttributes(SftpConstants.SshFxpFstat, buffer);
 	}
 
-	public virtual void SetStat(string path, SftpClient.Attributes attributes) {
+	public virtual void SetStat(string path, ISftpClient.Attributes attributes) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("setStat(" + path + ")[" + attributes + "] client is closed");
 		}
@@ -949,14 +951,14 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(SftpConstants.SshFxpSetstat, buffer);
 	}
 
-	public virtual void SetStat(SftpClient.Handle handle, SftpClient.Attributes attributes) {
+	public virtual void SetStat(ISftpClient.Handle handle, ISftpClient.Attributes attributes) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("setStat(" + handle + ")[" + attributes + "] client is closed");
 		}
 		if (log.IsDebugEnabled()) {
 			log.Debug("setStat({})[{}]: {}", ClientChannel, handle, attributes);
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + (2 * Long.SIZE), false);
 		buffer.PutBytes(id);
 		buffer = WriteAttributes<Buffer>(SftpConstants.SshFxpFsetstat, buffer, attributes);
@@ -1003,7 +1005,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(cmd, buffer);
 	}
 
-	public virtual void Lock(SftpClient.Handle handle, long offset, long length, int mask) {
+	public virtual void Lock(ISftpClient.Handle handle, long offset, long length, int mask) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("lock(" + handle + ")[offset=" + offset + ", length=" + length + ", mask=0x" + Integer.ToHexString(mask) + "] client is closed");
 		}
@@ -1011,7 +1013,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		if (version < SftpConstants.SftpV6) {
 			throw new System.NotSupportedException("File locks are not supported in sftp v" + version + ", need SFTPv6");
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + Long.SIZE, false);
 		buffer.PutBytes(id);
 		buffer.PutLong(offset);
@@ -1023,7 +1025,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(SftpConstants.SshFxpBlock, buffer);
 	}
 
-	public virtual void Unlock(SftpClient.Handle handle, long offset, long length) {
+	public virtual void Unlock(ISftpClient.Handle handle, long offset, long length) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("unlock" + handle + ")[offset=" + offset + ", length=" + length + "] client is closed");
 		}
@@ -1031,7 +1033,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		if (version < SftpConstants.SftpV6) {
 			throw new System.NotSupportedException("File locks are not supported in sftp v" + version + ", need SFTPv6");
 		}
-		byte[] id = Objects.RequireNonNull<SftpClient.Handle>(handle, "No handle").Identifier;
+		byte[] id = Objects.RequireNonNull<ISftpClient.Handle>(handle, "No handle").Identifier;
 		Buffer buffer = new ByteArrayBuffer(id.Length + Long.SIZE, false);
 		buffer.PutBytes(id);
 		buffer.PutLong(offset);
@@ -1042,26 +1044,26 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		CheckCommandStatus(SftpConstants.SshFxpUnblock, buffer);
 	}
 
-	public virtual Iterable<SftpClient.DirEntry> ReadDir(string path) {
+	public virtual Iterable<ISftpClient.DirEntry> ReadDir(string path) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("readDir(" + path + ") client is closed");
 		}
 		return new SftpIterableDirEntry(this, path);
 	}
 
-	public virtual Iterable<SftpClient.DirEntry> ListDir(SftpClient.Handle handle) {
+	public virtual Iterable<ISftpClient.DirEntry> ListDir(ISftpClient.Handle handle) {
 		if (!IsOpen()) {
 			throw new System.IO.IOException("listDir(" + handle + ") client is closed");
 		}
 		return new StfpIterableDirHandle(this, handle);
 	}
 
-	public virtual InputStream Read(string path, int bufferSize, Collection<SftpClient.OpenMode> mode) {
+	public virtual InputStream Read(string path, int bufferSize, Collection<ISftpClient.OpenMode> mode) {
 		if (bufferSize <= 0) {
 			bufferSize = ReadBufferSize;
 		}
-		if (bufferSize < SftpClient.MinReadBufferSize) {
-			throw new System.ArgumentException("Insufficient read buffer size: " + bufferSize + ", min.=" + SftpClient.MinReadBufferSize);
+		if (bufferSize < ISftpClient.MinReadBufferSize) {
+			throw new System.ArgumentException("Insufficient read buffer size: " + bufferSize + ", min.=" + ISftpClient.MinReadBufferSize);
 		}
 		if (!IsOpen()) {
 			throw new System.IO.IOException("write(" + path + ")[" + mode + "] size=" + bufferSize + ": client is closed");
@@ -1069,19 +1071,19 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return new SftpInputStreamAsync(this, bufferSize, path, mode);
 	}
 
-	public virtual SftpOutputStreamAsync Write(string path, int bufferSize, Collection<SftpClient.OpenMode> mode) {
-		if (bufferSize != 0 && bufferSize < SftpClient.MinWriteBufferSize) {
-			throw new System.ArgumentException("Insufficient write buffer size: " + bufferSize + ", min.=" + SftpClient.MinWriteBufferSize);
+	public virtual SftpOutputStreamAsync Write(string path, int bufferSize, Collection<ISftpClient.OpenMode> mode) {
+		if (bufferSize != 0 && bufferSize < ISftpClient.MinWriteBufferSize) {
+			throw new System.ArgumentException("Insufficient write buffer size: " + bufferSize + ", min.=" + ISftpClient.MinWriteBufferSize);
 		}
 		if (!IsOpen()) {
 			throw new System.IO.IOException("write(" + path + ")[" + mode + "] size=" + bufferSize + ": client is closed");
 		}
-		if (Version <= SftpConstants.SftpV3 && mode.Contains(SftpClient.OpenMode.Append)) {
+		if (Version <= SftpConstants.SftpV3 && mode.Contains(ISftpClient.OpenMode.Append)) {
 			// Some buggy SFTP v3 servers cannot properly handle append mode and always write at the offset
 			// passed in SSH_FXF_WRITE commands. (In append mode, a correct server should ignore that offset.)
 			//
 			// As a work-around, get the file size and use it as a base offset for the stream.
-			SftpClient.Attributes attrs = SafeStat(path);
+			ISftpClient.Attributes attrs = SafeStat(path);
 			long fileSize = attrs == null ? 0 : attrs.GetSize();
 			SftpOutputStreamAsync stream = new SftpOutputStreamAsync(this, bufferSize, path, mode);
 			if (fileSize > 0) {
@@ -1092,7 +1094,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		return new SftpOutputStreamAsync(this, bufferSize, path, mode);
 	}
 
-	private SftpClient.Attributes SafeStat(string path) {
+	private ISftpClient.Attributes SafeStat(string path) {
 		try {
 			return Stat(path);
 		}
@@ -1104,7 +1106,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 		}
 	}
 
-	public virtual void Put(InputStream stream, int bufferSize, string path, Collection<SftpClient.OpenMode> modes) {
+	public virtual void Put(InputStream stream, int bufferSize, string path, Collection<ISftpClient.OpenMode> modes) {
 		using (SftpOutputStreamAsync @out = Write(path, bufferSize, modes))
 		{
 			@out.TransferFrom(stream);
@@ -1138,7 +1140,7 @@ public abstract class AbstractSftpClient : AbstractSubsystemClient, FullAccessSf
 
 	public abstract SftpMessage Write(int a0, Buffer a1);
 
-	OutputStream SftpClient.Write(string a0, int a1, Collection<SftpClient.OpenMode> a2) {
+	OutputStream ISftpClient.Write(string a0, int a1, Collection<ISftpClient.OpenMode> a2) {
 		return Write(a0, a1, a2);
 	}
 }

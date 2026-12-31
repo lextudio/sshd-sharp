@@ -20,29 +20,29 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using FactoryManager = SshdSharp.Common.FactoryManager;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
 
-public abstract class AbstractIoServiceFactoryFactory : AbstractLoggingBean, IoServiceFactoryFactory {
-	private global::SshdSharp.Common.Factory<CloseableExecutorService> executorServiceFactory;
+public abstract class AbstractIoServiceFactoryFactory : AbstractLoggingBean, IIoServiceFactoryFactory {
+	private global::SshdSharp.Common.IFactory<ICloseableExecutorService> executorServiceFactory;
 
 	/// <param name="factory">
-	/// The <see cref="CloseableExecutorService"/> factory to use for spawning threads. If <c>null</c> then an
+	/// The <see cref="ICloseableExecutorService"/> factory to use for spawning threads. If <c>null</c> then an
 	///                internal service will be allocated.
 	/// </param>
-	protected internal AbstractIoServiceFactoryFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> factory) {
+	protected internal AbstractIoServiceFactoryFactory(global::SshdSharp.Common.IFactory<ICloseableExecutorService> factory) {
 		executorServiceFactory = factory;
 	}
 
-	public virtual global::SshdSharp.Common.Factory<CloseableExecutorService> ExecutorServiceFactory => executorServiceFactory;
+	public virtual global::SshdSharp.Common.IFactory<ICloseableExecutorService> ExecutorServiceFactory => executorServiceFactory;
 
-	public virtual void SetExecutorServiceFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> factory) {
+	public virtual void SetExecutorServiceFactory(global::SshdSharp.Common.IFactory<ICloseableExecutorService> factory) {
 		executorServiceFactory = factory;
 	}
 
-	protected internal virtual CloseableExecutorService NewExecutor() {
+	protected internal virtual ICloseableExecutorService NewExecutor() {
 		return executorServiceFactory != null ? executorServiceFactory.Create() : null;
 	}
 
-	public abstract IoServiceFactory Create(FactoryManager a0);
+	public abstract IIoServiceFactory Create(IFactoryManager a0);
 }

@@ -19,22 +19,23 @@
 namespace SshdSharp.Common.Config.Keys.Loader;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public interface KeyPairResourceParser : KeyPairResourceLoader {
-	internal sealed class KeyPairResourceParser_1 : KeyPairResourceParser {
+[Sharpen.JavaName("KeyPairResourceParser")]
+public interface IKeyPairResourceParser : IKeyPairResourceLoader {
+	internal sealed class KeyPairResourceParser_1 : IKeyPairResourceParser {
 		internal KeyPairResourceParser_1() {
 		}
 
-		public Collection<KeyPair> LoadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, List<string> lines) {
+		public Collection<KeyPair> LoadKeyPairs(ISessionContext session, INamedResource resourceKey, IFilePasswordProvider passwordProvider, List<string> lines) {
 			return Collections.EmptyList<KeyPair>();
 		}
 
-		public bool CanExtractKeyPairs(NamedResource resourceKey, List<string> lines) {
+		public bool CanExtractKeyPairs(INamedResource resourceKey, List<string> lines) {
 			return false;
 		}
 
@@ -47,7 +48,7 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 	/// An empty parser that never fails, but always report that it cannot extract key pairs and returns empty list if
 	/// asked to load
 	/// </summary>
-	public static readonly KeyPairResourceParser EMPTY = new KeyPairResourceParser_1();
+	public static readonly IKeyPairResourceParser EMPTY = new KeyPairResourceParser_1();
 
 	/// <param name="resourceKey">A hint as to the origin of the text lines</param>
 	/// <param name="lines">The resource lines</param>
@@ -57,7 +58,7 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 	/// Throws <c>GeneralSecurityException</c> If failed to extract information regarding the possibility to extract the key
 	///                                  pairs
 	/// </remarks>
-	bool CanExtractKeyPairs(NamedResource resourceKey, List<string> lines);
+	bool CanExtractKeyPairs(INamedResource resourceKey, List<string> lines);
 
 	/// <summary>Converts the lines assumed to contain BASE-64 encoded data into the actual content bytes.</summary>
 	/// <param name="lines">
@@ -65,9 +66,9 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 	///               takes place.
 	/// </param>
 	/// <returns>The decoded data bytes</returns>
-	/// <seealso cref="KeyPairResourceParser.JoinDataLines"/>
+	/// <seealso cref="IKeyPairResourceParser.JoinDataLines"/>
 	public static byte[] ExtractDataBytes(Collection<string> lines) {
-		string data = KeyPairResourceParser.JoinDataLines(lines);
+		string data = IKeyPairResourceParser.JoinDataLines(lines);
 		Base64.Decoder decoder = Base64.GetDecoder();
 		return decoder.Decode(data);
 	}
@@ -80,11 +81,11 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 	}
 
 	public static bool ContainsMarkerLine(List<string> lines, string marker) {
-		return KeyPairResourceParser.ContainsMarkerLine(lines, Collections.SingletonList<string>(ValidateUtils.CheckNotNullAndNotEmpty(marker, "No marker")));
+		return IKeyPairResourceParser.ContainsMarkerLine(lines, Collections.SingletonList<string>(ValidateUtils.CheckNotNullAndNotEmpty(marker, "No marker")));
 	}
 
 	public static bool ContainsMarkerLine(List<string> lines, List<string> markers) {
-		return KeyPairResourceParser.FindMarkerLine(lines, markers) != null;
+		return IKeyPairResourceParser.FindMarkerLine(lines, markers) != null;
 	}
 
 	/// <summary>Attempts to locate a line that contains one of the markers</summary>
@@ -94,9 +95,9 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 	/// A <c>SimpleImmutableEntry</c> whose key is the first line index that matched and value
 	///                 the matched marker index - <c>null</c> if no match found
 	/// </returns>
-	/// <seealso cref="KeyPairResourceParser.FindMarkerLine"/>
+	/// <seealso cref="IKeyPairResourceParser.FindMarkerLine"/>
 	public static AbstractMap.SimpleImmutableEntry<int?, int?> FindMarkerLine(List<string> lines, List<string> markers) {
-		return KeyPairResourceParser.FindMarkerLine(lines, 0, markers);
+		return IKeyPairResourceParser.FindMarkerLine(lines, 0, markers);
 	}
 
 	/// <summary>Attempts to locate a line that contains one of the markers</summary>
@@ -123,18 +124,18 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 		return null;
 	}
 
-	public static KeyPairResourceParser Aggregate(params KeyPairResourceParser[] parsers) {
-		return KeyPairResourceParser.Aggregate(Arrays.AsList<KeyPairResourceParser>(ValidateUtils.CheckNotNullAndNotEmpty<KeyPairResourceParser>(parsers, "No parsers to aggregate")));
+	public static IKeyPairResourceParser Aggregate(params IKeyPairResourceParser[] parsers) {
+		return IKeyPairResourceParser.Aggregate(Arrays.AsList<IKeyPairResourceParser>(ValidateUtils.CheckNotNullAndNotEmpty<IKeyPairResourceParser>(parsers, "No parsers to aggregate")));
 	}
 
-	internal sealed class KeyPairResourceParser_2 : KeyPairResourceParser {
-		internal KeyPairResourceParser_2(Collection<KeyPairResourceParser> val_parsers) {
+	internal sealed class KeyPairResourceParser_2 : IKeyPairResourceParser {
+		internal KeyPairResourceParser_2(Collection<IKeyPairResourceParser> val_parsers) {
 			this.val_parsers = val_parsers;
 		}
 
-		public Collection<KeyPair> LoadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, List<string> lines) {
+		public Collection<KeyPair> LoadKeyPairs(ISessionContext session, INamedResource resourceKey, IFilePasswordProvider passwordProvider, List<string> lines) {
 			Collection<KeyPair> keyPairs = Collections.EmptyList<KeyPair>();
-			foreach (KeyPairResourceParser p in val_parsers) {
+			foreach (IKeyPairResourceParser p in val_parsers) {
 				if (!p.CanExtractKeyPairs(resourceKey, lines)) {
 					continue;
 				}
@@ -152,8 +153,8 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 			return keyPairs;
 		}
 
-		public bool CanExtractKeyPairs(NamedResource resourceKey, List<string> lines) {
-			foreach (KeyPairResourceParser p in val_parsers) {
+		public bool CanExtractKeyPairs(INamedResource resourceKey, List<string> lines) {
+			foreach (IKeyPairResourceParser p in val_parsers) {
 				if (p.CanExtractKeyPairs(resourceKey, lines)) {
 					return true;
 				}
@@ -162,14 +163,14 @@ public interface KeyPairResourceParser : KeyPairResourceLoader {
 		}
 
 		public override string ToString() {
-			return (typeof(KeyPairResourceParser)).GetSimpleName() + "[aggregate]";
+			return (typeof(IKeyPairResourceParser)).GetSimpleName() + "[aggregate]";
 		}
 
-		internal readonly Collection<KeyPairResourceParser> val_parsers;
+		internal readonly Collection<IKeyPairResourceParser> val_parsers;
 	}
 
-	public static KeyPairResourceParser Aggregate(Collection<KeyPairResourceParser> parsers) {
-		ValidateUtils.CheckNotNullAndNotEmpty<KeyPairResourceParser, Collection<KeyPairResourceParser>>(parsers, "No parsers to aggregate");
+	public static IKeyPairResourceParser Aggregate(Collection<IKeyPairResourceParser> parsers) {
+		ValidateUtils.CheckNotNullAndNotEmpty<IKeyPairResourceParser, Collection<IKeyPairResourceParser>>(parsers, "No parsers to aggregate");
 		return new KeyPairResourceParser_2(parsers);
 	}
 }

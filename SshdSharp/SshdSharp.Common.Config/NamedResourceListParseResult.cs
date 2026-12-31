@@ -20,19 +20,19 @@ namespace SshdSharp.Common.Config;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
-/// <typeparam name="R">Type of result <see cref="NamedResource"/></typeparam>
-public abstract class NamedResourceListParseResult<R> : ListParseResult<R> where R : NamedResource {
+/// <typeparam name="R">Type of result <see cref="INamedResource"/></typeparam>
+public abstract class NamedResourceListParseResult<R> : ListParseResult<R> where R : INamedResource {
 	protected internal NamedResourceListParseResult(List<R> parsed, List<string> unsupported) : base(parsed, unsupported) {
 	}
 
 	/// <summary>
-	/// The <c>List</c> of successfully parsed <see cref="NamedResource"/> instances in the same order as they
+	/// The <c>List</c> of successfully parsed <see cref="INamedResource"/> instances in the same order as they
 	///         were encountered during parsing
 	/// </summary>
 	/// <value>
-	/// The <c>List</c> of successfully parsed <see cref="NamedResource"/> instances in the same order as they
+	/// The <c>List</c> of successfully parsed <see cref="INamedResource"/> instances in the same order as they
 	///         were encountered during parsing
 	/// </value>
 	public List<R> ParsedResources => ParsedValues;
@@ -42,6 +42,6 @@ public abstract class NamedResourceListParseResult<R> : ListParseResult<R> where
 	public virtual List<string> UnsupportedResources => UnsupportedValues;
 
 	public override string ToString() {
-		return "parsed=" + NamedResource.GetNames<R>(ParsedResources) + ";unknown=" + GenericUtils.Join<string>(UnsupportedResources, ',');
+		return "parsed=" + INamedResource.GetNames<R>(ParsedResources) + ";unknown=" + GenericUtils.Join<string>(UnsupportedResources, ',');
 	}
 }

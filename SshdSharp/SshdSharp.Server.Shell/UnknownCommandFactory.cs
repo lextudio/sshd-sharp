@@ -20,10 +20,10 @@ namespace SshdSharp.Server.Shell;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
-using CommandFactory = SshdSharp.Server.Command.CommandFactory;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using ICommandFactory = SshdSharp.Server.Command.ICommandFactory;
 
-public class UnknownCommandFactory : CommandFactory {
+public class UnknownCommandFactory : ICommandFactory {
 	[Sharpen.JavaName("FACTORY_NAME")] public const string FactoryName = "unknown";
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly UnknownCommandFactory Instance = new UnknownCommandFactory();
@@ -35,7 +35,7 @@ public class UnknownCommandFactory : CommandFactory {
 		return FactoryName;
 	}
 
-	public virtual Command CreateCommand(ChannelSession channel, string command) {
+	public virtual ICommand CreateCommand(ChannelSession channel, string command) {
 		return new UnknownCommand(command);
 	}
 }

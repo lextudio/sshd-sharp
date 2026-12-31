@@ -20,7 +20,7 @@ namespace SshdSharp.Client.Auth.Password;
 
 using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Client.Auth.AbstractUserAuthFactory;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 public class UserAuthPasswordFactory : AbstractUserAuthFactory {
 	public const string NAME = "password";
@@ -30,7 +30,7 @@ public class UserAuthPasswordFactory : AbstractUserAuthFactory {
 	public UserAuthPasswordFactory() : base(NAME) {
 	}
 
-	public override UserAuthPassword CreateUserAuth(ClientSession session) {
+	public override UserAuthPassword CreateUserAuth(IClientSession session) {
 		return new UserAuthPassword();
 	}
 }

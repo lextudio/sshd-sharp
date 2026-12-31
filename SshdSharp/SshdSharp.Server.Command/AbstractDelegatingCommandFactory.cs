@@ -23,15 +23,15 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/// <summary>A <see cref="CommandFactory"/> wrapper that delegates calls to a proxy</summary>
-public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, CommandFactory {
+/// <summary>A <see cref="ICommandFactory"/> wrapper that delegates calls to a proxy</summary>
+public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, ICommandFactory {
 	private readonly string name;
 
 	/*
 	 * NOTE: we expose setters since there is no problem to change these settings between successive invocations of the
 	 * 'createCommand' method
 	 */
-	private CommandFactory @delegate;
+	private ICommandFactory @delegate;
 
 	protected internal AbstractDelegatingCommandFactory(string name) {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No delegating command factory name provided");
@@ -41,7 +41,7 @@ public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, Co
 		return name;
 	}
 
-	public virtual CommandFactory DelegateCommandFactory {
+	public virtual ICommandFactory DelegateCommandFactory {
 		get {
 			return @delegate;
 		}
@@ -50,11 +50,11 @@ public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, Co
 		}
 	}
 
-	public virtual Command CreateCommand(ChannelSession channel, string command) {
+	public virtual ICommand CreateCommand(ChannelSession channel, string command) {
 		if (IsSupportedCommand(channel, command)) {
 			return ExecuteSupportedCommand(channel, command);
 		}
-		CommandFactory factory = DelegateCommandFactory;
+		ICommandFactory factory = DelegateCommandFactory;
 		if (factory != null) {
 			return factory.CreateCommand(channel, command);
 		}
@@ -69,9 +69,9 @@ public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, Co
 	/// </returns>
 	public abstract bool IsSupportedCommand(ChannelSession channel, string command);
 
-	protected internal abstract Command ExecuteSupportedCommand(ChannelSession channel, string command);
+	protected internal abstract ICommand ExecuteSupportedCommand(ChannelSession channel, string command);
 
-	protected internal virtual Command CreateUnsupportedCommand(ChannelSession channel, string command) {
+	protected internal virtual ICommand CreateUnsupportedCommand(ChannelSession channel, string command) {
 		throw new System.ArgumentException("Unknown command to execute: " + command);
 	}
 }

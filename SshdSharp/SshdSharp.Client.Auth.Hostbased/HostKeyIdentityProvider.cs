@@ -20,11 +20,12 @@ namespace SshdSharp.Client.Auth.Hostbased;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface HostKeyIdentityProvider {
+[Sharpen.JavaName("HostKeyIdentityProvider")]
+public interface IHostKeyIdentityProvider {
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <returns>
@@ -33,23 +34,23 @@ public interface HostKeyIdentityProvider {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to load the keys</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to parse the keys</remarks>
-	Iterable<Map.Entry<KeyPair, List<X509Certificate>>> LoadHostKeys(SessionContext session);
+	Iterable<Map.Entry<KeyPair, List<X509Certificate>>> LoadHostKeys(ISessionContext session);
 
-	public static Iterator<Map.Entry<KeyPair, List<X509Certificate>>> IteratorOf(SessionContext session, HostKeyIdentityProvider provider) {
+	public static Iterator<Map.Entry<KeyPair, List<X509Certificate>>> IteratorOf(ISessionContext session, IHostKeyIdentityProvider provider) {
 		return GenericUtils.IteratorOf<Map.Entry<KeyPair, List<X509Certificate>>>((provider == null) ? null : provider.LoadHostKeys(session));
 	}
 
-	public static HostKeyIdentityProvider Wrap(params KeyPair[] pairs) {
-		return HostKeyIdentityProvider.Wrap(GenericUtils.AsList<KeyPair>(pairs));
+	public static IHostKeyIdentityProvider Wrap(params KeyPair[] pairs) {
+		return IHostKeyIdentityProvider.Wrap(GenericUtils.AsList<KeyPair>(pairs));
 	}
 
-	public static HostKeyIdentityProvider Wrap(Iterable<KeyPair> pairs) {
+	public static IHostKeyIdentityProvider Wrap(Iterable<KeyPair> pairs) {
 		return new HostKeyIdentityProviderLambda((session) => GenericUtils.WrapIterable<KeyPair, AbstractMap.SimpleImmutableEntry<KeyPair, List<X509Certificate>>>(pairs, new FunctionLambda<KeyPair, AbstractMap.SimpleImmutableEntry<KeyPair, List<X509Certificate>>>((kp) => new AbstractMap.SimpleImmutableEntry<KeyPair, List<X509Certificate>>(kp, Collections.EmptyList<X509Certificate>()))));
 	}
 }
 
-public sealed class HostKeyIdentityProviderLambda(System.Func<SessionContext, Iterable<Map.Entry<KeyPair, List<X509Certificate>>>> body) : HostKeyIdentityProvider {
-	public Iterable<Map.Entry<KeyPair, List<X509Certificate>>> LoadHostKeys(SessionContext a0) {
+public sealed class HostKeyIdentityProviderLambda(System.Func<ISessionContext, Iterable<Map.Entry<KeyPair, List<X509Certificate>>>> body) : IHostKeyIdentityProvider {
+	public Iterable<Map.Entry<KeyPair, List<X509Certificate>>> LoadHostKeys(ISessionContext a0) {
 		return body(a0);
 	}
 }

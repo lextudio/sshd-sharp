@@ -19,18 +19,19 @@
 namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class DefaultCloseableHandle : global::SshdSharp.Sftp.Client.SftpClient.CloseableHandle {
+public class DefaultCloseableHandle : ISftpClient.CloseableHandle {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 
-	private readonly global::SshdSharp.Sftp.Client.SftpClient client;
+	private readonly ISftpClient client;
 
-	public DefaultCloseableHandle(global::SshdSharp.Sftp.Client.SftpClient client, string path, byte[] id) : base(path, id) {
-		this.client = ValidateUtils.CheckNotNull<global::SshdSharp.Sftp.Client.SftpClient>(client, "No client for path=%s", path);
+	public DefaultCloseableHandle(ISftpClient client, string path, byte[] id) : base(path, id) {
+		this.client = ValidateUtils.CheckNotNull<ISftpClient>(client, "No client for path=%s", path);
 	}
 
-	public global::SshdSharp.Sftp.Client.SftpClient SftpClient => client;
+	public ISftpClient SftpClient => client;
 
 	public override bool IsOpen() {
 		return open.Get();

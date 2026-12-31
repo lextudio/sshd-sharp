@@ -21,6 +21,7 @@ namespace SshdSharp.Client.Config.Keys;
 using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
-public interface ClientIdentityLoaderManager : ClientIdentityLoaderHolder {
-	void SetClientIdentityLoader(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader);
+[Sharpen.JavaName("ClientIdentityLoaderManager")]
+public interface IClientIdentityLoaderManager : IClientIdentityLoaderHolder {
+	void SetClientIdentityLoader(IClientIdentityLoader loader);
 }

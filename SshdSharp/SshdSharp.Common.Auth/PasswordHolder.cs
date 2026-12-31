@@ -20,10 +20,11 @@ namespace SshdSharp.Common.Auth;
 
 using Sharpen;
 
-public interface PasswordHolder {
+[Sharpen.JavaName("PasswordHolder")]
+public interface IPasswordHolder {
 	string Password { get; }
 }
 
-public sealed class PasswordHolderLambda(System.Func<string> body) : PasswordHolder {
+public sealed class PasswordHolderLambda(System.Func<string> body) : IPasswordHolder {
 	public string Password => body();
 }

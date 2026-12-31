@@ -19,9 +19,10 @@
 namespace SshdSharp.Sftp.Client.Extensions.Openssh;
 
 using Sharpen;
-using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
+using ISftpClientExtension = SshdSharp.Sftp.Client.Extensions.ISftpClientExtension;
 
 /// <summary>Implements the &quot;posix-rename@openssh.com&quot; extension</summary>
-public interface OpenSSHPosixRenameExtension : SftpClientExtension {
+[Sharpen.JavaName("OpenSSHPosixRenameExtension")]
+public interface IOpenSSHPosixRenameExtension : ISftpClientExtension {
 	void PosixRename(string oldPath, string newPath);
 }

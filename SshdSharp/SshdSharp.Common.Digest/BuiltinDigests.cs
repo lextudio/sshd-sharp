@@ -20,10 +20,10 @@ namespace SshdSharp.Common.Digest;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 
 /// <summary>Provides easy access to the currently implemented digests</summary>
-public class BuiltinDigests : Sharpen.Enum, DigestFactory {
+public class BuiltinDigests : Sharpen.Enum, IDigestFactory {
 	public static readonly BuiltinDigests md5 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Md5, "MD5", 16).Init("md5", 0);
 
 	public static readonly BuiltinDigests sha1 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Sha1, "SHA-1", 20).Init("sha1", 1);
@@ -78,7 +78,7 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 		return Name;
 	}
 
-	public Digest Create() {
+	public IDigest Create() {
 		return new BaseDigest(Algorithm, BlockSize);
 	}
 
@@ -102,14 +102,14 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 	}
 
 	/// <param name="factory">
-	/// The <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the cipher - ignored if <c>null</c>
+	/// The <see cref="global::SshdSharp.Common.INamedFactory{T}"/> for the cipher - ignored if <c>null</c>
 	/// </param>
 	/// <returns>
 	/// The matching <see cref="BuiltinDigests"/> whose factory name matches
 	///                 (case insensitive) the digest factory name
 	/// </returns>
 	/// <seealso cref="BuiltinDigests.FromFactoryName"/>
-	public static BuiltinDigests FromFactory<T0_>(global::SshdSharp.Common.NamedFactory<T0_> factory) where T0_ : class, Digest {
+	public static BuiltinDigests FromFactory<T0_>(global::SshdSharp.Common.INamedFactory<T0_> factory) where T0_ : class, IDigest {
 		if (factory == null) {
 			return null;
 		}
@@ -124,15 +124,15 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 	///              insensitive) the provided name - <c>null</c> if no match
 	/// </returns>
 	public static BuiltinDigests FromFactoryName(string name) {
-		return NamedResource.FindByName<BuiltinDigests>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<BuiltinDigests>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	/// <param name="d">The <see cref="Digest"/> instance - ignored if <c>null</c></param>
+	/// <param name="d">The <see cref="IDigest"/> instance - ignored if <c>null</c></param>
 	/// <returns>
 	/// The matching <see cref="BuiltinDigests"/> whose algorithm matches (case
 	///           insensitive) the digets's algorithm - <c>null</c> if no match
 	/// </returns>
-	public static BuiltinDigests FromDigest(Digest d) {
+	public static BuiltinDigests FromDigest(IDigest d) {
 		return FromAlgorithm((d == null) ? null : d.Algorithm);
 	}
 

@@ -22,9 +22,9 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/// <summary>A default implementation of <see cref="SshFuture{T}"/>.</summary>
+/// <summary>A default implementation of <see cref="ISshFuture{T}"/>.</summary>
 /// <typeparam name="T">Type of future</typeparam>
-public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
+public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : ISshFuture<T> {
 	/// <summary>A lock used by the wait() method</summary>
 	internal readonly object @lock;
 
@@ -71,7 +71,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 								return exc;
 							}), "Interrupted after %d msec.", curTime - startTime);
 							if (result == null && Arrays.AsList<CancelOption>(options).Contains(CancelOption.CancelOnInterrupt)) {
-								CancelFuture future = CreateCancellation();
+								ICancelFuture future = CreateCancellation();
 								if (future != null) {
 									CancellationException cancellation = new CancellationException("Canceled on interrupt");
 									cancellation.InitCause(interrupted);
@@ -103,9 +103,9 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 		}
 	}
 
-	internal CancelFuture CancelOnTimeout(long timeoutMillis, params CancelOption[] options) {
+	internal ICancelFuture CancelOnTimeout(long timeoutMillis, params CancelOption[] options) {
 		if (Arrays.AsList<CancelOption>(options).Contains(CancelOption.CancelOnTimeout)) {
-			CancelFuture future = CreateCancellation();
+			ICancelFuture future = CreateCancellation();
 			if (future != null) {
 				TimeoutException cause = new TimeoutException("Timed out after " + timeoutMillis + "msec");
 				CancellationException cancellation = new CancellationException(cause.Message);
@@ -170,8 +170,8 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 		}
 	}
 
-	public override T AddListener(SshFutureListener<T> listener) {
-		Objects.RequireNonNull<SshFutureListener<T>>(listener, "Missing listener argument");
+	public override T AddListener(ISshFutureListener<T> listener) {
+		Objects.RequireNonNull<ISshFutureListener<T>>(listener, "Missing listener argument");
 		bool notifyNow = false;
 		lock (@lock) {
 			// if already have a result don't register the listener and invoke it directly
@@ -201,8 +201,8 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 		return AsT();
 	}
 
-	public override T RemoveListener(SshFutureListener<T> listener) {
-		Objects.RequireNonNull<SshFutureListener<T>>(listener, "No listener provided");
+	public override T RemoveListener(ISshFutureListener<T> listener) {
+		Objects.RequireNonNull<ISshFutureListener<T>>(listener, "No listener provided");
 		lock (@lock) {
 			if (result != null) {
 				return AsT();
@@ -242,7 +242,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 			else {
 				int l = ((object[])listeners).Length;
 				for (int i = 0; i < l; i++) {
-					SshFutureListener<T> listener = AsListener(((object[])listeners)[i]);
+					ISshFutureListener<T> listener = AsListener(((object[])listeners)[i]);
 					if (listener != null) {
 						NotifyListener(listener);
 					}
@@ -251,13 +251,13 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 		}
 	}
 
-	/// <summary>Creates a <see cref="CancelFuture"/> if this future can be canceled.</summary>
+	/// <summary>Creates a <see cref="ICancelFuture"/> if this future can be canceled.</summary>
 	/// <returns>
-	/// A <see cref="CancelFuture"/> that can be used to wait for the cancellation to have been effected, or
+	/// A <see cref="ICancelFuture"/> that can be used to wait for the cancellation to have been effected, or
 	///         <c>null</c> if the future cannot be canceled.
 	/// </returns>
 	/// <remarks>This doesn't cancel this future yet.</remarks>
-	protected internal virtual CancelFuture CreateCancellation() {
+	protected internal virtual ICancelFuture CreateCancellation() {
 		return null;
 	}
 

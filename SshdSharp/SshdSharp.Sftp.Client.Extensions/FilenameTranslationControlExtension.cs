@@ -21,6 +21,7 @@ namespace SshdSharp.Sftp.Client.Extensions;
 using Sharpen;
 
 /// <summary>Implements &quot;filename-translation-control&quot; extension</summary>
-public interface FilenameTranslationControlExtension : SftpClientExtension {
+[Sharpen.JavaName("FilenameTranslationControlExtension")]
+public interface IFilenameTranslationControlExtension : ISftpClientExtension {
 	void SetFilenameTranslationControl(bool doTranslate);
 }

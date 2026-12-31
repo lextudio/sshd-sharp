@@ -134,7 +134,7 @@ public sealed class GenericUtils {
 	}
 
 	public static int SafeCompare(string s1, string s2, bool caseSensitive) {
-		if (global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<string>(s1, s2)) {
+		if (global::SshdSharp.Common.Util.Functors.IUnaryEquator.IsSameReference<string>(s1, s2)) {
 			return 0;
 		}
 		else if (s1 == null) {
@@ -429,11 +429,11 @@ public sealed class GenericUtils {
 	}
 
 	public static int FindFirstDifferentValueIndex<T>(List<T> c1, List<T> c2) {
-		return FindFirstDifferentValueIndex<T>(c1, c2, global::SshdSharp.Common.Util.Functors.UnaryEquator.DefaultEquality<T>());
+		return FindFirstDifferentValueIndex<T>(c1, c2, global::SshdSharp.Common.Util.Functors.IUnaryEquator.DefaultEquality<T>());
 	}
 
-	public static int FindFirstDifferentValueIndex<T>(List<T> c1, List<T> c2, global::SshdSharp.Common.Util.Functors.UnaryEquator<T> equator) {
-		Objects.RequireNonNull<global::SshdSharp.Common.Util.Functors.UnaryEquator<T>>(equator, "No equator provided");
+	public static int FindFirstDifferentValueIndex<T>(List<T> c1, List<T> c2, global::SshdSharp.Common.Util.Functors.IUnaryEquator<T> equator) {
+		Objects.RequireNonNull<global::SshdSharp.Common.Util.Functors.IUnaryEquator<T>>(equator, "No equator provided");
 		int l1 = Size(c1);
 		int l2 = Size(c2);
 		for (int index = 0, count = JavaMath.Min(l1, l2); index < count; index++) {
@@ -456,19 +456,19 @@ public sealed class GenericUtils {
 	}
 
 	public static int FindFirstDifferentValueIndex<T>(Iterable<T> c1, Iterable<T> c2) {
-		return FindFirstDifferentValueIndex<T>(c1, c2, global::SshdSharp.Common.Util.Functors.UnaryEquator.DefaultEquality<T>());
+		return FindFirstDifferentValueIndex<T>(c1, c2, global::SshdSharp.Common.Util.Functors.IUnaryEquator.DefaultEquality<T>());
 	}
 
-	public static int FindFirstDifferentValueIndex<T>(Iterable<T> c1, Iterable<T> c2, global::SshdSharp.Common.Util.Functors.UnaryEquator<T> equator) {
+	public static int FindFirstDifferentValueIndex<T>(Iterable<T> c1, Iterable<T> c2, global::SshdSharp.Common.Util.Functors.IUnaryEquator<T> equator) {
 		return FindFirstDifferentValueIndex<T>(IteratorOf<T>(c1), IteratorOf<T>(c2), equator);
 	}
 
 	public static int FindFirstDifferentValueIndex<T>(Iterator<T> i1, Iterator<T> i2) {
-		return FindFirstDifferentValueIndex<T>(i1, i2, global::SshdSharp.Common.Util.Functors.UnaryEquator.DefaultEquality<T>());
+		return FindFirstDifferentValueIndex<T>(i1, i2, global::SshdSharp.Common.Util.Functors.IUnaryEquator.DefaultEquality<T>());
 	}
 
-	public static int FindFirstDifferentValueIndex<T>(Iterator<T> i1, Iterator<T> i2, global::SshdSharp.Common.Util.Functors.UnaryEquator<T> equator) {
-		Objects.RequireNonNull<global::SshdSharp.Common.Util.Functors.UnaryEquator<T>>(equator, "No equator provided");
+	public static int FindFirstDifferentValueIndex<T>(Iterator<T> i1, Iterator<T> i2, global::SshdSharp.Common.Util.Functors.IUnaryEquator<T> equator) {
+		Objects.RequireNonNull<global::SshdSharp.Common.Util.Functors.IUnaryEquator<T>>(equator, "No equator provided");
 		i1 = IteratorOf<T>(i1);
 		i2 = IteratorOf<T>(i2);
 		for (int index = 0; ; index++) {

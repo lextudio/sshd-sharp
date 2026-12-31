@@ -23,12 +23,12 @@ using ASN1Object = SshdSharp.Common.Util.Io.Der.ASN1Object;
 using ASN1Type = SshdSharp.Common.Util.Io.Der.ASN1Type;
 using AbstractPEMResourceKeyPairParser = SshdSharp.Common.Config.Keys.Loader.Pem.AbstractPEMResourceKeyPairParser;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using NoCloseInputStream = SshdSharp.Common.Util.Io.Input.NoCloseInputStream;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairParser {
 	// From an early draft of RFC 8410 (https://datatracker.ietf.org/doc/html/draft-ietf-curdle-pkix-eddsa-00).
@@ -53,7 +53,7 @@ public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairPars
 	public GenericEd25519PEMResourceKeyParser() : base(SecurityUtils.Eddsa, Ed25519Oid, BEGINNERS, ENDERS) {
 	}
 
-	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
+	public override Collection<KeyPair> ExtractKeyPairs(ISessionContext session, INamedResource resourceKey, string beginMarker, string endMarker, IFilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
 		KeyPair kp = ParseEd25519KeyPair(stream, false);
 		return Collections.SingletonList<KeyPair>(kp);
 	}
@@ -118,6 +118,6 @@ public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairPars
 	}
 
 	public static KeyPair DecodeEd25519KeyPair(byte[] keyData) {
-		return EdDSASupport.DecodeEd25519KeyPair(keyData);
+		return IEdDSASupport.DecodeEd25519KeyPair(keyData);
 	}
 }

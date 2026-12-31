@@ -20,13 +20,14 @@ namespace SshdSharp.Server.Command;
 
 using Sharpen;
 
-public interface CommandDirectErrorStreamAware {
+[Sharpen.JavaName("CommandDirectErrorStreamAware")]
+public interface ICommandDirectErrorStreamAware {
 	/// <summary>Set the error stream that can be used by the shell to write its errors.</summary>
 	/// <param name="err">The <c>OutputStream</c> used by the shell to write its errors</param>
 	void SetErrorStream(OutputStream err);
 }
 
-public sealed class CommandDirectErrorStreamAwareLambda(System.Action<OutputStream> body) : CommandDirectErrorStreamAware {
+public sealed class CommandDirectErrorStreamAwareLambda(System.Action<OutputStream> body) : ICommandDirectErrorStreamAware {
 	public void SetErrorStream(OutputStream a0) {
 		body(a0);
 	}

@@ -19,7 +19,7 @@
 namespace SshdSharp.Common.Kex;
 
 using Sharpen;
-using Digest = SshdSharp.Common.Digest.Digest;
+using IDigest = SshdSharp.Common.Digest.IDigest;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 /// <summary>Diffie-Hellman key generator.</summary>
@@ -33,12 +33,12 @@ public class DHG : AbstractDH {
 	private BigInteger f;
 
 	// your public key
-	private global::SshdSharp.Common.Factory<Digest> factory;
+	private global::SshdSharp.Common.IFactory<IDigest> factory;
 
-	public DHG(global::SshdSharp.Common.Factory<Digest> digestFactory) : this(digestFactory, null, null) {
+	public DHG(global::SshdSharp.Common.IFactory<IDigest> digestFactory) : this(digestFactory, null, null) {
 	}
 
-	public DHG(global::SshdSharp.Common.Factory<Digest> digestFactory, BigInteger pValue, BigInteger gValue) {
+	public DHG(global::SshdSharp.Common.IFactory<IDigest> digestFactory, BigInteger pValue, BigInteger gValue) {
 		myKeyAgree = SecurityUtils.GetKeyAgreement(KexType);
 		factory = digestFactory;
 		p = pValue;
@@ -101,7 +101,7 @@ public class DHG : AbstractDH {
 		this.f = Objects.RequireNonNull<BigInteger>(f, "No 'f' value specified");
 	}
 
-	public override Digest Hash => factory.Create();
+	public override IDigest Hash => factory.Create();
 
 	public override string ToString() {
 		return base.ToString() + "[p=" + p + ", g=" + g + ", f=" + f + ", digest=" + factory + "]";

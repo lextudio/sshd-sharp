@@ -21,11 +21,11 @@ namespace SshdSharp.Server.Auth.Pubkey;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 
 /// <summary>Checks against a <c>Collection</c> of <c>PublicKey</c>s</summary>
-public class KeySetPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
+public class KeySetPublickeyAuthenticator : AbstractLoggingBean, IPublickeyAuthenticator {
 	private readonly Collection<PublicKey> keySet;
 
 	private readonly object id;
@@ -41,11 +41,11 @@ public class KeySetPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthen
 
 	public Collection<PublicKey> KeySet => keySet;
 
-	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
+	public virtual bool Authenticate(string username, PublicKey key, IServerSession session) {
 		return Authenticate(username, key, session, KeySet);
 	}
 
-	public virtual bool Authenticate<T0_>(string username, PublicKey key, ServerSession session, Collection<T0_> keys) where T0_ : class, PublicKey {
+	public virtual bool Authenticate<T0_>(string username, PublicKey key, IServerSession session, Collection<T0_> keys) where T0_ : class, PublicKey {
 		if (GenericUtils.IsEmpty(keys)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("authenticate({})[{}] no keys", username, session);

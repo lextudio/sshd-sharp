@@ -22,6 +22,7 @@ using Sharpen;
 using AbstractUserAuth = SshdSharp.Server.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -39,9 +40,9 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	}
 
 	public override bool? DoAuth(Buffer buffer, bool init) {
-		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+		IServerSession session = ServerSession;
 		string username = Username;
-		KeyboardInteractiveAuthenticator auth = session.KeyboardInteractiveAuthenticator;
+		IKeyboardInteractiveAuthenticator auth = session.KeyboardInteractiveAuthenticator;
 		if (init) {
 			return DoInitialAuth(session, username, auth, buffer);
 		}
@@ -50,7 +51,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 	}
 
-	protected internal virtual bool? DoInitialAuth(global::SshdSharp.Server.Session.ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
+	protected internal virtual bool? DoInitialAuth(IServerSession session, string username, IKeyboardInteractiveAuthenticator auth, Buffer buffer) {
 		string lang = buffer.GetString();
 		string subMethods = buffer.GetString();
 		bool debugEnabled = log.IsDebugEnabled();
@@ -85,7 +86,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return null;
 	}
 
-	protected internal virtual bool? DoValidateAuthResponse(global::SshdSharp.Server.Session.ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
+	protected internal virtual bool? DoValidateAuthResponse(IServerSession session, string username, IKeyboardInteractiveAuthenticator auth, Buffer buffer) {
 		int cmd = buffer.GetUByte();
 		if (cmd != (sbyte)SshConstants.SshMsgUserauthInfoResponse) {
 			throw new SshException("Received unexpected message: " + SshConstants.GetCommandMessageName(cmd));

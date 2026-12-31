@@ -21,9 +21,11 @@ namespace SshdSharp.Common.Kex;
 using Sharpen;
 
 /// <summary>General interface for key encapsulation methods (KEM).</summary>
-public interface KeyEncapsulationMethod {
+[Sharpen.JavaName("KeyEncapsulationMethod")]
+public interface IKeyEncapsulationMethod {
 	/// <summary>Client-side KEM operations.</summary>
-	public interface Client {
+	[Sharpen.JavaName("Client")]
+	public interface IClient {
 		/// <summary>Initializes the KEM and generates a new key pair.</summary>
 		void Init();
 
@@ -44,7 +46,8 @@ public interface KeyEncapsulationMethod {
 	}
 
 	/// <summary>Server-side KEM operations.</summary>
-	public interface Server {
+	[Sharpen.JavaName("Server")]
+	public interface IServer {
 		/// <summary>Retrieves the required length of the KEM public key, in bytes.</summary>
 		/// <value>the length of the key</value>
 		int PublicKeyLength { get; }
@@ -70,7 +73,7 @@ public interface KeyEncapsulationMethod {
 		byte[] Encapsulation { get; }
 	}
 
-	KeyEncapsulationMethod.Client GetClient();
+	IKeyEncapsulationMethod.IClient GetClient();
 
-	KeyEncapsulationMethod.Server GetServer();
+	IKeyEncapsulationMethod.IServer GetServer();
 }

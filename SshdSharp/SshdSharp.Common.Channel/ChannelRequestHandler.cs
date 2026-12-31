@@ -22,13 +22,14 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public interface ChannelRequestHandler : RequestHandler<Channel> {
+[Sharpen.JavaName("ChannelRequestHandler")]
+public interface IChannelRequestHandler : IRequestHandler<IChannel> {
 	// required because of generics issues
-	[Sharpen.JavaName("CHANN2HNDLR")] public static readonly Function<ChannelRequestHandler, RequestHandler<Channel>> Chann2hndlr = GenericUtils.Downcast<RequestHandler<Channel>, ChannelRequestHandler>();
+	[Sharpen.JavaName("CHANN2HNDLR")] public static readonly Function<IChannelRequestHandler, IRequestHandler<IChannel>> Chann2hndlr = GenericUtils.Downcast<IRequestHandler<IChannel>, IChannelRequestHandler>();
 }
 
-public sealed class ChannelRequestHandlerLambda(System.Func<Channel, string, bool, Buffer, RequestHandler.Result> body) : ChannelRequestHandler {
-	public RequestHandler.Result Process(Channel a0, string a1, bool a2, Buffer a3) {
+public sealed class ChannelRequestHandlerLambda(System.Func<IChannel, string, bool, Buffer, IRequestHandler.Result> body) : IChannelRequestHandler {
+	public IRequestHandler.Result Process(IChannel a0, string a1, bool a2, Buffer a3) {
 		return body(a0, a1, a2, a3);
 	}
 }

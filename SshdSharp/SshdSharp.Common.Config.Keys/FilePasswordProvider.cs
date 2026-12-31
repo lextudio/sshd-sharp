@@ -20,10 +20,11 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
-public interface FilePasswordProvider {
+[Sharpen.JavaName("FilePasswordProvider")]
+public interface IFilePasswordProvider {
 	public class ResourceDecodeResult : Sharpen.Enum {
 		/// <summary>Re-throw the decoding exception</summary>
 		[Sharpen.JavaName("TERMINATE")] public static readonly ResourceDecodeResult Terminate = (ResourceDecodeResult)new ResourceDecodeResult().Init("TERMINATE", 0);
@@ -44,14 +45,14 @@ public interface FilePasswordProvider {
 			return (ResourceDecodeResult)Sharpen.Enum.ValueOf(typeof(ResourceDecodeResult), name);
 		}
 
-		public static readonly Set<FilePasswordProvider.ResourceDecodeResult> VALUES = Collections.UnmodifiableSet<FilePasswordProvider.ResourceDecodeResult>(EnumSet.AllOf<FilePasswordProvider.ResourceDecodeResult>(typeof(FilePasswordProvider.ResourceDecodeResult)));
+		public static readonly Set<IFilePasswordProvider.ResourceDecodeResult> VALUES = Collections.UnmodifiableSet<IFilePasswordProvider.ResourceDecodeResult>(EnumSet.AllOf<IFilePasswordProvider.ResourceDecodeResult>(typeof(IFilePasswordProvider.ResourceDecodeResult)));
 	}
 
 	/// <summary>An &quot;empty&quot; provider that returns <c>null</c> - i.e., unprotected key file</summary>
-	[Sharpen.JavaName("EMPTY")] public static readonly FilePasswordProvider Empty = new FilePasswordProviderLambda((session, resourceKey, retryIndex) => null);
+	[Sharpen.JavaName("EMPTY")] public static readonly IFilePasswordProvider Empty = new FilePasswordProviderLambda((session, resourceKey, retryIndex) => null);
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c> if not
 	///                     invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="resourceKey">The resource key representing the private file</param>
@@ -61,8 +62,8 @@ public interface FilePasswordProvider {
 	/// </param>
 	/// <returns>The password - if <c>null</c>/empty then no password is required</returns>
 	/// <exception cref="System.IO.IOException">if cannot resolve password</exception>
-	/// <seealso cref="FilePasswordProvider.HandleDecodeAttemptResult"/>
-	string GetPassword(SessionContext session, NamedResource resourceKey, int retryIndex);
+	/// <seealso cref="IFilePasswordProvider.HandleDecodeAttemptResult"/>
+	string GetPassword(ISessionContext session, INamedResource resourceKey, int retryIndex);
 
 	/// <summary>
 	/// Invoked to inform the password provide about the decoding result. Note: any exception thrown from this
@@ -70,7 +71,7 @@ public interface FilePasswordProvider {
 	/// reported)
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="resourceKey">The resource key representing the private file</param>
@@ -84,41 +85,42 @@ public interface FilePasswordProvider {
 	/// <returns>
 	/// How to proceed in case of error - ignored if invoked in order to report
 	///                                  success. Note: <c>null</c> is same as
-	///                                  <see cref="FilePasswordProvider.ResourceDecodeResult.Terminate"/>.
+	///                                  <see cref="IFilePasswordProvider.ResourceDecodeResult.Terminate"/>.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If cannot resolve a new password</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If not attempting to resolve a new password</remarks>
-	FilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(SessionContext session, NamedResource resourceKey, int retryIndex, string password, System.Exception err) {
-		return FilePasswordProvider.ResourceDecodeResult.Terminate;
+	IFilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(ISessionContext session, INamedResource resourceKey, int retryIndex, string password, System.Exception err) {
+		return IFilePasswordProvider.ResourceDecodeResult.Terminate;
 	}
 
 	/// <summary>Something that can produce a result given a password.</summary>
 	/// <typeparam name="T">type of the result</typeparam>
-	public interface Decoder<out T> {
+	[Sharpen.JavaName("Decoder")]
+	public interface IDecoder<out T> {
 		T Decode(string password);
 	}
 
-	public sealed class DecoderLambda<T>(System.Func<string, T> body) : Decoder<T> {
+	public sealed class DecoderLambda<T>(System.Func<string, T> body) : IDecoder<T> {
 		public T Decode(string a0) {
 			return body(a0);
 		}
 	}
 
 	/// <summary>
-	/// Obtains the password through <see cref="FilePasswordProvider.GetPassword"/>, invokes the
-	/// <see cref="FilePasswordProvider.Decoder{T}"/> and then
-	/// <see cref="FilePasswordProvider.HandleDecodeAttemptResult"/> and then returns the
-	/// decoded result. If the decoder fails and the <see cref="FilePasswordProvider.ResourceDecodeResult"/> is <see cref="FilePasswordProvider.ResourceDecodeResult.Retry"/>,
+	/// Obtains the password through <see cref="IFilePasswordProvider.GetPassword"/>, invokes the
+	/// <see cref="IFilePasswordProvider.IDecoder{T}"/> and then
+	/// <see cref="IFilePasswordProvider.HandleDecodeAttemptResult"/> and then returns the
+	/// decoded result. If the decoder fails and the <see cref="IFilePasswordProvider.ResourceDecodeResult"/> is <see cref="IFilePasswordProvider.ResourceDecodeResult.Retry"/>,
 	/// the whole process is re-tried.
 	/// </summary>
 	/// <typeparam name="T">Result type of the decoder</typeparam>
-	/// <param name="session"><see cref="SessionContext"/>, may be <c>null</c></param>
-	/// <param name="resourceKey"><see cref="NamedResource"/> used for error reporting</param>
-	/// <param name="decoder"><see cref="FilePasswordProvider.Decoder{T}"/> to produce the result given a password</param>
+	/// <param name="session"><see cref="ISessionContext"/>, may be <c>null</c></param>
+	/// <param name="resourceKey"><see cref="INamedResource"/> used for error reporting</param>
+	/// <param name="decoder"><see cref="IFilePasswordProvider.IDecoder{T}"/> to produce the result given a password</param>
 	/// <returns>the decoder's result, or <c>null</c> if none</returns>
 	/// <exception cref="System.IO.IOException">if an I/O problem occurs</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> if the decoder throws it</remarks>
-	T Decode<T>(SessionContext session, NamedResource resourceKey, FilePasswordProvider.Decoder<T> decoder) {
+	T Decode<T>(ISessionContext session, INamedResource resourceKey, IFilePasswordProvider.IDecoder<T> decoder) {
 		for (int retryCount = 0; ; retryCount++) {
 			string pwd = GetPassword(session, resourceKey, retryCount);
 			if (GenericUtils.IsEmpty(Strings.Chars(pwd))) {
@@ -130,7 +132,7 @@ public interface FilePasswordProvider {
 				return result;
 			}
 			catch (System.IO.IOException e) {
-				FilePasswordProvider.ResourceDecodeResult result = HandleDecodeAttemptResult(session, resourceKey, retryCount, pwd, e);
+				IFilePasswordProvider.ResourceDecodeResult result = HandleDecodeAttemptResult(session, resourceKey, retryCount, pwd, e);
 				if (result == null) {
 					throw e;
 				}
@@ -146,7 +148,7 @@ public interface FilePasswordProvider {
 				}
 			}
 			catch (GeneralSecurityException e) {
-				FilePasswordProvider.ResourceDecodeResult result = HandleDecodeAttemptResult(session, resourceKey, retryCount, pwd, e);
+				IFilePasswordProvider.ResourceDecodeResult result = HandleDecodeAttemptResult(session, resourceKey, retryCount, pwd, e);
 				if (result == null) {
 					throw e;
 				}
@@ -162,7 +164,7 @@ public interface FilePasswordProvider {
 				}
 			}
 			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-				FilePasswordProvider.ResourceDecodeResult result = HandleDecodeAttemptResult(session, resourceKey, retryCount, pwd, e);
+				IFilePasswordProvider.ResourceDecodeResult result = HandleDecodeAttemptResult(session, resourceKey, retryCount, pwd, e);
 				if (result == null) {
 					throw e;
 				}
@@ -180,13 +182,13 @@ public interface FilePasswordProvider {
 		}
 	}
 
-	public static FilePasswordProvider Of(string password) {
+	public static IFilePasswordProvider Of(string password) {
 		return new FilePasswordProviderLambda((session, resource, index) => password);
 	}
 }
 
-public sealed class FilePasswordProviderLambda(System.Func<SessionContext, NamedResource, int, string> body) : FilePasswordProvider {
-	public string GetPassword(SessionContext a0, NamedResource a1, int a2) {
+public sealed class FilePasswordProviderLambda(System.Func<ISessionContext, INamedResource, int, string> body) : IFilePasswordProvider {
+	public string GetPassword(ISessionContext a0, INamedResource a1, int a2) {
 		return body(a0, a1, a2);
 	}
 }

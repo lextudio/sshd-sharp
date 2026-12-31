@@ -22,12 +22,12 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 public abstract class AbstractCheckFileExtension : AbstractSftpClientExtension {
-	protected internal AbstractCheckFileExtension(string name, SftpClient client, RawSftpClient raw, Collection<string> extras) : base(name, client, raw, extras) {
+	protected internal AbstractCheckFileExtension(string name, ISftpClient client, IRawSftpClient raw, Collection<string> extras) : base(name, client, raw, extras) {
 	}
 
 	protected internal virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> DoGetHash(object target, Collection<string> algorithms, long offset, long length, int blockSize) {

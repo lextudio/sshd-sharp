@@ -46,7 +46,7 @@ public sealed class PropertyResolverUtils {
 		return NoneValue.EqualsIgnoreCase(v);
 	}
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> instance - ignored if <c>null</c></param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> instance - ignored if <c>null</c></param>
 	/// <param name="name">The property name</param>
 	/// <param name="defaultValue">
 	/// The default value to return if the specified property does not exist in the
@@ -55,7 +55,7 @@ public sealed class PropertyResolverUtils {
 	/// <returns>The resolved property</returns>
 	/// <seealso cref="PropertyResolverUtils.ToLong"/>
 	/// <remarks>Throws <c>NumberFormatException</c> if malformed value</remarks>
-	public static long GetLongProperty(PropertyResolver resolver, string name, long defaultValue) {
+	public static long GetLongProperty(IPropertyResolver resolver, string name, long defaultValue) {
 		return ToLong(ResolvePropertyValue(resolver, name), defaultValue);
 	}
 
@@ -89,12 +89,12 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> instance - ignored if <c>null</c></param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> instance - ignored if <c>null</c></param>
 	/// <param name="name">The property name</param>
 	/// <returns>The <c>Long</c> value or <c>null</c> if property not found</returns>
 	/// <seealso cref="PropertyResolverUtils.ToLong"/>
 	/// <remarks>Throws <c>NumberFormatException</c> if malformed value</remarks>
-	public static long? GetLong(PropertyResolver resolver, string name) {
+	public static long? GetLong(IPropertyResolver resolver, string name) {
 		return ToLong(ResolvePropertyValue(resolver, name));
 	}
 
@@ -186,7 +186,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static object UpdateProperty(PropertyResolver resolver, string name, long value) {
+	public static object UpdateProperty(IPropertyResolver resolver, string name, long value) {
 		return UpdateProperty(resolver.Properties, name, value);
 	}
 
@@ -194,7 +194,7 @@ public sealed class PropertyResolverUtils {
 		return UpdateProperty(props, name, Long.ValueOf(value));
 	}
 
-	public static int GetIntProperty(PropertyResolver resolver, string name, int defaultValue) {
+	public static int GetIntProperty(IPropertyResolver resolver, string name, int defaultValue) {
 		return ToInteger(ResolvePropertyValue(resolver, name), defaultValue);
 	}
 
@@ -215,7 +215,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static int? GetInteger(PropertyResolver resolver, string name) {
+	public static int? GetInteger(IPropertyResolver resolver, string name) {
 		return ToInteger(ResolvePropertyValue(resolver, name));
 	}
 
@@ -239,7 +239,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static object UpdateProperty(PropertyResolver resolver, string name, int value) {
+	public static object UpdateProperty(IPropertyResolver resolver, string name, int value) {
 		return UpdateProperty(resolver.Properties, name, value);
 	}
 
@@ -247,7 +247,7 @@ public sealed class PropertyResolverUtils {
 		return UpdateProperty(props, name, Integer.ValueOf(value));
 	}
 
-	public static bool GetBooleanProperty(PropertyResolver resolver, string name, bool defaultValue) {
+	public static bool GetBooleanProperty(IPropertyResolver resolver, string name, bool defaultValue) {
 		return ToBoolean(GetObject(resolver, name), defaultValue);
 	}
 
@@ -272,7 +272,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static bool? GetBoolean(PropertyResolver resolver, string name) {
+	public static bool? GetBoolean(IPropertyResolver resolver, string name) {
 		object propValue = ResolvePropertyValue(resolver, name);
 		return ToBoolean(propValue);
 	}
@@ -346,7 +346,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static object UpdateProperty(PropertyResolver resolver, string name, bool value) {
+	public static object UpdateProperty(IPropertyResolver resolver, string name, bool value) {
 		return UpdateProperty(resolver.Properties, name, value);
 	}
 
@@ -354,11 +354,11 @@ public sealed class PropertyResolverUtils {
 		return UpdateProperty(props, name, Boolean.ValueOf(value));
 	}
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to use - ignored if <c>null</c></param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to use - ignored if <c>null</c></param>
 	/// <param name="name">The property name</param>
 	/// <param name="defaultValue">The default value to return if property not set or empty</param>
 	/// <returns>The set value (if not <c>null</c>/empty) or default one</returns>
-	public static string GetStringProperty(PropertyResolver resolver, string name, string defaultValue) {
+	public static string GetStringProperty(IPropertyResolver resolver, string name, string defaultValue) {
 		string value = GetString(resolver, name);
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			return defaultValue;
@@ -378,7 +378,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static Charset GetCharset(PropertyResolver resolver, string name, Charset defaultValue) {
+	public static Charset GetCharset(IPropertyResolver resolver, string name, Charset defaultValue) {
 		object value = GetObject(resolver, name);
 		return (value == null) ? defaultValue : ToCharset(value);
 	}
@@ -403,7 +403,7 @@ public sealed class PropertyResolverUtils {
 		}
 	}
 
-	public static string GetString(PropertyResolver resolver, string name) {
+	public static string GetString(IPropertyResolver resolver, string name) {
 		object value = GetObject(resolver, name);
 		return Objects.ToString(value, null);
 	}
@@ -413,11 +413,11 @@ public sealed class PropertyResolverUtils {
 		return Objects.ToString(value, null);
 	}
 
-	public static object GetObject(PropertyResolver resolver, string name) {
+	public static object GetObject(IPropertyResolver resolver, string name) {
 		return ResolvePropertyValue(resolver, name);
 	}
 
-	public static object GetObject(PropertyResolver resolver, string name, object defaultValue) {
+	public static object GetObject(IPropertyResolver resolver, string name, object defaultValue) {
 		object value = ResolvePropertyValue(resolver, name);
 		return value != null ? value : defaultValue;
 	}
@@ -432,11 +432,11 @@ public sealed class PropertyResolverUtils {
 		return (props != null) ? props.Get(key) : null;
 	}
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> instance</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> instance</param>
 	/// <param name="name">The property name</param>
 	/// <param name="value">The new value - if <c>null</c> or an empty <c>CharSequence</c> the property is removed</param>
 	/// <returns>The previous value - <c>null</c> if none</returns>
-	public static object UpdateProperty(PropertyResolver resolver, string name, object value) {
+	public static object UpdateProperty(IPropertyResolver resolver, string name, object value) {
 		return UpdateProperty(resolver.Properties, name, value);
 	}
 
@@ -455,12 +455,12 @@ public sealed class PropertyResolverUtils {
 	/// reached top. If still no value found and the key starts with &quot;org.apache.sshd&quot; then the system
 	/// properties are also consulted
 	/// </summary>
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to start from - ignored if <c>null</c></param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to start from - ignored if <c>null</c></param>
 	/// <param name="name">The requested property name</param>
 	/// <returns>The found value or <c>null</c></returns>
-	public static object ResolvePropertyValue(PropertyResolver resolver, string name) {
+	public static object ResolvePropertyValue(IPropertyResolver resolver, string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
-		for (PropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
+		for (IPropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
 			Map<string, object> props = r.Properties;
 			object value = GetObject(props, key);
 			if (value != null) {
@@ -474,12 +474,12 @@ public sealed class PropertyResolverUtils {
 	/// Unwinds the resolvers hierarchy until found one with a non-<c>null</c> value for the requested property or
 	/// reached top.
 	/// </summary>
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to start from - ignored if <c>null</c></param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to start from - ignored if <c>null</c></param>
 	/// <param name="name">The requested property name</param>
 	/// <returns>The found properties <c>Map</c> or <c>null</c></returns>
-	public static Map<string, object> ResolvePropertiesSource(PropertyResolver resolver, string name) {
+	public static Map<string, object> ResolvePropertiesSource(IPropertyResolver resolver, string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
-		for (PropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
+		for (IPropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
 			Map<string, object> props = r.Properties;
 			object value = GetObject(props, key);
 			if (value != null) {
@@ -489,9 +489,9 @@ public sealed class PropertyResolverUtils {
 		return null;
 	}
 
-	public static PropertyResolver ToPropertyResolver(Properties props) {
+	public static IPropertyResolver ToPropertyResolver(Properties props) {
 		if (MapEntryUtils.IsEmpty(props)) {
-			return PropertyResolver.Empty;
+			return IPropertyResolver.Empty;
 		}
 		Collection<string> names = props.StringPropertyNames();
 		Map<string, object> propsMap = new ConcurrentHashMap<string, object>(GenericUtils.Size(names));
@@ -506,21 +506,21 @@ public sealed class PropertyResolverUtils {
 	}
 
 	/// <summary>
-	/// Wraps a <c>Map</c> into a <see cref="PropertyResolver"/> so it can be used with these utilities
+	/// Wraps a <c>Map</c> into a <see cref="IPropertyResolver"/> so it can be used with these utilities
 	/// </summary>
 	/// <param name="props">The properties map - may be <c>null</c>/empty if no properties are updated</param>
 	/// <returns>The resolver wrapper</returns>
-	public static PropertyResolver ToPropertyResolver(Map<string, object> props) {
+	public static IPropertyResolver ToPropertyResolver(Map<string, object> props) {
 		return ToPropertyResolver(props, null);
 	}
 
-	internal sealed class PropertyResolver_1 : PropertyResolver {
-		internal PropertyResolver_1(PropertyResolver val_parent, Map<string, object> val_props) {
+	internal sealed class PropertyResolver_1 : IPropertyResolver {
+		internal PropertyResolver_1(IPropertyResolver val_parent, Map<string, object> val_props) {
 			this.val_parent = val_parent;
 			this.val_props = val_props;
 		}
 
-		public PropertyResolver ParentPropertyResolver => val_parent;
+		public IPropertyResolver ParentPropertyResolver => val_parent;
 
 		public Map<string, object> Properties => val_props;
 
@@ -528,12 +528,12 @@ public sealed class PropertyResolverUtils {
 			return Objects.ToString(val_props);
 		}
 
-		internal readonly PropertyResolver val_parent;
+		internal readonly IPropertyResolver val_parent;
 
 		internal readonly Map<string, object> val_props;
 	}
 
-	public static PropertyResolver ToPropertyResolver(Map<string, object> props, PropertyResolver parent) {
+	public static IPropertyResolver ToPropertyResolver(Map<string, object> props, IPropertyResolver parent) {
 		return new PropertyResolver_1(parent, props);
 	}
 }

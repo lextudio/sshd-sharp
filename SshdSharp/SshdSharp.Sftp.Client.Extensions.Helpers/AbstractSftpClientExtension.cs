@@ -23,10 +23,10 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
+using ISftpClientExtension = SshdSharp.Sftp.Client.Extensions.ISftpClientExtension;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
-using SftpClientExtension = SshdSharp.Sftp.Client.Extensions.SftpClientExtension;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SftpException = SshdSharp.Sftp.Common.SftpException;
 using SftpMessage = SshdSharp.Sftp.Client.SftpMessage;
@@ -35,31 +35,31 @@ using SftpStatus = SshdSharp.Sftp.Client.Impl.SftpStatus;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpClientExtension, RawSftpClient {
+public abstract class AbstractSftpClientExtension : AbstractLoggingBean, ISftpClientExtension, IRawSftpClient {
 	private readonly string name;
 
-	private readonly SftpClient client;
+	private readonly ISftpClient client;
 
-	private readonly RawSftpClient raw;
+	private readonly IRawSftpClient raw;
 
 	private readonly bool supported;
 
-	protected internal AbstractSftpClientExtension(string name, SftpClient client, RawSftpClient raw, Collection<string> extras) : this(name, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(name)) {
+	protected internal AbstractSftpClientExtension(string name, ISftpClient client, IRawSftpClient raw, Collection<string> extras) : this(name, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(name)) {
 	}
 
-	protected internal AbstractSftpClientExtension(string name, SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : this(name, client, raw, MapEntryUtils.IsNotEmpty(extensions) && extensions.ContainsKey(name)) {
+	protected internal AbstractSftpClientExtension(string name, ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : this(name, client, raw, MapEntryUtils.IsNotEmpty(extensions) && extensions.ContainsKey(name)) {
 	}
 
-	protected internal AbstractSftpClientExtension(string name, SftpClient client, RawSftpClient raw, bool supported) {
+	protected internal AbstractSftpClientExtension(string name, ISftpClient client, IRawSftpClient raw, bool supported) {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name");
-		this.client = Objects.RequireNonNull<SftpClient>(client, "No client instance");
-		this.raw = Objects.RequireNonNull<RawSftpClient>(raw, "No raw access");
+		this.client = Objects.RequireNonNull<ISftpClient>(client, "No client instance");
+		this.raw = Objects.RequireNonNull<IRawSftpClient>(raw, "No raw access");
 		this.supported = supported;
 	}
 
 	public string Name => name;
 
-	public SftpClient Client => client;
+	public ISftpClient Client => client;
 
 	protected internal virtual void SendAndCheckExtendedCommandStatus(Buffer buffer) {
 		int reqId = SendExtendedCommand(buffer);
@@ -103,7 +103,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 
 	/// <param name="buffer">The <see cref="Buffer"/></param>
 	/// <param name="target">
-	/// A target path <c>String</c> or <see cref="SftpClient.Handle"/> or <c>byte[]</c> to be
+	/// A target path <c>String</c> or <see cref="ISftpClient.Handle"/> or <c>byte[]</c> to be
 	///                                       encoded in the buffer
 	/// </param>
 	/// <returns>The updated buffer</returns>
@@ -115,8 +115,8 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		else if (target is byte[]) {
 			buffer.PutBytes((byte[])target);
 		}
-		else if (target is SftpClient.Handle) {
-			buffer.PutBytes(((SftpClient.Handle)target).Identifier);
+		else if (target is ISftpClient.Handle) {
+			buffer.PutBytes(((ISftpClient.Handle)target).Identifier);
 		}
 		else {
 			throw new System.NotSupportedException("Unknown target type: " + target);
@@ -125,7 +125,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 	}
 
 	/// <param name="target">
-	/// A target path <c>String</c> or <see cref="SftpClient.Handle"/> or <c>byte[]</c> to be encoded in the buffer
+	/// A target path <c>String</c> or <see cref="ISftpClient.Handle"/> or <c>byte[]</c> to be encoded in the buffer
 	/// </param>
 	/// <returns>A <see cref="Buffer"/> with the extension name set</returns>
 	/// <seealso cref="AbstractSftpClientExtension.GetCommandBuffer"/>
@@ -134,7 +134,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 	}
 
 	/// <param name="target">
-	/// A target path <c>String</c> or <see cref="SftpClient.Handle"/> or <c>byte[]</c> to be encoded in the buffer
+	/// A target path <c>String</c> or <see cref="ISftpClient.Handle"/> or <c>byte[]</c> to be encoded in the buffer
 	/// </param>
 	/// <param name="extraSize">Extra size - beyond the path/handle to be allocated</param>
 	/// <returns>A <see cref="Buffer"/> with the extension name set</returns>
@@ -146,8 +146,8 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		else if (target is byte[]) {
 			return GetCommandBuffer(Integer.BYTES + ((byte[])target).Length + extraSize);
 		}
-		else if (target is SftpClient.Handle) {
-			return GetCommandBuffer(Integer.BYTES + ((SftpClient.Handle)target).Length() + extraSize);
+		else if (target is ISftpClient.Handle) {
+			return GetCommandBuffer(Integer.BYTES + ((ISftpClient.Handle)target).Length() + extraSize);
 		}
 		else {
 			return GetCommandBuffer(extraSize);

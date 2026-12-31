@@ -22,45 +22,52 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ChannelListener = SshdSharp.Common.Channel.ChannelListener;
-using Cipher = SshdSharp.Common.Cipher.Cipher;
-using CipherFactory = SshdSharp.Common.Cipher.CipherFactory;
-using CipherInformation = SshdSharp.Common.Cipher.CipherInformation;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using Compression = SshdSharp.Common.Compression.Compression;
-using CompressionInformation = SshdSharp.Common.Compression.CompressionInformation;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultKeyExchangeFuture = SshdSharp.Common.Future.DefaultKeyExchangeFuture;
-using Digest = SshdSharp.Common.Digest.Digest;
 using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using GlobalRequestException = SshdSharp.Common.Global.GlobalRequestException;
 using GlobalRequestFuture = SshdSharp.Common.Future.GlobalRequestFuture;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IChannelListener = SshdSharp.Common.Channel.IChannelListener;
+using ICipher = SshdSharp.Common.Cipher.ICipher;
+using ICipherFactory = SshdSharp.Common.Cipher.ICipherFactory;
+using ICipherInformation = SshdSharp.Common.Cipher.ICipherInformation;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICompression = SshdSharp.Common.Compression.ICompression;
+using ICompressionInformation = SshdSharp.Common.Compression.ICompressionInformation;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IKexExtensionHandler = SshdSharp.Common.Kex.Extension.IKexExtensionHandler;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using IKeyExchangeFuture = SshdSharp.Common.Future.IKeyExchangeFuture;
+using IMac = SshdSharp.Common.Mac.IMac;
+using IMacInformation = SshdSharp.Common.Mac.IMacInformation;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IPortForwardingEventListener = SshdSharp.Common.Forward.IPortForwardingEventListener;
+using IRandom = SshdSharp.Common.Random.IRandom;
+using IReadable = SshdSharp.Common.Util.IReadable;
+using IReservedSessionMessagesHandler = SshdSharp.Common.Session.IReservedSessionMessagesHandler;
+using IService = SshdSharp.Common.IService;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionDisconnectHandler = SshdSharp.Common.Session.ISessionDisconnectHandler;
+using ISessionListener = SshdSharp.Common.Session.ISessionListener;
+using IWaitableFuture = SshdSharp.Common.Future.IWaitableFuture;
 using KexExtensions = SshdSharp.Common.Kex.Extension.KexExtensions;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
-using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
-using Mac = SshdSharp.Common.Mac.Mac;
-using MacInformation = SshdSharp.Common.Mac.MacInformation;
-using NamedResource = SshdSharp.Common.NamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using PortForwardingEventListener = SshdSharp.Common.Forward.PortForwardingEventListener;
-using Random = SshdSharp.Common.Random.Random;
-using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Service = SshdSharp.Common.Service;
-using Session = SshdSharp.Common.Session.Session;
-using SessionListener = SshdSharp.Common.Session.SessionListener;
 using SessionWorkBuffer = SshdSharp.Common.Session.SessionWorkBuffer;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
+using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
-using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 
 /// <summary>
 /// <para>
@@ -78,25 +85,25 @@ public abstract class AbstractSession : SessionHelper {
 	/// Name of the property where this session is stored in the attributes of the underlying MINA session. See
 	/// <see cref="AbstractSession.GetSession"/> and <see cref="AbstractSession.AttachSession"/>.
 	/// </summary>
-	public const string SESSION = "org.apache.sshd.session";
+	[Sharpen.JavaName("SESSION")] public const string Session = "org.apache.sshd.session";
 
 	/// <summary>The pseudo random generator</summary>
-	protected internal readonly Random random;
+	protected internal readonly IRandom random;
 
 	/// <summary>Session listeners container</summary>
-	protected internal readonly Collection<SessionListener> sessionListeners = new CopyOnWriteArraySet<SessionListener>();
+	protected internal readonly Collection<ISessionListener> sessionListeners = new CopyOnWriteArraySet<ISessionListener>();
 
-	protected internal readonly SessionListener sessionListenerProxy;
+	protected internal readonly ISessionListener sessionListenerProxy;
 
 	/// <summary>Channel events listener container</summary>
-	protected internal readonly Collection<ChannelListener> channelListeners = new CopyOnWriteArraySet<ChannelListener>();
+	protected internal readonly Collection<IChannelListener> channelListeners = new CopyOnWriteArraySet<IChannelListener>();
 
-	protected internal readonly ChannelListener channelListenerProxy;
+	protected internal readonly IChannelListener channelListenerProxy;
 
 	/// <summary>Port forwarding events listener container</summary>
-	protected internal readonly Collection<PortForwardingEventListener> tunnelListeners = new CopyOnWriteArraySet<PortForwardingEventListener>();
+	protected internal readonly Collection<IPortForwardingEventListener> tunnelListeners = new CopyOnWriteArraySet<IPortForwardingEventListener>();
 
-	protected internal readonly PortForwardingEventListener tunnelListenerProxy;
+	protected internal readonly IPortForwardingEventListener tunnelListenerProxy;
 
 	/*
 	 * Key exchange support
@@ -120,7 +127,7 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal Map<KexProposalOption, string> unmodNegotiationResult;
 
-	protected internal KeyExchange kex;
+	protected internal IKeyExchange kex;
 
 	protected internal bool? firstKexPacketFollows;
 
@@ -138,17 +145,17 @@ public abstract class AbstractSession : SessionHelper {
 	/*
 	 * SSH packets encoding / decoding support
 	 */
-	protected internal Cipher outCipher;
+	protected internal ICipher outCipher;
 
-	protected internal Cipher inCipher;
+	protected internal ICipher inCipher;
 
 	protected internal int outCipherSize = 8;
 
 	protected internal int inCipherSize = 8;
 
-	protected internal Mac outMac;
+	protected internal IMac outMac;
 
-	protected internal Mac inMac;
+	protected internal IMac inMac;
 
 	protected internal int outMacSize;
 
@@ -156,9 +163,9 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal byte[] inMacResult;
 
-	protected internal Compression outCompression;
+	protected internal ICompression outCompression;
 
-	protected internal Compression inCompression;
+	protected internal ICompression inCompression;
 
 	/// <summary>Input packet sequence number.</summary>
 	protected internal long seqi;
@@ -302,14 +309,14 @@ public abstract class AbstractSession : SessionHelper {
 	/// <param name="serverSession"><c>true</c> if this is a server session, <c>false</c> if client one</param>
 	/// <param name="factoryManager">the factory manager</param>
 	/// <param name="ioSession">the underlying I/O session</param>
-	protected internal AbstractSession(bool serverSession, global::SshdSharp.Common.FactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(serverSession, factoryManager, ioSession) {
+	protected internal AbstractSession(bool serverSession, IFactoryManager factoryManager, IIoSession ioSession) : base(serverSession, factoryManager, ioSession) {
 		Init_();
 		this.decoderBuffer = new SessionWorkBuffer(this);
 		kexHandler = Objects.RequireNonNull<KeyExchangeMessageHandler>(InitializeKeyExchangeMessageHandler(), "No KeyExchangeMessageHandler set on the session");
 		currentService = Objects.RequireNonNull<CurrentService>(InitializeCurrentService(), "No CurrentService set on the session");
 		AttachSession(ioSession, this);
-		global::SshdSharp.Common.Factory<Random> factory = ValidateUtils.CheckNotNull<global::SshdSharp.Common.Factory<Random>>(factoryManager.RandomFactory, "No random factory for %s", ioSession);
-		random = ValidateUtils.CheckNotNull<Random>(factory.Create(), "No randomizer instance for %s", ioSession);
+		global::SshdSharp.Common.IFactory<IRandom> factory = ValidateUtils.CheckNotNull<global::SshdSharp.Common.IFactory<IRandom>>(factoryManager.RandomFactory, "No random factory for %s", ioSession);
+		random = ValidateUtils.CheckNotNull<IRandom>(factory.Create(), "No randomizer instance for %s", ioSession);
 		RefreshConfiguration();
 		sessionListenerProxy = EventListenerUtils.Sessions(sessionListeners);
 		channelListenerProxy = EventListenerUtils.Channels(channelListeners);
@@ -327,7 +334,7 @@ public abstract class AbstractSession : SessionHelper {
 
 	/// <summary>
 	/// Starts the SSH protocol. Invoked by the framework after the session object was fully created, and after
-	/// <see cref="SessionListener.SessionCreated"/> has been invoked.
+	/// <see cref="ISessionListener.SessionCreated"/> has been invoked.
 	/// </summary>
 	/// <exception cref="System.Exception">on errors</exception>
 	public abstract void Start();
@@ -400,7 +407,7 @@ public abstract class AbstractSession : SessionHelper {
 
 	public override Map<KexProposalOption, string> ClientKexProposals => unmodClientProposal;
 
-	public override KeyExchange Kex => kex;
+	public override IKeyExchange Kex => kex;
 
 	public override global::SshdSharp.Common.Kex.KexState KexState => kexState.Get();
 
@@ -422,15 +429,15 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override CipherInformation GetCipherInformation(bool incoming) {
+	public override ICipherInformation GetCipherInformation(bool incoming) {
 		return incoming ? inCipher : outCipher;
 	}
 
-	public override CompressionInformation GetCompressionInformation(bool incoming) {
+	public override ICompressionInformation GetCompressionInformation(bool incoming) {
 		return incoming ? inCompression : outCompression;
 	}
 
-	public override MacInformation GetMacInformation(bool incoming) {
+	public override IMacInformation GetMacInformation(bool incoming) {
 		return incoming ? inMac : outMac;
 	}
 
@@ -441,7 +448,7 @@ public abstract class AbstractSession : SessionHelper {
 	/// This method will be called each time new data is received on the socket and will append it to the input buffer
 	/// before calling the <see cref="AbstractSession.Decode"/> method.
 	/// </remarks>
-	public virtual void MessageReceived(Readable buffer) {
+	public virtual void MessageReceived(IReadable buffer) {
 		decodeLock.Lock();
 		try {
 			decoderBuffer.PutBuffer(buffer);
@@ -649,16 +656,16 @@ public abstract class AbstractSession : SessionHelper {
 
 	/// <summary>Send a message to put new keys into use.</summary>
 	/// <returns>
-	/// An <see cref="IoWriteFuture"/> that can be used to wait and check the result of sending the packet
+	/// An <see cref="IIoWriteFuture"/> that can be used to wait and check the result of sending the packet
 	/// </returns>
 	/// <exception cref="System.Exception">if an error occurs sending the message</exception>
-	protected internal virtual IoWriteFuture SendNewKeys() {
+	protected internal virtual IIoWriteFuture SendNewKeys() {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendNewKeys({}) Send SSH_MSG_NEWKEYS", this);
 		}
 		PrepareNewKeys();
 		Buffer buffer = CreateBuffer(SshConstants.SshMsgNewkeys, Byte.SIZE);
-		IoWriteFuture future;
+		IIoWriteFuture future;
 		encodeLock.Lock();
 		try {
 			// writePacket() would also work since it would never try to queue the packet, and would never try to
@@ -684,9 +691,9 @@ public abstract class AbstractSession : SessionHelper {
 		 *
 		 * + As the next packet following the server's first SSH_MSG_NEWKEYS.
 		 */
-		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Newkeys)) {
-			extHandler.SendKexExtensions(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.KexPhase.Newkeys);
+		IKexExtensionHandler extHandler = KexExtensionHandler;
+		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, IKexExtensionHandler.AvailabilityPhase.Newkeys)) {
+			extHandler.SendKexExtensions(this, IKexExtensionHandler.KexPhase.Newkeys);
 		}
 		AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture> flushDone = kexHandler.TerminateKeyExchange();
 		// Flush the queue asynchronously.
@@ -724,7 +731,7 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	protected internal virtual void HandleKexExtension(int cmd, Buffer buffer) {
-		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+		IKexExtensionHandler extHandler = KexExtensionHandler;
 		int startPos = buffer.Rpos();
 		if ((extHandler != null) && extHandler.HandleKexExtensionsMessage(this, buffer)) {
 			return;
@@ -735,7 +742,7 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	protected internal virtual void HandleNewCompression(int cmd, Buffer buffer) {
-		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+		IKexExtensionHandler extHandler = KexExtensionHandler;
 		int startPos = buffer.Rpos();
 		if ((extHandler != null) && extHandler.HandleKexCompressionMessage(this, buffer)) {
 			return;
@@ -865,9 +872,9 @@ public abstract class AbstractSession : SessionHelper {
 				PerformKexNegotiation();
 			}
 			else {
-				global::SshdSharp.Common.Io.IoSession io = IoSession;
+				IIoSession io = IoSession;
 				io.SuspendRead();
-				initFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<KeyExchangeFuture>((f) => {
+				initFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IKeyExchangeFuture>((f) => {
 					System.Exception t = f.Exception;
 					if (t != null) {
 						io.ResumeRead();
@@ -891,9 +898,9 @@ public abstract class AbstractSession : SessionHelper {
 	protected internal virtual void PerformKexNegotiation() {
 		Map<KexProposalOption, string> result = Negotiate();
 		string kexAlgorithm = result.Get(KexProposalOption.Algorithms);
-		Collection<KeyExchangeFactory> kexFactories = KeyExchangeFactories;
-		KeyExchangeFactory kexFactory = NamedResource.FindByName<KeyExchangeFactory>(kexAlgorithm, Strings.CASE_INSENSITIVE_ORDER, kexFactories);
-		ValidateUtils.CheckNotNull<KeyExchangeFactory>(kexFactory, "Unknown negotiated KEX algorithm: %s", kexAlgorithm);
+		Collection<IKeyExchangeFactory> kexFactories = KeyExchangeFactories;
+		IKeyExchangeFactory kexFactory = INamedResource.FindByName<IKeyExchangeFactory>(kexAlgorithm, Strings.CASE_INSENSITIVE_ORDER, kexFactories);
+		ValidateUtils.CheckNotNull<IKeyExchangeFactory>(kexFactory, "Unknown negotiated KEX algorithm: %s", kexAlgorithm);
 		byte[] v_s = serverVersion.GetBytes(StandardCharsets.UTF_8);
 		byte[] v_c = clientVersion.GetBytes(StandardCharsets.UTF_8);
 		byte[] i_s;
@@ -907,7 +914,7 @@ public abstract class AbstractSession : SessionHelper {
 		lock (kexState) {
 			kexInitializedFuture = null;
 		}
-		SignalSessionEvent(SessionListener.Event.KexCompleted);
+		SignalSessionEvent(ISessionListener.Event.KexCompleted);
 	}
 
 	protected internal virtual void HandleNewKeys(int cmd, Buffer buffer) {
@@ -929,7 +936,7 @@ public abstract class AbstractSession : SessionHelper {
 		if (kexFuture != null) {
 			kexFuture.Value = Boolean.TRUE;
 		}
-		SignalSessionEvent(SessionListener.Event.KeyEstablished);
+		SignalSessionEvent(ISessionListener.Event.KeyEstablished);
 		kexHandler.UpdateState(new RunnableLambda(() => {
 			kex = null;
 			// discard and GC since KEX is completed
@@ -947,9 +954,9 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
-		Closeable closer = Builder().Parallel(ToString(), GetServices()).Close(IoSession).Build();
-		closer.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((future) => ClearAttributes()));
+	protected internal override ICloseable GetInnerCloseable() {
+		ICloseable closer = Builder().Parallel(ToString(), GetServices()).Close(IoSession).Build();
+		closer.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((future) => ClearAttributes()));
 		return closer;
 	}
 
@@ -992,15 +999,15 @@ public abstract class AbstractSession : SessionHelper {
 		base.PreClose();
 	}
 
-	protected internal virtual List<Service> GetServices() {
-		Service service = currentService.Service;
-		return (service != null) ? Collections.SingletonList<Service>(service) : Collections.EmptyList<Service>();
+	protected internal virtual List<IService> GetServices() {
+		IService service = currentService.Service;
+		return (service != null) ? Collections.SingletonList<IService>(service) : Collections.EmptyList<IService>();
 	}
 
 	public override T GetService<T>(System.Type clazz) {
-		Collection<Service> registeredServices = GetServices();
+		Collection<IService> registeredServices = GetServices();
 		ValidateUtils.CheckState(GenericUtils.IsNotEmpty(registeredServices), "No registered services to look for %s", clazz.GetSimpleName());
-		foreach (Service s in registeredServices) {
+		foreach (IService s in registeredServices) {
 			if (clazz.IsInstance(s)) {
 				return ((T)clazz.Cast(s));
 			}
@@ -1018,13 +1025,13 @@ public abstract class AbstractSession : SessionHelper {
 		return buffer;
 	}
 
-	public override IoWriteFuture WritePacket(Buffer buffer) {
+	public override IIoWriteFuture WritePacket(Buffer buffer) {
 		return kexHandler.WritePacket(buffer, 0, null);
 	}
 
-	public override IoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit) {
+	public override IIoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit) {
 		long timeoutMillis = unit.ToMillis(timeout);
-		IoWriteFuture writeFuture;
+		IIoWriteFuture writeFuture;
 		try {
 			long start = JavaSystem.CurrentTimeMillis();
 			writeFuture = kexHandler.WritePacket(buffer, timeout, unit);
@@ -1052,8 +1059,8 @@ public abstract class AbstractSession : SessionHelper {
 			// No need to schedule anything.
 			return writeFuture;
 		}
-		global::SshdSharp.Common.Future.DefaultSshFuture<IoWriteFuture> future = (global::SshdSharp.Common.Future.DefaultSshFuture<IoWriteFuture>)(object)writeFuture;
-		global::SshdSharp.Common.FactoryManager factoryManager = FactoryManager;
+		global::SshdSharp.Common.Future.DefaultSshFuture<IIoWriteFuture> future = (global::SshdSharp.Common.Future.DefaultSshFuture<IIoWriteFuture>)(object)writeFuture;
+		IFactoryManager factoryManager = FactoryManager;
 		ScheduledExecutorService executor = factoryManager.ScheduledExecutorService;
 		ScheduledFuture<object> sched = executor.Schedule(new RunnableLambda(() => {
 			System.Exception t = new TimeoutException("Timeout writing packet: " + timeout + " " + unit);
@@ -1062,7 +1069,7 @@ public abstract class AbstractSession : SessionHelper {
 			}
 			future.Value = t;
 		}), timeoutMillis, TimeUnit.MILLISECONDS);
-		future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => sched.Cancel(false)));
+		future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => sched.Cancel(false)));
 		return writeFuture;
 	}
 
@@ -1089,21 +1096,21 @@ public abstract class AbstractSession : SessionHelper {
 		buffer = ValidateTargetBuffer<Buffer>(cmd, buffer);
 		if (ignoreBuf != null) {
 			ignoreBuf = Encode(ignoreBuf);
-			global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
+			IIoSession networkSession = IoSession;
 			networkSession.WriteBuffer(ignoreBuf);
 		}
 		return Encode(buffer);
 	}
 
-	protected internal virtual IoWriteFuture DoWritePacket(Buffer buffer) {
+	protected internal virtual IIoWriteFuture DoWritePacket(Buffer buffer) {
 		// Synchronize all write requests as needed by the encoding algorithm
 		// and also queue the write request in this synchronized block to ensure
 		// packets are sent in the correct order
 		encodeLock.Lock();
 		try {
 			Buffer packet = ResolveOutputPacket(buffer);
-			global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
-			IoWriteFuture future = networkSession.WriteBuffer(packet);
+			IIoSession networkSession = IoSession;
+			IIoWriteFuture future = networkSession.WriteBuffer(packet);
 			return future;
 		}
 		finally {
@@ -1122,7 +1129,7 @@ public abstract class AbstractSession : SessionHelper {
 		lock (random) {
 			count = CalculateNextIgnorePacketCount(random, ignorePacketsFrequency, ignorePacketsVariance);
 			ignorePacketsCount.Set(count);
-			return ignorePacketDataLength + random.DoRandom(ignorePacketDataLength);
+			return ignorePacketDataLength + random.Random(ignorePacketDataLength);
 		}
 	}
 
@@ -1150,13 +1157,13 @@ public abstract class AbstractSession : SessionHelper {
 			if (debugEnabled) {
 				log.Debug("request({}) request={}, timeout={}ms", this, request, maxWaitMillis);
 			}
-			done = ((WaitableFuture)future).Await(maxWaitMillis);
+			done = ((IWaitableFuture)future).Await(maxWaitMillis);
 			result = future.Value;
 		}
 		catch (InterruptedIOException e) {
 			throw (InterruptedIOException)(new InterruptedIOException("Interrupted while waiting for request=" + request + " result")).InitCause(e);
 		}
-		if (!((Closeable)this).IsOpen()) {
+		if (!((ICloseable)this).IsOpen()) {
 			throw new System.IO.IOException("Session was closed or closing while awaiting reply for request=" + request);
 		}
 		if (withReply) {
@@ -1185,17 +1192,17 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	internal sealed class GlobalRequestFuture_1 : GlobalRequestFuture {
-		internal GlobalRequestFuture_1(AbstractSession outer_, string base0_, GlobalRequestFuture.ReplyHandler base1_) : base(base0_, base1_) {
+		internal GlobalRequestFuture_1(AbstractSession outer_, string base0_, GlobalRequestFuture.IReplyHandler base1_) : base(base0_, base1_) {
 			this.outer_ = outer_;
 		}
 
-		public override void OperationComplete(IoWriteFuture future) {
+		public override void OperationComplete(IIoWriteFuture future) {
 			if (future.IsWritten) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("makeGlobalRequest({})[{}] want-reply=false sent", this, Id);
 				}
 				Value = new ByteArrayBuffer(new byte[0]);
-				GlobalRequestFuture.ReplyHandler handler = Handler;
+				GlobalRequestFuture.IReplyHandler handler = Handler;
 				if (handler != null) {
 					handler.Accept((sbyte)SshConstants.SshMsgRequestSuccess, Buffer);
 				}
@@ -1207,11 +1214,11 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	internal sealed class GlobalRequestFuture_2 : GlobalRequestFuture {
-		internal GlobalRequestFuture_2(AbstractSession outer_, string base0_, GlobalRequestFuture.ReplyHandler base1_) : base(base0_, base1_) {
+		internal GlobalRequestFuture_2(AbstractSession outer_, string base0_, GlobalRequestFuture.IReplyHandler base1_) : base(base0_, base1_) {
 			this.outer_ = outer_;
 		}
 
-		public override void OperationComplete(IoWriteFuture future) {
+		public override void OperationComplete(IIoWriteFuture future) {
 			if (!future.IsWritten) {
 				// If it was not written after all, make sure it's not considered pending anymore.
 				outer_.pendingGlobalRequests.RemoveFirstOccurrence(this);
@@ -1229,10 +1236,10 @@ public abstract class AbstractSession : SessionHelper {
 		internal readonly AbstractSession outer_;
 	}
 
-	public override GlobalRequestFuture Request(Buffer buffer, string request, GlobalRequestFuture.ReplyHandler replyHandler) {
+	public override GlobalRequestFuture Request(Buffer buffer, string request, GlobalRequestFuture.IReplyHandler replyHandler) {
 		GlobalRequestFuture globalRequest;
 		if (!WantReply(buffer)) {
-			if (!((Closeable)this).IsOpen()) {
+			if (!((ICloseable)this).IsOpen()) {
 				throw new System.IO.IOException("Global request " + request + ": session is closing or closed.");
 			}
 			// Fire-and-forget global requests (want-reply = false) are always allowed; we don't need to register the
@@ -1246,7 +1253,7 @@ public abstract class AbstractSession : SessionHelper {
 		// consider this request pending only once its sequence number is known. If sending the message fails,
 		// the writeFuture will set an exception on the globalRequest, or will fail it.
 		globalRequest = new GlobalRequestFuture_2(this, request, replyHandler);
-		if (!((Closeable)this).IsOpen()) {
+		if (!((ICloseable)this).IsOpen()) {
 			throw new System.IO.IOException("Global request " + request + ": session is closing or closed.");
 		}
 		// This consumer will be invoked once before the packet actually goes out. Some servers respond to global
@@ -1260,7 +1267,7 @@ public abstract class AbstractSession : SessionHelper {
 			// Insert at front
 			pendingGlobalRequests.Push(globalRequest);
 		}));
-		WritePacket(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
+		WritePacket(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => {
 			System.Exception t = f.Exception;
 			if (t != null) {
 				// Just in case we get an exception before preProcessEncodeBuffer was even called
@@ -1286,7 +1293,7 @@ public abstract class AbstractSession : SessionHelper {
 				if (log.IsDebugEnabled()) {
 					log.Debug("doInvokeUnimplementedMessageHandler({}) report global request={} failure for seqNo={}", this, future.Id, msgSeqNo);
 				}
-				GlobalRequestFuture.ReplyHandler handler = future.Handler;
+				GlobalRequestFuture.IReplyHandler handler = future.Handler;
 				if (handler != null) {
 					Buffer resultBuf = ByteArrayBuffer.GetCompactClone(buffer.Array(), buffer.Rpos(), buffer.Available());
 					handler.Accept(cmd, resultBuf);
@@ -1543,7 +1550,7 @@ public abstract class AbstractSession : SessionHelper {
 						// Remember the exception, continue requiring an arbitrary number of bytes, and throw the
 						// exception later.
 						discarding = new SshException(SshConstants.Ssh2DisconnectProtocolError, "Invalid packet length: " + decoderLength);
-						decoderLength = decoderBuffer.Available() + (2 + random.DoRandom(20)) * inCipherSize;
+						decoderLength = decoderBuffer.Available() + (2 + random.Random(20)) * inCipherSize;
 						// Next larger multiple of the block size
 						decoderLength = ((decoderLength + (inCipherSize - 1)) / inCipherSize) * inCipherSize;
 						if (!authMode && !etmMode) {
@@ -1651,7 +1658,7 @@ public abstract class AbstractSession : SessionHelper {
 		// Compute mac result
 		inMac.DoFinal(inMacResult, 0);
 		// Check the computed result with the received mac (just after the packet data)
-		if (!Mac.Equals(inMacResult, 0, data, offset + len, inMacSize)) {
+		if (!IMac.Equals(inMacResult, 0, data, offset + len, inMacSize)) {
 			throw new SshException(SshConstants.Ssh2DisconnectMacError, "MAC Error");
 		}
 	}
@@ -1679,7 +1686,7 @@ public abstract class AbstractSession : SessionHelper {
 		if (debugEnabled) {
 			log.Debug("sendKexInit({}) Send SSH_MSG_KEXINIT", this);
 		}
-		Buffer buffer = ((Session)this).CreateBuffer(SshConstants.SshMsgKexinit);
+		Buffer buffer = ((ISession)this).CreateBuffer(SshConstants.SshMsgKexinit);
 		int p = buffer.Wpos();
 		buffer.Wpos(p + SshConstants.MsgKexCookieSize);
 		lock (random) {
@@ -1700,8 +1707,8 @@ public abstract class AbstractSession : SessionHelper {
 		// first kex packet follows
 		buffer.PutUInt(0L);
 		// reserved (FFU)
-		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
-		IoWriteFuture future = (handler == null) ? null : handler.SendKexInitRequest(this, proposal, buffer);
+		IReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
+		IIoWriteFuture future = (handler == null) ? null : handler.SendKexInitRequest(this, proposal, buffer);
 		byte[] data = buffer.CompactData;
 		if (future == null) {
 			WritePacket(buffer);
@@ -1746,7 +1753,7 @@ public abstract class AbstractSession : SessionHelper {
 			proposal.Put(paramType, value);
 			size += readLen;
 		}
-		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+		IKexExtensionHandler extHandler = KexExtensionHandler;
 		if (extHandler != null) {
 			if (traceEnabled) {
 				log.Trace("receiveKexInit({}) options before handler: {}", this, proposal);
@@ -1781,7 +1788,7 @@ public abstract class AbstractSession : SessionHelper {
 	protected internal virtual void PrepareNewKeys() {
 		byte[] k = kex.K;
 		byte[] h = kex.H;
-		Digest hash = kex.Hash;
+		IDigest hash = kex.Hash;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (sessionId == null) {
 			sessionId = ((byte[])h.Clone());
@@ -1797,31 +1804,31 @@ public abstract class AbstractSession : SessionHelper {
 		int pos = buffer.Available();
 		byte[] buf = buffer.Array();
 		hash.Update(buf, 0, pos);
-		byte[] iv_c2s = hash.DoDigest();
+		byte[] iv_c2s = hash.Digest();
 		int j = pos - sessionId.Length - 1;
 		buf[j]++;
 		hash.Update(buf, 0, pos);
-		byte[] iv_s2c = hash.DoDigest();
+		byte[] iv_s2c = hash.Digest();
 		buf[j]++;
 		hash.Update(buf, 0, pos);
-		byte[] e_c2s = hash.DoDigest();
+		byte[] e_c2s = hash.Digest();
 		buf[j]++;
 		hash.Update(buf, 0, pos);
-		byte[] e_s2c = hash.DoDigest();
+		byte[] e_s2c = hash.Digest();
 		buf[j]++;
 		hash.Update(buf, 0, pos);
-		byte[] mac_c2s = hash.DoDigest();
+		byte[] mac_c2s = hash.Digest();
 		buf[j]++;
 		hash.Update(buf, 0, pos);
-		byte[] mac_s2c = hash.DoDigest();
+		byte[] mac_s2c = hash.Digest();
 		bool serverSession = IsServerSession;
 		string value = GetNegotiatedKexParameter(KexProposalOption.S2cenc);
-		Cipher s2ccipher = ValidateUtils.CheckNotNull<Cipher>(global::SshdSharp.Common.NamedFactory.Create<Cipher>(CipherFactories, value), "Unknown s2c cipher: %s", value);
+		ICipher s2ccipher = ValidateUtils.CheckNotNull<ICipher>(global::SshdSharp.Common.INamedFactory.Create<ICipher>(CipherFactories, value), "Unknown s2c cipher: %s", value);
 		e_s2c = ResizeKey(e_s2c, s2ccipher.KdfSize, hash, k, h);
-		Mac s2cmac;
+		IMac s2cmac;
 		if (s2ccipher.AuthenticationTagSize == 0) {
 			value = GetNegotiatedKexParameter(KexProposalOption.S2cmac);
-			s2cmac = global::SshdSharp.Common.NamedFactory.Create<Mac>(MacFactories, value);
+			s2cmac = global::SshdSharp.Common.INamedFactory.Create<IMac>(MacFactories, value);
 			if (s2cmac == null) {
 				throw new SshException(SshConstants.Ssh2DisconnectMacError, "Unknown s2c MAC: " + value);
 			}
@@ -1832,17 +1839,17 @@ public abstract class AbstractSession : SessionHelper {
 			s2cmac = null;
 		}
 		value = GetNegotiatedKexParameter(KexProposalOption.S2ccomp);
-		Compression s2ccomp = global::SshdSharp.Common.NamedFactory.Create<Compression>(CompressionFactories, value);
+		ICompression s2ccomp = global::SshdSharp.Common.INamedFactory.Create<ICompression>(CompressionFactories, value);
 		if (s2ccomp == null) {
 			throw new SshException(SshConstants.Ssh2DisconnectCompressionError, "Unknown s2c compression: " + value);
 		}
 		value = GetNegotiatedKexParameter(KexProposalOption.C2senc);
-		Cipher c2scipher = ValidateUtils.CheckNotNull<Cipher>(global::SshdSharp.Common.NamedFactory.Create<Cipher>(CipherFactories, value), "Unknown c2s cipher: %s", value);
+		ICipher c2scipher = ValidateUtils.CheckNotNull<ICipher>(global::SshdSharp.Common.INamedFactory.Create<ICipher>(CipherFactories, value), "Unknown c2s cipher: %s", value);
 		e_c2s = ResizeKey(e_c2s, c2scipher.KdfSize, hash, k, h);
-		Mac c2smac;
+		IMac c2smac;
 		if (c2scipher.AuthenticationTagSize == 0) {
 			value = GetNegotiatedKexParameter(KexProposalOption.C2smac);
-			c2smac = global::SshdSharp.Common.NamedFactory.Create<Mac>(MacFactories, value);
+			c2smac = global::SshdSharp.Common.INamedFactory.Create<IMac>(MacFactories, value);
 			if (c2smac == null) {
 				throw new SshException(SshConstants.Ssh2DisconnectMacError, "Unknown c2s MAC: " + value);
 			}
@@ -1853,17 +1860,17 @@ public abstract class AbstractSession : SessionHelper {
 			c2smac = null;
 		}
 		value = GetNegotiatedKexParameter(KexProposalOption.C2scomp);
-		Compression c2scomp = global::SshdSharp.Common.NamedFactory.Create<Compression>(CompressionFactories, value);
+		ICompression c2scomp = global::SshdSharp.Common.INamedFactory.Create<ICompression>(CompressionFactories, value);
 		if (c2scomp == null) {
 			throw new SshException(SshConstants.Ssh2DisconnectCompressionError, "Unknown c2s compression: " + value);
 		}
 		if (serverSession) {
-			outSettings = new AbstractSession.MessageCodingSettings(s2ccipher, s2cmac, s2ccomp, Cipher.Mode.Encrypt, e_s2c, iv_s2c);
-			inSettings = new AbstractSession.MessageCodingSettings(c2scipher, c2smac, c2scomp, Cipher.Mode.Decrypt, e_c2s, iv_c2s);
+			outSettings = new AbstractSession.MessageCodingSettings(s2ccipher, s2cmac, s2ccomp, ICipher.Mode.Encrypt, e_s2c, iv_s2c);
+			inSettings = new AbstractSession.MessageCodingSettings(c2scipher, c2smac, c2scomp, ICipher.Mode.Decrypt, e_c2s, iv_c2s);
 		}
 		else {
-			outSettings = new AbstractSession.MessageCodingSettings(c2scipher, c2smac, c2scomp, Cipher.Mode.Encrypt, e_c2s, iv_c2s);
-			inSettings = new AbstractSession.MessageCodingSettings(s2ccipher, s2cmac, s2ccomp, Cipher.Mode.Decrypt, e_s2c, iv_s2c);
+			outSettings = new AbstractSession.MessageCodingSettings(c2scipher, c2smac, c2scomp, ICipher.Mode.Encrypt, e_c2s, iv_c2s);
+			inSettings = new AbstractSession.MessageCodingSettings(s2ccipher, s2cmac, s2ccomp, ICipher.Mode.Decrypt, e_s2c, iv_s2c);
 		}
 	}
 
@@ -1886,7 +1893,7 @@ public abstract class AbstractSession : SessionHelper {
 		outCipherSize = outCipher.CipherBlockSize;
 		outMacSize = outMac != null ? outMac.BlockSize : 0;
 		// TODO add support for configurable compression level
-		outCompression.Init(Compression.Type.Deflater, -1);
+		outCompression.Init(ICompression.Type.Deflater, -1);
 		maxRekeyBlocks.Set(DetermineRekeyBlockLimit(inCipherSize, outCipherSize));
 		outBytesCount.Set(0L);
 		outPacketsCount.Set(0L);
@@ -1918,7 +1925,7 @@ public abstract class AbstractSession : SessionHelper {
 		inMacSize = inMac != null ? inMac.BlockSize : 0;
 		inMacResult = new byte[inMacSize];
 		// TODO add support for configurable compression level
-		inCompression.Init(Compression.Type.Inflater, -1);
+		inCompression.Init(ICompression.Type.Inflater, -1);
 		maxRekeyBlocks.Set(DetermineRekeyBlockLimit(inCipherSize, outCipherSize));
 		inBytesCount.Set(0L);
 		inPacketsCount.Set(0L);
@@ -1976,12 +1983,12 @@ public abstract class AbstractSession : SessionHelper {
 	///                   beyond the command.
 	/// </param>
 	/// <returns>
-	/// An <see cref="IoWriteFuture"/> that can be used to wait for packet write completion - <c>null</c> if
-	///                   the registered <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler"/> decided to handle the command internally
+	/// An <see cref="IIoWriteFuture"/> that can be used to wait for packet write completion - <c>null</c> if
+	///                   the registered <see cref="IReservedSessionMessagesHandler"/> decided to handle the command internally
 	/// </returns>
 	/// <exception cref="System.Exception">if an error occurred while handling the packet.</exception>
 	/// <seealso cref="SessionHelper.SendNotImplemented"/>
-	protected internal virtual IoWriteFuture NotImplemented(int cmd, Buffer buffer) {
+	protected internal virtual IIoWriteFuture NotImplemented(int cmd, Buffer buffer) {
 		if (DoInvokeUnimplementedMessageHandler(cmd, buffer)) {
 			return null;
 		}
@@ -2044,8 +2051,8 @@ public abstract class AbstractSession : SessionHelper {
 					throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Strict KEX negotiated but sequence number of first KEX_INIT received is not 1: " + initialKexInitSequenceNumber);
 				}
 			}
-			global::SshdSharp.Common.Session.SessionDisconnectHandler discHandler = SessionDisconnectHandler;
-			global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+			ISessionDisconnectHandler discHandler = SessionDisconnectHandler;
+			IKexExtensionHandler extHandler = KexExtensionHandler;
 			foreach (KexProposalOption paramType in KexProposalOption.VALUES) {
 				string clientParamValue = c2sOptions.Get(paramType);
 				string serverParamValue = s2cOptions.Get(paramType);
@@ -2149,12 +2156,12 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	private bool IsAead(string encryption) {
-		global::SshdSharp.Common.NamedFactory<Cipher> factory = NamedResource.FindByName<global::SshdSharp.Common.NamedFactory<Cipher>>(encryption, new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToOrdinal(a1_)), CipherFactories);
+		global::SshdSharp.Common.INamedFactory<ICipher> factory = INamedResource.FindByName<global::SshdSharp.Common.INamedFactory<ICipher>>(encryption, new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToOrdinal(a1_)), CipherFactories);
 		if (factory != null) {
-			if (factory is CipherFactory) {
-				return ((CipherFactory)(object)factory).AuthenticationTagSize > 0;
+			if (factory is ICipherFactory) {
+				return ((ICipherFactory)(object)factory).AuthenticationTagSize > 0;
 			}
-			Cipher cipher = factory.Create();
+			ICipher cipher = factory.Create();
 			return cipher != null && cipher.AuthenticationTagSize > 0;
 		}
 		return false;
@@ -2184,7 +2191,7 @@ public abstract class AbstractSession : SessionHelper {
 		if (request != null) {
 			// use a copy of the original data in case it is re-used on return
 			Buffer resultBuf = ByteArrayBuffer.GetCompactClone(buffer.Array(), buffer.Rpos(), buffer.Available());
-			GlobalRequestFuture.ReplyHandler handler = request.Handler;
+			GlobalRequestFuture.IReplyHandler handler = request.Handler;
 			if (handler != null) {
 				handler.Accept((sbyte)SshConstants.SshMsgRequestSuccess, resultBuf);
 			}
@@ -2202,7 +2209,7 @@ public abstract class AbstractSession : SessionHelper {
 		// Remove at end
 		GlobalRequestFuture request = pendingGlobalRequests.PollLast();
 		if (request != null) {
-			GlobalRequestFuture.ReplyHandler handler = request.Handler;
+			GlobalRequestFuture.IReplyHandler handler = request.Handler;
 			if (handler != null) {
 				Buffer resultBuf = ByteArrayBuffer.GetCompactClone(buffer.Array(), buffer.Rpos(), buffer.Available());
 				handler.Accept((sbyte)SshConstants.SshMsgRequestFailure, resultBuf);
@@ -2213,10 +2220,10 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override void AddSessionListener(SessionListener listener) {
-		SessionListener.ValidateListener<SessionListener>(listener);
+	public override void AddSessionListener(ISessionListener listener) {
+		ISessionListener.ValidateListener<ISessionListener>(listener);
 		// avoid race conditions on notifications while session is being closed
-		if (!((Closeable)this).IsOpen()) {
+		if (!((ICloseable)this).IsOpen()) {
 			log.Warn("addSessionListener({})[{}] ignore registration while session is closing", this, listener);
 			return;
 		}
@@ -2232,11 +2239,11 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override void RemoveSessionListener(SessionListener listener) {
+	public override void RemoveSessionListener(ISessionListener listener) {
 		if (listener == null) {
 			return;
 		}
-		SessionListener.ValidateListener<SessionListener>(listener);
+		ISessionListener.ValidateListener<ISessionListener>(listener);
 		if (this.sessionListeners.Remove(listener)) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("removeSessionListener({})[{}] removed", this, listener);
@@ -2249,12 +2256,12 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override SessionListener SessionListenerProxy => sessionListenerProxy;
+	public override ISessionListener SessionListenerProxy => sessionListenerProxy;
 
-	public override void AddChannelListener(ChannelListener listener) {
-		ChannelListener.ValidateListener<ChannelListener>(listener);
+	public override void AddChannelListener(IChannelListener listener) {
+		IChannelListener.ValidateListener<IChannelListener>(listener);
 		// avoid race conditions on notifications while session is being closed
-		if (!((Closeable)this).IsOpen()) {
+		if (!((ICloseable)this).IsOpen()) {
 			log.Warn("addChannelListener({})[{}] ignore registration while session is closing", this, listener);
 			return;
 		}
@@ -2270,11 +2277,11 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override void RemoveChannelListener(ChannelListener listener) {
+	public override void RemoveChannelListener(IChannelListener listener) {
 		if (listener == null) {
 			return;
 		}
-		ChannelListener.ValidateListener<ChannelListener>(listener);
+		IChannelListener.ValidateListener<IChannelListener>(listener);
 		if (this.channelListeners.Remove(listener)) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("removeChannelListener({})[{}] removed", this, listener);
@@ -2287,14 +2294,14 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override ChannelListener ChannelListenerProxy => channelListenerProxy;
+	public override IChannelListener ChannelListenerProxy => channelListenerProxy;
 
-	public override PortForwardingEventListener PortForwardingEventListenerProxy => tunnelListenerProxy;
+	public override IPortForwardingEventListener PortForwardingEventListenerProxy => tunnelListenerProxy;
 
-	public override void AddPortForwardingEventListener(PortForwardingEventListener listener) {
-		PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener);
+	public override void AddPortForwardingEventListener(IPortForwardingEventListener listener) {
+		IPortForwardingEventListener.ValidateListener<IPortForwardingEventListener>(listener);
 		// avoid race conditions on notifications while session is being closed
-		if (!((Closeable)this).IsOpen()) {
+		if (!((ICloseable)this).IsOpen()) {
 			log.Warn("addPortForwardingEventListener({})[{}] ignore registration while session is closing", this, listener);
 			return;
 		}
@@ -2310,11 +2317,11 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override void RemovePortForwardingEventListener(PortForwardingEventListener listener) {
+	public override void RemovePortForwardingEventListener(IPortForwardingEventListener listener) {
 		if (listener == null) {
 			return;
 		}
-		PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener);
+		IPortForwardingEventListener.ValidateListener<IPortForwardingEventListener>(listener);
 		if (this.tunnelListeners.Remove(listener)) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("removePortForwardingEventListener({})[{}] removed", this, listener);
@@ -2327,7 +2334,7 @@ public abstract class AbstractSession : SessionHelper {
 		}
 	}
 
-	public override KeyExchangeFuture ReExchangeKeys() {
+	public override IKeyExchangeFuture ReExchangeKeys() {
 		try {
 			RequestNewKeysExchange();
 		}
@@ -2345,23 +2352,23 @@ public abstract class AbstractSession : SessionHelper {
 
 	/// <summary>Checks if a re-keying is required and if so initiates it</summary>
 	/// <returns>
-	/// A <see cref="KeyExchangeFuture"/> to wait for the initiated exchange or <c>null</c> if no need to
+	/// A <see cref="IKeyExchangeFuture"/> to wait for the initiated exchange or <c>null</c> if no need to
 	///                   re-key or an exchange is already in progress
 	/// </returns>
 	/// <exception cref="System.Exception">If failed load/generate the keys or send the request</exception>
 	/// <seealso cref="AbstractSession.IsRekeyRequired"/>
 	/// <seealso cref="AbstractSession.RequestNewKeysExchange"/>
-	protected internal virtual KeyExchangeFuture CheckRekey() {
+	protected internal virtual IKeyExchangeFuture CheckRekey() {
 		return IsRekeyRequired ? RequestNewKeysExchange() : null;
 	}
 
 	/// <summary>Initiates a new keys exchange if one not already in progress</summary>
 	/// <returns>
-	/// A <see cref="KeyExchangeFuture"/> to wait for the initiated exchange or <c>null</c> if an exchange
+	/// A <see cref="IKeyExchangeFuture"/> to wait for the initiated exchange or <c>null</c> if an exchange
 	///                   is already in progress
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to load/generate the keys or send the request</exception>
-	protected internal virtual KeyExchangeFuture RequestNewKeysExchange() {
+	protected internal virtual IKeyExchangeFuture RequestNewKeysExchange() {
 		bool kexRunning = kexHandler.UpdateState<bool?>(new SupplierLambda<bool?>(() => {
 			bool isRunning = !kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.Done, global::SshdSharp.Common.Kex.KexState.INIT);
 			if (!isRunning) {
@@ -2389,7 +2396,7 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal virtual bool IsRekeyRequired {
 		get {
-			if ((!((Closeable)this).IsOpen()) || IsClosing || IsClosed) {
+			if ((!((ICloseable)this).IsOpen()) || IsClosing || IsClosed) {
 				return false;
 			}
 			global::SshdSharp.Common.Kex.KexState curState = kexState.Get();
@@ -2468,8 +2475,8 @@ public abstract class AbstractSession : SessionHelper {
 	protected internal override string ResolveSessionKexProposal(string hostKeyTypes) {
 		string proposal = base.ResolveSessionKexProposal(hostKeyTypes);
 		// see https://tools.ietf.org/html/rfc8308
-		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Proposal))) {
+		IKexExtensionHandler extHandler = KexExtensionHandler;
+		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, IKexExtensionHandler.AvailabilityPhase.Proposal))) {
 			return proposal;
 		}
 		string extType = IsServerSession ? KexExtensions.ServerKexExtension : KexExtensions.ClientKexExtension;
@@ -2591,22 +2598,22 @@ public abstract class AbstractSession : SessionHelper {
 	/// <summary>
 	/// Retrieve the SSH session from the I/O session. If the session has not been attached, an exception will be thrown
 	/// </summary>
-	/// <param name="ioSession">The <see cref="global::SshdSharp.Common.Io.IoSession"/></param>
+	/// <param name="ioSession">The <see cref="IIoSession"/></param>
 	/// <returns>The SSH session attached to the I/O session</returns>
 	/// <seealso cref="AbstractSession.GetSession"/>
 	/// <exception cref="MissingAttachedSessionException">if no attached SSH session</exception>
-	public static AbstractSession GetSession(global::SshdSharp.Common.Io.IoSession ioSession) {
+	public static AbstractSession GetSession(IIoSession ioSession) {
 		return GetSession(ioSession, false);
 	}
 
 	/// <summary>Attach an SSH <see cref="AbstractSession"/> to the I/O session</summary>
-	/// <param name="ioSession">The <see cref="global::SshdSharp.Common.Io.IoSession"/></param>
+	/// <param name="ioSession">The <see cref="IIoSession"/></param>
 	/// <param name="session">The SSH session to attach</param>
 	/// <exception cref="MultipleAttachedSessionException">If a previous session already attached</exception>
-	public static void AttachSession(global::SshdSharp.Common.Io.IoSession ioSession, AbstractSession session) {
-		Objects.RequireNonNull<global::SshdSharp.Common.Io.IoSession>(ioSession, "No I/O session");
+	public static void AttachSession(IIoSession ioSession, AbstractSession session) {
+		Objects.RequireNonNull<IIoSession>(ioSession, "No I/O session");
 		Objects.RequireNonNull<AbstractSession>(session, "No SSH session");
-		object prev = ioSession.SetAttributeIfAbsent(SESSION, session);
+		object prev = ioSession.SetAttributeIfAbsent(Session, session);
 		if (prev != null) {
 			throw new MultipleAttachedSessionException("Multiple attached session to " + ioSession + ": " + prev + " and " + session);
 		}
@@ -2616,15 +2623,15 @@ public abstract class AbstractSession : SessionHelper {
 	/// Retrieve the session SSH from the I/O session. If the session has not been attached and <c>allowNull</c> is
 	/// <c>false</c>, an exception will be thrown, otherwise a <c>null</c> will be returned.
 	/// </summary>
-	/// <param name="ioSession">The <see cref="global::SshdSharp.Common.Io.IoSession"/></param>
+	/// <param name="ioSession">The <see cref="IIoSession"/></param>
 	/// <param name="allowNull">
 	/// If <c>true</c>, a <c>null</c> value may be returned if no session
 	///                                         is attached
 	/// </param>
 	/// <returns>the session attached to the I/O session or <c>null</c></returns>
 	/// <exception cref="MissingAttachedSessionException">if no attached session and <c>allowNull=false</c></exception>
-	public static AbstractSession GetSession(global::SshdSharp.Common.Io.IoSession ioSession, bool allowNull) {
-		AbstractSession session = (AbstractSession)ioSession.GetAttribute(SESSION);
+	public static AbstractSession GetSession(IIoSession ioSession, bool allowNull) {
+		AbstractSession session = (AbstractSession)ioSession.GetAttribute(Session);
 		if ((session == null) && (!allowNull)) {
 			throw new MissingAttachedSessionException("No session attached to " + ioSession);
 		}
@@ -2633,19 +2640,19 @@ public abstract class AbstractSession : SessionHelper {
 
 	/// <summary>Message encoding or decoding settings as determined at the end of a key exchange.</summary>
 	protected internal class MessageCodingSettings {
-		internal readonly Cipher cipher;
+		internal readonly ICipher cipher;
 
-		internal readonly global::SshdSharp.Common.Mac.Mac mac;
+		internal readonly IMac mac;
 
-		internal readonly global::SshdSharp.Common.Compression.Compression compression;
+		internal readonly ICompression compression;
 
-		internal readonly Cipher.Mode mode;
+		internal readonly ICipher.Mode mode;
 
 		internal byte[] key;
 
 		internal byte[] iv;
 
-		public MessageCodingSettings(Cipher cipher, global::SshdSharp.Common.Mac.Mac mac, global::SshdSharp.Common.Compression.Compression compression, Cipher.Mode mode, byte[] key, byte[] iv) {
+		public MessageCodingSettings(ICipher cipher, IMac mac, ICompression compression, ICipher.Mode mode, byte[] key, byte[] iv) {
 			this.cipher = cipher;
 			this.mac = mac;
 			this.compression = compression;
@@ -2664,21 +2671,21 @@ public abstract class AbstractSession : SessionHelper {
 			}
 		}
 
-		/// <summary>Get the <see cref="Cipher"/>.</summary>
+		/// <summary>Get the <see cref="ICipher"/>.</summary>
 		/// <param name="packetSequenceNumber">
 		/// SSH packet sequence number for initializing the cipher. Pass <see cref="AbstractSession.seqo"/> if
 		///                              the cipher is to be used for output, <see cref="AbstractSession.seqi"/> otherwise.
 		/// </param>
 		/// <returns>the fully initialized cipher</returns>
 		/// <exception cref="System.Exception">if the cipher cannot be initialized</exception>
-		public virtual Cipher GetCipher(long packetSequenceNumber) {
+		public virtual ICipher GetCipher(long packetSequenceNumber) {
 			InitCipher(packetSequenceNumber);
 			return cipher;
 		}
 
-		public virtual global::SshdSharp.Common.Mac.Mac Mac => mac;
+		public virtual IMac Mac => mac;
 
-		public virtual global::SshdSharp.Common.Compression.Compression Compression => compression;
+		public virtual ICompression Compression => compression;
 	}
 
 	private void Init_() {
@@ -2686,4 +2693,254 @@ public abstract class AbstractSession : SessionHelper {
 		unmodClientProposal = Collections.UnmodifiableMap<KexProposalOption, string>(clientProposal);
 		unmodNegotiationResult = Collections.UnmodifiableMap<KexProposalOption, string>(negotiationResult);
 	}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel, System.Exception> ChannelClosed {
+	add => Sharpen.Events.Add(this, "ChannelClosed", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelClosed = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelClosed", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel> ChannelInitialized {
+	add => Sharpen.Events.Add(this, "ChannelInitialized", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelInitialized = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelInitialized", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel, System.Exception> ChannelOpenFailure {
+	add => Sharpen.Events.Add(this, "ChannelOpenFailure", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelOpenFailure = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelOpenFailure", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel> ChannelOpenSuccess {
+	add => Sharpen.Events.Add(this, "ChannelOpenSuccess", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelOpenSuccess = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelOpenSuccess", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel, string> ChannelStateChanged {
+	add => Sharpen.Events.Add(this, "ChannelStateChanged", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelStateChanged = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelStateChanged", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> EstablishedDynamicTunnel {
+	add => Sharpen.Events.Add(this, "EstablishedDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishedDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> EstablishedExplicitTunnel {
+	add => Sharpen.Events.Add(this, "EstablishedExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishedExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress> EstablishingDynamicTunnel {
+	add => Sharpen.Events.Add(this, "EstablishingDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishingDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> EstablishingExplicitTunnel {
+	add => Sharpen.Events.Add(this, "EstablishingExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "EstablishingExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress> TearingDownDynamicTunnel {
+	add => Sharpen.Events.Add(this, "TearingDownDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TearingDownDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> TearingDownExplicitTunnel {
+	add => Sharpen.Events.Add(this, "TearingDownExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TearingDownExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, System.Exception> TornDownDynamicTunnel {
+	add => Sharpen.Events.Add(this, "TornDownDynamicTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownDynamicTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TornDownDynamicTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> TornDownExplicitTunnel {
+	add => Sharpen.Events.Add(this, "TornDownExplicitTunnel", value, () => {
+		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownExplicitTunnel = value };
+		AddPortForwardingEventListener(listener);
+		return () => RemovePortForwardingEventListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "TornDownExplicitTunnel", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession> SessionClosed {
+	add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionClosed = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionClosed", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession> SessionCreated {
+	add => Sharpen.Events.Add(this, "SessionCreated", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionCreated = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionCreated", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, int, string, string, bool> SessionDisconnect {
+	add => Sharpen.Events.Add(this, "SessionDisconnect", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionDisconnect = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionDisconnect", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession> SessionEstablished {
+	add => Sharpen.Events.Add(this, "SessionEstablished", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionEstablished = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionEstablished", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, ISessionListener.Event> SessionEvent {
+	add => Sharpen.Events.Add(this, "SessionEvent", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionEvent = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionEvent", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, System.Exception> SessionException {
+	add => Sharpen.Events.Add(this, "SessionException", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionException = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionException", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> SessionNegotiationEnd {
+	add => Sharpen.Events.Add(this, "SessionNegotiationEnd", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionNegotiationEnd = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionNegotiationEnd", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, Map<KexProposalOption, string>> SessionNegotiationOptionsCreated {
+	add => Sharpen.Events.Add(this, "SessionNegotiationOptionsCreated", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionNegotiationOptionsCreated = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionNegotiationOptionsCreated", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> SessionNegotiationStart {
+	add => Sharpen.Events.Add(this, "SessionNegotiationStart", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionNegotiationStart = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionNegotiationStart", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, string, List<string>> SessionPeerIdentificationLine {
+	add => Sharpen.Events.Add(this, "SessionPeerIdentificationLine", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationLine = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationLine", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, string, List<string>> SessionPeerIdentificationReceived {
+	add => Sharpen.Events.Add(this, "SessionPeerIdentificationReceived", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationReceived = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationReceived", value);
+}
+
+/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+public event System.Action<ISession, string, List<string>> SessionPeerIdentificationSend {
+	add => Sharpen.Events.Add(this, "SessionPeerIdentificationSend", value, () => {
+		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationSend = value };
+		AddSessionListener(listener);
+		return () => RemoveSessionListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationSend", value);
+}
 }

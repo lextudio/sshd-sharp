@@ -19,21 +19,21 @@
 namespace SshdSharp.Server.Session;
 
 using Sharpen;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IServerFactoryManager = SshdSharp.Server.IServerFactoryManager;
 using SshServer = SshdSharp.Server.SshServer;
 
 /// <summary>
 /// A factory of server sessions. This class can be used as a way to customize the creation of server sessions.
 /// </summary>
 /// <seealso cref="SshServer.SessionFactory"/>
-public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractSessionFactory<ServerFactoryManager, ServerSessionImpl> {
-	public SessionFactory(ServerFactoryManager server) : base(server) {
+public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractSessionFactory<IServerFactoryManager, ServerSessionImpl> {
+	public SessionFactory(IServerFactoryManager server) : base(server) {
 	}
 
-	public ServerFactoryManager Server => FactoryManager;
+	public IServerFactoryManager Server => FactoryManager;
 
-	protected internal override ServerSessionImpl DoCreateSession(IoSession ioSession) {
+	protected internal override ServerSessionImpl DoCreateSession(IIoSession ioSession) {
 		return new ServerSessionImpl(Server, ioSession);
 	}
 }

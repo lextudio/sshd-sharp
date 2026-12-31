@@ -20,8 +20,9 @@ namespace SshdSharp.Common.Util.Logging;
 
 using Sharpen;
 
-public interface SimplifiedLog {
-	internal sealed class SimplifiedLog_1 : SimplifiedLog {
+[Sharpen.JavaName("SimplifiedLog")]
+public interface ISimplifiedLog {
+	internal sealed class SimplifiedLog_1 : ISimplifiedLog {
 		internal SimplifiedLog_1() {
 		}
 
@@ -38,8 +39,8 @@ public interface SimplifiedLog {
 		}
 	}
 
-	/// <summary>An &quot;empty&quot; <see cref="SimplifiedLog"/> that does nothing</summary>
-	[Sharpen.JavaName("EMPTY")] public static readonly SimplifiedLog Empty = new SimplifiedLog_1();
+	/// <summary>An &quot;empty&quot; <see cref="ISimplifiedLog"/> that does nothing</summary>
+	[Sharpen.JavaName("EMPTY")] public static readonly ISimplifiedLog Empty = new SimplifiedLog_1();
 
 	bool IsErrorEnabled() {
 		return IsEnabledLevel(Level.SEVERE);
@@ -110,23 +111,23 @@ public interface SimplifiedLog {
 	void Log(Level level, object message, System.Exception t);
 
 	public static bool IsErrorEnabled(Level level) {
-		return SimplifiedLog.IsLoggable(level, Level.SEVERE);
+		return ISimplifiedLog.IsLoggable(level, Level.SEVERE);
 	}
 
 	public static bool IsWarnEnabled(Level level) {
-		return SimplifiedLog.IsLoggable(level, Level.WARNING);
+		return ISimplifiedLog.IsLoggable(level, Level.WARNING);
 	}
 
 	public static bool IsInfoEnabled(Level level) {
-		return SimplifiedLog.IsLoggable(level, Level.INFO);
+		return ISimplifiedLog.IsLoggable(level, Level.INFO);
 	}
 
 	public static bool IsDebugEnabled(Level level) {
-		return SimplifiedLog.IsLoggable(level, Level.FINE);
+		return ISimplifiedLog.IsLoggable(level, Level.FINE);
 	}
 
 	public static bool IsTraceEnabled(Level level) {
-		return SimplifiedLog.IsLoggable(level, Level.FINER);
+		return ISimplifiedLog.IsLoggable(level, Level.FINER);
 	}
 
 	/// <summary>Verifies if the given level is above the required threshold for logging.</summary>

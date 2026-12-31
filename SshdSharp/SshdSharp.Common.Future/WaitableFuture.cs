@@ -25,7 +25,8 @@ using Sharpen;
 /// that if <c>true</c> is returned from one of the <c>awaitXXX</c> methods then the operation has completed. However,
 /// the caller has to determine whether it was a successful or failed completion.
 /// </summary>
-public interface WaitableFuture {
+[Sharpen.JavaName("WaitableFuture")]
+public interface IWaitableFuture {
 	/// <summary>Some identifier useful as <c>toString()</c> value</summary>
 	/// <value>Some identifier useful as <c>toString()</c> value</value>
 	object Id { get; }
@@ -36,7 +37,7 @@ public interface WaitableFuture {
 	/// </summary>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
-	/// <seealso cref="WaitableFuture.Await"/>
+	/// <seealso cref="IWaitableFuture.Await"/>
 	bool Await() {
 		return Await(new CancelOption[0]);
 	}
@@ -47,11 +48,11 @@ public interface WaitableFuture {
 	/// </summary>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
-	///                     future is not <see cref="Cancellable"/>.
+	///                     future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
-	/// <seealso cref="WaitableFuture.Await"/>
+	/// <seealso cref="IWaitableFuture.Await"/>
 	bool Await(params CancelOption[] options) {
 		return Await(Long.MAX_VALUE, options);
 	}
@@ -61,7 +62,7 @@ public interface WaitableFuture {
 	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
-	/// <seealso cref="WaitableFuture.Await"/>
+	/// <seealso cref="IWaitableFuture.Await"/>
 	bool Await(long timeout, TimeUnit unit) {
 		return Await(timeout, unit, new CancelOption[0]);
 	}
@@ -71,11 +72,11 @@ public interface WaitableFuture {
 	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
-	///                     future is not <see cref="Cancellable"/>.
+	///                     future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
-	/// <seealso cref="WaitableFuture.Await"/>
+	/// <seealso cref="IWaitableFuture.Await"/>
 	bool Await(long timeout, TimeUnit unit, params CancelOption[] options) {
 		return Await(unit.ToMillis(timeout), options);
 	}
@@ -84,7 +85,7 @@ public interface WaitableFuture {
 	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
-	/// <seealso cref="WaitableFuture.Await"/>
+	/// <seealso cref="IWaitableFuture.Await"/>
 	bool Await(Duration timeout) {
 		return Await(timeout, new CancelOption[0]);
 	}
@@ -93,11 +94,11 @@ public interface WaitableFuture {
 	/// <param name="timeout">The maximum duration to wait, <c>null</c> to wait forever</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if the
-	///                     future is not <see cref="Cancellable"/>.
+	///                     future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
-	/// <seealso cref="WaitableFuture.Await"/>
+	/// <seealso cref="IWaitableFuture.Await"/>
 	bool Await(Duration timeout, params CancelOption[] options) {
 		return timeout != null ? Await(timeout.ToMillis(), options) : Await(options);
 	}
@@ -114,7 +115,7 @@ public interface WaitableFuture {
 	/// <param name="timeoutMillis">Wait time in milliseconds</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out or interrupt; ignored if
-	///                       the future is not <see cref="Cancellable"/>.
+	///                       the future is not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
 	/// <exception cref="System.IO.IOException">if failed - specifically <c>java.io.InterruptedIOException</c> if waiting was interrupted</exception>
@@ -125,7 +126,7 @@ public interface WaitableFuture {
 	/// listeners will be notified when the operation is completed.
 	/// </summary>
 	/// <returns><c>true</c> if the operation is completed.</returns>
-	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
+	/// <seealso cref="IWaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly() {
 		return AwaitUninterruptibly(new CancelOption[0]);
 	}
@@ -136,10 +137,10 @@ public interface WaitableFuture {
 	/// </summary>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is not
-	///                 <see cref="Cancellable"/>.
+	///                 <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
-	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
+	/// <seealso cref="IWaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly(params CancelOption[] options) {
 		return AwaitUninterruptibly(Long.MAX_VALUE, options);
 	}
@@ -148,7 +149,7 @@ public interface WaitableFuture {
 	/// <param name="timeout">The number of time units to wait</param>
 	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
-	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
+	/// <seealso cref="IWaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly(long timeout, TimeUnit unit) {
 		return AwaitUninterruptibly(timeout, unit, new CancelOption[0]);
 	}
@@ -158,10 +159,10 @@ public interface WaitableFuture {
 	/// <param name="unit">The <c>TimeUnit</c> for waiting</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is not
-	///                 <see cref="Cancellable"/>.
+	///                 <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is completed.</returns>
-	/// <seealso cref="WaitableFuture.AwaitUninterruptibly"/>
+	/// <seealso cref="IWaitableFuture.AwaitUninterruptibly"/>
 	bool AwaitUninterruptibly(long timeout, TimeUnit unit, params CancelOption[] options) {
 		return AwaitUninterruptibly(unit.ToMillis(timeout), options);
 	}
@@ -177,7 +178,7 @@ public interface WaitableFuture {
 	/// <param name="timeoutMillis">Wait time, <c>null</c> to wait forever</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is
-	///                       not <see cref="Cancellable"/>.
+	///                       not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is finished.</returns>
 	bool AwaitUninterruptibly(Duration timeoutMillis, params CancelOption[] options) {
@@ -195,7 +196,7 @@ public interface WaitableFuture {
 	/// <param name="timeoutMillis">Wait time in milliseconds</param>
 	/// <param name="options">
 	/// Optional <see cref="CancelOption"/>s defining the behavior on time-out; ignored if the future is
-	///                       not <see cref="Cancellable"/>.
+	///                       not <see cref="ICancellable"/>.
 	/// </param>
 	/// <returns><c>true</c> if the operation is finished.</returns>
 	bool AwaitUninterruptibly(long timeoutMillis, params CancelOption[] options);

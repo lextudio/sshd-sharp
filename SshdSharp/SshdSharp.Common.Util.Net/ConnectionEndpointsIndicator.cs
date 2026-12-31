@@ -20,7 +20,8 @@ namespace SshdSharp.Common.Util.Net;
 
 using Sharpen;
 
-public interface ConnectionEndpointsIndicator {
+[Sharpen.JavaName("ConnectionEndpointsIndicator")]
+public interface IConnectionEndpointsIndicator {
 	/// <summary>The socket address of remote peer.</summary>
 	/// <value>the socket address of remote peer.</value>
 	SocketAddress RemoteAddress { get; }

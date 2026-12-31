@@ -21,11 +21,12 @@ namespace SshdSharp.Server.Session;
 using Sharpen;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IServerFactoryManager = SshdSharp.Server.IServerFactoryManager;
 
-/// <summary>The default implementation for a <see cref="ServerSession"/></summary>
+/// <summary>The default implementation for a <see cref="IServerSession"/></summary>
 public class ServerSessionImpl : AbstractServerSession {
-	public ServerSessionImpl(ServerFactoryManager server, global::SshdSharp.Common.Io.IoSession ioSession) : base(server, ioSession) {
+	public ServerSessionImpl(IServerFactoryManager server, IIoSession ioSession) : base(server, ioSession) {
 	}
 
 	public override void Start() {

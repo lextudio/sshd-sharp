@@ -19,20 +19,21 @@
 namespace SshdSharp.Client.Session.Forward;
 
 using Sharpen;
-using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
+using IClientSessionHolder = SshdSharp.Client.Session.IClientSessionHolder;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
-public abstract class PortForwardingTracker : Channel, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder {
+public abstract class PortForwardingTracker : Channel, global::SshdSharp.Common.Session.ISessionHolder<IClientSession>, IClientSessionHolder {
 	protected internal readonly AtomicBoolean open = new AtomicBoolean(true);
 
-	private readonly global::SshdSharp.Client.Session.ClientSession session;
+	private readonly IClientSession session;
 
 	private readonly SshdSocketAddress localAddress;
 
 	private readonly SshdSocketAddress boundAddress;
 
-	protected internal PortForwardingTracker(global::SshdSharp.Client.Session.ClientSession session, SshdSocketAddress localAddress, SshdSocketAddress boundAddress) {
-		this.session = Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(session, "No client session provided");
+	protected internal PortForwardingTracker(IClientSession session, SshdSocketAddress localAddress, SshdSocketAddress boundAddress) {
+		this.session = Objects.RequireNonNull<IClientSession>(session, "No client session provided");
 		this.localAddress = Objects.RequireNonNull<SshdSocketAddress>(localAddress, "No local address specified");
 		this.boundAddress = Objects.RequireNonNull<SshdSocketAddress>(boundAddress, "No bound address specified");
 	}
@@ -45,9 +46,9 @@ public abstract class PortForwardingTracker : Channel, global::SshdSharp.Common.
 
 	public virtual SshdSocketAddress BoundAddress => boundAddress;
 
-	public virtual global::SshdSharp.Client.Session.ClientSession ClientSession => session;
+	public virtual IClientSession ClientSession => session;
 
-	public virtual global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
+	public virtual IClientSession Session => ClientSession;
 
 	public override string ToString() {
 		return this.GetType().GetSimpleName() + "[session=" + ClientSession + ", localAddress=" + LocalAddress + ", boundAddress=" + BoundAddress + ", open=" + Strings.Of(IsOpen()) + "]";

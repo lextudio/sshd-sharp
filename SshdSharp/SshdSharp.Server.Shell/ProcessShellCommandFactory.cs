@@ -20,11 +20,11 @@ namespace SshdSharp.Server.Shell;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
-using CommandFactory = SshdSharp.Server.Command.CommandFactory;
+using ICommand = SshdSharp.Server.Command.ICommand;
+using ICommandFactory = SshdSharp.Server.Command.ICommandFactory;
 
 /// <summary>Executes commands by invoking the underlying shell</summary>
-public class ProcessShellCommandFactory : CommandFactory {
+public class ProcessShellCommandFactory : ICommandFactory {
 	[Sharpen.JavaName("FACTORY_NAME")] public const string FactoryName = "shell-command";
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly ProcessShellCommandFactory Instance = new ProcessShellCommandFactory();
@@ -36,8 +36,8 @@ public class ProcessShellCommandFactory : CommandFactory {
 		return FactoryName;
 	}
 
-	public virtual Command CreateCommand(ChannelSession channel, string command) {
-		ShellFactory factory = new ProcessShellFactory(command, CommandFactory.Split(command));
+	public virtual ICommand CreateCommand(ChannelSession channel, string command) {
+		IShellFactory factory = new ProcessShellFactory(command, ICommandFactory.Split(command));
 		return factory.CreateShell(channel);
 	}
 }

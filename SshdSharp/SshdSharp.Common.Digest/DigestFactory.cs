@@ -19,8 +19,9 @@
 namespace SshdSharp.Common.Digest;
 
 using Sharpen;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 
 // CHECKSTYLE:OFF
-public interface DigestFactory : DigestInformation, global::SshdSharp.Common.NamedFactory<Digest>, OptionalFeature {
+[Sharpen.JavaName("DigestFactory")]
+public interface IDigestFactory : IDigestInformation, global::SshdSharp.Common.INamedFactory<IDigest>, IOptionalFeature {
 }

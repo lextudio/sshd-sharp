@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Kex.Extension.Parser;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
-public class NoFlowControl : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<string> {
+public class NoFlowControl : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.IKexExtensionParser<string> {
 	public const string NAME = "no-flow-control";
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly NoFlowControl Instance = new NoFlowControl();

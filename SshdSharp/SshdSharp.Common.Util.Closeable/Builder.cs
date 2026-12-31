@@ -19,12 +19,12 @@
 namespace SshdSharp.Common.Util.Closeable;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
+using ICloseable = SshdSharp.Common.ICloseable;
 
-public sealed class Builder : global::SshdSharp.Common.Util.ObjectBuilder<Closeable> {
+public sealed class Builder : global::SshdSharp.Common.Util.IObjectBuilder<ICloseable> {
 	private readonly object @lock;
 
-	private readonly List<Closeable> closeables = new ArrayList<Closeable>();
+	private readonly List<ICloseable> closeables = new ArrayList<ICloseable>();
 
 	public Builder(object @lock) {
 		this.@lock = Objects.RequireNonNull<object>(@lock, "No lock");
@@ -54,54 +54,54 @@ public sealed class Builder : global::SshdSharp.Common.Util.ObjectBuilder<Closea
 		return Close(new SimpleCloseable_1(this, r, id, @lock));
 	}
 
-	public Builder When<T>(global::SshdSharp.Common.Future.SshFuture<T> future) where T : global::SshdSharp.Common.Future.SshFuture<T> {
+	public Builder When<T>(global::SshdSharp.Common.Future.ISshFuture<T> future) where T : global::SshdSharp.Common.Future.ISshFuture<T> {
 		if (future != null) {
-			When<T>(future.Id, Collections.Singleton<global::SshdSharp.Common.Future.SshFuture<T>>(future));
+			When<T>(future.Id, Collections.Singleton<global::SshdSharp.Common.Future.ISshFuture<T>>(future));
 		}
 		return this;
 	}
 
-	public Builder When<T>(params global::SshdSharp.Common.Future.SshFuture<T>[] futures) where T : global::SshdSharp.Common.Future.SshFuture<T> {
-		return When<T>(this.GetType().GetSimpleName(), Arrays.AsList<global::SshdSharp.Common.Future.SshFuture<T>>(futures));
+	public Builder When<T>(params global::SshdSharp.Common.Future.ISshFuture<T>[] futures) where T : global::SshdSharp.Common.Future.ISshFuture<T> {
+		return When<T>(this.GetType().GetSimpleName(), Arrays.AsList<global::SshdSharp.Common.Future.ISshFuture<T>>(futures));
 	}
 
-	public Builder When<T>(object id, Iterable<global::SshdSharp.Common.Future.SshFuture<T>> futures) where T : global::SshdSharp.Common.Future.SshFuture<T> {
+	public Builder When<T>(object id, Iterable<global::SshdSharp.Common.Future.ISshFuture<T>> futures) where T : global::SshdSharp.Common.Future.ISshFuture<T> {
 		return Close(new FuturesCloseable<T>(id, @lock, futures));
 	}
 
-	public Builder Sequential(params Closeable[] closeables) {
-		foreach (Closeable closeable in closeables) {
+	public Builder Sequential(params ICloseable[] closeables) {
+		foreach (ICloseable closeable in closeables) {
 			Close(closeable);
 		}
 		return this;
 	}
 
-	public Builder Sequential(object id, Iterable<Closeable> closeables) {
+	public Builder Sequential(object id, Iterable<ICloseable> closeables) {
 		return Close(new SequentialCloseable(id, @lock, closeables));
 	}
 
-	public Builder Parallel(params Closeable[] closeables) {
+	public Builder Parallel(params ICloseable[] closeables) {
 		if (closeables.Length == 1) {
 			Close(closeables[0]);
 		}
 		else if (closeables.Length > 0) {
-			Parallel(this.GetType().GetSimpleName(), Arrays.AsList<Closeable>(closeables));
+			Parallel(this.GetType().GetSimpleName(), Arrays.AsList<ICloseable>(closeables));
 		}
 		return this;
 	}
 
-	public Builder Parallel(object id, Iterable<Closeable> closeables) {
+	public Builder Parallel(object id, Iterable<ICloseable> closeables) {
 		return Close(new ParallelCloseable(id, @lock, closeables));
 	}
 
-	public Builder Close(Closeable c) {
+	public Builder Close(ICloseable c) {
 		if (c != null) {
 			closeables.Add(c);
 		}
 		return this;
 	}
 
-	public Closeable Build() {
+	public ICloseable Build() {
 		if (closeables.IsEmpty()) {
 			return new SimpleCloseable(this.GetType().GetSimpleName(), @lock);
 		}

@@ -21,15 +21,15 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class BuiltinIdentities : Sharpen.Enum, Identity {
-	[Sharpen.JavaName("RSA")] public static readonly BuiltinIdentities Rsa = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.Rsa, typeof(RSAPublicKey), typeof(RSAPrivateKey), KeyPairProvider.SshRsa).Init("RSA", 0);
+public class BuiltinIdentities : Sharpen.Enum, IIdentity {
+	[Sharpen.JavaName("RSA")] public static readonly BuiltinIdentities Rsa = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.Rsa, typeof(RSAPublicKey), typeof(RSAPrivateKey), IKeyPairProvider.SshRsa).Init("RSA", 0);
 
-	[Sharpen.JavaName("DSA")] public static readonly BuiltinIdentities Dsa = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.Dsa, typeof(DSAPublicKey), typeof(DSAPrivateKey), KeyPairProvider.SshDss).Init("DSA", 1);
+	[Sharpen.JavaName("DSA")] public static readonly BuiltinIdentities Dsa = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.Dsa, typeof(DSAPublicKey), typeof(DSAPrivateKey), IKeyPairProvider.SshDss).Init("DSA", 1);
 
 	internal sealed class BuiltinIdentities_1 : BuiltinIdentities {
 		internal BuiltinIdentities_1(string base0_, string base1_, System.Type base2_, System.Type base3_, Collection<string> base4_) : base(base0_, base1_, base2_, base3_, base4_) {
@@ -47,7 +47,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
-	[Sharpen.JavaName("ED25119")] public static readonly BuiltinIdentities Ed25119 = (BuiltinIdentities)new BuiltinIdentities_2(BuiltinIdentities.Constants.Ed25519, SecurityUtils.Eddsa, SecurityUtils.GetEDDSAPublicKeyType(), SecurityUtils.GetEDDSAPrivateKeyType(), KeyPairProvider.SshEd25519).Init("ED25119", 3);
+	[Sharpen.JavaName("ED25119")] public static readonly BuiltinIdentities Ed25119 = (BuiltinIdentities)new BuiltinIdentities_2(BuiltinIdentities.Constants.Ed25519, SecurityUtils.Eddsa, SecurityUtils.GetEDDSAPublicKeyType(), SecurityUtils.GetEDDSAPrivateKeyType(), IKeyPairProvider.SshEd25519).Init("ED25119", 3);
 
 	private static readonly BuiltinIdentities[] values_ = { Rsa, Dsa, Ecdsa, Ed25119 };
 
@@ -62,7 +62,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 	public static readonly Set<BuiltinIdentities> VALUES = Collections.UnmodifiableSet<BuiltinIdentities>(EnumSet.AllOf<BuiltinIdentities>(typeof(BuiltinIdentities)));
 
 	/// <summary>A case insensitive <c>NavigableSet</c> of all built-in identities names</summary>
-	[Sharpen.JavaName("NAMES")] public static readonly NavigableSet<string> Names = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, NamedResource.GetNameList<BuiltinIdentities>(VALUES)));
+	[Sharpen.JavaName("NAMES")] public static readonly NavigableSet<string> Names = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, INamedResource.GetNameList<BuiltinIdentities>(VALUES)));
 
 	private readonly string name;
 
@@ -106,7 +106,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 	///              insensitive or <c>null</c> if no match found
 	/// </returns>
 	public static BuiltinIdentities FromName(string name) {
-		return NamedResource.FindByName<BuiltinIdentities>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<BuiltinIdentities>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
 	/// <param name="algorithm">The algorithm - ignored if <c>null</c>/empty</param>
@@ -193,9 +193,9 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 	/// The <see cref="BuiltinIdentities"/> that reported the type name as its <see cref="BuiltinIdentities.SupportedKeyTypes"/>
 	///                  (case insensitive) - <c>null</c> if no match found
 	/// </returns>
-	/// <seealso cref="KeyTypeNamesSupport.FindSupporterByKeyTypeName"/>
+	/// <seealso cref="IKeyTypeNamesSupport.FindSupporterByKeyTypeName"/>
 	public static BuiltinIdentities FromKeyTypeName(string typeName) {
-		return KeyTypeNamesSupport.FindSupporterByKeyTypeName<BuiltinIdentities>(typeName, VALUES);
+		return IKeyTypeNamesSupport.FindSupporterByKeyTypeName<BuiltinIdentities>(typeName, VALUES);
 	}
 
 	/// <summary>Contains the names of the identities</summary>

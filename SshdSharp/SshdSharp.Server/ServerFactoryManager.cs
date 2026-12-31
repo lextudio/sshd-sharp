@@ -19,35 +19,36 @@
 namespace SshdSharp.Server;
 
 using Sharpen;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using ServerProxyAcceptorHolder = SshdSharp.Server.Session.ServerProxyAcceptorHolder;
-using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
+using ICommandFactory = SshdSharp.Server.Command.ICommandFactory;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IServerProxyAcceptorHolder = SshdSharp.Server.Session.IServerProxyAcceptorHolder;
+using IShellFactory = SshdSharp.Server.Shell.IShellFactory;
+using ISubsystemFactory = SshdSharp.Server.Subsystem.ISubsystemFactory;
 
 /// <summary>
 /// The <c>ServerFactoryManager</c> enable the retrieval of additional configuration needed specifically for the
 /// server side.
 /// </summary>
-public interface ServerFactoryManager : FactoryManager, ServerProxyAcceptorHolder, ServerAuthenticationManager {
-	/// <summary>
-	/// Retrieve the <see cref="global::SshdSharp.Server.Shell.ShellFactory"/> object to be used to create shells.
-	/// </summary>
+[Sharpen.JavaName("ServerFactoryManager")]
+public interface IServerFactoryManager : IFactoryManager, IServerProxyAcceptorHolder, IServerAuthenticationManager {
+	/// <summary>Retrieve the <see cref="IShellFactory"/> object to be used to create shells.</summary>
 	/// <value>
-	/// a valid <see cref="global::SshdSharp.Server.Shell.ShellFactory"/> object or <c>null</c> if shells are not supported on this server
+	/// a valid <see cref="IShellFactory"/> object or <c>null</c> if shells are not supported on this server
 	/// </value>
-	global::SshdSharp.Server.Shell.ShellFactory ShellFactory { get; }
+	IShellFactory ShellFactory { get; }
 
 	/// <summary>Retrieve the <c>CommandFactory</c> to be used to process commands requests.</summary>
 	/// <value>
-	/// A valid <see cref="global::SshdSharp.Server.Command.CommandFactory"/> object or <c>null</c> if commands are not supported on this server
+	/// A valid <see cref="ICommandFactory"/> object or <c>null</c> if commands are not supported on this server
 	/// </value>
-	global::SshdSharp.Server.Command.CommandFactory CommandFactory { get; }
+	ICommandFactory CommandFactory { get; }
 
 	/// <summary>
 	/// Retrieve the list of named factories for <c>CommandFactory.Command</c> to be used to create subsystems.
 	/// </summary>
 	/// <value>
-	/// a list of named <see cref="SubsystemFactory"/>-ies or <c>null</c>/empty if subsystems are not supported on
+	/// a list of named <see cref="ISubsystemFactory"/>-ies or <c>null</c>/empty if subsystems are not supported on
 	///         this server
 	/// </value>
-	List<SubsystemFactory> SubsystemFactories { get; }
+	List<ISubsystemFactory> SubsystemFactories { get; }
 }

@@ -21,18 +21,19 @@ namespace SshdSharp.Server;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IChannel = SshdSharp.Common.Channel.IChannel;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class StandardEnvironment : AbstractLoggingBean, Environment {
-	private readonly Map<global::SshdSharp.Server.Signal, Collection<SignalListener>> listeners;
+public class StandardEnvironment : AbstractLoggingBean, IEnvironment {
+	private readonly Map<global::SshdSharp.Server.Signal, Collection<ISignalListener>> listeners;
 
 	private readonly Map<string, string> env;
 
 	private readonly Map<PtyMode, int?> ptyModes;
 
 	public StandardEnvironment() {
-		listeners = new ConcurrentHashMap<global::SshdSharp.Server.Signal, Collection<SignalListener>>(global::SshdSharp.Server.Signal.Signals.Size());
+		listeners = new ConcurrentHashMap<global::SshdSharp.Server.Signal, Collection<ISignalListener>>(global::SshdSharp.Server.Signal.Signals.Size());
 		env = new ConcurrentHashMap<string, string>();
 		ptyModes = new ConcurrentHashMap<PtyMode, int?>(PtyMode.Modes.Size());
 	}
@@ -41,11 +42,11 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 	 * NOTE: we don't care if the collection is a Set or not - after all, we hold the listeners inside a Set, so even if
 	 * we add several times the same listener to the same signal set, it is harmless
 	 */
-	public virtual void AddSignalListener(SignalListener listener, Collection<global::SshdSharp.Server.Signal> signals) {
-		SignalListener.ValidateListener<SignalListener>(listener);
+	public virtual void AddSignalListener(ISignalListener listener, Collection<global::SshdSharp.Server.Signal> signals) {
+		ISignalListener.ValidateListener<ISignalListener>(listener);
 		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Server.Signal, Collection<global::SshdSharp.Server.Signal>>(signals, "No signals");
 		foreach (global::SshdSharp.Server.Signal s in signals) {
-			Collection<SignalListener> list = GetSignalListeners(s, true);
+			Collection<ISignalListener> list = GetSignalListeners(s, true);
 			list.Add(listener);
 		}
 	}
@@ -54,21 +55,21 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 
 	public virtual Map<PtyMode, int?> PtyModes => ptyModes;
 
-	public virtual void RemoveSignalListener(SignalListener listener) {
+	public virtual void RemoveSignalListener(ISignalListener listener) {
 		if (listener == null) {
 			return;
 		}
-		SignalListener.ValidateListener<SignalListener>(listener);
+		ISignalListener.ValidateListener<ISignalListener>(listener);
 		foreach (global::SshdSharp.Server.Signal s in global::SshdSharp.Server.Signal.Signals) {
-			Collection<SignalListener> ls = GetSignalListeners(s, false);
+			Collection<ISignalListener> ls = GetSignalListeners(s, false);
 			if (ls != null) {
 				ls.Remove(listener);
 			}
 		}
 	}
 
-	public virtual void Signal(global::SshdSharp.Common.Channel.Channel channel, global::SshdSharp.Server.Signal signal) {
-		Collection<SignalListener> ls = GetSignalListeners(signal, false);
+	public virtual void Signal(IChannel channel, global::SshdSharp.Server.Signal signal) {
+		Collection<ISignalListener> ls = GetSignalListeners(signal, false);
 		if (log.IsDebugEnabled()) {
 			log.Debug("signal({})[{}] - listeners={}", channel, signal, ls);
 		}
@@ -76,7 +77,7 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 			return;
 		}
 		bool traceEnabled = log.IsTraceEnabled();
-		foreach (SignalListener l in ls) {
+		foreach (ISignalListener l in ls) {
 			try {
 				l.Signal(channel, signal);
 				if (traceEnabled) {
@@ -108,13 +109,13 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 	/// The <c>Collection</c> of listeners registered for the signal - may be <c>null</c> in case
 	///                <c>create</c> is <c>false</c>
 	/// </returns>
-	protected internal virtual Collection<SignalListener> GetSignalListeners(global::SshdSharp.Server.Signal signal, bool create) {
-		Collection<SignalListener> ls = listeners.Get(signal);
+	protected internal virtual Collection<ISignalListener> GetSignalListeners(global::SshdSharp.Server.Signal signal, bool create) {
+		Collection<ISignalListener> ls = listeners.Get(signal);
 		if ((ls == null) && create) {
 			lock (listeners) {
 				ls = listeners.Get(signal);
 				if (ls == null) {
-					ls = new CopyOnWriteArraySet<SignalListener>();
+					ls = new CopyOnWriteArraySet<ISignalListener>();
 					listeners.Put(signal, ls);
 				}
 			}

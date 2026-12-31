@@ -19,26 +19,26 @@
 namespace SshdSharp.Sftp.Client;
 
 using Sharpen;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
 
 /// <summary>A representation of a written SFTP message.</summary>
 public class SftpMessage {
 	private readonly int id;
 
-	private readonly IoWriteFuture future;
+	private readonly IIoWriteFuture future;
 
 	private readonly Duration timeout;
 
 	/// <summary>Creates a new instance.</summary>
 	/// <param name="id">SFTP message id</param>
 	/// <param name="future">
-	/// <see cref="IoWriteFuture"/> of the SFTP message; can be used to wait until the message has been actually
+	/// <see cref="IIoWriteFuture"/> of the SFTP message; can be used to wait until the message has been actually
 	///                sent
 	/// </param>
 	/// <param name="timeout">the configured SFTP write timeout</param>
-	public SftpMessage(int id, IoWriteFuture future, Duration timeout) {
+	public SftpMessage(int id, IIoWriteFuture future, Duration timeout) {
 		this.id = id;
-		this.future = Objects.RequireNonNull<IoWriteFuture>(future);
+		this.future = Objects.RequireNonNull<IIoWriteFuture>(future);
 		this.timeout = Objects.RequireNonNull<Duration>(timeout);
 	}
 
@@ -47,10 +47,10 @@ public class SftpMessage {
 	public virtual int Id => id;
 
 	/// <summary>
-	/// Retrieves the <see cref="IoWriteFuture"/> of the message; can be used to wait until the message has been actually sent.
+	/// Retrieves the <see cref="IIoWriteFuture"/> of the message; can be used to wait until the message has been actually sent.
 	/// </summary>
-	/// <value>the <see cref="IoWriteFuture"/>, never <c>null</c></value>
-	public virtual IoWriteFuture Future => future;
+	/// <value>the <see cref="IIoWriteFuture"/>, never <c>null</c></value>
+	public virtual IIoWriteFuture Future => future;
 
 	/// <summary>Retrieves the write timeout configured when the message was sent.</summary>
 	/// <value>the timeout, never <c>null</c></value>

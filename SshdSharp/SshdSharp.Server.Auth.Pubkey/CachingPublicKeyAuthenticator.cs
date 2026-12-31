@@ -20,31 +20,31 @@ namespace SshdSharp.Server.Auth.Pubkey;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 
 /// <summary>
 /// Caches the result per session - compensates for <c>OpenSSH</c> behavior where it sends 2 requests with the same key
 /// (see <c>SSHD-300</c>).
 /// </summary>
-public class CachingPublicKeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
+public class CachingPublicKeyAuthenticator : AbstractLoggingBean, IPublickeyAuthenticator {
 	/// <summary>
-	/// The <see cref="AttributeRepository.AttributeKey{T}">AttributeKey</see> used to store the cached
+	/// The <see cref="IAttributeRepository.AttributeKey{T}">AttributeKey</see> used to store the cached
 	/// authentication results on the session instance
 	/// </summary>
-	[Sharpen.JavaName("CACHE_ATTRIBUTE")] public static readonly AttributeRepository.AttributeKey<Map<PublicKey, bool?>> CacheAttribute = new AttributeRepository.AttributeKey<Map<PublicKey, bool?>>();
+	[Sharpen.JavaName("CACHE_ATTRIBUTE")] public static readonly IAttributeRepository.AttributeKey<Map<PublicKey, bool?>> CacheAttribute = new IAttributeRepository.AttributeKey<Map<PublicKey, bool?>>();
 
-	protected internal readonly PublickeyAuthenticator authenticator;
+	protected internal readonly IPublickeyAuthenticator authenticator;
 
-	public CachingPublicKeyAuthenticator(PublickeyAuthenticator authenticator) {
-		this.authenticator = Objects.RequireNonNull<PublickeyAuthenticator>(authenticator, "No delegate authenticator");
+	public CachingPublicKeyAuthenticator(IPublickeyAuthenticator authenticator) {
+		this.authenticator = Objects.RequireNonNull<IPublickeyAuthenticator>(authenticator, "No delegate authenticator");
 	}
 
-	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
-		if (key is OpenSshCertificate) {
+	public virtual bool Authenticate(string username, PublicKey key, IServerSession session) {
+		if (key is IOpenSshCertificate) {
 			return QueryDelegate(username, key, session);
 		}
 		Map<PublicKey, bool?> map = ResolveCachedResults(username, key, session);
@@ -63,7 +63,7 @@ public class CachingPublicKeyAuthenticator : AbstractLoggingBean, PublickeyAuthe
 		return result.Value;
 	}
 
-	protected internal virtual bool QueryDelegate(string username, PublicKey key, ServerSession session) {
+	protected internal virtual bool QueryDelegate(string username, PublicKey key, IServerSession session) {
 		try {
 			return authenticator.Authenticate(username, key, session);
 		}
@@ -73,8 +73,8 @@ public class CachingPublicKeyAuthenticator : AbstractLoggingBean, PublickeyAuthe
 		}
 	}
 
-	protected internal virtual Map<PublicKey, bool?> ResolveCachedResults(string username, PublicKey key, ServerSession session) {
-		return session.ComputeAttributeIfAbsent<Map<PublicKey, bool?>>(CacheAttribute, new FunctionLambda<AttributeRepository.AttributeKey<Map<PublicKey, bool?>>, Map<PublicKey, bool?>>((attr) => new ConcurrentHashMap<PublicKey, bool?>()));
+	protected internal virtual Map<PublicKey, bool?> ResolveCachedResults(string username, PublicKey key, IServerSession session) {
+		return session.ComputeAttributeIfAbsent<Map<PublicKey, bool?>>(CacheAttribute, new FunctionLambda<IAttributeRepository.AttributeKey<Map<PublicKey, bool?>>, Map<PublicKey, bool?>>((attr) => new ConcurrentHashMap<PublicKey, bool?>()));
 	}
 
 	internal class PublicKeyWithUser : PublicKey {

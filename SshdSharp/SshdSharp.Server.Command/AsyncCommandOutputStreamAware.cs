@@ -19,16 +19,17 @@
 namespace SshdSharp.Server.Command;
 
 using Sharpen;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
 
-public interface AsyncCommandOutputStreamAware {
+[Sharpen.JavaName("AsyncCommandOutputStreamAware")]
+public interface IAsyncCommandOutputStreamAware {
 	/// <summary>Set the output stream that can be used by the shell to write its output.</summary>
-	/// <param name="out">The <see cref="IoOutputStream"/> used by the shell to write its output</param>
-	void SetIoOutputStream(IoOutputStream @out);
+	/// <param name="out">The <see cref="IIoOutputStream"/> used by the shell to write its output</param>
+	void SetIoOutputStream(IIoOutputStream @out);
 }
 
-public sealed class AsyncCommandOutputStreamAwareLambda(System.Action<IoOutputStream> body) : AsyncCommandOutputStreamAware {
-	public void SetIoOutputStream(IoOutputStream a0) {
+public sealed class AsyncCommandOutputStreamAwareLambda(System.Action<IIoOutputStream> body) : IAsyncCommandOutputStreamAware {
+	public void SetIoOutputStream(IIoOutputStream a0) {
 		body(a0);
 	}
 }

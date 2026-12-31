@@ -26,5 +26,6 @@ using SshClient = SshdSharp.Client.SshClient;
 /// control and configuration of the SSH client behavior and features is required then the
 /// <see cref="SshClient"/> object should be used
 /// </summary>
-public interface SimpleClient : SimpleSessionClient {
+[Sharpen.JavaName("SimpleClient")]
+public interface ISimpleClient : ISimpleSessionClient {
 }

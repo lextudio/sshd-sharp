@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Util.Security;
 using Sharpen;
 
 /// <summary>Something that can decrypt encrypted data given a password.</summary>
-public interface Decryptor {
+[Sharpen.JavaName("Decryptor")]
+public interface IDecryptor {
 	/// <summary>Decrypts encrypted bytes, using the given password as decryption key.</summary>
 	/// <param name="encrypted">data to decrypt</param>
 	/// <param name="password">decryption key</param>
@@ -42,7 +43,7 @@ public interface Decryptor {
 	byte[] Decrypt(byte[] encrypted, char[] password);
 }
 
-public sealed class DecryptorLambda(System.Func<byte[], char[], byte[]> body) : Decryptor {
+public sealed class DecryptorLambda(System.Func<byte[], char[], byte[]> body) : IDecryptor {
 	public byte[] Decrypt(byte[] a0, char[] a1) {
 		return body(a0, a1);
 	}

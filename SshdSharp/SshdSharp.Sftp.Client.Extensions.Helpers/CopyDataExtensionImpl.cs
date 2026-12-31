@@ -20,18 +20,18 @@ namespace SshdSharp.Sftp.Client.Extensions.Helpers;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using CopyDataExtension = SshdSharp.Sftp.Client.Extensions.CopyDataExtension;
+using ICopyDataExtension = SshdSharp.Sftp.Client.Extensions.ICopyDataExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements the &quot;copy-data&quot; extension</summary>
-public class CopyDataExtensionImpl : AbstractSftpClientExtension, CopyDataExtension {
-	public CopyDataExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtCopyData, client, raw, extra) {
+public class CopyDataExtensionImpl : AbstractSftpClientExtension, ICopyDataExtension {
+	public CopyDataExtensionImpl(ISftpClient client, IRawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtCopyData, client, raw, extra) {
 	}
 
-	public virtual void CopyData(SftpClient.Handle readHandle, long readOffset, long readLength, SftpClient.Handle writeHandle, long writeOffset) {
+	public virtual void CopyData(ISftpClient.Handle readHandle, long readOffset, long readLength, ISftpClient.Handle writeHandle, long writeOffset) {
 		byte[] srcId = readHandle.Identifier;
 		byte[] dstId = writeHandle.Identifier;
 		Buffer buffer = GetCommandBuffer(Integer.BYTES + NumberUtils.Length(srcId) + Integer.BYTES + NumberUtils.Length(dstId) + (3 * (Long.SIZE + Integer.BYTES)));

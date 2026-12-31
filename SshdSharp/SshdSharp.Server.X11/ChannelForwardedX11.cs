@@ -23,30 +23,31 @@ using AbstractClientChannel = SshdSharp.Client.Channel.AbstractClientChannel;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
-using Closeable = SshdSharp.Common.Closeable;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class ChannelForwardedX11 : AbstractClientChannel {
-	private readonly IoSession serverSession;
+	private readonly IIoSession serverSession;
 
-	public ChannelForwardedX11(IoSession serverSession) : base("x11") {
+	public ChannelForwardedX11(IIoSession serverSession) : base("x11") {
 		this.serverSession = serverSession;
 	}
 
-	public override OpenFuture Open() {
+	public override IOpenFuture Open() {
 		lock (this) {
 			InetSocketAddress remote = (InetSocketAddress)serverSession.RemoteAddress;
 			if (closeFuture.IsClosed) {
 				throw new SshException("Session has been closed");
 			}
 			openFuture = new DefaultOpenFuture(remote, futureLock);
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) SSH_MSG_CHANNEL_OPEN", this);
 			}
@@ -68,7 +69,7 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 
 	protected internal override void DoOpen() {
 		lock (this) {
-			if (StreamingChannel.Streaming.Async.Equals(streaming)) {
+			if (IStreamingChannel.Streaming.Async.Equals(streaming)) {
 				throw new System.ArgumentException("Asynchronous streaming isn't supported yet on this channel");
 			}
 			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
@@ -76,7 +77,7 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Sequential(serverSession, base.GetInnerCloseable()).Build();
 	}
 

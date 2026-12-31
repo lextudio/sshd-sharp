@@ -24,12 +24,12 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using DefaultGroupPrincipal = SshdSharp.Sftp.Server.DefaultGroupPrincipal;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using InvalidHandleException = SshdSharp.Sftp.Server.InvalidHandleException;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using SftpModuleProperties = SshdSharp.Sftp.SftpModuleProperties;
 using SshConstants = SshdSharp.Common.SshConstants;
 using UnixDateFormat = SshdSharp.Sftp.Server.UnixDateFormat;
@@ -77,10 +77,10 @@ public sealed class SftpHelper {
 	/// </summary>
 	/// <param name="buffer">The <see cref="Buffer"/> to append the indicator</param>
 	/// <param name="version">The SFTP version being used</param>
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to query whether to enable the feature</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to query whether to enable the feature</param>
 	/// <returns>The actual indicator value used - <c>null</c> if none appended</returns>
 	/// <seealso cref="SftpHelper.IndicateEndOfNamesList"/>
-	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, PropertyResolver resolver) {
+	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, IPropertyResolver resolver) {
 		return IndicateEndOfNamesList(buffer, version, resolver, true);
 	}
 
@@ -90,11 +90,11 @@ public sealed class SftpHelper {
 	/// </summary>
 	/// <param name="buffer">The <see cref="Buffer"/> to append the indicator</param>
 	/// <param name="version">The SFTP version being used</param>
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to query whether to enable the feature</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to query whether to enable the feature</param>
 	/// <param name="indicatorValue">The indicator value - <c>null</c> means don't append the indicator</param>
 	/// <returns>The actual indicator value used - <c>null</c> if none appended</returns>
 	/// <seealso cref="SftpModuleProperties.AppendEndOfListIndicator"/>
-	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, PropertyResolver resolver, bool indicatorValue) {
+	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, IPropertyResolver resolver, bool indicatorValue) {
 		if (version < SftpConstants.SftpV6) {
 			return null;
 		}
@@ -214,11 +214,11 @@ public sealed class SftpHelper {
 		return buffer;
 	}
 
-	public static B WriteAttributes<B>(B buffer, SftpClient.Attributes attributes, int sftpVersion) where B : Buffer {
+	public static B WriteAttributes<B>(B buffer, ISftpClient.Attributes attributes, int sftpVersion) where B : Buffer {
 		int flagsMask = 0;
-		Collection<SftpClient.Attribute> flags = Objects.RequireNonNull<SftpClient.Attributes>(attributes, "No attributes").Flags;
+		Collection<ISftpClient.Attribute> flags = Objects.RequireNonNull<ISftpClient.Attributes>(attributes, "No attributes").Flags;
 		if (sftpVersion == SftpConstants.SftpV3) {
-			foreach (SftpClient.Attribute a in flags) {
+			foreach (ISftpClient.Attribute a in flags) {
 				switch (a.Ordinal()) {
 				case 0 /* Size */:
 					flagsMask |= SftpConstants.SshFilexferAttrSize;
@@ -230,12 +230,12 @@ public sealed class SftpHelper {
 					flagsMask |= SftpConstants.SshFilexferAttrPermissions;
 					break;
 				case 4 /* AccessTime */:
-					if (flags.Contains(SftpClient.Attribute.ModifyTime)) {
+					if (flags.Contains(ISftpClient.Attribute.ModifyTime)) {
 						flagsMask |= SftpConstants.SshFilexferAttrAcmodtime;
 					}
 					break;
 				case 5 /* ModifyTime */:
-					if (flags.Contains(SftpClient.Attribute.AccessTime)) {
+					if (flags.Contains(ISftpClient.Attribute.AccessTime)) {
 						flagsMask |= SftpConstants.SshFilexferAttrAcmodtime;
 					}
 					break;
@@ -264,7 +264,7 @@ public sealed class SftpHelper {
 			}
 		}
 		else if (sftpVersion >= SftpConstants.SftpV4) {
-			foreach (SftpClient.Attribute a in flags) {
+			foreach (ISftpClient.Attribute a in flags) {
 				switch (a.Ordinal()) {
 				case 0 /* Size */:
 					flagsMask |= SftpConstants.SshFilexferAttrSize;
@@ -481,7 +481,7 @@ public sealed class SftpHelper {
 	/// Fills in missing information in the attributes if an SFTP v3 long name is available. If missing information
 	/// cannot be extracted from the long name, it is not filled in, but no error or exception is generated.
 	/// </summary>
-	/// <param name="attrs"><see cref="SftpClient.Attributes"/> to complete, if necessary</param>
+	/// <param name="attrs"><see cref="ISftpClient.Attributes"/> to complete, if necessary</param>
 	/// <param name="longName">to use to find missing information, may be <c>null</c> or empty.</param>
 	/// <returns><c>attrs</c></returns>
 	/// <remarks>
@@ -490,7 +490,7 @@ public sealed class SftpHelper {
 	/// SolarWinds SFTP server on Windows does not include the file type flags in the permissions. The only way to
 	/// determine the file type is then to look at the permissions string in the long name.
 	/// </remarks>
-	public static SftpClient.Attributes Complete(SftpClient.Attributes attrs, string longName) {
+	public static ISftpClient.Attributes Complete(ISftpClient.Attributes attrs, string longName) {
 		if (!GenericUtils.IsEmpty(Strings.Chars(longName))) {
 			if (attrs.Type == SftpConstants.SshFilexferTypeUnknown && (attrs.Permissions & SftpConstants.SIfmt) == 0 && IsUnixPermissions(longName)) {
 				// Some SFTP v3 servers do not send the file type flags in the permissions. The draft RFC does not

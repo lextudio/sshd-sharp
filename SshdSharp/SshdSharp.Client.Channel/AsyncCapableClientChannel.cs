@@ -19,21 +19,22 @@
 namespace SshdSharp.Client.Channel;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelAsyncInputStream = SshdSharp.Common.Channel.ChannelAsyncInputStream;
 using ChannelAsyncOutputStream = SshdSharp.Common.Channel.ChannelAsyncOutputStream;
 using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
 using ChannelPipedInputStream = SshdSharp.Common.Channel.ChannelPipedInputStream;
 using ChannelPipedOutputStream = SshdSharp.Common.Channel.ChannelPipedOutputStream;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
-using IoInputStream = SshdSharp.Common.Io.IoInputStream;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IIoInputStream = SshdSharp.Common.Io.IIoInputStream;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using IStreamingChannel = SshdSharp.Common.Channel.IStreamingChannel;
 using SshConstants = SshdSharp.Common.SshConstants;
-using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -43,7 +44,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 	protected internal readonly bool withErrorStream;
 
-	protected internal CloseableExecutorService pumperService;
+	protected internal ICloseableExecutorService pumperService;
 
 	protected internal Future<object> pumper;
 
@@ -60,7 +61,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 
 	public override OutputStream Err => Unsupported<OutputStream>(new SupplierLambda<OutputStream>(() => base.Err));
 
-	public override IoInputStream AsyncErr => Unsupported<IoInputStream>(new SupplierLambda<IoInputStream>(() => base.AsyncErr));
+	public override IIoInputStream AsyncErr => Unsupported<IIoInputStream>(new SupplierLambda<IIoInputStream>(() => base.AsyncErr));
 
 	public override InputStream InvertedErr => Unsupported<InputStream>(new SupplierLambda<InputStream>(() => base.InvertedErr));
 
@@ -79,19 +80,19 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 	}
 
 	internal sealed class ChannelAsyncOutputStream_1 : ChannelAsyncOutputStream {
-		internal ChannelAsyncOutputStream_1(AsyncCapableClientChannel outer_, Channel base0_, byte base1_) : base(base0_, base1_) {
+		internal ChannelAsyncOutputStream_1(AsyncCapableClientChannel outer_, IChannel base0_, byte base1_) : base(base0_, base1_) {
 			this.outer_ = outer_;
 		}
 
-		protected internal override CloseFuture DoCloseGracefully() {
+		protected internal override ICloseFuture DoCloseGracefully() {
 			DefaultCloseFuture result = new DefaultCloseFuture(outer_.ChannelId, futureLock);
-			CloseFuture packetsWritten = base.DoCloseGracefully();
-			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((p) => {
+			ICloseFuture packetsWritten = base.DoCloseGracefully();
+			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((p) => {
 				try {
 					// The channel writes EOF directly through the SSH session
-					IoWriteFuture eofSent = outer_.SendEof();
+					IIoWriteFuture eofSent = outer_.SendEof();
 					if (eofSent != null) {
-						eofSent.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => result.SetClosed()));
+						eofSent.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => result.SetClosed()));
 						return;
 					}
 				}
@@ -107,7 +108,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 	}
 
 	protected internal override void DoOpen() {
-		if (StreamingChannel.Streaming.Async.Equals(streaming)) {
+		if (IStreamingChannel.Streaming.Async.Equals(streaming)) {
 			asyncIn = new ChannelAsyncOutputStream_1(this, this, SshConstants.SshMsgChannelData);
 			asyncOut = new ChannelAsyncInputStream(this);
 			if (withErrorStream) {
@@ -142,7 +143,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 			}
 			if (@in != null) {
 				// allocate a temporary executor service if none provided
-				CloseableExecutorService service = ExecutorService;
+				ICloseableExecutorService service = ExecutorService;
 				if (service == null) {
 					pumperService = ThreadUtils.NewSingleThreadExecutor("ClientInputStreamPump[" + JavaMath.Abs(JavaSystem.NanoTime() & 0xFFFF) + "]");
 				}
@@ -157,7 +158,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
+	protected internal override ICloseable GetInnerCloseable() {
 		return Builder().Close(base.GetInnerCloseable()).Run(ToString(), new RunnableLambda(() => this.CloseImmediately0())).Build();
 	}
 
@@ -183,7 +184,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 	protected internal virtual void PumpInputStream() {
 		bool debugEnabled = log.IsDebugEnabled();
 		try {
-			global::SshdSharp.Common.Session.Session session = Session;
+			ISession session = Session;
 			global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
 			long packetSize = wRemote.PacketSize;
 			ValidateUtils.CheckTrue((packetSize > 0) && (packetSize < Integer.MAX_VALUE), "Invalid remote packet size int boundary: %d", packetSize);

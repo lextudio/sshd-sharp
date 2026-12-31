@@ -19,22 +19,23 @@
 namespace SshdSharp.Server.Auth.Keyboard;
 
 using Sharpen;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
 /// <summary>
 /// Provides pluggable authentication using the &quot;keyboard-interactive&quot; method as specified by
 /// RFC-4256?
 /// </summary>
-public interface KeyboardInteractiveAuthenticator {
-	internal sealed class KeyboardInteractiveAuthenticator_1 : KeyboardInteractiveAuthenticator {
+[Sharpen.JavaName("KeyboardInteractiveAuthenticator")]
+public interface IKeyboardInteractiveAuthenticator {
+	internal sealed class KeyboardInteractiveAuthenticator_1 : IKeyboardInteractiveAuthenticator {
 		internal KeyboardInteractiveAuthenticator_1() {
 		}
 
-		public InteractiveChallenge GenerateChallenge(ServerSession session, string username, string lang, string subMethods) {
+		public InteractiveChallenge GenerateChallenge(IServerSession session, string username, string lang, string subMethods) {
 			return null;
 		}
 
-		public bool Authenticate(ServerSession session, string username, List<string> responses) {
+		public bool Authenticate(IServerSession session, string username, List<string> responses) {
 			return false;
 		}
 
@@ -44,10 +45,10 @@ public interface KeyboardInteractiveAuthenticator {
 	}
 
 	/// <summary>An authenticator that rejects any attempt to use it</summary>
-	[Sharpen.JavaName("NONE")] public static readonly KeyboardInteractiveAuthenticator None = new KeyboardInteractiveAuthenticator_1();
+	[Sharpen.JavaName("NONE")] public static readonly IKeyboardInteractiveAuthenticator None = new KeyboardInteractiveAuthenticator_1();
 
 	/// <summary>Generates the interactive &quot;challenge&quot; to send to the client</summary>
-	/// <param name="session">The <see cref="ServerSession"/> through which the request was received</param>
+	/// <param name="session">The <see cref="IServerSession"/> through which the request was received</param>
 	/// <param name="username">The username</param>
 	/// <param name="lang">The language tag</param>
 	/// <param name="subMethods">Sub-methods hints sent by the client</param>
@@ -56,10 +57,10 @@ public interface KeyboardInteractiveAuthenticator {
 	///                    &quot;keyboard-interactive&quot; method is rejected
 	/// </returns>
 	/// <exception cref="System.Exception">If unable to generate the challenge</exception>
-	InteractiveChallenge GenerateChallenge(ServerSession session, string username, string lang, string subMethods);
+	InteractiveChallenge GenerateChallenge(IServerSession session, string username, string lang, string subMethods);
 
 	/// <summary>Called to authenticate the response to the challenge(s) sent previously</summary>
-	/// <param name="session">The <see cref="ServerSession"/> through which the response was received</param>
+	/// <param name="session">The <see cref="IServerSession"/> through which the response was received</param>
 	/// <param name="username">The username</param>
 	/// <param name="responses">
 	/// The received responses - Note: it is up to the authenticator to make sure that the
@@ -68,5 +69,5 @@ public interface KeyboardInteractiveAuthenticator {
 	/// </param>
 	/// <returns><c>true</c> if responses have been validated</returns>
 	/// <exception cref="System.Exception">if bad responses and server should terminate the connection</exception>
-	bool Authenticate(ServerSession session, string username, List<string> responses);
+	bool Authenticate(IServerSession session, string username, List<string> responses);
 }

@@ -23,14 +23,14 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BuiltinDigests = SshdSharp.Common.Digest.BuiltinDigests;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using DSSPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.DSSPublicKeyEntryDecoder;
-using Digest = SshdSharp.Common.Digest.Digest;
-using DigestFactory = SshdSharp.Common.Digest.DigestFactory;
 using DigestUtils = SshdSharp.Common.Digest.DigestUtils;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using ECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.ECDSAPublicKeyEntryDecoder;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IDigest = SshdSharp.Common.Digest.IDigest;
+using IDigestFactory = SshdSharp.Common.Digest.IDigestFactory;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using OpenSSHCertificateDecoder = SshdSharp.Common.Config.Keys.Impl.OpenSSHCertificateDecoder;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
@@ -68,11 +68,11 @@ public sealed class KeyUtils {
 	[Sharpen.JavaName("KEY_FINGERPRINT_FACTORY_PROP")] public const string KeyFingerprintFactoryProp = "org.apache.sshd.keyFingerprintFactory";
 
 	/// <summary>
-	/// The default <see cref="global::SshdSharp.Common.Factory{T}"/> of <see cref="Digest"/>s initialized as the value of
+	/// The default <see cref="global::SshdSharp.Common.IFactory{T}"/> of <see cref="IDigest"/>s initialized as the value of
 	/// <see cref="KeyUtils.GetDefaultFingerPrintFactory"/> if not overridden by <see cref="KeyUtils.KeyFingerprintFactoryProp"/> or
 	/// <see cref="KeyUtils.SetDefaultFingerPrintFactory"/>
 	/// </summary>
-	[Sharpen.JavaName("DEFAULT_FINGERPRINT_DIGEST_FACTORY")] public static readonly DigestFactory DefaultFingerprintDigestFactory;
+	[Sharpen.JavaName("DEFAULT_FINGERPRINT_DIGEST_FACTORY")] public static readonly IDigestFactory DefaultFingerprintDigestFactory;
 
 	[Sharpen.JavaName("RSA_SHA256_KEY_TYPE_ALIAS")] public const string RsaSha256KeyTypeAlias = "rsa-sha2-256";
 
@@ -82,13 +82,13 @@ public sealed class KeyUtils {
 
 	[Sharpen.JavaName("RSA_SHA512_CERT_TYPE_ALIAS")] public const string RsaSha512CertTypeAlias = "rsa-sha2-512-cert-v01@openssh.com";
 
-	[Sharpen.JavaName("DEFAULT_DIGEST_HOLDER")] private static readonly AtomicReference<DigestFactory> DefaultDigestHolder;
+	[Sharpen.JavaName("DEFAULT_DIGEST_HOLDER")] private static readonly AtomicReference<IDigestFactory> DefaultDigestHolder;
 
-	[Sharpen.JavaName("BY_KEY_TYPE_DECODERS_MAP")] private static readonly Map<string, PublicKeyEntryDecoder<PublicKey, PrivateKey>> ByKeyTypeDecodersMap;
+	[Sharpen.JavaName("BY_KEY_TYPE_DECODERS_MAP")] private static readonly Map<string, IPublicKeyEntryDecoder<PublicKey, PrivateKey>> ByKeyTypeDecodersMap;
 
 	// order matters here, when, for example, SkED25519PublicKeyEntryDecoder is used, it registers the PrivateKey
 	// type as java.security.PrivateKey, and all PrivateKey types are assignable to this, so it must be consulted last
-	[Sharpen.JavaName("BY_KEY_CLASS_DECODERS_MAP")] private static readonly Map<System.Type, PublicKeyEntryDecoder<PublicKey, PrivateKey>> ByKeyClassDecodersMap;
+	[Sharpen.JavaName("BY_KEY_CLASS_DECODERS_MAP")] private static readonly Map<System.Type, IPublicKeyEntryDecoder<PublicKey, PrivateKey>> ByKeyClassDecodersMap;
 
 	[Sharpen.JavaName("KEY_TYPE_ALIASES")] private static readonly Map<string, string> KeyTypeAliases;
 
@@ -227,17 +227,17 @@ public sealed class KeyUtils {
 		if (keys.Size() > 1) {
 			throw new InvalidKeySpecException("Public key file contains multiple entries: " + path);
 		}
-		return keys.Get(0).ResolvePublicKey(null, PublicKeyEntryResolver.Ignoring);
+		return keys.Get(0).ResolvePublicKey(null, IPublicKeyEntryResolver.Ignoring);
 	}
 
 	/// <param name="keyType">The key type - <c>OpenSSH</c> name - e.g., <c>ssh-rsa, ssh-dss</c></param>
 	/// <param name="keySize">The key size (in bits)</param>
 	/// <returns>A <c>KeyPair</c> of the specified type and size</returns>
 	/// <seealso cref="KeyUtils.GetPublicKeyEntryDecoder"/>
-	/// <seealso cref="KeyEntryResolver{PUB,PRV}.GenerateKeyPair"/>
+	/// <seealso cref="IKeyEntryResolver{PUB,PRV}.GenerateKeyPair"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the key pair</remarks>
 	public static KeyPair GenerateKeyPair(string keyType, int keySize) {
-		PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPublicKeyEntryDecoder(keyType);
+		IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPublicKeyEntryDecoder(keyType);
 		if (decoder == null) {
 			throw new InvalidKeySpecException("No decoder for key type=" + keyType);
 		}
@@ -253,7 +253,7 @@ public sealed class KeyUtils {
 	/// <returns>The cloned instance</returns>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to clone the pair</remarks>
 	public static KeyPair CloneKeyPair(string keyType, KeyPair kp) {
-		PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPublicKeyEntryDecoder(keyType);
+		IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = GetPublicKeyEntryDecoder(keyType);
 		if (decoder == null) {
 			throw new InvalidKeySpecException("No decoder for key type=" + keyType);
 		}
@@ -262,10 +262,10 @@ public sealed class KeyUtils {
 
 	/// <param name="decoder">The decoder to register</param>
 	/// <exception cref="System.ArgumentException">if no decoder or not key type or no supported names for the decoder</exception>
-	/// <seealso cref="IdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
-	/// <seealso cref="KeyTypeNamesSupport.SupportedKeyTypes"/>
-	public static void RegisterPublicKeyEntryDecoder(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
-		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
+	/// <seealso cref="IIdentityResourceLoader{PUB,PRV}.PublicKeyType"/>
+	/// <seealso cref="IKeyTypeNamesSupport.SupportedKeyTypes"/>
+	public static void RegisterPublicKeyEntryDecoder(IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
+		Objects.RequireNonNull<IPublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
 		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
 		lock (ByKeyClassDecodersMap) {
@@ -276,15 +276,15 @@ public sealed class KeyUtils {
 	}
 
 	/// <summary>
-	/// Registers the specified decoder for all the types it <see cref="KeyTypeNamesSupport.SupportedKeyTypes">supports</see>
+	/// Registers the specified decoder for all the types it <see cref="IKeyTypeNamesSupport.SupportedKeyTypes">supports</see>
 	/// </summary>
-	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to register</param>
+	/// <param name="decoder">The (never <c>null</c>) <see cref="IPublicKeyEntryDecoder{PUB,PRV}">decoder</see> to register</param>
 	/// <seealso cref="KeyUtils.RegisterPublicKeyEntryDecoderForKeyType"/>
-	public static void RegisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
-		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
+	public static void RegisterPublicKeyEntryDecoderKeyTypes(IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
+		Objects.RequireNonNull<IPublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key types");
 		foreach (string n in names) {
-			PublicKeyEntryDecoder<PublicKey, PrivateKey> prev = RegisterPublicKeyEntryDecoderForKeyType(n, decoder);
+			IPublicKeyEntryDecoder<PublicKey, PrivateKey> prev = RegisterPublicKeyEntryDecoderForKeyType(n, decoder);
 			if (prev != null) {
 				// noinspection UnnecessaryContinue
 				continue;
@@ -294,24 +294,26 @@ public sealed class KeyUtils {
 	}
 
 	/// <param name="keyType">The key (never <c>null</c>/empty) key type</param>
-	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to register</param>
+	/// <param name="decoder">The (never <c>null</c>) <see cref="IPublicKeyEntryDecoder{PUB,PRV}">decoder</see> to register</param>
 	/// <returns>The previously registered decoder for this key type - <c>null</c> if none</returns>
-	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> RegisterPublicKeyEntryDecoderForKeyType(string keyType, PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
+	public static IPublicKeyEntryDecoder<PublicKey, PrivateKey> RegisterPublicKeyEntryDecoderForKeyType(string keyType, IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type specified");
-		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
+		Objects.RequireNonNull<IPublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		lock (ByKeyTypeDecodersMap) {
 			return ByKeyTypeDecodersMap.Put(keyType, decoder);
 		}
 	}
 
-	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to unregister</param>
+	/// <param name="decoder">
+	/// The (never <c>null</c>) <see cref="IPublicKeyEntryDecoder{PUB,PRV}">decoder</see> to unregister
+	/// </param>
 	/// <returns>
 	/// The case insensitive <c>NavigableSet</c> of all the effectively un-registered key types
-	///                 out of all the <see cref="KeyTypeNamesSupport.SupportedKeyTypes">supported</see> ones.
+	///                 out of all the <see cref="IKeyTypeNamesSupport.SupportedKeyTypes">supported</see> ones.
 	/// </returns>
 	/// <seealso cref="KeyUtils.UnregisterPublicKeyEntryDecoderKeyTypes"/>
-	public static NavigableSet<string> UnregisterPublicKeyEntryDecoder(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
-		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
+	public static NavigableSet<string> UnregisterPublicKeyEntryDecoder(IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
+		Objects.RequireNonNull<IPublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
 		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
 		lock (ByKeyClassDecodersMap) {
@@ -322,18 +324,20 @@ public sealed class KeyUtils {
 	}
 
 	/// <summary>Unregisters the specified decoder for all the types it supports</summary>
-	/// <param name="decoder">The (never <c>null</c>) <see cref="PublicKeyEntryDecoder{PUB,PRV}">decoder</see> to unregister</param>
+	/// <param name="decoder">
+	/// The (never <c>null</c>) <see cref="IPublicKeyEntryDecoder{PUB,PRV}">decoder</see> to unregister
+	/// </param>
 	/// <returns>
 	/// The case insensitive <c>NavigableSet</c> of all the effectively un-registered key types
-	///                 out of all the <see cref="KeyTypeNamesSupport.SupportedKeyTypes">supported</see> ones.
+	///                 out of all the <see cref="IKeyTypeNamesSupport.SupportedKeyTypes">supported</see> ones.
 	/// </returns>
 	/// <seealso cref="KeyUtils.UnregisterPublicKeyEntryDecoderForKeyType"/>
-	public static NavigableSet<string> UnregisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
-		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
+	public static NavigableSet<string> UnregisterPublicKeyEntryDecoderKeyTypes(IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
+		Objects.RequireNonNull<IPublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key types");
 		NavigableSet<string> removed = Collections.EmptyNavigableSet<string>();
 		foreach (string n in names) {
-			PublicKeyEntryDecoder<PublicKey, PrivateKey> prev = UnregisterPublicKeyEntryDecoderForKeyType(n);
+			IPublicKeyEntryDecoder<PublicKey, PrivateKey> prev = UnregisterPublicKeyEntryDecoderForKeyType(n);
 			if (prev == null) {
 				continue;
 			}
@@ -352,10 +356,10 @@ public sealed class KeyUtils {
 	/// <summary>Unregister the decoder registered for the specified key type</summary>
 	/// <param name="keyType">The key (never <c>null</c>/empty) key type</param>
 	/// <returns>
-	/// The unregistered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> - <c>null</c> if none registered for this key
+	/// The unregistered <see cref="IPublicKeyEntryDecoder{PUB,PRV}"/> - <c>null</c> if none registered for this key
 	///                 type
 	/// </returns>
-	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> UnregisterPublicKeyEntryDecoderForKeyType(string keyType) {
+	public static IPublicKeyEntryDecoder<PublicKey, PrivateKey> UnregisterPublicKeyEntryDecoderForKeyType(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type specified");
 		lock (ByKeyTypeDecodersMap) {
 			return ByKeyTypeDecodersMap.Remove(keyType);
@@ -366,8 +370,8 @@ public sealed class KeyUtils {
 	/// The <c>OpenSSH</c> key type string - e.g., <c>ssh-rsa, ssh-dss</c> - ignored if
 	///                 <c>null</c>/empty
 	/// </param>
-	/// <returns>The registered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> or {code null} if not found</returns>
-	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(string keyType) {
+	/// <returns>The registered <see cref="IPublicKeyEntryDecoder{PUB,PRV}"/> or {code null} if not found</returns>
+	public static IPublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(string keyType) {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return null;
 		}
@@ -378,16 +382,16 @@ public sealed class KeyUtils {
 
 	/// <param name="kp">The <c>KeyPair</c> to examine - ignored if <c>null</c></param>
 	/// <returns>
-	/// The matching <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> provided both the public and private keys have the
+	/// The matching <see cref="IPublicKeyEntryDecoder{PUB,PRV}"/> provided both the public and private keys have the
 	///            same decoder - <c>null</c> if no match found
 	/// </returns>
 	/// <seealso cref="KeyUtils.GetPublicKeyEntryDecoder"/>
-	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(KeyPair kp) {
+	public static IPublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(KeyPair kp) {
 		if (kp == null) {
 			return null;
 		}
-		PublicKeyEntryDecoder<PublicKey, PrivateKey> d1 = GetPublicKeyEntryDecoder(kp.GetPublic());
-		PublicKeyEntryDecoder<PublicKey, PrivateKey> d2 = GetPublicKeyEntryDecoder(kp.GetPrivate());
+		IPublicKeyEntryDecoder<PublicKey, PrivateKey> d1 = GetPublicKeyEntryDecoder(kp.GetPublic());
+		IPublicKeyEntryDecoder<PublicKey, PrivateKey> d2 = GetPublicKeyEntryDecoder(kp.GetPrivate());
 		if (d1 == d2) {
 			return d1;
 		}
@@ -399,10 +403,10 @@ public sealed class KeyUtils {
 
 	/// <param name="key">The <c>Key</c> (public or private) - ignored if <c>null</c></param>
 	/// <returns>
-	/// The registered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> for this key or {code null} if no match found
+	/// The registered <see cref="IPublicKeyEntryDecoder{PUB,PRV}"/> for this key or {code null} if no match found
 	/// </returns>
 	/// <seealso cref="KeyUtils.GetPublicKeyEntryDecoder"/>
-	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(Key key) {
+	public static IPublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(Key key) {
 		if (key == null) {
 			return null;
 		}
@@ -412,13 +416,15 @@ public sealed class KeyUtils {
 	}
 
 	/// <param name="keyType">The key <c>Class</c> - ignored if <c>null</c> or not a <c>Key</c> compatible type</param>
-	/// <returns>The registered <see cref="PublicKeyEntryDecoder{PUB,PRV}"/> or {code null} if no match found</returns>
-	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(System.Type keyType) {
+	/// <returns>
+	/// The registered <see cref="IPublicKeyEntryDecoder{PUB,PRV}"/> or {code null} if no match found
+	/// </returns>
+	public static IPublicKeyEntryDecoder<PublicKey, PrivateKey> GetPublicKeyEntryDecoder(System.Type keyType) {
 		if ((keyType == null) || (!(typeof(Key)).IsAssignableFrom(keyType))) {
 			return null;
 		}
 		lock (ByKeyTypeDecodersMap) {
-			PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = ByKeyClassDecodersMap.Get(keyType);
+			IPublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = ByKeyClassDecodersMap.Get(keyType);
 			if (decoder != null) {
 				return decoder;
 			}
@@ -435,13 +441,13 @@ public sealed class KeyUtils {
 	}
 
 	/// <returns>
-	/// The default <see cref="DigestFactory"/> by the <see cref="KeyUtils.GetFingerPrint"/> and
+	/// The default <see cref="IDigestFactory"/> by the <see cref="KeyUtils.GetFingerPrint"/> and
 	///         <see cref="KeyUtils.GetFingerPrint"/> methods
 	/// </returns>
 	/// <seealso cref="KeyUtils.KeyFingerprintFactoryProp"/>
 	/// <seealso cref="KeyUtils.SetDefaultFingerPrintFactory"/>
-	public static DigestFactory GetDefaultFingerPrintFactory() {
-		DigestFactory factory = null;
+	public static IDigestFactory GetDefaultFingerPrintFactory() {
+		IDigestFactory factory = null;
 		lock (DefaultDigestHolder) {
 			factory = DefaultDigestHolder.Get();
 			if (factory != null) {
@@ -460,10 +466,10 @@ public sealed class KeyUtils {
 		return factory;
 	}
 
-	/// <param name="f">The <see cref="DigestFactory"/> of <see cref="Digest"/>s to be used - may not be <c>null</c></param>
-	public static void SetDefaultFingerPrintFactory(DigestFactory f) {
+	/// <param name="f">The <see cref="IDigestFactory"/> of <see cref="IDigest"/>s to be used - may not be <c>null</c></param>
+	public static void SetDefaultFingerPrintFactory(IDigestFactory f) {
 		lock (DefaultDigestHolder) {
-			DefaultDigestHolder.Set(Objects.RequireNonNull<DigestFactory>(f, "No digest factory"));
+			DefaultDigestHolder.Set(Objects.RequireNonNull<IDigestFactory>(f, "No digest factory"));
 		}
 	}
 
@@ -506,7 +512,7 @@ public sealed class KeyUtils {
 	}
 
 	/// <param name="f">
-	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// The <see cref="global::SshdSharp.Common.IFactory{T}"/> to create the <see cref="IDigest"/> to use
 	/// </param>
 	/// <param name="key">the public key - ignored if <c>null</c></param>
 	/// <returns>
@@ -514,18 +520,18 @@ public sealed class KeyUtils {
 	///             exception's simple class name
 	/// </returns>
 	/// <seealso cref="KeyUtils.GetFingerPrint"/>
-	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, PublicKey key) {
-		return (key == null) ? null : GetFingerPrint(Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No digest factory").Create(), key);
+	public static string GetFingerPrint(global::SshdSharp.Common.IFactory<IDigest> f, PublicKey key) {
+		return (key == null) ? null : GetFingerPrint(Objects.RequireNonNull<global::SshdSharp.Common.IFactory<IDigest>>(f, "No digest factory").Create(), key);
 	}
 
-	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="d">The <see cref="IDigest"/> to use</param>
 	/// <param name="key">the public key - ignored if <c>null</c></param>
 	/// <returns>
 	/// the fingerprint or <c>null</c> if no key. Note: if exception encountered then returns the
 	///             exception's simple class name
 	/// </returns>
 	/// <seealso cref="DigestUtils.GetFingerPrint"/>
-	public static string GetFingerPrint(Digest d, PublicKey key) {
+	public static string GetFingerPrint(IDigest d, PublicKey key) {
 		if (key == null) {
 			return null;
 		}
@@ -543,11 +549,11 @@ public sealed class KeyUtils {
 		return GetRawFingerprint(GetDefaultFingerPrintFactory(), key);
 	}
 
-	public static byte[] GetRawFingerprint(global::SshdSharp.Common.Factory<Digest> f, PublicKey key) {
-		return (key == null) ? null : GetRawFingerprint(Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No digest factory").Create(), key);
+	public static byte[] GetRawFingerprint(global::SshdSharp.Common.IFactory<IDigest> f, PublicKey key) {
+		return (key == null) ? null : GetRawFingerprint(Objects.RequireNonNull<global::SshdSharp.Common.IFactory<IDigest>>(f, "No digest factory").Create(), key);
 	}
 
-	public static byte[] GetRawFingerprint(Digest d, PublicKey key) {
+	public static byte[] GetRawFingerprint(IDigest d, PublicKey key) {
 		if (key == null) {
 			return null;
 		}
@@ -557,7 +563,7 @@ public sealed class KeyUtils {
 	}
 
 	/// <param name="f">
-	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// The <see cref="global::SshdSharp.Common.IFactory{T}"/> to create the <see cref="IDigest"/> to use
 	/// </param>
 	/// <param name="s">
 	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8 representation is
@@ -568,12 +574,12 @@ public sealed class KeyUtils {
 	///           returns the exception's simple class name
 	/// </returns>
 	/// <seealso cref="KeyUtils.GetFingerPrint"/>
-	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, string s) {
+	public static string GetFingerPrint(global::SshdSharp.Common.IFactory<IDigest> f, string s) {
 		return GetFingerPrint(f, s, StandardCharsets.UTF_8);
 	}
 
 	/// <param name="f">
-	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to create the <see cref="Digest"/> to use
+	/// The <see cref="global::SshdSharp.Common.IFactory{T}"/> to create the <see cref="IDigest"/> to use
 	/// </param>
 	/// <param name="s">The <c>String</c> to digest - ignored if <c>null</c>/empty</param>
 	/// <param name="charset">
@@ -585,11 +591,11 @@ public sealed class KeyUtils {
 	///                 then returns the exception's simple class name
 	/// </returns>
 	/// <seealso cref="DigestUtils.GetFingerPrint"/>
-	public static string GetFingerPrint(global::SshdSharp.Common.Factory<Digest> f, string s, Charset charset) {
+	public static string GetFingerPrint(global::SshdSharp.Common.IFactory<IDigest> f, string s, Charset charset) {
 		return GetFingerPrint(f.Create(), s, charset);
 	}
 
-	/// <param name="d">The <see cref="Digest"/> to use</param>
+	/// <param name="d">The <see cref="IDigest"/> to use</param>
 	/// <param name="s">
 	/// The <c>String</c> to digest - ignored if <c>null</c>/empty, otherwise its UTF-8 representation is
 	///           used as input for the fingerprint
@@ -599,11 +605,11 @@ public sealed class KeyUtils {
 	///           returns the exception's simple class name
 	/// </returns>
 	/// <seealso cref="DigestUtils.GetFingerPrint"/>
-	public static string GetFingerPrint(Digest d, string s) {
+	public static string GetFingerPrint(IDigest d, string s) {
 		return GetFingerPrint(d, s, StandardCharsets.UTF_8);
 	}
 
-	/// <param name="d">The <see cref="Digest"/> to use to calculate the fingerprint</param>
+	/// <param name="d">The <see cref="IDigest"/> to use to calculate the fingerprint</param>
 	/// <param name="s">The string to digest - ignored if <c>null</c>/empty</param>
 	/// <param name="charset">
 	/// The <c>Charset</c> to use in order to convert the string to its byte representation to use as
@@ -614,7 +620,7 @@ public sealed class KeyUtils {
 	///                 then returns the exception's simple class name
 	/// </returns>
 	/// <seealso cref="DigestUtils.GetFingerPrint"/>
-	public static string GetFingerPrint(Digest d, string s, Charset charset) {
+	public static string GetFingerPrint(IDigest d, string s, Charset charset) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return null;
 		}
@@ -646,28 +652,28 @@ public sealed class KeyUtils {
 	///                  fingerprint.
 	/// </param>
 	/// <param name="f">
-	/// The <see cref="global::SshdSharp.Common.Factory{T}"/> to be used to generate the default <see cref="Digest"/> for the key
+	/// The <see cref="global::SshdSharp.Common.IFactory{T}"/> to be used to generate the default <see cref="IDigest"/> for the key
 	/// </param>
 	/// <param name="key">the <c>PublicKey</c> - if <c>null</c> then returns null.</param>
 	/// <returns>
 	/// SimpleImmutableEntry&lt;Boolean, String&gt; - key is success indicator, value is actual
 	///                  fingerprint, <c>null</c> if no key.
 	/// </returns>
-	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, global::SshdSharp.Common.Factory<Digest> f, PublicKey key) {
-		return CheckFingerPrint(expected, Objects.RequireNonNull<global::SshdSharp.Common.Factory<Digest>>(f, "No digest factory").Create(), key);
+	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, global::SshdSharp.Common.IFactory<IDigest> f, PublicKey key) {
+		return CheckFingerPrint(expected, Objects.RequireNonNull<global::SshdSharp.Common.IFactory<IDigest>>(f, "No digest factory").Create(), key);
 	}
 
 	/// <param name="expected">
 	/// The expected fingerprint if <c>null</c> or empty then returns a failure with the default
 	///                  fingerprint.
 	/// </param>
-	/// <param name="d">The <see cref="Digest"/> to be used to generate the default fingerprint for the key</param>
+	/// <param name="d">The <see cref="IDigest"/> to be used to generate the default fingerprint for the key</param>
 	/// <param name="key">the <c>PublicKey</c> - if <c>null</c> then returns null.</param>
 	/// <returns>
 	/// SimpleImmutableEntry&lt;Boolean, String&gt; - key is success indicator, value is actual
 	///                  fingerprint, <c>null</c> if no key.
 	/// </returns>
-	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, Digest d, PublicKey key) {
+	public static AbstractMap.SimpleImmutableEntry<bool?, string> CheckFingerPrint(string expected, IDigest d, PublicKey key) {
 		if (key == null) {
 			return null;
 		}
@@ -681,7 +687,7 @@ public sealed class KeyUtils {
 		}
 		string name = expected.SubstringTo(0, pos);
 		string value = expected.Substring(pos + 1);
-		DigestFactory expectedFactory;
+		IDigestFactory expectedFactory;
 		// We know that all digest names have a length > 2 - if 2 (or less) then assume a pure HEX value
 		if (name.Length > 2) {
 			expectedFactory = BuiltinDigests.FromFactoryName(name);
@@ -724,14 +730,14 @@ public sealed class KeyUtils {
 		if (key == null) {
 			return null;
 		}
-		else if (key is SshPublicKey) {
-			return ((SshPublicKey)key).KeyType;
+		else if (key is ISshPublicKey) {
+			return ((ISshPublicKey)key).KeyType;
 		}
 		else if (key is DSAKey) {
-			return KeyPairProvider.SshDss;
+			return IKeyPairProvider.SshDss;
 		}
 		else if (key is RSAKey) {
-			return KeyPairProvider.SshRsa;
+			return IKeyPairProvider.SshRsa;
 		}
 		else if (key is ECKey) {
 			ECKey ecKey = (ECKey)key;
@@ -746,7 +752,7 @@ public sealed class KeyUtils {
 			}
 		}
 		else if (SecurityUtils.Eddsa.EqualsIgnoreCase(key.GetAlgorithm()) || SecurityUtils.Ed25519.EqualsIgnoreCase(key.GetAlgorithm())) {
-			return KeyPairProvider.SshEd25519;
+			return IKeyPairProvider.SshEd25519;
 		}
 		return null;
 	}
@@ -932,8 +938,8 @@ public sealed class KeyUtils {
 		else if ((k1 is SkED25519PublicKey) && (k2 is SkED25519PublicKey)) {
 			return CompareSkEd25519Keys(((SkED25519PublicKey)(typeof(SkED25519PublicKey)).Cast(k1)), ((SkED25519PublicKey)(typeof(SkED25519PublicKey)).Cast(k2)));
 		}
-		else if ((k1 is OpenSshCertificate) && (k2 is OpenSshCertificate)) {
-			return CompareOpenSSHCertificateKeys(((OpenSshCertificate)(typeof(OpenSshCertificate)).Cast(k1)), ((OpenSshCertificate)(typeof(OpenSshCertificate)).Cast(k2)));
+		else if ((k1 is IOpenSshCertificate) && (k2 is IOpenSshCertificate)) {
+			return CompareOpenSSHCertificateKeys(((IOpenSshCertificate)(typeof(IOpenSshCertificate)).Cast(k1)), ((IOpenSshCertificate)(typeof(IOpenSshCertificate)).Cast(k2)));
 		}
 		else {
 			return false;
@@ -1001,7 +1007,7 @@ public sealed class KeyUtils {
 		}
 	}
 
-	public static bool CompareOpenSSHCertificateKeys(OpenSshCertificate k1, OpenSshCertificate k2) {
+	public static bool CompareOpenSSHCertificateKeys(IOpenSshCertificate k1, IOpenSshCertificate k2) {
 		if (k1 == k2) {
 			return true;
 		}
@@ -1138,7 +1144,7 @@ public sealed class KeyUtils {
 
 	public static string GetSignatureAlgorithm(string chosenAlgorithm, PublicKey key) {
 		// check key as we know only certificates require a mapped signature algorithm currently
-		if (key is OpenSshCertificate) {
+		if (key is IOpenSshCertificate) {
 			lock (SignatureAlgorithmMap) {
 				return SignatureAlgorithmMap.Get(chosenAlgorithm);
 			}
@@ -1158,11 +1164,11 @@ public sealed class KeyUtils {
 		DefaultRsaPublicExponent = BigInteger.ValueOf(65537);
 		StrictlyProhibitedFilePermission = Collections.UnmodifiableSet<PosixFilePermission>(EnumSet.Of<PosixFilePermission>(PosixFilePermission.GROUP_READ, PosixFilePermission.GROUP_WRITE, PosixFilePermission.GROUP_EXECUTE, PosixFilePermission.OTHERS_READ, PosixFilePermission.OTHERS_WRITE, PosixFilePermission.OTHERS_EXECUTE));
 		DefaultFingerprintDigestFactory = BuiltinDigests.sha256;
-		DefaultDigestHolder = new AtomicReference<DigestFactory>();
-		ByKeyTypeDecodersMap = new TreeMap<string, PublicKeyEntryDecoder<PublicKey, PrivateKey>>(Strings.CASE_INSENSITIVE_ORDER);
-		ByKeyClassDecodersMap = new LinkedHashMap<System.Type, PublicKeyEntryDecoder<PublicKey, PrivateKey>>();
-		KeyTypeAliases = MapEntryUtils.NavigableMapBuilder.Builder<string, string>(Strings.CASE_INSENSITIVE_ORDER).Put(RsaSha256KeyTypeAlias, KeyPairProvider.SshRsa).Put(RsaSha512KeyTypeAlias, KeyPairProvider.SshRsa).Put(RsaSha256CertTypeAlias, KeyPairProvider.SshRsaCert).Put(RsaSha512CertTypeAlias, KeyPairProvider.SshRsaCert).Build();
-		SignatureAlgorithmMap = MapEntryUtils.MapBuilder.Builder<string, string>().Put(RsaSha256CertTypeAlias, RsaSha256KeyTypeAlias).Put(RsaSha512CertTypeAlias, RsaSha512KeyTypeAlias).Put(KeyPairProvider.SshRsaCert, KeyPairProvider.SshRsa).Put(KeyPairProvider.SshDssCert, KeyPairProvider.SshDss).Put(KeyPairProvider.SshEd25519Cert, KeyPairProvider.SshEd25519).Put(KeyPairProvider.SshEcdsaSha2Nistp256Cert, KeyPairProvider.EcdsaSha2Nistp256).Put(KeyPairProvider.SshEcdsaSha2Nistp384Cert, KeyPairProvider.EcdsaSha2Nistp384).Put(KeyPairProvider.SshEcdsaSha2Nistp521Cert, KeyPairProvider.EcdsaSha2Nistp521).Build();
+		DefaultDigestHolder = new AtomicReference<IDigestFactory>();
+		ByKeyTypeDecodersMap = new TreeMap<string, IPublicKeyEntryDecoder<PublicKey, PrivateKey>>(Strings.CASE_INSENSITIVE_ORDER);
+		ByKeyClassDecodersMap = new LinkedHashMap<System.Type, IPublicKeyEntryDecoder<PublicKey, PrivateKey>>();
+		KeyTypeAliases = MapEntryUtils.NavigableMapBuilder.Builder<string, string>(Strings.CASE_INSENSITIVE_ORDER).Put(RsaSha256KeyTypeAlias, IKeyPairProvider.SshRsa).Put(RsaSha512KeyTypeAlias, IKeyPairProvider.SshRsa).Put(RsaSha256CertTypeAlias, IKeyPairProvider.SshRsaCert).Put(RsaSha512CertTypeAlias, IKeyPairProvider.SshRsaCert).Build();
+		SignatureAlgorithmMap = MapEntryUtils.MapBuilder.Builder<string, string>().Put(RsaSha256CertTypeAlias, RsaSha256KeyTypeAlias).Put(RsaSha512CertTypeAlias, RsaSha512KeyTypeAlias).Put(IKeyPairProvider.SshRsaCert, IKeyPairProvider.SshRsa).Put(IKeyPairProvider.SshDssCert, IKeyPairProvider.SshDss).Put(IKeyPairProvider.SshEd25519Cert, IKeyPairProvider.SshEd25519).Put(IKeyPairProvider.SshEcdsaSha2Nistp256Cert, IKeyPairProvider.EcdsaSha2Nistp256).Put(IKeyPairProvider.SshEcdsaSha2Nistp384Cert, IKeyPairProvider.EcdsaSha2Nistp384).Put(IKeyPairProvider.SshEcdsaSha2Nistp521Cert, IKeyPairProvider.EcdsaSha2Nistp521).Build();
 		{
 			// order matters here, when, for example, SkED25519PublicKeyEntryDecoder is used, it registers the PrivateKey
 			// type as java.security.PrivateKey, and all PrivateKey types are assignable to this, so it must be consulted last

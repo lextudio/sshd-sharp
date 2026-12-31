@@ -20,7 +20,8 @@ namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
 
-public interface MD5FileExtension : SftpClientExtension {
+[Sharpen.JavaName("MD5FileExtension")]
+public interface IMD5FileExtension : ISftpClientExtension {
 	/// <param name="path">The (remote) path</param>
 	/// <param name="offset">The offset to start calculating the hash</param>
 	/// <param name="length">

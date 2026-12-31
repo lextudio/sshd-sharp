@@ -26,7 +26,7 @@ using SshException = SshdSharp.Common.SshException;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
 /// <typeparam name="T">Type of future</typeparam>
-public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> where T : SshFuture<T> {
+public abstract class AbstractSshFuture<T> : AbstractLoggingBean, ISshFuture<T> where T : ISshFuture<T> {
 	internal readonly object id;
 
 	/// <param name="id">Some identifier useful as <c>toString()</c> value</param>
@@ -96,8 +96,8 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		if (expectedType.IsAssignableFrom(actualType)) {
 			return ((R)expectedType.Cast(value));
 		}
-		if (value is CancelFuture) {
-			value = ((CancelFuture)value).BackTrace;
+		if (value is ICancelFuture) {
+			value = ((ICancelFuture)value).BackTrace;
 			if (value == null) {
 				// Should not really occur
 				value = new CancellationException("Operation was cancelled before");
@@ -136,11 +136,11 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 	/// </remarks>
 	protected internal abstract object Await0(long timeoutMillis, bool interruptable, params CancelOption[] options);
 
-	protected internal virtual SshFutureListener<T> AsListener(object o) {
-		return (SshFutureListener<T>)(object)o;
+	protected internal virtual ISshFutureListener<T> AsListener(object o) {
+		return (ISshFutureListener<T>)(object)o;
 	}
 
-	protected internal virtual void NotifyListener(SshFutureListener<T> l) {
+	protected internal virtual void NotifyListener(ISshFutureListener<T> l) {
 		try {
 			T arg = AsT();
 			ThreadUtils.RunAsInternal<object>(new CallableLambda<object>(() => {
@@ -176,9 +176,9 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		return this.GetType().GetSimpleName() + "[id=" + Id + "]";
 	}
 
-	public abstract T AddListener(SshFutureListener<T> a0);
+	public abstract T AddListener(ISshFutureListener<T> a0);
 
-	public abstract T RemoveListener(SshFutureListener<T> a0);
+	public abstract T RemoveListener(ISshFutureListener<T> a0);
 
 	public abstract bool IsDone { get; }
 }

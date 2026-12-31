@@ -28,12 +28,12 @@ public class OpenSSHParserContext {
 
 	private string cipherName;
 
-	private OpenSSHKdfOptions kdfOptions;
+	private IOpenSSHKdfOptions kdfOptions;
 
 	public OpenSSHParserContext() {
 	}
 
-	public OpenSSHParserContext(string cipherName, OpenSSHKdfOptions kdfOptions) {
+	public OpenSSHParserContext(string cipherName, IOpenSSHKdfOptions kdfOptions) {
 		CipherName = cipherName;
 		KdfOptions = kdfOptions;
 	}
@@ -43,7 +43,7 @@ public class OpenSSHParserContext {
 			if (!IsNoneCipher.Test(CipherName)) {
 				return true;
 			}
-			OpenSSHKdfOptions options = KdfOptions;
+			IOpenSSHKdfOptions options = KdfOptions;
 			return (options != null) && options.IsEncrypted;
 		}
 	}
@@ -57,7 +57,7 @@ public class OpenSSHParserContext {
 		}
 	}
 
-	public virtual OpenSSHKdfOptions KdfOptions {
+	public virtual IOpenSSHKdfOptions KdfOptions {
 		get {
 			return kdfOptions;
 		}

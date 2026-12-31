@@ -22,44 +22,46 @@ using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerCloseable;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
-using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using Closeable = SshdSharp.Common.Closeable;
-using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IChannelStreamWriterResolver = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolver;
+using IChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolverManager;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using ICloseable = SshdSharp.Common.ICloseable;
+using ICloseableExecutorService = SshdSharp.Common.Util.Threads.ICloseableExecutorService;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IExecutorServiceCarrier = SshdSharp.Common.Util.Threads.IExecutorServiceCarrier;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using ISession = SshdSharp.Common.Session.ISession;
 using Int2IntFunction = SshdSharp.Common.Util.Functors.Int2IntFunction;
 using IoBaseCloseable = SshdSharp.Common.Util.Closeable.IoBaseCloseable;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using SimpleCloseable = SshdSharp.Common.Util.Closeable.SimpleCloseable;
 using SshChannelInvalidPacketException = SshdSharp.Common.Channel.Exception.SshChannelInvalidPacketException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Provides common client/server channel functionality</summary>
-public abstract class AbstractChannel : AbstractInnerCloseable, Channel, ExecutorServiceCarrier {
+public abstract class AbstractChannel : AbstractInnerCloseable, IChannel, IExecutorServiceCarrier {
 	/// <summary>Default growth factor function used to resize response buffers</summary>
 	[Sharpen.JavaName("RESPONSE_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator ResponseBufferGrowthFactor = Int2IntFunction.Add(Byte.SIZE);
 
 	/// <summary>
-	/// A default <see cref="AbstractChannel.PacketValidator"/> that enforces that the packet size is not greater than the maximum packet size
+	/// A default <see cref="AbstractChannel.IPacketValidator"/> that enforces that the packet size is not greater than the maximum packet size
 	/// of the channel's local window.
 	/// </summary>
 	// Plus 4 because there seems to be some confusion about whether or not the maximum packet size for a channel
 	// includes the packet length field itself.
-	[Sharpen.JavaName("DEFAULT_PACKET_VALIDATOR")] public static readonly AbstractChannel.PacketValidator DefaultPacketValidator = new AbstractChannel.PacketValidatorLambda((packetSize, maxPacketSize, extendedData) => packetSize <= maxPacketSize + 4);
+	[Sharpen.JavaName("DEFAULT_PACKET_VALIDATOR")] public static readonly AbstractChannel.IPacketValidator DefaultPacketValidator = new AbstractChannel.PacketValidatorLambda((packetSize, maxPacketSize, extendedData) => packetSize <= maxPacketSize + 4);
 
 	protected internal class GracefulState : Sharpen.Enum {
 		public static readonly GracefulState Opened = (GracefulState)new GracefulState().Init("Opened", 0);
@@ -81,7 +83,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	protected internal ConnectionService service;
+	protected internal IConnectionService service;
 
 	protected internal readonly AtomicBoolean initialized = new AtomicBoolean(false);
 
@@ -104,9 +106,9 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	protected internal readonly DefaultCloseFuture gracefulFuture;
 
 	/// <summary>Channel events listener</summary>
-	protected internal readonly Collection<ChannelListener> channelListeners = new CopyOnWriteArraySet<ChannelListener>();
+	protected internal readonly Collection<IChannelListener> channelListeners = new CopyOnWriteArraySet<IChannelListener>();
 
-	protected internal readonly ChannelListener channelListenerProxy;
+	protected internal readonly IChannelListener channelListenerProxy;
 
 	// Our id for this channel
 	private long id = -1L;
@@ -115,21 +117,21 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	// received.
 	private long recipient = -1L;
 
-	private global::SshdSharp.Common.Session.Session sessionInstance;
+	private ISession sessionInstance;
 
-	private CloseableExecutorService executor;
+	private ICloseableExecutorService executor;
 
-	private readonly List<RequestHandler<Channel>> requestHandlers = new CopyOnWriteArrayList<RequestHandler<Channel>>();
+	private readonly List<IRequestHandler<IChannel>> requestHandlers = new CopyOnWriteArrayList<IRequestHandler<IChannel>>();
 
 	private readonly global::SshdSharp.Common.Channel.LocalWindow localWindow;
 
 	private readonly global::SshdSharp.Common.Channel.RemoteWindow remoteWindow;
 
-	private global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver channelStreamPacketWriterResolver;
+	private IChannelStreamWriterResolver channelStreamPacketWriterResolver;
 
-	private AtomicReference<IoWriteFuture> eofFuture = new AtomicReference<IoWriteFuture>();
+	private AtomicReference<IIoWriteFuture> eofFuture = new AtomicReference<IIoWriteFuture>();
 
-	private AbstractChannel.PacketValidator packetValidator = DefaultPacketValidator;
+	private AbstractChannel.IPacketValidator packetValidator = DefaultPacketValidator;
 
 	/// <summary>A <c>Map</c> of sent requests - key = request name, value = timestamp when request was sent.</summary>
 	private readonly Map<string, Date> pendingRequests = new ConcurrentHashMap<string, Date>();
@@ -141,29 +143,29 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	protected internal AbstractChannel(bool client) : this("", client) {
 	}
 
-	protected internal AbstractChannel(bool client, Collection<RequestHandler<Channel>> handlers) : this("", client, handlers, null) {
+	protected internal AbstractChannel(bool client, Collection<IRequestHandler<IChannel>> handlers) : this("", client, handlers, null) {
 	}
 
-	protected internal AbstractChannel(string discriminator, bool client) : this(discriminator, client, Collections.EmptyList<RequestHandler<Channel>>(), null) {
+	protected internal AbstractChannel(string discriminator, bool client) : this(discriminator, client, Collections.EmptyList<IRequestHandler<IChannel>>(), null) {
 	}
 
-	protected internal AbstractChannel(string discriminator, bool client, Collection<RequestHandler<Channel>> handlers, CloseableExecutorService executorService) : base(discriminator) {
+	protected internal AbstractChannel(string discriminator, bool client, Collection<IRequestHandler<IChannel>> handlers, ICloseableExecutorService executorService) : base(discriminator) {
 		gracefulFuture = new DefaultCloseFuture(discriminator, futureLock);
 		localWindow = new global::SshdSharp.Common.Channel.LocalWindow(this, client);
 		remoteWindow = new global::SshdSharp.Common.Channel.RemoteWindow(this, client);
 		channelListenerProxy = EventListenerUtils.Channels(channelListeners);
 		executor = executorService;
-		((Channel)this).AddRequestHandlers(handlers);
+		((IChannel)this).AddRequestHandlers(handlers);
 	}
 
-	public virtual List<RequestHandler<Channel>> RequestHandlers => requestHandlers;
+	public virtual List<IRequestHandler<IChannel>> RequestHandlers => requestHandlers;
 
-	public virtual void AddRequestHandler(RequestHandler<Channel> handler) {
-		requestHandlers.Add(Objects.RequireNonNull<RequestHandler<Channel>>(handler, "No handler instance"));
+	public virtual void AddRequestHandler(IRequestHandler<IChannel> handler) {
+		requestHandlers.Add(Objects.RequireNonNull<IRequestHandler<IChannel>>(handler, "No handler instance"));
 	}
 
-	public virtual void RemoveRequestHandler(RequestHandler<Channel> handler) {
-		requestHandlers.Remove(Objects.RequireNonNull<RequestHandler<Channel>>(handler, "No handler instance"));
+	public virtual void RemoveRequestHandler(IRequestHandler<IChannel> handler) {
+		requestHandlers.Remove(Objects.RequireNonNull<IRequestHandler<IChannel>>(handler, "No handler instance"));
 	}
 
 	public virtual long ChannelId => id;
@@ -181,13 +183,13 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	public virtual global::SshdSharp.Common.Channel.RemoteWindow RemoteWindow => remoteWindow;
 
-	public virtual global::SshdSharp.Common.Session.Session Session => sessionInstance;
+	public virtual ISession Session => sessionInstance;
 
-	public virtual PropertyResolver ParentPropertyResolver => Session;
+	public virtual IPropertyResolver ParentPropertyResolver => Session;
 
-	public virtual CloseableExecutorService ExecutorService => executor;
+	public virtual ICloseableExecutorService ExecutorService => executor;
 
-	public virtual global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ChannelStreamWriterResolver {
+	public virtual IChannelStreamWriterResolver ChannelStreamWriterResolver {
 		get {
 			return channelStreamPacketWriterResolver;
 		}
@@ -196,12 +198,12 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	public virtual global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
-		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver resolver = ChannelStreamWriterResolver;
+	public virtual IChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
+		IChannelStreamWriterResolver resolver = ChannelStreamWriterResolver;
 		if (resolver != null) {
 			return resolver;
 		}
-		ChannelStreamWriterResolverManager manager = Session;
+		IChannelStreamWriterResolverManager manager = Session;
 		return manager.ResolveChannelStreamWriterResolver();
 	}
 
@@ -251,19 +253,19 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		if (debugEnabled) {
 			log.Debug("handleChannelRequest({}) SSH_MSG_CHANNEL_REQUEST {} wantReply={}", this, req, wantReply);
 		}
-		Collection<RequestHandler<Channel>> handlers = RequestHandlers;
+		Collection<IRequestHandler<IChannel>> handlers = RequestHandlers;
 		bool traceEnabled = log.IsTraceEnabled();
-		foreach (RequestHandler<Channel> handler in handlers) {
-			RequestHandler.Result result;
+		foreach (IRequestHandler<IChannel> handler in handlers) {
+			IRequestHandler.Result result;
 			try {
 				result = handler.Process(this, req, wantReply, buffer);
 			}
 			catch (System.Exception e) {
 				Debug("handleRequest({}) {} while {}#process({})[want-reply={}]: {}", this, e.GetType().GetSimpleName(), handler.GetType().GetSimpleName(), req, wantReply, e.Message, e);
-				result = RequestHandler.Result.ReplyFailure;
+				result = IRequestHandler.Result.ReplyFailure;
 			}
 			// if Unsupported then check the next handler in line
-			if (RequestHandler.Result.Unsupported.Equals(result)) {
+			if (IRequestHandler.Result.Unsupported.Equals(result)) {
 				if (traceEnabled) {
 					log.Trace("handleRequest({})[{}#process({})[want-reply={}]]: {}", this, handler.GetType().GetSimpleName(), req, wantReply, result);
 				}
@@ -284,10 +286,10 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	/// <exception cref="System.IO.IOException">If failed to send the response (if needed)</exception>
 	/// <seealso cref="AbstractChannel.HandleInternalRequest"/>
 	protected internal virtual void HandleUnknownChannelRequest(string req, bool wantReply, Buffer buffer) {
-		RequestHandler.Result r = HandleInternalRequest(req, wantReply, buffer);
-		if ((r == null) || RequestHandler.Result.Unsupported.Equals(r)) {
+		IRequestHandler.Result r = HandleInternalRequest(req, wantReply, buffer);
+		if ((r == null) || IRequestHandler.Result.Unsupported.Equals(r)) {
 			log.Warn("handleUnknownChannelRequest({}) Unknown channel request: {}[want-reply={}]", this, req, wantReply);
-			SendResponse(buffer, req, RequestHandler.Result.Unsupported, wantReply);
+			SendResponse(buffer, req, IRequestHandler.Result.Unsupported, wantReply);
 		}
 		else {
 			SendResponse(buffer, req, r, wantReply);
@@ -306,37 +308,37 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	///                     failure message will be sent
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to process the request internally</exception>
-	protected internal virtual RequestHandler.Result HandleInternalRequest(string req, bool wantReply, Buffer buffer) {
+	protected internal virtual IRequestHandler.Result HandleInternalRequest(string req, bool wantReply, Buffer buffer) {
 		if (req.StartsWithOrdinal("keepalive@") || req.StartsWithOrdinal("keep-alive@")) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleInternalRequest({})[want-reply={}] received keep-alive: {}", this, wantReply, req);
 			}
 			if (req.Equals("keepalive@openssh.com")) {
-				return RequestHandler.Result.ReplyFailure;
+				return IRequestHandler.Result.ReplyFailure;
 			}
-			return RequestHandler.Result.ReplySuccess;
+			return IRequestHandler.Result.ReplySuccess;
 		}
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleInternalRequest({})[want-reply={}] unknown type: {}", this, wantReply, req);
 		}
-		return RequestHandler.Result.Unsupported;
+		return IRequestHandler.Result.Unsupported;
 	}
 
-	protected internal virtual IoWriteFuture SendResponse(Buffer buffer, string req, RequestHandler.Result result, bool wantReply) {
+	protected internal virtual IIoWriteFuture SendResponse(Buffer buffer, string req, IRequestHandler.Result result, bool wantReply) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendResponse({}) request={} result={}, want-reply={}", this, req, result, wantReply);
 		}
-		if (RequestHandler.Result.Replied.Equals(result) || (!wantReply)) {
+		if (IRequestHandler.Result.Replied.Equals(result) || (!wantReply)) {
 			return AbstractIoWriteFuture.Fulfilled(req, Boolean.TRUE);
 		}
-		byte cmd = RequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SshMsgChannelSuccess : SshConstants.SshMsgChannelFailure;
-		global::SshdSharp.Common.Session.Session session = Session;
+		byte cmd = IRequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SshMsgChannelSuccess : SshConstants.SshMsgChannelFailure;
+		ISession session = Session;
 		Buffer rsp = session.CreateBuffer(cmd, Integer.BYTES);
 		rsp.PutUInt(recipient);
 		return session.WritePacket(rsp);
 	}
 
-	public virtual void Init(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id) {
+	public virtual void Init(IConnectionService service, ISession session, long id) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("init() service={} session={} id={}", service, session, id);
 		}
@@ -350,7 +352,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	protected internal virtual void SignalChannelInitialized() {
 		try {
-			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ChannelListener, object>((l) => {
+			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<IChannelListener, object>((l) => {
 				SignalChannelInitialized(l);
 				return null;
 			}));
@@ -370,7 +372,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	protected internal virtual void SignalChannelInitialized(ChannelListener listener) {
+	protected internal virtual void SignalChannelInitialized(IChannelListener listener) {
 		if (listener == null) {
 			return;
 		}
@@ -379,7 +381,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	protected internal virtual void SignalChannelOpenSuccess() {
 		try {
-			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ChannelListener, object>((l) => {
+			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<IChannelListener, object>((l) => {
 				SignalChannelOpenSuccess(l);
 				return null;
 			}));
@@ -395,7 +397,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	protected internal virtual void SignalChannelOpenSuccess(ChannelListener listener) {
+	protected internal virtual void SignalChannelOpenSuccess(IChannelListener listener) {
 		if (listener == null) {
 			return;
 		}
@@ -404,7 +406,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	public virtual bool IsInitialized => initialized.Get();
 
-	public virtual void HandleChannelRegistrationResult(ConnectionService service, global::SshdSharp.Common.Session.Session session, long channelId, bool registered) {
+	public virtual void HandleChannelRegistrationResult(IConnectionService service, ISession session, long channelId, bool registered) {
 		NotifyStateChanged("registered=" + Strings.Of(registered));
 		if (registered) {
 			return;
@@ -416,7 +418,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	protected internal virtual void SignalChannelOpenFailure(System.Exception reason) {
 		try {
-			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ChannelListener, object>((l) => {
+			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<IChannelListener, object>((l) => {
 				SignalChannelOpenFailure(l, reason);
 				return null;
 			}));
@@ -427,7 +429,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	protected internal virtual void SignalChannelOpenFailure(ChannelListener listener, System.Exception reason) {
+	protected internal virtual void SignalChannelOpenFailure(IChannelListener listener, System.Exception reason) {
 		if (listener == null) {
 			return;
 		}
@@ -436,7 +438,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	protected internal virtual void NotifyStateChanged(string hint) {
 		try {
-			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ChannelListener, object>((l) => {
+			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<IChannelListener, object>((l) => {
 				NotifyStateChanged(l, hint);
 				return null;
 			}));
@@ -452,17 +454,17 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	protected internal virtual void NotifyStateChanged(ChannelListener listener, string hint) {
+	protected internal virtual void NotifyStateChanged(IChannelListener listener, string hint) {
 		if (listener == null) {
 			return;
 		}
 		listener.ChannelStateChanged(this, hint);
 	}
 
-	public virtual void AddChannelListener(ChannelListener listener) {
-		ChannelListener.ValidateListener<ChannelListener>(listener);
+	public virtual void AddChannelListener(IChannelListener listener) {
+		IChannelListener.ValidateListener<IChannelListener>(listener);
 		// avoid race conditions on notifications while channel is being closed
-		if (!((Closeable)this).IsOpen()) {
+		if (!((ICloseable)this).IsOpen()) {
 			log.Warn("addChannelListener({})[{}] ignore registration while channel is closing", this, listener);
 			return;
 		}
@@ -478,11 +480,11 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	public virtual void RemoveChannelListener(ChannelListener listener) {
+	public virtual void RemoveChannelListener(IChannelListener listener) {
 		if (listener == null) {
 			return;
 		}
-		ChannelListener.ValidateListener<ChannelListener>(listener);
+		IChannelListener.ValidateListener<IChannelListener>(listener);
 		if (this.channelListeners.Remove(listener)) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("removeChannelListener({})[{}] removed", this, listener);
@@ -495,7 +497,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	public virtual ChannelListener ChannelListenerProxy => channelListenerProxy;
+	public virtual IChannelListener ChannelListenerProxy => channelListenerProxy;
 
 	public virtual void HandleClose() {
 		bool debugEnabled = log.IsDebugEnabled();
@@ -503,7 +505,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			log.Debug("handleClose({}) SSH_MSG_CHANNEL_CLOSE", this);
 		}
 		try {
-			IoWriteFuture eofPrevention = AbstractIoWriteFuture.Fulfilled(ChannelId, futureLock);
+			IIoWriteFuture eofPrevention = AbstractIoWriteFuture.Fulfilled(ChannelId, futureLock);
 			if (eofFuture.CompareAndSet(null, eofPrevention)) {
 				if (debugEnabled) {
 					log.Debug("handleClose({}) prevent sending EOF", this);
@@ -529,25 +531,25 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 
 		protected internal override void DoClose(bool immediately) {
-			IoWriteFuture eofWritten = outer_.eofFuture.Get();
+			IIoWriteFuture eofWritten = outer_.eofFuture.Get();
 			if (immediately || eofWritten == null) {
 				base.DoClose(immediately);
 			}
 			else {
-				eofWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => base.DoClose(immediately)));
+				eofWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => base.DoClose(immediately)));
 			}
 		}
 
 		internal readonly AbstractChannel outer_;
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
-		Closeable closer = Builder().Close(new SimpleCloseable_1(this, this, futureLock)).Sequential(new AbstractChannel.GracefulChannelCloseable(this), ExecutorService).Run(ToString(), new RunnableLambda(() => {
+	protected internal override ICloseable GetInnerCloseable() {
+		ICloseable closer = Builder().Close(new SimpleCloseable_1(this, this, futureLock)).Sequential(new AbstractChannel.GracefulChannelCloseable(this), ExecutorService).Run(ToString(), new RunnableLambda(() => {
 			if (service != null) {
 				service.UnregisterChannel(this);
 			}
 		})).Build();
-		closer.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((future) => ClearAttributes()));
+		closer.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ICloseFuture>((future) => ClearAttributes()));
 		return closer;
 	}
 
@@ -558,11 +560,11 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			this.outer_ = outer_;
 		}
 
-		public override void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+		public override void AddCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 			outer_.gracefulFuture.AddListener(listener);
 		}
 
-		public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
+		public override void RemoveCloseFutureListener(global::SshdSharp.Common.Future.ISshFutureListener<ICloseFuture> listener) {
 			outer_.gracefulFuture.RemoveListener(listener);
 		}
 
@@ -574,8 +576,8 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 		public override bool IsClosed => outer_.gracefulFuture.IsClosed;
 
-		public override CloseFuture Close(bool immediately) {
-			Channel channel = this.outer_;
+		public override ICloseFuture Close(bool immediately) {
+			IChannel channel = this.outer_;
 			bool debugEnabled = log.IsDebugEnabled();
 			if (debugEnabled) {
 				log.Debug("close({})[immediately={}] processing", channel, immediately);
@@ -591,12 +593,12 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 				if (debugEnabled) {
 					log.Debug("close({})[immediately={}] send SSH_MSG_CHANNEL_CLOSE", channel, immediately);
 				}
-				global::SshdSharp.Common.Session.Session s = outer_.Session;
+				ISession s = outer_.Session;
 				Buffer buffer = s.CreateBuffer(SshConstants.SshMsgChannelClose, Short.SIZE);
 				buffer.PutUInt(recipient);
 				try {
 					Duration timeout = CoreModuleProperties.ChannelCloseTimeout.GetRequired(channel);
-					s.WritePacket(buffer, timeout).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+					s.WritePacket(buffer, timeout).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((future) => {
 						if (future.IsWritten) {
 							HandleClosePacketWritten(channel, immediately);
 						}
@@ -610,7 +612,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 					channel.Close(true);
 				}
 			}
-			CloseableExecutorService service = outer_.ExecutorService;
+			ICloseableExecutorService service = outer_.ExecutorService;
 			if ((service != null) && (!service.IsShutdown())) {
 				Collection<object> running = Collections.ListOf<object>(service.ShutdownNow());
 				if (debugEnabled) {
@@ -620,7 +622,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			return outer_.gracefulFuture;
 		}
 
-		protected internal virtual void HandleClosePacketWritten(Channel channel, bool immediately) {
+		protected internal virtual void HandleClosePacketWritten(IChannel channel, bool immediately) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleClosePacketWritten({})[immediately={}] SSH_MSG_CHANNEL_CLOSE written on channel", channel, immediately);
 			}
@@ -633,7 +635,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			}
 		}
 
-		protected internal virtual void HandleClosePacketWriteFailure(Channel channel, bool immediately, System.Exception t) {
+		protected internal virtual void HandleClosePacketWriteFailure(IChannel channel, bool immediately, System.Exception t) {
 			Debug("handleClosePacketWriteFailure({})[immediately={}] failed ({}) to write SSH_MSG_CHANNEL_CLOSE on channel: {}", this, immediately, t.GetType().GetSimpleName(), t.Message, t);
 			channel.Close(true);
 		}
@@ -663,7 +665,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		base.PreClose();
 	}
 
-	public virtual void HandleChannelUnregistration(ConnectionService service) {
+	public virtual void HandleChannelUnregistration(IConnectionService service) {
 		if (!unregisterSignaled.GetAndSet(true)) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("handleChannelUnregistration({}) via service={}", this, service);
@@ -680,7 +682,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 					log.Trace("signalChannelClosed({})[{}]", this, @event);
 				}
 			}
-			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<ChannelListener, object>((l) => {
+			InvokeChannelSignaller(new global::SshdSharp.Common.Util.Io.Functors.InvokerLambda<IChannelListener, object>((l) => {
 				SignalChannelClosed(l, reason);
 				return null;
 			}));
@@ -694,19 +696,19 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	protected internal virtual void SignalChannelClosed(ChannelListener listener, System.Exception reason) {
+	protected internal virtual void SignalChannelClosed(IChannelListener listener, System.Exception reason) {
 		if (listener == null) {
 			return;
 		}
 		listener.ChannelClosed(this, reason);
 	}
 
-	protected internal virtual void InvokeChannelSignaller(global::SshdSharp.Common.Util.Io.Functors.Invoker<ChannelListener, object> invoker) {
-		global::SshdSharp.Common.Session.Session session = Session;
-		FactoryManager manager = (session == null) ? null : session.FactoryManager;
-		ChannelListener[] listeners = new ChannelListener[] { (manager == null) ? null : manager.ChannelListenerProxy, (session == null) ? null : session.ChannelListenerProxy, ChannelListenerProxy };
+	protected internal virtual void InvokeChannelSignaller(global::SshdSharp.Common.Util.Io.Functors.IInvoker<IChannelListener, object> invoker) {
+		ISession session = Session;
+		IFactoryManager manager = (session == null) ? null : session.FactoryManager;
+		IChannelListener[] listeners = new IChannelListener[] { (manager == null) ? null : manager.ChannelListenerProxy, (session == null) ? null : session.ChannelListenerProxy, ChannelListenerProxy };
 		System.Exception err = null;
-		foreach (ChannelListener l in listeners) {
+		foreach (IChannelListener l in listeners) {
 			if (l == null) {
 				continue;
 			}
@@ -722,9 +724,9 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		}
 	}
 
-	public virtual IoWriteFuture WritePacket(Buffer buffer) {
+	public virtual IIoWriteFuture WritePacket(Buffer buffer) {
 		if (MayWrite()) {
-			global::SshdSharp.Common.Session.Session s = Session;
+			ISession s = Session;
 			return s.WritePacket(buffer);
 		}
 		if (log.IsDebugEnabled()) {
@@ -759,7 +761,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleExtendedData({}) SSH_MSG_CHANNEL_FAILURE - non STDERR type: {}", this, ex);
 			}
-			global::SshdSharp.Common.Session.Session s = Session;
+			ISession s = Session;
 			Buffer rsp = s.CreateBuffer(SshConstants.SshMsgChannelFailure, Integer.BYTES);
 			rsp.PutUInt(Recipient);
 			WritePacket(rsp);
@@ -794,7 +796,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		 */
 		global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 		long maxLocalSize = wLocal.PacketSize;
-		AbstractChannel.PacketValidator validator = GetPacketValidator();
+		AbstractChannel.IPacketValidator validator = GetPacketValidator();
 		if (!validator.IsValid(len, maxLocalSize, cmd == (sbyte)SshConstants.SshMsgChannelExtendedData)) {
 			throw new SshChannelInvalidPacketException(ChannelId, "Bad length (" + len + ") " + " for cmd=" + SshConstants.GetCommandMessageName(cmd) + " - max. allowed=" + maxLocalSize);
 		}
@@ -802,17 +804,17 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		return len;
 	}
 
-	/// <summary>Retrieves the currently set <see cref="AbstractChannel.PacketValidator"/>.</summary>
+	/// <summary>Retrieves the currently set <see cref="AbstractChannel.IPacketValidator"/>.</summary>
 	/// <returns>the validator, never <c>null</c></returns>
-	public virtual AbstractChannel.PacketValidator GetPacketValidator() {
+	public virtual AbstractChannel.IPacketValidator GetPacketValidator() {
 		return packetValidator;
 	}
 
-	/// <summary>Sets a <see cref="AbstractChannel.PacketValidator"/>.</summary>
+	/// <summary>Sets a <see cref="AbstractChannel.IPacketValidator"/>.</summary>
 	/// <param name="validator">
 	/// the validator to set, if <c>null</c> the <see cref="AbstractChannel.DefaultPacketValidator"/> is set
 	/// </param>
-	public virtual void SetPacketValidator(AbstractChannel.PacketValidator validator) {
+	public virtual void SetPacketValidator(AbstractChannel.IPacketValidator validator) {
 		if (validator == null) {
 			packetValidator = DefaultPacketValidator;
 		}
@@ -875,11 +877,11 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	/// Sends <c>SSH_MSG_CHANNEL_EOF</c> provided not already sent and current channel state allows it.
 	/// </summary>
 	/// <returns>
-	/// The <see cref="IoWriteFuture"/> of the sent packet - <c>null</c> if message not sent due to
+	/// The <see cref="IIoWriteFuture"/> of the sent packet - <c>null</c> if message not sent due to
 	///                     channel state (or already sent)
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to send the packet</exception>
-	protected internal virtual IoWriteFuture SendEof() {
+	protected internal virtual IIoWriteFuture SendEof() {
 		AbstractCloseable.State channelState = state.Get();
 		// OK to send EOF if channel is open or being closed gracefully
 		if ((channelState != AbstractCloseable.State.Opened) && (channelState != AbstractCloseable.State.Graceful)) {
@@ -900,9 +902,9 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendEof({}) SSH_MSG_CHANNEL_EOF (state={})", this, channelState);
 		}
-		IoWriteFuture inner = null;
+		IIoWriteFuture inner = null;
 		try {
-			global::SshdSharp.Common.Session.Session s = Session;
+			ISession s = Session;
 			Buffer buffer = s.CreateBuffer(SshConstants.SshMsgChannelEof, Short.SIZE);
 			buffer.PutUInt(Recipient);
 			/*
@@ -919,7 +921,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			eofWritten.Value = e;
 			throw new System.IO.IOException(e.Message, e);
 		}
-		return inner.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
+		return inner.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => {
 			System.Exception error = f.Exception;
 			eofWritten.Value = error != null ? error : Boolean.TRUE;
 		}));
@@ -931,24 +933,24 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	public virtual int AttributesCount => attributes.Size();
 
-	public virtual T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-		return (T)(object)attributes.Get(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"));
+	public virtual T GetAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+		return (T)(object)attributes.Get(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"));
 	}
 
 	public virtual Collection<object> AttributeKeys() {
 		return attributes.IsEmpty() ? Collections.EmptySet<object>() : new HashSet<object>(attributes.KeySet());
 	}
 
-	public virtual T ComputeAttributeIfAbsent<T>(AttributeRepository.AttributeKey<T> key, Function<AttributeRepository.AttributeKey<T>, T> resolver) {
-		return (T)(object)attributes.ComputeIfAbsent(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"), new FunctionLambda<object, object>((k) => resolver.Apply(key)));
+	public virtual T ComputeAttributeIfAbsent<T>(IAttributeRepository.AttributeKey<T> key, Function<IAttributeRepository.AttributeKey<T>, T> resolver) {
+		return (T)(object)attributes.ComputeIfAbsent(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"), new FunctionLambda<object, object>((k) => resolver.Apply(key)));
 	}
 
-	public virtual T SetAttribute<T>(AttributeRepository.AttributeKey<T> key, T value) {
-		return (T)(object)attributes.Put(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"), Objects.RequireNonNull<T>(value, "No value"));
+	public virtual T SetAttribute<T>(IAttributeRepository.AttributeKey<T> key, T value) {
+		return (T)(object)attributes.Put(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"), Objects.RequireNonNull<T>(value, "No value"));
 	}
 
-	public virtual T RemoveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-		return (T)(object)attributes.Remove(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"));
+	public virtual T RemoveAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+		return (T)(object)attributes.Remove(Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key"));
 	}
 
 	public virtual void ClearAttributes() {
@@ -963,7 +965,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendWindowAdjust({}) SSH_MSG_CHANNEL_WINDOW_ADJUST len={}", this, len);
 		}
-		global::SshdSharp.Common.Session.Session s = Session;
+		ISession s = Session;
 		Buffer buffer = s.CreateBuffer(SshConstants.SshMsgChannelWindowAdjust, Short.SIZE);
 		buffer.PutUInt(Recipient);
 		buffer.PutUInt(len);
@@ -975,10 +977,11 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	}
 
 	/// <summary>
-	/// A <see cref="AbstractChannel.PacketValidator"/> can validate packet lengths. Used for <see cref="SshConstants.SshMsgChannelData"/> and
+	/// A <see cref="AbstractChannel.IPacketValidator"/> can validate packet lengths. Used for <see cref="SshConstants.SshMsgChannelData"/> and
 	/// <see cref="SshConstants.SshMsgChannelExtendedData"/> messages.
 	/// </summary>
-	public interface PacketValidator {
+	[Sharpen.JavaName("PacketValidator")]
+	public interface IPacketValidator {
 		/// <summary>
 		/// Tells whether a packet received of <c>len</c> bytes is valid given a channel's <c>maximumPacketSize</c>.
 		/// </summary>
@@ -989,7 +992,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		bool IsValid(long packetSize, long maximumPacketSize, bool extendedData);
 	}
 
-	public sealed class PacketValidatorLambda(System.Func<long, long, bool, bool> body) : PacketValidator {
+	public sealed class PacketValidatorLambda(System.Func<long, long, bool, bool> body) : IPacketValidator {
 		public bool IsValid(long a0, long a1, bool a2) {
 			return body(a0, a1, a2);
 		}
@@ -999,5 +1002,55 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	public abstract void HandleOpenSuccess(long a0, long a1, long a2, Buffer a3);
 
-	public abstract OpenFuture Open(long a0, long a1, long a2, Buffer a3);
+	public abstract IOpenFuture Open(long a0, long a1, long a2, Buffer a3);
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel, System.Exception> ChannelClosed {
+	add => Sharpen.Events.Add(this, "ChannelClosed", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelClosed = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelClosed", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel> ChannelInitialized {
+	add => Sharpen.Events.Add(this, "ChannelInitialized", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelInitialized = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelInitialized", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel, System.Exception> ChannelOpenFailure {
+	add => Sharpen.Events.Add(this, "ChannelOpenFailure", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelOpenFailure = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelOpenFailure", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel> ChannelOpenSuccess {
+	add => Sharpen.Events.Add(this, "ChannelOpenSuccess", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelOpenSuccess = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelOpenSuccess", value);
+}
+
+/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+public event System.Action<IChannel, string> ChannelStateChanged {
+	add => Sharpen.Events.Add(this, "ChannelStateChanged", value, () => {
+		var listener = new IChannelListener.Handlers { WhenChannelStateChanged = value };
+		AddChannelListener(listener);
+		return () => RemoveChannelListener(listener);
+	});
+	remove => Sharpen.Events.Remove(this, "ChannelStateChanged", value);
+}
 }

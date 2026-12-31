@@ -19,10 +19,11 @@
 namespace SshdSharp.Sftp.Client.Extensions;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 
-public interface CheckFileHandleExtension : SftpClientExtension {
-	/// <param name="handle">Remote file <see cref="SftpClient.Handle"/> - must be a file and opened for read</param>
+[Sharpen.JavaName("CheckFileHandleExtension")]
+public interface ICheckFileHandleExtension : ISftpClientExtension {
+	/// <param name="handle">Remote file <see cref="ISftpClient.Handle"/> - must be a file and opened for read</param>
 	/// <param name="algorithms">Hash algorithms in preferred order</param>
 	/// <param name="startOffset">Start offset of the hash</param>
 	/// <param name="length">Length of data to hash - if zero then till EOF</param>
@@ -35,5 +36,5 @@ public interface CheckFileHandleExtension : SftpClientExtension {
 	///                     calculated hashes.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to execute the command</exception>
-	Map.Entry<string, Collection<byte[]>> CheckFileHandle(SftpClient.Handle handle, Collection<string> algorithms, long startOffset, long length, int blockSize);
+	Map.Entry<string, Collection<byte[]>> CheckFileHandle(ISftpClient.Handle handle, Collection<string> algorithms, long startOffset, long length, int blockSize);
 }

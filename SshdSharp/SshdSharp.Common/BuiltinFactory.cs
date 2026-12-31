@@ -22,12 +22,13 @@ using Sharpen;
 
 /// <summary>A named optional factory.</summary>
 /// <typeparam name="T">The create object instance type</typeparam>
-public interface BuiltinFactory<T> : NamedFactory<T>, OptionalFeature {
+[Sharpen.JavaName("BuiltinFactory")]
+public interface IBuiltinFactory<T> : INamedFactory<T>, IOptionalFeature {
 }
 
-public static class BuiltinFactory {
-	public static List<NamedFactory<T>> SetUpFactories<T, E>(bool ignoreUnsupported, Iterable<E> preferred) where E : BuiltinFactory<T> {
-		List<NamedFactory<T>> all = new ArrayList<NamedFactory<T>>();
+public static class IBuiltinFactory {
+	public static List<INamedFactory<T>> SetUpFactories<T, E>(bool ignoreUnsupported, Iterable<E> preferred) where E : IBuiltinFactory<T> {
+		List<INamedFactory<T>> all = new ArrayList<INamedFactory<T>>();
 		foreach (E f in preferred) {
 			if (ignoreUnsupported || f.IsSupported) {
 				all.Add(f);

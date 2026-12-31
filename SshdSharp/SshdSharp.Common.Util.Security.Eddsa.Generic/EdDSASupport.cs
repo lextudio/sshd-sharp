@@ -23,25 +23,26 @@ using ASN1Object = SshdSharp.Common.Util.Io.Der.ASN1Object;
 using ASN1Type = SshdSharp.Common.Util.Io.Der.ASN1Type;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using Signature = SshdSharp.Common.Signature.Signature;
 
 /// <summary>Provides generic operations required of a security provider to support EdDSA and Ed25519.</summary>
 /// <typeparam name="PUB">type of the public key supported by the security provider</typeparam>
 /// <typeparam name="PRV">type of the private key supported by the security provider</typeparam>
-public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV : PrivateKey {
+[Sharpen.JavaName("EdDSASupport")]
+public interface IEdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV : PrivateKey {
 	/// <summary>The public key entry decoder implementation associated with the security provider.</summary>
 	/// <value>the public key entry decoder implementation associated with the security provider.</value>
-	global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PUB, PRV> EDDSAPublicKeyEntryDecoder { get; }
+	global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<PUB, PRV> EDDSAPublicKeyEntryDecoder { get; }
 
 	/// <summary>The private key entry decoder implementation associated with the security provider.</summary>
 	/// <value>the private key entry decoder implementation associated with the security provider.</value>
-	global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> OpenSSHEDDSAPrivateKeyEntryDecoder { get; }
+	global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<PUB, PRV> OpenSSHEDDSAPrivateKeyEntryDecoder { get; }
 
 	/// <summary>The signature implementation associated with the security provider.</summary>
 	/// <value>the signature implementation associated with the security provider.</value>
-	Signature EDDSASigner { get; }
+	ISignature EDDSASigner { get; }
 
 	/// <param name="key">the key to get the size of.</param>
 	/// <returns>the size of the key if it is an EdDSA key, -1 otherwise.</returns>
@@ -117,7 +118,7 @@ public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV 
 	string KeyFactoryAlgorithm { get; }
 }
 
-public static class EdDSASupport {
+public static class IEdDSASupport {
 	[Sharpen.JavaName("KEY_SIZE")] public const int KeySize = 256;
 
 	[Sharpen.JavaName("ED25519_OID")] public const string Ed25519Oid = "1.3.101.112";
@@ -125,7 +126,7 @@ public static class EdDSASupport {
 	/// <param name="keyData">the raw private key bytes.</param>
 	/// <returns>a <c>KeyPair</c> from the given raw private key data.</returns>
 	public static KeyPair DecodeEd25519KeyPair(byte[] keyData) {
-		PrivateKey privateKey = EdDSASupport.DecodeEdDSAPrivateKey(keyData);
+		PrivateKey privateKey = IEdDSASupport.DecodeEdDSAPrivateKey(keyData);
 		PublicKey publicKey = SecurityUtils.RecoverEDDSAPublicKey(privateKey);
 		return new KeyPair(publicKey, privateKey);
 	}
@@ -143,7 +144,7 @@ public static class EdDSASupport {
 			if (objType != ASN1Type.OctetString) {
 				throw new StreamCorruptedException("Mismatched key data container type: " + objType);
 			}
-			return SecurityUtils.GenerateEDDSAPrivateKey(KeyPairProvider.SshEd25519, obj.Value);
+			return SecurityUtils.GenerateEDDSAPrivateKey(IKeyPairProvider.SshEd25519, obj.Value);
 		}
 	}
 }

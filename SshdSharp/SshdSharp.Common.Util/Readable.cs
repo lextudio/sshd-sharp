@@ -20,12 +20,13 @@ namespace SshdSharp.Common.Util;
 
 using Sharpen;
 
-public interface Readable {
+[Sharpen.JavaName("Readable")]
+public interface IReadable {
 	int Available();
 
 	void GetRawBytes(byte[] data, int offset, int len);
 
-	internal sealed class Readable_1 : Readable {
+	internal sealed class Readable_1 : IReadable {
 		internal Readable_1(ByteBuffer val_buffer) {
 			this.val_buffer = val_buffer;
 		}
@@ -41,10 +42,10 @@ public interface Readable {
 		internal readonly ByteBuffer val_buffer;
 	}
 
-	/// <summary>Wrap a <c>ByteBuffer</c> as a <see cref="Readable"/> instance</summary>
+	/// <summary>Wrap a <c>ByteBuffer</c> as a <see cref="IReadable"/> instance</summary>
 	/// <param name="buffer">The <c>ByteBuffer</c> to wrap - never <c>null</c></param>
-	/// <returns>The <see cref="Readable"/> wrapper</returns>
-	public static Readable DoReadable(ByteBuffer buffer) {
+	/// <returns>The <see cref="IReadable"/> wrapper</returns>
+	public static IReadable Readable(ByteBuffer buffer) {
 		Objects.RequireNonNull<ByteBuffer>(buffer, "No buffer to wrap");
 		return new Readable_1(buffer);
 	}

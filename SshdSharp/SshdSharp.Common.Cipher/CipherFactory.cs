@@ -21,5 +21,6 @@ namespace SshdSharp.Common.Cipher;
 using Sharpen;
 
 // CHECKSTYLE:OFF
-public interface CipherFactory : global::SshdSharp.Common.BuiltinFactory<Cipher>, CipherInformation {
+[Sharpen.JavaName("CipherFactory")]
+public interface ICipherFactory : global::SshdSharp.Common.IBuiltinFactory<ICipher>, ICipherInformation {
 }

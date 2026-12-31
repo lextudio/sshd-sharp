@@ -20,6 +20,7 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 
-public interface ClientProxyConnectorHolder {
-	global::SshdSharp.Client.Session.ClientProxyConnector ClientProxyConnector { get; set; }
+[Sharpen.JavaName("ClientProxyConnectorHolder")]
+public interface IClientProxyConnectorHolder {
+	IClientProxyConnector ClientProxyConnector { get; set; }
 }

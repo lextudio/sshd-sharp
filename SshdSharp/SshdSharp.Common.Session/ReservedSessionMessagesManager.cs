@@ -20,12 +20,9 @@ namespace SshdSharp.Common.Session;
 
 using Sharpen;
 
-public interface ReservedSessionMessagesManager {
-	/// <summary>
-	/// The currently registered <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler"/> - may be <c>null</c>
-	/// </summary>
-	/// <value>
-	/// The currently registered <see cref="global::SshdSharp.Common.Session.ReservedSessionMessagesHandler"/> - may be <c>null</c>
-	/// </value>
-	global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ReservedSessionMessagesHandler { get; set; }
+[Sharpen.JavaName("ReservedSessionMessagesManager")]
+public interface IReservedSessionMessagesManager {
+	/// <summary>The currently registered <see cref="IReservedSessionMessagesHandler"/> - may be <c>null</c></summary>
+	/// <value>The currently registered <see cref="IReservedSessionMessagesHandler"/> - may be <c>null</c></value>
+	IReservedSessionMessagesHandler ReservedSessionMessagesHandler { get; set; }
 }

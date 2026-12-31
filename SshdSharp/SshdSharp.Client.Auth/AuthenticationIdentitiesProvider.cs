@@ -19,12 +19,13 @@
 namespace SshdSharp.Client.Auth;
 
 using Sharpen;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using IPasswordIdentityProvider = SshdSharp.Client.Auth.Password.IPasswordIdentityProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using PasswordIdentityProvider = SshdSharp.Client.Auth.Password.PasswordIdentityProvider;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, PasswordIdentityProvider {
+[Sharpen.JavaName("AuthenticationIdentitiesProvider")]
+public interface IAuthenticationIdentitiesProvider : IKeyIdentityProvider, IPasswordIdentityProvider {
 	/// <summary>
 	/// Compares 2 password identities - returns zero ONLY if both compared objects are <c>String</c>s and equal
 	/// to each other
@@ -55,7 +56,7 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 	});
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <returns>All the currently available identities - passwords, keys, etc...</returns>
@@ -63,7 +64,7 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 	/// <remarks>
 	/// Throws <c>GeneralSecurityException</c> If some security issue with the identities (e.g., keys)
 	/// </remarks>
-	Iterable<object> LoadIdentities(SessionContext session);
+	Iterable<object> LoadIdentities(ISessionContext session);
 
 	public static int FindIdentityIndex<T0_>(List<T0_> identities, Comparator<object> comp, object target) {
 		for (int index = 0; index < identities.Size(); index++) {
@@ -75,20 +76,20 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 		return -1;
 	}
 
-	internal sealed class AuthenticationIdentitiesProvider_1 : AuthenticationIdentitiesProvider {
+	internal sealed class AuthenticationIdentitiesProvider_1 : IAuthenticationIdentitiesProvider {
 		internal AuthenticationIdentitiesProvider_1(Iterable<object> val_identities) {
 			this.val_identities = val_identities;
 		}
 
-		public Iterable<KeyPair> LoadKeys(SessionContext session) {
+		public Iterable<KeyPair> LoadKeys(ISessionContext session) {
 			return global::SshdSharp.Common.Util.Helper.LazyMatchingTypeIterable.LazySelectMatchingTypes<KeyPair>(val_identities, typeof(KeyPair));
 		}
 
-		public Iterable<string> LoadPasswords(SessionContext session) {
+		public Iterable<string> LoadPasswords(ISessionContext session) {
 			return global::SshdSharp.Common.Util.Helper.LazyMatchingTypeIterable.LazySelectMatchingTypes<string>(val_identities, typeof(string));
 		}
 
-		public Iterable<object> LoadIdentities(SessionContext session) {
+		public Iterable<object> LoadIdentities(ISessionContext session) {
 			return global::SshdSharp.Common.Util.Helper.LazyMatchingTypeIterable.LazySelectMatchingTypes<object>(val_identities, typeof(object));
 		}
 
@@ -96,8 +97,8 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 	}
 
 	/// <param name="identities">The <c>Iterable</c> identities - OK if <c>null</c>/empty</param>
-	/// <returns>An <see cref="AuthenticationIdentitiesProvider"/> wrapping the identities</returns>
-	public static AuthenticationIdentitiesProvider WrapIdentities(Iterable<object> identities) {
+	/// <returns>An <see cref="IAuthenticationIdentitiesProvider"/> wrapping the identities</returns>
+	public static IAuthenticationIdentitiesProvider WrapIdentities(Iterable<object> identities) {
 		return new AuthenticationIdentitiesProvider_1(identities);
 	}
 }

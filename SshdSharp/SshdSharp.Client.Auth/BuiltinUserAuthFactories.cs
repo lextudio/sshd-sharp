@@ -20,14 +20,14 @@ namespace SshdSharp.Client.Auth;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 using UserAuthHostBasedFactory = SshdSharp.Client.Auth.Hostbased.UserAuthHostBasedFactory;
 using UserAuthKeyboardInteractiveFactory = SshdSharp.Client.Auth.Keyboard.UserAuthKeyboardInteractiveFactory;
 using UserAuthPasswordFactory = SshdSharp.Client.Auth.Password.UserAuthPasswordFactory;
 using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyFactory;
 
 /// <summary>Provides a centralized location for the default built-in authentication factories</summary>
-public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<UserAuthFactory> {
+public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.INamedFactory<IUserAuthFactory> {
 	[Sharpen.JavaName("PASSWORD")] public static readonly BuiltinUserAuthFactories Password = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPasswordFactory.Instance).Init("PASSWORD", 0);
 
 	[Sharpen.JavaName("PUBLICKEY")] public static readonly BuiltinUserAuthFactories Publickey = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPublicKeyFactory.Instance).Init("PUBLICKEY", 1);
@@ -48,13 +48,13 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 
 	public static readonly Set<BuiltinUserAuthFactories> VALUES = Collections.UnmodifiableSet<BuiltinUserAuthFactories>(EnumSet.AllOf<BuiltinUserAuthFactories>(typeof(BuiltinUserAuthFactories)));
 
-	private readonly UserAuthFactory factory;
+	private readonly IUserAuthFactory factory;
 
-	internal BuiltinUserAuthFactories(UserAuthFactory factory) {
-		this.factory = Objects.RequireNonNull<UserAuthFactory>(factory, "No delegate factory instance");
+	internal BuiltinUserAuthFactories(IUserAuthFactory factory) {
+		this.factory = Objects.RequireNonNull<IUserAuthFactory>(factory, "No delegate factory instance");
 	}
 
-	public virtual UserAuthFactory Create() {
+	public virtual IUserAuthFactory Create() {
 		return factory;
 	}
 
@@ -62,8 +62,8 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 
 	/// <param name="name">The factory name (case insensitive) - ignored if <c>null</c>/empty</param>
 	/// <returns>The matching factory instance - <c>null</c> if no match found</returns>
-	public static UserAuthFactory FromFactoryName(string name) {
-		global::SshdSharp.Common.Factory<UserAuthFactory> factory = NamedResource.FindByName<BuiltinUserAuthFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+	public static IUserAuthFactory FromFactoryName(string name) {
+		global::SshdSharp.Common.IFactory<IUserAuthFactory> factory = INamedResource.FindByName<BuiltinUserAuthFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 		if (factory == null) {
 			return null;
 		}
@@ -87,10 +87,10 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 		if (GenericUtils.IsEmpty(factories)) {
 			return BuiltinUserAuthFactories.ParseResult.Empty;
 		}
-		List<UserAuthFactory> resolved = new ArrayList<UserAuthFactory>(factories.Size());
+		List<IUserAuthFactory> resolved = new ArrayList<IUserAuthFactory>(factories.Size());
 		List<string> unknown = Collections.EmptyList<string>();
 		foreach (string name in factories) {
-			UserAuthFactory c = ResolveFactory(name);
+			IUserAuthFactory c = ResolveFactory(name);
 			if (c != null) {
 				resolved.Add(c);
 			}
@@ -105,7 +105,7 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 		return new BuiltinUserAuthFactories.ParseResult(resolved, unknown);
 	}
 
-	public static UserAuthFactory ResolveFactory(string name) {
+	public static IUserAuthFactory ResolveFactory(string name) {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
@@ -113,10 +113,10 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 	}
 
 	/// <summary>Holds the result of <see cref="BuiltinUserAuthFactories.ParseFactoriesList"/></summary>
-	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<UserAuth, UserAuthFactory> {
-		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinUserAuthFactories.ParseResult Empty = new BuiltinUserAuthFactories.ParseResult(Collections.EmptyList<UserAuthFactory>(), Collections.EmptyList<string>());
+	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<IUserAuth, IUserAuthFactory> {
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinUserAuthFactories.ParseResult Empty = new BuiltinUserAuthFactories.ParseResult(Collections.EmptyList<IUserAuthFactory>(), Collections.EmptyList<string>());
 
-		public ParseResult(List<UserAuthFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
+		public ParseResult(List<IUserAuthFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 	}
 }

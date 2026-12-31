@@ -21,8 +21,9 @@ namespace SshdSharp.Common;
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
-public interface OptionalFeature {
-	internal sealed class OptionalFeature_1 : OptionalFeature {
+[Sharpen.JavaName("OptionalFeature")]
+public interface IOptionalFeature {
+	internal sealed class OptionalFeature_1 : IOptionalFeature {
 		internal OptionalFeature_1() {
 		}
 
@@ -33,9 +34,9 @@ public interface OptionalFeature {
 		}
 	}
 
-	[Sharpen.JavaName("TRUE")] public static readonly OptionalFeature True = new OptionalFeature_1();
+	[Sharpen.JavaName("TRUE")] public static readonly IOptionalFeature True = new OptionalFeature_1();
 
-	internal sealed class OptionalFeature_2 : OptionalFeature {
+	internal sealed class OptionalFeature_2 : IOptionalFeature {
 		internal OptionalFeature_2() {
 		}
 
@@ -46,20 +47,20 @@ public interface OptionalFeature {
 		}
 	}
 
-	[Sharpen.JavaName("FALSE")] public static readonly OptionalFeature False = new OptionalFeature_2();
+	[Sharpen.JavaName("FALSE")] public static readonly IOptionalFeature False = new OptionalFeature_2();
 
 	bool IsSupported { get; }
 
-	public static OptionalFeature Of(bool supported) {
-		return supported ? OptionalFeature.True : OptionalFeature.False;
+	public static IOptionalFeature Of(bool supported) {
+		return supported ? IOptionalFeature.True : IOptionalFeature.False;
 	}
 
-	public static OptionalFeature All<T0_>(Collection<T0_> features) where T0_ : class, OptionalFeature {
+	public static IOptionalFeature All<T0_>(Collection<T0_> features) where T0_ : class, IOptionalFeature {
 		return new OptionalFeatureLambda(() => {
 			if (GenericUtils.IsEmpty(features)) {
 				return false;
 			}
-			foreach (OptionalFeature f in features) {
+			foreach (IOptionalFeature f in features) {
 				if (!f.IsSupported) {
 					return false;
 				}
@@ -68,12 +69,12 @@ public interface OptionalFeature {
 		});
 	}
 
-	public static OptionalFeature Any<T0_>(Collection<T0_> features) where T0_ : class, OptionalFeature {
+	public static IOptionalFeature Any<T0_>(Collection<T0_> features) where T0_ : class, IOptionalFeature {
 		return new OptionalFeatureLambda(() => {
 			if (GenericUtils.IsEmpty(features)) {
 				return false;
 			}
-			foreach (OptionalFeature f in features) {
+			foreach (IOptionalFeature f in features) {
 				if (f.IsSupported) {
 					return true;
 				}
@@ -83,6 +84,6 @@ public interface OptionalFeature {
 	}
 }
 
-public sealed class OptionalFeatureLambda(System.Func<bool> body) : OptionalFeature {
+public sealed class OptionalFeatureLambda(System.Func<bool> body) : IOptionalFeature {
 	public bool IsSupported => body();
 }

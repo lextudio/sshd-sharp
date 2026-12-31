@@ -22,22 +22,22 @@ using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ChannelStreamWriter = SshdSharp.Common.Channel.Throttle.ChannelStreamWriter;
-using CloseFuture = SshdSharp.Common.Future.CloseFuture;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IChannelStreamWriter = SshdSharp.Common.Channel.Throttle.IChannelStreamWriter;
+using ICloseFuture = SshdSharp.Common.Future.ICloseFuture;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using PacketBuffer = SshdSharp.Common.Session.Helpers.PacketBuffer;
-using Session = SshdSharp.Common.Session.Session;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SshConstants = SshdSharp.Common.SshConstants;
 using WritePendingException = SshdSharp.Common.Io.WritePendingException;
 
-public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, ChannelHolder {
+public class ChannelAsyncOutputStream : AbstractCloseable, IIoOutputStream, IChannelHolder {
 	/// <summary>
 	/// The future describing the last executed *buffer* write <see cref="ChannelAsyncOutputStream.WriteBuffer"/>. Used
 	/// for graceful closing.
 	/// </summary>
-	protected internal readonly AtomicReference<IoWriteFuture> lastWrite = new AtomicReference<IoWriteFuture>();
+	protected internal readonly AtomicReference<IIoWriteFuture> lastWrite = new AtomicReference<IIoWriteFuture>();
 
 	/// <summary>
 	/// Encapsulates the state of the current write operation. Access is always under lock (on writeState's monitor), the
@@ -45,30 +45,28 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 	/// </summary>
 	protected internal readonly ChannelAsyncOutputStream.WriteState writeState = new ChannelAsyncOutputStream.WriteState();
 
-	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
+	private readonly IChannel channelInstance;
 
-	private readonly ChannelStreamWriter packetWriter;
+	private readonly IChannelStreamWriter packetWriter;
 
 	private readonly byte cmd;
 
 	private readonly object packetWriteId;
 
-	/// <param name="channel">
-	/// The <see cref="global::SshdSharp.Common.Channel.Channel"/> through which the stream is communicating
-	/// </param>
+	/// <param name="channel">The <see cref="IChannel"/> through which the stream is communicating</param>
 	/// <param name="cmd">
 	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
 	///                <see cref="SshConstants.SshMsgChannelExtendedData">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the
 	///                output stream type
 	/// </param>
-	public ChannelAsyncOutputStream(global::SshdSharp.Common.Channel.Channel channel, byte cmd) {
-		this.channelInstance = Objects.RequireNonNull<global::SshdSharp.Common.Channel.Channel>(channel, "No channel");
+	public ChannelAsyncOutputStream(IChannel channel, byte cmd) {
+		this.channelInstance = Objects.RequireNonNull<IChannel>(channel, "No channel");
 		this.packetWriter = channelInstance.ResolveChannelStreamWriter(channel, cmd);
 		this.cmd = cmd;
 		this.packetWriteId = channel.ToString() + "[" + SshConstants.GetCommandMessageName((sbyte)cmd) + "]";
 	}
 
-	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
+	public virtual IChannel Channel => channelInstance;
 
 	/// <summary>
 	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
@@ -91,7 +89,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 	/// traces, and may ultimately lead to a stack overflow.
 	/// </summary>
 	/// <exception cref="WritePendingException">if a concurrent write is attempted</exception>
-	public virtual IoWriteFuture WriteBuffer(Buffer buffer) {
+	public virtual IIoWriteFuture WriteBuffer(Buffer buffer) {
 		if (IsClosing) {
 			throw new System.IO.EndOfStreamException("Closing: " + this);
 		}
@@ -110,7 +108,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 			writeState.writeInProgress = true;
 		}
 		lastWrite.Set(future);
-		future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => lastWrite.CompareAndSet(f, null)));
+		future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => lastWrite.CompareAndSet(f, null)));
 		DoWriteIfPossible(false);
 		return future;
 	}
@@ -129,7 +127,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		try {
 			// Can't close this in preClose(); a graceful close waits for the currently pending write to finish and thus
 			// still needs the packet writer.
-			if (!(packetWriter is global::SshdSharp.Common.Channel.Channel)) {
+			if (!(packetWriter is IChannel)) {
 				try {
 					packetWriter.Close();
 				}
@@ -176,8 +174,8 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		}
 	}
 
-	protected internal override CloseFuture DoCloseGracefully() {
-		IoWriteFuture last = lastWrite.Get();
+	protected internal override ICloseFuture DoCloseGracefully() {
+		IIoWriteFuture last = lastWrite.Get();
 		IoWriteFutureImpl current;
 		lock (writeState) {
 			current = writeState.pendingWrite;
@@ -188,7 +186,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		if (log.IsDebugEnabled() && (current is ChannelAsyncOutputStream.BufferedFuture) && ((ChannelAsyncOutputStream.BufferedFuture)current).waitOnWindow) {
 			log.Debug("doCloseGracefully({}): writing last data (waiting on window expansion)", this);
 		}
-		return Builder().When<IoWriteFuture>(last).Build().Close(false);
+		return Builder().When<IIoWriteFuture>(last).Build().Close(false);
 	}
 
 	public virtual void OnWindowExpanded() {
@@ -280,7 +278,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 			future.Value = Boolean.TRUE;
 			return null;
 		}
-		global::SshdSharp.Common.Channel.Channel channel = Channel;
+		IChannel channel = Channel;
 		RemoteWindow remoteWindow = channel.RemoteWindow;
 		// An erratum on RFC 4254 at https://www.rfc-editor.org/errata/rfc4254 claims that the 4 bytes for the data
 		// length had to be included in window computations. Which raises the question of what should happen if the
@@ -305,7 +303,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 			Buffer copied = new ByteArrayBuffer(stillToSend);
 			copied.PutBuffer(buffer, false);
 			f = new ChannelAsyncOutputStream.BufferedFuture(future.Id, copied);
-			f.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((w) => future.Value = w.Exception != null ? w.Exception : w.IsWritten));
+			f.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((w) => future.Value = w.Exception != null ? w.Exception : w.IsWritten));
 		}
 		if (chunkLength <= 0) {
 			// Cannot send anything now -- we have to wait for a window adjustment.
@@ -336,7 +334,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 			throw error;
 		}
 		remoteWindow.Consume(chunkLength);
-		IoWriteFuture writeFuture;
+		IIoWriteFuture writeFuture;
 		try {
 			writeFuture = packetWriter.WriteData(CreateSendBuffer(buffer, channel, chunkLength));
 		}
@@ -348,12 +346,12 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 			return null;
 		}
 		IoWriteFutureImpl thisFuture = f;
-		writeFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((w) => OnWritten(thisFuture, stillToSend, chunkLength, w)));
+		writeFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((w) => OnWritten(thisFuture, stillToSend, chunkLength, w)));
 		// If something remains it will be written via the listener we just added.
 		return null;
 	}
 
-	protected internal virtual void OnWritten(IoWriteFutureImpl future, int total, int length, IoWriteFuture f) {
+	protected internal virtual void OnWritten(IoWriteFutureImpl future, int total, int length, IIoWriteFuture f) {
 		if (f.IsWritten) {
 			if (total > length) {
 				if (log.IsTraceEnabled()) {
@@ -388,8 +386,8 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		}
 	}
 
-	protected internal virtual Buffer CreateSendBuffer(Buffer buffer, global::SshdSharp.Common.Channel.Channel channel, int length) {
-		SessionContext.ValidateSessionPayloadSize(length, "Invalid send buffer length: %d");
+	protected internal virtual Buffer CreateSendBuffer(Buffer buffer, IChannel channel, int length) {
+		ISessionContext.ValidateSessionPayloadSize(length, "Invalid send buffer length: %d");
 		if (buffer is PacketBuffer && buffer.Available() == length && cmd == SshConstants.SshMsgChannelData) {
 			// Caller had prepared a packet buffer with SSH header and everything already,
 			// and we're writing it completely.
@@ -404,7 +402,7 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 			buffer.Wpos(wpos);
 			return buffer;
 		}
-		Session s = channel.Session;
+		ISession s = channel.Session;
 		Buffer buf = s.CreateBuffer(cmd, length + 12);
 		buf.PutUInt(channel.Recipient);
 		if (cmd == SshConstants.SshMsgChannelExtendedData) {

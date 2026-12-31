@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Channel.Throttle;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>
@@ -28,7 +28,8 @@ using SshConstants = SshdSharp.Common.SshConstants;
 /// <see cref="SshConstants.SshMsgChannelData"/> and
 /// <see cref="SshConstants.SshMsgChannelExtendedData"/> commands.
 /// </summary>
-public interface ChannelStreamWriter : Channel {
+[Sharpen.JavaName("ChannelStreamWriter")]
+public interface IChannelStreamWriter : Channel {
 	/// <summary>
 	/// Encode and send the given data packet buffer. Note: the buffer has to have 5 bytes free at the beginning
 	/// to allow the encoding to take place. Also, the write position of the buffer has to be set to the position of the
@@ -40,5 +41,5 @@ public interface ChannelStreamWriter : Channel {
 	/// </param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	IoWriteFuture WriteData(Buffer buffer);
+	IIoWriteFuture WriteData(Buffer buffer);
 }

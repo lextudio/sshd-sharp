@@ -27,12 +27,12 @@ public sealed class PathUtils {
 	/// <summary>Compares 2 <c>Path</c>-s by their case insensitive <c>filename</c></summary>
 	[Sharpen.JavaName("BY_CASE_INSENSITIVE_FILENAME")] public static readonly Comparator<Path> ByCaseInsensitiveFilename = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, false));
 
-	[Sharpen.JavaName("EQ_CASE_INSENSITIVE_FILENAME")] public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EqCaseInsensitiveFilename = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => ByCaseInsensitiveFilename.Compare(p1, p2) == 0);
+	[Sharpen.JavaName("EQ_CASE_INSENSITIVE_FILENAME")] public static readonly global::SshdSharp.Common.Util.Functors.IUnaryEquator<Path> EqCaseInsensitiveFilename = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => ByCaseInsensitiveFilename.Compare(p1, p2) == 0);
 
 	/// <summary>Compares 2 <c>Path</c>-s by their case sensitive <c>filename</c></summary>
 	[Sharpen.JavaName("BY_CASE_SENSITIVE_FILENAME")] public static readonly Comparator<Path> ByCaseSensitiveFilename = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, true));
 
-	[Sharpen.JavaName("EQ_CASE_SENSITIVE_FILENAME")] public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EqCaseSensitiveFilename = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => ByCaseSensitiveFilename.Compare(p1, p2) == 0);
+	[Sharpen.JavaName("EQ_CASE_SENSITIVE_FILENAME")] public static readonly global::SshdSharp.Common.Util.Functors.IUnaryEquator<Path> EqCaseSensitiveFilename = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => ByCaseSensitiveFilename.Compare(p1, p2) == 0);
 
 	[Sharpen.JavaName("HOME_TILDE_CHAR")] public const char HomeTildeChar = '~';
 
@@ -70,7 +70,7 @@ public sealed class PathUtils {
 	///                       non-<c>null</c>-s
 	/// </returns>
 	public static int SafeCompareFilename(Path p1, Path p2, bool caseSensitive) {
-		if (global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<Path>(p1, p2)) {
+		if (global::SshdSharp.Common.Util.Functors.IUnaryEquator.IsSameReference<Path>(p1, p2)) {
 			return 0;
 		}
 		else if (p1 == null) {

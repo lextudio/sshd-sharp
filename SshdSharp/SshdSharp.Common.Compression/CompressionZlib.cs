@@ -45,7 +45,7 @@ public class CompressionZlib : BaseCompression {
 
 	public override bool IsDelayed => false;
 
-	public override void Init(Compression.Type type, int level) {
+	public override void Init(ICompression.Type type, int level) {
 		compressor = new Deflater(level);
 		decompressor = new Inflater();
 	}

@@ -20,7 +20,7 @@ namespace SshdSharp.Common.Util.Buffer.Keys;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -28,7 +28,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public class ED25519BufferPublicKeyParser : AbstractBufferPublicKeyParser<PublicKey> {
 	[Sharpen.JavaName("INSTANCE")] public static readonly ED25519BufferPublicKeyParser Instance = new ED25519BufferPublicKeyParser();
 
-	public ED25519BufferPublicKeyParser() : base(typeof(PublicKey), KeyPairProvider.SshEd25519) {
+	public ED25519BufferPublicKeyParser() : base(typeof(PublicKey), IKeyPairProvider.SshEd25519) {
 	}
 
 	public override PublicKey GetRawPublicKey(string keyType, Buffer buffer) {

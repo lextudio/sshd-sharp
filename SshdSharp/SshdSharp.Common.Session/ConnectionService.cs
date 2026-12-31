@@ -19,32 +19,36 @@
 namespace SshdSharp.Common.Session;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
-using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardingEventListenerManager;
-using PortForwardingEventListenerManagerHolder = SshdSharp.Common.Forward.PortForwardingEventListenerManagerHolder;
-using Service = SshdSharp.Common.Service;
+using IAgentForwardSupport = SshdSharp.Agent.Common.IAgentForwardSupport;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IForwarder = SshdSharp.Common.Forward.IForwarder;
+using IPortForwardingEventListenerManager = SshdSharp.Common.Forward.IPortForwardingEventListenerManager;
+using IPortForwardingEventListenerManagerHolder = SshdSharp.Common.Forward.IPortForwardingEventListenerManagerHolder;
+using IService = SshdSharp.Common.IService;
+using IX11ForwardSupport = SshdSharp.Server.X11.IX11ForwardSupport;
 
 /// <summary>Interface implementing ssh-connection service.</summary>
-public interface ConnectionService : Service, SessionHeartbeatController, UnknownChannelReferenceHandlerManager, PortForwardingEventListenerManager, PortForwardingEventListenerManagerHolder {
+[Sharpen.JavaName("ConnectionService")]
+public interface IConnectionService : IService, ISessionHeartbeatController, IUnknownChannelReferenceHandlerManager, IPortForwardingEventListenerManager, IPortForwardingEventListenerManagerHolder {
 	/// <summary>Register a newly created channel with a new unique identifier</summary>
-	/// <param name="channel">The <see cref="Channel"/> to register</param>
+	/// <param name="channel">The <see cref="IChannel"/> to register</param>
 	/// <returns>The assigned id of this channel - a UINT32 represented as a <c>long</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to initialize and register the channel</exception>
-	long RegisterChannel(Channel channel);
+	long RegisterChannel(IChannel channel);
 
 	/// <summary>Remove this channel from the list of managed channels</summary>
-	/// <param name="channel">The <see cref="Channel"/> instance</param>
-	void UnregisterChannel(Channel channel);
+	/// <param name="channel">The <see cref="IChannel"/> instance</param>
+	void UnregisterChannel(IChannel channel);
 
 	/// <summary>Retrieve the forwarder instance</summary>
-	/// <value>The <see cref="global::SshdSharp.Common.Forward.Forwarder"/></value>
-	global::SshdSharp.Common.Forward.Forwarder Forwarder { get; }
+	/// <value>The <see cref="IForwarder"/></value>
+	IForwarder Forwarder { get; }
 
 	// TODO: remove from interface, it's server side only
-	global::SshdSharp.Agent.Common.AgentForwardSupport AgentForwardSupport { get; }
+	IAgentForwardSupport AgentForwardSupport { get; }
 
 	// TODO: remove from interface, it's server side only
-	global::SshdSharp.Server.X11.X11ForwardSupport X11ForwardSupport { get; }
+	IX11ForwardSupport X11ForwardSupport { get; }
 
 	bool AllowMoreSessions { get; set; }
 }

@@ -19,27 +19,28 @@
 namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyIdentityProvider = SshdSharp.Common.Keyprovider.IKeyIdentityProvider;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
-using NamedResource = SshdSharp.Common.NamedResource;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public interface ClientIdentityLoader {
-	internal sealed class ClientIdentityLoader_1 : ClientIdentityLoader {
+[Sharpen.JavaName("ClientIdentityLoader")]
+public interface IClientIdentityLoader {
+	internal sealed class ClientIdentityLoader_1 : IClientIdentityLoader {
 		internal ClientIdentityLoader_1() {
 		}
 
-		public bool IsValidLocation(NamedResource location) {
+		public bool IsValidLocation(INamedResource location) {
 			Path path = ToPath(location);
 			return Files.Exists(path, IoUtils.EmptyLinkOptions);
 		}
 
-		public Iterable<KeyPair> LoadClientIdentities(SessionContext session, NamedResource location, FilePasswordProvider provider) {
+		public Iterable<KeyPair> LoadClientIdentities(ISessionContext session, INamedResource location, IFilePasswordProvider provider) {
 			Path path = ToPath(location);
 			PathResource resource = new PathResource(path);
 			using (InputStream inputStream = resource.OpenInputStream())
@@ -52,8 +53,8 @@ public interface ClientIdentityLoader {
 			return "DEFAULT";
 		}
 
-		internal Path ToPath(NamedResource location) {
-			Objects.RequireNonNull<NamedResource>(location, "No location provided");
+		internal Path ToPath(INamedResource location) {
+			Objects.RequireNonNull<INamedResource>(location, "No location provided");
 			Path path = Paths.Get(ValidateUtils.HasContent(location.Name, "No location value for %s", location));
 			path = path.ToAbsolutePath();
 			path = path.Normalize();
@@ -66,7 +67,7 @@ public interface ClientIdentityLoader {
 	/// Note: It calls
 	/// <see cref="SecurityUtils.LoadKeyPairIdentities"/>
 	/// </remarks>
-	[Sharpen.JavaName("DEFAULT")] public static readonly ClientIdentityLoader Default = new ClientIdentityLoader_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly IClientIdentityLoader Default = new ClientIdentityLoader_1();
 
 	/// <param name="location">
 	/// The identity key-pair location - the actual meaning (file, URL, etc.) depends on the
@@ -77,10 +78,10 @@ public interface ClientIdentityLoader {
 	///                     on the implementation
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to validate the location</exception>
-	bool IsValidLocation(NamedResource location);
+	bool IsValidLocation(INamedResource location);
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="location">
@@ -88,7 +89,7 @@ public interface ClientIdentityLoader {
 	///                                  the implementation.
 	/// </param>
 	/// <param name="provider">
-	/// The <see cref="FilePasswordProvider"/> to consult if the location contains an
+	/// The <see cref="IFilePasswordProvider"/> to consult if the location contains an
 	///                                  encrypted identity
 	/// </param>
 	/// <returns>
@@ -99,18 +100,18 @@ public interface ClientIdentityLoader {
 	/// <remarks>
 	/// Throws <c>GeneralSecurityException</c> If failed to convert the contents into a valid identity
 	/// </remarks>
-	Iterable<KeyPair> LoadClientIdentities(SessionContext session, NamedResource location, FilePasswordProvider provider);
+	Iterable<KeyPair> LoadClientIdentities(ISessionContext session, INamedResource location, IFilePasswordProvider provider);
 
-	/// <summary>Uses the provided <see cref="ClientIdentityLoader"/> to lazy load the keys locations</summary>
+	/// <summary>Uses the provided <see cref="IClientIdentityLoader"/> to lazy load the keys locations</summary>
 	/// <param name="loader">The loader instance to use</param>
 	/// <param name="locations">The locations to load - ignored if <c>null</c>/empty</param>
-	/// <param name="passwordProvider">The <see cref="FilePasswordProvider"/> to use if any encrypted keys found</param>
+	/// <param name="passwordProvider">The <see cref="IFilePasswordProvider"/> to use if any encrypted keys found</param>
 	/// <param name="ignoreNonExisting">
 	/// Whether to ignore non existing locations as indicated by
-	///                           <see cref="ClientIdentityLoader.IsValidLocation"/>
+	///                           <see cref="IClientIdentityLoader.IsValidLocation"/>
 	/// </param>
-	/// <returns>The <see cref="KeyIdentityProvider"/> wrapper</returns>
-	public static KeyIdentityProvider AsKeyIdentityProvider<T0_>(ClientIdentityLoader loader, Collection<T0_> locations, FilePasswordProvider passwordProvider, bool ignoreNonExisting) where T0_ : class, NamedResource {
-		return GenericUtils.IsEmpty(locations) ? KeyIdentityProvider.EmptyKeysProvider : new LazyClientKeyIdentityProvider(loader, Collections.ListOf<NamedResource>(locations), passwordProvider, ignoreNonExisting);
+	/// <returns>The <see cref="IKeyIdentityProvider"/> wrapper</returns>
+	public static IKeyIdentityProvider AsKeyIdentityProvider<T0_>(IClientIdentityLoader loader, Collection<T0_> locations, IFilePasswordProvider passwordProvider, bool ignoreNonExisting) where T0_ : class, INamedResource {
+		return GenericUtils.IsEmpty(locations) ? IKeyIdentityProvider.EmptyKeysProvider : new LazyClientKeyIdentityProvider(loader, Collections.ListOf<INamedResource>(locations), passwordProvider, ignoreNonExisting);
 	}
 }

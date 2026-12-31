@@ -20,15 +20,16 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using IKeyPairResourceLoader = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceLoader;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Represents a decoder of an <c>OpenSSH</c> encoded key data</summary>
 /// <typeparam name="PUB">Type of <c>PublicKey</c></typeparam>
 /// <typeparam name="PRV">Type of <c>PrivateKey</c></typeparam>
-public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB, PRV>, PublicKeyRawDataDecoder<PUB>, PublicKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
-	PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
+[Sharpen.JavaName("PublicKeyEntryDecoder")]
+public interface IPublicKeyEntryDecoder<out PUB, out PRV> : IKeyEntryResolver<PUB, PRV>, IPublicKeyRawDataDecoder<PUB>, IPublicKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
+	PublicKey Resolve(ISessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
@@ -37,9 +38,9 @@ public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB,
 		throw new InvalidKeySpecException("resolve(" + keyType + ") not in listed supported types: " + supported);
 	}
 
-	PUB DecodePublicKeyByType(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+	PUB DecodePublicKeyByType(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		// the actual data is preceded by a string that repeats the key type
-		string type = KeyEntryResolver.DecodeString(keyData, KeyPairResourceLoader.MaxKeyTypeNameLength);
+		string type = IKeyEntryResolver.DecodeString(keyData, IKeyPairResourceLoader.MaxKeyTypeNameLength);
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			throw new StreamCorruptedException("Missing key type string");
 		}
@@ -56,15 +57,15 @@ public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB,
 	/// </summary>
 	/// <param name="s">The <c>OutputStream</c> to write the data to</param>
 	/// <param name="key">The <c>PublicKey</c> - may not be <c>null</c></param>
-	/// <returns>The key type value - one of the <see cref="KeyTypeNamesSupport.SupportedKeyTypes"/></returns>
+	/// <returns>The key type value - one of the <see cref="IKeyTypeNamesSupport.SupportedKeyTypes"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to generate the encoding</exception>
 	string EncodePublicKey(OutputStream s, PublicKey key);
 
-	PUB PublicKeyRawDataDecoder<PUB>.DecodePublicKeyByType(SessionContext a0, string a1, InputStream a2, Map<string, string> a3) {
+	PUB IPublicKeyRawDataDecoder<PUB>.DecodePublicKeyByType(ISessionContext a0, string a1, InputStream a2, Map<string, string> a3) {
 		return DecodePublicKeyByType(a0, a1, a2, a3);
 	}
 
-	PublicKey PublicKeyEntryResolver.Resolve(SessionContext a0, string a1, byte[] a2, Map<string, string> a3) {
+	PublicKey IPublicKeyEntryResolver.Resolve(ISessionContext a0, string a1, byte[] a2, Map<string, string> a3) {
 		return Resolve(a0, a1, a2, a3);
 	}
 }

@@ -53,7 +53,7 @@ public sealed class ThreadUtils {
 	}
 
 	/// <summary>
-	/// Runs an <see cref="global::SshdSharp.Common.Util.Io.Functors.IOFunction{T,R}"/> with a flag set indicating that the executing thread is an Apache MINA sshd
+	/// Runs an <see cref="global::SshdSharp.Common.Util.Io.Functors.IIOFunction{T,R}"/> with a flag set indicating that the executing thread is an Apache MINA sshd
 	/// framework-internal thread.
 	/// </summary>
 	/// <typeparam name="T">parameter type</typeparam>
@@ -63,7 +63,7 @@ public sealed class ThreadUtils {
 	/// <returns>the result of <c>code</c></returns>
 	/// <exception cref="System.IO.IOException">propagated from <c>code.apply()</c></exception>
 	/// <seealso cref="ThreadUtils.IsInternalThread"/>
-	public static V RunAsInternal<T, V>(T param, global::SshdSharp.Common.Util.Io.Functors.IOFunction<T, V> code) {
+	public static V RunAsInternal<T, V>(T param, global::SshdSharp.Common.Util.Io.Functors.IIOFunction<T, V> code) {
 		if (IsInternalThread()) {
 			return code.Apply(param);
 		}
@@ -84,7 +84,7 @@ public sealed class ThreadUtils {
 	}
 
 	/// <summary>
-	/// Wraps an <see cref="CloseableExecutorService"/> in such a way as to &quot;protect&quot; it for calls to the
+	/// Wraps an <see cref="ICloseableExecutorService"/> in such a way as to &quot;protect&quot; it for calls to the
 	/// <c>CloseableExecutorService.shutdown()</c> or <c>CloseableExecutorService.shutdownNow()</c>. All other calls
 	/// are delegated as-is to the original service. Note: the exposed wrapped proxy will answer correctly the
 	/// <c>CloseableExecutorService.isShutdown()</c> query if indeed one of the <c>shutdown</c> methods was invoked.
@@ -95,14 +95,14 @@ public sealed class ThreadUtils {
 	/// Either the original service or a wrapped one - depending on the value of the
 	///                         <c>shutdownOnExit</c> parameter
 	/// </returns>
-	public static CloseableExecutorService ProtectExecutorServiceShutdown(CloseableExecutorService executorService, bool shutdownOnExit) {
+	public static ICloseableExecutorService ProtectExecutorServiceShutdown(ICloseableExecutorService executorService, bool shutdownOnExit) {
 		if (executorService == null || shutdownOnExit || executorService is NoCloseExecutor) {
 			return executorService;
 		}
 		return new NoCloseExecutor(executorService);
 	}
 
-	public static CloseableExecutorService NoClose(CloseableExecutorService executorService) {
+	public static ICloseableExecutorService NoClose(ICloseableExecutorService executorService) {
 		return ProtectExecutorServiceShutdown(executorService, false);
 	}
 
@@ -246,19 +246,19 @@ public sealed class ThreadUtils {
 		return new Iterator_1(effectiveAnchor);
 	}
 
-	public static CloseableExecutorService NewFixedThreadPoolIf(CloseableExecutorService executorService, string poolName, int nThreads) {
+	public static ICloseableExecutorService NewFixedThreadPoolIf(ICloseableExecutorService executorService, string poolName, int nThreads) {
 		return executorService == null ? NewFixedThreadPool(poolName, nThreads) : executorService;
 	}
 
-	public static CloseableExecutorService NewFixedThreadPool(string poolName, int nThreads) {
+	public static ICloseableExecutorService NewFixedThreadPool(string poolName, int nThreads) {
 		return new SshThreadPoolExecutor(nThreads, nThreads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(), new SshdThreadFactory(poolName), new ThreadPoolExecutor.CallerRunsPolicy());
 	}
 
-	public static CloseableExecutorService NewCachedThreadPoolIf(CloseableExecutorService executorService, string poolName) {
+	public static ICloseableExecutorService NewCachedThreadPoolIf(ICloseableExecutorService executorService, string poolName) {
 		return executorService == null ? NewCachedThreadPool(poolName) : executorService;
 	}
 
-	public static CloseableExecutorService NewCachedThreadPool(string poolName) {
+	public static ICloseableExecutorService NewCachedThreadPool(string poolName) {
 		return new SshThreadPoolExecutor(0, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<Runnable>(), new SshdThreadFactory(poolName), new ThreadPoolExecutor.CallerRunsPolicy());
 	}
 
@@ -266,7 +266,7 @@ public sealed class ThreadUtils {
 		return new ScheduledThreadPoolExecutor(1, new SshdThreadFactory(poolName));
 	}
 
-	public static CloseableExecutorService NewSingleThreadExecutor(string poolName) {
+	public static ICloseableExecutorService NewSingleThreadExecutor(string poolName) {
 		return NewFixedThreadPool(poolName, 1);
 	}
 }

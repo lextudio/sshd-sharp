@@ -23,18 +23,18 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentConstants = SshdSharp.Agent.SshAgentConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public abstract class AbstractAgentClient : AbstractLoggingBean {
 	private readonly Buffer buffer = new ByteArrayBuffer();
 
-	private readonly SshAgent agent;
+	private readonly ISshAgent agent;
 
-	protected internal AbstractAgentClient(SshAgent agent) {
+	protected internal AbstractAgentClient(ISshAgent agent) {
 		this.agent = agent;
 	}
 
@@ -121,7 +121,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 				}
 				string keyType = ValidateUtils.CheckNotNullAndNotEmpty(KeyUtils.GetKeyType(signingKey), "Cannot resolve key type of %s", signingKey.GetType().GetSimpleName());
 				string signatureAlgorithm = keyType;
-				if (KeyPairProvider.SshRsa.Equals(keyType)) {
+				if (IKeyPairProvider.SshRsa.Equals(keyType)) {
 					switch (flags) {
 					case 4:
 						signatureAlgorithm = KeyUtils.RsaSha512KeyTypeAlias;
@@ -140,7 +140,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 				byte[] signature = result.GetValue();
 				Buffer sig = new ByteArrayBuffer(algo.Length + signature.Length + Long.SIZE, false);
 				sig.PutString(algo);
-				if (signingKey is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>) {
+				if (signingKey is global::SshdSharp.Common.Config.Keys.U2f.ISecurityKeyPublicKey<PublicKey>) {
 					sig.PutRawBytes(signature);
 				}
 				else {

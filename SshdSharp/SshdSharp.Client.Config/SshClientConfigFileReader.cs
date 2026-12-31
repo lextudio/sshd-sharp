@@ -23,10 +23,10 @@ using ClientBuilder = SshdSharp.Client.ClientBuilder;
 using CommonModuleProperties = SshdSharp.Common.CommonModuleProperties;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using ISessionHeartbeatController = SshdSharp.Common.Session.ISessionHeartbeatController;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
-using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatController;
 using SshClient = SshdSharp.Client.SshClient;
 using SshConfigFileReader = SshdSharp.Common.Config.SshConfigFileReader;
 
@@ -37,11 +37,11 @@ public sealed class SshClientConfigFileReader {
 
 	[Sharpen.JavaName("REQUEST_TTY_OPTION")] public const string RequestTtyOption = "RequestTTY";
 
-	[Sharpen.JavaName("CLIENT_LIVECHECK_INTERVAL_PROP")] public static readonly global::SshdSharp.Common.Property<Duration> ClientLivecheckIntervalProp = global::SshdSharp.Common.Property.Duration("ClientAliveInterval", Duration.ZERO);
+	[Sharpen.JavaName("CLIENT_LIVECHECK_INTERVAL_PROP")] public static readonly global::SshdSharp.Common.IProperty<Duration> ClientLivecheckIntervalProp = global::SshdSharp.Common.IProperty.Duration("ClientAliveInterval", Duration.ZERO);
 
-	[Sharpen.JavaName("CLIENT_LIVECHECK_USE_NULLS")] public static readonly global::SshdSharp.Common.Property<bool?> ClientLivecheckUseNulls = global::SshdSharp.Common.Property.Bool("ClientAliveUseNullPackets", false);
+	[Sharpen.JavaName("CLIENT_LIVECHECK_USE_NULLS")] public static readonly global::SshdSharp.Common.IProperty<bool?> ClientLivecheckUseNulls = global::SshdSharp.Common.IProperty.Bool("ClientAliveUseNullPackets", false);
 
-	[Sharpen.JavaName("CLIENT_LIVECHECK_REPLIES_WAIT")] public static readonly global::SshdSharp.Common.Property<Duration> ClientLivecheckRepliesWait = global::SshdSharp.Common.Property.Duration("ClientAliveReplyWait", Duration.ZERO);
+	[Sharpen.JavaName("CLIENT_LIVECHECK_REPLIES_WAIT")] public static readonly global::SshdSharp.Common.IProperty<Duration> ClientLivecheckRepliesWait = global::SshdSharp.Common.IProperty.Duration("ClientAliveReplyWait", Duration.ZERO);
 
 	[Sharpen.JavaName("DEFAULT_LIVECHECK_REPLY_WAIT")] public const long DefaultLivecheckReplyWait = 0L;
 
@@ -49,7 +49,7 @@ public sealed class SshClientConfigFileReader {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
-	public static C SetupClientHeartbeat<C>(C client, PropertyResolver props) where C : SshClient {
+	public static C SetupClientHeartbeat<C>(C client, IPropertyResolver props) where C : SshClient {
 		if ((client == null) || (props == null)) {
 			return client;
 		}
@@ -58,7 +58,7 @@ public sealed class SshClientConfigFileReader {
 			return client;
 		}
 		if (ClientLivecheckUseNulls.GetRequired(props).Value) {
-			CommonModuleProperties.SessionHeartbeatType.Set(client, SessionHeartbeatController.HeartbeatType.Ignore);
+			CommonModuleProperties.SessionHeartbeatType.Set(client, ISessionHeartbeatController.HeartbeatType.Ignore);
 			CommonModuleProperties.SessionHeartbeatInterval.Set(client, interval);
 		}
 		else {
@@ -78,7 +78,7 @@ public sealed class SshClientConfigFileReader {
 		return SetupClientHeartbeat<C>(client, PropertyResolverUtils.ToPropertyResolver(options));
 	}
 
-	public static C Configure<C>(C client, PropertyResolver props, bool lenient, bool ignoreUnsupported) where C : SshClient {
+	public static C Configure<C>(C client, IPropertyResolver props, bool lenient, bool ignoreUnsupported) where C : SshClient {
 		SshConfigFileReader.Configure<C>(client, props, lenient, ignoreUnsupported);
 		SshConfigFileReader.ConfigureKeyExchanges<C>(client, props, lenient, ClientBuilder.Dh2kex, ignoreUnsupported);
 		SetupClientHeartbeat<C>(client, props);

@@ -19,10 +19,11 @@
 namespace SshdSharp.Server.X11;
 
 using Sharpen;
-using Closeable = SshdSharp.Common.Closeable;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoHandler = SshdSharp.Common.Io.IIoHandler;
 
-public interface X11ForwardSupport : Closeable, IoHandler {
+[Sharpen.JavaName("X11ForwardSupport")]
+public interface IX11ForwardSupport : ICloseable, IIoHandler {
 	/// <summary>Key for the user DISPLAY variable</summary>
 	[Sharpen.JavaName("ENV_DISPLAY")] public const string EnvDisplay = "DISPLAY";
 

@@ -20,8 +20,8 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-/// <summary>A default implementation of a <see cref="CancelFuture"/>.</summary>
-public class DefaultCancelFuture : DefaultSshFuture<CancelFuture>, CancelFuture {
+/// <summary>A default implementation of a <see cref="ICancelFuture"/>.</summary>
+public class DefaultCancelFuture : DefaultSshFuture<ICancelFuture>, ICancelFuture {
 	private CancellationException backTrace;
 
 	protected internal DefaultCancelFuture(object id) : base(id, null) {

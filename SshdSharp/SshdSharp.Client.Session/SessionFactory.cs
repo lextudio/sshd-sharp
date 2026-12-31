@@ -19,21 +19,21 @@
 namespace SshdSharp.Client.Session;
 
 using Sharpen;
-using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using IoSession = SshdSharp.Common.Io.IoSession;
+using IClientFactoryManager = SshdSharp.Client.IClientFactoryManager;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
 using SshClient = SshdSharp.Client.SshClient;
 
 /// <summary>
 /// A factory of client sessions. This class can be used as a way to customize the creation of client sessions.
 /// </summary>
 /// <seealso cref="SshClient.SessionFactory"/>
-public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractSessionFactory<ClientFactoryManager, ClientSessionImpl> {
-	public SessionFactory(ClientFactoryManager client) : base(client) {
+public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractSessionFactory<IClientFactoryManager, ClientSessionImpl> {
+	public SessionFactory(IClientFactoryManager client) : base(client) {
 	}
 
-	public ClientFactoryManager Client => FactoryManager;
+	public IClientFactoryManager Client => FactoryManager;
 
-	protected internal override ClientSessionImpl DoCreateSession(IoSession ioSession) {
+	protected internal override ClientSessionImpl DoCreateSession(IIoSession ioSession) {
 		return new ClientSessionImpl(Client, ioSession);
 	}
 }

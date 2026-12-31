@@ -19,15 +19,16 @@
 namespace SshdSharp.Client.Auth.Keyboard;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 /// <summary>Interface used by the ssh client to communicate with the end user.</summary>
 /// <seealso href="https://tools.ietf.org/html/rfc4256"/>
-public interface UserInteraction {
+[Sharpen.JavaName("UserInteraction")]
+public interface IUserInteraction {
 	/// <summary>Whether to auto-detect password challenge prompt</summary>
-	/// <seealso cref="UserInteraction.InteractivePasswordPrompt"/>
-	/// <seealso cref="UserInteraction.CheckInteractivePasswordDelim"/>
+	/// <seealso cref="IUserInteraction.InteractivePasswordPrompt"/>
+	/// <seealso cref="IUserInteraction.CheckInteractivePasswordDelim"/>
 	[Sharpen.JavaName("AUTO_DETECT_PASSWORD_PROMPT")] public const string AutoDetectPasswordPrompt = "user-interaction-auto-detect-password-prompt";
 
 	/// <summary>Default value for <c>#AUTO_DETECT_PASSWORD_PROMPT</c></summary>
@@ -51,19 +52,19 @@ public interface UserInteraction {
 	/// <summary>Default value of <c>#CHECK_INTERACTIVE_PASSWORD_DELIM</c></summary>
 	[Sharpen.JavaName("DEFAULT_CHECK_INTERACTIVE_PASSWORD_DELIM")] public const string DefaultCheckInteractivePasswordDelim = ":";
 
-	internal sealed class UserInteraction_1 : UserInteraction {
+	internal sealed class UserInteraction_1 : IUserInteraction {
 		internal UserInteraction_1() {
 		}
 
-		public bool IsInteractionAllowed(ClientSession session) {
+		public bool IsInteractionAllowed(IClientSession session) {
 			return false;
 		}
 
-		public string[] Interactive(ClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo) {
+		public string[] Interactive(IClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo) {
 			throw new System.InvalidOperationException("interactive(" + session + ")[" + name + "] unexpected call");
 		}
 
-		public string GetUpdatedPassword(ClientSession session, string prompt, string lang) {
+		public string GetUpdatedPassword(IClientSession session, string prompt, string lang) {
 			throw new System.InvalidOperationException("getUpdatedPassword(" + session + ")[" + prompt + "] unexpected call");
 		}
 
@@ -76,26 +77,26 @@ public interface UserInteraction {
 	/// A useful &quot;placeholder&quot; that indicates that no interaction is expected. Note: throws
 	/// <see cref="System.InvalidOperationException"/> is any of the interaction methods is called
 	/// </summary>
-	[Sharpen.JavaName("NONE")] public static readonly UserInteraction None = new UserInteraction_1();
+	[Sharpen.JavaName("NONE")] public static readonly IUserInteraction None = new UserInteraction_1();
 
-	/// <param name="session">The <see cref="ClientSession"/></param>
+	/// <param name="session">The <see cref="IClientSession"/></param>
 	/// <returns><c>true</c> if user interaction allowed for this session (default)</returns>
-	bool IsInteractionAllowed(ClientSession session) {
+	bool IsInteractionAllowed(IClientSession session) {
 		return true;
 	}
 
 	/// <summary>Called if the server sent any extra information beyond the standard version line</summary>
-	/// <param name="session">The <see cref="ClientSession"/> through which this information was received</param>
+	/// <param name="session">The <see cref="IClientSession"/> through which this information was received</param>
 	/// <param name="lines">The sent extra lines - without the server version</param>
-	void ServerVersionInfo(ClientSession session, List<string> lines) {
+	void ServerVersionInfo(IClientSession session, List<string> lines) {
 		// do nothing
 	}
 
 	/// <summary>Displays the welcome banner to the user.</summary>
-	/// <param name="session">The <see cref="ClientSession"/> through which the banner was received</param>
+	/// <param name="session">The <see cref="IClientSession"/> through which the banner was received</param>
 	/// <param name="banner">The welcome banner</param>
 	/// <param name="lang">The banner language code - may be empty</param>
-	void Welcome(ClientSession session, string banner, string lang) {
+	void Welcome(IClientSession session, string banner, string lang) {
 		// do nothing
 	}
 
@@ -103,7 +104,7 @@ public interface UserInteraction {
 	/// Invoked when &quot;keyboard-interactive&quot; authentication mechanism is used in order to provide responses for
 	/// the server's challenges (a.k.a. prompts)
 	/// </summary>
-	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <param name="session">The <see cref="IClientSession"/> through which the request was received</param>
 	/// <param name="name">The interaction name (may be empty)</param>
 	/// <param name="instruction">The instruction (may be empty)</param>
 	/// <param name="lang">The language for the data (may be empty)</param>
@@ -114,13 +115,13 @@ public interface UserInteraction {
 	///                     exactly the same as the number of prompts, however we do not enforce it since it is
 	///                     defined as the server's job to check and manage this violation.
 	/// </returns>
-	string[] Interactive(ClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo);
+	string[] Interactive(IClientSession session, string name, string instruction, string lang, string[] prompt, bool[] echo);
 
 	/// <summary>
 	/// Invoked when the server returns an <c>SSH_MSG_USERAUTH_PASSWD_CHANGEREQ</c> response indicating that the
 	/// password should be changed - e.g., expired or not strong enough (as per the server's policy).
 	/// </summary>
-	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <param name="session">The <see cref="IClientSession"/> through which the request was received</param>
 	/// <param name="prompt">The server's prompt (may be empty)</param>
 	/// <param name="lang">The prompt's language (may be empty)</param>
 	/// <returns>
@@ -128,21 +129,21 @@ public interface UserInteraction {
 	///                 the authentication via passwords (Note: authentication might still succeed via some other
 	///                 means - be it other passwords, public keys, etc...)
 	/// </returns>
-	string GetUpdatedPassword(ClientSession session, string prompt, string lang);
+	string GetUpdatedPassword(IClientSession session, string prompt, string lang);
 
 	/// <summary>Invoked during password authentication when no more pre-registered passwords are available</summary>
-	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <param name="session">The <see cref="IClientSession"/> through which the request was received</param>
 	/// <returns>The password to use - <c>null</c> signals no more passwords available</returns>
 	/// <exception cref="System.Exception">if failed to handle the request - Note: may cause session termination</exception>
-	string ResolveAuthPasswordAttempt(ClientSession session) {
+	string ResolveAuthPasswordAttempt(IClientSession session) {
 		return null;
 	}
 
 	/// <summary>Invoked during public key authentication when no more pre-registered keys are available</summary>
-	/// <param name="session">The <see cref="ClientSession"/> through which the request was received</param>
+	/// <param name="session">The <see cref="IClientSession"/> through which the request was received</param>
 	/// <returns>The <c>KeyPair</c> to use - <c>null</c> signals no more keys available</returns>
 	/// <exception cref="System.Exception">if failed to handle the request - Note: may cause session termination</exception>
-	KeyPair ResolveAuthPublicKeyIdentityAttempt(ClientSession session) {
+	KeyPair ResolveAuthPublicKeyIdentityAttempt(IClientSession session) {
 		return null;
 	}
 

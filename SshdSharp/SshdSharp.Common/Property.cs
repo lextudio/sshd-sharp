@@ -23,7 +23,8 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Property definition.</summary>
 /// <typeparam name="T">The generic property type</typeparam>
-public interface Property<T> : NamedResource {
+[Sharpen.JavaName("Property")]
+public interface IProperty<T> : INamedResource {
 	/// <summary>Property type - Note: for primitive types the wrapper equivalent is returned</summary>
 	/// <value>Property type - Note: for primitive types the wrapper equivalent is returned</value>
 	System.Type Type { get; }
@@ -34,137 +35,137 @@ public interface Property<T> : NamedResource {
 
 	T RequiredDefault => Default.Get();
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to query for the property value.</param>
 	/// <returns>
 	/// The <c>Optional</c> result - if resolver contains a value then the resolver's value, otherwise
-	///                  the pre-defined <see cref="Property{T}.Default">default</see>
+	///                  the pre-defined <see cref="IProperty{T}.Default">default</see>
 	/// </returns>
-	Optional<T> Get(PropertyResolver resolver);
+	Optional<T> Get(IPropertyResolver resolver);
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to query for the property value.</param>
 	/// <returns>The resolved value</returns>
 	/// <remarks>
-	/// Throws <c>NoSuchElementException</c> if resolver contains no value and no <see cref="Property{T}.Default"/> defined
+	/// Throws <c>NoSuchElementException</c> if resolver contains no value and no <see cref="IProperty{T}.Default"/> defined
 	/// </remarks>
-	T GetRequired(PropertyResolver resolver) {
+	T GetRequired(IPropertyResolver resolver) {
 		return Get(resolver).Get();
 	}
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to query for the property value.</param>
 	/// <returns>
 	/// The resolver's value or <c>null</c> if no specific value found in the resolver - regardless of
 	///                  whether there is a default value
 	/// </returns>
-	T GetOrNull(PropertyResolver resolver) {
+	T GetOrNull(IPropertyResolver resolver) {
 		return GetOrCustomDefault(resolver, default);
 	}
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to query for the property value.</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to query for the property value.</param>
 	/// <param name="defaultValue">The default value to return if no specific value found in resolver</param>
 	/// <returns>
 	/// The resolver's value or specified default if no specific value found in the resolver -
 	///                      regardless of whether there is a default value
 	/// </returns>
-	T GetOrCustomDefault(PropertyResolver resolver, T defaultValue);
+	T GetOrCustomDefault(IPropertyResolver resolver, T defaultValue);
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to update with the property value.</param>
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to update with the property value.</param>
 	/// <param name="value">The value to set</param>
-	void Set(PropertyResolver resolver, T value);
+	void Set(IPropertyResolver resolver, T value);
 
-	/// <param name="resolver">The <see cref="PropertyResolver"/> to remove the property from</param>
-	void Remove(PropertyResolver resolver) {
+	/// <param name="resolver">The <see cref="IPropertyResolver"/> to remove the property from</param>
+	void Remove(IPropertyResolver resolver) {
 		PropertyResolverUtils.UpdateProperty(resolver, Name, null);
 	}
 }
 
-public static class Property {
-	public static Property<string> String(string name) {
-		return Property.String(name, null);
+public static class IProperty {
+	public static IProperty<string> String(string name) {
+		return IProperty.String(name, null);
 	}
 
-	public static Property<string> String(string name, string def) {
-		return new Property.StringProperty(name, def);
+	public static IProperty<string> String(string name, string def) {
+		return new IProperty.StringProperty(name, def);
 	}
 
-	public static Property<bool?> Bool(string name) {
-		return new Property.BooleanProperty(name);
+	public static IProperty<bool?> Bool(string name) {
+		return new IProperty.BooleanProperty(name);
 	}
 
-	public static Property<bool?> Bool(string name, bool def) {
-		return new Property.BooleanProperty(name, def);
+	public static IProperty<bool?> Bool(string name, bool def) {
+		return new IProperty.BooleanProperty(name, def);
 	}
 
-	public static Property<int?> Integer(string name) {
-		return new Property.IntegerProperty(name);
+	public static IProperty<int?> Integer(string name) {
+		return new IProperty.IntegerProperty(name);
 	}
 
-	public static Property<int?> Integer(string name, int def) {
-		return new Property.IntegerProperty(name, def);
+	public static IProperty<int?> Integer(string name, int def) {
+		return new IProperty.IntegerProperty(name, def);
 	}
 
 	// CHECKSTYLE:OFF
-	public static Property<long?> Long_(string name) {
-		return new Property.LongProperty(name);
+	public static IProperty<long?> Long_(string name) {
+		return new IProperty.LongProperty(name);
 	}
 
-	public static Property<long?> Long_(string name, long def) {
-		return new Property.LongProperty(name, def);
+	public static IProperty<long?> Long_(string name, long def) {
+		return new IProperty.LongProperty(name, def);
 	}
 
-	public static Property<T> Enum_<T>(string name, System.Type type) where T : Sharpen.Enum {
-		return Property.Enum_<T>(name, type, default);
+	public static IProperty<T> Enum_<T>(string name, System.Type type) where T : Sharpen.Enum {
+		return IProperty.Enum_<T>(name, type, default);
 	}
 
-	public static Property<T> Enum_<T>(string name, System.Type type, T def) where T : Sharpen.Enum {
-		return new Property.EnumProperty<T>(name, type, def);
+	public static IProperty<T> Enum_<T>(string name, System.Type type, T def) where T : Sharpen.Enum {
+		return new IProperty.EnumProperty<T>(name, type, def);
 	}
 
 	// CHECKSTYLE:ON
-	public static Property<global::Sharpen.Duration> Duration(string name) {
-		return Property.Duration(name, null);
+	public static IProperty<global::Sharpen.Duration> Duration(string name) {
+		return IProperty.Duration(name, null);
 	}
 
-	public static Property<global::Sharpen.Duration> Duration(string name, global::Sharpen.Duration def) {
-		return new Property.DurationProperty(name, def);
+	public static IProperty<global::Sharpen.Duration> Duration(string name, global::Sharpen.Duration def) {
+		return new IProperty.DurationProperty(name, def);
 	}
 
-	public static Property<global::Sharpen.Duration> Duration(string name, global::Sharpen.Duration def, global::Sharpen.Duration min) {
-		return new Property.DurationProperty(name, def, min);
+	public static IProperty<global::Sharpen.Duration> Duration(string name, global::Sharpen.Duration def, global::Sharpen.Duration min) {
+		return new IProperty.DurationProperty(name, def, min);
 	}
 
-	public static Property<global::Sharpen.Duration> DurationSec(string name) {
-		return Property.DurationSec(name, null);
+	public static IProperty<global::Sharpen.Duration> DurationSec(string name) {
+		return IProperty.DurationSec(name, null);
 	}
 
-	public static Property<global::Sharpen.Duration> DurationSec(string name, global::Sharpen.Duration def) {
-		return new Property.DurationInSecondsProperty(name, def);
+	public static IProperty<global::Sharpen.Duration> DurationSec(string name, global::Sharpen.Duration def) {
+		return new IProperty.DurationInSecondsProperty(name, def);
 	}
 
-	public static Property<global::Sharpen.Duration> DurationSec(string name, global::Sharpen.Duration def, global::Sharpen.Duration min) {
-		return new Property.DurationInSecondsProperty(name, def, min);
+	public static IProperty<global::Sharpen.Duration> DurationSec(string name, global::Sharpen.Duration def, global::Sharpen.Duration min) {
+		return new IProperty.DurationInSecondsProperty(name, def, min);
 	}
 
-	public static Property<global::Sharpen.Charset> Charset(string name) {
-		return Property.Charset(name, null);
+	public static IProperty<global::Sharpen.Charset> Charset(string name) {
+		return IProperty.Charset(name, null);
 	}
 
-	public static Property<global::Sharpen.Charset> Charset(string name, global::Sharpen.Charset def) {
-		return new Property.CharsetProperty(name, def);
+	public static IProperty<global::Sharpen.Charset> Charset(string name, global::Sharpen.Charset def) {
+		return new IProperty.CharsetProperty(name, def);
 	}
 
-	public static Property<object> Object(string name) {
-		return Property.Object(name, null);
+	public static IProperty<object> Object(string name) {
+		return IProperty.Object(name, null);
 	}
 
-	public static Property<object> Object(string name, object def) {
-		return new Property.ObjectProperty(name, def);
+	public static IProperty<object> Object(string name, object def) {
+		return new IProperty.ObjectProperty(name, def);
 	}
 
-	public static Property<T> DoValidating<T>(Property<T> prop, Consumer<T> validator) {
-		return new Property.Validating<T>(prop, validator);
+	public static IProperty<T> DoValidating<T>(IProperty<T> prop, Consumer<T> validator) {
+		return new IProperty.Validating<T>(prop, validator);
 	}
 
-	public abstract class BaseProperty<T> : Property<T> {
+	public abstract class BaseProperty<T> : IProperty<T> {
 		internal readonly string name;
 
 		internal readonly System.Type type;
@@ -186,17 +187,17 @@ public static class Property {
 
 		public virtual Optional<T> Default => defaultValue;
 
-		public virtual Optional<T> Get(PropertyResolver resolver) {
+		public virtual Optional<T> Get(IPropertyResolver resolver) {
 			object propValue = PropertyResolverUtils.ResolvePropertyValue(resolver, Name);
 			return (propValue != null) ? Optional.Of<T>(FromStorage(propValue)) : Default;
 		}
 
-		public virtual T GetOrCustomDefault(PropertyResolver resolver, T defaultValue) {
+		public virtual T GetOrCustomDefault(IPropertyResolver resolver, T defaultValue) {
 			object propValue = PropertyResolverUtils.ResolvePropertyValue(resolver, Name);
 			return (propValue != null) ? FromStorage(propValue) : defaultValue;
 		}
 
-		public virtual void Set(PropertyResolver resolver, T value) {
+		public virtual void Set(IPropertyResolver resolver, T value) {
 			PropertyResolverUtils.UpdateProperty(resolver, Name, ToStorage(value));
 		}
 
@@ -211,7 +212,7 @@ public static class Property {
 		}
 	}
 
-	public class DurationProperty : Property.BaseProperty<global::Sharpen.Duration> {
+	public class DurationProperty : IProperty.BaseProperty<global::Sharpen.Duration> {
 		protected internal readonly global::Sharpen.Duration min;
 
 		public DurationProperty(string name) : this(name, null) {
@@ -247,7 +248,7 @@ public static class Property {
 		}
 	}
 
-	public class DurationInSecondsProperty : Property.DurationProperty {
+	public class DurationInSecondsProperty : IProperty.DurationProperty {
 		public DurationInSecondsProperty(string name) : this(name, null) {
 		}
 
@@ -258,7 +259,7 @@ public static class Property {
 		}
 
 		protected internal override object ToStorage(global::Sharpen.Duration value) {
-			Property.DurationProperty.AtLeast(Name, value, min);
+			IProperty.DurationProperty.AtLeast(Name, value, min);
 			return (value != null) ? value.GetSeconds() : null;
 		}
 
@@ -268,7 +269,7 @@ public static class Property {
 		}
 	}
 
-	public class StringProperty : Property.BaseProperty<string> {
+	public class StringProperty : IProperty.BaseProperty<string> {
 		public StringProperty(string name) : this(name, null) {
 		}
 
@@ -280,7 +281,7 @@ public static class Property {
 		}
 	}
 
-	public class BooleanProperty : Property.BaseProperty<bool?> {
+	public class BooleanProperty : IProperty.BaseProperty<bool?> {
 		public BooleanProperty(string name) : this(name, null) {
 		}
 
@@ -292,7 +293,7 @@ public static class Property {
 		}
 	}
 
-	public class LongProperty : Property.BaseProperty<long?> {
+	public class LongProperty : IProperty.BaseProperty<long?> {
 		public LongProperty(string name) : this(name, null) {
 		}
 
@@ -304,7 +305,7 @@ public static class Property {
 		}
 	}
 
-	public class IntegerProperty : Property.BaseProperty<int?> {
+	public class IntegerProperty : IProperty.BaseProperty<int?> {
 		public IntegerProperty(string name) : this(name, null) {
 		}
 
@@ -316,7 +317,7 @@ public static class Property {
 		}
 	}
 
-	public class CharsetProperty : Property.BaseProperty<global::Sharpen.Charset> {
+	public class CharsetProperty : IProperty.BaseProperty<global::Sharpen.Charset> {
 		public CharsetProperty(string name) : this(name, null) {
 		}
 
@@ -328,7 +329,7 @@ public static class Property {
 		}
 	}
 
-	public class ObjectProperty : Property.BaseProperty<object> {
+	public class ObjectProperty : IProperty.BaseProperty<object> {
 		public ObjectProperty(string name) : this(name, null) {
 		}
 
@@ -340,7 +341,7 @@ public static class Property {
 		}
 	}
 
-	public class EnumProperty<T> : Property.BaseProperty<T> where T : Sharpen.Enum {
+	public class EnumProperty<T> : IProperty.BaseProperty<T> where T : Sharpen.Enum {
 		protected internal readonly Collection<T> values;
 
 		public EnumProperty(string name, System.Type type) : this(name, type, default) {
@@ -356,12 +357,12 @@ public static class Property {
 		}
 	}
 
-	public class Validating<T> : Property<T> {
-		protected internal readonly Property<T> @delegate;
+	public class Validating<T> : IProperty<T> {
+		protected internal readonly IProperty<T> @delegate;
 
 		protected internal readonly Consumer<T> validator;
 
-		public Validating(Property<T> @delegate, Consumer<T> validator) {
+		public Validating(IProperty<T> @delegate, Consumer<T> validator) {
 			this.@delegate = @delegate;
 			this.validator = validator;
 		}
@@ -374,24 +375,24 @@ public static class Property {
 
 		public virtual T RequiredDefault => @delegate.RequiredDefault;
 
-		public virtual Optional<T> Get(PropertyResolver resolver) {
+		public virtual Optional<T> Get(IPropertyResolver resolver) {
 			Optional<T> t = @delegate.Get(resolver);
 			t.IfPresent(validator);
 			return t;
 		}
 
-		public virtual T GetOrCustomDefault(PropertyResolver resolver, T defaultValue) {
+		public virtual T GetOrCustomDefault(IPropertyResolver resolver, T defaultValue) {
 			T value = @delegate.GetOrCustomDefault(resolver, defaultValue);
 			validator.Accept(value);
 			return value;
 		}
 
-		public virtual void Set(PropertyResolver resolver, T value) {
+		public virtual void Set(IPropertyResolver resolver, T value) {
 			validator.Accept(value);
 			@delegate.Set(resolver, value);
 		}
 
-		public virtual void Remove(PropertyResolver resolver) {
+		public virtual void Remove(IPropertyResolver resolver) {
 			@delegate.Remove(resolver);
 		}
 	}

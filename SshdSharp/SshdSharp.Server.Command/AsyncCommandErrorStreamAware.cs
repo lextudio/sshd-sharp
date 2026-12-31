@@ -19,16 +19,17 @@
 namespace SshdSharp.Server.Command;
 
 using Sharpen;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
 
-public interface AsyncCommandErrorStreamAware {
+[Sharpen.JavaName("AsyncCommandErrorStreamAware")]
+public interface IAsyncCommandErrorStreamAware {
 	/// <summary>Set the error stream that can be used by the shell to write its errors.</summary>
-	/// <param name="err">The <see cref="IoOutputStream"/> used by the shell to write its errors</param>
-	void SetIoErrorStream(IoOutputStream err);
+	/// <param name="err">The <see cref="IIoOutputStream"/> used by the shell to write its errors</param>
+	void SetIoErrorStream(IIoOutputStream err);
 }
 
-public sealed class AsyncCommandErrorStreamAwareLambda(System.Action<IoOutputStream> body) : AsyncCommandErrorStreamAware {
-	public void SetIoErrorStream(IoOutputStream a0) {
+public sealed class AsyncCommandErrorStreamAwareLambda(System.Action<IIoOutputStream> body) : IAsyncCommandErrorStreamAware {
+	public void SetIoErrorStream(IIoOutputStream a0) {
 		body(a0);
 	}
 }

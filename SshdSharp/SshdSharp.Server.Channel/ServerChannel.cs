@@ -19,11 +19,13 @@
 namespace SshdSharp.Server.Channel;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
-using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
+using IServerSessionHolder = SshdSharp.Server.Session.IServerSessionHolder;
 
-public interface ServerChannel : Channel, ServerSessionHolder {
-	global::SshdSharp.Server.Session.ServerSession ServerSession => (global::SshdSharp.Server.Session.ServerSession)Session;
+[Sharpen.JavaName("ServerChannel")]
+public interface IServerChannel : IChannel, IServerSessionHolder {
+	IServerSession ServerSession => (IServerSession)Session;
 
-	global::SshdSharp.Server.Session.ServerSession ServerSessionHolder.ServerSession => ServerSession;
+	IServerSession IServerSessionHolder.ServerSession => ServerSession;
 }

@@ -20,12 +20,12 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using MappedKeyPairProvider = SshdSharp.Common.Keyprovider.MappedKeyPairProvider;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public sealed class IdentityUtils {
@@ -56,7 +56,7 @@ public sealed class IdentityUtils {
 	///                       filtering unsupported ones)
 	/// </returns>
 	/// <seealso cref="BuiltinIdentities"/>
-	public static KeyPairProvider CreateKeyPairProvider(Map<string, KeyPair> ids, bool supportedOnly) {
+	public static IKeyPairProvider CreateKeyPairProvider(Map<string, KeyPair> ids, bool supportedOnly) {
 		if (MapEntryUtils.IsEmpty(ids)) {
 			return null;
 		}
@@ -88,7 +88,7 @@ public sealed class IdentityUtils {
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool or session unknown).
 	/// </param>
 	/// <param name="paths">
@@ -96,7 +96,7 @@ public sealed class IdentityUtils {
 	///                                  insensitive), value=the <c>Path</c> of file with the identity key
 	/// </param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded keys are
 	///                                  guaranteed not to be encrypted. The argument to
 	///                                  <c>FilePasswordProvider#getPassword</c> is the path of the file whose key is to
 	///                                  be loaded
@@ -108,7 +108,7 @@ public sealed class IdentityUtils {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
-	public static NavigableMap<string, KeyPair> LoadIdentities<T0_>(SessionContext session, Map<string, T0_> paths, FilePasswordProvider provider, params OpenOption[] options) where T0_ : Path {
+	public static NavigableMap<string, KeyPair> LoadIdentities<T0_>(ISessionContext session, Map<string, T0_> paths, IFilePasswordProvider provider, params OpenOption[] options) where T0_ : Path {
 		if (MapEntryUtils.IsEmpty(paths)) {
 			return Collections.EmptyNavigableMap<string, KeyPair>();
 		}

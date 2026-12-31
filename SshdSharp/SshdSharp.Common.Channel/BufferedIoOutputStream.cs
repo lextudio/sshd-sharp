@@ -21,16 +21,16 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerCloseable;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IIoOutputStream = SshdSharp.Common.Io.IIoOutputStream;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 using SshChannelBufferedOutputException = SshdSharp.Common.Channel.Exception.SshChannelBufferedOutputException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-/// <summary>An <see cref="IoOutputStream"/> capable of queuing write requests.</summary>
-public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, ChannelIdentifier {
+/// <summary>An <see cref="IIoOutputStream"/> capable of queuing write requests.</summary>
+public class BufferedIoOutputStream : AbstractInnerCloseable, IIoOutputStream, IChannelIdentifier {
 	protected internal readonly object id;
 
 	protected internal readonly long channelId;
@@ -39,7 +39,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 
 	protected internal readonly Duration maxWaitForPendingWrites;
 
-	protected internal readonly IoOutputStream @out;
+	protected internal readonly IIoOutputStream @out;
 
 	protected internal readonly AtomicInteger pendingBytesCount = new AtomicInteger();
 
@@ -51,13 +51,13 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 
 	protected internal readonly AtomicReference<SshChannelBufferedOutputException> pendingException = new AtomicReference<SshChannelBufferedOutputException>();
 
-	public BufferedIoOutputStream(object id, long channelId, IoOutputStream @out, PropertyResolver resolver) : this(id, channelId, @out, CoreModuleProperties.BufferedIoOutputMaxPendingWriteSize.GetRequired(resolver).Value, CoreModuleProperties.BufferedIoOutputMaxPendingWriteWait.GetRequired(resolver)) {
+	public BufferedIoOutputStream(object id, long channelId, IIoOutputStream @out, IPropertyResolver resolver) : this(id, channelId, @out, CoreModuleProperties.BufferedIoOutputMaxPendingWriteSize.GetRequired(resolver).Value, CoreModuleProperties.BufferedIoOutputMaxPendingWriteWait.GetRequired(resolver)) {
 	}
 
-	public BufferedIoOutputStream(object id, long channelId, IoOutputStream @out, int maxPendingBytesCount, Duration maxWaitForPendingWrites) {
+	public BufferedIoOutputStream(object id, long channelId, IIoOutputStream @out, int maxPendingBytesCount, Duration maxWaitForPendingWrites) {
 		this.id = Objects.RequireNonNull<object>(id, "No stream identifier provided");
 		this.channelId = channelId;
-		this.@out = Objects.RequireNonNull<IoOutputStream>(@out, "No delegate output stream provided");
+		this.@out = Objects.RequireNonNull<IIoOutputStream>(@out, "No delegate output stream provided");
 		this.maxPendingBytesCount = maxPendingBytesCount;
 		ValidateUtils.CheckTrue(maxPendingBytesCount > 0, "Invalid max. pending bytes count: %d", maxPendingBytesCount);
 		this.maxWaitForPendingWrites = Objects.RequireNonNull<Duration>(maxWaitForPendingWrites, "No max. pending time value provided");
@@ -67,7 +67,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 
 	public virtual object Id => id;
 
-	public virtual IoWriteFuture WriteBuffer(Buffer buffer) {
+	public virtual IIoWriteFuture WriteBuffer(Buffer buffer) {
 		if (IsClosing) {
 			throw new System.IO.EndOfStreamException("Closed/ing - state=" + state);
 		}
@@ -135,7 +135,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 				IoWriteFutureImpl currentFuture = currentWrite.GetAndSet(null);
 				foreach (IoWriteFutureImpl pendingWrite in writes) {
 					// Checking reference by design
-					if (global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<IoWriteFutureImpl>(pendingWrite, currentFuture)) {
+					if (global::SshdSharp.Common.Util.Functors.IUnaryEquator.IsSameReference<IoWriteFutureImpl>(pendingWrite, currentFuture)) {
 						continue;
 						// will be taken care of when its listener is eventually called
 					}
@@ -166,7 +166,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 		}
 		Buffer buffer = future.Buffer;
 		int bufferSize = buffer.Available();
-		@out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
+		@out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>((f) => {
 			if (f.IsWritten) {
 				future.Value = Boolean.TRUE;
 			}
@@ -228,8 +228,8 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 		}
 	}
 
-	protected internal override Closeable GetInnerCloseable() {
-		return Builder().When<IoWriteFuture>(Id, writes).Close(@out).Build();
+	protected internal override ICloseable GetInnerCloseable() {
+		return Builder().When<IIoWriteFuture>(Id, writes).Close(@out).Build();
 	}
 
 	public override string ToString() {

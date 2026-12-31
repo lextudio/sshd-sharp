@@ -19,30 +19,31 @@
 namespace SshdSharp.Server.Forward;
 
 using Sharpen;
-using Session = SshdSharp.Common.Session.Session;
-using SshAgent = SshdSharp.Agent.SshAgent;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISshAgent = SshdSharp.Agent.ISshAgent;
 
-public interface AgentForwardingFilter {
+[Sharpen.JavaName("AgentForwardingFilter")]
+public interface IAgentForwardingFilter {
 	// According to https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
-	[Sharpen.JavaName("DEFAULT")] public static readonly AgentForwardingFilter Default = new AgentForwardingFilterLambda((session, requestType) => true);
+	[Sharpen.JavaName("DEFAULT")] public static readonly IAgentForwardingFilter Default = new AgentForwardingFilterLambda((session, requestType) => true);
 
 	/// <summary>Determine if the session may arrange for agent forwarding.</summary>
-	/// <param name="session">The <see cref="Session"/> requesting permission to forward the agent.</param>
+	/// <param name="session">The <see cref="ISession"/> requesting permission to forward the agent.</param>
 	/// <param name="requestType">The request type string that triggered this call</param>
 	/// <returns>true if the agent forwarding is permitted, false if denied.</returns>
 	/// <remarks>
 	/// This server process will open a new listen socket locally and export the address in the
-	/// <see cref="SshAgent.SshAuthsocketEnvName"/> environment variable.
+	/// <see cref="ISshAgent.SshAuthsocketEnvName"/> environment variable.
 	/// </remarks>
-	bool CanForwardAgent(Session session, string requestType);
+	bool CanForwardAgent(ISession session, string requestType);
 
-	public static AgentForwardingFilter Of(bool enabled) {
+	public static IAgentForwardingFilter Of(bool enabled) {
 		return new AgentForwardingFilterLambda((session, requestType) => enabled);
 	}
 }
 
-public sealed class AgentForwardingFilterLambda(System.Func<Session, string, bool> body) : AgentForwardingFilter {
-	public bool CanForwardAgent(Session a0, string a1) {
+public sealed class AgentForwardingFilterLambda(System.Func<ISession, string, bool> body) : IAgentForwardingFilter {
+	public bool CanForwardAgent(ISession a0, string a1) {
 		return body(a0, a1);
 	}
 }

@@ -19,24 +19,26 @@
 namespace SshdSharp.Client;
 
 using Sharpen;
-using ClientIdentityLoaderManager = SshdSharp.Client.Config.Keys.ClientIdentityLoaderManager;
-using ClientProxyConnectorHolder = SshdSharp.Client.Session.ClientProxyConnectorHolder;
-using ClientSessionCreator = SshdSharp.Client.Session.ClientSessionCreator;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
+using IClientIdentityLoaderManager = SshdSharp.Client.Config.Keys.IClientIdentityLoaderManager;
+using IClientProxyConnectorHolder = SshdSharp.Client.Session.IClientProxyConnectorHolder;
+using IClientSessionCreator = SshdSharp.Client.Session.IClientSessionCreator;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFilePasswordProviderManager = SshdSharp.Common.Config.Keys.IFilePasswordProviderManager;
+using IHostConfigEntryResolver = SshdSharp.Client.Config.Hosts.IHostConfigEntryResolver;
 
 /// <summary>
 /// The <c>ClientFactoryManager</c> enable the retrieval of additional configuration needed specifically for the
 /// client side.
 /// </summary>
-public interface ClientFactoryManager : FactoryManager, ClientSessionCreator, ClientProxyConnectorHolder, FilePasswordProviderManager, ClientIdentityLoaderManager, ClientAuthenticationManager {
+[Sharpen.JavaName("ClientFactoryManager")]
+public interface IClientFactoryManager : IFactoryManager, IClientSessionCreator, IClientProxyConnectorHolder, IFilePasswordProviderManager, IClientIdentityLoaderManager, IClientAuthenticationManager {
 	/// <summary>
-	/// The <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver"/> to use in order to resolve the effective session parameters - never
+	/// The <see cref="IHostConfigEntryResolver"/> to use in order to resolve the effective session parameters - never
 	///         <c>null</c>
 	/// </summary>
 	/// <value>
-	/// The <see cref="global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver"/> to use in order to resolve the effective session parameters - never
+	/// The <see cref="IHostConfigEntryResolver"/> to use in order to resolve the effective session parameters - never
 	///         <c>null</c>
 	/// </value>
-	global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver HostConfigEntryResolver { get; set; }
+	IHostConfigEntryResolver HostConfigEntryResolver { get; set; }
 }

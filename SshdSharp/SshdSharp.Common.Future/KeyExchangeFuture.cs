@@ -20,14 +20,15 @@ namespace SshdSharp.Common.Future;
 
 using Sharpen;
 
-public interface KeyExchangeFuture : SshFuture<KeyExchangeFuture>, VerifiableFuture<KeyExchangeFuture> {
+[Sharpen.JavaName("KeyExchangeFuture")]
+public interface IKeyExchangeFuture : ISshFuture<IKeyExchangeFuture>, IVerifiableFuture<IKeyExchangeFuture> {
 	/// <summary>Returns the cause of the exchange failure.</summary>
 	/// <value>
 	/// <c>null</c> if the exchange operation is not finished yet, or if the connection attempt is successful
-	///         (use <see cref="WaitableFuture.IsDone"/> to distinguish between the two).
+	///         (use <see cref="IWaitableFuture.IsDone"/> to distinguish between the two).
 	/// </value>
 	System.Exception Exception { get; }
 
 /// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<KeyExchangeFuture> GetAwaiter() => Sharpen.Awaiting.Of<KeyExchangeFuture, KeyExchangeFuture>(done => AddListener(new SshFutureListenerLambda<KeyExchangeFuture>(done)), future => future.Verify());
+public new System.Runtime.CompilerServices.TaskAwaiter<IKeyExchangeFuture> GetAwaiter() => Sharpen.Awaiting.Of<IKeyExchangeFuture, IKeyExchangeFuture>(done => AddListener(new SshFutureListenerLambda<IKeyExchangeFuture>(done)), future => future.Verify());
 }

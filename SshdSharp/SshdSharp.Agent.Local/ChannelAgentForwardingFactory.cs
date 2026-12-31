@@ -19,12 +19,12 @@
 namespace SshdSharp.Agent.Local;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
-using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
-using Session = SshdSharp.Common.Session.Session;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using IChannelFactory = SshdSharp.Common.Channel.IChannelFactory;
+using ISession = SshdSharp.Common.Session.ISession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class ChannelAgentForwardingFactory : ChannelFactory {
+public class ChannelAgentForwardingFactory : IChannelFactory {
 	[Sharpen.JavaName("OPENSSH")] public static readonly ChannelAgentForwardingFactory Openssh = new ChannelAgentForwardingFactory("auth-agent@openssh.com");
 
 	// see https://tools.ietf.org/html/draft-ietf-secsh-agent-02
@@ -38,7 +38,7 @@ public class ChannelAgentForwardingFactory : ChannelFactory {
 
 	public virtual string Name => name;
 
-	public virtual Channel CreateChannel(Session session) {
+	public virtual IChannel CreateChannel(ISession session) {
 		return new ChannelAgentForwarding(null);
 	}
 }

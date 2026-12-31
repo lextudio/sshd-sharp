@@ -19,22 +19,24 @@
 namespace SshdSharp.Common.Channel;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
-using AttributeStore = SshdSharp.Common.AttributeStore;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
-using Closeable = SshdSharp.Common.Closeable;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IAttributeStore = SshdSharp.Common.IAttributeStore;
+using IChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolverManager;
+using ICloseable = SshdSharp.Common.ICloseable;
+using IConnectionService = SshdSharp.Common.Session.IConnectionService;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IOpenFuture = SshdSharp.Client.Future.IOpenFuture;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
+using ISession = SshdSharp.Common.Session.ISession;
 
 /// <summary>
 /// Represents a channel opened over an SSH session - holds information that is common both to server and client
 /// channels.
 /// </summary>
-public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>, ChannelIdentifier, ChannelListenerManager, PropertyResolver, AttributeStore, ChannelStreamWriterResolverManager, Closeable {
+[Sharpen.JavaName("Channel")]
+public interface IChannel : global::SshdSharp.Common.Session.ISessionHolder<ISession>, IChannelIdentifier, IChannelListenerManager, IPropertyResolver, IAttributeStore, IChannelStreamWriterResolverManager, ICloseable {
 	// Known types of channels
 	[Sharpen.JavaName("CHANNEL_EXEC")] public const string ChannelExec = "exec";
 
@@ -50,18 +52,18 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 
 	global::SshdSharp.Common.Channel.RemoteWindow RemoteWindow { get; }
 
-	List<RequestHandler<Channel>> RequestHandlers { get; }
+	List<IRequestHandler<IChannel>> RequestHandlers { get; }
 
-	void AddRequestHandler(RequestHandler<Channel> handler);
+	void AddRequestHandler(IRequestHandler<IChannel> handler);
 
-	void AddRequestHandlers<T0_>(Collection<T0_> handlers) where T0_ : class, RequestHandler<Channel> {
-		GenericUtils.ForEach<RequestHandler<Channel>>(handlers, new ConsumerLambda<RequestHandler<Channel>>((a0_) => this.AddRequestHandler(a0_)));
+	void AddRequestHandlers<T0_>(Collection<T0_> handlers) where T0_ : class, IRequestHandler<IChannel> {
+		GenericUtils.ForEach<IRequestHandler<IChannel>>(handlers, new ConsumerLambda<IRequestHandler<IChannel>>((a0_) => this.AddRequestHandler(a0_)));
 	}
 
-	void RemoveRequestHandler(RequestHandler<Channel> handler);
+	void RemoveRequestHandler(IRequestHandler<IChannel> handler);
 
-	void RemoveRequestHandlers<T0_>(Collection<T0_> handlers) where T0_ : class, RequestHandler<Channel> {
-		GenericUtils.ForEach<RequestHandler<Channel>>(handlers, new ConsumerLambda<RequestHandler<Channel>>((a0_) => this.RemoveRequestHandler(a0_)));
+	void RemoveRequestHandlers<T0_>(Collection<T0_> handlers) where T0_ : class, IRequestHandler<IChannel> {
+		GenericUtils.ForEach<IRequestHandler<IChannel>>(handlers, new ConsumerLambda<IRequestHandler<IChannel>>((a0_) => this.RemoveRequestHandler(a0_)));
 	}
 
 	/// <summary>Invoked when <c>SSH_MSG_CHANNEL_CLOSE</c> received</summary>
@@ -101,28 +103,28 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 	void HandleFailure();
 
 	/// <summary>Invoked when the local channel is initial created</summary>
-	/// <param name="service">The <see cref="ConnectionService"/> through which the channel is initialized</param>
-	/// <param name="session">The <see cref="global::SshdSharp.Common.Session.Session"/> associated with the channel</param>
+	/// <param name="service">The <see cref="IConnectionService"/> through which the channel is initialized</param>
+	/// <param name="session">The <see cref="ISession"/> associated with the channel</param>
 	/// <param name="id">The locally assigned channel identifier (UINT32 represented as a <c>long</c>)</param>
 	/// <exception cref="System.IO.IOException">If failed to process the initialization</exception>
-	void Init(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id);
+	void Init(IConnectionService service, ISession session, long id);
 
 	/// <summary>
 	/// Invoked after being successfully registered by the connection service - should throw a <see cref="System.Exception"/>
 	/// if not registered
 	/// </summary>
-	/// <param name="service">The <see cref="ConnectionService"/> through which the channel is registered</param>
-	/// <param name="session">The <see cref="global::SshdSharp.Common.Session.Session"/> associated with the channel</param>
+	/// <param name="service">The <see cref="IConnectionService"/> through which the channel is registered</param>
+	/// <param name="session">The <see cref="ISession"/> associated with the channel</param>
 	/// <param name="id">The locally assigned channel identifier (UINT32 represented as a <c>long</c>)</param>
 	/// <param name="registered">Whether registration was successful or not</param>
-	void HandleChannelRegistrationResult(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id, bool registered);
+	void HandleChannelRegistrationResult(IConnectionService service, ISession session, long id, bool registered);
 
 	/// <summary>Called by the connection service to inform the channel that it has bee unregistered.</summary>
-	/// <param name="service">The <see cref="ConnectionService"/> through which the channel is unregistered</param>
-	void HandleChannelUnregistration(ConnectionService service);
+	/// <param name="service">The <see cref="IConnectionService"/> through which the channel is unregistered</param>
+	void HandleChannelUnregistration(IConnectionService service);
 
-	/// <summary><c>true</c> if call to <see cref="Channel.Init"/> was successfully completed</summary>
-	/// <value><c>true</c> if call to <see cref="Channel.Init"/> was successfully completed</value>
+	/// <summary><c>true</c> if call to <see cref="IChannel.Init"/> was successfully completed</summary>
+	/// <value><c>true</c> if call to <see cref="IChannel.Init"/> was successfully completed</value>
 	bool IsInitialized { get; }
 
 	/// <summary><c>true</c> if the peer signaled that it will not send any more data</summary>
@@ -137,8 +139,8 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 	/// Incoming <see cref="Buffer"/> that triggered the call. Note: the buffer's read position is
 	///                    exactly after the information that read to this call was decoded
 	/// </param>
-	/// <returns>An <see cref="OpenFuture"/> for the channel open request</returns>
-	OpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer);
+	/// <returns>An <see cref="IOpenFuture"/> for the channel open request</returns>
+	IOpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer);
 
 	/// <summary>
 	/// For a client channel, this method will be called internally by the session when the confirmation has been
@@ -165,24 +167,24 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 	/// <exception cref="System.IO.IOException">If failed to handle the success</exception>
 	void HandleOpenFailure(Buffer buffer);
 
-	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-		return Channel.ResolveAttribute<T>(this, key);
+	T ResolveAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+		return IChannel.ResolveAttribute<T>(this, key);
 	}
 
 	/// <summary>Attempts to use the channel attribute, if not found then tries the session</summary>
 	/// <typeparam name="T">The generic attribute type</typeparam>
-	/// <param name="channel">The <see cref="Channel"/> - ignored if <c>null</c></param>
+	/// <param name="channel">The <see cref="IChannel"/> - ignored if <c>null</c></param>
 	/// <param name="key">The attribute key - never <c>null</c></param>
 	/// <returns>Associated value - <c>null</c> if not found</returns>
-	/// <seealso cref="global::SshdSharp.Common.Session.SessionHolder{S}.Session"/>
-	/// <seealso cref="global::SshdSharp.Common.Session.Session.ResolveAttribute"/>
-	public static T ResolveAttribute<T>(Channel channel, AttributeRepository.AttributeKey<T> key) {
-		Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key");
+	/// <seealso cref="global::SshdSharp.Common.Session.ISessionHolder{S}.Session"/>
+	/// <seealso cref="ISession.ResolveAttribute"/>
+	public static T ResolveAttribute<T>(IChannel channel, IAttributeRepository.AttributeKey<T> key) {
+		Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key");
 		if (channel == null) {
 			return default;
 		}
 		T value = channel.GetAttribute<T>(key);
-		return (value != null) ? value : global::SshdSharp.Common.Session.Session.ResolveAttribute<T>(channel.Session, key);
+		return (value != null) ? value : ISession.ResolveAttribute<T>(channel.Session, key);
 	}
 
 	/// <summary>
@@ -196,9 +198,9 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global
 	/// </param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	IoWriteFuture WritePacket(Buffer buffer);
+	IIoWriteFuture WritePacket(Buffer buffer);
 
-	T AttributeRepository.ResolveAttribute<T>(AttributeRepository.AttributeKey<T> a0) {
+	T IAttributeRepository.ResolveAttribute<T>(IAttributeRepository.AttributeKey<T> a0) {
 		return ResolveAttribute(a0);
 	}
 }

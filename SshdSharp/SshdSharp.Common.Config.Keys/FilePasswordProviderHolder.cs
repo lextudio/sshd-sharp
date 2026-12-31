@@ -20,21 +20,22 @@ namespace SshdSharp.Common.Config.Keys;
 
 using Sharpen;
 
-public interface FilePasswordProviderHolder {
+[Sharpen.JavaName("FilePasswordProviderHolder")]
+public interface IFilePasswordProviderHolder {
 	/// <summary>
-	/// The <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
+	/// The <see cref="IFilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
 	/// </summary>
 	/// <value>
-	/// The <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
+	/// The <see cref="IFilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
 	/// </value>
-	/// <seealso cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider.Empty"/>
-	global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider { get; }
+	/// <seealso cref="IFilePasswordProvider.Empty"/>
+	IFilePasswordProvider FilePasswordProvider { get; }
 
-	public static FilePasswordProviderHolder ProviderHolderOf(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
+	public static IFilePasswordProviderHolder ProviderHolderOf(IFilePasswordProvider provider) {
 		return new FilePasswordProviderHolderLambda(() => provider);
 	}
 }
 
-public sealed class FilePasswordProviderHolderLambda(System.Func<FilePasswordProvider> body) : FilePasswordProviderHolder {
-	public FilePasswordProvider FilePasswordProvider => body();
+public sealed class FilePasswordProviderHolderLambda(System.Func<IFilePasswordProvider> body) : IFilePasswordProviderHolder {
+	public IFilePasswordProvider FilePasswordProvider => body();
 }

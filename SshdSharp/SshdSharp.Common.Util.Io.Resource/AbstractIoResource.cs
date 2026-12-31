@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <summary>TODO Add javadoc</summary>
 /// <typeparam name="T">Type of resource</typeparam>
-public abstract class AbstractIoResource<T> : IoResource<T> {
+public abstract class AbstractIoResource<T> : IIoResource<T> {
 	internal readonly System.Type resourceType;
 
 	internal readonly T resourceValue;

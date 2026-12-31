@@ -19,12 +19,13 @@
 namespace SshdSharp.Common.Auth;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 
 /// <summary>Represents an authentication-in-progress tracker for a specific session</summary>
 /// <typeparam name="S">The type of session being tracked by the instance</typeparam>
-public interface UserAuthInstance<out S> : NamedResource where S : SessionContext {
+[Sharpen.JavaName("UserAuthInstance")]
+public interface IUserAuthInstance<out S> : INamedResource where S : ISessionContext {
 	/// <summary>
 	/// The current session for which the authentication is being tracked. Note: may be <c>null</c> if
 	///         the instance has not been initialized yet

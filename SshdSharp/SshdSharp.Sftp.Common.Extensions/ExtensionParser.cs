@@ -19,11 +19,12 @@
 namespace SshdSharp.Sftp.Common.Extensions;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
+using INamedResource = SshdSharp.Common.INamedResource;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 /// <typeparam name="T">Result type</typeparam>
-public interface ExtensionParser<out T> : NamedResource {
+[Sharpen.JavaName("ExtensionParser")]
+public interface IExtensionParser<out T> : INamedResource {
 	T Parse(byte[] input) {
 		return Parse(input, 0, NumberUtils.Length(input));
 	}

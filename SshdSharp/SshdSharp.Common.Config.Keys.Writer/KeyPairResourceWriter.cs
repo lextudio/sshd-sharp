@@ -25,7 +25,8 @@ using PrivateKeyEncryptionContext = SshdSharp.Common.Config.Keys.Loader.PrivateK
 /// <typeparam name="OPTIONS">
 /// The type of <see cref="PrivateKeyEncryptionContext"/> to use with this <c>KeyPairResourceWriter</c>.
 /// </typeparam>
-public interface KeyPairResourceWriter<OPTIONS> where OPTIONS : PrivateKeyEncryptionContext {
+[Sharpen.JavaName("KeyPairResourceWriter")]
+public interface IKeyPairResourceWriter<OPTIONS> where OPTIONS : PrivateKeyEncryptionContext {
 	/// <summary>
 	/// Writes a serialization of a private key from a given <c>KeyPair</c> to a given <c>OutputStream</c>.
 	/// </summary>

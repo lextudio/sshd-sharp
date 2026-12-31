@@ -19,13 +19,14 @@
 namespace SshdSharp.Common.Util.Io.Output;
 
 using Sharpen;
-using LineDataConsumer = SshdSharp.Common.Util.Io.LineDataConsumer;
+using ILineDataConsumer = SshdSharp.Common.Util.Io.ILineDataConsumer;
 
-public interface LineLevelAppender : LineDataConsumer, Closeable {
+[Sharpen.JavaName("LineLevelAppender")]
+public interface ILineLevelAppender : ILineDataConsumer, Closeable {
 	/// <summary>A typical line length used in many textual standards</summary>
 	[Sharpen.JavaName("TYPICAL_LINE_LENGTH")] public const int TypicalLineLength = 80;
 
-	internal sealed class LineLevelAppender_1 : LineLevelAppender {
+	internal sealed class LineLevelAppender_1 : ILineLevelAppender {
 		internal LineLevelAppender_1() {
 		}
 
@@ -44,7 +45,7 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 		}
 	}
 
-	[Sharpen.JavaName("EMPTY")] public static readonly LineLevelAppender Empty = new LineLevelAppender_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly ILineLevelAppender Empty = new LineLevelAppender_1();
 
 	/// <summary><c>true</c> if OK to accumulate data in work buffer</summary>
 	/// <value><c>true</c> if OK to accumulate data in work buffer</value>
@@ -59,11 +60,11 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 	/// <exception cref="System.IO.IOException">If failed to write the data</exception>
 	void WriteLineData(CharSequence lineData);
 
-	public static LineLevelAppender Wrap(Appendable appendable) {
-		return LineLevelAppender.Wrap(appendable, new BooleanSupplierLambda(() => true));
+	public static ILineLevelAppender Wrap(Appendable appendable) {
+		return ILineLevelAppender.Wrap(appendable, new BooleanSupplierLambda(() => true));
 	}
 
-	internal sealed class LineLevelAppender_2 : LineLevelAppender {
+	internal sealed class LineLevelAppender_2 : ILineLevelAppender {
 		internal LineLevelAppender_2(Appendable val_appendable, BooleanSupplier val_writeEnabled) {
 			this.val_appendable = val_appendable;
 			this.val_writeEnabled = val_writeEnabled;
@@ -97,12 +98,12 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 		internal readonly BooleanSupplier val_writeEnabled;
 	}
 
-	public static LineLevelAppender Wrap(Appendable appendable, BooleanSupplier writeEnabled) {
+	public static ILineLevelAppender Wrap(Appendable appendable, BooleanSupplier writeEnabled) {
 		Objects.RequireNonNull<Appendable>(appendable, "No appendable to wrap");
 		return new LineLevelAppender_2(appendable, writeEnabled);
 	}
 
-	void LineDataConsumer.Consume(CharSequence a0) {
+	void ILineDataConsumer.Consume(CharSequence a0) {
 		Consume(a0);
 	}
 }

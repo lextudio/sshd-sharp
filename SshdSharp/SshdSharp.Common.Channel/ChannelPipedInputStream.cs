@@ -22,10 +22,10 @@ using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using PropertyResolver = SshdSharp.Common.PropertyResolver;
+using IPropertyResolver = SshdSharp.Common.IPropertyResolver;
 
 /// <summary>TODO Add javadoc</summary>
-public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
+public class ChannelPipedInputStream : InputStream, IChannelPipedSink {
 	private readonly LocalWindow localWindow;
 
 	private readonly byte[] b = new byte[1];
@@ -47,7 +47,7 @@ public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 
 	private long timeout;
 
-	public ChannelPipedInputStream(PropertyResolver resolver, LocalWindow localWindow) : this(localWindow, CoreModuleProperties.WindowTimeout.GetRequired(resolver)) {
+	public ChannelPipedInputStream(IPropertyResolver resolver, LocalWindow localWindow) : this(localWindow, CoreModuleProperties.WindowTimeout.GetRequired(resolver)) {
 	}
 
 	public ChannelPipedInputStream(LocalWindow localWindow, Duration windowTimeout) : this(localWindow, Objects.RequireNonNull<Duration>(windowTimeout, "No window timeout provided").ToMillis()) {

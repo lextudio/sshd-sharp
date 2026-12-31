@@ -20,36 +20,36 @@ namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
 using BuiltinIdentities = SshdSharp.Common.Config.Keys.BuiltinIdentities;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
-using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProviderHolder;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IFilePasswordProviderHolder = SshdSharp.Common.Config.Keys.IFilePasswordProviderHolder;
+using INamedResource = SshdSharp.Common.INamedResource;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class BuiltinClientIdentitiesWatcher : ClientIdentitiesWatcher {
 	private readonly bool supportedOnly;
 
-	public BuiltinClientIdentitiesWatcher(Path keysFolder, bool supportedOnly, ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) : this(keysFolder, NamedResource.GetNameList<BuiltinIdentities>(BuiltinIdentities.VALUES), supportedOnly, loader, provider, strict) {
+	public BuiltinClientIdentitiesWatcher(Path keysFolder, bool supportedOnly, IClientIdentityLoader loader, IFilePasswordProvider provider, bool strict) : this(keysFolder, INamedResource.GetNameList<BuiltinIdentities>(BuiltinIdentities.VALUES), supportedOnly, loader, provider, strict) {
 	}
 
-	public BuiltinClientIdentitiesWatcher(Path keysFolder, Collection<string> ids, bool supportedOnly, ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) : this(keysFolder, ids, supportedOnly, ClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<ClientIdentityLoader>(loader, "No client identity loader")), FilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<FilePasswordProvider>(provider, "No password provider")), strict) {
+	public BuiltinClientIdentitiesWatcher(Path keysFolder, Collection<string> ids, bool supportedOnly, IClientIdentityLoader loader, IFilePasswordProvider provider, bool strict) : this(keysFolder, ids, supportedOnly, IClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<IClientIdentityLoader>(loader, "No client identity loader")), IFilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<IFilePasswordProvider>(provider, "No password provider")), strict) {
 	}
 
-	public BuiltinClientIdentitiesWatcher(Path keysFolder, bool supportedOnly, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : this(keysFolder, NamedResource.GetNameList<BuiltinIdentities>(BuiltinIdentities.VALUES), supportedOnly, loader, provider, strict) {
+	public BuiltinClientIdentitiesWatcher(Path keysFolder, bool supportedOnly, IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider, bool strict) : this(keysFolder, INamedResource.GetNameList<BuiltinIdentities>(BuiltinIdentities.VALUES), supportedOnly, loader, provider, strict) {
 	}
 
-	public BuiltinClientIdentitiesWatcher(Path keysFolder, Collection<string> ids, bool supportedOnly, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : base(GetBuiltinIdentitiesPaths(keysFolder, ids), loader, provider, strict) {
+	public BuiltinClientIdentitiesWatcher(Path keysFolder, Collection<string> ids, bool supportedOnly, IClientIdentityLoaderHolder loader, IFilePasswordProviderHolder provider, bool strict) : base(GetBuiltinIdentitiesPaths(keysFolder, ids), loader, provider, strict) {
 		this.supportedOnly = supportedOnly;
 	}
 
 	public bool IsSupportedOnly => supportedOnly;
 
-	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public override Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return IsSupportedOnly ? LoadKeys(session, new PredicateLambda<KeyPair>((p) => IsSupported(session, p))) : base.LoadKeys(session);
 	}
 
-	protected internal virtual bool IsSupported(SessionContext session, KeyPair kp) {
+	protected internal virtual bool IsSupported(ISessionContext session, KeyPair kp) {
 		BuiltinIdentities id = BuiltinIdentities.FromKeyPair(kp);
 		if ((id != null) && id.IsSupported) {
 			return true;
@@ -61,7 +61,7 @@ public class BuiltinClientIdentitiesWatcher : ClientIdentitiesWatcher {
 	}
 
 	public static List<Path> GetDefaultBuiltinIdentitiesPaths(Path keysFolder) {
-		return GetBuiltinIdentitiesPaths(keysFolder, NamedResource.GetNameList<BuiltinIdentities>(BuiltinIdentities.VALUES));
+		return GetBuiltinIdentitiesPaths(keysFolder, INamedResource.GetNameList<BuiltinIdentities>(BuiltinIdentities.VALUES));
 	}
 
 	public static List<Path> GetBuiltinIdentitiesPaths(Path keysFolder, Collection<string> ids) {

@@ -20,12 +20,12 @@ namespace SshdSharp.Client.Config.Hosts;
 
 using Sharpen;
 using BuiltinMacs = SshdSharp.Common.Mac.BuiltinMacs;
-using Mac = SshdSharp.Common.Mac.Mac;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IMac = SshdSharp.Common.Mac.IMac;
+using INamedResource = SshdSharp.Common.INamedResource;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Available digesters for known hosts entries</summary>
-public class KnownHostDigest : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<Mac> {
+public class KnownHostDigest : Sharpen.Enum, global::SshdSharp.Common.INamedFactory<IMac> {
 	[Sharpen.JavaName("SHA1")] public static readonly KnownHostDigest Sha1 = (KnownHostDigest)new KnownHostDigest("1", BuiltinMacs.hmacsha1).Init("SHA1", 0);
 
 	private static readonly KnownHostDigest[] values_ = { Sha1 };
@@ -42,20 +42,20 @@ public class KnownHostDigest : Sharpen.Enum, global::SshdSharp.Common.NamedFacto
 
 	private readonly string name;
 
-	private readonly global::SshdSharp.Common.Factory<Mac> factory;
+	private readonly global::SshdSharp.Common.IFactory<IMac> factory;
 
-	internal KnownHostDigest(string name, global::SshdSharp.Common.Factory<Mac> factory) {
+	internal KnownHostDigest(string name, global::SshdSharp.Common.IFactory<IMac> factory) {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name");
-		this.factory = Objects.RequireNonNull<global::SshdSharp.Common.Factory<Mac>>(factory, "No factory");
+		this.factory = Objects.RequireNonNull<global::SshdSharp.Common.IFactory<IMac>>(factory, "No factory");
 	}
 
 	public virtual string Name => name;
 
-	public virtual Mac Create() {
+	public virtual IMac Create() {
 		return factory.Create();
 	}
 
 	public static KnownHostDigest FromName(string name) {
-		return NamedResource.FindByName<KnownHostDigest>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
+		return INamedResource.FindByName<KnownHostDigest>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 }

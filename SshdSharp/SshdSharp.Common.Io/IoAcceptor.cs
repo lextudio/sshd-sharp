@@ -20,7 +20,8 @@ namespace SshdSharp.Common.Io;
 
 using Sharpen;
 
-public interface IoAcceptor : IoService {
+[Sharpen.JavaName("IoAcceptor")]
+public interface IIoAcceptor : IIoService {
 	void Bind<T0_>(Collection<T0_> addresses) where T0_ : SocketAddress;
 
 	void Bind(SocketAddress address);

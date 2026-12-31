@@ -21,14 +21,14 @@ namespace SshdSharp.Sftp.Client.Extensions.Openssh.Helpers;
 using Sharpen;
 using AbstractSftpClientExtension = SshdSharp.Sftp.Client.Extensions.Helpers.AbstractSftpClientExtension;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
+using IOpenSSHLimitsExtension = SshdSharp.Sftp.Client.Extensions.Openssh.IOpenSSHLimitsExtension;
+using IRawSftpClient = SshdSharp.Sftp.Client.IRawSftpClient;
+using ISftpClient = SshdSharp.Sftp.Client.ISftpClient;
 using LimitsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.LimitsExtensionParser;
-using OpenSSHLimitsExtension = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHLimitsExtension;
 using OpenSSHLimitsExtensionInfo = SshdSharp.Sftp.Client.Extensions.Openssh.OpenSSHLimitsExtensionInfo;
-using RawSftpClient = SshdSharp.Sftp.Client.RawSftpClient;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 
-public class OpenSSHLimitsExtensionImpl : AbstractSftpClientExtension, OpenSSHLimitsExtension {
-	public OpenSSHLimitsExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(LimitsExtensionParser.NAME, client, raw, extensions) {
+public class OpenSSHLimitsExtensionImpl : AbstractSftpClientExtension, IOpenSSHLimitsExtension {
+	public OpenSSHLimitsExtensionImpl(ISftpClient client, IRawSftpClient raw, Map<string, byte[]> extensions) : base(LimitsExtensionParser.NAME, client, raw, extensions) {
 	}
 
 	public virtual OpenSSHLimitsExtensionInfo Limits() {

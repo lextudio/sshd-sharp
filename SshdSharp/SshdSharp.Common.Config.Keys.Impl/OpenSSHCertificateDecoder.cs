@@ -20,20 +20,20 @@ namespace SshdSharp.Common.Config.Keys.Impl;
 
 using Sharpen;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OpenSSHCertPublicKeyParser = SshdSharp.Common.Util.Buffer.Keys.OpenSSHCertPublicKeyParser;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
-public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCertificate, OpenSshCertificate> {
+public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<IOpenSshCertificate, IOpenSshCertificate> {
 	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHCertificateDecoder Instance = new OpenSSHCertificateDecoder();
 
-	public OpenSSHCertificateDecoder() : base(typeof(OpenSshCertificate), typeof(OpenSshCertificate), Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RsaSha256CertTypeAlias, KeyUtils.RsaSha512CertTypeAlias, KeyPairProvider.SshRsaCert, KeyPairProvider.SshDssCert, KeyPairProvider.SshEd25519Cert, KeyPairProvider.SshEcdsaSha2Nistp256Cert, KeyPairProvider.SshEcdsaSha2Nistp384Cert, KeyPairProvider.SshEcdsaSha2Nistp521Cert))) {
+	public OpenSSHCertificateDecoder() : base(typeof(IOpenSshCertificate), typeof(IOpenSshCertificate), Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RsaSha256CertTypeAlias, KeyUtils.RsaSha512CertTypeAlias, IKeyPairProvider.SshRsaCert, IKeyPairProvider.SshDssCert, IKeyPairProvider.SshEd25519Cert, IKeyPairProvider.SshEcdsaSha2Nistp256Cert, IKeyPairProvider.SshEcdsaSha2Nistp384Cert, IKeyPairProvider.SshEcdsaSha2Nistp521Cert))) {
 	}
 
-	public override OpenSshCertificate DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
+	public override IOpenSshCertificate DecodePublicKey(ISessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		// keyType has already been read from keyData, but getRawPublicKey() relies on
 		// being able to use the bytes already consumed from the buffer to set the
 		// "message" of the certificate, which is supposed to be the raw data that was
@@ -44,13 +44,13 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 		buffer.PutRawBytes(IoUtils.ToByteArray(keyData));
 		buffer.GetString();
 		// Skip the key type just prepended
-		OpenSshCertificate cert = OpenSSHCertPublicKeyParser.Instance.GetRawPublicKey(keyType, buffer);
+		IOpenSshCertificate cert = OpenSSHCertPublicKeyParser.Instance.GetRawPublicKey(keyType, buffer);
 		return cert;
 	}
 
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
-		OpenSshCertificate key = (OpenSshCertificate)key0;
-		Objects.RequireNonNull<OpenSshCertificate>(key, "No public key provided");
+		IOpenSshCertificate key = (IOpenSshCertificate)key0;
+		Objects.RequireNonNull<IOpenSshCertificate>(key, "No public key provided");
 		ByteArrayBuffer buffer = new ByteArrayBuffer();
 		// use Buffer.putRawPublicKey so the certificate type is prepended
 		buffer.PutRawPublicKey(key);
@@ -58,8 +58,8 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 		return key.KeyType;
 	}
 
-	public override OpenSshCertificate ClonePublicKey(PublicKey key0) {
-		OpenSshCertificate key = (OpenSshCertificate)key0;
+	public override IOpenSshCertificate ClonePublicKey(PublicKey key0) {
+		IOpenSshCertificate key = (IOpenSshCertificate)key0;
 		try {
 			using (ByteArrayOutputStream outStream = new ByteArrayOutputStream())
 			{
@@ -75,8 +75,8 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 		}
 	}
 
-	public override OpenSshCertificate ClonePrivateKey(PrivateKey key0) {
-		OpenSshCertificate key = (OpenSshCertificate)key0;
+	public override IOpenSshCertificate ClonePrivateKey(PrivateKey key0) {
+		IOpenSshCertificate key = (IOpenSshCertificate)key0;
 		return ClonePublicKey(key);
 	}
 

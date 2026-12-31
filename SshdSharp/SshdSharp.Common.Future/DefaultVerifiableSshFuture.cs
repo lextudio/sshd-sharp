@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Future;
 using Sharpen;
 
 /// <typeparam name="T">Type of future</typeparam>
-public abstract class DefaultVerifiableSshFuture<T> : DefaultSshFuture<T>, VerifiableFuture<T> where T : SshFuture<T> {
+public abstract class DefaultVerifiableSshFuture<T> : DefaultSshFuture<T>, IVerifiableFuture<T> where T : ISshFuture<T> {
 	protected internal DefaultVerifiableSshFuture(object id, object @lock) : base(id, @lock) {
 	}
 

@@ -25,7 +25,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <typeparam name="PUB">Generic public key type</typeparam>
 /// <typeparam name="PRV">Generic private key type</typeparam>
-public abstract class AbstractIdentityResourceLoader<PUB, PRV> : AbstractLoggingBean, global::SshdSharp.Common.Config.Keys.IdentityResourceLoader<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
+public abstract class AbstractIdentityResourceLoader<PUB, PRV> : AbstractLoggingBean, global::SshdSharp.Common.Config.Keys.IIdentityResourceLoader<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	internal readonly System.Type pubType;
 
 	internal readonly System.Type prvType;

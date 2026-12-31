@@ -23,21 +23,21 @@ using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using ReservedSessionMessagesHandler = SshdSharp.Common.Session.ReservedSessionMessagesHandler;
-using Session = SshdSharp.Common.Session.Session;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IReservedSessionMessagesHandler = SshdSharp.Common.Session.IReservedSessionMessagesHandler;
+using ISession = SshdSharp.Common.Session.ISession;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>
 /// Delegates the main interface methods to specific ones after having decoded each message buffer
 /// </summary>
-public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, ReservedSessionMessagesHandler {
+public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, IReservedSessionMessagesHandler {
 	[Sharpen.JavaName("DEFAULT")] public static readonly ReservedSessionMessagesHandlerAdapter Default = new ReservedSessionMessagesHandlerAdapter();
 
 	public ReservedSessionMessagesHandlerAdapter() {
 	}
 
-	public virtual IoWriteFuture SendIdentification(Session session, string version, List<string> extraLines) {
+	public virtual IIoWriteFuture SendIdentification(ISession session, string version, List<string> extraLines) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendIdentification({}) version={} linesCount={}", session, version, GenericUtils.Size(extraLines));
 		}
@@ -49,11 +49,11 @@ public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, Reserv
 		return null;
 	}
 
-	public virtual void HandleIgnoreMessage(Session session, Buffer buffer) {
+	public virtual void HandleIgnoreMessage(ISession session, Buffer buffer) {
 		HandleIgnoreMessage(session, buffer.GetBytes(), buffer);
 	}
 
-	public virtual void HandleIgnoreMessage(Session session, byte[] data, Buffer buffer) {
+	public virtual void HandleIgnoreMessage(ISession session, byte[] data, Buffer buffer) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleIgnoreMessage({}) SSH_MSG_IGNORE", session);
 		}
@@ -62,17 +62,17 @@ public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, Reserv
 		}
 	}
 
-	public virtual void HandleDebugMessage(Session session, Buffer buffer) {
+	public virtual void HandleDebugMessage(ISession session, Buffer buffer) {
 		HandleDebugMessage(session, buffer.GetBoolean(), buffer.GetString(), buffer.GetString(), buffer);
 	}
 
-	public virtual void HandleDebugMessage(Session session, bool display, string msg, string lang, Buffer buffer) {
+	public virtual void HandleDebugMessage(ISession session, bool display, string msg, string lang, Buffer buffer) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleDebugMessage({}) SSH_MSG_DEBUG (display={}) [lang={}] '{}'", session, display, lang, msg);
 		}
 	}
 
-	public virtual bool HandleUnimplementedMessage(Session session, int cmd, Buffer buffer) {
+	public virtual bool HandleUnimplementedMessage(ISession session, int cmd, Buffer buffer) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
 			if (cmd == (sbyte)SshConstants.SshMsgUnimplemented) {

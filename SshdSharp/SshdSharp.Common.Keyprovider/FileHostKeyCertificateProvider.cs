@@ -21,12 +21,12 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
+using IOpenSshCertificate = SshdSharp.Common.Config.Keys.IOpenSshCertificate;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using PublicKeyEntry = SshdSharp.Common.Config.Keys.PublicKeyEntry;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
-public class FileHostKeyCertificateProvider : AbstractLoggingBean, HostKeyCertificateProvider {
+public class FileHostKeyCertificateProvider : AbstractLoggingBean, IHostKeyCertificateProvider {
 	private readonly Collection<Path> files;
 
 	public FileHostKeyCertificateProvider(Path path) : this((path == null) ? Collections.EmptyList<Path>() : Collections.SingletonList<Path>(path)) {
@@ -41,9 +41,9 @@ public class FileHostKeyCertificateProvider : AbstractLoggingBean, HostKeyCertif
 
 	public virtual Collection<Path> Paths => files;
 
-	public virtual Iterable<OpenSshCertificate> LoadCertificates(SessionContext session) {
+	public virtual Iterable<IOpenSshCertificate> LoadCertificates(ISessionContext session) {
 		Collection<Path> keyPaths = Paths;
-		List<OpenSshCertificate> certificates = new ArrayList<OpenSshCertificate>();
+		List<IOpenSshCertificate> certificates = new ArrayList<IOpenSshCertificate>();
 		bool debugEnabled = log.IsDebugEnabled();
 		foreach (Path file in keyPaths) {
 			if (debugEnabled) {
@@ -66,13 +66,13 @@ public class FileHostKeyCertificateProvider : AbstractLoggingBean, HostKeyCertif
 				if (publicKey == null) {
 					continue;
 				}
-				if (!(publicKey is OpenSshCertificate)) {
+				if (!(publicKey is IOpenSshCertificate)) {
 					throw new InvalidKeyException("Got unexpected key type in " + file + "; line " + lineNumber + ". Expected OpenSSHCertificate.");
 				}
-				if (!OpenSshCertificate.Type.Host.Equals(((OpenSshCertificate)publicKey).GetType())) {
+				if (!IOpenSshCertificate.Type.Host.Equals(((IOpenSshCertificate)publicKey).GetType())) {
 					throw new InvalidKeyException("OpenSSHCertificate in " + file + ", line " + lineNumber + ", is not a host certificate.");
 				}
-				certificates.Add((OpenSshCertificate)publicKey);
+				certificates.Add((IOpenSshCertificate)publicKey);
 			}
 		}
 		return certificates;

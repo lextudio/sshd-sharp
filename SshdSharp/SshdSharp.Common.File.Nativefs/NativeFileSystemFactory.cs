@@ -20,14 +20,14 @@ namespace SshdSharp.Common.File.Nativefs;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using FileSystemFactory = SshdSharp.Common.File.FileSystemFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFileSystemFactory = SshdSharp.Common.File.IFileSystemFactory;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Native file system factory. It uses the OS file system.</summary>
-public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
+public class NativeFileSystemFactory : AbstractLoggingBean, IFileSystemFactory {
 	[Sharpen.JavaName("DEFAULT_USERS_HOME")] public static readonly string DefaultUsersHome = OsUtils.IsWin32() ? "C:\\Users" : OsUtils.IsOSX() ? "/Users" : "/home";
 
 	[Sharpen.JavaName("INSTANCE")] public static readonly NativeFileSystemFactory Instance = new NativeFileSystemFactory();
@@ -65,7 +65,7 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 		}
 	}
 
-	public virtual Path GetUserHomeDir(SessionContext session) {
+	public virtual Path GetUserHomeDir(ISessionContext session) {
 		string userName = session.Username;
 		if (GenericUtils.IsEmpty(Strings.Chars(userName))) {
 			return null;
@@ -77,7 +77,7 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 		return Paths.Get(homeRoot, userName).Normalize().ToAbsolutePath();
 	}
 
-	public virtual FileSystem CreateFileSystem(SessionContext session) {
+	public virtual FileSystem CreateFileSystem(ISessionContext session) {
 		// create home if does not exist
 		if (CreateHome) {
 			Path homeDir = GetUserHomeDir(session);

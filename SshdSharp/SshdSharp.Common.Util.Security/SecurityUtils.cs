@@ -21,24 +21,24 @@ namespace SshdSharp.Common.Util.Security;
 using Sharpen;
 using BouncyCastleSecurityProviderRegistrar = SshdSharp.Common.Util.Security.Bouncycastle.BouncyCastleSecurityProviderRegistrar;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IFilePasswordProvider = SshdSharp.Common.Config.Keys.IFilePasswordProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using IKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.IKeyPairResourceParser;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IRandomFactory = SshdSharp.Common.Random.IRandomFactory;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using JceRandomFactory = SshdSharp.Common.Random.JceRandomFactory;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using KeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.KeyPairResourceParser;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using NamedResource = SshdSharp.Common.NamedResource;
 using OpenSSHKeyPairResourceParser = SshdSharp.Common.Config.Keys.Loader.Openssh.OpenSSHKeyPairResourceParser;
 using PEMResourceParserUtils = SshdSharp.Common.Config.Keys.Loader.Pem.PEMResourceParserUtils;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
-using RandomFactory = SshdSharp.Common.Random.RandomFactory;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
-using Signature = SshdSharp.Common.Signature.Signature;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Specific security providers related code</summary>
 public sealed class SecurityUtils {
-	/// <summary>Bouncy Castle <see cref="SecurityProviderRegistrar"/> name.</summary>
+	/// <summary>Bouncy Castle <see cref="ISecurityProviderRegistrar"/> name.</summary>
 	[Sharpen.JavaName("BOUNCY_CASTLE")] public const string BouncyCastle = "BC";
 
 	/// <summary>EDDSA support - should match <c>EdDSAKey.KEY_ALGORITHM</c></summary>
@@ -78,7 +78,7 @@ public sealed class SecurityUtils {
 	[Sharpen.JavaName("MAX_DHGEX_KEY_SIZE")] public const int MaxDhgexKeySize = 8192;
 
 	/// <summary>
-	/// Comma separated list of fully qualified <see cref="SecurityProviderRegistrar"/>s to automatically register
+	/// Comma separated list of fully qualified <see cref="ISecurityProviderRegistrar"/>s to automatically register
 	/// </summary>
 	[Sharpen.JavaName("SECURITY_PROVIDER_REGISTRARS")] public const string SecurityProviderRegistrars = "org.apache.sshd.security.registrars";
 
@@ -124,16 +124,16 @@ public sealed class SecurityUtils {
 	 * NOTE: we use a LinkedHashMap in order to preserve registration order in case several providers support the same
 	 * security entity
 	 */
-	[Sharpen.JavaName("REGISTERED_PROVIDERS")] private static readonly Map<string, SecurityProviderRegistrar> RegisteredProviders = new LinkedHashMap<string, SecurityProviderRegistrar>();
+	[Sharpen.JavaName("REGISTERED_PROVIDERS")] private static readonly Map<string, ISecurityProviderRegistrar> RegisteredProviders = new LinkedHashMap<string, ISecurityProviderRegistrar>();
 
-	[Sharpen.JavaName("KEYPAIRS_PARSER_HODLER")] private static readonly AtomicReference<KeyPairResourceParser> KeypairsParserHodler = new AtomicReference<KeyPairResourceParser>();
+	[Sharpen.JavaName("KEYPAIRS_PARSER_HODLER")] private static readonly AtomicReference<IKeyPairResourceParser> KeypairsParserHodler = new AtomicReference<IKeyPairResourceParser>();
 
 	// If an entry already exists for the named provider, then it overrides its SecurityProviderRegistrar#isEnabled()
 	[Sharpen.JavaName("APRIORI_DISABLED_PROVIDERS")] private static readonly Set<string> AprioriDisabledProviders = new TreeSet<string>();
 
 	[Sharpen.JavaName("REGISTRATION_STATE_HOLDER")] private static readonly AtomicBoolean RegistrationStateHolder = new AtomicBoolean(false);
 
-	[Sharpen.JavaName("DEFAULT_PROVIDER_HOLDER")] private static readonly AtomicReference<SecurityProviderChoice> DefaultProviderHolder = new AtomicReference<SecurityProviderChoice>();
+	[Sharpen.JavaName("DEFAULT_PROVIDER_HOLDER")] private static readonly AtomicReference<ISecurityProviderChoice> DefaultProviderHolder = new AtomicReference<ISecurityProviderChoice>();
 
 	[Sharpen.JavaName("FIPS_MODE")] private static readonly AtomicReference<bool?> FipsMode = new AtomicReference<bool?>();
 
@@ -185,7 +185,7 @@ public sealed class SecurityUtils {
 
 	/// <summary>
 	/// Marks a provider's registrar as &quot;a-priori&quot; programatically so that when its
-	/// <see cref="SecurityProviderRegistrar.IsEnabled"/> is eventually consulted it will return <c>false</c> regardless of
+	/// <see cref="ISecurityProviderRegistrar.IsEnabled"/> is eventually consulted it will return <c>false</c> regardless of
 	/// the configured value for the specific provider registrar instance. Note: has no effect if the provider has
 	/// already been registered.
 	/// </summary>
@@ -336,21 +336,21 @@ public sealed class SecurityUtils {
 		}
 	}
 
-	public static SecurityProviderChoice GetDefaultProviderChoice() {
-		SecurityProviderChoice choice;
+	public static ISecurityProviderChoice GetDefaultProviderChoice() {
+		ISecurityProviderChoice choice;
 		lock (DefaultProviderHolder) {
 			choice = DefaultProviderHolder.Get();
 			if (choice != null) {
 				return choice;
 			}
 			string name = JavaSystem.GetProperty(PropDefaultSecurityProvider);
-			choice = (GenericUtils.IsEmpty(Strings.Chars(name)) || PropertyResolverUtils.IsNoneValue(name)) ? SecurityProviderChoice.Empty : SecurityProviderChoice.ToSecurityProviderChoice(name);
+			choice = (GenericUtils.IsEmpty(Strings.Chars(name)) || PropertyResolverUtils.IsNoneValue(name)) ? ISecurityProviderChoice.Empty : ISecurityProviderChoice.ToSecurityProviderChoice(name);
 			DefaultProviderHolder.Set(choice);
 		}
 		return choice;
 	}
 
-	public static void SetDefaultProviderChoice(SecurityProviderChoice choice) {
+	public static void SetDefaultProviderChoice(ISecurityProviderChoice choice) {
 		DefaultProviderHolder.Set(choice);
 	}
 
@@ -371,7 +371,7 @@ public sealed class SecurityUtils {
 		return GetRegisteredProvider(provider) != null;
 	}
 
-	public static SecurityProviderRegistrar GetRegisteredProvider(string provider) {
+	public static ISecurityProviderRegistrar GetRegisteredProvider(string provider) {
 		ValidateUtils.CheckNotNullAndNotEmpty(provider, "No provider name specified");
 		lock (RegisteredProviders) {
 			return RegisteredProviders.Get(provider);
@@ -388,9 +388,9 @@ public sealed class SecurityUtils {
 				return;
 			}
 			bool bouncyCastleRegistered = RegisterSecurityProvider(new BouncyCastleSecurityProviderRegistrar()) != null;
-			SecurityProviderChoice choice = GetDefaultProviderChoice();
-			if (((choice == null) || (choice == SecurityProviderChoice.Empty)) && bouncyCastleRegistered) {
-				SetDefaultProviderChoice(SecurityProviderChoice.ToSecurityProviderChoice(BouncyCastle));
+			ISecurityProviderChoice choice = GetDefaultProviderChoice();
+			if (((choice == null) || (choice == ISecurityProviderChoice.Empty)) && bouncyCastleRegistered) {
+				SetDefaultProviderChoice(ISecurityProviderChoice.ToSecurityProviderChoice(BouncyCastle));
 			}
 			RegistrationStateHolder.Set(true);
 		}
@@ -401,13 +401,13 @@ public sealed class SecurityUtils {
 	/// The registered instance - may be different than required if already registered. Returns
 	///                   <c>null</c> if not already registered and not enabled or not supported registrar.
 	/// </returns>
-	public static SecurityProviderRegistrar RegisterSecurityProvider(SecurityProviderRegistrar registrar) {
-		Objects.RequireNonNull<SecurityProviderRegistrar>(registrar, "No registrar instance to register");
+	public static ISecurityProviderRegistrar RegisterSecurityProvider(ISecurityProviderRegistrar registrar) {
+		Objects.RequireNonNull<ISecurityProviderRegistrar>(registrar, "No registrar instance to register");
 		string name = registrar.Name;
-		SecurityProviderRegistrar registeredInstance = GetRegisteredProvider(name);
+		ISecurityProviderRegistrar registeredInstance = GetRegisteredProvider(name);
 		if ((registeredInstance == null) && registrar.IsEnabled && registrar.IsSupported) {
 			try {
-				SecurityProviderRegistrar.RegisterSecurityProvider(registrar);
+				ISecurityProviderRegistrar.RegisterSecurityProvider(registrar);
 				lock (RegisteredProviders) {
 					RegisteredProviders.Put(name, registrar);
 				}
@@ -425,7 +425,7 @@ public sealed class SecurityUtils {
 	///////////////// Bouncycastle specific implementations //////////////////
 	/* -------------------------------------------------------------------- */
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="resourceKey">
@@ -434,14 +434,14 @@ public sealed class SecurityUtils {
 	/// </param>
 	/// <param name="inputStream">The <c>InputStream</c> for the private key</param>
 	/// <param name="provider">
-	/// A <see cref="FilePasswordProvider"/> - may be <c>null</c> if the loaded key is
+	/// A <see cref="IFilePasswordProvider"/> - may be <c>null</c> if the loaded key is
 	///                                  guaranteed not to be encrypted
 	/// </param>
 	/// <returns>The loaded <c>KeyPair</c>-s - or <c>null</c> if none loaded</returns>
 	/// <exception cref="System.IO.IOException">If failed to read/parse the input stream</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	public static Iterable<KeyPair> LoadKeyPairIdentities(SessionContext session, NamedResource resourceKey, InputStream inputStream, FilePasswordProvider provider) {
-		KeyPairResourceParser parser = GetKeyPairResourceParser();
+	public static Iterable<KeyPair> LoadKeyPairIdentities(ISessionContext session, INamedResource resourceKey, InputStream inputStream, IFilePasswordProvider provider) {
+		IKeyPairResourceParser parser = GetKeyPairResourceParser();
 		if (parser == null) {
 			throw new NoSuchProviderException("No registered key-pair resource parser");
 		}
@@ -454,11 +454,11 @@ public sealed class SecurityUtils {
 	}
 
 	/* -------------------------------------------------------------------- */
-	public static Decryptor GetBouncycastleEncryptedPrivateKeyInfoDecryptor() {
+	public static IDecryptor GetBouncycastleEncryptedPrivateKeyInfoDecryptor() {
 		return EncryptedPrivateKeyInfoDecryptor.Instance;
 	}
 
-	public static RandomFactory GetRandomFactory() {
+	public static IRandomFactory GetRandomFactory() {
 		return JceRandomFactory.Instance;
 	}
 
@@ -473,46 +473,46 @@ public sealed class SecurityUtils {
 		return IsProviderRegistered(Eddsa);
 	}
 
-	public static Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> GetEdDSASupport() {
+	public static Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> GetEdDSASupport() {
 		Register();
 		lock (RegisteredProviders) {
 			// Prefer the net.i2p.crypto provider if it's available for backwards compatibility
-			SecurityProviderRegistrar netI2pCryptoProvider = RegisteredProviders.Get(Eddsa);
+			ISecurityProviderRegistrar netI2pCryptoProvider = RegisteredProviders.Get(Eddsa);
 			if (netI2pCryptoProvider != null) {
-				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = netI2pCryptoProvider.EdDSASupport;
+				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = netI2pCryptoProvider.EdDSASupport;
 				if (support.IsPresent()) {
 					return support;
 				}
 			}
-			foreach (Map.Entry<string, SecurityProviderRegistrar> entry in RegisteredProviders.EntrySet()) {
-				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = entry.GetValue().EdDSASupport;
+			foreach (Map.Entry<string, ISecurityProviderRegistrar> entry in RegisteredProviders.EntrySet()) {
+				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = entry.GetValue().EdDSASupport;
 				if (support.IsPresent()) {
 					return support;
 				}
 			}
 		}
-		return Optional.Empty<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>>();
+		return Optional.Empty<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>>();
 	}
 
 	/* -------------------------------------------------------------------- */
-	public static global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey> GetEDDSAPublicKeyEntryDecoder() {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+	public static global::SshdSharp.Common.Config.Keys.IPublicKeyEntryDecoder<PublicKey, PrivateKey> GetEDDSAPublicKeyEntryDecoder() {
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new System.NotSupportedException(Eddsa + " provider N/A");
 		}
 		return support.Get().EDDSAPublicKeyEntryDecoder;
 	}
 
-	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetOpenSSHEDDSAPrivateKeyEntryDecoder() {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+	public static global::SshdSharp.Common.Config.Keys.IPrivateKeyEntryDecoder<PublicKey, PrivateKey> GetOpenSSHEDDSAPrivateKeyEntryDecoder() {
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new System.NotSupportedException(Eddsa + " provider N/A");
 		}
 		return support.Get().OpenSSHEDDSAPrivateKeyEntryDecoder;
 	}
 
-	public static Signature GetEDDSASigner() {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+	public static ISignature GetEDDSASigner() {
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (support.IsPresent()) {
 			return support.Get().EDDSASigner;
 		}
@@ -520,12 +520,12 @@ public sealed class SecurityUtils {
 	}
 
 	public static int GetEDDSAKeySize(Key key) {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
-		return support.Map<int?>(new FunctionLambda<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>, int?>((edDSASupport) => edDSASupport.GetEDDSAKeySize(key))).OrElse(-1).Value;
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		return support.Map<int?>(new FunctionLambda<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>, int?>((edDSASupport) => edDSASupport.GetEDDSAKeySize(key))).OrElse(-1).Value;
 	}
 
 	public static System.Type GetEDDSAPublicKeyType() {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			return typeof(PublicKey);
 		}
@@ -533,7 +533,7 @@ public sealed class SecurityUtils {
 	}
 
 	public static System.Type GetEDDSAPrivateKeyType() {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			return typeof(PrivateKey);
 		}
@@ -541,17 +541,17 @@ public sealed class SecurityUtils {
 	}
 
 	public static bool CompareEDDSAPPublicKeys(PublicKey k1, PublicKey k2) {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
-		return support.Map<bool?>(new FunctionLambda<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>, bool?>((edDSASupport) => edDSASupport.CompareEDDSAPPublicKeys(k1, k2))).OrElse(false).Value;
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		return support.Map<bool?>(new FunctionLambda<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>, bool?>((edDSASupport) => edDSASupport.CompareEDDSAPPublicKeys(k1, k2))).OrElse(false).Value;
 	}
 
 	public static bool CompareEDDSAPrivateKeys(PrivateKey k1, PrivateKey k2) {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
-		return support.Map<bool?>(new FunctionLambda<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>, bool?>((edDSASupport) => edDSASupport.CompareEDDSAPrivateKeys(k1, k2))).OrElse(false).Value;
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		return support.Map<bool?>(new FunctionLambda<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>, bool?>((edDSASupport) => edDSASupport.CompareEDDSAPrivateKeys(k1, k2))).OrElse(false).Value;
 	}
 
 	public static PublicKey RecoverEDDSAPublicKey(PrivateKey key) {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
@@ -559,10 +559,10 @@ public sealed class SecurityUtils {
 	}
 
 	public static PublicKey GenerateEDDSAPublicKey(string keyType, byte[] seed) {
-		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
+		if (!IKeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
@@ -570,10 +570,10 @@ public sealed class SecurityUtils {
 	}
 
 	public static PrivateKey GenerateEDDSAPrivateKey(string keyType, byte[] seed) {
-		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
+		if (!IKeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
@@ -581,7 +581,7 @@ public sealed class SecurityUtils {
 	}
 
 	public static B PutRawEDDSAPublicKey<B>(B buffer, PublicKey key) where B : Buffer {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new System.NotSupportedException(Eddsa + " provider not supported");
 		}
@@ -593,7 +593,7 @@ public sealed class SecurityUtils {
 	}
 
 	public static B PutEDDSAKeyPair<B>(B buffer, PublicKey pubKey, PrivateKey prvKey) where B : Buffer {
-		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
+		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.IEdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
 			throw new System.NotSupportedException(Eddsa + " provider not supported");
 		}
@@ -601,7 +601,7 @@ public sealed class SecurityUtils {
 	}
 
 	public static KeyPair ExtractEDDSAKeyPair(Buffer buffer, string keyType) {
-		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
+		if (!IKeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
 		if (!IsEDDSACurveSupported()) {
@@ -611,14 +611,14 @@ public sealed class SecurityUtils {
 	}
 
 	/// <summary>//////////////////////////////////////////////////////////////////////</summary>
-	public static KeyPairResourceParser GetKeyPairResourceParser() {
-		KeyPairResourceParser parser;
+	public static IKeyPairResourceParser GetKeyPairResourceParser() {
+		IKeyPairResourceParser parser;
 		lock (KeypairsParserHodler) {
 			parser = KeypairsParserHodler.Get();
 			if (parser != null) {
 				return parser;
 			}
-			parser = KeyPairResourceParser.Aggregate(PEMResourceParserUtils.Proxy, OpenSSHKeyPairResourceParser.Instance);
+			parser = IKeyPairResourceParser.Aggregate(PEMResourceParserUtils.Proxy, OpenSSHKeyPairResourceParser.Instance);
 			KeypairsParserHodler.Set(parser);
 		}
 		return parser;
@@ -628,7 +628,7 @@ public sealed class SecurityUtils {
 	/// The system-wide <c>KeyPairResourceParser</c> to use. If set to <c>null</c>, then the default
 	///               parser will be re-constructed on next call to <see cref="SecurityUtils.GetKeyPairResourceParser"/>
 	/// </param>
-	public static void SetKeyPairResourceParser(KeyPairResourceParser parser) {
+	public static void SetKeyPairResourceParser(IKeyPairResourceParser parser) {
 		lock (KeypairsParserHodler) {
 			KeypairsParserHodler.Set(parser);
 		}
@@ -663,8 +663,8 @@ public sealed class SecurityUtils {
 		return Mac.GetInstance(algorithm);
 	}
 
-	public static global::Sharpen.Signature GetSignature(string algorithm) {
-		return global::Sharpen.Signature.GetInstance(algorithm);
+	public static Signature GetSignature(string algorithm) {
+		return Signature.GetInstance(algorithm);
 	}
 
 	public static CertificateFactory GetCertificateFactory(string algorithm) {

@@ -20,7 +20,7 @@ namespace SshdSharp.Client.Auth.Keyboard;
 
 using Sharpen;
 using AbstractUserAuthFactory = SshdSharp.Client.Auth.AbstractUserAuthFactory;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
+using IClientSession = SshdSharp.Client.Session.IClientSession;
 
 public class UserAuthKeyboardInteractiveFactory : AbstractUserAuthFactory {
 	public const string NAME = "keyboard-interactive";
@@ -30,7 +30,7 @@ public class UserAuthKeyboardInteractiveFactory : AbstractUserAuthFactory {
 	public UserAuthKeyboardInteractiveFactory() : base(NAME) {
 	}
 
-	public override UserAuthKeyboardInteractive CreateUserAuth(ClientSession session) {
+	public override UserAuthKeyboardInteractive CreateUserAuth(IClientSession session) {
 		return new UserAuthKeyboardInteractive();
 	}
 }

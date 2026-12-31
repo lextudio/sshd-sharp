@@ -19,20 +19,20 @@
 namespace SshdSharp.Common.Kex;
 
 using Sharpen;
-using NamedResource = SshdSharp.Common.NamedResource;
-using OptionalFeature = SshdSharp.Common.OptionalFeature;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IOptionalFeature = SshdSharp.Common.IOptionalFeature;
 
 /// <summary>All built in key encapsulation methods (KEM).</summary>
-public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedResource, OptionalFeature {
+public abstract class BuiltinKEM : Sharpen.Enum, IKeyEncapsulationMethod, INamedResource, IOptionalFeature {
 	internal sealed class BuiltinKEM_1 : BuiltinKEM {
 		internal BuiltinKEM_1(string base0_) : base(base0_) {
 		}
 
-		public override KeyEncapsulationMethod.Client GetClient() {
+		public override IKeyEncapsulationMethod.IClient GetClient() {
 			return MLKEM.GetClient(MLKEM.Parameters.mlkem768);
 		}
 
-		public override KeyEncapsulationMethod.Server GetServer() {
+		public override IKeyEncapsulationMethod.IServer GetServer() {
 			return MLKEM.GetServer(MLKEM.Parameters.mlkem768);
 		}
 
@@ -45,11 +45,11 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 		internal BuiltinKEM_2(string base0_) : base(base0_) {
 		}
 
-		public override KeyEncapsulationMethod.Client GetClient() {
+		public override IKeyEncapsulationMethod.IClient GetClient() {
 			return MLKEM.GetClient(MLKEM.Parameters.mlkem1024);
 		}
 
-		public override KeyEncapsulationMethod.Server GetServer() {
+		public override IKeyEncapsulationMethod.IServer GetServer() {
 			return MLKEM.GetServer(MLKEM.Parameters.mlkem1024);
 		}
 
@@ -62,11 +62,11 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 		internal BuiltinKEM_3(string base0_) : base(base0_) {
 		}
 
-		public override KeyEncapsulationMethod.Client GetClient() {
+		public override IKeyEncapsulationMethod.IClient GetClient() {
 			return new SNTRUP761.Client();
 		}
 
-		public override KeyEncapsulationMethod.Server GetServer() {
+		public override IKeyEncapsulationMethod.IServer GetServer() {
 			return new SNTRUP761.Server();
 		}
 
@@ -93,9 +93,9 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 
 	public virtual string Name => name;
 
-	public abstract KeyEncapsulationMethod.Client GetClient();
+	public abstract IKeyEncapsulationMethod.IClient GetClient();
 
-	public abstract KeyEncapsulationMethod.Server GetServer();
+	public abstract IKeyEncapsulationMethod.IServer GetServer();
 
 	public abstract bool IsSupported { get; }
 }

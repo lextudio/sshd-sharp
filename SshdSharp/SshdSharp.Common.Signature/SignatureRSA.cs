@@ -19,14 +19,14 @@
 namespace SshdSharp.Common.Signature;
 
 using Sharpen;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
+using IKeyPairProvider = SshdSharp.Common.Keyprovider.IKeyPairProvider;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>RSA <c>Signature</c></summary>
 public abstract class SignatureRSA : AbstractSignature {
-	[Sharpen.JavaName("SUPPORTED_KEY_TYPES")] public static readonly NavigableSet<string> SupportedKeyTypes = Collections.UnmodifiableNavigableSet<string>(Stream.Of<string>(KeyPairProvider.SshRsa, KeyUtils.RsaSha256KeyTypeAlias, KeyUtils.RsaSha512KeyTypeAlias).Collect<TreeSet<string>, object>(Collectors.ToCollection<string, TreeSet<string>>(new SupplierLambda<TreeSet<string>>(() => new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER)))));
+	[Sharpen.JavaName("SUPPORTED_KEY_TYPES")] public static readonly NavigableSet<string> SupportedKeyTypes = Collections.UnmodifiableNavigableSet<string>(Stream.Of<string>(IKeyPairProvider.SshRsa, KeyUtils.RsaSha256KeyTypeAlias, KeyUtils.RsaSha512KeyTypeAlias).Collect<TreeSet<string>, object>(Collectors.ToCollection<string, TreeSet<string>>(new SupplierLambda<TreeSet<string>>(() => new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER)))));
 
 	private int verifierSignatureSize = -1;
 
@@ -43,7 +43,7 @@ public abstract class SignatureRSA : AbstractSignature {
 	/// </value>
 	protected internal virtual int VerifierSignatureSize => verifierSignatureSize;
 
-	public override void InitVerifier(SessionContext session, PublicKey key) {
+	public override void InitVerifier(ISessionContext session, PublicKey key) {
 		base.InitVerifier(session, key);
 		RSAKey rsaKey = ValidateUtils.CheckInstanceOf<RSAKey>(key, typeof(RSAKey), "Not an RSA key");
 		verifierSignatureSize = GetVerifierSignatureSize(rsaKey);
@@ -54,7 +54,7 @@ public abstract class SignatureRSA : AbstractSignature {
 		return (modulus.BitLength() + Byte.SIZE - 1) / Byte.SIZE;
 	}
 
-	public override bool Verify(SessionContext session, byte[] sig) {
+	public override bool Verify(ISessionContext session, byte[] sig) {
 		byte[] data = sig;
 		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, SupportedKeyTypes);
 		if (encoding != null) {

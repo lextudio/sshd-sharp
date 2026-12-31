@@ -25,19 +25,20 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using DHFactory = SshdSharp.Common.Kex.DHFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IDHFactory = SshdSharp.Common.Kex.IDHFactory;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFactory = SshdSharp.Common.Kex.IKeyExchangeFactory;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISignature = SshdSharp.Common.Signature.ISignature;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class DHGEXClient : AbstractDHClientKeyExchange {
-	protected internal readonly DHFactory factory;
+	protected internal readonly IDHFactory factory;
 
 	protected internal byte expected;
 
@@ -55,8 +56,8 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 
 	private BigInteger pValue;
 
-	protected internal DHGEXClient(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
-		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
+	protected internal DHGEXClient(IDHFactory factory, ISession session) : base(session) {
+		this.factory = Objects.RequireNonNull<IDHFactory>(factory, "No factory");
 		// SSHD-941 give the user a chance to intervene in the choice
 		min = CoreModuleProperties.PropDhgexClientMinKey.Get(session).OrElse(SecurityUtils.GetMinDHGroupExchangeKeySize()).Value;
 		max = CoreModuleProperties.PropDhgexClientMaxKey.Get(session).OrElse(SecurityUtils.GetMaxDHGroupExchangeKeySize()).Value;
@@ -95,31 +96,31 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 		ValidateFValue(PValue);
 	}
 
-	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
-		internal KeyExchangeFactory_1(DHFactory val_delegate) {
+	internal sealed class KeyExchangeFactory_1 : IKeyExchangeFactory {
+		internal KeyExchangeFactory_1(IDHFactory val_delegate) {
 			this.val_delegate = val_delegate;
 		}
 
 		public string Name => val_delegate.Name;
 
-		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
+		public IKeyExchange CreateKeyExchange(ISession session) {
 			return new DHGEXClient(val_delegate, session);
 		}
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
+			return (typeof(global::SshdSharp.Common.INamedFactory<object>)).GetSimpleName() + "<" + (typeof(IKeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
-		internal readonly DHFactory val_delegate;
+		internal readonly IDHFactory val_delegate;
 	}
 
-	public static KeyExchangeFactory NewFactory(DHFactory @delegate) {
+	public static IKeyExchangeFactory NewFactory(IDHFactory @delegate) {
 		return new KeyExchangeFactory_1(@delegate);
 	}
 
 	public override void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
 		base.Init(v_s, v_c, i_s, i_c);
-		global::SshdSharp.Common.Session.Session s = Session;
+		ISession s = Session;
 		if (log.IsDebugEnabled()) {
 			log.Debug("init({})[{}] Send SSH_MSG_KEX_DH_GEX_REQUEST - min={}, prf={}, max={}", this, s, min, prf, max);
 		}
@@ -138,10 +139,10 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 		AbstractClientSession session = ClientSession;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
-			log.Debug("next({})[{}] process command={} (expected={})", this, session, KeyExchange.GetGroupKexOpcodeName(cmd), KeyExchange.GetGroupKexOpcodeName((sbyte)expected));
+			log.Debug("next({})[{}] process command={} (expected={})", this, session, IKeyExchange.GetGroupKexOpcodeName(cmd), IKeyExchange.GetGroupKexOpcodeName((sbyte)expected));
 		}
 		if (cmd != (sbyte)expected) {
-			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet " + KeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + KeyExchange.GetGroupKexOpcodeName(cmd));
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet " + IKeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + IKeyExchange.GetGroupKexOpcodeName(cmd));
 		}
 		if (cmd == (sbyte)SshConstants.SshMsgKexDhGexGroup) {
 			P = buffer.GetMPIntAsBytes();
@@ -191,8 +192,8 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			buffer.PutMPInt(f);
 			buffer.PutBytes(k);
 			hash.Update(buffer.Array(), 0, buffer.Available());
-			h = hash.DoDigest();
-			Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, keyAlg), "No verifier located for algorithm=%s", keyAlg);
+			h = hash.Digest();
+			ISignature verif = ValidateUtils.CheckNotNull<ISignature>(global::SshdSharp.Common.INamedFactory.Create<ISignature>(session.SignatureFactories, keyAlg), "No verifier located for algorithm=%s", keyAlg);
 			verif.InitVerifier(session, serverKey);
 			verif.Update(session, h);
 			if (!verif.Verify(session, sig)) {
@@ -201,7 +202,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			session.SetServerKey(serverKey);
 			return true;
 		}
-		throw new System.InvalidOperationException("Unknown command value: " + KeyExchange.GetGroupKexOpcodeName(cmd));
+		throw new System.InvalidOperationException("Unknown command value: " + IKeyExchange.GetGroupKexOpcodeName(cmd));
 	}
 
 	protected internal virtual AbstractDH GetDH(BigInteger p, BigInteger g) {

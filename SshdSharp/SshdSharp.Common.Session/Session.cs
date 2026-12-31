@@ -19,21 +19,23 @@
 namespace SshdSharp.Common.Session;
 
 using Sharpen;
-using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ChannelListenerManager = SshdSharp.Common.Channel.ChannelListenerManager;
-using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
-using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
-using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 using GlobalRequestFuture = SshdSharp.Common.Future.GlobalRequestFuture;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using KexFactoryManager = SshdSharp.Common.Kex.KexFactoryManager;
-using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
-using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
-using MutableUserHolder = SshdSharp.Common.Auth.MutableUserHolder;
-using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardingEventListenerManager;
-using PortForwardingInformationProvider = SshdSharp.Common.Forward.PortForwardingInformationProvider;
-using Service = SshdSharp.Common.Service;
+using IAttributeRepository = SshdSharp.Common.IAttributeRepository;
+using IChannelListenerManager = SshdSharp.Common.Channel.IChannelListenerManager;
+using IChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.IChannelStreamWriterResolverManager;
+using IConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.IConnectionEndpointsIndicator;
+using IFactoryManager = SshdSharp.Common.IFactoryManager;
+using IFactoryManagerHolder = SshdSharp.Common.IFactoryManagerHolder;
+using IIoSession = SshdSharp.Common.Io.IIoSession;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using IKexFactoryManager = SshdSharp.Common.Kex.IKexFactoryManager;
+using IKeyExchange = SshdSharp.Common.Kex.IKeyExchange;
+using IKeyExchangeFuture = SshdSharp.Common.Future.IKeyExchangeFuture;
+using IMutableUserHolder = SshdSharp.Common.Auth.IMutableUserHolder;
+using IPortForwardingEventListenerManager = SshdSharp.Common.Forward.IPortForwardingEventListenerManager;
+using IPortForwardingInformationProvider = SshdSharp.Common.Forward.IPortForwardingInformationProvider;
+using IService = SshdSharp.Common.IService;
 using SshException = SshdSharp.Common.SshException;
 using TimeoutIndicator = SshdSharp.Common.Session.Helpers.TimeoutIndicator;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -42,13 +44,14 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// Represents an SSH session. Note: the associated username for the session may be <c>null</c>/empty if the
 /// session is not yet authenticated
 /// </summary>
-public interface Session : SessionContext, MutableUserHolder, KexFactoryManager, SessionListenerManager, ReservedSessionMessagesManager, SessionDisconnectHandlerManager, ChannelListenerManager, ChannelStreamWriterResolverManager, PortForwardingEventListenerManager, UnknownChannelReferenceHandlerManager, FactoryManagerHolder, PortForwardingInformationProvider {
+[Sharpen.JavaName("Session")]
+public interface ISession : ISessionContext, IMutableUserHolder, IKexFactoryManager, ISessionListenerManager, IReservedSessionMessagesManager, ISessionDisconnectHandlerManager, IChannelListenerManager, IChannelStreamWriterResolverManager, IPortForwardingEventListenerManager, IUnknownChannelReferenceHandlerManager, IFactoryManagerHolder, IPortForwardingInformationProvider {
 	/// <summary>
 	/// Create a new buffer for the specified SSH packet and reserve the needed space (5 bytes) for the packet header.
 	/// </summary>
 	/// <param name="cmd">the SSH command</param>
 	/// <returns>a new buffer (of unknown size) ready for write</returns>
-	/// <seealso cref="Session.CreateBuffer"/>
+	/// <seealso cref="ISession.CreateBuffer"/>
 	Buffer CreateBuffer(byte cmd) {
 		return CreateBuffer(cmd, 0);
 	}
@@ -59,7 +62,7 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// <param name="cmd">The SSH command to initialize the buffer with</param>
 	/// <param name="estimatedSize">Estimated number of bytes the buffer will hold, 0 if unknown.</param>
 	/// <returns>a new buffer ready for write</returns>
-	/// <seealso cref="Session.PrepareBuffer"/>
+	/// <seealso cref="ISession.PrepareBuffer"/>
 	Buffer CreateBuffer(byte cmd, int estimatedSize);
 
 	/// <summary>
@@ -79,13 +82,13 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// <param name="lang">The language - <c>null</c>/empty if some pre-agreed default is used</param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	IoWriteFuture SendDebugMessage(bool display, object msg, string lang);
+	IIoWriteFuture SendDebugMessage(bool display, object msg, string lang);
 
 	/// <summary>Sends an <c>SSH_MSG_IGNORE</c> to the peer session</summary>
 	/// <param name="data">The message data</param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	IoWriteFuture SendIgnoreMessage(params byte[] data);
+	IIoWriteFuture SendIgnoreMessage(params byte[] data);
 
 	/// <summary>
 	/// Encode and send the given buffer. The buffer has to have 5 bytes free at the beginning to allow the encoding to
@@ -94,11 +97,11 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// <param name="buffer">the buffer to encode and send</param>
 	/// <returns>An <c>IoWriteFuture</c> that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding sending the packet</exception>
-	IoWriteFuture WritePacket(Buffer buffer);
+	IIoWriteFuture WritePacket(Buffer buffer);
 
 	/// <summary>
 	/// Encode and send the given buffer with the specified timeout. If the buffer could not be written before the
-	/// timeout elapses, the returned <see cref="IoWriteFuture"/> will be set with a
+	/// timeout elapses, the returned <see cref="IIoWriteFuture"/> will be set with a
 	/// <c>java.util.concurrent.TimeoutException</c> exception to indicate a timeout.
 	/// </summary>
 	/// <param name="buffer">the buffer to encode and spend</param>
@@ -108,28 +111,28 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// </param>
 	/// <returns>a future that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	/// <seealso cref="Session.WritePacket"/>
-	IoWriteFuture WritePacket(Buffer buffer, Duration timeout) {
+	/// <seealso cref="ISession.WritePacket"/>
+	IIoWriteFuture WritePacket(Buffer buffer, Duration timeout) {
 		Objects.RequireNonNull<Duration>(timeout, "No timeout was specified");
 		return WritePacket(buffer, timeout.ToMillis());
 	}
 
 	/// <summary>
 	/// Encode and send the given buffer with the specified timeout. If the buffer could not be written before the
-	/// timeout elapses, the returned <see cref="IoWriteFuture"/> will be set with a
+	/// timeout elapses, the returned <see cref="IIoWriteFuture"/> will be set with a
 	/// <c>java.util.concurrent.TimeoutException</c> exception to indicate a timeout.
 	/// </summary>
 	/// <param name="buffer">the buffer to encode and spend</param>
 	/// <param name="maxWaitMillis">the timeout in milliseconds</param>
 	/// <returns>a future that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	IoWriteFuture WritePacket(Buffer buffer, long maxWaitMillis) {
+	IIoWriteFuture WritePacket(Buffer buffer, long maxWaitMillis) {
 		return WritePacket(buffer, maxWaitMillis, TimeUnit.MILLISECONDS);
 	}
 
 	/// <summary>
 	/// Encode and send the given buffer with the specified timeout. If the buffer could not be written before the
-	/// timeout elapses, the returned <see cref="IoWriteFuture"/> will be set with a
+	/// timeout elapses, the returned <see cref="IIoWriteFuture"/> will be set with a
 	/// <c>java.util.concurrent.TimeoutException</c> exception to indicate a timeout.
 	/// </summary>
 	/// <param name="buffer">the buffer to encode and spend</param>
@@ -137,7 +140,7 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// <param name="unit">the time unit of the timeout parameter</param>
 	/// <returns>a future that can be used to check when the packet has actually been sent</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred when encoding or sending the packet</exception>
-	IoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit);
+	IIoWriteFuture WritePacket(Buffer buffer, long timeout, TimeUnit unit);
 
 	/// <summary>
 	/// Send a global request and wait for the response, if the request is sent with <c>want-reply = true</c>.
@@ -190,14 +193,14 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 
 	/// <summary>
 	/// Send a global request and handle the reply asynchronously. If <c>want-reply = true</c>, pass the received
-	/// <see cref="Buffer"/> to the given <see cref="GlobalRequestFuture.ReplyHandler"/>, which may execute in a different thread.
+	/// <see cref="Buffer"/> to the given <see cref="GlobalRequestFuture.IReplyHandler"/>, which may execute in a different thread.
 	/// </summary>
 	/// <param name="buffer">
 	/// the <see cref="Buffer"/> containing the global request, with the <c>want-reply</c> flag set as
 	///                      appropriate
 	/// </param>
 	/// <param name="request">the request name</param>
-	/// <param name="replyHandler"><see cref="GlobalRequestFuture.ReplyHandler"/> for handling the reply; may be <c>null</c></param>
+	/// <param name="replyHandler"><see cref="GlobalRequestFuture.IReplyHandler"/> for handling the reply; may be <c>null</c></param>
 	/// <returns>Created <see cref="GlobalRequestFuture"/></returns>
 	/// <exception cref="System.IO.IOException">if an error occurred while encoding or sending the packet</exception>
 	/// <remarks>
@@ -213,7 +216,7 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// if the request could not be sent. If a reply handler is given, it is invoked with that empty buffer. The handler
 	/// is not invoked if sending the request failed.
 	/// </remarks>
-	GlobalRequestFuture Request(Buffer buffer, string request, GlobalRequestFuture.ReplyHandler replyHandler);
+	GlobalRequestFuture Request(Buffer buffer, string request, GlobalRequestFuture.IReplyHandler replyHandler);
 
 	/// <summary>
 	/// Handle any exceptions that occurred on this session. The session will be closed and a disconnect packet will be
@@ -223,34 +226,34 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	void ExceptionCaught(System.Exception t);
 
 	/// <summary>Initiate a new key exchange.</summary>
-	/// <returns>A <see cref="KeyExchangeFuture"/> for awaiting the completion of the exchange</returns>
+	/// <returns>A <see cref="IKeyExchangeFuture"/> for awaiting the completion of the exchange</returns>
 	/// <exception cref="System.IO.IOException">If failed to request keys re-negotiation</exception>
-	KeyExchangeFuture ReExchangeKeys();
+	IKeyExchangeFuture ReExchangeKeys();
 
 	/// <summary>
 	/// Get the service of the specified type. If the service is not of the specified class, an IllegalStateException
 	/// will be thrown.
 	/// </summary>
-	/// <typeparam name="T">The generic <see cref="Service"/> type</typeparam>
+	/// <typeparam name="T">The generic <see cref="IService"/> type</typeparam>
 	/// <param name="clazz">The service class</param>
 	/// <returns>The service instance</returns>
 	/// <exception cref="System.InvalidOperationException">If failed to find a matching service</exception>
-	T GetService<T>(System.Type clazz) where T : Service;
+	T GetService<T>(System.Type clazz) where T : IService;
 
-	/// <summary>The <see cref="global::SshdSharp.Common.Io.IoSession"/> associated to this session</summary>
-	/// <value>The <see cref="global::SshdSharp.Common.Io.IoSession"/> associated to this session</value>
-	global::SshdSharp.Common.Io.IoSession IoSession { get; }
+	/// <summary>The <see cref="IIoSession"/> associated to this session</summary>
+	/// <value>The <see cref="IIoSession"/> associated to this session</value>
+	IIoSession IoSession { get; }
 
 	SocketAddress LocalAddress {
 		get {
-			global::SshdSharp.Common.Io.IoSession s = IoSession;
+			IIoSession s = IoSession;
 			return (s == null) ? null : s.LocalAddress;
 		}
 	}
 
 	SocketAddress RemoteAddress {
 		get {
-			global::SshdSharp.Common.Io.IoSession s = IoSession;
+			IIoSession s = IoSession;
 			return (s == null) ? null : s.RemoteAddress;
 		}
 	}
@@ -269,7 +272,7 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 
 	/// <summary>Re-start idle timeout timer</summary>
 	/// <returns>The timestamp value (milliseconds since EPOCH) when timer was started</returns>
-	/// <seealso cref="Session.IdleTimeoutStart"/>
+	/// <seealso cref="ISession.IdleTimeoutStart"/>
 	Instant ResetIdleTimeout();
 
 	/// <summary>Timeout value in milliseconds for authentication stage</summary>
@@ -282,18 +285,18 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 
 	/// <summary>Re-start the authentication timeout timer</summary>
 	/// <returns>The timestamp value (milliseconds since EPOCH) when timer was started</returns>
-	/// <seealso cref="Session.AuthTimeoutStart"/>
+	/// <seealso cref="ISession.AuthTimeoutStart"/>
 	Instant ResetAuthTimeout();
 
 	void SetAuthenticated();
 
 	/// <summary>
-	/// The current <see cref="KeyExchange"/> in progress - <c>null</c> if KEX not started or successfully completed
+	/// The current <see cref="IKeyExchange"/> in progress - <c>null</c> if KEX not started or successfully completed
 	/// </summary>
 	/// <value>
-	/// The current <see cref="KeyExchange"/> in progress - <c>null</c> if KEX not started or successfully completed
+	/// The current <see cref="IKeyExchange"/> in progress - <c>null</c> if KEX not started or successfully completed
 	/// </value>
-	KeyExchange Kex { get; }
+	IKeyExchange Kex { get; }
 
 	/// <summary>
 	/// Send a disconnect packet with the given reason and message. Once the packet has been sent, the session will be
@@ -309,31 +312,31 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/// <exception cref="System.Exception">If failed to start it</exception>
 	void StartService(string name, Buffer buffer);
 
-	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
-		return Session.ResolveAttribute<T>(this, key);
+	T ResolveAttribute<T>(IAttributeRepository.AttributeKey<T> key) {
+		return ISession.ResolveAttribute<T>(this, key);
 	}
 
 	/// <summary>Attempts to use the session's attribute, if not found then tries the factory manager</summary>
 	/// <typeparam name="T">The generic attribute type</typeparam>
-	/// <param name="session">The <see cref="Session"/> - ignored if <c>null</c></param>
+	/// <param name="session">The <see cref="ISession"/> - ignored if <c>null</c></param>
 	/// <param name="key">The attribute key - never <c>null</c></param>
 	/// <returns>Associated value - <c>null</c> if not found</returns>
-	/// <seealso cref="FactoryManagerHolder.FactoryManager"/>
-	/// <seealso cref="global::SshdSharp.Common.FactoryManager.ResolveAttribute"/>
-	public static T ResolveAttribute<T>(Session session, AttributeRepository.AttributeKey<T> key) {
-		Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key");
+	/// <seealso cref="IFactoryManagerHolder.FactoryManager"/>
+	/// <seealso cref="IFactoryManager.ResolveAttribute"/>
+	public static T ResolveAttribute<T>(ISession session, IAttributeRepository.AttributeKey<T> key) {
+		Objects.RequireNonNull<IAttributeRepository.AttributeKey<T>>(key, "No key");
 		if (session == null) {
 			return default;
 		}
 		T value = session.GetAttribute<T>(key);
-		return (value != null) ? value : global::SshdSharp.Common.FactoryManager.ResolveAttribute<T>(session.FactoryManager, key);
+		return (value != null) ? value : IFactoryManager.ResolveAttribute<T>(session.FactoryManager, key);
 	}
 
-	SocketAddress ConnectionEndpointsIndicator.LocalAddress => LocalAddress;
+	SocketAddress IConnectionEndpointsIndicator.LocalAddress => LocalAddress;
 
-	SocketAddress ConnectionEndpointsIndicator.RemoteAddress => RemoteAddress;
+	SocketAddress IConnectionEndpointsIndicator.RemoteAddress => RemoteAddress;
 
-	T AttributeRepository.ResolveAttribute<T>(AttributeRepository.AttributeKey<T> a0) {
+	T IAttributeRepository.ResolveAttribute<T>(IAttributeRepository.AttributeKey<T> a0) {
 		return ResolveAttribute(a0);
 	}
 }

@@ -21,7 +21,7 @@ namespace SshdSharp.Common.Config.Keys;
 using Sharpen;
 
 /// <summary>A representation of an unsupported SSH public key -- just a key type and the raw key data.</summary>
-public class UnsupportedSshPublicKey : SshPublicKey {
+public class UnsupportedSshPublicKey : ISshPublicKey {
 	private readonly string keyType;
 
 	private readonly byte[] keyData;

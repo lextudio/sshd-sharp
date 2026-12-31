@@ -23,7 +23,8 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Wrapper for a cryptographic cipher, used either for encryption or decryption.</summary>
-public interface Cipher : CipherInformation {
+[Sharpen.JavaName("Cipher")]
+public interface ICipher : ICipherInformation {
 	public class Mode : Sharpen.Enum {
 		public static readonly Mode Encrypt = (Mode)new Mode().Init("Encrypt", 0);
 
@@ -47,12 +48,12 @@ public interface Cipher : CipherInformation {
 	/// <param name="key">Key bytes</param>
 	/// <param name="iv">Initialization vector bytes</param>
 	/// <exception cref="System.Exception">If failed to initialize</exception>
-	void Init(Cipher.Mode mode, byte[] key, byte[] iv);
+	void Init(ICipher.Mode mode, byte[] key, byte[] iv);
 
 	/// <summary>Performs in-place encryption or decryption on the given data.</summary>
 	/// <param name="input">The input/output bytes</param>
 	/// <exception cref="System.Exception">If failed to execute</exception>
-	/// <seealso cref="Cipher.Update"/>
+	/// <seealso cref="ICipher.Update"/>
 	/// <remarks>Note:<c>input.length</c> must be a multiple of the cipher's block size.</remarks>
 	void Update(byte[] input) {
 		Update(input, 0, NumberUtils.Length(input));

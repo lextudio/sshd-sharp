@@ -20,39 +20,40 @@ namespace SshdSharp.Server.Auth.Password;
 
 using Sharpen;
 using AsyncAuthException = SshdSharp.Server.Auth.AsyncAuthException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 
 /// <summary>Used to authenticate users based on a password.</summary>
-public interface PasswordAuthenticator {
+[Sharpen.JavaName("PasswordAuthenticator")]
+public interface IPasswordAuthenticator {
 	/// <summary>Check the validity of a password.</summary>
 	/// <param name="username">The username credential</param>
 	/// <param name="password">The provided password</param>
-	/// <param name="session">The <see cref="ServerSession"/> attempting the authentication</param>
+	/// <param name="session">The <see cref="IServerSession"/> attempting the authentication</param>
 	/// <returns><c>true</c> indicating if authentication succeeded</returns>
 	/// <exception cref="PasswordChangeRequiredException">
 	/// If the password is expired or not strong enough to suit the server's
 	///                                         policy
 	/// </exception>
 	/// <exception cref="AsyncAuthException">If the authentication is performed asynchronously</exception>
-	bool Authenticate(string username, string password, ServerSession session);
+	bool Authenticate(string username, string password, IServerSession session);
 
 	/// <summary>
 	/// Invoked when the client sends a <c>SSH_MSG_USERAUTH_REQUEST</c> indicating a password change. This can happen if
 	/// the <c>authenticate</c> method threw <see cref="PasswordChangeRequiredException"/> thus telling the client that it
 	/// needs to provide a new password. Throws <see cref="System.NotSupportedException"/> by default.
 	/// </summary>
-	/// <param name="session">The <see cref="ServerSession"/> attempting the authentication</param>
+	/// <param name="session">The <see cref="IServerSession"/> attempting the authentication</param>
 	/// <param name="username">The username credential</param>
 	/// <param name="oldPassword">The old password</param>
 	/// <param name="newPassword">The new password</param>
 	/// <returns><c>true</c> if password change accepted</returns>
-	bool HandleClientPasswordChangeRequest(ServerSession session, string username, string oldPassword, string newPassword) {
+	bool HandleClientPasswordChangeRequest(IServerSession session, string username, string oldPassword, string newPassword) {
 		throw new System.NotSupportedException("Password change not supported");
 	}
 }
 
-public sealed class PasswordAuthenticatorLambda(System.Func<string, string, ServerSession, bool> body) : PasswordAuthenticator {
-	public bool Authenticate(string a0, string a1, ServerSession a2) {
+public sealed class PasswordAuthenticatorLambda(System.Func<string, string, IServerSession, bool> body) : IPasswordAuthenticator {
+	public bool Authenticate(string a0, string a1, IServerSession a2) {
 		return body(a0, a1, a2);
 	}
 }

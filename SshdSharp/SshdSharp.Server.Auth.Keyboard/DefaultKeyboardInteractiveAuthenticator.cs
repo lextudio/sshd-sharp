@@ -22,22 +22,22 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using PasswordAuthenticator = SshdSharp.Server.Auth.Password.PasswordAuthenticator;
+using IPasswordAuthenticator = SshdSharp.Server.Auth.Password.IPasswordAuthenticator;
+using IServerSession = SshdSharp.Server.Session.IServerSession;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using SshException = SshdSharp.Common.SshException;
 
 /// <summary>
-/// Provides a default implementation for <see cref="KeyboardInteractiveAuthenticator"/> where it prompts for the password.
+/// Provides a default implementation for <see cref="IKeyboardInteractiveAuthenticator"/> where it prompts for the password.
 /// </summary>
-public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, KeyboardInteractiveAuthenticator {
+public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, IKeyboardInteractiveAuthenticator {
 	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultKeyboardInteractiveAuthenticator Instance = new DefaultKeyboardInteractiveAuthenticator();
 
 	public DefaultKeyboardInteractiveAuthenticator() {
 	}
 
-	public virtual InteractiveChallenge GenerateChallenge(ServerSession session, string username, string lang, string subMethods) {
-		PasswordAuthenticator auth = session.PasswordAuthenticator;
+	public virtual InteractiveChallenge GenerateChallenge(IServerSession session, string username, string lang, string subMethods) {
+		IPasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("generateChallenge({})[{}] no password authenticator", session, username);
@@ -52,8 +52,8 @@ public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, Keyb
 		return challenge;
 	}
 
-	public virtual bool Authenticate(ServerSession session, string username, List<string> responses) {
-		PasswordAuthenticator auth = session.PasswordAuthenticator;
+	public virtual bool Authenticate(IServerSession session, string username, List<string> responses) {
+		IPasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("authenticate({})[{}] no password authenticator", session, username);
@@ -73,23 +73,23 @@ public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, Keyb
 		}
 	}
 
-	protected internal virtual string GetInteractionName(ServerSession session) {
+	protected internal virtual string GetInteractionName(IServerSession session) {
 		return CoreModuleProperties.KbServerInteractiveName.GetRequired(session);
 	}
 
-	protected internal virtual string GetInteractionInstruction(ServerSession session) {
+	protected internal virtual string GetInteractionInstruction(IServerSession session) {
 		return CoreModuleProperties.KbServerInteractiveInstruction.GetRequired(session);
 	}
 
-	protected internal virtual string GetInteractionLanguage(ServerSession session) {
+	protected internal virtual string GetInteractionLanguage(IServerSession session) {
 		return CoreModuleProperties.KbServerInteractiveLang.GetRequired(session);
 	}
 
-	protected internal virtual string GetInteractionPrompt(ServerSession session) {
+	protected internal virtual string GetInteractionPrompt(IServerSession session) {
 		return CoreModuleProperties.KbServerInteractivePrompt.GetRequired(session);
 	}
 
-	protected internal virtual bool IsInteractionPromptEchoEnabled(ServerSession session) {
+	protected internal virtual bool IsInteractionPromptEchoEnabled(IServerSession session) {
 		return CoreModuleProperties.KbServerInteractiveEchoPrompt.GetRequired(session).Value;
 	}
 }

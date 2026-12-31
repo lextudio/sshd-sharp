@@ -21,15 +21,16 @@ namespace SshdSharp.Common.Keyprovider;
 using Sharpen;
 using ECCurves = SshdSharp.Common.Cipher.ECCurves;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>
 /// Provider for key pairs. This provider is used on the server side to provide the host key, or on the client side to
 /// provide the user key.
 /// </summary>
-public interface KeyPairProvider : KeyIdentityProvider {
+[Sharpen.JavaName("KeyPairProvider")]
+public interface IKeyPairProvider : IKeyIdentityProvider {
 	/// <summary>SSH identifier for RSA keys</summary>
 	[Sharpen.JavaName("SSH_RSA")] public const string SshRsa = "ssh-rsa";
 
@@ -61,19 +62,19 @@ public interface KeyPairProvider : KeyIdentityProvider {
 
 	[Sharpen.JavaName("SSH_ECDSA_SHA2_NISTP521_CERT")] public const string SshEcdsaSha2Nistp521Cert = "ecdsa-sha2-nistp521-cert-v01@openssh.com";
 
-	internal sealed class KeyPairProvider_1 : KeyPairProvider {
+	internal sealed class KeyPairProvider_1 : IKeyPairProvider {
 		internal KeyPairProvider_1() {
 		}
 
-		public KeyPair LoadKey(SessionContext session, string type) {
+		public KeyPair LoadKey(ISessionContext session, string type) {
 			return null;
 		}
 
-		public Iterable<string> GetKeyTypes(SessionContext session) {
+		public Iterable<string> GetKeyTypes(ISessionContext session) {
 			return Collections.EmptySet<string>();
 		}
 
-		public Iterable<KeyPair> LoadKeys(SessionContext session) {
+		public Iterable<KeyPair> LoadKeys(ISessionContext session) {
 			return Collections.EmptyList<KeyPair>();
 		}
 
@@ -82,57 +83,57 @@ public interface KeyPairProvider : KeyIdentityProvider {
 		}
 	}
 
-	/// <summary>A <see cref="KeyPairProvider"/> that has no keys</summary>
-	[Sharpen.JavaName("EMPTY_KEYPAIR_PROVIDER")] public static readonly KeyPairProvider EmptyKeypairProvider = new KeyPairProvider_1();
+	/// <summary>A <see cref="IKeyPairProvider"/> that has no keys</summary>
+	[Sharpen.JavaName("EMPTY_KEYPAIR_PROVIDER")] public static readonly IKeyPairProvider EmptyKeypairProvider = new KeyPairProvider_1();
 
 	/// <summary>
 	/// Load a key of the specified type which can be &quot;ssh-rsa&quot;, &quot;ssh-dss&quot;, or
 	/// &quot;ecdsa-sha2-nistp{256,384,521}&quot;. If there is no key of this type, return <c>null</c>
 	/// </summary>
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="type">the type of key to load</param>
 	/// <returns>a valid key pair or <c>null</c> if this type of key is not available</returns>
 	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	KeyPair LoadKey(SessionContext session, string type) {
+	KeyPair LoadKey(ISessionContext session, string type) {
 		ValidateUtils.CheckNotNullAndNotEmpty(type, "No key type to load");
 		return GenericUtils.Stream<KeyPair>(LoadKeys(session)).Filter(new PredicateLambda<KeyPair>((key) => type.Equals(KeyUtils.GetKeyType(key)))).FindFirst().OrElse(null);
 	}
 
 	/// <param name="session">
-	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
+	/// The <see cref="ISessionContext"/> for invoking this load command - may be <c>null</c>
 	///                                  if not invoked within a session context (e.g., offline tool).
 	/// </param>
 	/// <returns>The available <c>Iterable</c> key types - never <c>null</c></returns>
 	/// <exception cref="System.IO.IOException">If failed to read/parse the keys data</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to generate the keys</remarks>
-	Iterable<string> GetKeyTypes(SessionContext session) {
+	Iterable<string> GetKeyTypes(ISessionContext session) {
 		return GenericUtils.Stream<KeyPair>(LoadKeys(session)).Map<string>(new FunctionLambda<KeyPair, string>((a0_) => KeyUtils.GetKeyType(a0_))).Filter(new PredicateLambda<string>((a0_) => GenericUtils.IsNotEmpty(Strings.Chars(a0_)))).Collect<Set<string>, object>(Collectors.ToSet<string>());
 	}
 
-	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="KeyPairProvider"/></summary>
+	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="IKeyPairProvider"/></summary>
 	/// <param name="pairs">
-	/// The available pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyPairProvider.EmptyKeypairProvider"/>)
+	/// The available pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="IKeyPairProvider.EmptyKeypairProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
-	/// <seealso cref="KeyPairProvider.Wrap"/>
-	public static KeyPairProvider Wrap(params KeyPair[] pairs) {
-		return GenericUtils.IsEmpty<KeyPair>(pairs) ? KeyPairProvider.EmptyKeypairProvider : KeyPairProvider.Wrap(Arrays.AsList<KeyPair>(pairs));
+	/// <seealso cref="IKeyPairProvider.Wrap"/>
+	public static IKeyPairProvider Wrap(params KeyPair[] pairs) {
+		return GenericUtils.IsEmpty<KeyPair>(pairs) ? IKeyPairProvider.EmptyKeypairProvider : IKeyPairProvider.Wrap(Arrays.AsList<KeyPair>(pairs));
 	}
 
-	internal sealed class KeyPairProvider_2 : KeyPairProvider {
+	internal sealed class KeyPairProvider_2 : IKeyPairProvider {
 		internal KeyPairProvider_2(Iterable<KeyPair> val_pairs) {
 			this.val_pairs = val_pairs;
 		}
 
-		public Iterable<KeyPair> LoadKeys(SessionContext session) {
+		public Iterable<KeyPair> LoadKeys(ISessionContext session) {
 			return val_pairs;
 		}
 
-		public KeyPair LoadKey(SessionContext session, string type) {
+		public KeyPair LoadKey(ISessionContext session, string type) {
 			foreach (KeyPair kp in val_pairs) {
 				string t = KeyUtils.GetKeyType(kp);
 				if (Objects.Equals(type, t)) {
@@ -142,7 +143,7 @@ public interface KeyPairProvider : KeyIdentityProvider {
 			return null;
 		}
 
-		public Iterable<string> GetKeyTypes(SessionContext session) {
+		public Iterable<string> GetKeyTypes(ISessionContext session) {
 			// use a LinkedHashSet so as to preserve the order but avoid duplicates
 			Collection<string> types = new LinkedHashSet<string>();
 			foreach (KeyPair kp in val_pairs) {
@@ -162,19 +163,19 @@ public interface KeyPairProvider : KeyIdentityProvider {
 		internal readonly Iterable<KeyPair> val_pairs;
 	}
 
-	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="KeyPairProvider"/></summary>
+	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="IKeyPairProvider"/></summary>
 	/// <param name="pairs">
 	/// The available pairs <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
-	///               <see cref="KeyPairProvider.EmptyKeypairProvider"/>)
+	///               <see cref="IKeyPairProvider.EmptyKeypairProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
-	public static KeyPairProvider Wrap(Iterable<KeyPair> pairs) {
-		return (pairs == null) ? KeyPairProvider.EmptyKeypairProvider : new KeyPairProvider_2(pairs);
+	public static IKeyPairProvider Wrap(Iterable<KeyPair> pairs) {
+		return (pairs == null) ? IKeyPairProvider.EmptyKeypairProvider : new KeyPairProvider_2(pairs);
 	}
 }
 
-public sealed class KeyPairProviderLambda(System.Func<SessionContext, Iterable<KeyPair>> body) : KeyPairProvider {
-	public Iterable<KeyPair> LoadKeys(SessionContext a0) {
+public sealed class KeyPairProviderLambda(System.Func<ISessionContext, Iterable<KeyPair>> body) : IKeyPairProvider {
+	public Iterable<KeyPair> LoadKeys(ISessionContext a0) {
 		return body(a0);
 	}
 }

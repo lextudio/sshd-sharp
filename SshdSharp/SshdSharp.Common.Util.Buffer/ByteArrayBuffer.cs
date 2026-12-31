@@ -20,8 +20,8 @@ namespace SshdSharp.Common.Util.Buffer;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IReadable = SshdSharp.Common.Util.IReadable;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using Readable = SshdSharp.Common.Util.Readable;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Provides an implementation of <see cref="Buffer"/> using a backing byte array</summary>
@@ -208,7 +208,7 @@ public class ByteArrayBuffer : Buffer {
 		wpos += Integer.BYTES;
 	}
 
-	public override int PutBuffer(Readable buffer, bool expand) {
+	public override int PutBuffer(IReadable buffer, bool expand) {
 		int required = expand ? buffer.Available() : JavaMath.Min(buffer.Available(), Capacity());
 		EnsureCapacity(required);
 		buffer.GetRawBytes(data, wpos, required);

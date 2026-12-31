@@ -21,7 +21,8 @@ namespace SshdSharp.Common.Channel;
 using Sharpen;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
-public interface PtyChannelConfigurationHolder {
+[Sharpen.JavaName("PtyChannelConfigurationHolder")]
+public interface IPtyChannelConfigurationHolder {
 	[Sharpen.JavaName("DEFAULT_COLUMNS_COUNT")] public const int DefaultColumnsCount = 80;
 
 	[Sharpen.JavaName("DEFAULT_ROWS_COUNT")] public const int DefaultRowsCount = 24;

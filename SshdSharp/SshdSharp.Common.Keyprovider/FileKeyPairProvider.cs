@@ -20,8 +20,8 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using PathResource = SshdSharp.Common.Util.Io.Resource.PathResource;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>
 /// This host key provider loads private keys from the specified files. The loading is lazy - i.e., a file is not
@@ -56,15 +56,15 @@ public class FileKeyPairProvider : AbstractResourceKeyPairProvider<Path> {
 		}
 	}
 
-	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
+	public override Iterable<KeyPair> LoadKeys(ISessionContext session) {
 		return LoadKeys(session, Paths);
 	}
 
-	protected internal override global::SshdSharp.Common.Util.Io.Resource.IoResource<object> GetIoResource(SessionContext session, Path resource) {
+	protected internal override global::SshdSharp.Common.Util.Io.Resource.IIoResource<object> GetIoResource(ISessionContext session, Path resource) {
 		return (resource == null) ? null : new PathResource(resource);
 	}
 
-	protected internal override Iterable<KeyPair> DoLoadKeys(SessionContext session, Path resource) {
+	protected internal override Iterable<KeyPair> DoLoadKeys(ISessionContext session, Path resource) {
 		return base.DoLoadKeys(session, (resource == null) ? null : resource.ToAbsolutePath());
 	}
 }

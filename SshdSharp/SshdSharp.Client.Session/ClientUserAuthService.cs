@@ -20,35 +20,36 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
-using AuthFuture = SshdSharp.Client.Future.AuthFuture;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using CancelFuture = SshdSharp.Common.Future.CancelFuture;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultAuthFuture = SshdSharp.Client.Future.DefaultAuthFuture;
 using DefaultCancelFuture = SshdSharp.Common.Future.DefaultCancelFuture;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using NamedResource = SshdSharp.Common.NamedResource;
+using IAuthFuture = SshdSharp.Client.Future.IAuthFuture;
+using ICancelFuture = SshdSharp.Common.Future.ICancelFuture;
+using IIoWriteFuture = SshdSharp.Common.Io.IIoWriteFuture;
+using INamedResource = SshdSharp.Common.INamedResource;
+using IService = SshdSharp.Common.IService;
+using ISession = SshdSharp.Common.Session.ISession;
+using IUserAuth = SshdSharp.Client.Auth.IUserAuth;
+using IUserAuthFactory = SshdSharp.Client.Auth.IUserAuthFactory;
+using IUserInteraction = SshdSharp.Client.Auth.Keyboard.IUserInteraction;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Service = SshdSharp.Common.Service;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using UserAuth = SshdSharp.Client.Auth.UserAuth;
-using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
 using UserAuthPublicKey = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKey;
-using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Client side <c>ssh-auth</c> service.</summary>
-public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHolder {
+public class ClientUserAuthService : AbstractCloseable, IService, IClientSessionHolder {
 	/// <summary>
 	/// The AuthFuture that is being used by the current auth request. It is set while an authentication is ongoing.
 	/// </summary>
-	protected internal readonly AtomicReference<AuthFuture> authFutureHolder = new AtomicReference<AuthFuture>();
+	protected internal readonly AtomicReference<IAuthFuture> authFutureHolder = new AtomicReference<IAuthFuture>();
 
 	protected internal readonly ClientSessionImpl clientSession;
 
-	protected internal readonly List<UserAuthFactory> authFactories;
+	protected internal readonly List<IUserAuthFactory> authFactories;
 
 	protected internal readonly List<string> clientMethods;
 
@@ -58,11 +59,11 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 
 	private string service;
 
-	private UserAuth currentUserAuth;
+	private IUserAuth currentUserAuth;
 
 	private int currentMethod;
 
-	private UserAuth pubkeyAuth;
+	private IUserAuth pubkeyAuth;
 
 	private readonly object initLock = new object();
 
@@ -70,14 +71,14 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 
 	private Runnable initialRequestSender;
 
-	public ClientUserAuthService(global::SshdSharp.Common.Session.Session s) {
+	public ClientUserAuthService(ISession s) {
 		clientSession = ValidateUtils.CheckInstanceOf<ClientSessionImpl>(s, typeof(ClientSessionImpl), "Client side service used on server side: %s", s);
-		authFactories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(clientSession.UserAuthFactories, "No user auth factories for %s", s);
+		authFactories = ValidateUtils.CheckNotNullAndNotEmpty<IUserAuthFactory, List<IUserAuthFactory>>(clientSession.UserAuthFactories, "No user auth factories for %s", s);
 		clientMethods = new ArrayList<string>();
 		string prefs = CoreModuleProperties.PreferredAuths.GetOrNull(s);
 		bool debugEnabled = log.IsDebugEnabled();
 		if (GenericUtils.IsEmpty(Strings.Chars(prefs))) {
-			foreach (UserAuthFactory factory in authFactories) {
+			foreach (IUserAuthFactory factory in authFactories) {
 				clientMethods.Add(factory.Name);
 			}
 		}
@@ -86,7 +87,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 				log.Debug("ClientUserAuthService({}) use configured preferences: {}", s, prefs);
 			}
 			foreach (string pref in GenericUtils.Split(prefs, ',')) {
-				UserAuthFactory factory = NamedResource.FindByName<UserAuthFactory>(pref, Strings.CASE_INSENSITIVE_ORDER, authFactories);
+				IUserAuthFactory factory = INamedResource.FindByName<IUserAuthFactory>(pref, Strings.CASE_INSENSITIVE_ORDER, authFactories);
 				if (factory != null) {
 					clientMethods.Add(pref);
 				}
@@ -103,9 +104,9 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		clientSession.ResetAuthTimeout();
 	}
 
-	public virtual global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
+	public virtual IClientSession Session => ClientSession;
 
-	public virtual global::SshdSharp.Client.Session.ClientSession ClientSession => clientSession;
+	public virtual IClientSession ClientSession => clientSession;
 
 	public virtual Map<string, object> Properties => properties;
 
@@ -123,10 +124,10 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 
 	public virtual string CurrentServiceName => service;
 
-	public virtual AuthFuture Auth(string service) {
+	public virtual IAuthFuture Auth(string service) {
 		this.service = ValidateUtils.CheckNotNullAndNotEmpty(service, "No service name");
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
-		AuthFuture authFuture = UpdateCurrentAuthFuture(session, service);
+		IClientSession session = ClientSession;
+		IAuthFuture authFuture = UpdateCurrentAuthFuture(session, service);
 		// start from scratch
 		serverMethods = null;
 		pubkeyAuth = null;
@@ -152,9 +153,9 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		return authFuture;
 	}
 
-	protected internal virtual AuthFuture UpdateCurrentAuthFuture(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal virtual IAuthFuture UpdateCurrentAuthFuture(IClientSession session, string service) {
 		// check if any previous future in use
-		AuthFuture authFuture = CreateAuthFuture(session, service);
+		IAuthFuture authFuture = CreateAuthFuture(session, service);
 		if (!authFutureHolder.CompareAndSet(null, authFuture)) {
 			throw new SshException("Authentication already ongoing");
 		}
@@ -167,7 +168,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		}
 
 		protected internal override void OnValueSet(object value) {
-			if (!(value is CancelFuture)) {
+			if (!(value is ICancelFuture)) {
 				Clear();
 			}
 		}
@@ -184,18 +185,18 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 			internal readonly DefaultAuthFuture_1 outer_;
 		}
 
-		protected internal override CancelFuture CreateCancellation() {
+		protected internal override ICancelFuture CreateCancellation() {
 			return new DefaultCancelFuture_2(this, Id);
 		}
 
 		internal readonly ClientUserAuthService outer_ = outer_;
 	}
 
-	protected internal virtual AuthFuture CreateAuthFuture(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal virtual IAuthFuture CreateAuthFuture(IClientSession session, string service) {
 		return new DefaultAuthFuture_1(this, service, clientSession.FutureLock);
 	}
 
-	protected internal virtual IoWriteFuture SendInitialAuthRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
+	protected internal virtual IIoWriteFuture SendInitialAuthRequest(IClientSession session, string service) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("auth({})[{}] send SSH_MSG_USERAUTH_REQUEST for 'none'", session, service);
 		}
@@ -208,8 +209,8 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 	}
 
 	public virtual void Process(int cmd, Buffer buffer) {
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
-		AuthFuture authFuture = authFutureHolder.Get();
+		IClientSession session = ClientSession;
+		IAuthFuture authFuture = authFutureHolder.Get();
 		if (cmd <= (sbyte)SshConstants.SshMsgUserauthRequest || cmd >= (sbyte)SshConstants.SshMsgGlobalRequest) {
 			log.Error("process({}) received non-authentication command {}", session, SshConstants.GetCommandMessageName(cmd));
 			System.Exception e = new SshException(SshConstants.Ssh2DisconnectProtocolError, "Received non-authentication message in ClientUserAuthService");
@@ -241,7 +242,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 			if (debugEnabled) {
 				log.Debug("process({}) Welcome banner(lang={}): {}", session, lang, welcome);
 			}
-			UserInteraction ui = session.UserInteraction;
+			IUserInteraction ui = session.UserInteraction;
 			try {
 				if ((ui != null) && ui.IsInteractionAllowed(session)) {
 					ui.Welcome(session, welcome, lang);
@@ -268,10 +269,10 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 	/// <summary>Execute one step in user authentication.</summary>
 	/// <param name="cmd">the command</param>
 	/// <param name="buffer">the input <see cref="Buffer"/>, with the reading position after the command byte</param>
-	/// <param name="authFuture">the <see cref="AuthFuture"/></param>
+	/// <param name="authFuture">the <see cref="IAuthFuture"/></param>
 	/// <exception cref="System.Exception">If failed to process</exception>
-	protected internal virtual void ProcessUserAuth(int cmd, Buffer buffer, AuthFuture authFuture) {
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+	protected internal virtual void ProcessUserAuth(int cmd, Buffer buffer, IAuthFuture authFuture) {
+		IClientSession session = ClientSession;
 		if (cmd == (sbyte)SshConstants.SshMsgUserauthSuccess) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("processUserAuth({}) SSH_MSG_USERAUTH_SUCCESS Succeeded with {}", session, (currentUserAuth == null) ? "<unknown>" : currentUserAuth.Name);
@@ -374,8 +375,8 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		}
 	}
 
-	protected internal virtual void TryNext(int cmd, AuthFuture authFuture) {
-		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+	protected internal virtual void TryNext(int cmd, IAuthFuture authFuture) {
+		IClientSession session = ClientSession;
 		// Loop until we find something to try
 		for (bool debugEnabled = log.IsDebugEnabled(); ; debugEnabled = log.IsDebugEnabled()) {
 			if (currentUserAuth == null) {
@@ -430,7 +431,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 				currentUserAuth = pubkeyAuth;
 			}
 			else {
-				currentUserAuth = global::SshdSharp.Common.Auth.UserAuthMethodFactory.CreateUserAuth<global::SshdSharp.Client.Session.ClientSession, UserAuth>(session, authFactories, method);
+				currentUserAuth = global::SshdSharp.Common.Auth.IUserAuthMethodFactory.CreateUserAuth<IClientSession, IUserAuth>(session, authFactories, method);
 				if (currentUserAuth == null) {
 					throw new System.NotSupportedException("Failed to find a user-auth factory for method=" + method);
 				}
@@ -487,12 +488,12 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 	}
 
 	protected internal override void PreClose() {
-		AuthFuture authFuture = authFutureHolder.Get();
+		IAuthFuture authFuture = authFutureHolder.Get();
 		if (authFuture != null) {
 			authFuture.SetException(new SshException("Session is closed"));
 		}
 		base.PreClose();
 	}
 
-	global::SshdSharp.Common.Session.Session global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>.Session => Session;
+	ISession global::SshdSharp.Common.Session.ISessionHolder<ISession>.Session => Session;
 }

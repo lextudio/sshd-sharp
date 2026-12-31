@@ -21,12 +21,12 @@ namespace SshdSharp.Server.Channel;
 using Sharpen;
 using AbstractChannelRequestHandler = SshdSharp.Common.Channel.AbstractChannelRequestHandler;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Channel = SshdSharp.Common.Channel.Channel;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using IChannel = SshdSharp.Common.Channel.IChannel;
+using ISession = SshdSharp.Common.Session.ISession;
+using ISessionContext = SshdSharp.Common.Session.ISessionContext;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
-using Session = SshdSharp.Common.Session.Session;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>
 /// Handles Putty specific channel requests as indicated by
@@ -44,27 +44,27 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 	public PuttyRequestHandler() {
 	}
 
-	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(Channel channel, string request, bool wantReply, Buffer buffer) {
+	public override global::SshdSharp.Common.Channel.IRequestHandler.Result Process(IChannel channel, string request, bool wantReply, Buffer buffer) {
 		if (!IsPuttyRequest(request)) {
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.Unsupported;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.Unsupported;
 		}
 		string opcode = request.SubstringTo(0, request.Length - RequestSuffix.Length);
 		return ProcessPuttyOpcode(channel, request, opcode, wantReply, buffer);
 	}
 
-	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result ProcessPuttyOpcode(Channel channel, string request, string opcode, bool wantReply, Buffer buffer) {
+	protected internal virtual global::SshdSharp.Common.Channel.IRequestHandler.Result ProcessPuttyOpcode(IChannel channel, string request, string opcode, bool wantReply, Buffer buffer) {
 		if ("simple".EqualsIgnoreCase(opcode)) {
 			// Quote: "There is no message-specific data"
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplySuccess;
 		}
 		else if ("winadj".EqualsIgnoreCase(opcode)) {
 			// Quote: "Servers MUST treat it as an unrecognized request and respond with SSH_MSG_CHANNEL_FAILURE"
-			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+			return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 		}
 		if (log.IsDebugEnabled()) {
 			log.Debug("processPuttyOpcode({})[buffer size={}] [reply={}] Unknown request: {}", opcode, buffer.Available(), wantReply, request);
 		}
-		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
+		return global::SshdSharp.Common.Channel.IRequestHandler.Result.ReplyFailure;
 	}
 
 	/// <param name="request">The channel request value - ignored if <c>null</c>/empty</param>
@@ -73,22 +73,22 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 		return (GenericUtils.Length(Strings.Chars(request)) > RequestSuffix.Length) && request.EndsWithOrdinal(RequestSuffix);
 	}
 
-	/// <param name="session">The current <see cref="Session"/> - ignored if <c>null</c></param>
+	/// <param name="session">The current <see cref="ISession"/> - ignored if <c>null</c></param>
 	/// <returns><c>true</c> if it is a PUTTY session</returns>
-	/// <seealso cref="SessionContext.ClientVersion"/>
+	/// <seealso cref="ISessionContext.ClientVersion"/>
 	/// <seealso cref="PuttyRequestHandler.IsPuttyClient"/>
-	public static bool IsPuttyClient(Session session) {
+	public static bool IsPuttyClient(ISession session) {
 		return IsPuttyClient((session == null) ? null : session.ClientVersion);
 	}
 
 	/// <param name="clientVersion">The client identification string - ignored if <c>null</c>/empty</param>
 	/// <returns>
 	/// <c>true</c> if the identification starts with the
-	///                       <see cref="SessionContext.DefaultSshVersionPrefix"/> and it contains the &quot;putty&quot;
+	///                       <see cref="ISessionContext.DefaultSshVersionPrefix"/> and it contains the &quot;putty&quot;
 	///                       string (case insensitive)
 	/// </returns>
 	public static bool IsPuttyClient(string clientVersion) {
-		return (GenericUtils.Length(Strings.Chars(clientVersion)) > SessionContext.DefaultSshVersionPrefix.Length) && clientVersion.StartsWithOrdinal(SessionContext.DefaultSshVersionPrefix) && clientVersion.ToLowerCase().Contains("putty");
+		return (GenericUtils.Length(Strings.Chars(clientVersion)) > ISessionContext.DefaultSshVersionPrefix.Length) && clientVersion.StartsWithOrdinal(ISessionContext.DefaultSshVersionPrefix) && clientVersion.ToLowerCase().Contains("putty");
 	}
 
 	public static Map<PtyMode, int?> ResolveShellTtyOptions(Map<PtyMode, int?> modes) {

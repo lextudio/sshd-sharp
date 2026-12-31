@@ -21,5 +21,6 @@ namespace SshdSharp.Common.Mac;
 using Sharpen;
 
 // CHECKSTYLE:OFF
-public interface MacFactory : MacInformation, global::SshdSharp.Common.BuiltinFactory<Mac> {
+[Sharpen.JavaName("MacFactory")]
+public interface IMacFactory : IMacInformation, global::SshdSharp.Common.IBuiltinFactory<IMac> {
 }
