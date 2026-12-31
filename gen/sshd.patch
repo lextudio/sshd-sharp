@@ -1040,10 +1040,45 @@ index 54b088c..f3b1019 100644
  
      protected abstract void encode(T value, Buffer buffer) throws IOException;
 diff --git a/sshd-common/src/main/java/org/apache/sshd/common/keyprovider/AbstractResourceKeyPairProvider.java b/sshd-common/src/main/java/org/apache/sshd/common/keyprovider/AbstractResourceKeyPairProvider.java
-index 8e9e235..af652f3 100644
+index 8e9e235..8093a61 100644
 --- a/sshd-common/src/main/java/org/apache/sshd/common/keyprovider/AbstractResourceKeyPairProvider.java
 +++ b/sshd-common/src/main/java/org/apache/sshd/common/keyprovider/AbstractResourceKeyPairProvider.java
-@@ -109,7 +109,7 @@ public abstract class AbstractResourceKeyPairProvider<R> extends AbstractKeyPair
+@@ -35,6 +35,7 @@ import java.util.TreeSet;
+ 
+ import org.apache.sshd.common.NamedResource;
+ import org.apache.sshd.common.config.keys.FilePasswordProvider;
++import org.apache.sshd.common.config.keys.FilePasswordProviderManager;
+ import org.apache.sshd.common.session.SessionContext;
+ import org.apache.sshd.common.util.GenericUtils;
+ import org.apache.sshd.common.util.ValidateUtils;
+@@ -46,7 +47,7 @@ import org.apache.sshd.common.util.security.SecurityUtils;
+  * @param  <R> Type of resource from which the {@link KeyPair} is generated
+  * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
+  */
+-public abstract class AbstractResourceKeyPairProvider<R> extends AbstractKeyPairProvider {
++public abstract class AbstractResourceKeyPairProvider<R> extends AbstractKeyPairProvider implements FilePasswordProviderManager {
+     private FilePasswordProvider passwordFinder;
+     /*
+      * NOTE: the map is case insensitive even for Linux, as it is (very) bad practice to have 2 key files that differ
+@@ -58,6 +59,17 @@ public abstract class AbstractResourceKeyPairProvider<R> extends AbstractKeyPair
+         super();
+     }
+ 
++    /** For those who set the password finder of a provider without knowing what it loads its keys from. */
++    @Override
++    public FilePasswordProvider getFilePasswordProvider() {
++        return getPasswordFinder();
++    }
++
++    @Override
++    public void setFilePasswordProvider(FilePasswordProvider provider) {
++        setPasswordFinder(provider);
++    }
++
+     public FilePasswordProvider getPasswordFinder() {
+         return passwordFinder;
+     }
+@@ -109,7 +121,7 @@ public abstract class AbstractResourceKeyPairProvider<R> extends AbstractKeyPair
          }
      }
  
@@ -1161,7 +1196,7 @@ index 86b8cbd..ed16b23 100644
          ValidateUtils.checkTrue(GenericUtils.isEmpty(unsupported), "Unsupported signature factories found: %s", unsupported);
          setSignatureFactories(factories);
 diff --git a/sshd-common/src/main/java/org/apache/sshd/common/util/EventListenerUtils.java b/sshd-common/src/main/java/org/apache/sshd/common/util/EventListenerUtils.java
-index f28c4f3..a610876 100644
+index f28c4f3..84c9b81 100644
 --- a/sshd-common/src/main/java/org/apache/sshd/common/util/EventListenerUtils.java
 +++ b/sshd-common/src/main/java/org/apache/sshd/common/util/EventListenerUtils.java
 @@ -18,15 +18,25 @@
@@ -1221,7 +1256,7 @@ index f28c4f3..a610876 100644
          if (nRes != 0) {
              return nRes;
          }
-@@ -109,105 +106,200 @@ public final class EventListenerUtils {
+@@ -109,105 +106,204 @@ public final class EventListenerUtils {
       * @see        #LISTENER_INSTANCE_COMPARATOR
       */
      public static <L extends SshdEventListener> Set<L> synchronizedListenersSet() {
@@ -1313,14 +1348,18 @@ index f28c4f3..a610876 100644
 -            Class<T> listenerType, ClassLoader loader, Iterable<? extends T> listeners) {
 -        Objects.requireNonNull(listeners, "No listeners container provided");
 +    /** Tells each of several listeners, in their order, and then throws what went wrong. */
-+    abstract static class Fan<T extends SshdEventListener> {
-+        private final Iterable<? extends T> listeners;
++    /** What every {@link Fan} is, whatever it fans out to. */
++    interface FanOut {
++    }
 +
++    abstract static class Fan<T extends SshdEventListener> implements FanOut {
++        private final Iterable<? extends T> listeners;
+ 
+-        return ProxyUtils.newProxyInstance(loader, listenerType, (proxy, method, args) -> {
 +        Fan(Iterable<? extends T> listeners) {
 +            this.listeners = Objects.requireNonNull(listeners, "No listeners container provided");
 +        }
- 
--        return ProxyUtils.newProxyInstance(loader, listenerType, (proxy, method, args) -> {
++
 +        final void each(Call<T> call) {
              Throwable err = null;
              for (T l : listeners) {
@@ -1505,7 +1544,7 @@ index f28c4f3..a610876 100644
 -            return null; // we assume always void return value...
 -        });
 +    public static boolean isFan(Object listener) {
-+        return listener instanceof Fan;
++        return listener instanceof FanOut;
      }
  }
 diff --git a/sshd-common/src/main/java/org/apache/sshd/common/util/ExceptionUtils.java b/sshd-common/src/main/java/org/apache/sshd/common/util/ExceptionUtils.java
@@ -1606,7 +1645,7 @@ index a281e7a..94b7ed5 100644
  
      public static <U, V> Iterator<V> wrapIterator(
 diff --git a/sshd-common/src/main/java/org/apache/sshd/common/util/IgnoringEmptyMap.java b/sshd-common/src/main/java/org/apache/sshd/common/util/IgnoringEmptyMap.java
-index 1903387..0b4947c 100644
+index 1903387..c7c472d 100644
 --- a/sshd-common/src/main/java/org/apache/sshd/common/util/IgnoringEmptyMap.java
 +++ b/sshd-common/src/main/java/org/apache/sshd/common/util/IgnoringEmptyMap.java
 @@ -19,6 +19,7 @@
@@ -1640,6 +1679,15 @@ index 1903387..0b4947c 100644
      @Override
      public void clear() {
          // ignored
+@@ -103,7 +97,7 @@ public class IgnoringEmptyMap<K, V> implements Map<K, V> {
+ 
+     @Override
+     public boolean equals(Object o) {
+-        return o instanceof IgnoringEmptyMap<?, ?>;
++        return o != null && o.getClass() == getClass();
+     }
+ 
+     @Override
 @@ -123,6 +117,6 @@ public class IgnoringEmptyMap<K, V> implements Map<K, V> {
  
      @SuppressWarnings("unchecked")
@@ -2703,10 +2751,18 @@ index b6a4353..8187838 100644
  
      /**
 diff --git a/sshd-core/src/main/java/org/apache/sshd/client/SshClient.java b/sshd-core/src/main/java/org/apache/sshd/client/SshClient.java
-index cb01588..92035a6 100644
+index cb01588..0681da3 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/client/SshClient.java
 +++ b/sshd-core/src/main/java/org/apache/sshd/client/SshClient.java
-@@ -177,7 +177,7 @@ public class SshClient extends AbstractFactoryManager implements ClientFactoryMa
+@@ -90,7 +90,6 @@ import org.apache.sshd.common.helpers.AbstractFactoryManager;
+ import org.apache.sshd.common.io.IoConnectFuture;
+ import org.apache.sshd.common.io.IoConnector;
+ import org.apache.sshd.common.io.IoSession;
+-import org.apache.sshd.common.keyprovider.AbstractResourceKeyPairProvider;
+ import org.apache.sshd.common.keyprovider.KeyIdentityProvider;
+ import org.apache.sshd.common.keyprovider.KeyPairProvider;
+ import org.apache.sshd.common.keyprovider.MultiKeyIdentityProvider;
+@@ -177,7 +176,7 @@ public class SshClient extends AbstractFactoryManager implements ClientFactoryMa
                      UserAuthKeyboardInteractiveFactory.INSTANCE,
                      UserAuthPasswordFactory.INSTANCE));
      public static final List<ServiceFactory> DEFAULT_SERVICE_FACTORIES = Collections.unmodifiableList(
@@ -2715,6 +2771,23 @@ index cb01588..92035a6 100644
                      ClientUserAuthServiceFactory.INSTANCE,
                      ClientConnectionServiceFactory.INSTANCE));
  
+@@ -857,15 +856,7 @@ public class SshClient extends AbstractFactoryManager implements ClientFactoryMa
+      * @see               #getFilePasswordProvider()
+      */
+     protected KeyIdentityProvider ensureFilePasswordProvider(KeyIdentityProvider identities) {
+-        if (identities instanceof AbstractResourceKeyPairProvider<?>) {
+-            AbstractResourceKeyPairProvider<?> keyProvider = (AbstractResourceKeyPairProvider<?>) identities;
+-            if (keyProvider.getPasswordFinder() == null) {
+-                FilePasswordProvider passwordProvider = getFilePasswordProvider();
+-                if (passwordProvider != null) {
+-                    keyProvider.setPasswordFinder(passwordProvider);
+-                }
+-            }
+-        } else if (identities instanceof FilePasswordProviderManager) {
++        if (identities instanceof FilePasswordProviderManager) {
+             FilePasswordProviderManager keyProvider = (FilePasswordProviderManager) identities;
+             if (keyProvider.getFilePasswordProvider() == null) {
+                 FilePasswordProvider passwordProvider = getFilePasswordProvider();
 diff --git a/sshd-core/src/main/java/org/apache/sshd/client/auth/hostbased/UserAuthHostBased.java b/sshd-core/src/main/java/org/apache/sshd/client/auth/hostbased/UserAuthHostBased.java
 index 5dfaebf..ee47c1f 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/client/auth/hostbased/UserAuthHostBased.java
@@ -2908,7 +2981,7 @@ index c46fb2c..ede4469 100644
      }
  }
 diff --git a/sshd-core/src/main/java/org/apache/sshd/common/channel/AbstractChannel.java b/sshd-core/src/main/java/org/apache/sshd/common/channel/AbstractChannel.java
-index 0ed8a18..e0141bb 100644
+index 0ed8a18..1dedb1f 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/common/channel/AbstractChannel.java
 +++ b/sshd-core/src/main/java/org/apache/sshd/common/channel/AbstractChannel.java
 @@ -141,7 +141,7 @@ public abstract class AbstractChannel extends AbstractInnerCloseable implements
@@ -2938,6 +3011,15 @@ index 0ed8a18..e0141bb 100644
          return attributes.isEmpty() ? Collections.emptySet() : new HashSet<>(attributes.keySet());
      }
  
+@@ -1067,7 +1067,7 @@ public abstract class AbstractChannel extends AbstractInnerCloseable implements
+     public <T> T computeAttributeIfAbsent(
+             AttributeRepository.AttributeKey<T> key,
+             Function<? super AttributeRepository.AttributeKey<T>, ? extends T> resolver) {
+-        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), (Function) resolver);
++        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), k -> resolver.apply(key));
+     }
+ 
+     @Override
 diff --git a/sshd-core/src/main/java/org/apache/sshd/common/forward/DefaultForwarder.java b/sshd-core/src/main/java/org/apache/sshd/common/forward/DefaultForwarder.java
 index 90420c5..ef0091a 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/common/forward/DefaultForwarder.java
@@ -2982,7 +3064,7 @@ index 6983684..b19c534 100644
  
      @Override
 diff --git a/sshd-core/src/main/java/org/apache/sshd/common/helpers/AbstractFactoryManager.java b/sshd-core/src/main/java/org/apache/sshd/common/helpers/AbstractFactoryManager.java
-index e5f99f7..febc53b 100644
+index e5f99f7..f4f1c00 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/common/helpers/AbstractFactoryManager.java
 +++ b/sshd-core/src/main/java/org/apache/sshd/common/helpers/AbstractFactoryManager.java
 @@ -94,7 +94,7 @@ public abstract class AbstractFactoryManager extends AbstractKexFactoryManager i
@@ -3016,6 +3098,15 @@ index e5f99f7..febc53b 100644
          return attributes.isEmpty() ? Collections.emptySet() : new HashSet<>(attributes.keySet());
      }
  
+@@ -171,7 +171,7 @@ public abstract class AbstractFactoryManager extends AbstractKexFactoryManager i
+     public <T> T computeAttributeIfAbsent(
+             AttributeRepository.AttributeKey<T> key,
+             Function<? super AttributeRepository.AttributeKey<T>, ? extends T> resolver) {
+-        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), (Function) resolver);
++        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), k -> resolver.apply(key));
+     }
+ 
+     @Override
 @@ -204,9 +204,8 @@ public abstract class AbstractFactoryManager extends AbstractKexFactoryManager i
  
      @Override
@@ -3214,7 +3305,7 @@ index 0bcb556..cc28ed2 100644
          try {
              signalSessionEstablished(ioSession);
 diff --git a/sshd-core/src/main/java/org/apache/sshd/common/session/helpers/SessionHelper.java b/sshd-core/src/main/java/org/apache/sshd/common/session/helpers/SessionHelper.java
-index b86a5ac..9a1730d 100644
+index b86a5ac..5771db2 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/common/session/helpers/SessionHelper.java
 +++ b/sshd-core/src/main/java/org/apache/sshd/common/session/helpers/SessionHelper.java
 @@ -99,7 +99,7 @@ public abstract class SessionHelper extends AbstractKexFactoryManager implements
@@ -3235,6 +3326,15 @@ index b86a5ac..9a1730d 100644
          return attributes.isEmpty() ? Collections.emptySet() : new HashSet<>(attributes.keySet());
      }
  
+@@ -177,7 +177,7 @@ public abstract class SessionHelper extends AbstractKexFactoryManager implements
+     public <T> T computeAttributeIfAbsent(
+             AttributeRepository.AttributeKey<T> key,
+             Function<? super AttributeRepository.AttributeKey<T>, ? extends T> resolver) {
+-        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), (Function) resolver);
++        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), k -> resolver.apply(key));
+     }
+ 
+     @Override
 diff --git a/sshd-core/src/main/java/org/apache/sshd/server/ServerAuthenticationManager.java b/sshd-core/src/main/java/org/apache/sshd/server/ServerAuthenticationManager.java
 index 5d3d52a..1083238 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/server/ServerAuthenticationManager.java
@@ -3357,7 +3457,7 @@ index d956d2d..72bcb67 100644
      public HostBasedAuthenticator getHostBasedAuthenticator() {
          return hostBasedAuthenticator;
 diff --git a/sshd-core/src/main/java/org/apache/sshd/server/auth/AsyncAuthException.java b/sshd-core/src/main/java/org/apache/sshd/server/auth/AsyncAuthException.java
-index 105463b..bbe0a4e 100644
+index 105463b..8d30216 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/server/auth/AsyncAuthException.java
 +++ b/sshd-core/src/main/java/org/apache/sshd/server/auth/AsyncAuthException.java
 @@ -19,7 +19,6 @@
@@ -3368,7 +3468,12 @@ index 105463b..bbe0a4e 100644
  import java.util.function.Consumer;
  
  import org.apache.sshd.common.RuntimeSshException;
-@@ -53,9 +52,9 @@ public class AsyncAuthException extends RuntimeSshException {
+@@ -49,13 +48,13 @@ public class AsyncAuthException extends RuntimeSshException {
+         }
+ 
+         if (listener != null) {
+-            if (listener instanceof Consumer<?>) {
++            if (!(listener instanceof Object[])) {
                  Consumer<? super Boolean> lst = asListener(listener);
                  lst.accept(authed);
              } else {
@@ -3380,6 +3485,24 @@ index 105463b..bbe0a4e 100644
                      Consumer<? super Boolean> lst = asListener(lstInstance);
                      if (lst != null) {
                          lst.accept(authed);
+@@ -67,7 +66,7 @@ public class AsyncAuthException extends RuntimeSshException {
+ 
+     @SuppressWarnings("unchecked")
+     protected Consumer<? super Boolean> asListener(Object listener) {
+-        return (Consumer<? super Boolean>) listener;
++        return (Consumer<Boolean>) listener;
+     }
+ 
+     public void addListener(Consumer<? super Boolean> listener) {
+@@ -75,7 +74,7 @@ public class AsyncAuthException extends RuntimeSshException {
+         synchronized (this) {
+             if (this.listener == null) {
+                 this.listener = listener;
+-            } else if (this.listener instanceof Consumer<?>) {
++            } else if (!(this.listener instanceof Object[])) {
+                 this.listener = new Object[] { this.listener, listener };
+             } else {
+                 Object[] ol = (Object[]) this.listener;
 diff --git a/sshd-core/src/main/java/org/apache/sshd/server/auth/BuiltinUserAuthFactories.java b/sshd-core/src/main/java/org/apache/sshd/server/auth/BuiltinUserAuthFactories.java
 index 028d2bc..e6130e6 100644
 --- a/sshd-core/src/main/java/org/apache/sshd/server/auth/BuiltinUserAuthFactories.java
@@ -3666,18 +3789,20 @@ index 986085b..45c88ba 100644
 -            throws IOException;
  }
 diff --git a/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/SftpVersionSelector.java b/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/SftpVersionSelector.java
-index 3dac99e..7ec6dda 100644
+index 3dac99e..5955006 100644
 --- a/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/SftpVersionSelector.java
 +++ b/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/SftpVersionSelector.java
-@@ -102,7 +102,7 @@ public interface SftpVersionSelector {
+@@ -102,8 +102,8 @@ public interface SftpVersionSelector {
       * @return           A {@link NamedVersionSelector} that attempts to select the most preferred version that is also
       *                   listed as available.
       */
 -    static NamedVersionSelector preferredVersionSelector(Iterable<? extends Number> preferred) {
+-        ValidateUtils.checkNotNullAndNotEmpty((Collection<?>) preferred, "Empty preferred versions");
 +    static NamedVersionSelector preferredVersionSelector(Iterable<Integer> preferred) {
-         ValidateUtils.checkNotNullAndNotEmpty((Collection<?>) preferred, "Empty preferred versions");
++        ValidateUtils.checkNotNullAndNotEmpty((Collection<Integer>) preferred, "Empty preferred versions");
          return new NamedVersionSelector(
                  GenericUtils.join(preferred, ','),
+                 (session, initial, current, available) -> StreamSupport.stream(preferred.spliterator(), false)
 diff --git a/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/extensions/BuiltinSftpClientExtensions.java b/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/extensions/BuiltinSftpClientExtensions.java
 index b5c919a..11145f9 100644
 --- a/sshd-sftp/src/main/java/org/apache/sshd/sftp/client/extensions/BuiltinSftpClientExtensions.java
@@ -3875,7 +4000,7 @@ index 11ed039..9a5f4bd 100644
 -    }
  }
 diff --git a/sshd-sftp/src/main/java/org/apache/sshd/sftp/common/SftpHelper.java b/sshd-sftp/src/main/java/org/apache/sshd/sftp/common/SftpHelper.java
-index b6e5013..792515e 100644
+index b6e5013..3852652 100644
 --- a/sshd-sftp/src/main/java/org/apache/sshd/sftp/common/SftpHelper.java
 +++ b/sshd-sftp/src/main/java/org/apache/sshd/sftp/common/SftpHelper.java
 @@ -208,7 +208,7 @@ public final class SftpHelper {
@@ -3896,7 +4021,17 @@ index b6e5013..792515e 100644
          ValidateUtils.checkTrue(version == SftpConstants.SFTP_V3, "Illegal version: %d", version);
  
          boolean isReg = getBool((Boolean) attributes.get(IoUtils.REGFILE_VIEW_ATTR));
-@@ -276,7 +276,7 @@ public final class SftpHelper {
+@@ -238,7 +238,8 @@ public final class SftpHelper {
+         Number size = (Number) attributes.get(IoUtils.SIZE_VIEW_ATTR);
+         FileTime lastModifiedTime = (FileTime) attributes.get(IoUtils.LASTMOD_TIME_VIEW_ATTR);
+         FileTime lastAccessTime = (FileTime) attributes.get(IoUtils.LASTACC_TIME_VIEW_ATTR);
+-        Map<?, ?> extensions = (Map<?, ?>) attributes.get(IoUtils.EXTENDED_VIEW_ATTR);
++        @SuppressWarnings("unchecked")
++        Map<String, byte[]> extensions = (Map<String, byte[]>) attributes.get(IoUtils.EXTENDED_VIEW_ATTR);
+         int flags = (size != null ? SftpConstants.SSH_FILEXFER_ATTR_SIZE : 0)
+                     | (attributes.containsKey(IoUtils.USERID_VIEW_ATTR) && attributes.containsKey(IoUtils.GROUPID_VIEW_ATTR)
+                             ? SftpConstants.SSH_FILEXFER_ATTR_UIDGID : 0)
+@@ -276,7 +277,7 @@ public final class SftpHelper {
       * @param  attributes The {@link Map} of attributes
       * @return            The updated buffer
       */
@@ -3905,7 +4040,17 @@ index b6e5013..792515e 100644
          ValidateUtils.checkTrue(version >= SftpConstants.SFTP_V4, "Illegal version: %d", version);
  
          boolean isReg = getBool((Boolean) attributes.get(IoUtils.REGFILE_VIEW_ATTR));
-@@ -896,7 +896,7 @@ public final class SftpHelper {
+@@ -290,7 +291,8 @@ public final class SftpHelper {
+         FileTime creationTime = (FileTime) attributes.get(IoUtils.CREATE_TIME_VIEW_ATTR);
+         @SuppressWarnings("unchecked")
+         Collection<AclEntry> acl = (Collection<AclEntry>) attributes.get(IoUtils.ACL_VIEW_ATTR);
+-        Map<?, ?> extensions = (Map<?, ?>) attributes.get(IoUtils.EXTENDED_VIEW_ATTR);
++        @SuppressWarnings("unchecked")
++        Map<String, byte[]> extensions = (Map<String, byte[]>) attributes.get(IoUtils.EXTENDED_VIEW_ATTR);
+         int flags = (((isReg || isLnk) && (size != null)) ? SftpConstants.SSH_FILEXFER_ATTR_SIZE : 0)
+                     | ((attributes.containsKey(IoUtils.OWNER_VIEW_ATTR) && attributes.containsKey(IoUtils.GROUP_VIEW_ATTR))
+                             ? SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP : 0)
+@@ -896,7 +898,7 @@ public final class SftpHelper {
          return buffer;
      }
  
@@ -3914,7 +4059,7 @@ index b6e5013..792515e 100644
          if (MapEntryUtils.isEmpty(extensions)) {
              return Collections.emptyNavigableMap();
          }
-@@ -1297,7 +1297,7 @@ public final class SftpHelper {
+@@ -1297,7 +1299,7 @@ public final class SftpHelper {
       *                    <A HREF="https://tools.ietf.org/html/draft-ietf-secsh-filexfer-02">SFTP version 3 - section
       *                    7</A>
       */
@@ -3965,6 +4110,19 @@ index 600d1c2..9e481fe 100644
          if (MapEntryUtils.isEmpty(parsed)) {
              return Collections.emptySet();
          }
+diff --git a/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/Handle.java b/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/Handle.java
+index b3939bb..d14d6c1 100644
+--- a/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/Handle.java
++++ b/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/Handle.java
+@@ -104,7 +104,7 @@ public abstract class Handle implements java.nio.channels.Channel, AttributeStor
+     public <T> T computeAttributeIfAbsent(
+             AttributeRepository.AttributeKey<T> key,
+             Function<? super AttributeRepository.AttributeKey<T>, ? extends T> resolver) {
+-        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), (Function) resolver);
++        return (T) attributes.computeIfAbsent(Objects.requireNonNull(key, "No key"), k -> resolver.apply(key));
+     }
+ 
+     @Override
 diff --git a/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/InvalidHandleException.java b/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/InvalidHandleException.java
 index 05de635..4275c65 100644
 --- a/sshd-sftp/src/main/java/org/apache/sshd/sftp/server/InvalidHandleException.java
