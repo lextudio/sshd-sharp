@@ -7,7 +7,7 @@ namespace SshdSharp.Common.Util.Security;
 
 /// <summary>Opens a private key of PKCS#8 that has a password.</summary>
 internal sealed class EncryptedPrivateKeyInfoDecryptor : Decryptor {
-	internal static readonly EncryptedPrivateKeyInfoDecryptor INSTANCE = new();
+	internal static readonly EncryptedPrivateKeyInfoDecryptor Instance = new();
 	public byte[] Decrypt(byte[] encrypted, char[] password) {
 		try {
 			return PrivateKeyInfoFactory.CreatePrivateKeyInfo(password, EncryptedPrivateKeyInfo.GetInstance(encrypted)).GetEncoded("DER");

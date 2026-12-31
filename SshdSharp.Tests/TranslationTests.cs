@@ -49,8 +49,8 @@ public sealed class TranslationTests {
 		var extensions = new LinkedHashMap<string, byte[]>();
 		extensions.Put("name@example.com", [1, 2, 3]);
 		var attributes = new LinkedHashMap<string, object>();
-		attributes.Put(IoUtils.EXTENDED_VIEW_ATTR, extensions);
-		foreach (int version in new[] { SftpConstants.SFTP_V3, SftpConstants.SFTP_V6 }) {
+		attributes.Put(IoUtils.ExtendedViewAttr, extensions);
+		foreach (int version in new[] { SftpConstants.SftpV3, SftpConstants.SftpV6 }) {
 			var buffer = new ByteArrayBuffer();
 			SftpHelper.WriteAttrs<ByteArrayBuffer>(buffer, version, attributes);
 			Assert.Contains("name@example.com", System.Text.Encoding.UTF8.GetString(buffer.CompactData));
@@ -64,5 +64,11 @@ public sealed class TranslationTests {
 		var password = FilePasswordProvider.Of("secret");
 		((FilePasswordProviderManager)provider).SetFilePasswordProvider(password);
 		Assert.Same(password, ((FileKeyPairProvider)provider).PasswordFinder);
+	}
+
+	[Fact]
+	public void Constants_read_by_their_names_are_those_of_java() {
+		Assert.Equal("SSH_MSG_KEXINIT", SshdSharp.Common.SshConstants.GetCommandMessageName(SshdSharp.Common.SshConstants.SshMsgKexinit));
+		Assert.Equal("SSH_FX_EOF", SshdSharp.Sftp.Common.SftpConstants.GetStatusName(SshdSharp.Sftp.Common.SftpConstants.SshFxEof));
 	}
 }

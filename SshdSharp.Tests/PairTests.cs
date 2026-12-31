@@ -41,7 +41,7 @@ public class PairTests {
 		channel.SetOut(received);
 		channel.SetErr(new ByteArrayOutputStream());
 		channel.Open().Verify(10_000);
-		channel.WaitFor(EnumSet.Of(ClientChannelEvent.CLOSED), 20_000);
+		channel.WaitFor(EnumSet.Of(ClientChannelEvent.Closed), 20_000);
 		Assert.Equal(sent, received.ToByteArray());
 		Assert.Equal(0, channel.ExitStatus);
 	}
@@ -50,8 +50,8 @@ public class PairTests {
 	public void Key_exchange(string name) {
 		using Pair pair = new();
 		BuiltinDHFactories factory = All<BuiltinDHFactories>().Single(f => f.Name == name);
-		pair.Client.KeyExchangeFactories = Only(ClientBuilder.DH2KEX.Apply(factory));
-		pair.Server.KeyExchangeFactories = Only(ServerBuilder.DH2KEX.Apply(factory));
+		pair.Client.KeyExchangeFactories = Only(ClientBuilder.Dh2kex.Apply(factory));
+		pair.Server.KeyExchangeFactories = Only(ServerBuilder.Dh2kex.Apply(factory));
 		Exchange(pair);
 	}
 
@@ -127,7 +127,7 @@ public class PairTests {
 		channel.SetOut(new ByteArrayOutputStream());
 		channel.SetErr(new ByteArrayOutputStream());
 		channel.Open().Verify(10_000);
-		channel.WaitFor(EnumSet.Of(ClientChannelEvent.CLOSED), 20_000);
+		channel.WaitFor(EnumSet.Of(ClientChannelEvent.Closed), 20_000);
 		Assert.Equal(7, channel.ExitStatus);
 	}
 
@@ -162,7 +162,7 @@ public class PairTests {
 		channel.SetOut(received);
 		channel.SetErr(System.IO.Stream.Null);
 		channel.Open().Verify(10_000);
-		channel.WaitFor(EnumSet.Of(ClientChannelEvent.CLOSED), 20_000);
+		channel.WaitFor(EnumSet.Of(ClientChannelEvent.Closed), 20_000);
 		Assert.Equal("over and back"u8.ToArray(), received.ToArray());
 
 		ByteArrayOutputStream written = new();

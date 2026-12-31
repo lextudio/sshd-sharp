@@ -34,9 +34,9 @@ internal sealed class Pair : IDisposable {
 
 	public static SshClient MakeClient() {
 		SshClient client = SshClient.SetUpDefaultClient();
-		client.ServerKeyVerifier = AcceptAllServerKeyVerifier.INSTANCE;
-		client.KeyIdentityProvider = KeyIdentityProvider.EMPTY_KEYS_PROVIDER;
-		client.HostConfigEntryResolver = HostConfigEntryResolver.EMPTY;
+		client.ServerKeyVerifier = AcceptAllServerKeyVerifier.Instance;
+		client.KeyIdentityProvider = KeyIdentityProvider.EmptyKeysProvider;
+		client.HostConfigEntryResolver = HostConfigEntryResolver.Empty;
 		return client;
 	}
 
