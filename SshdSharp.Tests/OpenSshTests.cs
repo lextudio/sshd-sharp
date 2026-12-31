@@ -69,7 +69,7 @@ public sealed class OpenSshTests : IDisposable {
 
 	private KeyPair Load(string file, string passphrase = null) {
 		using FileInputStream from = new(At(file));
-		Iterable<KeyPair> all = SecurityUtils.LoadKeyPairIdentities(null, new PathResource(Paths.Get(At(file))), from, passphrase == null ? null : FilePasswordProvider.Of(passphrase));
+		Iterable<KeyPair> all = SecurityUtils.LoadKeyPairIdentities(null, new PathResource(Paths.Get(At(file))), from, passphrase == null ? null : IFilePasswordProvider.Of(passphrase));
 		return Assert.Single(all);
 	}
 
@@ -97,11 +97,11 @@ public sealed class OpenSshTests : IDisposable {
 		}
 	}
 
-	private static void WithSession(int port, KeyPair key, Action<ClientSession> action) {
+	private static void WithSession(int port, KeyPair key, Action<IClientSession> action) {
 		SshClient client = Pair.MakeClient();
 		client.Start();
 		try {
-			using ClientSession session = Pair.Connect(client, Environment.UserName, port);
+			using IClientSession session = Pair.Connect(client, Environment.UserName, port);
 			session.AddPublicKeyIdentity(key);
 			session.Auth().Verify(20_000);
 			action(session);
@@ -133,7 +133,7 @@ public sealed class OpenSshTests : IDisposable {
 		byte[] sent = new byte[1_500_000];
 		new System.Random(7).NextBytes(sent);
 		WithSession(port, Load("key"), session => {
-			using SftpClient sftp = SftpClientFactory.Instance().CreateSftpClient(session);
+			using ISftpClient sftp = ISftpClientFactory.Instance().CreateSftpClient(session);
 			sftp.Mkdir(remote + "/sub");
 			using (OutputStream to = sftp.Write(remote + "/sub/one.bin")) to.Write(sent, 0, sent.Length);
 			Assert.Equal(sent, System.IO.File.ReadAllBytes(Path.Combine(local, "sub", "one.bin")));
@@ -144,7 +144,7 @@ public sealed class OpenSshTests : IDisposable {
 			string target = sftp.ReadLink(remote + "/sub/link"); // The server of Windows answers with the whole path.
 			Assert.Equal("two.bin", windows == null ? target : target[(target.LastIndexOf('/') + 1)..]);
 			System.Collections.Generic.List<string> names = [];
-			foreach (SftpClient.DirEntry entry in sftp.ReadDir(remote + "/sub")) names.Add(entry.Filename);
+			foreach (ISftpClient.DirEntry entry in sftp.ReadDir(remote + "/sub")) names.Add(entry.Filename);
 			// The server of Windows does not list "." and "..".
 			Assert.Equal(windows == null ? [".", "..", "link", "two.bin"] : ["link", "two.bin"], names.Where(n => windows == null || n is not ("." or "..")).Order(StringComparer.Ordinal));
 			sftp.Remove(remote + "/sub/link");

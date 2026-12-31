@@ -26,18 +26,23 @@ using SshdSharp.Client.Session;
 
 SshClient client = SshClient.SetUpDefaultClient();
 client.Start();
-using ClientSession session = (await ((ClientSessionCreator)client).Connect("ada", "example.com", 22)).Session;
+using IClientSession session = (await ((IClientSessionCreator)client).Connect("ada", "example.com", 22)).Session;
 session.AddPasswordIdentity(password);
 await session.Auth();
 Console.WriteLine(session.ExecuteRemoteCommand("uname -a"));
 client.Stop();
 ```
 
-Types and methods are those of Java, with .NET capitals, so that the documentation of MINA SSHD applies. `org.apache.sshd.client` is
-`SshdSharp.Client`; what Java itself has is in the namespace `Sharpen`. Getters and setters are properties: `getPort()` is `Port`, and
-`setPort(22)` is `Port = 22`. Some stay methods, as those that read the next item of a buffer. The futures can be awaited, which throws where
-`Verify()` would; `Verify(timeout)` still waits no longer than that. The default methods of a Java interface are called through the interface,
-as `Connect` above.
+The library is that of Java in the ways of C#, so that the documentation of MINA SSHD still applies:
+
+- `org.apache.sshd.client` is `SshdSharp.Client`; what Java itself has is in the namespace `Sharpen`.
+- Names have .NET capitals, interfaces begin with `I`, and `MAX_VALUE` is `MaxValue`.
+- Getters and setters are properties: `getPort()` is `Port`. Some stay methods, as those that read the next item of a buffer.
+- The futures can be awaited, which throws where `Verify()` would; `Verify(timeout)` still waits no longer than that.
+- Listeners can be added as handlers: `session.SessionClosed += closed => ...`.
+- Streams, collections, maps, `Duration` and `Instant` are taken where .NET wants its own, and the other way around.
+
+The default methods of a Java interface are called through the interface, as `Connect` above.
 
 As in Java, a client without further settings reads the keys and the settings of the user in `~/.ssh` and accepts every server with a warning.
 Setting `ServerKeyVerifier` changes that: `KnownHostsServerKeyVerifier` compares with a file.

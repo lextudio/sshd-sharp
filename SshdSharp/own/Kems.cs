@@ -10,7 +10,7 @@ using Org.BouncyCastle.Security;
 namespace SshdSharp.Common.Kex;
 
 internal sealed class MLKEM {
-	internal sealed class Parameters : OptionalFeature {
+	internal sealed class Parameters : IOptionalFeature {
 		internal static readonly Parameters mlkem768 = new(MLKemParameters.ml_kem_768, 1184), mlkem1024 = new(MLKemParameters.ml_kem_1024, 1568);
 		internal readonly MLKemParameters of;
 		private readonly int size;
@@ -18,10 +18,10 @@ internal sealed class MLKEM {
 		internal int GetPublicKeySize() => size;
 		public bool IsSupported => true;
 	}
-	internal static KeyEncapsulationMethod.Client GetClient(Parameters p) => new Client(p);
-	internal static KeyEncapsulationMethod.Server GetServer(Parameters p) => new Server(p);
+	internal static IKeyEncapsulationMethod.IClient GetClient(Parameters p) => new Client(p);
+	internal static IKeyEncapsulationMethod.IServer GetServer(Parameters p) => new Server(p);
 
-	private sealed class Client(Parameters p) : KeyEncapsulationMethod.Client {
+	private sealed class Client(Parameters p) : IKeyEncapsulationMethod.IClient {
 		private MLKemDecapsulator open;
 		private byte[] key;
 		public void Init() {
@@ -40,7 +40,7 @@ internal sealed class MLKEM {
 			return secret;
 		}
 	}
-	private sealed class Server(Parameters p) : KeyEncapsulationMethod.Server {
+	private sealed class Server(Parameters p) : IKeyEncapsulationMethod.IServer {
 		private byte[] secret, closed;
 		public int PublicKeyLength => p.GetPublicKeySize();
 		public byte[] Init(byte[] key) {
@@ -58,7 +58,7 @@ internal sealed class MLKEM {
 }
 internal sealed class SNTRUP761 {
 	internal static bool IsSupported() => true;
-	internal sealed class Client : KeyEncapsulationMethod.Client {
+	internal sealed class Client : IKeyEncapsulationMethod.IClient {
 		private SNtruPrimeKemExtractor open;
 		private byte[] key;
 		public void Init() {
@@ -72,7 +72,7 @@ internal sealed class SNTRUP761 {
 		public int EncapsulationLength => open.EncapsulationLength;
 		public byte[] ExtractSecret(byte[] closed) => closed.Length == open.EncapsulationLength ? open.ExtractSecret(closed) : throw new System.ArgumentException("KEM encapsulation has wrong length: " + closed.Length);
 	}
-	internal sealed class Server : KeyEncapsulationMethod.Server {
+	internal sealed class Server : IKeyEncapsulationMethod.IServer {
 		private ISecretWithEncapsulation made;
 		public int PublicKeyLength => 1158;
 		public byte[] Init(byte[] key) {

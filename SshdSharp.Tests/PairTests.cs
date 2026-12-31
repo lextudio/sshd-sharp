@@ -32,7 +32,7 @@ public class PairTests {
 	/// <summary>Sends 300 KB there and back.</summary>
 	private static void Exchange(Pair pair) {
 		pair.Start();
-		using ClientSession session = pair.SignIn();
+		using IClientSession session = pair.SignIn();
 		byte[] sent = new byte[300_000];
 		new System.Random(5).NextBytes(sent);
 		using ChannelExec channel = session.CreateExecChannel("cat");
@@ -58,7 +58,7 @@ public class PairTests {
 	[Theory, MemberData(nameof(Ciphers))]
 	public void Cipher(string name) {
 		using Pair pair = new();
-		var only = Only<NamedFactory<SshdSharp.Common.Cipher.Cipher>>(All<BuiltinCiphers>().Single(f => f.Name == name));
+		var only = Only<INamedFactory<SshdSharp.Common.Cipher.ICipher>>(All<BuiltinCiphers>().Single(f => f.Name == name));
 		pair.Client.CipherFactories = only;
 		pair.Server.CipherFactories = only;
 		Exchange(pair);
@@ -68,8 +68,8 @@ public class PairTests {
 	public void Mac(string name) {
 		using Pair pair = new();
 		// The ciphers that come first have a check of their own.
-		var cipher = Only<NamedFactory<SshdSharp.Common.Cipher.Cipher>>(BuiltinCiphers.aes128ctr);
-		var only = Only<NamedFactory<SshdSharp.Common.Mac.Mac>>(All<BuiltinMacs>().Single(f => f.Name == name));
+		var cipher = Only<INamedFactory<SshdSharp.Common.Cipher.ICipher>>(BuiltinCiphers.aes128ctr);
+		var only = Only<INamedFactory<SshdSharp.Common.Mac.IMac>>(All<BuiltinMacs>().Single(f => f.Name == name));
 		pair.Client.CipherFactories = cipher;
 		pair.Server.CipherFactories = cipher;
 		pair.Client.MacFactories = only;
@@ -80,7 +80,7 @@ public class PairTests {
 	[Theory, MemberData(nameof(Compressions))]
 	public void Compression(string name) {
 		using Pair pair = new();
-		var only = Only<NamedFactory<SshdSharp.Common.Compression.Compression>>(All<BuiltinCompressions>().Single(f => f.Name == name));
+		var only = Only<INamedFactory<SshdSharp.Common.Compression.ICompression>>(All<BuiltinCompressions>().Single(f => f.Name == name));
 		pair.Client.CompressionFactories = only;
 		pair.Server.CompressionFactories = only;
 		Exchange(pair);
@@ -95,7 +95,7 @@ public class PairTests {
 	[InlineData("EdDSA", 0, "ssh-ed25519")]
 	public void Key_of_the_server_and_of_the_user(string algorithm, int size, string signature) {
 		using Pair pair = new(Pair.NewKey(algorithm, size));
-		var only = Only<NamedFactory<SshdSharp.Common.Signature.Signature>>(All<BuiltinSignatures>().Single(f => f.Name == signature));
+		var only = Only<INamedFactory<SshdSharp.Common.Signature.ISignature>>(All<BuiltinSignatures>().Single(f => f.Name == signature));
 		pair.Client.SetSignatureFactories(only);
 		pair.Server.SetSignatureFactories(only);
 		Exchange(pair);
@@ -105,14 +105,14 @@ public class PairTests {
 	public void A_password_signs_in_and_a_wrong_one_does_not() {
 		using Pair pair = new();
 		pair.Start();
-		using (ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port)) {
+		using (IClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port)) {
 			session.AddPasswordIdentity(Pair.Password);
 			session.Auth().Verify(20_000);
 			ByteArrayOutputStream errors = new();
 			Assert.Equal("you said: hello", session.ExecuteRemoteCommand("hello", errors, StandardCharsets.UTF_8));
 			Assert.Equal("noted", errors.ToString());
 		}
-		using (ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port)) {
+		using (IClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port)) {
 			session.AddPasswordIdentity("guess");
 			Assert.Throws<SshException>(() => session.Auth().Verify(20_000));
 		}
@@ -122,7 +122,7 @@ public class PairTests {
 	public void The_exit_code_of_a_command_arrives() {
 		using Pair pair = new();
 		pair.Start();
-		using ClientSession session = pair.SignIn();
+		using IClientSession session = pair.SignIn();
 		using ChannelExec channel = session.CreateExecChannel("fail");
 		channel.SetOut(new ByteArrayOutputStream());
 		channel.SetErr(new ByteArrayOutputStream());
@@ -135,7 +135,7 @@ public class PairTests {
 	public async System.Threading.Tasks.Task Await_waits_for_connecting_authenticating_and_closing() {
 		using Pair pair = new();
 		pair.Start();
-		ClientSession session = (await ((ClientSessionCreator)pair.Client).Connect(Pair.User, "127.0.0.1", pair.Server.Port)).Session;
+		IClientSession session = (await ((IClientSessionCreator)pair.Client).Connect(Pair.User, "127.0.0.1", pair.Server.Port)).Session;
 		session.AddPasswordIdentity(Pair.Password);
 		Assert.True((await session.Auth()).IsSuccess);
 		await session.Close(false);
@@ -146,7 +146,7 @@ public class PairTests {
 	public async System.Threading.Tasks.Task Await_throws_where_authentication_fails() {
 		using Pair pair = new();
 		pair.Start();
-		using ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port);
+		using IClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port);
 		session.AddPasswordIdentity("wrong");
 		await Assert.ThrowsAsync<SshException>(async () => await session.Auth());
 	}
@@ -155,7 +155,7 @@ public class PairTests {
 	public void The_streams_of_dotnet_and_those_of_java_stand_for_each_other() {
 		using Pair pair = new();
 		pair.Start();
-		using ClientSession session = pair.SignIn();
+		using IClientSession session = pair.SignIn();
 		using ChannelExec channel = session.CreateExecChannel("cat");
 		System.IO.MemoryStream received = new();
 		channel.SetIn(new System.IO.MemoryStream("over and back"u8.ToArray()));
@@ -220,9 +220,34 @@ public class PairTests {
 
 		using Pair pair = new();
 		pair.Start();
-		using ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port);
+		using IClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port);
 		session.AddPasswordIdentity(Pair.Password);
 		Assert.True(session.Auth().Verify(System.TimeSpan.FromSeconds(20)).IsSuccess);
+	}
+
+	[Fact]
+	public void Events_tell_what_listeners_are_told() {
+		using Pair pair = new();
+		pair.Start();
+		int created = 0, removed = 0;
+		System.Threading.ManualResetEventSlim opened = new(), closed = new();
+		System.Action<SshdSharp.Common.Session.ISession> counted = _ => removed++;
+		pair.Client.SessionCreated += _ => created++;
+		pair.Client.SessionCreated += counted;
+		pair.Client.SessionCreated -= counted;
+		using (IClientSession session = pair.SignIn()) {
+			session.SessionClosed += _ => closed.Set();
+			using ChannelExec channel = session.CreateExecChannel("cat");
+			channel.ChannelOpenSuccess += _ => opened.Set();
+			channel.SetIn(new System.IO.MemoryStream());
+			channel.SetOut(System.IO.Stream.Null);
+			channel.SetErr(System.IO.Stream.Null);
+			channel.Open().Verify(10_000);
+			Assert.True(opened.Wait(10_000));
+		}
+		Assert.True(closed.Wait(10_000));
+		Assert.Equal(1, created);
+		Assert.Equal(0, removed);
 	}
 
 	[Fact]

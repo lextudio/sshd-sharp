@@ -26,7 +26,7 @@ internal sealed class Pair : IDisposable {
 		Key = key ?? NewKey("EC", 256);
 		Server.Host = "127.0.0.1";
 		Server.Port = 0;
-		Server.KeyPairProvider = KeyPairProvider.Wrap(Key);
+		Server.KeyPairProvider = IKeyPairProvider.Wrap(Key);
 		Server.PasswordAuthenticator = new Passwords();
 		Server.PublickeyAuthenticator = new Keys(Key.GetPublic());
 		Server.SetCommandFactory(new Commands());
@@ -35,8 +35,8 @@ internal sealed class Pair : IDisposable {
 	public static SshClient MakeClient() {
 		SshClient client = SshClient.SetUpDefaultClient();
 		client.ServerKeyVerifier = AcceptAllServerKeyVerifier.Instance;
-		client.KeyIdentityProvider = KeyIdentityProvider.EmptyKeysProvider;
-		client.HostConfigEntryResolver = HostConfigEntryResolver.Empty;
+		client.KeyIdentityProvider = IKeyIdentityProvider.EmptyKeysProvider;
+		client.HostConfigEntryResolver = IHostConfigEntryResolver.Empty;
 		return client;
 	}
 
@@ -51,10 +51,10 @@ internal sealed class Pair : IDisposable {
 		Client.Start();
 	}
 
-	public static ClientSession Connect(SshClient client, string user, int port) => ((ClientSessionCreator)client).Connect(user, "127.0.0.1", port).Verify(10_000).Session;
+	public static IClientSession Connect(SshClient client, string user, int port) => ((IClientSessionCreator)client).Connect(user, "127.0.0.1", port).Verify(10_000).Session;
 
-	public ClientSession SignIn() {
-		ClientSession session = Connect(Client, User, Server.Port);
+	public IClientSession SignIn() {
+		IClientSession session = Connect(Client, User, Server.Port);
 		session.AddPublicKeyIdentity(Key);
 		session.Auth().Verify(20_000);
 		return session;
@@ -65,16 +65,16 @@ internal sealed class Pair : IDisposable {
 		Server.Stop(true);
 	}
 
-	private sealed class Passwords : PasswordAuthenticator {
-		public bool Authenticate(string user, string password, ServerSession session) => user == User && password == Password;
+	private sealed class Passwords : IPasswordAuthenticator {
+		public bool Authenticate(string user, string password, IServerSession session) => user == User && password == Password;
 	}
 
-	private sealed class Keys(PublicKey known) : PublickeyAuthenticator {
-		public bool Authenticate(string user, PublicKey key, ServerSession session) => KeyUtils.CompareKeys(key, known);
+	private sealed class Keys(PublicKey known) : IPublickeyAuthenticator {
+		public bool Authenticate(string user, PublicKey key, IServerSession session) => KeyUtils.CompareKeys(key, known);
 	}
 
-	private sealed class Commands : CommandFactory {
-		public SshdSharp.Server.Command.Command CreateCommand(SshdSharp.Server.Channel.ChannelSession channel, string command) => new Echo(command);
+	private sealed class Commands : ICommandFactory {
+		public SshdSharp.Server.Command.ICommand CreateCommand(SshdSharp.Server.Channel.ChannelSession channel, string command) => new Echo(command);
 	}
 
 	/// <summary>"cat" gives back what it gets, "fail" ends with 7, everything else is repeated.</summary>

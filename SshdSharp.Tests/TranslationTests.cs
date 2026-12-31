@@ -32,14 +32,14 @@ public sealed class TranslationTests {
 
 	[Fact]
 	public void The_preferred_versions_of_SFTP_can_be_named() =>
-		Assert.Equal("6,3", SftpVersionSelector.PreferredVersionSelector(6, 3).Name);
+		Assert.Equal("6,3", ISftpVersionSelector.PreferredVersionSelector(6, 3).Name);
 
 	[Fact]
 	public void An_attribute_is_computed_once() {
 		using SshClient client = SshClient.SetUpDefaultClient();
-		var key = new AttributeRepository.AttributeKey<string>();
+		var key = new IAttributeRepository.AttributeKey<string>();
 		int asked = 0;
-		var resolver = new FunctionLambda<AttributeRepository.AttributeKey<string>, string>(_ => "value " + ++asked);
+		var resolver = new FunctionLambda<IAttributeRepository.AttributeKey<string>, string>(_ => "value " + ++asked);
 		Assert.Equal("value 1", client.ComputeAttributeIfAbsent(key, resolver));
 		Assert.Equal("value 1", client.ComputeAttributeIfAbsent(key, resolver));
 	}
@@ -60,9 +60,9 @@ public sealed class TranslationTests {
 	[Fact]
 	public void The_client_can_ask_for_the_passwords_of_key_files() {
 		object provider = new FileKeyPairProvider();
-		Assert.IsAssignableFrom<FilePasswordProviderManager>(provider);
-		var password = FilePasswordProvider.Of("secret");
-		((FilePasswordProviderManager)provider).SetFilePasswordProvider(password);
+		Assert.IsAssignableFrom<IFilePasswordProviderManager>(provider);
+		var password = IFilePasswordProvider.Of("secret");
+		((IFilePasswordProviderManager)provider).SetFilePasswordProvider(password);
 		Assert.Same(password, ((FileKeyPairProvider)provider).PasswordFinder);
 	}
 
