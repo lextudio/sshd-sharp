@@ -27,7 +27,7 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface OpenSSHKeyDecryptor {
-	bool IsEncrypted();
+	bool IsEncrypted { get; }
 
 	byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password);
 }

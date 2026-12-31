@@ -27,15 +27,13 @@ public interface ClientIdentityLoaderHolder {
 	/*
 	 * @return The {@link ClientIdentityLoader} to use in order to load client key pair identities - never {@code null}
 	 */
-	ClientIdentityLoader GetClientIdentityLoader();
+	global::SshdSharp.Client.Config.Keys.ClientIdentityLoader ClientIdentityLoader { get; }
 
-	public static ClientIdentityLoaderHolder LoaderHolderOf(ClientIdentityLoader loader) {
+	public static ClientIdentityLoaderHolder LoaderHolderOf(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader) {
 		return new ClientIdentityLoaderHolderLambda(() => loader);
 	}
 }
 
 public sealed class ClientIdentityLoaderHolderLambda(System.Func<ClientIdentityLoader> body) : ClientIdentityLoaderHolder {
-	public ClientIdentityLoader GetClientIdentityLoader() {
-		return body();
-	}
+	public ClientIdentityLoader ClientIdentityLoader => body();
 }

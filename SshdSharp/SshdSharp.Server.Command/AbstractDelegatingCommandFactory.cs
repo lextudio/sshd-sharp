@@ -45,19 +45,20 @@ public abstract class AbstractDelegatingCommandFactory : AbstractLoggingBean, Co
 		return name;
 	}
 
-	public virtual CommandFactory GetDelegateCommandFactory() {
-		return @delegate;
-	}
-
-	public virtual void SetDelegateCommandFactory(CommandFactory factory) {
-		@delegate = factory;
+	public virtual CommandFactory DelegateCommandFactory {
+		get {
+			return @delegate;
+		}
+		set {
+			@delegate = value;
+		}
 	}
 
 	public virtual Command CreateCommand(ChannelSession channel, string command) {
 		if (IsSupportedCommand(channel, command)) {
 			return ExecuteSupportedCommand(channel, command);
 		}
-		CommandFactory factory = GetDelegateCommandFactory();
+		CommandFactory factory = DelegateCommandFactory;
 		if (factory != null) {
 			return factory.CreateCommand(channel, command);
 		}

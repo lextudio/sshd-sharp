@@ -41,23 +41,19 @@ public abstract class AbstractBufferPublicKeyParser<PUB> : BufferPublicKeyParser
 		this.supported = ValidateUtils.CheckNotNullAndNotEmpty<string, Collection<string>>(supported, "No supported types for %s", keyClass.GetSimpleName());
 	}
 
-	public virtual Collection<string> GetSupportedKeyTypes() {
-		return supported;
-	}
+	public virtual Collection<string> SupportedKeyTypes => supported;
 
-	public System.Type GetKeyClass() {
-		return keyClass;
-	}
+	public System.Type KeyClass => keyClass;
 
 	public virtual bool IsKeyTypeSupported(string keyType) {
-		Collection<string> keys = GetSupportedKeyTypes();
+		Collection<string> keys = SupportedKeyTypes;
 		return (GenericUtils.Length(Strings.Chars(keyType)) > 0) && (GenericUtils.Size(keys) > 0) && keys.Contains(keyType);
 	}
 
 	protected internal virtual PUB GeneratePublicKey<S>(string algorithm, S keySpec) where S : KeySpec {
 		KeyFactory keyFactory = GetKeyFactory(algorithm);
 		PublicKey key = keyFactory.GeneratePublic(keySpec);
-		System.Type kc = GetKeyClass();
+		System.Type kc = KeyClass;
 		if (!kc.IsInstance(key)) {
 			throw new InvalidKeySpecException("Mismatched generated key types: expected=" + kc.GetSimpleName() + ", actual=" + key);
 		}
@@ -69,7 +65,7 @@ public abstract class AbstractBufferPublicKeyParser<PUB> : BufferPublicKeyParser
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + " - supported=" + GetSupportedKeyTypes();
+		return this.GetType().GetSimpleName() + " - supported=" + SupportedKeyTypes;
 	}
 
 	public abstract PUB GetRawPublicKey(string a0, Buffer a1);

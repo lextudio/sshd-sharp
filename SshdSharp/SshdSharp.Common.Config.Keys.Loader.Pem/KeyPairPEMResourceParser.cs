@@ -31,5 +31,5 @@ public interface KeyPairPEMResourceParser : AlgorithmNameProvider, KeyPairResour
 	/*
 	 * @return The OID used to identify this algorithm in DER encodings - e.g., RSA=1.2.840.113549.1.1.1
 	 */
-	string GetAlgorithmIdentifier();
+	string AlgorithmIdentifier { get; }
 }

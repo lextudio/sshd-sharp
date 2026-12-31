@@ -114,7 +114,7 @@ public class Signal : Sharpen.Enum {
 	 * @see #SIGNALS
 	 * @see #getNumeric()
 	 */
-	public static readonly NavigableMap<int?, Signal> NUMERIC_LOOKUP_TABLE = Collections.UnmodifiableNavigableMap<int?, Signal>(MapEntryUtils.ToSortedMap<Signal, int?, Signal>(SIGNALS, new FunctionLambda<Signal, int?>((a0_) => a0_.GetNumeric()), Function.Identity<Signal>(), Comparator.NaturalOrder<int?>()));
+	public static readonly NavigableMap<int?, Signal> NUMERIC_LOOKUP_TABLE = Collections.UnmodifiableNavigableMap<int?, Signal>(MapEntryUtils.ToSortedMap<Signal, int?, Signal>(SIGNALS, new FunctionLambda<Signal, int?>((a0_) => a0_.Numeric), Function.Identity<Signal>(), Comparator.NaturalOrder<int?>()));
 
 	private readonly int numeric;
 
@@ -125,9 +125,7 @@ public class Signal : Sharpen.Enum {
 	/*
 	 * @return The signal's numeric value
 	 */
-	public virtual int GetNumeric() {
-		return numeric;
-	}
+	public virtual int Numeric => numeric;
 
 	/*
 	 * Retrieves a signal value given its name

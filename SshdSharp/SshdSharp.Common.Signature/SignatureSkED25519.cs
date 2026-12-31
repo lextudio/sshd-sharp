@@ -29,15 +29,9 @@ public class SignatureSkED25519 : AbstractSecurityKeySignature {
 	public SignatureSkED25519() : base(SkED25519PublicKeyEntryDecoder.KEY_TYPE) {
 	}
 
-	public override string GetAlgorithm() {
-		return ALGORITHM;
-	}
+	public override string Algorithm => ALGORITHM;
 
-	protected internal override string GetSignatureKeyType() {
-		return KeyPairProvider.SSH_ED25519;
-	}
+	protected internal override string SignatureKeyType => KeyPairProvider.SSH_ED25519;
 
-	protected internal override Signature GetDelegateSignature() {
-		return SecurityUtils.GetEDDSASigner();
-	}
+	protected internal override Signature DelegateSignature => SecurityUtils.GetEDDSASigner();
 }

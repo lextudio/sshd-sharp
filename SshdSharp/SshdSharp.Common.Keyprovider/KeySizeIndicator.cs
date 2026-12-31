@@ -27,11 +27,9 @@ public interface KeySizeIndicator {
 	/*
 	 * @return The number of bits used in the key
 	 */
-	int GetKeySize();
+	int KeySize { get; }
 }
 
 public sealed class KeySizeIndicatorLambda(System.Func<int> body) : KeySizeIndicator {
-	public int GetKeySize() {
-		return body();
-	}
+	public int KeySize => body();
 }

@@ -32,7 +32,6 @@ using NamedResource = SshdSharp.Common.NamedResource;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using PublicKeyEntryResolver = SshdSharp.Common.Config.Keys.PublicKeyEntryResolver;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 using SshConstants = SshdSharp.Common.SshConstants;
@@ -58,9 +57,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 		// OK if null/empty
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return factories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
 
 	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 		this.factories = factories;
@@ -68,8 +65,8 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 
 	public override bool? DoAuth(Buffer buffer, bool init) {
 		ValidateUtils.CheckTrue(init, "Instance not initialized");
-		ServerSession session = GetServerSession();
-		string username = GetUsername();
+		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+		string username = Username;
 		bool hasSig = buffer.GetBoolean();
 		string alg = buffer.GetString();
 		int oldLim = buffer.Wpos();
@@ -97,11 +94,11 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 				VerifyCriticalOptions(session, cert);
 			}
 			catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-				Warn("doAuth({}@{}): public key certificate (id={}) is not valid: {}", username, session, cert.GetId(), e.Message, e);
+				Warn("doAuth({}@{}): public key certificate (id={}) is not valid: {}", username, session, cert.Id, e.Message, e);
 				return Boolean.FALSE;
 			}
 			// Need to use the certified public key for signature verification, not the certificate itself
-			verifyKey = cert.GetCertPubKey();
+			verifyKey = cert.CertPubKey;
 		}
 		List<PublicKey> previouslyAuthenticatedKeys = session.GetAttribute<List<PublicKey>>(AUTHENTICATED_KEYS);
 		if (AlreadyAuthenticated(verifyKey, previouslyAuthenticatedKeys)) {
@@ -118,7 +115,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 		if (buffer.Available() > 0) {
 			throw new SignatureException("Unexpected trailing data after signature");
 		}
-		PublickeyAuthenticator authenticator = session.GetPublickeyAuthenticator();
+		PublickeyAuthenticator authenticator = session.PublickeyAuthenticator;
 		if (authenticator == null) {
 			if (debugEnabled) {
 				log.Debug("doAuth({}@{}) key type={}, fingerprint={} - no authenticator", username, session, alg, KeyUtils.GetFingerPrint(key));
@@ -149,7 +146,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 			AuthorizedKeyEntry entry = session.GetAttribute<AuthorizedKeyEntry>(AuthorizedKeyEntriesPublickeyAuthenticator.AUTHORIZED_KEY);
 			if (entry != null) {
 				// Use the key including the options defined in the entry.
-				verifyKey = entry.ResolvePublicKey(session, entry.GetLoginOptions(), PublicKeyEntryResolver.FAILING);
+				verifyKey = entry.ResolvePublicKey(session, entry.LoginOptions, PublicKeyEntryResolver.FAILING);
 			}
 		}
 		verifier.InitVerifier(session, verifyKey);
@@ -176,27 +173,27 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 		return previouslyAuthenticatedKeys.Stream().AnyMatch(new PredicateLambda<PublicKey>((k) => KeyUtils.CompareKeys(key, k)));
 	}
 
-	protected internal virtual void VerifyCertificateSignature(ServerSession session, OpenSshCertificate cert) {
-		PublicKey signatureKey = cert.GetCaPubKey();
+	protected internal virtual void VerifyCertificateSignature(global::SshdSharp.Server.Session.ServerSession session, OpenSshCertificate cert) {
+		PublicKey signatureKey = cert.CaPubKey;
 		string keyAlg = KeyUtils.GetKeyType(signatureKey);
-		string keyId = cert.GetId();
-		string sigAlg = cert.GetSignatureAlgorithm();
+		string keyId = cert.Id;
+		string sigAlg = cert.SignatureAlgorithm;
 		if (!keyAlg.Equals(KeyUtils.GetCanonicalKeyType(sigAlg))) {
 			throw new CertificateException("Found invalid signature alg " + sigAlg + " for key ID=" + keyId + " using a " + keyAlg + " CA key");
 		}
 		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(SignatureFactoriesManager.ResolveSignatureFactories(this, session), sigAlg), "No CA verifier located for algorithm=%s of key ID=%s", sigAlg, keyId);
 		verif.InitVerifier(session, signatureKey);
-		verif.Update(session, cert.GetMessage());
-		if (!verif.Verify(session, cert.GetSignature())) {
+		verif.Update(session, cert.Message);
+		if (!verif.Verify(session, cert.Signature)) {
 			throw new CertificateException("CA signature verification failed for key type=" + keyAlg + " of key ID=" + keyId);
 		}
 	}
 
-	protected internal virtual void VerifyCriticalOptions(ServerSession session, OpenSshCertificate cert) {
-		Map<string, string> criticalOptions = cert.GetCriticalOptionsMap();
+	protected internal virtual void VerifyCriticalOptions(global::SshdSharp.Server.Session.ServerSession session, OpenSshCertificate cert) {
+		Map<string, string> criticalOptions = cert.CriticalOptionsMap;
 		foreach (string option in criticalOptions.KeySet()) {
 			if (OpenSshCertificate.VERIFY_REQUIRED.Equals(option)) {
-				throw new CertificateException("Rejected by verify-required critical option: not implemented yet, have certificate type " + cert.GetKeyType());
+				throw new CertificateException("Rejected by verify-required critical option: not implemented yet, have certificate type " + cert.KeyType);
 			}
 			else if (OpenSshCertificate.SOURCE_ADDRESS.Equals(option)) {
 				VerifyCertificateSources(session, cert);
@@ -210,12 +207,12 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 		}
 	}
 
-	protected internal virtual void VerifyCertificateSources(ServerSession session, OpenSshCertificate cert) {
-		string allowedSources = cert.GetCriticalOptionsMap().Get(OpenSshCertificate.SOURCE_ADDRESS);
+	protected internal virtual void VerifyCertificateSources(global::SshdSharp.Server.Session.ServerSession session, OpenSshCertificate cert) {
+		string allowedSources = cert.CriticalOptionsMap.Get(OpenSshCertificate.SOURCE_ADDRESS);
 		if (allowedSources == null) {
 			return;
 		}
-		SocketAddress remote = session.GetRemoteAddress();
+		SocketAddress remote = session.RemoteAddress;
 		if (remote is InetSocketAddress) {
 			InetAddress remoteAddress = ((InetSocketAddress)remote).GetAddress();
 			foreach (string allowed in allowedSources.SplitRegex(",")) {
@@ -236,10 +233,10 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 		}
 	}
 
-	protected internal virtual bool VerifySignature(ServerSession session, string username, string alg, PublicKey key, Buffer buffer, Signature verifier, byte[] sig) {
-		byte[] id = session.GetSessionId();
-		string service = GetService();
-		string name = GetName();
+	protected internal virtual bool VerifySignature(global::SshdSharp.Server.Session.ServerSession session, string username, string alg, PublicKey key, Buffer buffer, Signature verifier, byte[] sig) {
+		byte[] id = session.SessionId;
+		string service = Service;
+		string name = Name;
 		Buffer buf = new ByteArrayBuffer(id.Length + username.Length + service.Length + name.Length + alg.Length + ByteArrayBuffer.DEFAULT_SIZE + Long.SIZE, false);
 		buf.PutBytes(id);
 		buf.PutByte(SshConstants.SSH_MSG_USERAUTH_REQUEST);
@@ -257,7 +254,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager {
 		return verifier.Verify(session, sig);
 	}
 
-	protected internal virtual void SendPublicKeyResponse(ServerSession session, string username, string alg, PublicKey key, byte[] keyBlob, int offset, int blobLen, Buffer buffer) {
+	protected internal virtual void SendPublicKeyResponse(global::SshdSharp.Server.Session.ServerSession session, string username, string alg, PublicKey key, byte[] keyBlob, int offset, int blobLen, Buffer buffer) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("doAuth({}@{}) send SSH_MSG_USERAUTH_PK_OK for key type={}, fingerprint={}", username, session, alg, KeyUtils.GetFingerPrint(key));
 		}

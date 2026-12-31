@@ -20,8 +20,6 @@ namespace SshdSharp.Client.Subsystem;
 
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
-using ClientChannel = SshdSharp.Client.Channel.ClientChannel;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
@@ -31,16 +29,16 @@ public abstract class AbstractSubsystemClient : AbstractLoggingBean, SubsystemCl
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[name=" + GetName() + ", session=" + ((SubsystemClient)this).GetSession() + "]";
+		return this.GetType().GetSimpleName() + "[name=" + Name + ", session=" + ((SubsystemClient)this).Session + "]";
 	}
 
-	public abstract ClientSession GetClientSession();
+	public abstract global::SshdSharp.Client.Session.ClientSession ClientSession { get; }
 
-	public abstract string GetName();
+	public abstract string Name { get; }
 
 	public abstract void Close();
 
 	public abstract bool IsOpen();
 
-	public abstract ClientChannel GetClientChannel();
+	public abstract global::SshdSharp.Client.Channel.ClientChannel ClientChannel { get; }
 }

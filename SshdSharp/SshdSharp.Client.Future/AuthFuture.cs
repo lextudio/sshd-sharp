@@ -32,14 +32,14 @@ public interface AuthFuture : global::SshdSharp.Common.Future.SshFuture<AuthFutu
 	 *         method while the operation is in progress returns {@code false}. Should check {@link #isDone()} in order
 	 *         to ensure that the result is valid.
 	 */
-	bool IsSuccess();
+	bool IsSuccess { get; }
 
 	/*
 	 * @return <code>false</code> if the authentication operation failed. <B>Note:</B> the operation is considered
 	 *         failed if an exception is received instead of a success/fail response code or the operation is in
 	 *         progress. Should check {@link #isDone()} in order to ensure that the result is valid.
 	 */
-	bool IsFailure();
+	bool IsFailure { get; }
 
 	/*
 	 * Notifies that the session has been authenticated. This method is invoked by SSHD internally. Please do not call

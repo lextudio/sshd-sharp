@@ -78,7 +78,7 @@ public abstract class Buffer : Readable {
 	/*
 	 * @return The bytes consumed so far
 	 */
-	public abstract byte[] GetBytesConsumed();
+	public abstract byte[] BytesConsumed { get; }
 
 	/*
 	 * @return The bytes consumed since the given position
@@ -111,15 +111,17 @@ public abstract class Buffer : Readable {
 	 */
 	public abstract void Compact();
 
-	public virtual byte[] GetCompactData() {
-		int l = Available();
-		if (l > 0) {
-			byte[] b = new byte[l];
-			JavaSystem.Arraycopy(Array(), Rpos(), b, 0, l);
-			return b;
-		}
-		else {
-			return GenericUtils.EMPTY_BYTE_ARRAY;
+	public virtual byte[] CompactData {
+		get {
+			int l = Available();
+			if (l > 0) {
+				byte[] b = new byte[l];
+				JavaSystem.Arraycopy(Array(), Rpos(), b, 0, l);
+				return b;
+			}
+			else {
+				return GenericUtils.EMPTY_BYTE_ARRAY;
+			}
 		}
 	}
 
@@ -562,8 +564,8 @@ public abstract class Buffer : Readable {
 				if (curve == null) {
 					throw new NoSuchAlgorithmException("Unsupported key pair algorithm: " + keyAlg);
 				}
-				string curveName = curve.GetName();
-				ECParameterSpec @params = curve.GetParameters();
+				string curveName = curve.Name;
+				ECParameterSpec @params = curve.Parameters;
 				return ExtractEC(curveName, @params);
 			}
 			return new KeyPair(pub, prv);
@@ -811,17 +813,17 @@ public abstract class Buffer : Readable {
 		}
 		ByteArrayBuffer optionBuffer = new ByteArrayBuffer();
 		foreach (OpenSshCertificate.CertificateOption option in options) {
-			optionBuffer.PutString(option.GetName(), charset);
-			if (GenericUtils.IsEmpty(Strings.Chars(option.GetData()))) {
+			optionBuffer.PutString(option.Name, charset);
+			if (GenericUtils.IsEmpty(Strings.Chars(option.Data))) {
 				optionBuffer.PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
 			}
 			else {
 				ByteArrayBuffer dataBuffer = new ByteArrayBuffer();
-				dataBuffer.PutString(option.GetData(), charset);
-				optionBuffer.PutBytes(dataBuffer.GetCompactData());
+				dataBuffer.PutString(option.Data, charset);
+				optionBuffer.PutBytes(dataBuffer.CompactData);
 			}
 		}
-		PutBytes(optionBuffer.GetCompactData());
+		PutBytes(optionBuffer.CompactData);
 	}
 
 	/*
@@ -960,7 +962,7 @@ public abstract class Buffer : Readable {
 	public virtual void PutRawPublicKeyBytes(PublicKey key) {
 		Objects.RequireNonNull<PublicKey>(key, "No key");
 		if (key is UnsupportedSshPublicKey) {
-			PutRawBytes(((UnsupportedSshPublicKey)key).GetKeyData());
+			PutRawBytes(((UnsupportedSshPublicKey)key).KeyData);
 		}
 		else if (key is RSAPublicKey) {
 			RSAPublicKey rsaPub = (RSAPublicKey)key;
@@ -983,39 +985,39 @@ public abstract class Buffer : Readable {
 				throw new BufferException("Unsupported EC curve parameters");
 			}
 			byte[] ecPoint = ECCurves.EncodeECPoint(ecKey.GetW(), ecParams);
-			PutString(curve.GetName());
+			PutString(curve.Name);
 			PutBytes(ecPoint);
 		}
 		else if (SecurityUtils.EDDSA.Equals(key.GetAlgorithm()) || SecurityUtils.ED25519.Equals(key.GetAlgorithm())) {
 			SecurityUtils.PutRawEDDSAPublicKey<Buffer>(this, key);
 		}
 		else if (key is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>) {
-			PutRawPublicKeyBytes(((global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key).GetDelegatePublicKey());
-			PutString(((global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key).GetAppName());
+			PutRawPublicKeyBytes(((global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key).DelegatePublicKey);
+			PutString(((global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>)(object)key).AppName);
 		}
 		else if (key is OpenSshCertificate) {
 			OpenSshCertificate cert = (OpenSshCertificate)key;
-			PutBytes(cert.GetNonce());
-			PutRawPublicKeyBytes(cert.GetCertPubKey());
-			PutLong(cert.GetSerial());
-			PutUInt(cert.GetType().GetCode());
-			PutString(cert.GetId());
+			PutBytes(cert.Nonce);
+			PutRawPublicKeyBytes(cert.CertPubKey);
+			PutLong(cert.Serial);
+			PutUInt(cert.GetType().Code);
+			PutString(cert.Id);
 			ByteArrayBuffer tmpBuffer = new ByteArrayBuffer();
-			tmpBuffer.PutStringList(cert.GetPrincipals(), false);
-			PutBytes(tmpBuffer.GetCompactData());
-			PutLong(cert.GetValidAfter());
-			PutLong(cert.GetValidBefore());
-			PutCertificateOptions(cert.GetCriticalOptions());
-			PutCertificateOptions(cert.GetExtensions());
+			tmpBuffer.PutStringList(cert.Principals, false);
+			PutBytes(tmpBuffer.CompactData);
+			PutLong(cert.ValidAfter);
+			PutLong(cert.ValidBefore);
+			PutCertificateOptions(cert.CriticalOptions);
+			PutCertificateOptions(cert.Extensions);
 			// must always be an empty string
-			PutString(cert.GetReserved());
+			PutString(cert.Reserved);
 			tmpBuffer = new ByteArrayBuffer();
 			// TODO tmpBuffer.clear() instead of allocate new buffer
-			tmpBuffer.PutRawPublicKey(cert.GetCaPubKey());
-			PutBytes(tmpBuffer.GetCompactData());
+			tmpBuffer.PutRawPublicKey(cert.CaPubKey);
+			PutBytes(tmpBuffer.CompactData);
 			// only append signature when present, it's useful to *not* append a sig when building a buf for signing
-			if (cert.GetSignature() != null) {
-				PutBytes(cert.GetSignature());
+			if (cert.Signature != null) {
+				PutBytes(cert.Signature);
 			}
 		}
 		else {
@@ -1057,8 +1059,8 @@ public abstract class Buffer : Readable {
 				throw new BufferException("Unsupported EC curve parameters");
 			}
 			byte[] ecPoint = ECCurves.EncodeECPoint(ecPub.GetW(), ecParams);
-			PutString(curve.GetKeyType());
-			PutString(curve.GetName());
+			PutString(curve.KeyType);
+			PutString(curve.Name);
 			PutBytes(ecPoint);
 			PutMPInt(ecPriv.GetS());
 		}

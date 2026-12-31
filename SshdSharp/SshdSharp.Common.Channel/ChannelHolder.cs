@@ -27,11 +27,9 @@ public interface ChannelHolder {
 	/*
 	 * @return The associated {@link Channel} instance
 	 */
-	Channel GetChannel();
+	global::SshdSharp.Common.Channel.Channel Channel { get; }
 }
 
 public sealed class ChannelHolderLambda(System.Func<Channel> body) : ChannelHolder {
-	public Channel GetChannel() {
-		return body();
-	}
+	public Channel Channel => body();
 }

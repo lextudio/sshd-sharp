@@ -19,24 +19,21 @@
 namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
-using SftpClient = SshdSharp.Sftp.Client.SftpClient;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class DefaultCloseableHandle : SftpClient.CloseableHandle {
+public class DefaultCloseableHandle : global::SshdSharp.Sftp.Client.SftpClient.CloseableHandle {
 	private readonly AtomicBoolean open = new AtomicBoolean(true);
 
-	private readonly SftpClient client;
+	private readonly global::SshdSharp.Sftp.Client.SftpClient client;
 
-	public DefaultCloseableHandle(SftpClient client, string path, byte[] id) : base(path, id) {
-		this.client = ValidateUtils.CheckNotNull<SftpClient>(client, "No client for path=%s", path);
+	public DefaultCloseableHandle(global::SshdSharp.Sftp.Client.SftpClient client, string path, byte[] id) : base(path, id) {
+		this.client = ValidateUtils.CheckNotNull<global::SshdSharp.Sftp.Client.SftpClient>(client, "No client for path=%s", path);
 	}
 
-	public SftpClient GetSftpClient() {
-		return client;
-	}
+	public global::SshdSharp.Sftp.Client.SftpClient SftpClient => client;
 
 	public override bool IsOpen() {
 		return open.Get();

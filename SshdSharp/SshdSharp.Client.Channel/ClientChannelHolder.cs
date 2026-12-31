@@ -19,7 +19,6 @@
 namespace SshdSharp.Client.Channel;
 
 using Sharpen;
-using Channel = SshdSharp.Common.Channel.Channel;
 using ChannelHolder = SshdSharp.Common.Channel.ChannelHolder;
 
 /*
@@ -28,22 +27,16 @@ using ChannelHolder = SshdSharp.Common.Channel.ChannelHolder;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ClientChannelHolder : ChannelHolder {
-	Channel GetChannel() {
-		return GetClientChannel();
-	}
+	global::SshdSharp.Common.Channel.Channel Channel => ClientChannel;
 
 	/*
 	 * @return The underlying {@link ClientChannel} used
 	 */
-	ClientChannel GetClientChannel();
+	global::SshdSharp.Client.Channel.ClientChannel ClientChannel { get; }
 
-	Channel ChannelHolder.GetChannel() {
-		return GetChannel();
-	}
+	global::SshdSharp.Common.Channel.Channel ChannelHolder.Channel => Channel;
 }
 
 public sealed class ClientChannelHolderLambda(System.Func<ClientChannel> body) : ClientChannelHolder {
-	public ClientChannel GetClientChannel() {
-		return body();
-	}
+	public ClientChannel ClientChannel => body();
 }

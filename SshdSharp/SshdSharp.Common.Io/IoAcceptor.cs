@@ -34,5 +34,5 @@ public interface IoAcceptor : IoService {
 
 	void Unbind();
 
-	Set<SocketAddress> GetBoundAddresses();
+	Set<SocketAddress> BoundAddresses { get; }
 }

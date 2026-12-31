@@ -30,7 +30,7 @@ public interface OpenFuture : global::SshdSharp.Common.Future.SshFuture<OpenFutu
 	/*
 	 * @return <code>true</code> if the connect operation is finished successfully.
 	 */
-	bool IsOpened();
+	bool IsOpened { get; }
 
 	/*
 	 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD

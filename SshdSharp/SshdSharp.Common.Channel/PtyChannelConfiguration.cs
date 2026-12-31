@@ -40,55 +40,43 @@ public class PtyChannelConfiguration : PtyChannelConfigurationMutator {
 		ptyModes.PutAll(PtyChannelConfigurationHolder.DEFAULT_PTY_MODES);
 	}
 
-	public virtual string GetPtyType() {
-		return ptyType;
-	}
+	public virtual string PtyType => ptyType;
 
 	public virtual void SetPtyType(string ptyType) {
 		this.ptyType = ptyType;
 	}
 
-	public virtual int GetPtyColumns() {
-		return ptyColumns;
-	}
+	public virtual int PtyColumns => ptyColumns;
 
 	public virtual void SetPtyColumns(int ptyColumns) {
 		this.ptyColumns = ptyColumns;
 	}
 
-	public virtual int GetPtyLines() {
-		return ptyLines;
-	}
+	public virtual int PtyLines => ptyLines;
 
 	public virtual void SetPtyLines(int ptyLines) {
 		this.ptyLines = ptyLines;
 	}
 
-	public virtual int GetPtyWidth() {
-		return ptyWidth;
-	}
+	public virtual int PtyWidth => ptyWidth;
 
 	public virtual void SetPtyWidth(int ptyWidth) {
 		this.ptyWidth = ptyWidth;
 	}
 
-	public virtual int GetPtyHeight() {
-		return ptyHeight;
-	}
+	public virtual int PtyHeight => ptyHeight;
 
 	public virtual void SetPtyHeight(int ptyHeight) {
 		this.ptyHeight = ptyHeight;
 	}
 
-	public virtual Map<PtyMode, int?> GetPtyModes() {
-		return ptyModes;
-	}
+	public virtual Map<PtyMode, int?> PtyModes => ptyModes;
 
 	public virtual void SetPtyModes(Map<PtyMode, int?> ptyModes) {
 		this.ptyModes = ptyModes;
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[type=" + GetPtyType() + ", lines=" + GetPtyLines() + ", columns=" + GetPtyColumns() + ", height=" + GetPtyHeight() + ", width=" + GetPtyWidth() + ", modes=" + GetPtyModes() + "]";
+		return this.GetType().GetSimpleName() + "[type=" + PtyType + ", lines=" + PtyLines + ", columns=" + PtyColumns + ", height=" + PtyHeight + ", width=" + PtyWidth + ", modes=" + PtyModes + "]";
 	}
 }

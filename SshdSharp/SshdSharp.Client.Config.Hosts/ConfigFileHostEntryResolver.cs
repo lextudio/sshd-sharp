@@ -32,10 +32,10 @@ using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntryResolver {
 	private readonly AtomicReference<HostConfigEntryResolver> delegateHolder = new AtomicReference<HostConfigEntryResolver>(HostConfigEntryResolver.EMPTY);
 
-	public ConfigFileHostEntryResolver(Path file) : this(file, IoUtils.EMPTY_LINK_OPTIONS) {
+	public ConfigFileHostEntryResolver(global::Sharpen.Path file) : this(file, IoUtils.EMPTY_LINK_OPTIONS) {
 	}
 
-	public ConfigFileHostEntryResolver(Path file, params LinkOption[] options) : base(file, options) {
+	public ConfigFileHostEntryResolver(global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
 	}
 
 	public virtual HostConfigEntry ResolveEffectiveHost(string host, int port, SocketAddress localAddress, string username, string proxyJump, AttributeRepository context) {
@@ -62,7 +62,7 @@ public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntr
 		if (CheckReloadRequired()) {
 			delegateHolder.Set(HostConfigEntryResolver.EMPTY);
 			// start fresh
-			Path path = GetPath();
+			global::Sharpen.Path path = Path;
 			if (Exists()) {
 				Collection<HostConfigEntry> entries = ReloadHostConfigEntries(path, host, port, username, proxyJump);
 				if (GenericUtils.Size(entries) > 0) {
@@ -76,7 +76,7 @@ public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntr
 		return delegateHolder.Get();
 	}
 
-	protected internal virtual List<HostConfigEntry> ReloadHostConfigEntries(Path path, string host, int port, string username, string proxyJump) {
+	protected internal virtual List<HostConfigEntry> ReloadHostConfigEntries(global::Sharpen.Path path, string host, int port, string username, string proxyJump) {
 		List<HostConfigEntry> entries = HostConfigEntry.ReadHostConfigEntries(path);
 		log.Info("resolveEffectiveResolver({}@{}:{}) loaded {} entries from {}", username, host, port, GenericUtils.Size(entries), path);
 		UpdateReloadAttributes();

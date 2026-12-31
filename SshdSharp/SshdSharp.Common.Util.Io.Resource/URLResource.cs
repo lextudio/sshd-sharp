@@ -23,22 +23,22 @@ using Sharpen;
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class URLResource : AbstractIoResource<URL> {
-	public URLResource(URL url) : base(typeof(URL), url) {
+public class URLResource : AbstractIoResource<global::Sharpen.URL> {
+	public URLResource(global::Sharpen.URL url) : base(typeof(global::Sharpen.URL), url) {
 	}
 
-	public virtual URL GetURL() {
-		return GetResourceValue();
-	}
+	public virtual global::Sharpen.URL URL => ResourceValue;
 
-	public override string GetName() {
-		URL url = GetURL();
-		// URL#toString() may involve a DNS lookup
-		return url.ToExternalForm();
+	public override string Name {
+		get {
+			global::Sharpen.URL url = URL;
+			// URL#toString() may involve a DNS lookup
+			return url.ToExternalForm();
+		}
 	}
 
 	public override InputStream OpenInputStream() {
-		URL url = GetURL();
+		global::Sharpen.URL url = URL;
 		return url.OpenStream();
 	}
 }

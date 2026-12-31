@@ -155,10 +155,10 @@ public sealed class SshConfigFileReader {
 			return manager;
 		}
 		BuiltinCiphers.ParseResult result = BuiltinCiphers.ParseCiphersList(value);
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(lenient || GenericUtils.IsEmpty(unsupported), "Unsupported cipher(s) (%s) in %s", unsupported, value);
-		List<global::SshdSharp.Common.NamedFactory<Cipher>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Cipher, CipherFactory>(ignoreUnsupported, result.GetParsedFactories());
-		manager.SetCipherFactories(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(factories, "No known/unsupported ciphers(s): %s", value));
+		List<global::SshdSharp.Common.NamedFactory<Cipher>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Cipher, CipherFactory>(ignoreUnsupported, result.ParsedFactories);
+		manager.CipherFactories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(factories, "No known/unsupported ciphers(s): %s", value);
 		return manager;
 	}
 
@@ -173,9 +173,9 @@ public sealed class SshConfigFileReader {
 			return manager;
 		}
 		BuiltinSignatures.ParseResult result = BuiltinSignatures.ParseSignatureList(value);
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(lenient || GenericUtils.IsEmpty(unsupported), "Unsupported signatures (%s) in %s", unsupported, value);
-		List<global::SshdSharp.Common.NamedFactory<Signature>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Signature, SignatureFactory>(ignoreUnsupported, result.GetParsedFactories());
+		List<global::SshdSharp.Common.NamedFactory<Signature>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Signature, SignatureFactory>(ignoreUnsupported, result.ParsedFactories);
 		manager.SetSignatureFactories(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Signature>, List<global::SshdSharp.Common.NamedFactory<Signature>>>(factories, "No known/supported signatures: %s", value));
 		return manager;
 	}
@@ -191,10 +191,10 @@ public sealed class SshConfigFileReader {
 			return manager;
 		}
 		BuiltinMacs.ParseResult result = BuiltinMacs.ParseMacsList(value);
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(lenient || GenericUtils.IsEmpty(unsupported), "Unsupported MAC(s) (%s) in %s", unsupported, value);
-		List<global::SshdSharp.Common.NamedFactory<Mac>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Mac, MacFactory>(ignoreUnsupported, result.GetParsedFactories());
-		manager.SetMacFactories(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(factories, "No known/supported MAC(s): %s", value));
+		List<global::SshdSharp.Common.NamedFactory<Mac>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Mac, MacFactory>(ignoreUnsupported, result.ParsedFactories);
+		manager.MacFactories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(factories, "No known/supported MAC(s): %s", value);
 		return manager;
 	}
 
@@ -224,10 +224,10 @@ public sealed class SshConfigFileReader {
 			return manager;
 		}
 		BuiltinDHFactories.ParseResult result = BuiltinDHFactories.ParseDHFactoriesList(value);
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(lenient || GenericUtils.IsEmpty(unsupported), "Unsupported KEX(s) (%s) in %s", unsupported, value);
-		List<KeyExchangeFactory> factories = global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<DHFactory, KeyExchangeFactory>(ignoreUnsupported, result.GetParsedFactories(), xformer);
-		manager.SetKeyExchangeFactories(ValidateUtils.CheckNotNullAndNotEmpty<KeyExchangeFactory, List<KeyExchangeFactory>>(factories, "No known/supported KEXS(s): %s", value));
+		List<KeyExchangeFactory> factories = global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<DHFactory, KeyExchangeFactory>(ignoreUnsupported, result.ParsedFactories, xformer);
+		manager.KeyExchangeFactories = ValidateUtils.CheckNotNullAndNotEmpty<KeyExchangeFactory, List<KeyExchangeFactory>>(factories, "No known/supported KEXS(s): %s", value);
 		return manager;
 	}
 
@@ -251,8 +251,8 @@ public sealed class SshConfigFileReader {
 		}
 		CompressionFactory factory = CompressionConfigValue.FromName(value);
 		ValidateUtils.CheckTrue(lenient || (factory != null), "Unsupported compression value: %s", value);
-		if ((factory != null) && factory.IsSupported()) {
-			manager.SetCompressionFactories(Collections.SingletonList<global::SshdSharp.Common.NamedFactory<Compression>>(factory));
+		if ((factory != null) && factory.IsSupported) {
+			manager.CompressionFactories = Collections.SingletonList<global::SshdSharp.Common.NamedFactory<Compression>>(factory);
 		}
 		return manager;
 	}
@@ -266,18 +266,18 @@ public sealed class SshConfigFileReader {
 		CompressionFactory factory = CompressionConfigValue.FromName(value);
 		if (factory != null) {
 			// SSH can work without compression
-			if (ignoreUnsupported || factory.IsSupported()) {
-				manager.SetCompressionFactories(Collections.SingletonList<global::SshdSharp.Common.NamedFactory<Compression>>(factory));
+			if (ignoreUnsupported || factory.IsSupported) {
+				manager.CompressionFactories = Collections.SingletonList<global::SshdSharp.Common.NamedFactory<Compression>>(factory);
 			}
 		}
 		else {
 			BuiltinCompressions.ParseResult result = BuiltinCompressions.ParseCompressionsList(value);
-			Collection<string> unsupported = result.GetUnsupportedFactories();
+			Collection<string> unsupported = result.UnsupportedFactories;
 			ValidateUtils.CheckTrue(lenient || GenericUtils.IsEmpty(unsupported), "Unsupported compressions(s) (%s) in %s", unsupported, value);
-			List<global::SshdSharp.Common.NamedFactory<Compression>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Compression, CompressionFactory>(ignoreUnsupported, result.GetParsedFactories());
+			List<global::SshdSharp.Common.NamedFactory<Compression>> factories = global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Compression, CompressionFactory>(ignoreUnsupported, result.ParsedFactories);
 			// SSH can work without compression
 			if (GenericUtils.Size(factories) > 0) {
-				manager.SetCompressionFactories(factories);
+				manager.CompressionFactories = factories;
 			}
 		}
 		return manager;

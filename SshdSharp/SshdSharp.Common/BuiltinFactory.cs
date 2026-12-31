@@ -33,7 +33,7 @@ public static class BuiltinFactory {
 	public static List<NamedFactory<T>> SetUpFactories<T, E>(bool ignoreUnsupported, Iterable<E> preferred) where E : BuiltinFactory<T> {
 		List<NamedFactory<T>> all = new ArrayList<NamedFactory<T>>();
 		foreach (E f in preferred) {
-			if (ignoreUnsupported || f.IsSupported()) {
+			if (ignoreUnsupported || f.IsSupported) {
 				all.Add(f);
 			}
 		}

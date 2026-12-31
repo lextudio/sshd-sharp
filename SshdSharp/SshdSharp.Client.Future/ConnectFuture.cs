@@ -20,7 +20,6 @@ namespace SshdSharp.Client.Future;
 
 using Sharpen;
 using Cancellable = SshdSharp.Common.Future.Cancellable;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 
 /*
@@ -28,15 +27,13 @@ using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<ConnectFuture>, global::SshdSharp.Common.Future.VerifiableFuture<ConnectFuture>, global::SshdSharp.Common.Session.SessionHolder<ClientSession>, ClientSessionHolder, Cancellable {
-	ClientSession GetClientSession() {
-		return GetSession();
-	}
+public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<ConnectFuture>, global::SshdSharp.Common.Future.VerifiableFuture<ConnectFuture>, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder, Cancellable {
+	global::SshdSharp.Client.Session.ClientSession ClientSession => Session;
 
 	/*
 	 * @return <code>true</code> if the connect operation is finished successfully.
 	 */
-	bool IsConnected();
+	bool IsConnected { get; }
 
 	/*
 	 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
@@ -44,9 +41,7 @@ public interface ConnectFuture : global::SshdSharp.Common.Future.SshFuture<Conne
 	 *
 	 * @param session The {@link ClientSession}
 	 */
-	void SetSession(ClientSession session);
+	void SetSession(global::SshdSharp.Client.Session.ClientSession session);
 
-	ClientSession ClientSessionHolder.GetClientSession() {
-		return GetClientSession();
-	}
+	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
 }

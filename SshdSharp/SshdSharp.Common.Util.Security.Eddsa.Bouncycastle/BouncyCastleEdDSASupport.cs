@@ -30,29 +30,19 @@ public class BouncyCastleEdDSASupport : global::SshdSharp.Common.Util.Security.E
 	public BouncyCastleEdDSASupport() {
 	}
 
-	public virtual global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> GetEDDSAPublicKeyEntryDecoder() {
-		return new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericEd25519PublicKeyDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
-	}
+	public virtual global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> EDDSAPublicKeyEntryDecoder => new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericEd25519PublicKeyDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
 
-	public virtual global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> GetOpenSSHEDDSAPrivateKeyEntryDecoder() {
-		return new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericOpenSSHEd25519PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
-	}
+	public virtual global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey> OpenSSHEDDSAPrivateKeyEntryDecoder => new global::SshdSharp.Common.Util.Security.Eddsa.Generic.GenericOpenSSHEd25519PrivateKeyEntryDecoder<EdDSAPublicKey, EdDSAPrivateKey>(typeof(EdDSAPublicKey), typeof(EdDSAPrivateKey), this);
 
-	public virtual Signature GetEDDSASigner() {
-		return new GenericSignatureEd25519(SecurityUtils.EDDSA);
-	}
+	public virtual Signature EDDSASigner => new GenericSignatureEd25519(SecurityUtils.EDDSA);
 
 	public virtual int GetEDDSAKeySize(Key key) {
 		return key is EdDSAKey ? global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.KEY_SIZE : -1;
 	}
 
-	public virtual System.Type GetEDDSAPublicKeyType() {
-		return typeof(EdDSAPublicKey);
-	}
+	public virtual System.Type EDDSAPublicKeyType => typeof(EdDSAPublicKey);
 
-	public virtual System.Type GetEDDSAPrivateKeyType() {
-		return typeof(EdDSAPrivateKey);
-	}
+	public virtual System.Type EDDSAPrivateKeyType => typeof(EdDSAPrivateKey);
 
 	public virtual bool CompareEDDSAPPublicKeys(PublicKey k1, PublicKey k2) {
 		if (!(k1 is EdDSAPublicKey) || !(k2 is EdDSAPublicKey)) {
@@ -77,12 +67,12 @@ public class BouncyCastleEdDSASupport : global::SshdSharp.Common.Util.Security.E
 	}
 
 	public virtual EdDSAPublicKey GenerateEDDSAPublicKey(byte[] seed) {
-		KeyFactory factory = SecurityUtils.GetKeyFactory(GetKeyFactoryAlgorithm());
+		KeyFactory factory = SecurityUtils.GetKeyFactory(KeyFactoryAlgorithm);
 		return (EdDSAPublicKey)factory.GeneratePublic(EdDSAUtils.CreatePublicKeySpec(seed));
 	}
 
 	public virtual EdDSAPrivateKey GenerateEDDSAPrivateKey(byte[] seed) {
-		KeyFactory factory = SecurityUtils.GetKeyFactory(GetKeyFactoryAlgorithm());
+		KeyFactory factory = SecurityUtils.GetKeyFactory(KeyFactoryAlgorithm);
 		return (EdDSAPrivateKey)factory.GeneratePrivate(EdDSAUtils.CreatePrivateKeySpec(seed));
 	}
 
@@ -133,7 +123,5 @@ public class BouncyCastleEdDSASupport : global::SshdSharp.Common.Util.Security.E
 		}
 	}
 
-	public virtual string GetKeyFactoryAlgorithm() {
-		return SecurityUtils.ED25519;
-	}
+	public virtual string KeyFactoryAlgorithm => SecurityUtils.ED25519;
 }

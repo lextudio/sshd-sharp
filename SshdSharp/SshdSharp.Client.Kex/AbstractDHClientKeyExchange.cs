@@ -21,23 +21,17 @@ namespace SshdSharp.Client.Kex;
 using Sharpen;
 using AbstractClientSession = SshdSharp.Client.Session.AbstractClientSession;
 using AbstractDHKeyExchange = SshdSharp.Common.Kex.Dh.AbstractDHKeyExchange;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
-using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractDHClientKeyExchange : AbstractDHKeyExchange, ClientSessionHolder {
-	protected internal AbstractDHClientKeyExchange(Session session) : base(ValidateUtils.CheckInstanceOf<AbstractClientSession>(session, typeof(AbstractClientSession), "Non-AbstractClientSession: %s", session)) {
+	protected internal AbstractDHClientKeyExchange(global::SshdSharp.Common.Session.Session session) : base(ValidateUtils.CheckInstanceOf<AbstractClientSession>(session, typeof(AbstractClientSession), "Non-AbstractClientSession: %s", session)) {
 	}
 
-	public AbstractClientSession GetClientSession() {
-		return (AbstractClientSession)GetSession();
-	}
+	public AbstractClientSession ClientSession => (AbstractClientSession)Session;
 
-	ClientSession ClientSessionHolder.GetClientSession() {
-		return GetClientSession();
-	}
+	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
 }

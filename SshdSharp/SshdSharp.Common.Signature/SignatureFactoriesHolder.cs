@@ -28,19 +28,13 @@ public interface SignatureFactoriesHolder {
 	/*
 	 * @return The list of named <code>Signature</code> factories
 	 */
-	List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories();
+	List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories { get; }
 
-	string GetSignatureFactoriesNameList() {
-		return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(GetSignatureFactories());
-	}
+	string SignatureFactoriesNameList => NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);
 
-	List<string> GetSignatureFactoriesNames() {
-		return NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(GetSignatureFactories());
-	}
+	List<string> SignatureFactoriesNames => NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);
 }
 
 public sealed class SignatureFactoriesHolderLambda(System.Func<List<global::SshdSharp.Common.NamedFactory<Signature>>> body) : SignatureFactoriesHolder {
-	public List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return body();
-	}
+	public List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => body();
 }

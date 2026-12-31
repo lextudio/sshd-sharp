@@ -36,13 +36,9 @@ public interface PropertyResolver {
 		internal PropertyResolver_1() {
 		}
 
-		public PropertyResolver GetParentPropertyResolver() {
-			return null;
-		}
+		public PropertyResolver ParentPropertyResolver => null;
 
-		public Map<string, object> GetProperties() {
-			return Collections.EmptyMap<string, object>();
-		}
+		public Map<string, object> Properties => Collections.EmptyMap<string, object>();
 
 		public bool IsEmpty() {
 			return true;
@@ -61,7 +57,7 @@ public interface PropertyResolver {
 	/*
 	 * @return The parent resolver that can be used to query for missing properties - {@code null} if no parent
 	 */
-	PropertyResolver GetParentPropertyResolver();
+	PropertyResolver ParentPropertyResolver { get; }
 
 	/*
 	 * <P>
@@ -83,10 +79,10 @@ public interface PropertyResolver {
 	 * @return a valid <code>Map</code> containing configuration values, never {@code null}. <b>Note:</b> may be
 	 *         immutable.
 	 */
-	Map<string, object> GetProperties();
+	Map<string, object> Properties { get; }
 
 	bool IsEmpty() {
-		return MapEntryUtils.IsEmpty(GetProperties());
+		return MapEntryUtils.IsEmpty(Properties);
 	}
 
 	long GetLongProperty(string name, long def) {

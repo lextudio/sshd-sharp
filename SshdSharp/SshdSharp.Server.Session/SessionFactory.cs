@@ -32,11 +32,9 @@ public class SessionFactory : global::SshdSharp.Common.Session.Helpers.AbstractS
 	public SessionFactory(ServerFactoryManager server) : base(server) {
 	}
 
-	public ServerFactoryManager GetServer() {
-		return GetFactoryManager();
-	}
+	public ServerFactoryManager Server => FactoryManager;
 
 	protected internal override ServerSessionImpl DoCreateSession(IoSession ioSession) {
-		return new ServerSessionImpl(GetServer(), ioSession);
+		return new ServerSessionImpl(Server, ioSession);
 	}
 }

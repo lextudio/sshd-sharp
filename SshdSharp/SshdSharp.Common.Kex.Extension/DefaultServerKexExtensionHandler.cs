@@ -130,7 +130,7 @@ public class DefaultServerKexExtensionHandler : AbstractLoggingBean, KexExtensio
 	 */
 	public virtual void CollectExtensions(Session session, KexExtensionHandler.KexPhase phase, BiConsumer<string, object> marshaller) {
 		if (phase == KexExtensionHandler.KexPhase.NEWKEYS) {
-			Collection<string> algorithms = session.GetSignatureFactoriesNames();
+			Collection<string> algorithms = session.SignatureFactoriesNames;
 			if (!GenericUtils.IsEmpty(algorithms)) {
 				marshaller.Accept(ServerSignatureAlgorithms.NAME, algorithms);
 				if (log.IsDebugEnabled()) {

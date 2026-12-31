@@ -27,11 +27,9 @@ public interface ExecutorServiceCarrier {
 	/*
 	 * @return The {@link CloseableExecutorService} to use
 	 */
-	CloseableExecutorService GetExecutorService();
+	CloseableExecutorService ExecutorService { get; }
 }
 
 public sealed class ExecutorServiceCarrierLambda(System.Func<CloseableExecutorService> body) : ExecutorServiceCarrier {
-	public CloseableExecutorService GetExecutorService() {
-		return body();
-	}
+	public CloseableExecutorService ExecutorService => body();
 }

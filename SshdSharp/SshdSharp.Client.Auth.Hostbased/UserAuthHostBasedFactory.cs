@@ -35,9 +35,7 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 		internal UserAuthHostBasedFactory_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-			return null;
-		}
+		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
 
 		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
@@ -45,33 +43,36 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 			}
 		}
 
-		public override HostKeyIdentityProvider GetClientHostKeys() {
-			return null;
-		}
-
-		public override void SetClientHostKeys(HostKeyIdentityProvider clientHostKeys) {
-			if (clientHostKeys != null) {
-				throw new System.NotSupportedException("Not allowed to change default instance client host keys");
+		public override HostKeyIdentityProvider ClientHostKeys {
+			get {
+				return null;
+			}
+			set {
+				if (value != null) {
+					throw new System.NotSupportedException("Not allowed to change default instance client host keys");
+				}
 			}
 		}
 
-		public override string GetClientUsername() {
-			return null;
-		}
-
-		public override void SetClientUsername(string clientUsername) {
-			if (!GenericUtils.IsEmpty(Strings.Chars(clientUsername))) {
-				throw new System.NotSupportedException("Not allowed to change default instance client username");
+		public override string ClientUsername {
+			get {
+				return null;
+			}
+			set {
+				if (!GenericUtils.IsEmpty(Strings.Chars(value))) {
+					throw new System.NotSupportedException("Not allowed to change default instance client username");
+				}
 			}
 		}
 
-		public override string GetClientHostname() {
-			return null;
-		}
-
-		public override void SetClientHostname(string clientHostname) {
-			if (!GenericUtils.IsEmpty(Strings.Chars(clientHostname))) {
-				throw new System.NotSupportedException("Not allowed to change default instance client hostname");
+		public override string ClientHostname {
+			get {
+				return null;
+			}
+			set {
+				if (!GenericUtils.IsEmpty(Strings.Chars(value))) {
+					throw new System.NotSupportedException("Not allowed to change default instance client hostname");
+				}
 			}
 		}
 	}
@@ -89,43 +90,44 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 	public UserAuthHostBasedFactory() : base(NAME) {
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return factories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
 
 	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 		this.factories = factories;
 	}
 
-	public virtual HostKeyIdentityProvider GetClientHostKeys() {
-		return clientHostKeys;
+	public virtual HostKeyIdentityProvider ClientHostKeys {
+		get {
+			return clientHostKeys;
+		}
+		set {
+			this.clientHostKeys = value;
+		}
 	}
 
-	public virtual void SetClientHostKeys(HostKeyIdentityProvider clientHostKeys) {
-		this.clientHostKeys = clientHostKeys;
+	public virtual string ClientUsername {
+		get {
+			return clientUsername;
+		}
+		set {
+			this.clientUsername = value;
+		}
 	}
 
-	public virtual string GetClientUsername() {
-		return clientUsername;
-	}
-
-	public virtual void SetClientUsername(string clientUsername) {
-		this.clientUsername = clientUsername;
-	}
-
-	public virtual string GetClientHostname() {
-		return clientHostname;
-	}
-
-	public virtual void SetClientHostname(string clientHostname) {
-		this.clientHostname = clientHostname;
+	public virtual string ClientHostname {
+		get {
+			return clientHostname;
+		}
+		set {
+			this.clientHostname = value;
+		}
 	}
 
 	public override UserAuthHostBased CreateUserAuth(ClientSession session) {
-		UserAuthHostBased auth = new UserAuthHostBased(GetClientHostKeys());
-		auth.SetClientHostname(GetClientHostname());
-		auth.SetClientUsername(GetClientUsername());
-		auth.SetSignatureFactories(GetSignatureFactories());
+		UserAuthHostBased auth = new UserAuthHostBased(ClientHostKeys);
+		auth.ClientHostname = ClientHostname;
+		auth.ClientUsername = ClientUsername;
+		auth.SetSignatureFactories(SignatureFactories);
 		return auth;
 	}
 }

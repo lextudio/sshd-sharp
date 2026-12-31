@@ -39,9 +39,7 @@ public class DESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 		return ApplyPrivateKeyCipher(bytes, effContext, keyValue.Length * Byte.SIZE, keyValue, encryptIt);
 	}
 
-	public override List<int?> GetSupportedKeySizes() {
-		return AVAILABLE_KEY_LENGTHS;
-	}
+	public override List<int?> SupportedKeySizes => AVAILABLE_KEY_LENGTHS;
 
 	protected internal override int ResolveKeyLength(PrivateKeyEncryptionContext encContext) {
 		return DEFAULT_KEY_LENGTH;
@@ -55,13 +53,13 @@ public class DESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 		if (encContext == null) {
 			return null;
 		}
-		string cipherName = encContext.GetCipherName();
-		string cipherType = encContext.GetCipherType();
+		string cipherName = encContext.CipherName;
+		string cipherType = encContext.CipherType;
 		PrivateKeyEncryptionContext effContext = encContext;
 		if ("EDE3".EqualsIgnoreCase(cipherType)) {
 			cipherName += "ede";
 			effContext = encContext.Clone();
-			effContext.SetCipherName(cipherName);
+			effContext.CipherName = cipherName;
 		}
 		return effContext;
 	}

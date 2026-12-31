@@ -33,5 +33,5 @@ public interface UserAuthInstance<out S> : NamedResource where S : SessionContex
 	 * @return The current session for which the authentication is being tracked. <B>Note:</B> may be {@code null} if
 	 *         the instance has not been initialized yet
 	 */
-	S GetSession();
+	S Session { get; }
 }

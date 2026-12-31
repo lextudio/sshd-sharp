@@ -36,7 +36,7 @@ public class FuturesCloseable<T> : SimpleCloseable where T : global::SshdSharp.C
 		if (immediately) {
 			foreach (global::SshdSharp.Common.Future.SshFuture<T> f in futures) {
 				if (f is global::SshdSharp.Common.Future.DefaultSshFuture<T>) {
-					((global::SshdSharp.Common.Future.DefaultSshFuture<T>)(object)f).SetValue(new SshException("Closed"));
+					((global::SshdSharp.Common.Future.DefaultSshFuture<T>)(object)f).Value = new SshException("Closed");
 				}
 			}
 			future.SetClosed();

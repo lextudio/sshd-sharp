@@ -55,36 +55,28 @@ public class CompressionConfigValue : Sharpen.Enum, CompressionFactory {
 		factory = @delegate;
 	}
 
-	public string GetName() {
-		return factory.GetName();
-	}
+	public string Name => factory.Name;
 
 	public Compression Create() {
 		return factory.Create();
 	}
 
-	public virtual bool IsSupported() {
-		return factory.IsSupported();
-	}
+	public virtual bool IsSupported => factory.IsSupported;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
-	public virtual bool IsDelayed() {
-		return factory.IsDelayed();
-	}
+	public virtual bool IsDelayed => factory.IsDelayed;
 
-	public virtual bool IsCompressionExecuted() {
-		return factory.IsCompressionExecuted();
-	}
+	public virtual bool IsCompressionExecuted => factory.IsCompressionExecuted;
 
 	public static CompressionConfigValue FromName(string n) {
 		if (GenericUtils.IsEmpty(Strings.Chars(n))) {
 			return null;
 		}
 		foreach (CompressionConfigValue v in VALUES) {
-			if (n.EqualsIgnoreCase(v.Name())) {
+			if (n.EqualsIgnoreCase(((Sharpen.Enum)v).Name())) {
 				return v;
 			}
 		}

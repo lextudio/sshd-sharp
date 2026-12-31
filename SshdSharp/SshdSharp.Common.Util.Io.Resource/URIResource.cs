@@ -23,16 +23,14 @@ using Sharpen;
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class URIResource : AbstractIoResource<URI> {
-	public URIResource(URI uri) : base(typeof(URI), uri) {
+public class URIResource : AbstractIoResource<global::Sharpen.URI> {
+	public URIResource(global::Sharpen.URI uri) : base(typeof(global::Sharpen.URI), uri) {
 	}
 
-	public virtual URI GetURI() {
-		return GetResourceValue();
-	}
+	public virtual global::Sharpen.URI URI => ResourceValue;
 
 	public override InputStream OpenInputStream() {
-		URI uri = GetURI();
+		global::Sharpen.URI uri = URI;
 		URL url = uri.ToURL();
 		return url.OpenStream();
 	}

@@ -23,9 +23,7 @@ using AbstractInnerCloseable = SshdSharp.Common.Util.Closeable.AbstractInnerClos
 using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
 using IoService = SshdSharp.Common.Io.IoService;
-using IoServiceEventListener = SshdSharp.Common.Io.IoServiceEventListener;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 
@@ -39,46 +37,41 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 
 	protected internal readonly PropertyResolver propertyResolver;
 
-	private readonly IoHandler handler;
+	private readonly global::SshdSharp.Common.Io.IoHandler handler;
 
 	private readonly AsynchronousChannelGroup group;
 
-	private readonly ExecutorService executor;
+	private readonly global::Sharpen.ExecutorService executor;
 
-	private IoServiceEventListener eventListener;
+	private global::SshdSharp.Common.Io.IoServiceEventListener eventListener;
 
 	private bool noMoreSessions;
 
-	protected internal Nio2Service(PropertyResolver propertyResolver, IoHandler handler, AsynchronousChannelGroup group, ExecutorService resumeTasks) {
+	protected internal Nio2Service(PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) {
 		if (log.IsTraceEnabled()) {
 			log.Trace("Creating {}", this.GetType().GetSimpleName());
 		}
 		this.propertyResolver = Objects.RequireNonNull<PropertyResolver>(propertyResolver, "No property resolver provided");
-		this.handler = Objects.RequireNonNull<IoHandler>(handler, "No I/O handler provided");
+		this.handler = Objects.RequireNonNull<global::SshdSharp.Common.Io.IoHandler>(handler, "No I/O handler provided");
 		this.group = Objects.RequireNonNull<AsynchronousChannelGroup>(group, "No async. channel group provided");
-		this.executor = Objects.RequireNonNull<ExecutorService>(resumeTasks, "No executor for resuming suspended sessions provided");
+		this.executor = Objects.RequireNonNull<global::Sharpen.ExecutorService>(resumeTasks, "No executor for resuming suspended sessions provided");
 		this.sessions = new ConcurrentHashMap<long?, IoSession>();
 	}
 
-	public virtual IoServiceEventListener GetIoServiceEventListener() {
-		return eventListener;
+	public virtual global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener {
+		get {
+			return eventListener;
+		}
+		set {
+			eventListener = value;
+		}
 	}
 
-	public virtual void SetIoServiceEventListener(IoServiceEventListener listener) {
-		eventListener = listener;
-	}
+	protected internal virtual AsynchronousChannelGroup ChannelGroup => group;
 
-	protected internal virtual AsynchronousChannelGroup GetChannelGroup() {
-		return group;
-	}
+	protected internal virtual global::Sharpen.ExecutorService ExecutorService => executor;
 
-	protected internal virtual ExecutorService GetExecutorService() {
-		return executor;
-	}
-
-	public virtual IoHandler GetIoHandler() {
-		return handler;
-	}
+	public virtual global::SshdSharp.Common.Io.IoHandler IoHandler => handler;
 
 	public virtual void DoDispose() {
 		try {
@@ -100,12 +93,10 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 		return Builder().Parallel(ToString(), Snapshot()).Build();
 	}
 
-	public virtual Map<long?, IoSession> GetManagedSessions() {
-		return Collections.UnmodifiableMap<long?, IoSession>(sessions);
-	}
+	public virtual Map<long?, IoSession> ManagedSessions => Collections.UnmodifiableMap<long?, IoSession>(sessions);
 
 	public virtual void SessionClosed(Nio2Session session) {
-		UnmapSession(session.GetId());
+		UnmapSession(session.Id);
 	}
 
 	private Collection<IoSession> Snapshot() {
@@ -120,7 +111,7 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 			if (noMoreSessions) {
 				return null;
 			}
-			sessions.Put(session.GetId(), session);
+			sessions.Put(session.Id, session);
 			return session;
 		}
 	}
@@ -145,7 +136,7 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 	}
 
 	protected internal virtual bool SetOption<T, T0_>(NetworkChannel socket, global::SshdSharp.Common.Property<T0_> property, SocketOption<T> option, T defaultValue) {
-		string valStr = propertyResolver.GetString(property.GetName());
+		string valStr = propertyResolver.GetString(property.Name);
 		T val = defaultValue;
 		if (!GenericUtils.IsEmpty(Strings.Chars(valStr))) {
 			System.Type type = option.Type();

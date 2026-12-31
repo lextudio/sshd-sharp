@@ -33,7 +33,7 @@ public sealed class ConfigFileReaderSupport {
 
 	public const string COMPRESSION_PROP = "Compression";
 
-	public static readonly string DEFAULT_COMPRESSION = CompressionConfigValue.NO.GetName();
+	public static readonly string DEFAULT_COMPRESSION = CompressionConfigValue.NO.Name;
 
 	public const string MAX_SESSIONS_CONFIG_PROP = "MaxSessions";
 

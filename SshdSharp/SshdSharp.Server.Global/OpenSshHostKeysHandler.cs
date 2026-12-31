@@ -47,9 +47,7 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 		internal OpenSshHostKeysHandler_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-			return null;
-		}
+		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
 
 		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
@@ -68,9 +66,7 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(REQUEST, parser) {
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return factories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
 
 	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 		this.factories = factories;
@@ -86,8 +82,8 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 		// generate the required signatures
 		buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS);
 		Buffer buf = new ByteArrayBuffer();
-		byte[] sessionId = session.GetSessionId();
-		KeyPairProvider kpp = Objects.RequireNonNull<KeyPairProvider>(((ServerSession)session).GetKeyPairProvider(), "No server keys provider");
+		byte[] sessionId = session.SessionId;
+		KeyPairProvider kpp = Objects.RequireNonNull<KeyPairProvider>(((ServerSession)session).KeyPairProvider, "No server keys provider");
 		foreach (PublicKey k in keys) {
 			string keyType = KeyUtils.GetKeyType(k);
 			Signature verifier = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(factories, keyType), "No signer could be located for key type=%s", keyType);
@@ -104,7 +100,7 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 			buf.PutString(REQUEST);
 			buf.PutBytes(sessionId);
 			buf.PutPublicKey(k);
-			byte[] data = buf.GetCompactData();
+			byte[] data = buf.CompactData;
 			verifier.Update(session, data);
 			byte[] signature = verifier.Sign(session);
 			buffer.PutBytes(signature);

@@ -45,30 +45,25 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 	 *
 	 * @return a list of named <code>KeyExchange</code> factories, never {@code null}
 	 */
-	List<KeyExchangeFactory> GetKeyExchangeFactories();
-
-	void SetKeyExchangeFactories(List<KeyExchangeFactory> keyExchangeFactories);
+	List<KeyExchangeFactory> KeyExchangeFactories { get; set; }
 
 	/*
 	 * Retrieve the list of named factories for <code>Cipher</code>.
 	 *
 	 * @return a list of named <code>Cipher</code> factories, never {@code null}
 	 */
-	List<global::SshdSharp.Common.NamedFactory<Cipher>> GetCipherFactories();
+	List<global::SshdSharp.Common.NamedFactory<Cipher>> CipherFactories { get; set; }
 
-	string GetCipherFactoriesNameList() {
-		return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Cipher>>(GetCipherFactories());
+	string CipherFactoriesNameList {
+		get {
+			return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Cipher>>(CipherFactories);
+		}
+		set {
+			SetCipherFactoriesNames(GenericUtils.Split(value, ','));
+		}
 	}
 
-	List<string> GetCipherFactoriesNames() {
-		return NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Cipher>>(GetCipherFactories());
-	}
-
-	void SetCipherFactories(List<global::SshdSharp.Common.NamedFactory<Cipher>> cipherFactories);
-
-	void SetCipherFactoriesNameList(string names) {
-		SetCipherFactoriesNames(GenericUtils.Split(names, ','));
-	}
+	List<string> CipherFactoriesNames => NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Cipher>>(CipherFactories);
 
 	void SetCipherFactoriesNames(params string[] names) {
 		SetCipherFactoriesNames(GenericUtils.IsEmpty<object>((object[])names) ? Collections.EmptyList<string>() : Arrays.AsList<string>(names));
@@ -76,10 +71,10 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 
 	void SetCipherFactoriesNames(Collection<string> names) {
 		BuiltinCiphers.ParseResult result = BuiltinCiphers.ParseCiphersList(names);
-		List<global::SshdSharp.Common.NamedFactory<Cipher>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Cipher>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Cipher>>(ValidateUtils.CheckNotNullAndNotEmpty<CipherFactory, List<CipherFactory>>(result.GetParsedFactories(), "No supported cipher factories: %s", names)));
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		List<global::SshdSharp.Common.NamedFactory<Cipher>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Cipher>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Cipher>>(ValidateUtils.CheckNotNullAndNotEmpty<CipherFactory, List<CipherFactory>>(result.ParsedFactories, "No supported cipher factories: %s", names)));
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported cipher factories found: %s", unsupported);
-		SetCipherFactories(factories);
+		CipherFactories = factories;
 	}
 
 	/*
@@ -87,21 +82,18 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 	 *
 	 * @return a list of named <code>Compression</code> factories, never {@code null}
 	 */
-	List<global::SshdSharp.Common.NamedFactory<Compression>> GetCompressionFactories();
+	List<global::SshdSharp.Common.NamedFactory<Compression>> CompressionFactories { get; set; }
 
-	string GetCompressionFactoriesNameList() {
-		return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Compression>>(GetCompressionFactories());
+	string CompressionFactoriesNameList {
+		get {
+			return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Compression>>(CompressionFactories);
+		}
+		set {
+			SetCompressionFactoriesNames(GenericUtils.Split(value, ','));
+		}
 	}
 
-	List<string> GetCompressionFactoriesNames() {
-		return NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Compression>>(GetCompressionFactories());
-	}
-
-	void SetCompressionFactories(List<global::SshdSharp.Common.NamedFactory<Compression>> compressionFactories);
-
-	void SetCompressionFactoriesNameList(string names) {
-		SetCompressionFactoriesNames(GenericUtils.Split(names, ','));
-	}
+	List<string> CompressionFactoriesNames => NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Compression>>(CompressionFactories);
 
 	void SetCompressionFactoriesNames(params string[] names) {
 		SetCompressionFactoriesNames(GenericUtils.IsEmpty<object>((object[])names) ? Collections.EmptyList<string>() : Arrays.AsList<string>(names));
@@ -109,10 +101,10 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 
 	void SetCompressionFactoriesNames(Collection<string> names) {
 		BuiltinCompressions.ParseResult result = BuiltinCompressions.ParseCompressionsList(names);
-		List<global::SshdSharp.Common.NamedFactory<Compression>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(ValidateUtils.CheckNotNullAndNotEmpty<CompressionFactory, List<CompressionFactory>>(result.GetParsedFactories(), "No supported compression factories: %s", names)));
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		List<global::SshdSharp.Common.NamedFactory<Compression>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(ValidateUtils.CheckNotNullAndNotEmpty<CompressionFactory, List<CompressionFactory>>(result.ParsedFactories, "No supported compression factories: %s", names)));
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported compression factories found: %s", unsupported);
-		SetCompressionFactories(factories);
+		CompressionFactories = factories;
 	}
 
 	/*
@@ -120,21 +112,18 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 	 *
 	 * @return a list of named <code>Mac</code> factories, never {@code null}
 	 */
-	List<global::SshdSharp.Common.NamedFactory<Mac>> GetMacFactories();
+	List<global::SshdSharp.Common.NamedFactory<Mac>> MacFactories { get; set; }
 
-	string GetMacFactoriesNameList() {
-		return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Mac>>(GetMacFactories());
+	string MacFactoriesNameList {
+		get {
+			return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Mac>>(MacFactories);
+		}
+		set {
+			SetMacFactoriesNames(GenericUtils.Split(value, ','));
+		}
 	}
 
-	List<string> GetMacFactoriesNames() {
-		return NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Mac>>(GetMacFactories());
-	}
-
-	void SetMacFactories(List<global::SshdSharp.Common.NamedFactory<Mac>> macFactories);
-
-	void SetMacFactoriesNameList(string names) {
-		SetMacFactoriesNames(GenericUtils.Split(names, ','));
-	}
+	List<string> MacFactoriesNames => NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Mac>>(MacFactories);
 
 	void SetMacFactoriesNames(params string[] names) {
 		SetMacFactoriesNames(GenericUtils.IsEmpty<object>((object[])names) ? Collections.EmptyList<string>() : Arrays.AsList<string>(names));
@@ -142,9 +131,9 @@ public interface KexFactoryManager : SignatureFactoriesManager, KexExtensionHand
 
 	void SetMacFactoriesNames(Collection<string> names) {
 		BuiltinMacs.ParseResult result = BuiltinMacs.ParseMacsList(names);
-		List<global::SshdSharp.Common.NamedFactory<Mac>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Mac>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Mac>>(ValidateUtils.CheckNotNullAndNotEmpty<MacFactory, List<MacFactory>>(result.GetParsedFactories(), "No supported MAC factories: %s", names)));
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		List<global::SshdSharp.Common.NamedFactory<Mac>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Mac>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Mac>>(ValidateUtils.CheckNotNullAndNotEmpty<MacFactory, List<MacFactory>>(result.ParsedFactories, "No supported MAC factories: %s", names)));
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported MAC factories found: %s", unsupported);
-		SetMacFactories(factories);
+		MacFactories = factories;
 	}
 }

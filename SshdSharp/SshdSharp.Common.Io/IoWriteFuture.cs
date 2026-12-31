@@ -25,5 +25,5 @@ public interface IoWriteFuture : HasException, global::SshdSharp.Common.Future.S
 	/*
 	 * @return <tt>true</tt> if the write operation is finished successfully.
 	 */
-	bool IsWritten();
+	bool IsWritten { get; }
 }

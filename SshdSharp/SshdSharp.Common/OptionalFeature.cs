@@ -29,9 +29,7 @@ public interface OptionalFeature {
 		internal OptionalFeature_1() {
 		}
 
-		public bool IsSupported() {
-			return true;
-		}
+		public bool IsSupported => true;
 
 		public override string ToString() {
 			return "TRUE";
@@ -44,9 +42,7 @@ public interface OptionalFeature {
 		internal OptionalFeature_2() {
 		}
 
-		public bool IsSupported() {
-			return false;
-		}
+		public bool IsSupported => false;
 
 		public override string ToString() {
 			return "FALSE";
@@ -55,7 +51,7 @@ public interface OptionalFeature {
 
 	public static readonly OptionalFeature FALSE = new OptionalFeature_2();
 
-	bool IsSupported();
+	bool IsSupported { get; }
 
 	public static OptionalFeature Of(bool supported) {
 		return supported ? OptionalFeature.TRUE : OptionalFeature.FALSE;
@@ -67,7 +63,7 @@ public interface OptionalFeature {
 				return false;
 			}
 			foreach (OptionalFeature f in features) {
-				if (!f.IsSupported()) {
+				if (!f.IsSupported) {
 					return false;
 				}
 			}
@@ -81,7 +77,7 @@ public interface OptionalFeature {
 				return false;
 			}
 			foreach (OptionalFeature f in features) {
-				if (f.IsSupported()) {
+				if (f.IsSupported) {
 					return true;
 				}
 			}
@@ -91,7 +87,5 @@ public interface OptionalFeature {
 }
 
 public sealed class OptionalFeatureLambda(System.Func<bool> body) : OptionalFeature {
-	public bool IsSupported() {
-		return body();
-	}
+	public bool IsSupported => body();
 }

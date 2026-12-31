@@ -24,20 +24,14 @@ using Sharpen;
  * @param  <S> Type of {@link Session} being held
  * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface SessionHolder<out S> : SessionContextHolder where S : Session {
-	SessionContext GetSessionContext() {
-		return GetSession();
-	}
+public interface SessionHolder<out S> : SessionContextHolder where S : global::SshdSharp.Common.Session.Session {
+	global::SshdSharp.Common.Session.SessionContext SessionContext => Session;
 
-	S GetSession();
+	S Session { get; }
 
-	SessionContext SessionContextHolder.GetSessionContext() {
-		return GetSessionContext();
-	}
+	global::SshdSharp.Common.Session.SessionContext SessionContextHolder.SessionContext => SessionContext;
 }
 
 public sealed class SessionHolderLambda<S>(System.Func<S> body) : SessionHolder<S> where S : Session {
-	public S GetSession() {
-		return body();
-	}
+	public S Session => body();
 }

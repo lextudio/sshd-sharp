@@ -40,7 +40,7 @@ public class RemoteWindow : Window {
 	 */
 	private static readonly Predicate<Window> SPACE_AVAILABLE_PREDICATE = Window.LargerThan(0);
 
-	public RemoteWindow(Channel channel, bool isClient) : base(channel, isClient) {
+	public RemoteWindow(global::SshdSharp.Common.Channel.Channel channel, bool isClient) : base(channel, isClient) {
 	}
 
 	/*
@@ -59,7 +59,7 @@ public class RemoteWindow : Window {
 		CheckInitialized("consume");
 		long remainLen;
 		lock (@lock) {
-			remainLen = GetSize() - len;
+			remainLen = Size - len;
 			if (remainLen >= 0L) {
 				UpdateSize(remainLen);
 			}
@@ -84,7 +84,7 @@ public class RemoteWindow : Window {
 			 * "Implementations MUST correctly handle window sizes of up to 2^32 - 1 bytes. The window MUST NOT be
 			 * increased above 2^32 - 1 bytes.
 			 */
-			initialSize = GetSize();
+			initialSize = Size;
 			expandedSize = JavaMath.Min(initialSize + increment, BufferUtils.MAX_UINT32_VALUE);
 			UpdateSize(expandedSize);
 		}
@@ -132,7 +132,7 @@ public class RemoteWindow : Window {
 		lock (@lock) {
 			WaitForCondition(Window.LargerThan(len - 1), maxWaitTime);
 			if (debugEnabled) {
-				log.Debug("waitAndConsume({}) - requested={}, available={}", this, len, GetSize());
+				log.Debug("waitAndConsume({}) - requested={}, available={}", this, len, Size);
 			}
 			Consume(len);
 		}
@@ -167,7 +167,7 @@ public class RemoteWindow : Window {
 		long available;
 		lock (@lock) {
 			WaitForCondition(SPACE_AVAILABLE_PREDICATE, maxWaitTime);
-			available = GetSize();
+			available = Size;
 		}
 		if (log.IsDebugEnabled()) {
 			log.Debug("waitForSpace({}) available: {}", this, available);
@@ -193,7 +193,7 @@ public class RemoteWindow : Window {
 		Instant cur = Instant.Now();
 		Instant waitEnd = cur.Plus(maxWaitTime);
 		// The loop takes care of spurious wakeups
-		while (IsOpen() && (cur.CompareTo(waitEnd) < 0)) {
+		while (IsOpen && (cur.CompareTo(waitEnd) < 0)) {
 			if (predicate.Test(this)) {
 				return;
 			}
@@ -201,7 +201,7 @@ public class RemoteWindow : Window {
 			Sharpen.Monitors.Wait(@lock, rem.ToMillis(), rem.GetNano() % 1_000_000);
 			cur = Instant.Now();
 		}
-		if (!IsOpen()) {
+		if (!IsOpen) {
 			throw new WindowClosedException(ToString());
 		}
 		throw new SocketTimeoutException("waitForCondition(" + this + ") timeout exceeded: " + maxWaitTime);

@@ -37,30 +37,32 @@ public class PromptEntry {
 		this.echo = echo;
 	}
 
-	public virtual string GetPrompt() {
-		return prompt;
+	public virtual string Prompt {
+		get {
+			return prompt;
+		}
+		set {
+			this.prompt = value;
+		}
 	}
 
-	public virtual void SetPrompt(string prompt) {
-		this.prompt = prompt;
-	}
-
-	public virtual bool IsEcho() {
-		return echo;
-	}
-
-	public virtual void SetEcho(bool echo) {
-		this.echo = echo;
+	public virtual bool IsEcho {
+		get {
+			return echo;
+		}
+		set {
+			this.echo = value;
+		}
 	}
 
 	public virtual B Append<B>(B buffer) where B : Buffer {
-		buffer.PutString(GetPrompt());
-		buffer.PutBoolean(IsEcho());
+		buffer.PutString(Prompt);
+		buffer.PutBoolean(IsEcho);
 		return buffer;
 	}
 
 	public override int GetHashCode() {
-		return Objects.HashCode(GetPrompt()) + (IsEcho() ? 1 : 0);
+		return Objects.HashCode(Prompt) + (IsEcho ? 1 : 0);
 	}
 
 	public override bool Equals(object obj) {
@@ -74,7 +76,7 @@ public class PromptEntry {
 			return false;
 		}
 		PromptEntry other = (PromptEntry)obj;
-		return Objects.Equals(GetPrompt(), other.GetPrompt()) && (IsEcho() == other.IsEcho());
+		return Objects.Equals(Prompt, other.Prompt) && (IsEcho == other.IsEcho);
 	}
 
 	public virtual PromptEntry Clone() {
@@ -87,6 +89,6 @@ public class PromptEntry {
 	}
 
 	public override string ToString() {
-		return GetPrompt() + "(echo=" + Strings.Of(IsEcho()) + ")";
+		return Prompt + "(echo=" + Strings.Of(IsEcho) + ")";
 	}
 }

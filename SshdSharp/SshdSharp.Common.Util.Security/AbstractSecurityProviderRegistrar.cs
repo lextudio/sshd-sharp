@@ -38,13 +38,9 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name provided");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public virtual Map<string, object> GetProperties() {
-		return props;
-	}
+	public virtual Map<string, object> Properties => props;
 
 	public virtual bool IsSecurityEntitySupported(System.Type entityType, string name) {
 		Map<string, bool?> supportMap;
@@ -74,7 +70,7 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 	 * @see                                  #createProviderInstance(String)
 	 */
 	protected internal virtual Provider GetOrCreateProvider(string providerClassName) {
-		if (!IsSupported()) {
+		if (!IsSupported) {
 			throw new System.NotSupportedException("Provider not supported");
 		}
 		Provider provider;
@@ -84,7 +80,7 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 			if (provider != null) {
 				return provider;
 			}
-			provider = Security.GetProvider(((SecurityProviderChoice)this).GetProviderName());
+			provider = Security.GetProvider(((SecurityProviderChoice)this).ProviderName);
 			if (provider == null) {
 				provider = CreateProviderInstance(providerClassName);
 				created = true;
@@ -92,10 +88,10 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 			providerHolder.Set(provider);
 		}
 		if (created) {
-			log.Info("getOrCreateProvider({}) created instance of {}", GetName(), providerClassName);
+			log.Info("getOrCreateProvider({}) created instance of {}", Name, providerClassName);
 		}
 		else {
-			log.Info("getOrCreateProvider({}) resolved instance of {}", GetName(), provider.GetType().GetName());
+			log.Info("getOrCreateProvider({}) resolved instance of {}", Name, provider.GetType().GetName());
 		}
 		return provider;
 	}
@@ -105,10 +101,10 @@ public abstract class AbstractSecurityProviderRegistrar : AbstractLoggingBean, S
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetName() + "]";
+		return this.GetType().GetSimpleName() + "[" + Name + "]";
 	}
 
-	public abstract Provider GetSecurityProvider();
+	public abstract Provider SecurityProvider { get; }
 
-	public abstract bool IsSupported();
+	public abstract bool IsSupported { get; }
 }

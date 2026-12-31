@@ -27,7 +27,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 using SshConstants = SshdSharp.Common.SshConstants;
@@ -49,9 +48,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 		// OK if null/empty
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return factories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
 
 	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 		this.factories = factories;
@@ -60,8 +57,8 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 	public override bool? DoAuth(Buffer buffer, bool init) {
 		ValidateUtils.CheckTrue(init, "Instance not initialized");
 		int dataLen = buffer.Available();
-		string username = GetUsername();
-		ServerSession session = GetSession();
+		string username = Username;
+		global::SshdSharp.Server.Session.ServerSession session = Session;
 		string keyType = buffer.GetString();
 		int keyLen = buffer.GetInt();
 		int keyOffset = buffer.Rpos();
@@ -92,7 +89,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 		if (debugEnabled) {
 			log.Debug("doAuth({}@{}) authenticate key type={}, fingerprint={}, client={}@{}, num-certs={}", username, session, keyType, KeyUtils.GetFingerPrint(clientKey), clientUsername, clientHostName, GenericUtils.Size(certs));
 		}
-		HostBasedAuthenticator authenticator = session.GetHostBasedAuthenticator();
+		HostBasedAuthenticator authenticator = session.HostBasedAuthenticator;
 		if (authenticator == null) {
 			if (debugEnabled) {
 				log.Debug("doAuth({}@{}) key type={}, fingerprint={}, client={}@{}, num-certs={} - no authenticator", username, session, keyType, KeyUtils.GetFingerPrint(clientKey), clientUsername, clientHostName, GenericUtils.Size(certs));
@@ -117,13 +114,13 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 		Collection<global::SshdSharp.Common.NamedFactory<Signature>> factories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Signature>, List<global::SshdSharp.Common.NamedFactory<Signature>>>(SignatureFactoriesManager.ResolveSignatureFactories(this, session), "No signature factories for session=%s", session);
 		Signature verifier = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(factories, keyType), "No verifier located for algorithm=%s", keyType);
 		verifier.InitVerifier(session, clientKey);
-		byte[] id = session.GetSessionId();
+		byte[] id = session.SessionId;
 		buf = new ByteArrayBuffer(dataLen + id.Length + Long.SIZE, false);
 		buf.PutBytes(id);
 		buf.PutByte(SshConstants.SSH_MSG_USERAUTH_REQUEST);
 		buf.PutString(username);
-		buf.PutString(GetService());
-		buf.PutString(GetName());
+		buf.PutString(Service);
+		buf.PutString(Name);
 		buf.PutString(keyType);
 		buf.PutUInt(keyLen);
 		// copy the key + certificates

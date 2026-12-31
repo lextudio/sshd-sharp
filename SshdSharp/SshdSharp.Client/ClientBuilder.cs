@@ -42,7 +42,7 @@ using Signature = SshdSharp.Common.Signature.Signature;
  * SshClient builder
  */
 public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, ClientBuilder> {
-	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange() ? DHGEXClient.NewFactory(factory) : DHGClient.NewFactory(factory));
+	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXClient.NewFactory(factory) : DHGClient.NewFactory(factory));
 
 	// Compression is not enabled by default for the client
 	public static readonly List<CompressionFactory> DEFAULT_COMPRESSION_FACTORIES = Collections.UnmodifiableList<CompressionFactory>(Collections.ListOf<CompressionFactory>(Collections.SingletonList<BuiltinCompressions>(BuiltinCompressions.none)));
@@ -132,8 +132,8 @@ public class ClientBuilder : global::SshdSharp.Common.BaseBuilder<SshClient, Cli
 
 	public override SshClient Build(bool isFillWithDefaultValues) {
 		SshClient client = base.Build(isFillWithDefaultValues);
-		client.SetServerKeyVerifier(serverKeyVerifier);
-		client.SetHostConfigEntryResolver(hostConfigEntryResolver);
+		client.ServerKeyVerifier = serverKeyVerifier;
+		client.HostConfigEntryResolver = hostConfigEntryResolver;
 		client.SetClientIdentityLoader(clientIdentityLoader);
 		client.SetFilePasswordProvider(filePasswordProvider);
 		return client;

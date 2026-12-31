@@ -21,7 +21,6 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using CommandLifecycle = SshdSharp.Server.Command.CommandLifecycle;
 using ServerChannelSessionHolder = SshdSharp.Server.Channel.ServerChannelSessionHolder;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 
@@ -32,34 +31,32 @@ using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface InvertedShell : global::SshdSharp.Common.Session.SessionHolder<ServerSession>, ServerSessionHolder, ServerChannelSessionHolder, CommandLifecycle, ServerSessionAware {
-	ServerSession GetSession() {
-		return GetServerSession();
-	}
+public interface InvertedShell : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>, ServerSessionHolder, ServerChannelSessionHolder, CommandLifecycle, ServerSessionAware {
+	global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
 
 	/*
 	 * Returns the output stream used to feed the shell. This method is called after the shell has been started.
 	 *
 	 * @return The {@link OutputStream} used to feed the shell
 	 */
-	OutputStream GetInputStream();
+	global::Sharpen.OutputStream InputStream { get; }
 
 	/*
 	 * @return The {@link InputStream} representing the output stream of the shell
 	 */
-	InputStream GetOutputStream();
+	global::Sharpen.InputStream OutputStream { get; }
 
 	/*
 	 * @return The {@link InputStream} representing the error stream of the shell
 	 */
-	InputStream GetErrorStream();
+	global::Sharpen.InputStream ErrorStream { get; }
 
 	/*
 	 * Check if the underlying shell is still alive
 	 *
 	 * @return {@code true} if alive
 	 */
-	bool IsAlive();
+	bool IsAlive { get; }
 
 	/*
 	 * Retrieve the exit value of the shell. This method must only be called when the shell is not alive anymore.
@@ -68,7 +65,5 @@ public interface InvertedShell : global::SshdSharp.Common.Session.SessionHolder<
 	 */
 	int ExitValue();
 
-	ServerSession global::SshdSharp.Common.Session.SessionHolder<ServerSession>.GetSession() {
-		return GetSession();
-	}
+	global::SshdSharp.Server.Session.ServerSession global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>.Session => Session;
 }

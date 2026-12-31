@@ -90,7 +90,7 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 			}
 			publicKeys.Add(pubKey);
 		}
-		if (!context.IsEncrypted()) {
+		if (!context.IsEncrypted) {
 			byte[] privateData = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, KeyPairResourceLoader.MAX_PRIVATE_KEY_DATA_SIZE);
 			try {
 				using (InputStream bais = new ByteArrayInputStream(privateData))
@@ -106,15 +106,15 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 			throw new FailedLoginException("No password provider for encrypted key in " + resourceKey);
 		}
 		CipherFactory cipherSpec = BuiltinCiphers.ResolveFactory(cipher);
-		if (cipherSpec == null || !cipherSpec.IsSupported()) {
+		if (cipherSpec == null || !cipherSpec.IsSupported) {
 			throw new NoSuchAlgorithmException("Unsupported cipher: " + cipher + " for encrypted key in " + resourceKey);
 		}
 		byte[] encryptedData;
-		if (cipherSpec.GetAuthenticationTagSize() > 0) {
+		if (cipherSpec.AuthenticationTagSize > 0) {
 			// If an AEAD algorithm is used, openSSH simply puts the AT after the RLE-encoded encrypted data. It is not
 			// included in the RLE (i.e., the length does not include the AT size). The ciphers do expect the AT (MAC)
 			// to follow the payload data.
-			int authTokenLength = cipherSpec.GetAuthenticationTagSize();
+			int authTokenLength = cipherSpec.AuthenticationTagSize;
 			int encryptedLength = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
 			if (encryptedLength < 0) {
 				throw new StreamCorruptedException("Key length " + encryptedLength + " negative for encrypted key in " + resourceKey);
@@ -258,13 +258,13 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 	 */
 	public static void RegisterPrivateKeyEntryDecoder(global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
-		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.GetPublicKeyType(), "No public key type declared");
-		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.GetPrivateKeyType(), "No private key type declared");
+		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
+		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
 		lock (BY_KEY_CLASS_DECODERS_MAP) {
 			BY_KEY_CLASS_DECODERS_MAP.Put(pubType, decoder);
 			BY_KEY_CLASS_DECODERS_MAP.Put(prvType, decoder);
 		}
-		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.GetSupportedKeyTypes(), "No supported key type");
+		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key type");
 		lock (BY_KEY_TYPE_DECODERS_MAP) {
 			foreach (string n in names) {
 				global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> prev = BY_KEY_TYPE_DECODERS_MAP.Put(n, decoder);
@@ -341,8 +341,8 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 			}
 			// in case it is a derived class
 			foreach (var dec in BY_KEY_CLASS_DECODERS_MAP.Values()) {
-				System.Type pubType = dec.GetPublicKeyType();
-				System.Type prvType = dec.GetPrivateKeyType();
+				System.Type pubType = dec.PublicKeyType;
+				System.Type prvType = dec.PrivateKeyType;
 				if (pubType.IsAssignableFrom(keyType) || prvType.IsAssignableFrom(keyType)) {
 					return dec;
 				}

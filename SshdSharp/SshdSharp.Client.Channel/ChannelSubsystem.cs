@@ -23,7 +23,6 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Channel = SshdSharp.Common.Channel.Channel;
 using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -47,20 +46,18 @@ public class ChannelSubsystem : ChannelSession {
 	 *
 	 * @return The subsystem name for the channel - never {@code null} or empty
 	 */
-	public string GetSubsystem() {
-		return subsystem;
-	}
+	public string Subsystem => subsystem;
 
 	protected internal override void DoOpen() {
-		string systemName = GetSubsystem();
+		string systemName = Subsystem;
 		if (log.IsDebugEnabled()) {
 			log.Debug("doOpen({}) SSH_MSG_CHANNEL_REQUEST subsystem={}", this, systemName);
 		}
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		SendEnvVariables(session);
 		bool wantReply = CoreModuleProperties.REQUEST_SUBSYSTEM_REPLY.GetRequired(this).Value;
 		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Channel.CHANNEL_SUBSYSTEM.Length + systemName.Length + Integer.SIZE);
-		buffer.PutUInt(GetRecipient());
+		buffer.PutUInt(Recipient);
 		buffer.PutString(Channel.CHANNEL_SUBSYSTEM);
 		buffer.PutBoolean(wantReply);
 		buffer.PutString(systemName);
@@ -70,7 +67,7 @@ public class ChannelSubsystem : ChannelSession {
 	}
 
 	public override void HandleSuccess() {
-		string systemName = GetSubsystem();
+		string systemName = Subsystem;
 		Date pending = RemovePendingRequest(Channel.CHANNEL_SUBSYSTEM);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSuccess({}) subsystem={}, pending since={}", this, systemName, pending);
@@ -78,7 +75,7 @@ public class ChannelSubsystem : ChannelSession {
 	}
 
 	public override void HandleFailure() {
-		string systemName = GetSubsystem();
+		string systemName = Subsystem;
 		Date pending = RemovePendingRequest(Channel.CHANNEL_SUBSYSTEM);
 		if (pending != null) {
 			log.Warn("handleFailure({}) subsystem={}, pending since={}", this, systemName, pending);
@@ -91,6 +88,6 @@ public class ChannelSubsystem : ChannelSession {
 	}
 
 	public override string ToString() {
-		return base.ToString() + "[" + GetSubsystem() + "]";
+		return base.ToString() + "[" + Subsystem + "]";
 	}
 }

@@ -63,7 +63,7 @@ public sealed class DigestUtils {
 			return default;
 		}
 		foreach (D d in digests) {
-			if (comp.Compare(algo, d.GetAlgorithm()) == 0) {
+			if (comp.Compare(algo, d.Algorithm) == 0) {
 				return d;
 			}
 		}
@@ -83,7 +83,7 @@ public sealed class DigestUtils {
 			return default;
 		}
 		foreach (F f in factories) {
-			if (comp.Compare(algo, f.GetAlgorithm()) == 0) {
+			if (comp.Compare(algo, f.Algorithm) == 0) {
 				return f;
 			}
 		}
@@ -191,8 +191,8 @@ public sealed class DigestUtils {
 			return null;
 		}
 		byte[] data = GetRawFingerprint(d, buf, offset, len);
-		string algo = d.GetAlgorithm();
-		if (BuiltinDigests.md5.GetAlgorithm().Equals(algo)) {
+		string algo = d.Algorithm;
+		if (BuiltinDigests.md5.Algorithm.Equals(algo)) {
 			return algo + ":" + BufferUtils.ToHex(':', data).ToLowerCase();
 		}
 		Base64.Encoder encoder = Base64.GetEncoder();

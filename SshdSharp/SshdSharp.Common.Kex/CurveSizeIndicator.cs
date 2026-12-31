@@ -29,11 +29,9 @@ public interface CurveSizeIndicator {
 	 *
 	 * @return the length
 	 */
-	int GetByteLength();
+	int ByteLength { get; }
 }
 
 public sealed class CurveSizeIndicatorLambda(System.Func<int> body) : CurveSizeIndicator {
-	public int GetByteLength() {
-		return body();
-	}
+	public int ByteLength => body();
 }

@@ -46,24 +46,26 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	public AuthorizedKeyEntry() {
 	}
 
-	public virtual string GetComment() {
-		return comment;
-	}
-
-	public virtual void SetComment(string value) {
-		this.comment = value;
-	}
-
-	public virtual Map<string, string> GetLoginOptions() {
-		return loginOptions;
-	}
-
-	public virtual void SetLoginOptions(Map<string, string> value) {
-		if (value == null) {
-			this.loginOptions = Collections.EmptyMap<string, string>();
+	public virtual string Comment {
+		get {
+			return comment;
 		}
-		else {
-			this.loginOptions = value;
+		set {
+			this.comment = value;
+		}
+	}
+
+	public virtual Map<string, string> LoginOptions {
+		get {
+			return loginOptions;
+		}
+		set {
+			if (value == null) {
+				this.loginOptions = Collections.EmptyMap<string, string>();
+			}
+			else {
+				this.loginOptions = value;
+			}
 		}
 	}
 
@@ -81,11 +83,11 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	 * @see                             PublicKeyEntry#resolvePublicKey(SessionContext, Map, PublicKeyEntryResolver)
 	 */
 	public virtual PublicKey ResolvePublicKey(SessionContext session, PublicKeyEntryResolver fallbackResolver) {
-		return ResolvePublicKey(session, GetLoginOptions(), fallbackResolver);
+		return ResolvePublicKey(session, LoginOptions, fallbackResolver);
 	}
 
 	public override PublicKey AppendPublicKey(SessionContext session, Appendable sb, PublicKeyEntryResolver fallbackResolver) {
-		Map<string, string> options = GetLoginOptions();
+		Map<string, string> options = LoginOptions;
 		if (MapEntryUtils.IsNotEmpty(options)) {
 			int index = 0;
 			// Cannot use forEach because the index value is not effectively final
@@ -108,7 +110,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 			}
 		}
 		PublicKey key_1 = base.AppendPublicKey(session, sb, fallbackResolver);
-		string kc = GetComment();
+		string kc = Comment;
 		if (!GenericUtils.IsEmpty(Strings.Chars(kc))) {
 			sb.Append(' ').Append(Strings.Chars(kc));
 		}
@@ -127,8 +129,8 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 
 	public override string ToString() {
 		string entry = base.ToString();
-		string kc = GetComment();
-		Map<string, string> ko = GetLoginOptions();
+		string kc = Comment;
+		Map<string, string> ko = LoginOptions;
 		return (MapEntryUtils.IsEmpty(ko) ? "" : ko.ToString() + " ") + entry + (GenericUtils.IsEmpty(Strings.Chars(kc)) ? "" : " " + kc);
 	}
 
@@ -296,14 +298,14 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 			if (keyData != null) {
 				entry = ParseAuthorizedKeyEntry(keyData, resolver);
 				ValidateUtils.CheckTrue(entry != null, "Bad format (no key data after login options): %s", line);
-				entry.SetLoginOptions(ParseLoginOptions(options));
+				entry.LoginOptions = ParseLoginOptions(options);
 			}
 		}
 		if (entry == null) {
 			string encData = (endPos < (line.Length - 1)) ? line.SubstringTo(0, endPos).TrimAscii() : line;
 			string comment = (endPos < (line.Length - 1)) ? line.Substring(endPos + 1).TrimAscii() : null;
 			entry = PublicKeyEntry.ParsePublicKeyEntry<AuthorizedKeyEntry>(new AuthorizedKeyEntry(), encData, resolver);
-			entry.SetComment(comment);
+			entry.Comment = comment;
 		}
 		return entry;
 	}

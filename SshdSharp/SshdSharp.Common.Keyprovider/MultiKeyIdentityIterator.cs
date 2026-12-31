@@ -19,7 +19,6 @@
 namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
-using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SessionContextHolder = SshdSharp.Common.Session.SessionContextHolder;
 
 /*
@@ -32,28 +31,24 @@ public class MultiKeyIdentityIterator : Iterator<KeyPair>, SessionContextHolder 
 
 	protected internal bool finished;
 
-	private readonly SessionContext sessionContext;
+	private readonly global::SshdSharp.Common.Session.SessionContext sessionContext;
 
 	private readonly Iterator<KeyIdentityProvider> providers;
 
-	public MultiKeyIdentityIterator(SessionContext session, Iterable<KeyIdentityProvider> providers) {
+	public MultiKeyIdentityIterator(global::SshdSharp.Common.Session.SessionContext session, Iterable<KeyIdentityProvider> providers) {
 		this.providers = (providers == null) ? null : providers.Iterator();
 		this.sessionContext = session;
 	}
 
-	public virtual Iterator<KeyIdentityProvider> GetProviders() {
-		return providers;
-	}
+	public virtual Iterator<KeyIdentityProvider> Providers => providers;
 
-	public virtual SessionContext GetSessionContext() {
-		return sessionContext;
-	}
+	public virtual global::SshdSharp.Common.Session.SessionContext SessionContext => sessionContext;
 
 	public virtual bool HasNext() {
 		if (finished) {
 			return false;
 		}
-		Iterator<KeyIdentityProvider> provs = GetProviders();
+		Iterator<KeyIdentityProvider> provs = Providers;
 		if (provs == null) {
 			finished = true;
 			return false;
@@ -61,7 +56,7 @@ public class MultiKeyIdentityIterator : Iterator<KeyPair>, SessionContextHolder 
 		if ((currentProvider != null) && currentProvider.HasNext()) {
 			return true;
 		}
-		SessionContext session = GetSessionContext();
+		global::SshdSharp.Common.Session.SessionContext session = SessionContext;
 		while (provs.HasNext()) {
 			KeyIdentityProvider p = provs.Next();
 			Iterable<KeyPair> keys;

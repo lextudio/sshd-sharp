@@ -30,7 +30,7 @@ using OptionalFeature = SshdSharp.Common.OptionalFeature;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface Identity : AlgorithmNameProvider, NamedResource, OptionalFeature, KeyTypeNamesSupport {
-	System.Type GetPublicKeyType();
+	System.Type PublicKeyType { get; }
 
-	System.Type GetPrivateKeyType();
+	System.Type PrivateKeyType { get; }
 }

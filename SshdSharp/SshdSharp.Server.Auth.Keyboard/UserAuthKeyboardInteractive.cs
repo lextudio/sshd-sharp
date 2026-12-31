@@ -23,7 +23,6 @@ using AbstractUserAuth = SshdSharp.Server.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 
@@ -42,9 +41,9 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	}
 
 	public override bool? DoAuth(Buffer buffer, bool init) {
-		ServerSession session = GetServerSession();
-		string username = GetUsername();
-		KeyboardInteractiveAuthenticator auth = session.GetKeyboardInteractiveAuthenticator();
+		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
+		string username = Username;
+		KeyboardInteractiveAuthenticator auth = session.KeyboardInteractiveAuthenticator;
 		if (init) {
 			return DoInitialAuth(session, username, auth, buffer);
 		}
@@ -53,7 +52,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 	}
 
-	protected internal virtual bool? DoInitialAuth(ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
+	protected internal virtual bool? DoInitialAuth(global::SshdSharp.Server.Session.ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
 		string lang = buffer.GetString();
 		string subMethods = buffer.GetString();
 		bool debugEnabled = log.IsDebugEnabled();
@@ -78,9 +77,9 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 			return false;
 		}
 		if (debugEnabled) {
-			log.Debug("doAuth({}@{})[methods={}, lang={}] challenge name={}, instruction={}, lang={}, num. prompts={}", username, session, subMethods, lang, challenge.GetInteractionName(), challenge.GetInteractionInstruction(), challenge.GetLanguageTag(), GenericUtils.Size(challenge.GetPrompts()));
+			log.Debug("doAuth({}@{})[methods={}, lang={}] challenge name={}, instruction={}, lang={}, num. prompts={}", username, session, subMethods, lang, challenge.InteractionName, challenge.InteractionInstruction, challenge.LanguageTag, GenericUtils.Size(challenge.Prompts));
 		}
-		numberOfPrompts = challenge.GetPrompts().Size();
+		numberOfPrompts = challenge.Prompts.Size();
 		// Prompt for password
 		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_INFO_REQUEST);
 		challenge.Append<Buffer>(buffer);
@@ -88,7 +87,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return null;
 	}
 
-	protected internal virtual bool? DoValidateAuthResponse(ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
+	protected internal virtual bool? DoValidateAuthResponse(global::SshdSharp.Server.Session.ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
 		int cmd = buffer.GetUByte();
 		if (cmd != (sbyte)SshConstants.SSH_MSG_USERAUTH_INFO_RESPONSE) {
 			throw new SshException("Received unexpected message: " + SshConstants.GetCommandMessageName(cmd));

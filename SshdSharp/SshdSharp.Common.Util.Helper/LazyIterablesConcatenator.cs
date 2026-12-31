@@ -35,9 +35,7 @@ public class LazyIterablesConcatenator<T> : Iterable<T> {
 		this.iterables = iterables;
 	}
 
-	public virtual Iterable<Iterable<T>> GetIterables() {
-		return iterables;
-	}
+	public virtual Iterable<Iterable<T>> Iterables => iterables;
 
 	internal sealed class Iterator_1 : global::Sharpen.Iterator<T> {
 		internal Iterator_1(LazyIterablesConcatenator<T> outer_) {

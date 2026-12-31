@@ -19,7 +19,6 @@
 namespace SshdSharp.Common.Io;
 
 using Sharpen;
-using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
@@ -30,7 +29,7 @@ public interface IoReadFuture : global::SshdSharp.Common.Future.SshFuture<IoRead
 	 *
 	 * @return the buffer, {@code null} if {@link #isDone()} {@code == false}
 	 */
-	Buffer GetBuffer();
+	global::SshdSharp.Common.Util.Buffer.Buffer Buffer { get; }
 
 	/*
 	 * Retrieves the number of bytes read.
@@ -38,7 +37,7 @@ public interface IoReadFuture : global::SshdSharp.Common.Future.SshFuture<IoRead
 	 * @return The number of bytes read, or -1 if the source of the read has been exhausted (is at EOF), or zero if the
 	 *         read is not done yet ({@link #isDone()} {@code == false})
 	 */
-	int GetRead();
+	int Read { get; }
 
 	/*
 	 * Returns the cause of the read failure. An {@link java.io.EOFException} indicates that nothing was read because
@@ -47,5 +46,5 @@ public interface IoReadFuture : global::SshdSharp.Common.Future.SshFuture<IoRead
 	 * @return {@code null} if the read operation is not finished yet, or if the read attempt is successful (use
 	 *         {@link #isDone()} to distinguish between the two).
 	 */
-	System.Exception GetException();
+	System.Exception Exception { get; }
 }

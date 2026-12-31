@@ -71,36 +71,40 @@ public class PKCS8PrivateKeyInfo {
 		Decode(privateKeyInfo);
 	}
 
-	public virtual BigInteger GetVersion() {
-		return version;
+	public virtual BigInteger Version {
+		get {
+			return version;
+		}
+		set {
+			this.version = value;
+		}
 	}
 
-	public virtual void SetVersion(BigInteger version) {
-		this.version = version;
+	public virtual List<int?> AlgorithmIdentifier {
+		get {
+			return algorithmIdentifier;
+		}
+		set {
+			this.algorithmIdentifier = value;
+		}
 	}
 
-	public virtual List<int?> GetAlgorithmIdentifier() {
-		return algorithmIdentifier;
+	public virtual ASN1Object AlgorithmParameter {
+		get {
+			return algorithmParameter;
+		}
+		set {
+			this.algorithmParameter = value;
+		}
 	}
 
-	public virtual void SetAlgorithmIdentifier(List<int?> algorithmIdentifier) {
-		this.algorithmIdentifier = algorithmIdentifier;
-	}
-
-	public virtual ASN1Object GetAlgorithmParameter() {
-		return algorithmParameter;
-	}
-
-	public virtual void SetAlgorithmParameter(ASN1Object algorithmParameter) {
-		this.algorithmParameter = algorithmParameter;
-	}
-
-	public virtual ASN1Object GetPrivateKeyBytes() {
-		return privateKeyBytes;
-	}
-
-	public virtual void SetPrivateKeyBytes(ASN1Object privateKeyBytes) {
-		this.privateKeyBytes = privateKeyBytes;
+	public virtual ASN1Object PrivateKeyBytes {
+		get {
+			return privateKeyBytes;
+		}
+		set {
+			this.privateKeyBytes = value;
+		}
 	}
 
 	public virtual void Decode(byte[] encBytes) {
@@ -132,7 +136,7 @@ public class PKCS8PrivateKeyInfo {
 		 *      OCTETSTRING private key
 		 * }
 		 */
-		ASN1Type objType = privateKeyInfo.GetObjType();
+		ASN1Type objType = privateKeyInfo.ObjType;
 		if (objType != ASN1Type.SEQUENCE) {
 			throw new StreamCorruptedException("Not a top level sequence: " + objType);
 		}
@@ -142,46 +146,46 @@ public class PKCS8PrivateKeyInfo {
 			if (versionObject == null) {
 				throw new StreamCorruptedException("No version");
 			}
-			SetVersion(versionObject.AsInteger());
+			Version = versionObject.AsInteger();
 			ASN1Object privateKeyAlgorithm = parser.ReadObject();
 			if (privateKeyAlgorithm == null) {
 				throw new StreamCorruptedException("No private key algorithm");
 			}
-			objType = privateKeyInfo.GetObjType();
+			objType = privateKeyInfo.ObjType;
 			if (objType != ASN1Type.SEQUENCE) {
 				throw new StreamCorruptedException("Not an algorithm parameters sequence: " + objType);
 			}
 			using (DERParser oidParser = privateKeyAlgorithm.CreateParser())
 			{
 				ASN1Object oid = oidParser.ReadObject();
-				SetAlgorithmIdentifier(oid.AsOID());
+				AlgorithmIdentifier = oid.AsOID();
 				// Extra information is OPTIONAL
 				ASN1Object extraInfo = oidParser.ReadObject();
-				objType = (extraInfo == null) ? ASN1Type.NULL : extraInfo.GetObjType();
+				objType = (extraInfo == null) ? ASN1Type.NULL : extraInfo.ObjType;
 				if (objType != ASN1Type.NULL) {
-					SetAlgorithmParameter(extraInfo);
+					AlgorithmParameter = extraInfo;
 				}
 			}
 			ASN1Object privateKeyData = parser.ReadObject();
 			if (privateKeyData == null) {
 				throw new StreamCorruptedException("No private key data");
 			}
-			objType = privateKeyData.GetObjType();
+			objType = privateKeyData.ObjType;
 			if (objType != ASN1Type.OCTET_STRING) {
 				throw new StreamCorruptedException("Private key data not an " + ASN1Type.OCTET_STRING + ": " + objType);
 			}
-			SetPrivateKeyBytes(privateKeyData);
+			PrivateKeyBytes = privateKeyData;
 			// TODO add implicit attributes parsing
 		}
 	}
 
 	public virtual void Clear() {
-		SetVersion(null);
-		SetAlgorithmIdentifier(null);
-		SetPrivateKeyBytes(null);
+		Version = null;
+		AlgorithmIdentifier = null;
+		PrivateKeyBytes = null;
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[version=" + GetVersion() + ", algorithmIdentifier=" + GetAlgorithmIdentifier() + "]";
+		return this.GetType().GetSimpleName() + "[version=" + Version + ", algorithmIdentifier=" + AlgorithmIdentifier + "]";
 	}
 }

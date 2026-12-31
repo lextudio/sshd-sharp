@@ -72,7 +72,7 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 	 * @param shell The {@link InvertedShell}
 	 * @see         #InvertedShellWrapper(InvertedShell, int)
 	 */
-	public InvertedShellWrapper(InvertedShell shell) : this(shell, CoreModuleProperties.BUFFER_SIZE.GetRequiredDefault().Value) {
+	public InvertedShellWrapper(InvertedShell shell) : this(shell, CoreModuleProperties.BUFFER_SIZE.RequiredDefault.Value) {
 	}
 
 	/*
@@ -98,7 +98,7 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 		this.executor = (executor == null) ? ThreadUtils.NewSingleThreadExecutor("shell[0x" + Integer.ToHexString(shell.GetHashCode()) + "]") : executor;
 		ValidateUtils.CheckTrue(bufferSize > Byte.SIZE, "Copy buffer size too small: %d", bufferSize);
 		this.bufferSize = bufferSize;
-		this.pumpSleepTime = CoreModuleProperties.PUMP_SLEEP_TIME.GetRequiredDefault();
+		this.pumpSleepTime = CoreModuleProperties.PUMP_SLEEP_TIME.RequiredDefault;
 		this.shutdownExecutor = (executor == null) || shutdownExecutor;
 	}
 
@@ -129,9 +129,9 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 		lock (this) {
 			// TODO propagate the Environment itself and support signal sending.
 			shell.Start(channel, env);
-			shellIn = shell.GetInputStream();
-			shellOut = shell.GetOutputStream();
-			shellErr = shell.GetErrorStream();
+			shellIn = shell.InputStream;
+			shellOut = shell.OutputStream;
+			shellErr = shell.ErrorStream;
 			executor.Execute(new RunnableLambda(() => this.PumpStreams()));
 		}
 	}
@@ -185,7 +185,7 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 				 * Make sure we exhausted all data - the shell might be dead but some data may still be in transit via
 				 * pumping
 				 */
-				if ((!shell.IsAlive()) && (@in.Available() <= 0) && (shellOut.Available() <= 0) && (shellErr.Available() <= 0)) {
+				if ((!shell.IsAlive) && (@in.Available() <= 0) && (shellOut.Available() <= 0) && (shellErr.Available() <= 0)) {
 					callback.OnExit(shell.ExitValue());
 					return;
 				}
@@ -198,7 +198,7 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 		catch (System.Exception e) {
 			bool debugEnabled = log.IsDebugEnabled();
 			try {
-				shell.Destroy(shell.GetServerChannelSession());
+				shell.Destroy(shell.ServerChannelSession);
 			}
 			catch (System.Exception err) {
 				Warn("pumpStreams({}) failed ({}) to destroy shell: {}", this, e.GetType().GetSimpleName(), e.Message, e);

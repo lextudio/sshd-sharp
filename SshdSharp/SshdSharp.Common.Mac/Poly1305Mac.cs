@@ -77,9 +77,7 @@ public class Poly1305Mac : Mac {
 		// empty
 	}
 
-	public virtual string GetAlgorithm() {
-		return "Poly1305";
-	}
+	public virtual string Algorithm => "Poly1305";
 
 	public virtual void Init(byte[] key) {
 		if (NumberUtils.Length(key) != KEY_BYTES) {
@@ -250,13 +248,9 @@ public class Poly1305Mac : Mac {
 		Arrays.Fill(currentBlock, unchecked((byte)(0)));
 	}
 
-	public virtual int GetBlockSize() {
-		return BLOCK_SIZE;
-	}
+	public virtual int BlockSize => BLOCK_SIZE;
 
-	public virtual int GetDefaultBlockSize() {
-		return BLOCK_SIZE;
-	}
+	public virtual int DefaultBlockSize => BLOCK_SIZE;
 
 	public static int UnpackIntLE(byte[] buf, int off) {
 		int ret = buf[off++] & 0xFF;

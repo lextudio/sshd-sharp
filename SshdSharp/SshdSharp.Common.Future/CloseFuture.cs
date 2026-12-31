@@ -29,7 +29,7 @@ public interface CloseFuture : SshFuture<CloseFuture> {
 	/*
 	 * @return <tt>true</tt> if the close request is finished and the target is closed.
 	 */
-	bool IsClosed();
+	bool IsClosed { get; }
 
 	/*
 	 * Marks this future as closed and notifies all threads waiting for this future. This method is invoked by SSHD

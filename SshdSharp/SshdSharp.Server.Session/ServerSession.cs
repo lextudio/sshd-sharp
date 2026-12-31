@@ -20,7 +20,6 @@ namespace SshdSharp.Server.Session;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using ServerAuthenticationManager = SshdSharp.Server.ServerAuthenticationManager;
@@ -34,27 +33,27 @@ public interface ServerSession : Session, ServerProxyAcceptorHolder, ServerAuthe
 	/*
 	 * @return The {@link ServerFactoryManager} for this session
 	 */
-	ServerFactoryManager GetFactoryManager();
+	ServerFactoryManager FactoryManager { get; }
 
 	/*
 	 * @return The {@link SocketAddress} of the remote client. If no proxy wrapping was used then this is the same as
 	 *         the {@code IoSession#getRemoteAddress()}. Otherwise, it indicates the real client's address that was
 	 *         somehow transmitted via the proxy meta-data
 	 */
-	SocketAddress GetClientAddress();
+	SocketAddress ClientAddress { get; }
 
 	/*
 	 * @return The {@link KeyPair} representing the current session's used keys on KEX - {@code null} if not negotiated
 	 *         yet
 	 */
-	KeyPair GetHostKey();
+	KeyPair HostKey { get; }
 
 	/*
 	 * Retrieves the name of the currently active service.
 	 *
 	 * @return the service name, or {@code null} if no service is active
 	 */
-	string GetCurrentServiceName();
+	string CurrentServiceName { get; }
 
 	/*
 	 * Retrieve the current number of sessions active for a given username.
@@ -88,7 +87,5 @@ public interface ServerSession : Session, ServerProxyAcceptorHolder, ServerAuthe
 	 */
 	IoWriteFuture SignalAuthenticationSuccess(string username, string authService, Buffer buffer);
 
-	FactoryManager FactoryManagerHolder.GetFactoryManager() {
-		return GetFactoryManager();
-	}
+	global::SshdSharp.Common.FactoryManager FactoryManagerHolder.FactoryManager => FactoryManager;
 }

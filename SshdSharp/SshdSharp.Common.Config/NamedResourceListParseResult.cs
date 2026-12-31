@@ -34,18 +34,14 @@ public abstract class NamedResourceListParseResult<R> : ListParseResult<R> where
 	 * @return The {@link List} of successfully parsed {@link NamedResource} instances in the <U>same order</U> as they
 	 *         were encountered during parsing
 	 */
-	public List<R> GetParsedResources() {
-		return GetParsedValues();
-	}
+	public List<R> ParsedResources => ParsedValues;
 
 	/*
 	 * @return A {@link List} of unknown/unsupported configuration values for the resources
 	 */
-	public virtual List<string> GetUnsupportedResources() {
-		return GetUnsupportedValues();
-	}
+	public virtual List<string> UnsupportedResources => UnsupportedValues;
 
 	public override string ToString() {
-		return "parsed=" + NamedResource.GetNames<R>(GetParsedResources()) + ";unknown=" + GenericUtils.Join<string>(GetUnsupportedResources(), ',');
+		return "parsed=" + NamedResource.GetNames<R>(ParsedResources) + ";unknown=" + GenericUtils.Join<string>(UnsupportedResources, ',');
 	}
 }

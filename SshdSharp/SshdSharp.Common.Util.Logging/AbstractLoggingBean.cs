@@ -62,15 +62,17 @@ public abstract class AbstractLoggingBean {
 		log = (logger == null) ? LoggerFactory.GetLogger(this.GetType()) : logger;
 	}
 
-	protected internal virtual SimplifiedLog GetSimplifiedLogger() {
-		SimplifiedLog logger;
-		lock (simplifiedLog) {
-			logger = simplifiedLog.Get();
-			if (logger == null) {
-				logger = LoggingUtils.Wrap(log);
+	protected internal virtual SimplifiedLog SimplifiedLogger {
+		get {
+			SimplifiedLog logger;
+			lock (simplifiedLog) {
+				logger = simplifiedLog.Get();
+				if (logger == null) {
+					logger = LoggingUtils.Wrap(log);
+				}
 			}
+			return logger;
 		}
-		return logger;
 	}
 
 	protected internal virtual void Debug(string message, object o1, object o2, System.Exception t) {

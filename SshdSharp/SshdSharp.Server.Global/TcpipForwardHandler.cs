@@ -54,7 +54,7 @@ public class TcpipForwardHandler : AbstractConnectionServiceRequestHandler {
 		string address = buffer.GetString();
 		int port = buffer.GetInt();
 		SshdSocketAddress socketAddress = new SshdSocketAddress(address, port);
-		Forwarder forwarder = Objects.RequireNonNull<Forwarder>(connectionService.GetForwarder(), "No TCP/IP forwarder");
+		Forwarder forwarder = Objects.RequireNonNull<Forwarder>(connectionService.Forwarder, "No TCP/IP forwarder");
 		SshdSocketAddress bound = forwarder.LocalPortForwardingRequested(socketAddress);
 		if (log.IsDebugEnabled()) {
 			log.Debug("process({})[{}][want-reply-{}] {} => {}", connectionService, request, wantReply, socketAddress, bound);
@@ -62,9 +62,9 @@ public class TcpipForwardHandler : AbstractConnectionServiceRequestHandler {
 		if (bound == null) {
 			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 		}
-		port = bound.GetPort();
+		port = bound.Port;
 		if (wantReply) {
-			Session session = connectionService.GetSession();
+			Session session = connectionService.Session;
 			buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS, Integer.BYTES);
 			buffer.PutUInt(port);
 			session.WritePacket(buffer);

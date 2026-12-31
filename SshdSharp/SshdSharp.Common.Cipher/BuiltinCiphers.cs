@@ -38,9 +38,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 			return new CipherNone();
 		}
 
-		public override bool IsSupported() {
-			return !SecurityUtils.IsFipsMode();
-		}
+		public override bool IsSupported => !SecurityUtils.IsFipsMode();
 	}
 
 	public static readonly BuiltinCiphers none = (BuiltinCiphers)new BuiltinCiphers_1(BuiltinCiphers.Constants.NONE, 0, 0, "None", 0, "None", 8).Init("none", 0);
@@ -50,7 +48,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCBCCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -61,7 +59,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCTRCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCTRCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -72,7 +70,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseGCMCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseGCMCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -83,7 +81,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseGCMCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseGCMCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -94,7 +92,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCBCCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -105,7 +103,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCTRCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCTRCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -116,7 +114,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCBCCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -127,7 +125,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCTRCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCTRCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -138,7 +136,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseRC4Cipher(GetIVSize(), GetKdfSize(), GetKeySize(), GetCipherBlockSize());
+			return new BaseRC4Cipher(IVSize, KdfSize, KeySize, CipherBlockSize);
 		}
 	}
 
@@ -153,7 +151,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseRC4Cipher(GetIVSize(), GetKdfSize(), GetKeySize(), GetCipherBlockSize());
+			return new BaseRC4Cipher(IVSize, KdfSize, KeySize, CipherBlockSize);
 		}
 	}
 
@@ -168,7 +166,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCBCCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -186,9 +184,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 			return new ChaCha20Cipher();
 		}
 
-		public override bool IsSupported() {
-			return !SecurityUtils.IsFipsMode();
-		}
+		public override bool IsSupported => !SecurityUtils.IsFipsMode();
 	}
 
 	public static readonly BuiltinCiphers cc20p1305_openssh = (BuiltinCiphers)new BuiltinCiphers_13(BuiltinCiphers.Constants.CC20P1305_OPENSSH, 8, 16, "ChaCha", 512, "ChaCha", 8).Init("cc20p1305_openssh", 12);
@@ -198,7 +194,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		}
 
 		public override Cipher Create() {
-			return new BaseCBCCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+			return new BaseCBCCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 		}
 	}
 
@@ -248,59 +244,45 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 		this.blkSize = blkSize;
 	}
 
-	public string GetName() {
-		return factoryName;
-	}
+	public string Name => factoryName;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	/*
 	 * @return {@code true} if the current JVM configuration supports this cipher - e.g., AES-256 requires the
 	 *         <A HREF="http://www.oracle.com/technetwork/java/javase/downloads/"> Java Cryptography Extension (JCE)</A>
 	 */
-	public virtual bool IsSupported() {
-		bool? value = supported.Get();
-		if (value == null) {
-			value = Cipher.CheckSupported(this.transformation, this.keySize);
-			if (!supported.CompareAndSet(null, value)) {
-				value = supported.Get();
+	public virtual bool IsSupported {
+		get {
+			bool? value = supported.Get();
+			if (value == null) {
+				value = Cipher.CheckSupported(this.transformation, this.keySize);
+				if (!supported.CompareAndSet(null, value)) {
+					value = supported.Get();
+				}
 			}
+			return value.BooleanValue();
 		}
-		return value.BooleanValue();
 	}
 
-	public virtual int GetKeySize() {
-		return keySize;
-	}
+	public virtual int KeySize => keySize;
 
-	public virtual int GetIVSize() {
-		return ivsize;
-	}
+	public virtual int IVSize => ivsize;
 
-	public virtual int GetAuthenticationTagSize() {
-		return authSize;
-	}
+	public virtual int AuthenticationTagSize => authSize;
 
-	public virtual int GetKdfSize() {
-		return keySize / Byte.SIZE;
-	}
+	public virtual int KdfSize => keySize / Byte.SIZE;
 
-	public virtual int GetCipherBlockSize() {
-		return blkSize;
-	}
+	public virtual int CipherBlockSize => blkSize;
 
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
-	public virtual string GetTransformation() {
-		return transformation;
-	}
+	public virtual string Transformation => transformation;
 
 	public virtual Cipher Create() {
-		return new BaseCipher(GetIVSize(), GetAuthenticationTagSize(), GetKdfSize(), GetAlgorithm(), GetKeySize(), GetTransformation(), GetCipherBlockSize());
+		return new BaseCipher(IVSize, AuthenticationTagSize, KdfSize, Algorithm, KeySize, Transformation, CipherBlockSize);
 	}
 
 	/*
@@ -311,7 +293,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 	 *                                  another registered factory with the same name (case <U>insensitive</U>).
 	 */
 	public static void RegisterExtension(CipherFactory extension) {
-		string name = Objects.RequireNonNull<CipherFactory>(extension, "No extension provided").GetName();
+		string name = Objects.RequireNonNull<CipherFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (EXTENSIONS) {
 			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -354,7 +336,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 			return null;
 		}
 		foreach (BuiltinCiphers c in VALUES) {
-			if (s.EqualsIgnoreCase(c.Name())) {
+			if (s.EqualsIgnoreCase(((Sharpen.Enum)c).Name())) {
 				return c;
 			}
 		}
@@ -372,7 +354,7 @@ public abstract class BuiltinCiphers : Sharpen.Enum, CipherFactory {
 			return null;
 		}
 		else {
-			return FromFactoryName(factory.GetName());
+			return FromFactoryName(factory.Name);
 		}
 	}
 

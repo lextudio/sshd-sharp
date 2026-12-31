@@ -36,7 +36,7 @@ public class CheckFileHandleExtensionImpl : AbstractCheckFileExtension, CheckFil
 	}
 
 	public virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> CheckFileHandle(SftpClient.Handle handle, Collection<string> algorithms, long startOffset, long length, int blockSize) {
-		return DoGetHash(handle.GetIdentifier(), algorithms, startOffset, length, blockSize);
+		return DoGetHash(handle.Identifier, algorithms, startOffset, length, blockSize);
 	}
 
 	Map.Entry<string, Collection<byte[]>> CheckFileHandleExtension.CheckFileHandle(SftpClient.Handle a0, Collection<string> a1, long a2, long a3, int a4) {

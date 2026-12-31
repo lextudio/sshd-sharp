@@ -43,12 +43,12 @@ public interface Cancellable : WithException {
 	 *
 	 * @return {@code true} if the operation was cancelled, {@code false} otherwise.
 	 */
-	bool IsCanceled();
+	bool IsCanceled { get; }
 
 	/*
 	 * Retrieves the {@link CancelFuture}, if {@link #cancel()} had been called.
 	 *
 	 * @return The {@link CancelFuture} if the {@link Cancellable} has already been canceled, or {@code null} otherwise
 	 */
-	CancelFuture GetCancellation();
+	CancelFuture Cancellation { get; }
 }

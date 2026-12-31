@@ -181,20 +181,20 @@ public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> 
 			FillWithDefaultValues();
 		}
 		T ssh = factory.Create();
-		ssh.SetKexExtensionHandler(kexExtensionHandler);
-		ssh.SetKeyExchangeFactories(keyExchangeFactories);
+		ssh.KexExtensionHandler = kexExtensionHandler;
+		ssh.KeyExchangeFactories = keyExchangeFactories;
 		ssh.SetSignatureFactories(signatureFactories);
 		ssh.SetRandomFactory(randomFactory);
-		ssh.SetCipherFactories(cipherFactories);
-		ssh.SetCompressionFactories(compressionFactories);
-		ssh.SetMacFactories(macFactories);
+		ssh.CipherFactories = cipherFactories;
+		ssh.CompressionFactories = compressionFactories;
+		ssh.MacFactories = macFactories;
 		ssh.SetChannelFactories(channelFactories);
 		ssh.SetFileSystemFactory(fileSystemFactory);
 		ssh.SetForwardingFilter(forwardingFilter);
 		ssh.SetForwarderFactory(forwarderFactory);
 		ssh.SetGlobalRequestHandlers(globalRequestHandlers);
-		ssh.SetChannelStreamWriterResolver(channelStreamPacketWriterResolver);
-		ssh.SetUnknownChannelReferenceHandler(unknownChannelReferenceHandler);
+		ssh.ChannelStreamWriterResolver = channelStreamPacketWriterResolver;
+		ssh.UnknownChannelReferenceHandler = unknownChannelReferenceHandler;
 		return ssh;
 	}
 

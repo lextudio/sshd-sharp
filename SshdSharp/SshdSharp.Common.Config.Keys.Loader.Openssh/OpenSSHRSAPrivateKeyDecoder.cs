@@ -83,9 +83,7 @@ public class OpenSSHRSAPrivateKeyDecoder : global::SshdSharp.Common.Config.Keys.
 		return null;
 	}
 
-	public virtual bool IsPublicKeyRecoverySupported() {
-		return true;
-	}
+	public virtual bool IsPublicKeyRecoverySupported => true;
 
 	public virtual RSAPublicKey RecoverPublicKey(PrivateKey privateKey0) {
 		RSAPrivateKey privateKey = (RSAPrivateKey)privateKey0;
@@ -114,11 +112,7 @@ public class OpenSSHRSAPrivateKeyDecoder : global::SshdSharp.Common.Config.Keys.
 		return GeneratePrivateKey(new RSAPrivateCrtKeySpec(rsaPrv.GetModulus(), rsaPrv.GetPublicExponent(), rsaPrv.GetPrivateExponent(), rsaPrv.GetPrimeP(), rsaPrv.GetPrimeQ(), rsaPrv.GetPrimeExponentP(), rsaPrv.GetPrimeExponentQ(), rsaPrv.GetCrtCoefficient()));
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		return SecurityUtils.GetKeyPairGenerator(KeyUtils.RSA_ALGORITHM);
-	}
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.RSA_ALGORITHM);
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		return SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
-	}
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
 }

@@ -47,9 +47,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		internal BuiltinMacs_1(string base0_, string base1_, int base2_, int base3_) : base(base0_, base1_, base2_, base3_) {
 		}
 
-		public bool IsEncryptThenMac() {
-			return true;
-		}
+		public bool IsEncryptThenMac => true;
 	}
 
 	public static readonly BuiltinMacs hmacsha1etm = (BuiltinMacs)new BuiltinMacs_1(BuiltinMacs.Constants.ETM_HMAC_SHA1, "HmacSHA1", 20, 20).Init("hmacsha1etm", 3);
@@ -67,9 +65,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		internal BuiltinMacs_2(string base0_, string base1_, int base2_, int base3_) : base(base0_, base1_, base2_, base3_) {
 		}
 
-		public bool IsEncryptThenMac() {
-			return true;
-		}
+		public bool IsEncryptThenMac => true;
 	}
 
 	public static readonly BuiltinMacs hmacsha256etm = (BuiltinMacs)new BuiltinMacs_2(BuiltinMacs.Constants.ETM_HMAC_SHA2_256, "HmacSHA256", 32, 32).Init("hmacsha256etm", 6);
@@ -81,9 +77,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		internal BuiltinMacs_3(string base0_, string base1_, int base2_, int base3_) : base(base0_, base1_, base2_, base3_) {
 		}
 
-		public bool IsEncryptThenMac() {
-			return true;
-		}
+		public bool IsEncryptThenMac => true;
 	}
 
 	public static readonly BuiltinMacs hmacsha512etm = (BuiltinMacs)new BuiltinMacs_3(BuiltinMacs.Constants.ETM_HMAC_SHA2_512, "HmacSHA512", 64, 64).Init("hmacsha512etm", 8);
@@ -118,31 +112,21 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 	}
 
 	public virtual Mac Create() {
-		return new BaseMac(GetAlgorithm(), GetBlockSize(), GetDefaultBlockSize(), ((MacInformation)this).IsEncryptThenMac());
+		return new BaseMac(Algorithm, BlockSize, DefaultBlockSize, ((MacInformation)this).IsEncryptThenMac);
 	}
 
-	public string GetName() {
-		return factoryName;
-	}
+	public string Name => factoryName;
 
-	public string GetAlgorithm() {
-		return algorithm;
-	}
+	public string Algorithm => algorithm;
 
-	public int GetBlockSize() {
-		return bsize;
-	}
+	public int BlockSize => bsize;
 
-	public int GetDefaultBlockSize() {
-		return defbsize;
-	}
+	public int DefaultBlockSize => defbsize;
 
-	public bool IsSupported() {
-		return true;
-	}
+	public bool IsSupported => true;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	/*
@@ -153,7 +137,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 	 *                                  another registered factory with the same name (case <U>insensitive</U>).
 	 */
 	public static void RegisterExtension(MacFactory extension) {
-		string name = Objects.RequireNonNull<MacFactory>(extension, "No extension provided").GetName();
+		string name = Objects.RequireNonNull<MacFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (EXTENSIONS) {
 			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -196,7 +180,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 			return null;
 		}
 		foreach (BuiltinMacs c in VALUES) {
-			if (s.EqualsIgnoreCase(c.Name())) {
+			if (s.EqualsIgnoreCase(((Sharpen.Enum)c).Name())) {
 				return c;
 			}
 		}
@@ -214,7 +198,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 			return null;
 		}
 		else {
-			return FromFactoryName(factory.GetName());
+			return FromFactoryName(factory.Name);
 		}
 	}
 

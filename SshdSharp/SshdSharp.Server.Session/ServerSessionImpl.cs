@@ -21,7 +21,6 @@ namespace SshdSharp.Server.Session;
 using Sharpen;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoSession = SshdSharp.Common.Io.IoSession;
 using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
 
 /*
@@ -30,7 +29,7 @@ using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public class ServerSessionImpl : AbstractServerSession {
-	public ServerSessionImpl(ServerFactoryManager server, IoSession ioSession) : base(server, ioSession) {
+	public ServerSessionImpl(ServerFactoryManager server, global::SshdSharp.Common.Io.IoSession ioSession) : base(server, ioSession) {
 	}
 
 	public override void Start() {

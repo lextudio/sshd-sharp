@@ -24,11 +24,9 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface AlgorithmNameProvider {
-	string GetAlgorithm();
+	string Algorithm { get; }
 }
 
 public sealed class AlgorithmNameProviderLambda(System.Func<string> body) : AlgorithmNameProvider {
-	public string GetAlgorithm() {
-		return body();
-	}
+	public string Algorithm => body();
 }

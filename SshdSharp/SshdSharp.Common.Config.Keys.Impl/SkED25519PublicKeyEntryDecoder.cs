@@ -58,7 +58,7 @@ public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED
 		if (key == null) {
 			return null;
 		}
-		return new SkED25519PublicKey(key.GetAppName(), key.IsNoTouchRequired(), key.IsVerifyRequired(), key.GetDelegatePublicKey());
+		return new SkED25519PublicKey(key.AppName, key.IsNoTouchRequired, key.IsVerifyRequired, key.DelegatePublicKey);
 	}
 
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
@@ -66,13 +66,13 @@ public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED
 		Objects.RequireNonNull<SkED25519PublicKey>(key, "No public key provided");
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KEY_TYPE);
 		try {
-			byte[] keyData = EdDSAUtils.GetBytes(key.GetDelegatePublicKey());
+			byte[] keyData = EdDSAUtils.GetBytes(key.DelegatePublicKey);
 			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, keyData);
 		}
 		catch (InvalidKeyException e) {
 			throw new System.IO.IOException(e.Message, e);
 		}
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.GetAppName());
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.AppName);
 		return KEY_TYPE;
 	}
 
@@ -80,15 +80,19 @@ public class SkED25519PublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkED
 		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
 	}
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	public override KeyFactory KeyFactoryInstance {
+		get {
+			throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+		}
 	}
 
 	public virtual KeyPair GenerateKeyPair(int keySize) {
 		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator {
+		get {
+			throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+		}
 	}
 }

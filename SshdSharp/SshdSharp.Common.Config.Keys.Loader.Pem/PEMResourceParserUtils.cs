@@ -60,10 +60,10 @@ public sealed class PEMResourceParserUtils {
 	public static void RegisterPEMResourceParser(KeyPairPEMResourceParser parser) {
 		Objects.RequireNonNull<KeyPairPEMResourceParser>(parser, "No parser to register");
 		lock (BY_OID_MAP) {
-			BY_OID_MAP.Put(ValidateUtils.CheckNotNullAndNotEmpty(parser.GetAlgorithmIdentifier(), "No OID value"), parser);
+			BY_OID_MAP.Put(ValidateUtils.CheckNotNullAndNotEmpty(parser.AlgorithmIdentifier, "No OID value"), parser);
 		}
 		lock (BY_ALGORITHM_MAP) {
-			BY_ALGORITHM_MAP.Put(ValidateUtils.CheckNotNullAndNotEmpty(parser.GetAlgorithm(), "No algorithm value"), parser);
+			BY_ALGORITHM_MAP.Put(ValidateUtils.CheckNotNullAndNotEmpty(parser.Algorithm, "No algorithm value"), parser);
 			// Use a copy in order to avoid concurrent modifications
 			PROXY_HOLDER.Set(KeyPairResourceParser.Aggregate(new ArrayList<KeyPairResourceParser>(Collections.ListOf<KeyPairResourceParser>(BY_ALGORITHM_MAP.Values()))));
 		}

@@ -38,7 +38,19 @@ public interface CancelFuture : SshFuture<CancelFuture>, VerifiableFuture<bool?>
 	 *
 	 * @return a {@link CancellationException}
 	 */
-	CancellationException GetBackTrace();
+	CancellationException BackTrace {
+		get;
+		/*
+		 * Sets a {@link CancellationException} describing the stack trace of where the cancellation was initiated. Has no
+		 * effect if a backtrace was already set, or the given backtrace is {@code null}.
+		 * <p>
+		 * This is a framework-internal method.
+		 * </p>
+		 *
+		 * @param backTrace {@link CancellationException} to set
+		 */
+		set;
+	}
 
 	/*
 	 * Tells whether the cancellation has been effected. ({@link #isDone()} {@code && !isCanceled()}) means the
@@ -46,7 +58,7 @@ public interface CancelFuture : SshFuture<CancelFuture>, VerifiableFuture<bool?>
 	 *
 	 * @return {@code true} if the cancellation was done; {@code false} otherwise
 	 */
-	bool IsCanceled();
+	bool IsCanceled { get; }
 
 	/*
 	 * Marks this {@link CancelFuture} as the cancellation having been effected.
@@ -65,17 +77,6 @@ public interface CancelFuture : SshFuture<CancelFuture>, VerifiableFuture<bool?>
 	 * @param error optional {@link Throwable}, if non-{@code null}, it'll be attached to the backtrace.
 	 */
 	void SetCanceled(System.Exception error);
-
-	/*
-	 * Sets a {@link CancellationException} describing the stack trace of where the cancellation was initiated. Has no
-	 * effect if a backtrace was already set, or the given backtrace is {@code null}.
-	 * <p>
-	 * This is a framework-internal method.
-	 * </p>
-	 *
-	 * @param backTrace {@link CancellationException} to set
-	 */
-	void SetBackTrace(CancellationException backTrace);
 
 	/*
 	 * Completes this future with a value indicating that the cancellation was not done.

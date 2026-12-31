@@ -106,13 +106,13 @@ public interface SftpVersionSelector {
 		if (GenericUtils.IsEmpty(Strings.Chars(selector))) {
 			return SftpVersionSelector.CURRENT;
 		}
-		else if (selector.EqualsIgnoreCase(SftpVersionSelector.CURRENT.GetName())) {
+		else if (selector.EqualsIgnoreCase(SftpVersionSelector.CURRENT.Name)) {
 			return SftpVersionSelector.CURRENT;
 		}
-		else if (selector.EqualsIgnoreCase(SftpVersionSelector.MINIMUM.GetName())) {
+		else if (selector.EqualsIgnoreCase(SftpVersionSelector.MINIMUM.Name)) {
 			return SftpVersionSelector.MINIMUM;
 		}
-		else if (selector.EqualsIgnoreCase(SftpVersionSelector.MAXIMUM.GetName())) {
+		else if (selector.EqualsIgnoreCase(SftpVersionSelector.MAXIMUM.Name)) {
 			return SftpVersionSelector.MAXIMUM;
 		}
 		else if (NumberUtils.IsIntegerNumber(Strings.Chars(selector))) {
@@ -145,12 +145,10 @@ public interface SftpVersionSelector {
 			return selector.SelectVersion(session, initial, current, available);
 		}
 
-		public virtual string GetName() {
-			return name;
-		}
+		public virtual string Name => name;
 
 		public override int GetHashCode() {
-			return GenericUtils.HashCode(GetName(), Boolean.TRUE);
+			return GenericUtils.HashCode(Name, Boolean.TRUE);
 		}
 
 		public override bool Equals(object obj) {
@@ -167,7 +165,7 @@ public interface SftpVersionSelector {
 		}
 
 		public override string ToString() {
-			return GetName();
+			return Name;
 		}
 	}
 }

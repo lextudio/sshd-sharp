@@ -102,13 +102,13 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	}
 
 	public virtual Collection<KeyPair> ExtractKeyPairs(byte[] encBytes, PKCS8PrivateKeyInfo pkcs8Info) {
-		List<int?> oidAlgorithm = pkcs8Info.GetAlgorithmIdentifier();
+		List<int?> oidAlgorithm = pkcs8Info.AlgorithmIdentifier;
 		string oid = GenericUtils.Join<int?>(oidAlgorithm, '.');
 		KeyPair kp;
 		if (SecurityUtils.IsECCSupported() && ECDSAPEMResourceKeyPairParser.ECDSA_OID.Equals(oid)) {
-			ASN1Object privateKeyBytes = pkcs8Info.GetPrivateKeyBytes();
-			ASN1Object extraInfo = pkcs8Info.GetAlgorithmParameter();
-			ASN1Type objType = (extraInfo == null) ? ASN1Type.NULL : extraInfo.GetObjType();
+			ASN1Object privateKeyBytes = pkcs8Info.PrivateKeyBytes;
+			ASN1Object extraInfo = pkcs8Info.AlgorithmParameter;
+			ASN1Type objType = (extraInfo == null) ? ASN1Type.NULL : extraInfo.ObjType;
 			List<int?> oidCurve = (objType == ASN1Type.NULL) ? Collections.EmptyList<int?>() : extraInfo.AsOID();
 			ECCurves curve = null;
 			if (GenericUtils.IsNotEmpty(oidCurve)) {
@@ -123,8 +123,8 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 			}
 		}
 		else if (SecurityUtils.IsEDDSACurveSupported() && global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.ED25519_OID.EndsWithOrdinal(oid)) {
-			ASN1Object privateKeyBytes = pkcs8Info.GetPrivateKeyBytes();
-			kp = global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.DecodeEd25519KeyPair(privateKeyBytes.GetPureValueBytes());
+			ASN1Object privateKeyBytes = pkcs8Info.PrivateKeyBytes;
+			kp = global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.DecodeEd25519KeyPair(privateKeyBytes.PureValueBytes);
 		}
 		else {
 			PrivateKey prvKey = DecodePEMPrivateKeyPKCS8(oidAlgorithm, encBytes);
@@ -144,7 +144,7 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		if (parser == null) {
 			throw new NoSuchAlgorithmException("decodePEMPrivateKeyPKCS8(" + oid + ") unknown algorithm identifier");
 		}
-		string algorithm = ValidateUtils.CheckNotNullAndNotEmpty(parser.GetAlgorithm(), "No parser algorithm");
+		string algorithm = ValidateUtils.CheckNotNullAndNotEmpty(parser.Algorithm, "No parser algorithm");
 		KeyFactory factory = SecurityUtils.GetKeyFactory(algorithm);
 		PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);
 		return factory.GeneratePrivate(keySpec);

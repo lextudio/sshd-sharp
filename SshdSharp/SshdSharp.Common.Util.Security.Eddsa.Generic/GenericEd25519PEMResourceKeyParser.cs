@@ -95,7 +95,7 @@ public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairPars
 		if (obj == null) {
 			throw new StreamCorruptedException("Missing OID container");
 		}
-		ASN1Type objType = obj.GetObjType();
+		ASN1Type objType = obj.ObjType;
 		if (objType != ASN1Type.SEQUENCE) {
 			throw new StreamCorruptedException("Unexpected OID object type: " + objType);
 		}
@@ -117,7 +117,7 @@ public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairPars
 		if (obj == null) {
 			throw new StreamCorruptedException("Missing key data");
 		}
-		return DecodeEd25519KeyPair(obj.GetValue());
+		return DecodeEd25519KeyPair(obj.Value);
 	}
 
 	public static KeyPair DecodeEd25519KeyPair(byte[] keyData) {

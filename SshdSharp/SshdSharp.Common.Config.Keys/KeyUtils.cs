@@ -286,8 +286,8 @@ public sealed class KeyUtils {
 	 */
 	public static void RegisterPublicKeyEntryDecoder(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
-		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.GetPublicKeyType(), "No public key type declared");
-		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.GetPrivateKeyType(), "No private key type declared");
+		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
+		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
 		lock (BY_KEY_CLASS_DECODERS_MAP) {
 			BY_KEY_CLASS_DECODERS_MAP.Put(pubType, decoder);
 			BY_KEY_CLASS_DECODERS_MAP.Put(prvType, decoder);
@@ -304,7 +304,7 @@ public sealed class KeyUtils {
 	 */
 	public static void RegisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
-		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.GetSupportedKeyTypes(), "No supported key types");
+		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key types");
 		foreach (string n in names) {
 			PublicKeyEntryDecoder<PublicKey, PrivateKey> prev = RegisterPublicKeyEntryDecoderForKeyType(n, decoder);
 			if (prev != null) {
@@ -336,8 +336,8 @@ public sealed class KeyUtils {
 	 */
 	public static NavigableSet<string> UnregisterPublicKeyEntryDecoder(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
-		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.GetPublicKeyType(), "No public key type declared");
-		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.GetPrivateKeyType(), "No private key type declared");
+		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
+		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
 		lock (BY_KEY_CLASS_DECODERS_MAP) {
 			BY_KEY_CLASS_DECODERS_MAP.Remove(pubType);
 			BY_KEY_CLASS_DECODERS_MAP.Remove(prvType);
@@ -355,7 +355,7 @@ public sealed class KeyUtils {
 	 */
 	public static NavigableSet<string> UnregisterPublicKeyEntryDecoderKeyTypes(PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
-		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.GetSupportedKeyTypes(), "No supported key types");
+		Collection<string> names = ValidateUtils.CheckNotNullAndNotEmpty<string, NavigableSet<string>>(decoder.SupportedKeyTypes, "No supported key types");
 		NavigableSet<string> removed = Collections.EmptyNavigableSet<string>();
 		foreach (string n in names) {
 			PublicKeyEntryDecoder<PublicKey, PrivateKey> prev = UnregisterPublicKeyEntryDecoderForKeyType(n);
@@ -452,8 +452,8 @@ public sealed class KeyUtils {
 			}
 			// in case it is a derived class
 			foreach (var dec in BY_KEY_CLASS_DECODERS_MAP.Values()) {
-				System.Type pubType = dec.GetPublicKeyType();
-				System.Type prvType = dec.GetPrivateKeyType();
+				System.Type pubType = dec.PublicKeyType;
+				System.Type prvType = dec.PrivateKeyType;
 				if (pubType.IsAssignableFrom(keyType) || prvType.IsAssignableFrom(keyType)) {
 					return dec;
 				}
@@ -482,7 +482,7 @@ public sealed class KeyUtils {
 			else {
 				factory = ValidateUtils.CheckNotNull<BuiltinDigests>(BuiltinDigests.FromFactoryName(propVal), "Unknown digest factory: %s", propVal);
 			}
-			ValidateUtils.CheckTrue(factory.IsSupported(), "Selected fingerprint digest not supported: %s", factory.GetName());
+			ValidateUtils.CheckTrue(factory.IsSupported, "Selected fingerprint digest not supported: %s", factory.Name);
 			DEFAULT_DIGEST_HOLDER.Set(factory);
 		}
 		return factory;
@@ -696,10 +696,10 @@ public sealed class KeyUtils {
 		}
 		else {
 			expectedFactory = BuiltinDigests.md5;
-			expected = expectedFactory.GetName().ToUpperCase() + ":" + expected;
+			expected = expectedFactory.Name.ToUpperCase() + ":" + expected;
 		}
 		string fingerprint = GetFingerPrint(expectedFactory, key);
-		bool matches = BuiltinDigests.md5.GetName().Equals(expectedFactory.GetName()) ? expected.EqualsIgnoreCase(fingerprint) : expected.Equals(fingerprint);
+		bool matches = BuiltinDigests.md5.Name.Equals(expectedFactory.Name) ? expected.EqualsIgnoreCase(fingerprint) : expected.Equals(fingerprint);
 		return new AbstractMap.SimpleImmutableEntry<bool?, string>(matches, fingerprint);
 	}
 
@@ -731,7 +731,7 @@ public sealed class KeyUtils {
 			return null;
 		}
 		else if (key is SshPublicKey) {
-			return ((SshPublicKey)key).GetKeyType();
+			return ((SshPublicKey)key).KeyType;
 		}
 		else if (key is DSAKey) {
 			return KeyPairProvider.SSH_DSS;
@@ -748,7 +748,7 @@ public sealed class KeyUtils {
 				// debug breakpoint
 			}
 			else {
-				return curve.GetKeyType();
+				return curve.KeyType;
 			}
 		}
 		else if (SecurityUtils.EDDSA.EqualsIgnoreCase(key.GetAlgorithm()) || SecurityUtils.ED25519.EqualsIgnoreCase(key.GetAlgorithm())) {
@@ -874,7 +874,7 @@ public sealed class KeyUtils {
 			ECParameterSpec ecSpec = ((ECKey)key).GetParams();
 			ECCurves curve = ECCurves.FromCurveParameters(ecSpec);
 			if (curve != null) {
-				return curve.GetKeySize();
+				return curve.KeySize;
 			}
 		}
 		else if (SecurityUtils.EDDSA.EqualsIgnoreCase(key.GetAlgorithm())) {
@@ -1032,7 +1032,7 @@ public sealed class KeyUtils {
 			// both null is covered above
 		}
 		else {
-			return Objects.Equals(k1.GetSerial(), k2.GetSerial()) && Arrays.Equals(k1.GetSignature(), k2.GetSignature()) && CompareKeys(k1.GetCertPubKey(), k2.GetCertPubKey());
+			return Objects.Equals(k1.Serial, k2.Serial) && Arrays.Equals(k1.Signature, k2.Signature) && CompareKeys(k1.CertPubKey, k2.CertPubKey);
 		}
 	}
 

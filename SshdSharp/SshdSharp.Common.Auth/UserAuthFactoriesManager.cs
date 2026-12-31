@@ -35,21 +35,18 @@ public interface UserAuthFactoriesManager<S, M, F> where S : SessionContext wher
 	 *
 	 * @return a list of named <code>UserAuth</code> factories, never {@code null}/empty
 	 */
-	List<F> GetUserAuthFactories();
+	List<F> UserAuthFactories { get; set; }
 
-	string GetUserAuthFactoriesNameList() {
-		return NamedResource.GetNames<F>(GetUserAuthFactories());
+	string UserAuthFactoriesNameList {
+		get {
+			return NamedResource.GetNames<F>(UserAuthFactories);
+		}
+		set {
+			SetUserAuthFactoriesNames(GenericUtils.Split(value, ','));
+		}
 	}
 
-	List<string> GetUserAuthFactoriesNames() {
-		return NamedResource.GetNameList<F>(GetUserAuthFactories());
-	}
-
-	void SetUserAuthFactories(List<F> userAuthFactories);
-
-	void SetUserAuthFactoriesNameList(string names) {
-		SetUserAuthFactoriesNames(GenericUtils.Split(names, ','));
-	}
+	List<string> UserAuthFactoriesNames => NamedResource.GetNameList<F>(UserAuthFactories);
 
 	void SetUserAuthFactoriesNames(params string[] names) {
 		SetUserAuthFactoriesNames(GenericUtils.IsEmpty<object>((object[])names) ? Collections.EmptyList<string>() : Arrays.AsList<string>(names));

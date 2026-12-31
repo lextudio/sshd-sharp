@@ -39,7 +39,7 @@ public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, Keyb
 	}
 
 	public virtual InteractiveChallenge GenerateChallenge(ServerSession session, string username, string lang, string subMethods) {
-		PasswordAuthenticator auth = session.GetPasswordAuthenticator();
+		PasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("generateChallenge({})[{}] no password authenticator", session, username);
@@ -47,15 +47,15 @@ public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, Keyb
 			return null;
 		}
 		InteractiveChallenge challenge = new InteractiveChallenge();
-		challenge.SetInteractionName(GetInteractionName(session));
-		challenge.SetInteractionInstruction(GetInteractionInstruction(session));
-		challenge.SetLanguageTag(GetInteractionLanguage(session));
+		challenge.InteractionName = GetInteractionName(session);
+		challenge.InteractionInstruction = GetInteractionInstruction(session);
+		challenge.LanguageTag = GetInteractionLanguage(session);
 		challenge.AddPrompt(GetInteractionPrompt(session), IsInteractionPromptEchoEnabled(session));
 		return challenge;
 	}
 
 	public virtual bool Authenticate(ServerSession session, string username, List<string> responses) {
-		PasswordAuthenticator auth = session.GetPasswordAuthenticator();
+		PasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("authenticate({})[{}] no password authenticator", session, username);

@@ -49,20 +49,14 @@ public sealed class Moduli {
 			this.p = Objects.RequireNonNull<BigInteger>(p, "No P value provided");
 		}
 
-		public virtual int GetSize() {
-			return size;
-		}
+		public virtual int Size => size;
 
-		public virtual BigInteger GetG() {
-			return g;
-		}
+		public virtual BigInteger G => g;
 
-		public virtual BigInteger GetP() {
-			return p;
-		}
+		public virtual BigInteger P => p;
 
 		public override string ToString() {
-			return "[size=" + GetSize() + ", G=" + GetG() + ", P=" + GetP() + "]";
+			return "[size=" + Size + ", G=" + G + ", P=" + P + "]";
 		}
 	}
 

@@ -24,28 +24,28 @@ using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class PathResource : AbstractIoResource<Path> {
+public class PathResource : AbstractIoResource<global::Sharpen.Path> {
 	private readonly OpenOption[] openOptions;
 
-	public PathResource(Path path) : base(typeof(Path), path) {
+	public PathResource(global::Sharpen.Path path) : base(typeof(global::Sharpen.Path), path) {
 		this.openOptions = IoUtils.EMPTY_OPEN_OPTIONS;
 	}
 
-	public PathResource(Path path, params OpenOption[] openOptions) : base(typeof(Path), path) {
+	public PathResource(global::Sharpen.Path path, params OpenOption[] openOptions) : base(typeof(global::Sharpen.Path), path) {
 		// Use a clone to avoid shared instance modification
 		this.openOptions = (openOptions == null) ? IoUtils.EMPTY_OPEN_OPTIONS : ((OpenOption[])openOptions.Clone());
 	}
 
-	public virtual Path GetPath() {
-		return GetResourceValue();
-	}
+	public virtual global::Sharpen.Path Path => ResourceValue;
 
-	public virtual OpenOption[] GetOpenOptions() {
-		// Use a clone to avoid shared instance modification
-		return (openOptions.Length <= 0) ? openOptions : ((OpenOption[])openOptions.Clone());
+	public virtual OpenOption[] OpenOptions {
+		get {
+			// Use a clone to avoid shared instance modification
+			return (openOptions.Length <= 0) ? openOptions : ((OpenOption[])openOptions.Clone());
+		}
 	}
 
 	public override InputStream OpenInputStream() {
-		return Files.NewInputStream(GetPath(), GetOpenOptions());
+		return Files.NewInputStream(Path, OpenOptions);
 	}
 }

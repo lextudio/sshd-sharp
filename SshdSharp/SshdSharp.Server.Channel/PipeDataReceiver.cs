@@ -46,9 +46,7 @@ public class PipeDataReceiver : AbstractLoggingBean, ChannelDataReceiver {
 		}
 	}
 
-	public virtual InputStream GetIn() {
-		return @in;
-	}
+	public virtual InputStream In => @in;
 
 	public virtual void Close() {
 		@out.Close();

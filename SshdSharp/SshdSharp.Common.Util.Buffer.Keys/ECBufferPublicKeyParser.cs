@@ -39,8 +39,8 @@ public class ECBufferPublicKeyParser : AbstractBufferPublicKeyParser<ECPublicKey
 		if (curve == null) {
 			throw new NoSuchAlgorithmException("Unsupported raw public algorithm: " + keyType);
 		}
-		string curveName = curve.GetName();
-		ECParameterSpec @params = curve.GetParameters();
+		string curveName = curve.Name;
+		ECParameterSpec @params = curve.Parameters;
 		return GetRawECKey(curveName, @params, buffer);
 	}
 

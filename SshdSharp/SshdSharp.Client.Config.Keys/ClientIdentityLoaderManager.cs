@@ -26,5 +26,5 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ClientIdentityLoaderManager : ClientIdentityLoaderHolder {
-	void SetClientIdentityLoader(ClientIdentityLoader loader);
+	void SetClientIdentityLoader(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader);
 }

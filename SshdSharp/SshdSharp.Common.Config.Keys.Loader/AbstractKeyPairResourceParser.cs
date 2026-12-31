@@ -49,30 +49,24 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 		enders.ForEach(new ConsumerLambda<string>((m) => endingMarkers.Add(Collections.SingletonList<string>(m))));
 	}
 
-	public virtual List<string> GetBeginners() {
-		return beginners;
-	}
+	public virtual List<string> Beginners => beginners;
 
-	public virtual List<string> GetEnders() {
-		return enders;
-	}
+	public virtual List<string> Enders => enders;
 
 	/*
 	 * @return A {@link List} of same size as the ending markers, where each ending marker is encapsulated inside a
 	 *         singleton list and resides as the <U>same index</U> as the marker it encapsulates
 	 */
-	public virtual List<List<string>> GetEndingMarkers() {
-		return endingMarkers;
-	}
+	public virtual List<List<string>> EndingMarkers => endingMarkers;
 
 	public virtual bool CanExtractKeyPairs(NamedResource resourceKey, List<string> lines) {
-		return KeyPairResourceParser.ContainsMarkerLine(lines, GetBeginners());
+		return KeyPairResourceParser.ContainsMarkerLine(lines, Beginners);
 	}
 
 	public virtual Collection<KeyPair> LoadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, List<string> lines) {
 		Collection<KeyPair> keyPairs = Collections.EmptyList<KeyPair>();
-		List<string> beginMarkers = GetBeginners();
-		List<List<string>> endMarkers = GetEndingMarkers();
+		List<string> beginMarkers = Beginners;
+		List<List<string>> endMarkers = EndingMarkers;
 		for (Map.Entry<int?, int?> markerPos = KeyPairResourceParser.FindMarkerLine(lines, beginMarkers); markerPos != null; ) {
 			int startIndex = markerPos.GetKey().Value;
 			string startLine = lines.Get(startIndex);
@@ -151,7 +145,7 @@ public abstract class AbstractKeyPairResourceParser : AbstractLoggingBean, KeyPa
 	 */
 	public virtual Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, byte[] bytes, Map<string, string> headers) {
 		if (log.IsTraceEnabled()) {
-			BufferUtils.DumpHex(GetSimplifiedLogger(), Level.FINER, beginMarker, ':', 16, bytes);
+			BufferUtils.DumpHex(SimplifiedLogger, Level.FINER, beginMarker, ':', 16, bytes);
 		}
 		using (InputStream bais = new ByteArrayInputStream(bytes))
 		{

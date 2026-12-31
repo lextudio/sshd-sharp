@@ -28,7 +28,7 @@ public interface NamedResource {
 	/*
 	 * Returns the value of {@link #getName()} - or {@code null} if argument is {@code null}
 	 */
-	public static readonly Function<NamedResource, string> NAME_EXTRACTOR = new FunctionLambda<NamedResource, string>((input) => input == null ? null : input.GetName());
+	public static readonly Function<NamedResource, string> NAME_EXTRACTOR = new FunctionLambda<NamedResource, string>((input) => input == null ? null : input.Name);
 
 	/*
 	 * Compares 2 {@link NamedResource}s according to their {@link #getName()} value case <U>insensitive</U>
@@ -38,7 +38,7 @@ public interface NamedResource {
 	/*
 	 * @return The resource name
 	 */
-	string GetName();
+	string Name { get; }
 
 	/*
 	 * @param  resources The named resources
@@ -49,7 +49,7 @@ public interface NamedResource {
 		List<string> names = new ArrayList<string>();
 		if (resources != null) {
 			foreach (NamedResource r in resources) {
-				names.Add(r.GetName());
+				names.Add(r.Name);
 			}
 		}
 		return names;
@@ -94,7 +94,7 @@ public interface NamedResource {
 	public static R FindByName<R>(string name, Comparator<string> c, Iterable<R> resources) where R : NamedResource {
 		if (!GenericUtils.IsEmpty(Strings.Chars(name)) && (resources != null)) {
 			foreach (R r in resources) {
-				if (c.Compare(name, r.GetName()) == 0) {
+				if (c.Compare(name, r.Name) == 0) {
 					return r;
 				}
 			}
@@ -106,7 +106,7 @@ public interface NamedResource {
 		if (!GenericUtils.IsEmpty(names) && (resources != null)) {
 			foreach (R r in resources) {
 				foreach (string n in names) {
-					if (c.Compare(n, r.GetName()) == 0) {
+					if (c.Compare(n, r.Name) == 0) {
 						return r;
 					}
 				}
@@ -120,12 +120,10 @@ public interface NamedResource {
 			this.val_name = val_name;
 		}
 
-		public string GetName() {
-			return val_name;
-		}
+		public string Name => val_name;
 
 		public override string ToString() {
-			return GetName();
+			return Name;
 		}
 
 		internal readonly string val_name;
@@ -142,14 +140,12 @@ public interface NamedResource {
 	}
 
 	public static int SafeCompareByName(NamedResource r1, NamedResource r2, bool caseSensitive) {
-		string n1 = (r1 == null) ? null : r1.GetName();
-		string n2 = (r2 == null) ? null : r2.GetName();
+		string n1 = (r1 == null) ? null : r1.Name;
+		string n2 = (r2 == null) ? null : r2.Name;
 		return GenericUtils.SafeCompare(n1, n2, caseSensitive);
 	}
 }
 
 public sealed class NamedResourceLambda(System.Func<string> body) : NamedResource {
-	public string GetName() {
-		return body();
-	}
+	public string Name => body();
 }

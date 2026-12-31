@@ -60,7 +60,7 @@ public interface Closeable : global::Sharpen.Channel {
 	 *
 	 * @return <code>true</code> if closing
 	 */
-	bool IsClosed();
+	bool IsClosed { get; }
 
 	/*
 	 * Returns <code>true</code> if the {@link #close(boolean)} method has been called. Note that this method will
@@ -68,10 +68,10 @@ public interface Closeable : global::Sharpen.Channel {
 	 *
 	 * @return <code>true</code> if closing
 	 */
-	bool IsClosing();
+	bool IsClosing { get; }
 
 	bool IsOpen() {
-		return !(IsClosed() || IsClosing());
+		return !(IsClosed || IsClosing);
 	}
 
 	void Close() {
@@ -86,9 +86,9 @@ public interface Closeable : global::Sharpen.Channel {
 		if (closeable == null) {
 			return;
 		}
-		if ((!closeable.IsClosed()) && (!closeable.IsClosing())) {
+		if ((!closeable.IsClosed) && (!closeable.IsClosing)) {
 			CloseFuture future = closeable.Close(true);
-			Duration maxWait = (closeable is PropertyResolver) ? Closeable.GetMaxCloseWaitTime((PropertyResolver)closeable) : CommonModuleProperties.CLOSE_WAIT_TIMEOUT.GetRequiredDefault();
+			Duration maxWait = (closeable is PropertyResolver) ? Closeable.GetMaxCloseWaitTime((PropertyResolver)closeable) : CommonModuleProperties.CLOSE_WAIT_TIMEOUT.RequiredDefault;
 			bool successful = future.Await(maxWait);
 			if (!successful) {
 				throw new SocketTimeoutException("Failed to receive closure confirmation within " + maxWait + " millis");

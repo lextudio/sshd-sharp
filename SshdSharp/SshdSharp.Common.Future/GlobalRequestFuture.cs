@@ -19,7 +19,6 @@
 namespace SshdSharp.Common.Future;
 
 using Sharpen;
-using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using SshException = SshdSharp.Common.SshException;
 
@@ -46,11 +45,11 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 		 *               {@link SshConstants#SSH_MSG_UNIMPLEMENTED}, or {@link SshConstants#SSH_MSG_REQUEST_FAILURE}
 		 * @param buffer the {@link Buffer} received
 		 */
-		void Accept(int cmd, Buffer buffer);
+		void Accept(int cmd, global::SshdSharp.Common.Util.Buffer.Buffer buffer);
 	}
 
-	public sealed class ReplyHandlerLambda(System.Action<int, Buffer> body) : ReplyHandler {
-		public void Accept(int a0, Buffer a1) {
+	public sealed class ReplyHandlerLambda(System.Action<int, global::SshdSharp.Common.Util.Buffer.Buffer> body) : ReplyHandler {
+		public void Accept(int a0, global::SshdSharp.Common.Util.Buffer.Buffer a1) {
 			body(a0, a1);
 		}
 	}
@@ -81,30 +80,29 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 		this.handler = handler;
 	}
 
-	public override string GetId() {
-		return (string)base.GetId();
-	}
+	public override string Id => (string)base.Id;
 
 	/*
 	 * Retrieves this future's packet sequence number.
 	 *
 	 * @return the sequence number
 	 */
-	public virtual long GetSequenceNumber() {
-		return sequenceNumber;
-	}
-
-	/*
-	 * Sets the packet sequence number of the global request represented by this future.
-	 *
-	 * @param  number                   the packet sequence number
-	 * @throws IllegalArgumentException if the number given is not an unsigned 32bit value
-	 */
-	public virtual void SetSequenceNumber(long number) {
-		if (number < 0 || ((number & 0xFFFF_FFFFL) != number)) {
-			throw new System.ArgumentException("Invalid sequence number " + number);
+	public virtual long SequenceNumber {
+		get {
+			return sequenceNumber;
 		}
-		sequenceNumber = number;
+		/*
+		 * Sets the packet sequence number of the global request represented by this future.
+		 *
+		 * @param  number                   the packet sequence number
+		 * @throws IllegalArgumentException if the number given is not an unsigned 32bit value
+		 */
+		set {
+			if (value < 0 || ((value & 0xFFFF_FFFFL) != value)) {
+				throw new System.ArgumentException("Invalid sequence number " + value);
+			}
+			sequenceNumber = value;
+		}
 	}
 
 	/*
@@ -112,9 +110,7 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 	 *
 	 * @return the handler, or {@code null} if none was set
 	 */
-	public virtual GlobalRequestFuture.ReplyHandler GetHandler() {
-		return handler;
-	}
+	public virtual GlobalRequestFuture.ReplyHandler Handler => handler;
 
 	/*
 	 * Obtains the reply {@link Buffer} if the request was successful. If called after {@link #isDone()} is
@@ -122,12 +118,14 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 	 *
 	 * @return the {@link Buffer}, or {@code null} if the request was not successful or the reply was not received yet
 	 */
-	public virtual Buffer GetBuffer() {
-		object value = GetValue();
-		if (value is Buffer) {
-			return (Buffer)value;
+	public virtual global::SshdSharp.Common.Util.Buffer.Buffer Buffer {
+		get {
+			object value = Value;
+			if (value is global::SshdSharp.Common.Util.Buffer.Buffer) {
+				return (global::SshdSharp.Common.Util.Buffer.Buffer)value;
+			}
+			return null;
 		}
-		return null;
 	}
 
 	/*
@@ -136,23 +134,25 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 	 *
 	 * @return a failure reason, or {@code null} if there isn't one or if the request did not fail
 	 */
-	public virtual System.Exception GetException() {
-		object value = GetValue();
-		if (value is System.Exception) {
-			return (System.Exception)value;
+	public virtual System.Exception Exception {
+		get {
+			object value = Value;
+			if (value is System.Exception) {
+				return (System.Exception)value;
+			}
+			return null;
 		}
-		return null;
 	}
 
 	public virtual void OperationComplete(IoWriteFuture future) {
-		if (!future.IsWritten()) {
+		if (!future.IsWritten) {
 			// Sending the request message failed
-			System.Exception ioe = future.GetException();
+			System.Exception ioe = future.Exception;
 			if (ioe != null) {
-				SetValue(ioe);
+				Value = ioe;
 			}
 			else {
-				SetValue(new SshException("Could not write global request " + GetId() + " seqNo=" + GetSequenceNumber()));
+				Value = new SshException("Could not write global request " + Id + " seqNo=" + SequenceNumber);
 			}
 		}
 	}

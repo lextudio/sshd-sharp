@@ -47,14 +47,10 @@ public class PasswordChangeRequiredException : Sharpen.RuntimeException {
 	/*
 	 * @return The prompt to show to the user - may be {@code null}/empty
 	 */
-	public string GetPrompt() {
-		return prompt;
-	}
+	public string Prompt => prompt;
 
 	/*
 	 * @return The language code for the prompt - may be {@code null}/empty
 	 */
-	public string GetLanguage() {
-		return lang;
-	}
+	public string Language => lang;
 }

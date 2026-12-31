@@ -30,8 +30,6 @@ using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
 using KeyEncapsulationMethod = SshdSharp.Common.Kex.KeyEncapsulationMethod;
 using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using Session = SshdSharp.Common.Session.Session;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -45,29 +43,25 @@ public class DHGServer : AbstractDHServerKeyExchange {
 
 	protected internal AbstractDH dh;
 
-	protected internal DHGServer(DHFactory factory, Session session) : base(session) {
+	protected internal DHGServer(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
 		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
 	}
 
-	public sealed override string GetName() {
-		return factory.GetName();
-	}
+	public sealed override string Name => factory.Name;
 
 	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
 		internal KeyExchangeFactory_1(DHFactory val_factory) {
 			this.val_factory = val_factory;
 		}
 
-		public KeyExchange CreateKeyExchange(Session session) {
+		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
 			return new DHGServer(val_factory, session);
 		}
 
-		public string GetName() {
-			return val_factory.GetName();
-		}
+		public string Name => val_factory.Name;
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + GetName() + "]";
+			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
 		internal readonly DHFactory val_factory;
@@ -80,13 +74,13 @@ public class DHGServer : AbstractDHServerKeyExchange {
 	public override void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
 		base.Init(v_s, v_c, i_s, i_c);
 		dh = factory.Create();
-		hash = dh.GetHash();
+		hash = dh.Hash;
 		hash.Init();
-		SetF(dh.GetE());
+		F = dh.E;
 	}
 
 	public override bool Next(int cmd, Buffer buffer) {
-		ServerSession session = GetServerSession();
+		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
 		if (log.IsDebugEnabled()) {
 			log.Debug("next({})[{}] process command={}", this, session, KeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
@@ -94,51 +88,51 @@ public class DHGServer : AbstractDHServerKeyExchange {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: expected packet SSH_MSG_KEXDH_INIT, got " + KeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
 		byte[] e = UpdateE(buffer);
-		KeyEncapsulationMethod kem = dh.GetKeyEncapsulation();
+		KeyEncapsulationMethod kem = dh.KeyEncapsulation;
 		if (kem == null) {
 			dh.SetF(e);
-			k = Normalize(dh.GetK());
+			k = Normalize(dh.K);
 		}
 		else {
 			try {
 				KeyEncapsulationMethod.Server kemServer = kem.GetServer();
 				if (dh is CurveSizeIndicator) {
-					int expectedLength = kemServer.GetPublicKeyLength() + ((CurveSizeIndicator)dh).GetByteLength();
+					int expectedLength = kemServer.PublicKeyLength + ((CurveSizeIndicator)dh).ByteLength;
 					if (e.Length != expectedLength) {
 						throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Wrong E length (should be " + expectedLength + " bytes): " + e.Length);
 					}
 				}
 				else {
-					int minLength = kemServer.GetPublicKeyLength();
+					int minLength = kemServer.PublicKeyLength;
 					if (e.Length <= minLength) {
 						throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Strange E length: " + e.Length + "  <= " + minLength);
 					}
 				}
 				dh.SetF(kemServer.Init(e));
-				byte[] dhK = dh.GetK();
-				Digest keyHash = dh.GetHash();
+				byte[] dhK = dh.K;
+				Digest keyHash = dh.Hash;
 				keyHash.Init();
-				keyHash.Update(kemServer.GetSecret());
+				keyHash.Update(kemServer.Secret);
 				keyHash.Update(dhK);
 				k = keyHash.DoDigest();
-				byte[] newF = kemServer.GetEncapsulation();
+				byte[] newF = kemServer.Encapsulation;
 				int l = newF.Length;
-				newF = Arrays.CopyOf(newF, l + dh.GetE().Length);
-				JavaSystem.Arraycopy(dh.GetE(), 0, newF, l, dh.GetE().Length);
-				SetF(newF);
+				newF = Arrays.CopyOf(newF, l + dh.E.Length);
+				JavaSystem.Arraycopy(dh.E, 0, newF, l, dh.E.Length);
+				F = newF;
 			}
 			catch (System.ArgumentException ex) {
 				log.Error("Key encapsulation error", ex);
 				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Key encapsulation error: " + ex.Message);
 			}
 		}
-		KeyPair kp = Objects.RequireNonNull<KeyPair>(session.GetHostKey(), "No server key pair available");
+		KeyPair kp = Objects.RequireNonNull<KeyPair>(session.HostKey, "No server key pair available");
 		string algo = session.GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
-		Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.GetSignatureFactories(), algo), "Unknown negotiated server keys: %s", algo);
+		Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, algo), "Unknown negotiated server keys: %s", algo);
 		sig.InitSigner(session, kp.GetPrivate());
 		buffer = new ByteArrayBuffer();
 		buffer.PutRawPublicKey(kp.GetPublic());
-		byte[] k_s = buffer.GetCompactData();
+		byte[] k_s = buffer.CompactData;
 		buffer.Clear();
 		buffer.PutBytes(v_c);
 		buffer.PutBytes(v_s);
@@ -146,7 +140,7 @@ public class DHGServer : AbstractDHServerKeyExchange {
 		buffer.PutBytes(i_s);
 		buffer.PutBytes(k_s);
 		dh.PutE(buffer, e);
-		byte[] f = GetF();
+		byte[] f = F;
 		dh.PutF(buffer, f);
 		buffer.PutBytes(k);
 		hash.Update(buffer.Array(), 0, buffer.Available());
@@ -156,7 +150,7 @@ public class DHGServer : AbstractDHServerKeyExchange {
 		buffer.PutString(sig.GetSshAlgorithmName(algo));
 		byte[] sigBytes = sig.Sign(session);
 		buffer.PutBytes(sigBytes);
-		byte[] sigH = buffer.GetCompactData();
+		byte[] sigH = buffer.CompactData;
 		if (log.IsTraceEnabled()) {
 			log.Trace("next({})[{}][K_S]:  {}", this, session, BufferUtils.ToHex(k_s));
 			log.Trace("next({})[{}][f]:    {}", this, session, BufferUtils.ToHex(f));

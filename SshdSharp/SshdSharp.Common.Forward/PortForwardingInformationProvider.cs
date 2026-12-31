@@ -29,7 +29,7 @@ public interface PortForwardingInformationProvider {
 	/*
 	 * @return A {@link List} <u>snapshot</u> of the currently started local port forward bindings
 	 */
-	List<SshdSocketAddress> GetStartedLocalPortForwards();
+	List<SshdSocketAddress> StartedLocalPortForwards { get; }
 
 	/*
 	 * @param  port The port number
@@ -43,7 +43,7 @@ public interface PortForwardingInformationProvider {
 	 * @return A <u>snapshot</u> of the currently bound forwarded local ports as &quot;pairs&quot; of local/remote
 	 *         {@link SshdSocketAddress}-es
 	 */
-	List<Map.Entry<SshdSocketAddress, SshdSocketAddress>> GetLocalForwardsBindings();
+	List<Map.Entry<SshdSocketAddress, SshdSocketAddress>> LocalForwardsBindings { get; }
 
 	/*
 	 * Test if local port forwarding is started
@@ -59,7 +59,7 @@ public interface PortForwardingInformationProvider {
 	/*
 	 * @return A {@link NavigableSet} <u>snapshot</u> of the currently started remote port forwards
 	 */
-	NavigableSet<int?> GetStartedRemotePortForwards();
+	NavigableSet<int?> StartedRemotePortForwards { get; }
 
 	/*
 	 * @param  port The port number
@@ -73,7 +73,7 @@ public interface PortForwardingInformationProvider {
 	 * @return A <u>snapshot</u> of the currently bound forwarded remote ports as &quot;pairs&quot; of port + bound
 	 *         {@link SshdSocketAddress}
 	 */
-	List<Map.Entry<int?, SshdSocketAddress>> GetRemoteForwardsBindings();
+	List<Map.Entry<int?, SshdSocketAddress>> RemoteForwardsBindings { get; }
 
 	/*
 	 * Test if remote port forwarding is started

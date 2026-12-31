@@ -28,15 +28,9 @@ public class SignatureSkECDSA : AbstractSecurityKeySignature {
 	public SignatureSkECDSA() : base(SkECDSAPublicKeyEntryDecoder.KEY_TYPE) {
 	}
 
-	public override string GetAlgorithm() {
-		return ALGORITHM;
-	}
+	public override string Algorithm => ALGORITHM;
 
-	protected internal override string GetSignatureKeyType() {
-		return ECCurves.nistp256.GetKeyType();
-	}
+	protected internal override string SignatureKeyType => ECCurves.nistp256.KeyType;
 
-	protected internal override Signature GetDelegateSignature() {
-		return new SignatureECDSA.SignatureECDSA256();
-	}
+	protected internal override Signature DelegateSignature => new SignatureECDSA.SignatureECDSA256();
 }

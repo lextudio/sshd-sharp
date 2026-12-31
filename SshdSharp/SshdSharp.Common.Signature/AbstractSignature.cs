@@ -31,7 +31,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public abstract class AbstractSignature : Signature {
+public abstract class AbstractSignature : global::SshdSharp.Common.Signature.Signature {
 	private global::Sharpen.Signature signatureInstance;
 
 	private readonly string algorithm;
@@ -43,9 +43,7 @@ public abstract class AbstractSignature : Signature {
 		this.sshAlgorithmName = ValidateUtils.CheckNotNullAndNotEmpty(sshAlgorithmName, "Missing protocol name of the signature algorithm.");
 	}
 
-	public string GetAlgorithm() {
-		return algorithm;
-	}
+	public string Algorithm => algorithm;
 
 	public virtual string GetSshAlgorithmName(string algo) {
 		return sshAlgorithmName;
@@ -72,29 +70,27 @@ public abstract class AbstractSignature : Signature {
 	 * @return The current {@link java.security.Signature} instance - {@code null} if not initialized
 	 * @see    #doInitSignature(SessionContext, String, Key, boolean)
 	 */
-	protected internal virtual global::Sharpen.Signature GetSignature() {
-		return signatureInstance;
-	}
+	protected internal virtual global::Sharpen.Signature Signature => signatureInstance;
 
 	public virtual byte[] Sign(SessionContext session) {
-		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(GetSignature(), "Signature not initialized");
+		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(Signature, "Signature not initialized");
 		return signature.Sign();
 	}
 
 	public virtual void InitVerifier(SessionContext session, PublicKey key) {
-		string algo = GetAlgorithm();
+		string algo = Algorithm;
 		signatureInstance = Objects.RequireNonNull<global::Sharpen.Signature>(DoInitSignature(session, algo, key, false), "No signature instance create");
 		signatureInstance.InitVerify(Objects.RequireNonNull<PublicKey>(key, "No public key provided"));
 	}
 
 	public virtual void InitSigner(SessionContext session, PrivateKey key) {
-		string algo = GetAlgorithm();
+		string algo = Algorithm;
 		signatureInstance = Objects.RequireNonNull<global::Sharpen.Signature>(DoInitSignature(session, algo, key, true), "No signature instance create");
 		signatureInstance.InitSign(Objects.RequireNonNull<PrivateKey>(key, "No private key provided"));
 	}
 
 	public virtual void Update(SessionContext session, byte[] hash, int off, int len) {
-		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(GetSignature(), "Signature not initialized");
+		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(Signature, "Signature not initialized");
 		signature.Update(hash, off, len);
 	}
 
@@ -143,12 +139,12 @@ public abstract class AbstractSignature : Signature {
 	}
 
 	protected internal virtual bool DoVerify(byte[] data) {
-		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(GetSignature(), "Signature not initialized");
+		global::Sharpen.Signature signature = Objects.RequireNonNull<global::Sharpen.Signature>(Signature, "Signature not initialized");
 		return signature.Verify(data);
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetAlgorithm() + "]";
+		return this.GetType().GetSimpleName() + "[" + Algorithm + "]";
 	}
 
 	public abstract bool Verify(SessionContext a0, byte[] a1);

@@ -74,48 +74,52 @@ public class KnownHostEntry : HostPatternsHolder {
 	/*
 	 * @return The original line from which this entry was created
 	 */
-	public virtual string GetConfigLine() {
-		return line;
+	public virtual string ConfigLine {
+		get {
+			return line;
+		}
+		set {
+			this.line = value;
+		}
 	}
 
-	public virtual void SetConfigLine(string line) {
-		this.line = line;
+	public virtual string Marker {
+		get {
+			return marker;
+		}
+		set {
+			this.marker = value;
+		}
 	}
 
-	public virtual string GetMarker() {
-		return marker;
+	public virtual AuthorizedKeyEntry KeyEntry {
+		get {
+			return keyEntry;
+		}
+		set {
+			this.keyEntry = value;
+		}
 	}
 
-	public virtual void SetMarker(string marker) {
-		this.marker = marker;
-	}
-
-	public virtual AuthorizedKeyEntry GetKeyEntry() {
-		return keyEntry;
-	}
-
-	public virtual void SetKeyEntry(AuthorizedKeyEntry keyEntry) {
-		this.keyEntry = keyEntry;
-	}
-
-	public virtual KnownHostHashValue GetHashedEntry() {
-		return hashedEntry;
-	}
-
-	public virtual void SetHashedEntry(KnownHostHashValue hashedEntry) {
-		this.hashedEntry = hashedEntry;
+	public virtual KnownHostHashValue HashedEntry {
+		get {
+			return hashedEntry;
+		}
+		set {
+			this.hashedEntry = value;
+		}
 	}
 
 	public override bool IsHostMatch(string host, int port) {
 		if (base.IsHostMatch(host, port)) {
 			return true;
 		}
-		KnownHostHashValue hash = GetHashedEntry();
+		KnownHostHashValue hash = HashedEntry;
 		return (hash != null) && hash.IsHostMatch(host, port);
 	}
 
 	public override string ToString() {
-		return GetConfigLine();
+		return ConfigLine;
 	}
 
 	/*
@@ -211,16 +215,16 @@ public class KnownHostEntry : HostPatternsHolder {
 		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.COMMENT_CHAR)) {
 			return default;
 		}
-		entry.SetConfigLine(line);
+		entry.ConfigLine = line;
 		if (line[0] == MARKER_INDICATOR) {
 			int pos = line.IndexOfOrdinal(' ');
 			ValidateUtils.CheckTrue(pos > 0, "Missing marker name end delimiter in line=%s", data);
 			ValidateUtils.CheckTrue(pos > 1, "No marker name after indicator in line=%s", data);
-			entry.SetMarker(line.SubstringTo(1, pos));
+			entry.Marker = line.SubstringTo(1, pos);
 			line = line.Substring(pos + 1).TrimAscii();
 		}
 		else {
-			entry.SetMarker(null);
+			entry.Marker = null;
 		}
 		int pos_1 = line.IndexOfOrdinal(' ');
 		ValidateUtils.CheckTrue(pos_1 > 0, "Missing host patterns end delimiter in line=%s", data);
@@ -228,18 +232,18 @@ public class KnownHostEntry : HostPatternsHolder {
 		line = line.Substring(pos_1 + 1).TrimAscii();
 		if (hostPattern[0] == KnownHostHashValue.HASHED_HOST_DELIMITER) {
 			KnownHostHashValue hash = ValidateUtils.CheckNotNull<KnownHostHashValue>(KnownHostHashValue.Parse(hostPattern), "Failed to extract host hash value from line=%s", data);
-			entry.SetHashedEntry(hash);
-			entry.SetPatterns(null);
+			entry.HashedEntry = hash;
+			entry.Patterns = null;
 		}
 		else {
-			entry.SetHashedEntry(null);
-			entry.SetPatterns(HostPatternsHolder.ParsePatterns(GenericUtils.Split(hostPattern, ',')));
+			entry.HashedEntry = null;
+			entry.Patterns = HostPatternsHolder.ParsePatterns(GenericUtils.Split(hostPattern, ','));
 		}
 		AuthorizedKeyEntry key = PublicKeyEntry.ParsePublicKeyEntry<AuthorizedKeyEntry>(new AuthorizedKeyEntry(), ValidateUtils.CheckNotNullAndNotEmpty(line, "No valid key entry recovered from line=%s", data));
 		if (key == null) {
 			return default;
 		}
-		entry.SetKeyEntry(key);
+		entry.KeyEntry = key;
 		return entry;
 	}
 }

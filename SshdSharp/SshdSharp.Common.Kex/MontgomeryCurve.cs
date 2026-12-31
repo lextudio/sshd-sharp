@@ -126,21 +126,13 @@ public class MontgomeryCurve : Sharpen.Enum, KeySizeIndicator, CurveSizeIndicato
 		keyFactory = factory;
 	}
 
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
-	public virtual int GetByteLength() {
-		return keySize;
-	}
+	public virtual int ByteLength => keySize;
 
-	public virtual int GetKeySize() {
-		return GetByteLength() * Byte.SIZE;
-	}
+	public virtual int KeySize => ByteLength * Byte.SIZE;
 
-	public virtual bool IsSupported() {
-		return supported && !SecurityUtils.IsFipsMode();
-	}
+	public virtual bool IsSupported => supported && !SecurityUtils.IsFipsMode();
 
 	public virtual KeyAgreement CreateKeyAgreement() {
 		return SecurityUtils.GetKeyAgreement(algorithm);
@@ -155,20 +147,20 @@ public class MontgomeryCurve : Sharpen.Enum, KeySizeIndicator, CurveSizeIndicato
 	public virtual byte[] Encode(PublicKey key) {
 		// Per the ASN.1 of SubjectPublicKeyInfo, the key must be the last keySize bytes of the X.509 encoding
 		byte[] subjectPublicKeyInfo = key.GetEncoded();
-		byte[] result = Arrays.CopyOfRange(subjectPublicKeyInfo, subjectPublicKeyInfo.Length - GetByteLength(), subjectPublicKeyInfo.Length);
+		byte[] result = Arrays.CopyOfRange(subjectPublicKeyInfo, subjectPublicKeyInfo.Length - ByteLength, subjectPublicKeyInfo.Length);
 		return result;
 	}
 
 	public virtual PublicKey Decode(byte[] key) {
-		int size = GetByteLength();
+		int size = ByteLength;
 		int offset = key.Length - size;
 		// We're lenient here and accept a key prefixed by a zero byte.
 		if (offset < 0 || offset > 1) {
-			throw new InvalidKeySpecException("Provided key has wrong length (" + key.Length + " bytes) for " + GetAlgorithm());
+			throw new InvalidKeySpecException("Provided key has wrong length (" + key.Length + " bytes) for " + Algorithm);
 		}
 		else if (offset == 1) {
 			if (key[0] != 0) {
-				throw new InvalidKeySpecException("Provided key for " + GetAlgorithm() + " has extra byte, but it's non-zero: 0x" + Integer.ToHexString(key[0] & 0xFF));
+				throw new InvalidKeySpecException("Provided key for " + Algorithm + " has extra byte, but it's non-zero: 0x" + Integer.ToHexString(key[0] & 0xFF));
 			}
 		}
 		// Ideally, we'd just parse the key as a BigInteger and then create a XECPublicKeySpec in Java 11

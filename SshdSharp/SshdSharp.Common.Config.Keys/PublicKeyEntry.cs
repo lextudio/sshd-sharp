@@ -70,28 +70,28 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		this.keyData = keyData;
 	}
 
-	public virtual string GetKeyType() {
-		return keyType;
-	}
+	public virtual string KeyType => keyType;
 
 	public virtual void SetKeyType(string value) {
 		this.keyType = value;
 	}
 
-	public virtual byte[] GetKeyData() {
-		return keyData;
+	public virtual byte[] KeyData {
+		get {
+			return keyData;
+		}
+		set {
+			this.keyData = value;
+		}
 	}
 
-	public virtual void SetKeyData(byte[] value) {
-		this.keyData = value;
-	}
-
-	public virtual PublicKeyEntryDataResolver GetKeyDataResolver() {
-		return keyDataResolver;
-	}
-
-	public virtual void SetKeyDataResolver(PublicKeyEntryDataResolver keyDataResolver) {
-		this.keyDataResolver = keyDataResolver;
+	public virtual PublicKeyEntryDataResolver KeyDataResolver {
+		get {
+			return keyDataResolver;
+		}
+		set {
+			this.keyDataResolver = value;
+		}
 	}
 
 	/*
@@ -101,7 +101,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	 * @return The resolved instance
 	 */
 	public virtual PublicKeyEntryDataResolver ResolvePublicKeyEntryDataResolver() {
-		PublicKeyEntryDataResolver resolver = GetKeyDataResolver();
+		PublicKeyEntryDataResolver resolver = KeyDataResolver;
 		return (resolver == null) ? PublicKeyEntryDataResolver.DEFAULT : resolver;
 	}
 
@@ -119,7 +119,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	 * @throws GeneralSecurityException If failed to generate the key
 	 */
 	public virtual PublicKey ResolvePublicKey(SessionContext session, Map<string, string> headers, PublicKeyEntryResolver fallbackResolver) {
-		string kt = GetKeyType();
+		string kt = KeyType;
 		PublicKeyEntryResolver decoder = KeyUtils.GetPublicKeyEntryDecoder(kt);
 		if (decoder == null) {
 			decoder = fallbackResolver;
@@ -127,7 +127,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		if (decoder == null) {
 			throw new InvalidKeySpecException("No decoder available for key type=" + kt);
 		}
-		return decoder.Resolve(session, kt, GetKeyData(), headers);
+		return decoder.Resolve(session, kt, KeyData, headers);
 	}
 
 	/*
@@ -151,7 +151,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	}
 
 	public override int GetHashCode() {
-		return Objects.HashCode(GetKeyType()) + Arrays.HashCode(GetKeyData());
+		return Objects.HashCode(KeyType) + Arrays.HashCode(KeyData);
 	}
 
 	/*
@@ -161,7 +161,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		if (this == e) {
 			return true;
 		}
-		return Objects.Equals(GetKeyType(), e.GetKeyType()) && Arrays.Equals(GetKeyData(), e.GetKeyData());
+		return Objects.Equals(KeyType, e.KeyType) && Arrays.Equals(KeyData, e.KeyData);
 	}
 
 	public override bool Equals(object obj) {
@@ -179,8 +179,8 @@ public class PublicKeyEntry : KeyTypeIndicator {
 
 	public override string ToString() {
 		PublicKeyEntryDataResolver resolver = ResolvePublicKeyEntryDataResolver();
-		string encData = resolver.EncodeEntryKeyData(GetKeyData());
-		return GetKeyType() + " " + (GenericUtils.IsEmpty(Strings.Chars(encData)) ? "<no-key>" : encData);
+		string encData = resolver.EncodeEntryKeyData(KeyData);
+		return KeyType + " " + (GenericUtils.IsEmpty(Strings.Chars(encData)) ? "<no-key>" : encData);
 	}
 
 	/*
@@ -202,7 +202,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		}
 		List<PublicKey> keys = new ArrayList<PublicKey>(numEntries);
 		foreach (PublicKeyEntry e in entries) {
-			Map<string, string> headers = (e is AuthorizedKeyEntry) ? ((AuthorizedKeyEntry)e).GetLoginOptions() : Collections.EmptyMap<string, string>();
+			Map<string, string> headers = (e is AuthorizedKeyEntry) ? ((AuthorizedKeyEntry)e).LoginOptions : Collections.EmptyMap<string, string>();
 			PublicKey k = e.ResolvePublicKey(session, headers, fallbackResolver);
 			if (k != null) {
 				keys.Add(k);
@@ -368,8 +368,8 @@ public class PublicKeyEntry : KeyTypeIndicator {
 			throw new System.ArgumentException("Bad format (no BASE64 key data): " + data);
 		}
 		entry.SetKeyType(keyType);
-		entry.SetKeyDataResolver(decoder);
-		entry.SetKeyData(keyData);
+		entry.KeyDataResolver = decoder;
+		entry.KeyData = keyData;
 		return entry;
 	}
 
@@ -433,8 +433,8 @@ public class PublicKeyEntry : KeyTypeIndicator {
 		byte[] bytes;
 		if (key is UnsupportedSshPublicKey) {
 			UnsupportedSshPublicKey unsupported = (UnsupportedSshPublicKey)key;
-			keyType = unsupported.GetKeyType();
-			bytes = unsupported.GetKeyData();
+			keyType = unsupported.KeyType;
+			bytes = unsupported.KeyData;
 		}
 		else {
 			PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = (PublicKeyEntryDecoder<PublicKey, PrivateKey>)(object)KeyUtils.GetPublicKeyEntryDecoder(key);

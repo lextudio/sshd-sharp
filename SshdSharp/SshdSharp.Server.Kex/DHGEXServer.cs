@@ -34,8 +34,6 @@ using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using Random = SshdSharp.Common.Random.Random;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
-using Session = SshdSharp.Common.Session.Session;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -59,29 +57,25 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 
 	protected internal bool oldRequest;
 
-	protected internal DHGEXServer(DHFactory factory, Session session) : base(session) {
+	protected internal DHGEXServer(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
 		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
 	}
 
-	public sealed override string GetName() {
-		return factory.GetName();
-	}
+	public sealed override string Name => factory.Name;
 
 	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
 		internal KeyExchangeFactory_1(DHFactory val_factory) {
 			this.val_factory = val_factory;
 		}
 
-		public KeyExchange CreateKeyExchange(Session session) {
+		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
 			return new DHGEXServer(val_factory, session);
 		}
 
-		public string GetName() {
-			return val_factory.GetName();
-		}
+		public string Name => val_factory.Name;
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + GetName() + "]";
+			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
 		internal readonly DHFactory val_factory;
@@ -97,7 +91,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 	}
 
 	public override bool Next(int cmd, Buffer buffer) {
-		ServerSession session = GetServerSession();
+		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
 			log.Debug("next({})[{}] process command={} (expected={})", this, session, KeyExchange.GetGroupKexOpcodeName(cmd), KeyExchange.GetGroupKexOpcodeName((sbyte)expected));
@@ -111,17 +105,17 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
 			}
 			dh = ChooseDH(min, prf, max);
-			SetF(dh.GetE());
-			BigInteger pValue = dh.GetP();
+			F = dh.E;
+			BigInteger pValue = dh.P;
 			ValidateFValue(pValue);
-			hash = dh.GetHash();
+			hash = dh.Hash;
 			hash.Init();
 			if (debugEnabled) {
 				log.Debug("next({})[{}] send (old request) SSH_MSG_KEX_DH_GEX_GROUP - min={}, prf={}, max={}", this, session, min, prf, max);
 			}
 			buffer = session.CreateBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_GROUP);
 			buffer.PutMPInt(pValue);
-			buffer.PutMPInt(dh.GetG());
+			buffer.PutMPInt(dh.G);
 			session.WritePacket(buffer);
 			expected = SshConstants.SSH_MSG_KEX_DH_GEX_INIT;
 			return false;
@@ -134,17 +128,17 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
 			}
 			dh = ChooseDH(min, prf, max);
-			SetF(dh.GetE());
-			BigInteger pValue = dh.GetP();
+			F = dh.E;
+			BigInteger pValue = dh.P;
 			ValidateFValue(pValue);
-			hash = dh.GetHash();
+			hash = dh.Hash;
 			hash.Init();
 			if (debugEnabled) {
 				log.Debug("next({})[{}] Send SSH_MSG_KEX_DH_GEX_GROUP - min={}, prf={}, max={}", this, session, min, prf, max);
 			}
 			buffer = session.CreateBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_GROUP);
 			buffer.PutMPInt(pValue);
-			buffer.PutMPInt(dh.GetG());
+			buffer.PutMPInt(dh.G);
 			session.WritePacket(buffer);
 			expected = SshConstants.SSH_MSG_KEX_DH_GEX_INIT;
 			return false;
@@ -154,17 +148,17 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 		}
 		if (cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_INIT) {
 			byte[] e = UpdateE(buffer.GetMPIntAsBytes());
-			BigInteger pValue = dh.GetP();
+			BigInteger pValue = dh.P;
 			ValidateEValue(pValue);
 			dh.SetF(e);
-			k = Normalize(dh.GetK());
-			KeyPair kp = Objects.RequireNonNull<KeyPair>(session.GetHostKey(), "No server key pair available");
+			k = Normalize(dh.K);
+			KeyPair kp = Objects.RequireNonNull<KeyPair>(session.HostKey, "No server key pair available");
 			string algo = session.GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
-			Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.GetSignatureFactories(), algo), "Unknown negotiated server keys: %s", algo);
+			Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, algo), "Unknown negotiated server keys: %s", algo);
 			sig.InitSigner(session, kp.GetPrivate());
 			buffer = new ByteArrayBuffer();
 			buffer.PutRawPublicKey(kp.GetPublic());
-			byte[] k_s = buffer.GetCompactData();
+			byte[] k_s = buffer.CompactData;
 			buffer.Clear();
 			buffer.PutBytes(v_c);
 			buffer.PutBytes(v_s);
@@ -180,9 +174,9 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 				buffer.PutInt(max);
 			}
 			buffer.PutMPInt(pValue);
-			buffer.PutMPInt(dh.GetG());
+			buffer.PutMPInt(dh.G);
 			buffer.PutMPInt(e);
-			byte[] f = GetF();
+			byte[] f = F;
 			buffer.PutMPInt(f);
 			buffer.PutBytes(k);
 			hash.Update(buffer.Array(), 0, buffer.Available());
@@ -192,7 +186,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 			buffer.PutString(algo);
 			byte[] sigBytes = sig.Sign(session);
 			buffer.PutBytes(sigBytes);
-			byte[] sigH = buffer.GetCompactData();
+			byte[] sigH = buffer.CompactData;
 			if (log.IsTraceEnabled()) {
 				log.Trace("next({})[{}][K_S]:  {}", this, session, BufferUtils.ToHex(k_s));
 				log.Trace("next({})[{}][f]:    {}", this, session, BufferUtils.ToHex(f));
@@ -213,7 +207,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 	}
 
 	protected internal virtual DHG ChooseDH(int min, int prf, int max) {
-		ServerSession session = GetServerSession();
+		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
 		List<Moduli.DhGroup> groups = LoadModuliGroups(session);
 		List<Moduli.DhGroup> selected = SelectModuliGroups(session, min, prf, max, groups);
 		if (GenericUtils.IsEmpty(selected)) {
@@ -224,18 +218,18 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 			log.Warn("chooseDH({})[{}][prf={}, min={}, max={}] No suitable primes found - defaulting to DHG1", this, session, prf, min, max);
 			return GetDH(new BigInteger(DHGroupData.GetP1()), new BigInteger(DHGroupData.GetG()));
 		}
-		FactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(session.GetFactoryManager(), "No factory manager");
-		global::SshdSharp.Common.Factory<Random> factory = Objects.RequireNonNull<global::SshdSharp.Common.Factory<Random>>(manager.GetRandomFactory(), "No random factory");
+		FactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(session.FactoryManager, "No factory manager");
+		global::SshdSharp.Common.Factory<Random> factory = Objects.RequireNonNull<global::SshdSharp.Common.Factory<Random>>(manager.RandomFactory, "No random factory");
 		Random random = Objects.RequireNonNull<Random>(factory.Create(), "No random generator");
 		int which = random.DoRandom(selected.Size());
 		Moduli.DhGroup group = selected.Get(which);
 		if (log.IsTraceEnabled()) {
 			log.Trace("chooseDH({})[{}][prf={}, min={}, max={}] selected {}", this, session, prf, min, max, group);
 		}
-		return GetDH(group.GetP(), group.GetG());
+		return GetDH(group.P, group.G);
 	}
 
-	protected internal virtual List<Moduli.DhGroup> SelectModuliGroups(ServerSession session, int min, int prf, int max, List<Moduli.DhGroup> groups) {
+	protected internal virtual List<Moduli.DhGroup> SelectModuliGroups(global::SshdSharp.Server.Session.ServerSession session, int min, int prf, int max, List<Moduli.DhGroup> groups) {
 		int maxDHGroupExchangeKeySize = SecurityUtils.GetMaxDHGroupExchangeKeySize();
 		int minDHGroupExchangeKeySize = SecurityUtils.GetMinDHGroupExchangeKeySize();
 		min = JavaMath.Max(min, minDHGroupExchangeKeySize);
@@ -246,7 +240,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 		int bestSize = 0;
 		bool traceEnabled = log.IsTraceEnabled();
 		foreach (Moduli.DhGroup group in groups) {
-			int size = group.GetSize();
+			int size = group.Size;
 			if ((size < min) || (size > max)) {
 				if (traceEnabled) {
 					log.Trace("selectModuliGroups({})[{}] - skip group={} - size not in range [{}-{}]", this, session, group, min, max);
@@ -270,7 +264,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 		return selected;
 	}
 
-	protected internal virtual List<Moduli.DhGroup> LoadModuliGroups(ServerSession session) {
+	protected internal virtual List<Moduli.DhGroup> LoadModuliGroups(global::SshdSharp.Server.Session.ServerSession session) {
 		string moduliStr = CoreModuleProperties.MODULI_URL.GetOrNull(session);
 		List<Moduli.DhGroup> groups = null;
 		if (!GenericUtils.IsEmpty(Strings.Chars(moduliStr))) {

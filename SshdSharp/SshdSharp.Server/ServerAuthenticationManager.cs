@@ -21,12 +21,7 @@ namespace SshdSharp.Server;
 using Sharpen;
 using BuiltinUserAuthFactories = SshdSharp.Server.Auth.BuiltinUserAuthFactories;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using HostBasedAuthenticator = SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator;
-using HostKeyCertificateProvider = SshdSharp.Common.Keyprovider.HostKeyCertificateProvider;
 using KeyPairProviderHolder = SshdSharp.Common.Keyprovider.KeyPairProviderHolder;
-using KeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator;
-using PasswordAuthenticator = SshdSharp.Server.Auth.Password.PasswordAuthenticator;
-using PublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator;
 using ServerSession = SshdSharp.Server.Session.ServerSession;
 using UserAuth = SshdSharp.Server.Auth.UserAuth;
 using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
@@ -49,10 +44,10 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 
 	void SetUserAuthFactoriesNames(Collection<string> names) {
 		BuiltinUserAuthFactories.ParseResult result = BuiltinUserAuthFactories.ParseFactoriesList(names);
-		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(result.GetParsedFactories(), "No supported cipher factories: %s", names);
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(result.ParsedFactories, "No supported cipher factories: %s", names);
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported cipher factories found: %s", unsupported);
-		SetUserAuthFactories(factories);
+		UserAuthFactories = factories;
 	}
 
 	/*
@@ -62,9 +57,7 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 *
 	 * @return the {@link PublickeyAuthenticator} or {@code null}
 	 */
-	PublickeyAuthenticator GetPublickeyAuthenticator();
-
-	void SetPasswordAuthenticator(PasswordAuthenticator passwordAuthenticator);
+	global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator PublickeyAuthenticator { get; set; }
 
 	/*
 	 * Retrieve the <code>PasswordAuthenticator</code> to be used by the SSH server. If no authenticator has been
@@ -73,9 +66,7 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 *
 	 * @return the {@link PasswordAuthenticator} or {@code null}
 	 */
-	PasswordAuthenticator GetPasswordAuthenticator();
-
-	void SetPublickeyAuthenticator(PublickeyAuthenticator publickeyAuthenticator);
+	global::SshdSharp.Server.Auth.Password.PasswordAuthenticator PasswordAuthenticator { get; set; }
 
 	/*
 	 * Retrieve the <code>KeyboardInteractiveAuthenticator</code> to be used by the SSH server. If no authenticator has
@@ -84,9 +75,7 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 *
 	 * @return The {@link KeyboardInteractiveAuthenticator} or {@code null}
 	 */
-	KeyboardInteractiveAuthenticator GetKeyboardInteractiveAuthenticator();
-
-	void SetKeyboardInteractiveAuthenticator(KeyboardInteractiveAuthenticator interactiveAuthenticator);
+	global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator { get; set; }
 
 	/*
 	 * Retrieve the {@code HostBasedAuthenticator} to be used by the SSH server. If no authenticator has been configured
@@ -95,16 +84,12 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 *
 	 * @return the {@link HostBasedAuthenticator} or {@code null}
 	 */
-	HostBasedAuthenticator GetHostBasedAuthenticator();
-
-	void SetHostBasedAuthenticator(HostBasedAuthenticator hostBasedAuthenticator);
+	global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator HostBasedAuthenticator { get; set; }
 
 	/*
 	 * @return a {@link HostKeyCertificateProvider} if available, null as default
 	 */
-	HostKeyCertificateProvider GetHostKeyCertificateProvider();
-
-	void SetHostKeyCertificateProvider(HostKeyCertificateProvider provider);
+	global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider HostKeyCertificateProvider { get; set; }
 
 	/*
 	 * If user authentication factories already set, then simply returns them. Otherwise, builds the factories list from
@@ -119,7 +104,7 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 			return Collections.EmptyList<UserAuthFactory>();
 		}
 		else {
-			return ServerAuthenticationManager.ResolveUserAuthFactories(manager, manager.GetUserAuthFactories());
+			return ServerAuthenticationManager.ResolveUserAuthFactories(manager, manager.UserAuthFactories);
 		}
 	}
 
@@ -141,14 +126,14 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 			return Collections.EmptyList<UserAuthFactory>();
 		}
 		List<UserAuthFactory> factories = new ArrayList<UserAuthFactory>();
-		if (manager.GetPasswordAuthenticator() != null) {
+		if (manager.PasswordAuthenticator != null) {
 			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_PASSWORD_FACTORY);
 			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_KB_INTERACTIVE_FACTORY);
 		}
-		else if (manager.GetKeyboardInteractiveAuthenticator() != null) {
+		else if (manager.KeyboardInteractiveAuthenticator != null) {
 			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_KB_INTERACTIVE_FACTORY);
 		}
-		if (manager.GetPublickeyAuthenticator() != null) {
+		if (manager.PublickeyAuthenticator != null) {
 			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_PUBLIC_KEY_FACTORY);
 		}
 		return factories;

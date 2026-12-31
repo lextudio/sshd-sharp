@@ -47,7 +47,7 @@ public class SimpleIoOutputStream : AbstractCloseable, IoOutputStream {
 		os.Write(buffer.Array(), buffer.Rpos(), buffer.Available());
 		os.Flush();
 		SimpleIoOutputStream.DefaultIoWriteFuture f = new SimpleIoOutputStream.DefaultIoWriteFuture(this, null);
-		f.SetValue(true);
+		f.Value = true;
 		return f;
 	}
 

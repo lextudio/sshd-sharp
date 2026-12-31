@@ -66,9 +66,7 @@ public class LogLevelValue : Sharpen.Enum {
 		this.level = level;
 	}
 
-	public virtual Level GetLoggingLevel() {
-		return level;
-	}
+	public virtual Level LoggingLevel => level;
 
 	public static LogLevelValue FromName(string n) {
 		if (GenericUtils.IsEmpty(Strings.Chars(n))) {

@@ -36,9 +36,7 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 		algName = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name specified");
 	}
 
-	public string GetCipherName() {
-		return algName;
-	}
+	public string CipherName => algName;
 
 	public virtual byte[] GenerateInitializationVector(PrivateKeyEncryptionContext encContext) {
 		int ivSize = ResolveInitializationVectorLength(encContext);
@@ -52,8 +50,8 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 		if (encContext == null) {
 			return sb;
 		}
-		sb.Append(Strings.Chars("DEK-Info: ")).Append(Strings.Chars(encContext.GetCipherName())).Append('-').Append(Strings.Chars(encContext.GetCipherType())).Append('-').Append(Strings.Chars(encContext.GetCipherMode()));
-		byte[] initVector = encContext.GetInitVector();
+		sb.Append(Strings.Chars("DEK-Info: ")).Append(Strings.Chars(encContext.CipherName)).Append('-').Append(Strings.Chars(encContext.CipherType)).Append('-').Append(Strings.Chars(encContext.CipherMode));
+		byte[] initVector = encContext.InitVector;
 		Objects.RequireNonNull<byte[]>(initVector, "No encryption init vector");
 		ValidateUtils.CheckTrue(initVector.Length > 0, "Empty encryption init vector");
 		BufferUtils.AppendHex<Appendable>(sb.Append(','), BufferUtils.EMPTY_HEX_SEPARATOR, initVector);
@@ -70,12 +68,12 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 	// see http://openssl.6102.n7.nabble.com/DES-EDE3-CBC-technical-details-td24883.html
 	protected internal virtual byte[] DeriveEncryptionKey(PrivateKeyEncryptionContext encContext, int outputKeyLength) {
 		Objects.RequireNonNull<PrivateKeyEncryptionContext>(encContext, "No encryption context");
-		ValidateUtils.CheckNotNullAndNotEmpty(encContext.GetCipherName(), "No cipher name");
-		ValidateUtils.CheckNotNullAndNotEmpty(encContext.GetCipherType(), "No cipher type");
-		ValidateUtils.CheckNotNullAndNotEmpty(encContext.GetCipherMode(), "No cipher mode");
-		byte[] initVector = Objects.RequireNonNull<byte[]>(encContext.GetInitVector(), "No encryption init vector");
+		ValidateUtils.CheckNotNullAndNotEmpty(encContext.CipherName, "No cipher name");
+		ValidateUtils.CheckNotNullAndNotEmpty(encContext.CipherType, "No cipher type");
+		ValidateUtils.CheckNotNullAndNotEmpty(encContext.CipherMode, "No cipher mode");
+		byte[] initVector = Objects.RequireNonNull<byte[]>(encContext.InitVector, "No encryption init vector");
 		ValidateUtils.CheckTrue(initVector.Length > 0, "Empty encryption init vector");
-		string password = ValidateUtils.HasContent(encContext.GetPassword(), "No encryption password");
+		string password = ValidateUtils.HasContent(encContext.Password, "No encryption password");
 		byte[] passBytes = password.GetBytes(StandardCharsets.UTF_8);
 		byte[] prevHash = GenericUtils.EMPTY_BYTE_ARRAY;
 		try {
@@ -105,13 +103,13 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 
 	protected internal virtual byte[] ApplyPrivateKeyCipher(byte[] bytes, PrivateKeyEncryptionContext encContext, int numBits, byte[] keyValue, bool encryptIt) {
 		Objects.RequireNonNull<PrivateKeyEncryptionContext>(encContext, "No encryption context");
-		string cipherName = ValidateUtils.CheckNotNullAndNotEmpty(encContext.GetCipherName(), "No cipher name");
-		ValidateUtils.CheckNotNullAndNotEmpty(encContext.GetCipherType(), "No cipher type");
-		string cipherMode = ValidateUtils.CheckNotNullAndNotEmpty(encContext.GetCipherMode(), "No cipher mode");
+		string cipherName = ValidateUtils.CheckNotNullAndNotEmpty(encContext.CipherName, "No cipher name");
+		ValidateUtils.CheckNotNullAndNotEmpty(encContext.CipherType, "No cipher type");
+		string cipherMode = ValidateUtils.CheckNotNullAndNotEmpty(encContext.CipherMode, "No cipher mode");
 		Objects.RequireNonNull<byte[]>(bytes, "No source data");
 		Objects.RequireNonNull<byte[]>(keyValue, "No encryption key");
 		ValidateUtils.CheckTrue(keyValue.Length > 0, "Empty encryption key");
-		byte[] initVector = Objects.RequireNonNull<byte[]>(encContext.GetInitVector(), "No encryption init vector");
+		byte[] initVector = Objects.RequireNonNull<byte[]>(encContext.InitVector, "No encryption init vector");
 		ValidateUtils.CheckTrue(initVector.Length > 0, "Empty encryption init vector");
 		string xform = cipherName + "/" + cipherMode + "/NoPadding";
 		int maxAllowedBits = Cipher.GetMaxAllowedKeyLength(xform);
@@ -169,5 +167,5 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 
 	public abstract byte[] ApplyPrivateKeyCipher(byte[] a0, PrivateKeyEncryptionContext a1, bool a2);
 
-	public abstract List<int?> GetSupportedKeySizes();
+	public abstract List<int?> SupportedKeySizes { get; }
 }

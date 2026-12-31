@@ -45,21 +45,17 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 		this.parser = Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey>>(parser, "No public keys extractor");
 	}
 
-	public string GetRequestName() {
-		return request;
-	}
+	public string RequestName => request;
 
-	public virtual global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> GetPublicKeysParser() {
-		return parser;
-	}
+	public virtual global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> PublicKeysParser => parser;
 
 	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
-		string expected = GetRequestName();
+		string expected = RequestName;
 		if (!expected.Equals(request)) {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
 		Collection<PublicKey> keys = new LinkedList<PublicKey>();
-		global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> p = GetPublicKeysParser();
+		global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> p = PublicKeysParser;
 		if (p != null) {
 			bool debugEnabled = log.IsDebugEnabled();
 			while (buffer.Available() > 0) {
@@ -68,7 +64,7 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 					key = buffer.GetPublicKey(p);
 				}
 				catch (SshException e) {
-					if (!IsIgnoreInvalidKeys()) {
+					if (!IsIgnoreInvalidKeys) {
 						throw e;
 					}
 					if (log.IsTraceEnabled()) {
@@ -83,20 +79,21 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 				}
 			}
 		}
-		return HandleHostKeys(connectionService.GetSession(), keys, wantReply, buffer);
+		return HandleHostKeys(connectionService.Session, keys, wantReply, buffer);
 	}
 
-	protected internal virtual void SetIgnoreInvalidKeys(bool ignore) {
-		ignoreInvalidKeys = ignore;
-	}
-
-	protected internal virtual bool IsIgnoreInvalidKeys() {
-		return ignoreInvalidKeys;
+	protected internal virtual bool IsIgnoreInvalidKeys {
+		get {
+			return ignoreInvalidKeys;
+		}
+		set {
+			ignoreInvalidKeys = value;
+		}
 	}
 
 	protected internal abstract global::SshdSharp.Common.Channel.RequestHandler.Result HandleHostKeys<T0_>(Session session, Collection<T0_> keys, bool wantReply, Buffer buffer) where T0_ : class, PublicKey;
 
 	public override string ToString() {
-		return GetRequestName();
+		return RequestName;
 	}
 }

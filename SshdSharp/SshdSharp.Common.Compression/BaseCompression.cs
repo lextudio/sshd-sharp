@@ -32,16 +32,12 @@ public abstract class BaseCompression : Compression {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No compression name");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public virtual bool IsCompressionExecuted() {
-		return true;
-	}
+	public virtual bool IsCompressionExecuted => true;
 
 	public override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	public abstract void Compress(Buffer a0);
@@ -50,5 +46,5 @@ public abstract class BaseCompression : Compression {
 
 	public abstract void Uncompress(Buffer a0, Buffer a1);
 
-	public abstract bool IsDelayed();
+	public abstract bool IsDelayed { get; }
 }

@@ -37,7 +37,7 @@ public class SessionTimeoutListener : AbstractLoggingBean, SessionListener, Runn
 	}
 
 	public virtual void SessionCreated(Session session) {
-		if ((session is SessionHelper) && (GenericUtils.IsPositive(session.GetAuthTimeout()) || GenericUtils.IsPositive(session.GetIdleTimeout()))) {
+		if ((session is SessionHelper) && (GenericUtils.IsPositive(session.AuthTimeout) || GenericUtils.IsPositive(session.IdleTimeout))) {
 			sessions.Add((SessionHelper)session);
 			if (log.IsDebugEnabled()) {
 				log.Debug("sessionCreated({}) tracking", session);

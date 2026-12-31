@@ -21,7 +21,6 @@ namespace SshdSharp.Client.Auth.Keyboard;
 using Sharpen;
 using AbstractUserAuth = SshdSharp.Client.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
@@ -57,17 +56,17 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	public UserAuthKeyboardInteractive() : base(NAME) {
 	}
 
-	public override void Init(ClientSession session, string service) {
+	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
 		base.Init(session, service);
-		passwords = ClientSession.PasswordIteratorOf(session);
+		passwords = global::SshdSharp.Client.Session.ClientSession.PasswordIteratorOf(session);
 		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PASSWORD_PROMPTS.GetRequired(session).Value);
 		nOfAttempts = 0;
 		wasChallenged = false;
 		withUserInteraction = false;
 	}
 
-	protected internal override bool SendAuthDataRequest(ClientSession session, string service) {
-		string name = GetName();
+	protected internal override bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
+		string name = Name;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (requestPending.Get()) {
 			if (debugEnabled) {
@@ -86,7 +85,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		if (!VerifyTrialsCount(session, service, (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST, nOfAttempts, maxAttempts)) {
 			return false;
 		}
-		string username = session.GetUsername();
+		string username = session.Username;
 		string lang = GetExchangeLanguageTag(session);
 		string subMethods = GetExchangeSubMethods(session);
 		if (debugEnabled) {
@@ -105,7 +104,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return true;
 	}
 
-	protected internal override bool ProcessAuthDataRequest(ClientSession session, string service, Buffer buffer) {
+	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		int cmd = buffer.GetUByte();
 		if (cmd != (sbyte)SshConstants.SSH_MSG_USERAUTH_INFO_REQUEST) {
 			throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
@@ -177,11 +176,11 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		return true;
 	}
 
-	protected internal virtual string GetExchangeLanguageTag(ClientSession session) {
+	protected internal virtual string GetExchangeLanguageTag(global::SshdSharp.Client.Session.ClientSession session) {
 		return CoreModuleProperties.INTERACTIVE_LANGUAGE_TAG.GetRequired(session);
 	}
 
-	protected internal virtual string GetExchangeSubMethods(ClientSession session) {
+	protected internal virtual string GetExchangeSubMethods(global::SshdSharp.Client.Session.ClientSession session) {
 		return CoreModuleProperties.INTERACTIVE_SUBMETHODS.GetRequired(session);
 	}
 
@@ -194,7 +193,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 	}
 
-	protected internal virtual bool VerifyTrialsCount(ClientSession session, string service, int cmd, int nbTrials, int maxAllowed) {
+	protected internal virtual bool VerifyTrialsCount(global::SshdSharp.Client.Session.ClientSession session, string service, int cmd, int nbTrials, int maxAllowed) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("verifyTrialsCount({})[{}] cmd={} - {} out of {}", session, service, GetAuthCommandName(cmd), nbTrials, maxAllowed);
 		}
@@ -215,7 +214,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	 *                     warning...)
 	 */
 	protected internal virtual string[] GetUserResponses(string name, string instruction, string lang, string[] prompt, bool[] echo) {
-		ClientSession session = GetClientSession();
+		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
 		int num = GenericUtils.Length<string>(prompt);
 		bool debugEnabled = log.IsDebugEnabled();
 		/*
@@ -241,7 +240,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 			}
 		}
 		withUserInteraction = true;
-		UserInteraction ui = session.GetUserInteraction();
+		UserInteraction ui = session.UserInteraction;
 		try {
 			if ((ui != null) && ui.IsInteractionAllowed(session)) {
 				return ui.Interactive(session, name, instruction, lang, prompt, echo);
@@ -272,7 +271,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	 * @see                UserInteraction#INTERACTIVE_PASSWORD_PROMPT INTERACTIVE_PASSWORD_PROMPT
 	 * @see                UserInteraction#CHECK_INTERACTIVE_PASSWORD_DELIM CHECK_INTERACTIVE_PASSWORD_DELIM
 	 */
-	protected internal virtual bool UseCurrentPassword(ClientSession session, string password, string name, string instruction, string lang, string[] prompt, bool[] echo) {
+	protected internal virtual bool UseCurrentPassword(global::SshdSharp.Client.Session.ClientSession session, string password, string name, string instruction, string lang, string[] prompt, bool[] echo) {
 		int num = GenericUtils.Length<string>(prompt);
 		if ((num != 1) || (password == null) || echo[0]) {
 			return false;

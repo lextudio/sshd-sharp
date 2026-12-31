@@ -49,9 +49,7 @@ public class CompressionZlib : BaseCompression {
 	protected internal CompressionZlib(string name) : base(name) {
 	}
 
-	public override bool IsDelayed() {
-		return false;
-	}
+	public override bool IsDelayed => false;
 
 	public override void Init(Compression.Type type, int level) {
 		compressor = new Deflater(level);

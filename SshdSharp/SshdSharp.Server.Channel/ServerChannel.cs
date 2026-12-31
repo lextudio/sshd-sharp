@@ -20,18 +20,13 @@ namespace SshdSharp.Server.Channel;
 
 using Sharpen;
 using Channel = SshdSharp.Common.Channel.Channel;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ServerChannel : Channel, ServerSessionHolder {
-	ServerSession GetServerSession() {
-		return (ServerSession)GetSession();
-	}
+	global::SshdSharp.Server.Session.ServerSession ServerSession => (global::SshdSharp.Server.Session.ServerSession)Session;
 
-	ServerSession ServerSessionHolder.GetServerSession() {
-		return GetServerSession();
-	}
+	global::SshdSharp.Server.Session.ServerSession ServerSessionHolder.ServerSession => ServerSession;
 }

@@ -46,5 +46,5 @@ public interface PortForwardingEventListenerManager {
 	/*
 	 * @return A proxy listener representing all the currently registered listener through this manager
 	 */
-	PortForwardingEventListener GetPortForwardingEventListenerProxy();
+	PortForwardingEventListener PortForwardingEventListenerProxy { get; }
 }

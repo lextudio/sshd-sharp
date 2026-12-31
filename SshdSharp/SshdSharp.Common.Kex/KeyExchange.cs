@@ -24,7 +24,6 @@ using Digest = SshdSharp.Common.Digest.Digest;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /*
@@ -32,7 +31,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.SessionHolder<Session> {
+public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
 	public static readonly NavigableMap<int?, string> GROUP_KEX_OPCODES_MAP = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEX_DH_GEX_"));
 
 	public static readonly NavigableMap<int?, string> SIMPLE_KEX_OPCODES_MAP = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEXDH_"));
@@ -63,21 +62,21 @@ public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.S
 	 *
 	 * @return the message digest
 	 */
-	Digest GetHash();
+	Digest Hash { get; }
 
 	/*
 	 * Retrieves the computed {@code h} parameter
 	 *
 	 * @return The {@code h} parameter
 	 */
-	byte[] GetH();
+	byte[] H { get; }
 
 	/*
 	 * Retrieves the computed k parameter
 	 *
 	 * @return The {@code k} parameter
 	 */
-	byte[] GetK();
+	byte[] K { get; }
 
 	public static string GetGroupKexOpcodeName(int cmd) {
 		string name = KeyExchange.GROUP_KEX_OPCODES_MAP.Get(cmd);

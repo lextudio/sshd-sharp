@@ -19,7 +19,6 @@
 namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProviderHolder;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
@@ -42,32 +41,26 @@ public class ClientIdentityFileWatcher : ModifiableFileWatcher, ClientIdentityPr
 
 	private readonly bool strict;
 
-	public ClientIdentityFileWatcher(Path path, ClientIdentityLoader loader, FilePasswordProvider provider) : this(path, loader, provider, true) {
+	public ClientIdentityFileWatcher(global::Sharpen.Path path, global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) : this(path, loader, provider, true) {
 	}
 
-	public ClientIdentityFileWatcher(Path path, ClientIdentityLoader loader, FilePasswordProvider provider, bool strict) : this(path, ClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<ClientIdentityLoader>(loader, "No client identity loader")), FilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<FilePasswordProvider>(provider, "No password provider")), strict) {
+	public ClientIdentityFileWatcher(global::Sharpen.Path path, global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider, bool strict) : this(path, ClientIdentityLoaderHolder.LoaderHolderOf(Objects.RequireNonNull<global::SshdSharp.Client.Config.Keys.ClientIdentityLoader>(loader, "No client identity loader")), FilePasswordProviderHolder.ProviderHolderOf(Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.FilePasswordProvider>(provider, "No password provider")), strict) {
 	}
 
-	public ClientIdentityFileWatcher(Path path, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider) : this(path, loader, provider, true) {
+	public ClientIdentityFileWatcher(global::Sharpen.Path path, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider) : this(path, loader, provider, true) {
 	}
 
-	public ClientIdentityFileWatcher(Path path, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : base(path) {
+	public ClientIdentityFileWatcher(global::Sharpen.Path path, ClientIdentityLoaderHolder loader, FilePasswordProviderHolder provider, bool strict) : base(path) {
 		this.loaderHolder = Objects.RequireNonNull<ClientIdentityLoaderHolder>(loader, "No client identity loader");
 		this.providerHolder = Objects.RequireNonNull<FilePasswordProviderHolder>(provider, "No password provider");
 		this.strict = strict;
 	}
 
-	public virtual bool IsStrict() {
-		return strict;
-	}
+	public virtual bool IsStrict => strict;
 
-	public virtual ClientIdentityLoader GetClientIdentityLoader() {
-		return loaderHolder.GetClientIdentityLoader();
-	}
+	public virtual global::SshdSharp.Client.Config.Keys.ClientIdentityLoader ClientIdentityLoader => loaderHolder.ClientIdentityLoader;
 
-	public virtual FilePasswordProvider GetFilePasswordProvider() {
-		return providerHolder.GetFilePasswordProvider();
-	}
+	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider => providerHolder.FilePasswordProvider;
 
 	public virtual Iterable<KeyPair> GetClientIdentities(SessionContext session) {
 		if (!CheckReloadRequired()) {
@@ -75,7 +68,7 @@ public class ClientIdentityFileWatcher : ModifiableFileWatcher, ClientIdentityPr
 		}
 		identitiesHolder.Set(null);
 		// start fresh
-		Path path = GetPath();
+		global::Sharpen.Path path = Path;
 		if (!Exists()) {
 			return identitiesHolder.Get();
 		}
@@ -85,8 +78,8 @@ public class ClientIdentityFileWatcher : ModifiableFileWatcher, ClientIdentityPr
 		return kp;
 	}
 
-	protected internal virtual Iterable<KeyPair> ReloadClientIdentities(SessionContext session, Path path) {
-		if (IsStrict()) {
+	protected internal virtual Iterable<KeyPair> ReloadClientIdentities(SessionContext session, global::Sharpen.Path path) {
+		if (IsStrict) {
 			Map.Entry<string, object> violation = KeyUtils.ValidateStrictKeyFilePermissions(path, IoUtils.EMPTY_LINK_OPTIONS);
 			if (violation != null) {
 				if (log.IsDebugEnabled()) {
@@ -96,9 +89,9 @@ public class ClientIdentityFileWatcher : ModifiableFileWatcher, ClientIdentityPr
 			}
 		}
 		PathResource location = new PathResource(path);
-		ClientIdentityLoader idLoader = Objects.RequireNonNull<ClientIdentityLoader>(GetClientIdentityLoader(), "No client identity loader");
+		global::SshdSharp.Client.Config.Keys.ClientIdentityLoader idLoader = Objects.RequireNonNull<global::SshdSharp.Client.Config.Keys.ClientIdentityLoader>(ClientIdentityLoader, "No client identity loader");
 		if (idLoader.IsValidLocation(location)) {
-			Iterable<KeyPair> ids = idLoader.LoadClientIdentities(session, location, GetFilePasswordProvider());
+			Iterable<KeyPair> ids = idLoader.LoadClientIdentities(session, location, FilePasswordProvider);
 			if (log.IsTraceEnabled()) {
 				if (ids == null) {
 					log.Trace("reloadClientIdentity({}) no keys loaded", location);

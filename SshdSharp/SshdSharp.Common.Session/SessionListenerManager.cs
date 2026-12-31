@@ -47,5 +47,5 @@ public interface SessionListenerManager {
 	 * @return A (never {@code null} proxy {@link SessionListener} that represents all the currently registered
 	 *         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
 	 */
-	SessionListener GetSessionListenerProxy();
+	SessionListener SessionListenerProxy { get; }
 }

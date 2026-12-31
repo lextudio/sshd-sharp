@@ -63,7 +63,7 @@ public sealed class KexExtensions {
 	/*
 	 * A case <U>insensitive</U> map of all the default known {@link KexExtensionParser} where key=the extension name
 	 */
-	private static readonly NavigableMap<string, KexExtensionParser<object>> EXTENSION_PARSERS = Stream.Of<KexExtensionParser<object>>(ServerSignatureAlgorithms.INSTANCE, NoFlowControl.INSTANCE, Elevation.INSTANCE, DelayCompression.INSTANCE).Collect<TreeMap<string, KexExtensionParser<object>>, object>(Collectors.ToMap<KexExtensionParser<object>, string, KexExtensionParser<object>, TreeMap<string, KexExtensionParser<object>>>(new FunctionLambda<KexExtensionParser<object>, string>((a0_) => a0_.GetName()), Function.Identity<KexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<KexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, KexExtensionParser<object>>>(() => new TreeMap<string, KexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
+	private static readonly NavigableMap<string, KexExtensionParser<object>> EXTENSION_PARSERS = Stream.Of<KexExtensionParser<object>>(ServerSignatureAlgorithms.INSTANCE, NoFlowControl.INSTANCE, Elevation.INSTANCE, DelayCompression.INSTANCE).Collect<TreeMap<string, KexExtensionParser<object>>, object>(Collectors.ToMap<KexExtensionParser<object>, string, KexExtensionParser<object>, TreeMap<string, KexExtensionParser<object>>>(new FunctionLambda<KexExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<KexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<KexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, KexExtensionParser<object>>>(() => new TreeMap<string, KexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
 
 	private KexExtensions() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -99,7 +99,7 @@ public sealed class KexExtensions {
 	 */
 	public static KexExtensionParser<object> RegisterExtensionParser(KexExtensionParser<object> parser) {
 		Objects.RequireNonNull<KexExtensionParser<object>>(parser, "No parser provided");
-		string name = ValidateUtils.CheckNotNullAndNotEmpty(parser.GetName(), "No extension name provided");
+		string name = ValidateUtils.CheckNotNullAndNotEmpty(parser.Name, "No extension name provided");
 		lock (EXTENSION_PARSERS) {
 			return EXTENSION_PARSERS.Put(name, parser);
 		}

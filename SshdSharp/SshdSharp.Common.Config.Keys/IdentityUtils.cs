@@ -69,7 +69,7 @@ public sealed class IdentityUtils {
 			if (id == null) {
 				id = BuiltinIdentities.FromKeyPair(kp);
 			}
-			if (supportedOnly && ((id == null) || (!id.IsSupported()))) {
+			if (supportedOnly && ((id == null) || (!id.IsSupported))) {
 				return;
 			}
 			string keyType = KeyUtils.GetKeyType(kp);

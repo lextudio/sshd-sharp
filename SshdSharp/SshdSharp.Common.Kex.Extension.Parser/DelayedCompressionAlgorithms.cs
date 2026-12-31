@@ -33,35 +33,37 @@ public class DelayedCompressionAlgorithms {
 	public DelayedCompressionAlgorithms() {
 	}
 
-	public virtual List<string> GetClient2Server() {
-		return client2server;
+	public virtual List<string> Client2Server {
+		get {
+			return client2server;
+		}
+		set {
+			this.client2server = value;
+		}
 	}
 
 	public virtual DelayedCompressionAlgorithms WithClient2Server(List<string> client2server) {
-		SetClient2Server(client2server);
+		Client2Server = client2server;
 		return this;
 	}
 
-	public virtual void SetClient2Server(List<string> client2server) {
-		this.client2server = client2server;
-	}
-
-	public virtual List<string> GetServer2Client() {
-		return server2client;
+	public virtual List<string> Server2Client {
+		get {
+			return server2client;
+		}
+		set {
+			this.server2client = value;
+		}
 	}
 
 	public virtual DelayedCompressionAlgorithms WithServer2Client(List<string> server2client) {
-		SetServer2Client(server2client);
+		Server2Client = server2client;
 		return this;
-	}
-
-	public virtual void SetServer2Client(List<string> server2client) {
-		this.server2client = server2client;
 	}
 
 	public override int GetHashCode() {
 		// Order might differ
-		return 31 * GenericUtils.Size(GetClient2Server()) + 37 * GenericUtils.Size(GetServer2Client());
+		return 31 * GenericUtils.Size(Client2Server) + 37 * GenericUtils.Size(Server2Client);
 	}
 
 	public override bool Equals(object obj) {
@@ -75,10 +77,10 @@ public class DelayedCompressionAlgorithms {
 			return false;
 		}
 		DelayedCompressionAlgorithms other = (DelayedCompressionAlgorithms)obj;
-		return (GenericUtils.FindFirstDifferentValueIndex<string>(GetClient2Server(), other.GetClient2Server()) < 0) && (GenericUtils.FindFirstDifferentValueIndex<string>(GetServer2Client(), other.GetServer2Client()) < 0);
+		return (GenericUtils.FindFirstDifferentValueIndex<string>(Client2Server, other.Client2Server) < 0) && (GenericUtils.FindFirstDifferentValueIndex<string>(Server2Client, other.Server2Client) < 0);
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[client2server=" + GetClient2Server() + ", server2client=" + GetServer2Client() + "]";
+		return this.GetType().GetSimpleName() + "[client2server=" + Client2Server + ", server2client=" + Server2Client + "]";
 	}
 }

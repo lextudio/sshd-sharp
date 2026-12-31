@@ -35,9 +35,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 			return new CompressionNone();
 		}
 
-		public override bool IsCompressionExecuted() {
-			return false;
-		}
+		public override bool IsCompressionExecuted => false;
 	}
 
 	public static readonly BuiltinCompressions none = (BuiltinCompressions)new BuiltinCompressions_1(BuiltinCompressions.Constants.NONE).Init("none", 0);
@@ -61,9 +59,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 			return new CompressionDelayedZlib();
 		}
 
-		public override bool IsDelayed() {
-			return true;
-		}
+		public override bool IsDelayed => true;
 	}
 
 	public static readonly BuiltinCompressions delayedZlib = (BuiltinCompressions)new BuiltinCompressions_3(BuiltinCompressions.Constants.DELAYED_ZLIB).Init("delayedZlib", 2);
@@ -88,25 +84,17 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		name = n;
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public virtual bool IsDelayed() {
-		return false;
-	}
+	public virtual bool IsDelayed => false;
 
-	public virtual bool IsCompressionExecuted() {
-		return true;
-	}
+	public virtual bool IsCompressionExecuted => true;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
-	public bool IsSupported() {
-		return true;
-	}
+	public bool IsSupported => true;
 
 	/*
 	 * Registered a {@link org.apache.sshd.common.NamedFactory} to be available besides the built-in ones when parsing
@@ -117,7 +105,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	 *                                  another registered factory with the same name (case <U>insensitive</U>).
 	 */
 	public static void RegisterExtension(CompressionFactory extension) {
-		string name = Objects.RequireNonNull<CompressionFactory>(extension, "No extension provided").GetName();
+		string name = Objects.RequireNonNull<CompressionFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (EXTENSIONS) {
 			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);

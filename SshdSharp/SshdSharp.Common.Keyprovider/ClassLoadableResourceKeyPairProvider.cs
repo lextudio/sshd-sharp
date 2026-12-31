@@ -58,24 +58,26 @@ public class ClassLoadableResourceKeyPairProvider : AbstractResourceKeyPairProvi
 		this.resources = (resources == null) ? Collections.EmptyList<string>() : resources;
 	}
 
-	public virtual Collection<string> GetResources() {
-		return resources;
+	public virtual Collection<string> Resources {
+		get {
+			return resources;
+		}
+		set {
+			this.resources = (value == null) ? Collections.EmptyList<string>() : value;
+		}
 	}
 
-	public virtual void SetResources(Collection<string> resources) {
-		this.resources = (resources == null) ? Collections.EmptyList<string>() : resources;
-	}
-
-	public virtual ClassLoader GetResourceLoader() {
-		return classLoader;
-	}
-
-	public virtual void SetResourceLoader(ClassLoader classLoader) {
-		this.classLoader = classLoader;
+	public virtual ClassLoader ResourceLoader {
+		get {
+			return classLoader;
+		}
+		set {
+			this.classLoader = value;
+		}
 	}
 
 	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
-		return LoadKeys(session, GetResources());
+		return LoadKeys(session, Resources);
 	}
 
 	protected internal override global::SshdSharp.Common.Util.Io.Resource.IoResource<object> GetIoResource(SessionContext session, string resource) {
@@ -83,7 +85,7 @@ public class ClassLoadableResourceKeyPairProvider : AbstractResourceKeyPairProvi
 	}
 
 	protected internal virtual ClassLoader ResolveClassLoader() {
-		ClassLoader cl = GetResourceLoader();
+		ClassLoader cl = ResourceLoader;
 		if (cl == null) {
 			cl = ThreadUtils.ResolveDefaultClassLoader(this.GetType());
 		}

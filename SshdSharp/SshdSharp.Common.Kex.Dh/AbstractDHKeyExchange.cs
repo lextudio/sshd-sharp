@@ -25,7 +25,6 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using Digest = SshdSharp.Common.Digest.Digest;
 using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using NumberUtils = SshdSharp.Common.Util.NumberUtils;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -56,10 +55,10 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 
 	private BigInteger fValue;
 
-	private readonly Session session;
+	private readonly global::SshdSharp.Common.Session.Session session;
 
-	protected internal AbstractDHKeyExchange(Session session) {
-		this.session = Objects.RequireNonNull<Session>(session, "No session provided");
+	protected internal AbstractDHKeyExchange(global::SshdSharp.Common.Session.Session session) {
+		this.session = Objects.RequireNonNull<global::SshdSharp.Common.Session.Session>(session, "No session provided");
 	}
 
 	public virtual void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
@@ -69,31 +68,34 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 		this.i_c = ValidateUtils.CheckNotNullAndNotEmpty(i_c, "No i_c value");
 	}
 
-	public virtual Session GetSession() {
-		return session;
-	}
+	public virtual global::SshdSharp.Common.Session.Session Session => session;
 
-	public virtual Digest GetHash() {
-		return hash;
-	}
+	public virtual Digest Hash => hash;
 
-	public virtual byte[] GetH() {
-		return h;
-	}
+	public virtual byte[] H => h;
 
-	public virtual byte[] GetK() {
-		return k;
-	}
+	public virtual byte[] K => k;
 
-	protected internal virtual byte[] GetE() {
-		return e;
-	}
-
-	protected internal virtual BigInteger GetEValue() {
-		if (eValue == null) {
-			eValue = BufferUtils.FromMPIntBytes(GetE());
+	protected internal virtual byte[] E {
+		get {
+			return e;
 		}
-		return eValue;
+		set {
+			this.e = value;
+			if (eValue != null) {
+				eValue = null;
+				// force lazy re-initialization
+			}
+		}
+	}
+
+	protected internal virtual BigInteger EValue {
+		get {
+			if (eValue == null) {
+				eValue = BufferUtils.FromMPIntBytes(E);
+			}
+			return eValue;
+		}
 	}
 
 	protected internal virtual byte[] UpdateE(Buffer buffer) {
@@ -101,34 +103,37 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 	}
 
 	protected internal virtual byte[] UpdateE(byte[] mpInt) {
-		SetE(mpInt);
+		E = mpInt;
 		return mpInt;
 	}
 
-	protected internal virtual void SetE(byte[] e) {
-		this.e = e;
-		if (eValue != null) {
-			eValue = null;
-			// force lazy re-initialization
-		}
-	}
-
 	protected internal virtual void ValidateEValue(BigInteger pValue) {
-		BigInteger value = Objects.RequireNonNull<BigInteger>(GetEValue(), "No DH 'e' value set");
+		BigInteger value = Objects.RequireNonNull<BigInteger>(EValue, "No DH 'e' value set");
 		if (!KeyExchange.IsValidDHValue(value, pValue)) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: invalid DH 'e' value");
 		}
 	}
 
-	protected internal virtual byte[] GetF() {
-		return f;
+	protected internal virtual byte[] F {
+		get {
+			return f;
+		}
+		set {
+			this.f = value;
+			if (fValue != null) {
+				fValue = null;
+				// force lazy re-initialization
+			}
+		}
 	}
 
-	protected internal virtual BigInteger GetFValue() {
-		if (fValue == null) {
-			fValue = BufferUtils.FromMPIntBytes(GetF());
+	protected internal virtual BigInteger FValue {
+		get {
+			if (fValue == null) {
+				fValue = BufferUtils.FromMPIntBytes(F);
+			}
+			return fValue;
 		}
-		return fValue;
 	}
 
 	protected internal virtual byte[] UpdateF(Buffer buffer) {
@@ -136,27 +141,19 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 	}
 
 	protected internal virtual byte[] UpdateF(byte[] mpInt) {
-		SetF(mpInt);
+		F = mpInt;
 		return mpInt;
 	}
 
-	protected internal virtual void SetF(byte[] f) {
-		this.f = f;
-		if (fValue != null) {
-			fValue = null;
-			// force lazy re-initialization
-		}
-	}
-
 	protected internal virtual void ValidateFValue(BigInteger pValue) {
-		BigInteger value = Objects.RequireNonNull<BigInteger>(GetFValue(), "No DH 'f' value set");
+		BigInteger value = Objects.RequireNonNull<BigInteger>(FValue, "No DH 'f' value set");
 		if (!KeyExchange.IsValidDHValue(value, pValue)) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: invalid DH 'f' value");
 		}
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetName() + "]";
+		return this.GetType().GetSimpleName() + "[" + Name + "]";
 	}
 
 	protected internal virtual byte[] Normalize(byte[] mpInt) {
@@ -171,5 +168,5 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 
 	public abstract bool Next(int a0, Buffer a1);
 
-	public abstract string GetName();
+	public abstract string Name { get; }
 }

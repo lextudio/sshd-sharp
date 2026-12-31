@@ -30,7 +30,5 @@ public interface KeyPairProviderHolder {
 	 *
 	 * @return the <code>KeyPairProvider</code>, never {@code null}
 	 */
-	KeyPairProvider GetKeyPairProvider();
-
-	void SetKeyPairProvider(KeyPairProvider keyPairProvider);
+	global::SshdSharp.Common.Keyprovider.KeyPairProvider KeyPairProvider { get; set; }
 }

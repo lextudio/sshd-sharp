@@ -57,7 +57,7 @@ public interface ClientIdentityLoader {
 
 		internal Path ToPath(NamedResource location) {
 			Objects.RequireNonNull<NamedResource>(location, "No location provided");
-			Path path = Paths.Get(ValidateUtils.HasContent(location.GetName(), "No location value for %s", location));
+			Path path = Paths.Get(ValidateUtils.HasContent(location.Name, "No location value for %s", location));
 			path = path.ToAbsolutePath();
 			path = path.Normalize();
 			return path;

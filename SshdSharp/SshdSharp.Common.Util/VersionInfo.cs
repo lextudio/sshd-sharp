@@ -42,24 +42,16 @@ public class VersionInfo : Comparable<VersionInfo> {
 		this.buildNumber = build;
 	}
 
-	public int GetMajorVersion() {
-		return majorVersion;
-	}
+	public int MajorVersion => majorVersion;
 
-	public int GetMinorVersion() {
-		return minorVersion;
-	}
+	public int MinorVersion => minorVersion;
 
-	public int GetRelease() {
-		return release;
-	}
+	public int Release => release;
 
-	public int GetBuildNumber() {
-		return buildNumber;
-	}
+	public int BuildNumber => buildNumber;
 
 	public override int GetHashCode() {
-		return NumberUtils.HashCode(GetMajorVersion(), GetMinorVersion(), GetRelease(), GetBuildNumber());
+		return NumberUtils.HashCode(MajorVersion, MinorVersion, Release, BuildNumber);
 	}
 
 	public override bool Equals(object obj) {
@@ -83,21 +75,21 @@ public class VersionInfo : Comparable<VersionInfo> {
 		if (o == this) {
 			return 0;
 		}
-		int nRes = Integer.Compare(GetMajorVersion(), o.GetMajorVersion());
+		int nRes = Integer.Compare(MajorVersion, o.MajorVersion);
 		if (nRes == 0) {
-			nRes = Integer.Compare(GetMinorVersion(), o.GetMinorVersion());
+			nRes = Integer.Compare(MinorVersion, o.MinorVersion);
 		}
 		if (nRes == 0) {
-			nRes = Integer.Compare(GetRelease(), o.GetRelease());
+			nRes = Integer.Compare(Release, o.Release);
 		}
 		if (nRes == 0) {
-			nRes = Integer.Compare(GetBuildNumber(), o.GetBuildNumber());
+			nRes = Integer.Compare(BuildNumber, o.BuildNumber);
 		}
 		return nRes;
 	}
 
 	public override string ToString() {
-		return NumberUtils.Join('.', GetMajorVersion(), GetMinorVersion(), GetRelease(), GetBuildNumber());
+		return NumberUtils.Join('.', MajorVersion, MinorVersion, Release, BuildNumber);
 	}
 
 	/*

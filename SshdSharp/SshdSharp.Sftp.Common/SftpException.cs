@@ -30,11 +30,9 @@ public class SftpException : System.IO.IOException {
 		this.status = status;
 	}
 
-	public virtual int GetStatus() {
-		return status;
-	}
+	public virtual int Status => status;
 
 	public override string ToString() {
-		return "SFTP error (" + SftpConstants.GetStatusName(GetStatus()) + "): " + Message;
+		return "SFTP error (" + SftpConstants.GetStatusName(Status) + "): " + Message;
 	}
 }

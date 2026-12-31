@@ -33,6 +33,6 @@ public class OpenSSHStatHandleExtensionImpl : AbstractOpenSSHStatCommandExtensio
 	}
 
 	public virtual OpenSSHStatExtensionInfo Stat(SftpClient.Handle handle) {
-		return DoGetStat(handle.GetIdentifier());
+		return DoGetStat(handle.Identifier);
 	}
 }

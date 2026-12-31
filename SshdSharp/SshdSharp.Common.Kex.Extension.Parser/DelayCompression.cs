@@ -36,8 +36,8 @@ public class DelayCompression : AbstractKexExtensionParser<DelayedCompressionAlg
 
 	public override DelayedCompressionAlgorithms ParseExtension(Buffer buffer) {
 		DelayedCompressionAlgorithms algos = new DelayedCompressionAlgorithms();
-		algos.SetClient2Server(buffer.GetNameList());
-		algos.SetServer2Client(buffer.GetNameList());
+		algos.Client2Server = buffer.GetNameList();
+		algos.Server2Client = buffer.GetNameList();
 		return algos;
 	}
 
@@ -45,8 +45,8 @@ public class DelayCompression : AbstractKexExtensionParser<DelayedCompressionAlg
 		int lenPos = buffer.Wpos();
 		buffer.PutUInt(0L);
 		// total length placeholder
-		buffer.PutNameList(algos.GetClient2Server());
-		buffer.PutNameList(algos.GetServer2Client());
+		buffer.PutNameList(algos.Client2Server);
+		buffer.PutNameList(algos.Server2Client);
 		BufferUtils.UpdateLengthPlaceholder(buffer, lenPos);
 	}
 }

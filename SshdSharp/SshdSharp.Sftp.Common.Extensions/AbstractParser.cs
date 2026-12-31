@@ -32,9 +32,7 @@ public abstract class AbstractParser<T> : ExtensionParser<T> {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
 	public abstract T Parse(byte[] a0, int a1, int a2);
 }

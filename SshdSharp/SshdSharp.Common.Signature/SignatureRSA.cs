@@ -42,9 +42,7 @@ public abstract class SignatureRSA : AbstractSignature {
 	 * @return The expected number of bytes in the signature - non-positive if not initialized or not intended to be
 	 *         used for verification
 	 */
-	protected internal virtual int GetVerifierSignatureSize() {
-		return verifierSignatureSize;
-	}
+	protected internal virtual int VerifierSignatureSize => verifierSignatureSize;
 
 	public override void InitVerifier(SessionContext session, PublicKey key) {
 		base.InitVerifier(session, key);
@@ -74,7 +72,7 @@ public abstract class SignatureRSA : AbstractSignature {
 			ValidateUtils.CheckTrue(SUPPORTED_KEY_TYPES.Contains(canonicalName), "Mismatched key type: %s", keyType);
 			data = encoding.GetValue();
 		}
-		int expectedSize = GetVerifierSignatureSize();
+		int expectedSize = VerifierSignatureSize;
 		ValidateUtils.CheckTrue(expectedSize > 0, "Signature verification size has not been initialized");
 		// Pad with zero if value is trimmed
 		if (data.Length < expectedSize) {

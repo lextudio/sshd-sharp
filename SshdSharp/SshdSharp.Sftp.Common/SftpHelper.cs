@@ -210,8 +210,8 @@ public sealed class SftpHelper {
 			buffer.PutLong(Number.LongValue(size));
 		}
 		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP) != 0) {
-			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.OWNER_VIEW_ATTR), SftpUniversalOwnerAndGroup.Owner.GetName()));
-			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.GROUP_VIEW_ATTR), SftpUniversalOwnerAndGroup.Group.GetName()));
+			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.OWNER_VIEW_ATTR), SftpUniversalOwnerAndGroup.Owner.Name));
+			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.GROUP_VIEW_ATTR), SftpUniversalOwnerAndGroup.Group.Name));
 		}
 		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
 			buffer.PutInt(AttributesToPermissions(isReg, isDir, isLnk, perms));
@@ -238,7 +238,7 @@ public sealed class SftpHelper {
 
 	public static B WriteAttributes<B>(B buffer, SftpClient.Attributes attributes, int sftpVersion) where B : Buffer {
 		int flagsMask = 0;
-		Collection<SftpClient.Attribute> flags = Objects.RequireNonNull<SftpClient.Attributes>(attributes, "No attributes").GetFlags();
+		Collection<SftpClient.Attribute> flags = Objects.RequireNonNull<SftpClient.Attributes>(attributes, "No attributes").Flags;
 		if (sftpVersion == SftpConstants.SFTP_V3) {
 			foreach (SftpClient.Attribute a in flags) {
 				switch (a.Ordinal()) {
@@ -274,11 +274,11 @@ public sealed class SftpHelper {
 				buffer.PutLong(attributes.GetSize());
 			}
 			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_UIDGID) != 0) {
-				buffer.PutInt(attributes.GetUserId());
-				buffer.PutInt(attributes.GetGroupId());
+				buffer.PutInt(attributes.UserId);
+				buffer.PutInt(attributes.GroupId);
 			}
 			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
-				buffer.PutInt(attributes.GetPermissions());
+				buffer.PutInt(attributes.Permissions);
 			}
 			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME) != 0) {
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetAccessTime());
@@ -332,7 +332,7 @@ public sealed class SftpHelper {
 				}
 			}
 			buffer.PutInt(flagsMask);
-			buffer.PutByte((byte)attributes.GetType());
+			buffer.PutByte((byte)attributes.Type);
 			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
 				buffer.PutLong(attributes.GetSize());
 			}
@@ -343,7 +343,7 @@ public sealed class SftpHelper {
 				buffer.PutString(group);
 			}
 			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
-				buffer.PutInt(attributes.GetPermissions());
+				buffer.PutInt(attributes.Permissions);
 			}
 			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME) != 0) {
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetAccessTime());
@@ -527,13 +527,13 @@ public sealed class SftpHelper {
 	 */
 	public static SftpClient.Attributes Complete(SftpClient.Attributes attrs, string longName) {
 		if (!GenericUtils.IsEmpty(Strings.Chars(longName))) {
-			if (attrs.GetType() == SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN && (attrs.GetPermissions() & SftpConstants.S_IFMT) == 0 && IsUnixPermissions(longName)) {
+			if (attrs.Type == SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN && (attrs.Permissions & SftpConstants.S_IFMT) == 0 && IsUnixPermissions(longName)) {
 				// Some SFTP v3 servers do not send the file type flags in the permissions. The draft RFC does not
 				// explicitly say they should be included... The first character determines the file type.
 				int type = FileTypeFromChar(longName[0]);
 				if (type != SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN) {
-					attrs.SetType(type);
-					attrs.SetPermissions(attrs.GetPermissions() | FileTypeToPermission(type));
+					attrs.Type = type;
+					attrs.Permissions = attrs.Permissions | FileTypeToPermission(type);
 				}
 			}
 			attrs.SetLongName(longName);
@@ -641,7 +641,7 @@ public sealed class SftpHelper {
 			return SftpConstants.SSH_FX_LINK_LOOP;
 		}
 		else if (t is SftpException) {
-			return ((SftpException)t).GetStatus();
+			return ((SftpException)t).Status;
 		}
 		else {
 			return SftpConstants.SSH_FX_FAILURE;
@@ -1180,12 +1180,12 @@ public sealed class SftpHelper {
 		string owner = Objects.ToString(attributes.Get(IoUtils.OWNER_VIEW_ATTR), null);
 		string username = OsUtils.GetCanonicalUser(owner);
 		if (GenericUtils.IsEmpty(Strings.Chars(username))) {
-			username = SftpUniversalOwnerAndGroup.Owner.GetName();
+			username = SftpUniversalOwnerAndGroup.Owner.Name;
 		}
 		string group = Objects.ToString(attributes.Get(IoUtils.GROUP_VIEW_ATTR), null);
 		group = OsUtils.ResolveCanonicalGroup(group, owner);
 		if (GenericUtils.IsEmpty(Strings.Chars(group))) {
-			group = SftpUniversalOwnerAndGroup.Group.GetName();
+			group = SftpUniversalOwnerAndGroup.Group.Name;
 		}
 		object length = (object)attributes.Get(IoUtils.SIZE_VIEW_ATTR);
 		if (length == null) {

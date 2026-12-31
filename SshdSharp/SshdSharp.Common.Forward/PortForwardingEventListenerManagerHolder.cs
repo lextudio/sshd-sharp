@@ -29,7 +29,7 @@ public interface PortForwardingEventListenerManagerHolder {
 	 *         an un-modifiable collection or a <U>copy</U> of the current one. Callers, should avoid modifying the
 	 *         retrieved value.
 	 */
-	Collection<PortForwardingEventListenerManager> GetRegisteredManagers();
+	Collection<PortForwardingEventListenerManager> RegisteredManagers { get; }
 
 	bool AddPortForwardingEventListenerManager(PortForwardingEventListenerManager manager);
 

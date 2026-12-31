@@ -36,8 +36,8 @@ public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancella
 	public DefaultAuthFuture(object id, object @lock) : base(id, @lock) {
 		cancellation = CreateCancellation();
 		AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<AuthFuture>((self) => {
-			if (IsDone()) {
-				object value = GetValue();
+			if (IsDone) {
+				object value = Value;
 				if (!(value is CancelFuture)) {
 					cancellation.SetNotCanceled();
 				}
@@ -53,23 +53,27 @@ public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancella
 		return this;
 	}
 
-	public virtual bool IsSuccess() {
-		object v = GetValue();
-		return (v is bool) && ((bool?)v).Value;
+	public virtual bool IsSuccess {
+		get {
+			object v = Value;
+			return (v is bool) && ((bool?)v).Value;
+		}
 	}
 
-	public virtual bool IsFailure() {
-		object v = GetValue();
-		if (v is bool) {
-			return !((bool?)v).Value;
-		}
-		else {
-			return true;
+	public virtual bool IsFailure {
+		get {
+			object v = Value;
+			if (v is bool) {
+				return !((bool?)v).Value;
+			}
+			else {
+				return true;
+			}
 		}
 	}
 
 	public virtual void SetAuthed(bool authed) {
-		SetValue(authed);
+		Value = authed;
 	}
 
 	// Authentication is not always cancellable. It's an exchange of multiple requests and replies. Per
@@ -87,25 +91,23 @@ public class DefaultAuthFuture : global::SshdSharp.Common.Future.DefaultCancella
 	 *         {@link AuthFuture} has been fulfilled; never {@code null}.
 	 */
 	public override CancelFuture Cancel() {
-		cancellation.SetBackTrace(new CancellationException("Programmatically canceled"));
+		cancellation.BackTrace = new CancellationException("Programmatically canceled");
 		if (cancellable.Get()) {
-			SetValue(cancellation);
+			Value = cancellation;
 		}
 		return cancellation;
 	}
 
-	public override CancelFuture GetCancellation() {
-		return WasCanceled() ? cancellation : null;
-	}
+	public override CancelFuture Cancellation => WasCanceled() ? cancellation : null;
 
 	public virtual bool WasCanceled() {
-		return cancellation.GetBackTrace() != null;
+		return cancellation.BackTrace != null;
 	}
 
 	public virtual void SetCancellable(bool cancellable) {
 		this.cancellable.Set(cancellable);
 		if (WasCanceled() && this.cancellable.Get()) {
-			SetValue(cancellation);
+			Value = cancellation;
 		}
 	}
 }

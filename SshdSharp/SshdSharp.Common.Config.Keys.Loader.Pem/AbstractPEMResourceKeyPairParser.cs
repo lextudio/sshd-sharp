@@ -47,13 +47,9 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 		this.algId = ValidateUtils.CheckNotNullAndNotEmpty(algId, "No algorithm identifier provided");
 	}
 
-	public virtual string GetAlgorithm() {
-		return algo;
-	}
+	public virtual string Algorithm => algo;
 
-	public virtual string GetAlgorithmIdentifier() {
-		return algId;
-	}
+	public virtual string AlgorithmIdentifier => algId;
 
 	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, List<string> lines, Map<string, string> headers) {
 		if (GenericUtils.IsEmpty(lines)) {
@@ -134,13 +130,13 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 	}
 
 	protected internal virtual byte[] ApplyPrivateKeyCipher(byte[] bytes, PrivateKeyEncryptionContext encContext, bool encryptIt) {
-		string cipherName = encContext.GetCipherName();
+		string cipherName = encContext.CipherName;
 		PrivateKeyObfuscator o = encContext.ResolvePrivateKeyObfuscator();
 		if (o == null) {
 			throw new NoSuchAlgorithmException("decryptPrivateKeyData(" + encContext + ")[encrypt=" + Strings.Of(encryptIt) + "] unknown cipher: " + cipherName);
 		}
 		if (encryptIt) {
-			byte[] initVector = encContext.GetInitVector();
+			byte[] initVector = encContext.InitVector;
 			if (NumberUtils.IsEmpty(initVector)) {
 				initVector = o.GenerateInitializationVector(encContext);
 				encContext.SetInitVector(initVector);

@@ -38,7 +38,7 @@ public interface KeyEncapsulationMethod {
 		 *
 		 * @return the KEM public key.
 		 */
-		byte[] GetPublicKey();
+		byte[] PublicKey { get; }
 
 		/*
 		 * Extracts the secret from an encapsulation ciphertext.
@@ -55,7 +55,7 @@ public interface KeyEncapsulationMethod {
 		 *
 		 * @return the length required for a valid encapsulation ciphertext.
 		 */
-		int GetEncapsulationLength();
+		int EncapsulationLength { get; }
 	}
 
 	/*
@@ -67,7 +67,7 @@ public interface KeyEncapsulationMethod {
 		 *
 		 * @return the length of the key
 		 */
-		int GetPublicKeyLength();
+		int PublicKeyLength { get; }
 
 		/*
 		 * Initializes the KEM with a public key received from a client and prepares an encapsulated secret.
@@ -86,14 +86,14 @@ public interface KeyEncapsulationMethod {
 		 *
 		 * @return the secret, not encapsulated
 		 */
-		byte[] GetSecret();
+		byte[] Secret { get; }
 
 		/*
 		 * Retrieves the encapsulation of the secret.
 		 *
 		 * @return the encapsulation of the secret that may be sent to the client
 		 */
-		byte[] GetEncapsulation();
+		byte[] Encapsulation { get; }
 	}
 
 	KeyEncapsulationMethod.Client GetClient();

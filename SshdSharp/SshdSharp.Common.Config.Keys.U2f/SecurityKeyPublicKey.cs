@@ -22,11 +22,11 @@ using Sharpen;
 using SshPublicKey = SshdSharp.Common.Config.Keys.SshPublicKey;
 
 public interface SecurityKeyPublicKey<out K> : SshPublicKey where K : PublicKey {
-	string GetAppName();
+	string AppName { get; }
 
-	bool IsNoTouchRequired();
+	bool IsNoTouchRequired { get; }
 
-	bool IsVerifyRequired();
+	bool IsVerifyRequired { get; }
 
-	K GetDelegatePublicKey();
+	K DelegatePublicKey { get; }
 }

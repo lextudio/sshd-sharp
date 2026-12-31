@@ -24,11 +24,9 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface SftpClientHolder {
-	SftpClient GetClient();
+	SftpClient Client { get; }
 }
 
 public sealed class SftpClientHolderLambda(System.Func<SftpClient> body) : SftpClientHolder {
-	public SftpClient GetClient() {
-		return body();
-	}
+	public SftpClient Client => body();
 }

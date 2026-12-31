@@ -26,7 +26,5 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface SessionDisconnectHandlerManager {
-	SessionDisconnectHandler GetSessionDisconnectHandler();
-
-	void SetSessionDisconnectHandler(SessionDisconnectHandler handler);
+	global::SshdSharp.Common.Session.SessionDisconnectHandler SessionDisconnectHandler { get; set; }
 }

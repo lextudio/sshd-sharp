@@ -119,29 +119,24 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	// co-variant return
-	public virtual AbstractChannel GetChannel() {
-		return channelInstance;
-	}
+	public virtual AbstractChannel Channel => channelInstance;
 
 	/*
 	 * @return Either {@link SshConstants#SSH_MSG_CHANNEL_DATA SSH_MSG_CHANNEL_DATA} or
 	 *         {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA SSH_MSG_CHANNEL_EXTENDED_DATA} indicating the output
 	 *         stream type
 	 */
-	public virtual byte GetCommandType() {
-		return cmd;
-	}
+	public virtual byte CommandType => cmd;
 
-	public virtual bool IsEofOnClose() {
-		return eofOnClose;
-	}
+	public virtual bool IsEofOnClose => eofOnClose;
 
-	public virtual bool IsNoDelay() {
-		return noDelay.Get();
-	}
-
-	public virtual void SetNoDelay(bool noDelay) {
-		this.noDelay.Set(noDelay);
+	public virtual bool IsNoDelay {
+		get {
+			return noDelay.Get();
+		}
+		set {
+			this.noDelay.Set(value);
+		}
 	}
 
 	public virtual bool IsOpen() {
@@ -155,11 +150,11 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	public override void Write(byte[] buf, int s, int l) {
 		lock (this) {
 			// This is the only use of this instance's monitor; it's used exclusively to synchronize concurrent writes.
-			Channel channel = GetChannel();
+			global::SshdSharp.Common.Channel.Channel channel = Channel;
 			if (!IsOpen()) {
-				throw new SshChannelClosedException(channel.GetChannelId(), "write(" + this + ") len=" + l + " - channel already closed");
+				throw new SshChannelClosedException(channel.ChannelId, "write(" + this + ") len=" + l + " - channel already closed");
 			}
-			Session session = channel.GetSession();
+			Session session = channel.Session;
 			bool debugEnabled = log.IsDebugEnabled();
 			bool traceEnabled = log.IsTraceEnabled();
 			bool flushed = false;
@@ -177,7 +172,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 							Sharpen.Monitors.Wait(bufferLock, millis, nanos);
 						}
 						catch (System.Threading.ThreadInterruptedException e) {
-							InterruptedIOException interrupted = new InterruptedIOException(channel.GetChannelId() + ": write interrupted waiting for flush()");
+							InterruptedIOException interrupted = new InterruptedIOException(channel.ChannelId + ": write interrupted waiting for flush()");
 							interrupted.InitCause(e);
 							Thread.CurrentThread().Interrupt();
 							throw interrupted;
@@ -190,7 +185,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 						// packet we sent to allow the producer to race ahead and fill
 						// out the next packet before we block and wait for space to
 						// become available again.
-						long minReqLen = JavaMath.Min(remoteWindow.GetSize() + lastSize, remoteWindow.GetPacketSize());
+						long minReqLen = JavaMath.Min(remoteWindow.Size + lastSize, remoteWindow.PacketSize);
 						long l2 = JavaMath.Min(l, minReqLen - bufferLength);
 						if (l2 <= 0) {
 							if (bufferLength > 0) {
@@ -241,7 +236,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 					break;
 				}
 			}
-			if (IsNoDelay() && !flushed) {
+			if (IsNoDelay && !flushed) {
 				Flush();
 			}
 			else {
@@ -256,11 +251,11 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		//
 		// The framework may flush concurrently when it closes the stream if there is an exception at an inopportune
 		// moment, for instance during KEX.
-		Channel channel = GetChannel();
+		global::SshdSharp.Common.Channel.Channel channel = Channel;
 		if (ChannelOutputStream.OpenState.CLOSED.Equals(openState.Get())) {
-			throw new SshChannelClosedException(channel.GetChannelId(), "flush(" + this + ") length=" + bufferLength + " - stream is already closed");
+			throw new SshChannelClosedException(channel.ChannelId, "flush(" + this + ") length=" + bufferLength + " - stream is already closed");
 		}
-		Session session = channel.GetSession();
+		Session session = channel.Session;
 		bool traceEnabled = log.IsTraceEnabled();
 		Buffer buf;
 		int remaining;
@@ -292,7 +287,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 					throw e;
 				}
 				long lenToSend = JavaMath.Min(available, total);
-				long length = JavaMath.Min(lenToSend, remoteWindow.GetPacketSize());
+				long length = JavaMath.Min(lenToSend, remoteWindow.PacketSize);
 				if (length > Integer.MAX_VALUE) {
 					throw new StreamCorruptedException("Accumulated " + SshConstants.GetCommandMessageName((sbyte)cmd) + " command bytes size (" + length + ") exceeds int boundaries");
 				}
@@ -359,14 +354,14 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		}
 		try {
 			Flush();
-			if (IsEofOnClose()) {
-				AbstractChannel channel = GetChannel();
+			if (IsEofOnClose) {
+				AbstractChannel channel = Channel;
 				channel.SendEof();
 			}
 		}
 		finally {
 			try {
-				if (!(packetWriter is Channel)) {
+				if (!(packetWriter is global::SshdSharp.Common.Channel.Channel)) {
 					packetWriter.Close();
 				}
 			}
@@ -377,10 +372,10 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	protected internal virtual Buffer NewBuffer(int size) {
-		Channel channel = GetChannel();
-		Session session = channel.GetSession();
+		global::SshdSharp.Common.Channel.Channel channel = Channel;
+		Session session = channel.Session;
 		Buffer buf = session.CreateBuffer(cmd, size <= 0 ? 12 : 12 + size);
-		buf.PutUInt(channel.GetRecipient());
+		buf.PutUInt(channel.Recipient);
 		if (cmd == SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA) {
 			buf.PutUInt(SshConstants.SSH_EXTENDED_DATA_STDERR);
 		}
@@ -389,10 +384,8 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetChannel() + "] " + SshConstants.GetCommandMessageName(cmd & 0xFF);
+		return this.GetType().GetSimpleName() + "[" + Channel + "] " + SshConstants.GetCommandMessageName(cmd & 0xFF);
 	}
 
-	Channel ChannelHolder.GetChannel() {
-		return GetChannel();
-	}
+	global::SshdSharp.Common.Channel.Channel ChannelHolder.Channel => Channel;
 }

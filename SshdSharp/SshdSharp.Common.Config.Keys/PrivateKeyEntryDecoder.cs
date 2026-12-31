@@ -34,7 +34,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB, PRV>, PrivateKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
 	PrivateKey Resolve(SessionContext session, string keyType, byte[] keyData) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		Collection<string> supported = GetSupportedKeyTypes();
+		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
 			return DecodePrivateKey(session, FilePasswordProvider.EMPTY, keyData);
 		}
@@ -72,7 +72,7 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			throw new StreamCorruptedException("Missing key type string");
 		}
-		Collection<string> supported = GetSupportedKeyTypes();
+		Collection<string> supported = SupportedKeyTypes;
 		if (GenericUtils.IsEmpty(supported) || (!supported.Contains(type))) {
 			throw new InvalidKeySpecException("Reported key type (" + type + ") not in supported list: " + supported);
 		}
@@ -110,9 +110,7 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 		return null;
 	}
 
-	bool IsPublicKeyRecoverySupported() {
-		return false;
-	}
+	bool IsPublicKeyRecoverySupported => false;
 
 	/*
 	 * Attempts to recover the public key given the private one

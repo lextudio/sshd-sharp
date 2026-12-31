@@ -66,7 +66,7 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 		{
 			Initialize(stream, expectedSaltLength);
 		}
-		byte[] saltValue = GetSalt();
+		byte[] saltValue = Salt;
 		int actualSaltLength = NumberUtils.Length(saltValue);
 		if (actualSaltLength != expectedSaltLength) {
 			throw new StreamCorruptedException("Mismatched salt data length:" + " expected=" + expectedSaltLength + ", actual=" + actualSaltLength);
@@ -74,26 +74,24 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 	}
 
 	protected internal virtual void Initialize(InputStream stream, int maxSaltSize) {
-		SetSalt(global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, maxSaltSize));
-		SetNumRounds(global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream));
+		Salt = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(stream, maxSaltSize);
+		NumRounds = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeInt(stream);
 	}
 
-	public virtual bool IsEncrypted() {
-		return true;
-	}
+	public virtual bool IsEncrypted => true;
 
 	public virtual byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password) {
 		if (NumberUtils.IsEmpty(privateDataBytes)) {
 			return privateDataBytes;
 		}
-		int blockSize = cipherSpec.GetCipherBlockSize();
+		int blockSize = cipherSpec.CipherBlockSize;
 		if ((privateDataBytes.Length % blockSize) != 0) {
-			throw new StreamCorruptedException("Encrypted data size (" + privateDataBytes.Length + ")" + " is not aligned to  " + cipherSpec.GetName() + " block size (" + blockSize + ")");
+			throw new StreamCorruptedException("Encrypted data size (" + privateDataBytes.Length + ")" + " is not aligned to  " + cipherSpec.Name + " block size (" + blockSize + ")");
 		}
 		// Get cipher key & IV sizes.
-		int keySize = cipherSpec.GetKdfSize();
-		int ivSize = cipherSpec.GetIVSize();
-		bool isChaCha = BuiltinCiphers.Constants.CC20P1305_OPENSSH.Equals(cipherSpec.GetName());
+		int keySize = cipherSpec.KdfSize;
+		int ivSize = cipherSpec.IVSize;
+		bool isChaCha = BuiltinCiphers.Constants.CC20P1305_OPENSSH.Equals(cipherSpec.Name);
 		byte[] kv = null;
 		byte[] iv = null;
 		byte[] sensitive = null;
@@ -110,7 +108,7 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 			Cipher cipher = cipherSpec.Create();
 			// cipher.update() does an in-place decryption, so copy the encrypted data
 			sensitive = Arrays.CopyOf(privateDataBytes, privateDataBytes.Length);
-			int macLength = cipherSpec.GetAuthenticationTagSize();
+			int macLength = cipherSpec.AuthenticationTagSize;
 			cipher.Init(Cipher.Mode.Decrypt, kv, iv);
 			cipher.Update(sensitive, 0, sensitive.Length - macLength);
 			if (macLength == 0) {
@@ -170,35 +168,35 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 
 	protected internal virtual void BcryptKdf(byte[] password, byte[] output) {
 		BCrypt bcrypt = new BCrypt();
-		bcrypt.Pbkdf(password, GetSalt(), GetNumRounds(), output);
+		bcrypt.Pbkdf(password, Salt, NumRounds, output);
 	}
 
-	public string GetName() {
-		return NAME;
-	}
+	public string Name => NAME;
 
-	public virtual byte[] GetSalt() {
-		return NumberUtils.EmptyIfNull(salt);
-	}
-
-	public virtual void SetSalt(byte[] salt) {
-		this.salt = NumberUtils.EmptyIfNull(salt);
-	}
-
-	public virtual int GetNumRounds() {
-		return numRounds;
-	}
-
-	public virtual void SetNumRounds(int numRounds) {
-		int maxAllowed = GetMaxAllowedRounds();
-		if ((numRounds <= 0) || (numRounds > maxAllowed)) {
-			throw new BCryptKdfOptions.BCryptBadRoundsException(numRounds, "Bad rounds value (" + numRounds + ") - max. allowed " + maxAllowed);
+	public virtual byte[] Salt {
+		get {
+			return NumberUtils.EmptyIfNull(salt);
 		}
-		this.numRounds = numRounds;
+		set {
+			this.salt = NumberUtils.EmptyIfNull(value);
+		}
+	}
+
+	public virtual int NumRounds {
+		get {
+			return numRounds;
+		}
+		set {
+			int maxAllowed = GetMaxAllowedRounds();
+			if ((value <= 0) || (value > maxAllowed)) {
+				throw new BCryptKdfOptions.BCryptBadRoundsException(value, "Bad rounds value (" + value + ") - max. allowed " + maxAllowed);
+			}
+			this.numRounds = value;
+		}
 	}
 
 	public override int GetHashCode() {
-		return 31 * GetNumRounds() + Arrays.HashCode(GetSalt());
+		return 31 * NumRounds + Arrays.HashCode(Salt);
 	}
 
 	public override bool Equals(object obj) {
@@ -212,11 +210,11 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 			return false;
 		}
 		BCryptKdfOptions other = (BCryptKdfOptions)obj;
-		return (GetNumRounds() == other.GetNumRounds()) && Arrays.Equals(GetSalt(), other.GetSalt());
+		return (NumRounds == other.NumRounds) && Arrays.Equals(Salt, other.Salt);
 	}
 
 	public override string ToString() {
-		return GetName() + ": rounds=" + GetNumRounds() + ", salt=" + BufferUtils.ToHex(':', GetSalt());
+		return Name + ": rounds=" + NumRounds + ", salt=" + BufferUtils.ToHex(':', Salt);
 	}
 
 	public static int GetMaxAllowedRounds() {
@@ -241,8 +239,6 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 			this.rounds = rounds;
 		}
 
-		public virtual int GetRounds() {
-			return rounds;
-		}
+		public virtual int Rounds => rounds;
 	}
 }

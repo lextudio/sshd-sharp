@@ -37,15 +37,15 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 
 	protected internal readonly LinkOption[] options;
 
-	private readonly Path file;
+	private readonly global::Sharpen.Path file;
 
 	private readonly AtomicReference<FileSnapshot> metadata = new AtomicReference<FileSnapshot>();
 
-	public ModifiableFileWatcher(Path file) : this(file, IoUtils.GetLinkOptions(true)) {
+	public ModifiableFileWatcher(global::Sharpen.Path file) : this(file, IoUtils.GetLinkOptions(true)) {
 	}
 
-	public ModifiableFileWatcher(Path file, params LinkOption[] options) {
-		this.file = Objects.RequireNonNull<Path>(file, "No path to watch");
+	public ModifiableFileWatcher(global::Sharpen.Path file, params LinkOption[] options) {
+		this.file = Objects.RequireNonNull<global::Sharpen.Path>(file, "No path to watch");
 		// use a clone to avoid being sensitive to changes in the passed array
 		this.options = (options == null) ? IoUtils.EMPTY_LINK_OPTIONS : ((LinkOption[])options.Clone());
 	}
@@ -53,17 +53,15 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	/*
 	 * @return The watched {@link Path}
 	 */
-	public Path GetPath() {
-		return file;
-	}
+	public global::Sharpen.Path Path => file;
 
 	public bool Exists() {
-		return Files.Exists(GetPath(), options);
+		return Files.Exists(Path, options);
 	}
 
 	public long Size() {
 		if (Exists()) {
-			return Files.Size(GetPath());
+			return Files.Size(Path);
 		}
 		else {
 			return -1L;
@@ -72,7 +70,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 
 	public FileTime LastModified() {
 		if (Exists()) {
-			BasicFileAttributes attrs = Files.ReadAttributes<BasicFileAttributes>(GetPath(), typeof(BasicFileAttributes), options);
+			BasicFileAttributes attrs = Files.ReadAttributes<BasicFileAttributes>(Path, typeof(BasicFileAttributes), options);
 			return attrs.LastModifiedTime();
 		}
 		else {
@@ -125,11 +123,11 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	}
 
 	public virtual PathResource ToPathResource(params OpenOption[] options) {
-		return new PathResource(GetPath(), options);
+		return new PathResource(Path, options);
 	}
 
 	public override string ToString() {
-		return Objects.ToString(GetPath());
+		return Objects.ToString(Path);
 	}
 
 	/*
@@ -166,7 +164,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	 * @throws IOException If failed to retrieve the permissions
 	 * @see                #STRICTLY_PROHIBITED_FILE_PERMISSION
 	 */
-	public static AbstractMap.SimpleImmutableEntry<string, object> ValidateStrictConfigFilePermissions(Path path, params LinkOption[] options) {
+	public static AbstractMap.SimpleImmutableEntry<string, object> ValidateStrictConfigFilePermissions(global::Sharpen.Path path, params LinkOption[] options) {
 		if ((path == null) || (!Files.Exists(path, options))) {
 			return null;
 		}

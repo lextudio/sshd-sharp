@@ -41,12 +41,12 @@ public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder 
 		if ((src == null) || (dst == null)) {
 			return dst;
 		}
-		dst.SetPtyColumns(src.GetPtyColumns());
-		dst.SetPtyHeight(src.GetPtyHeight());
-		dst.SetPtyLines(src.GetPtyLines());
-		dst.SetPtyModes(src.GetPtyModes());
-		dst.SetPtyType(src.GetPtyType());
-		dst.SetPtyWidth(src.GetPtyWidth());
+		dst.SetPtyColumns(src.PtyColumns);
+		dst.SetPtyHeight(src.PtyHeight);
+		dst.SetPtyLines(src.PtyLines);
+		dst.SetPtyModes(src.PtyModes);
+		dst.SetPtyType(src.PtyType);
+		dst.SetPtyWidth(src.PtyWidth);
 		return dst;
 	}
 

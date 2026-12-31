@@ -34,7 +34,7 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 	 * @throws GeneralSecurityException if unable to generate the pair
 	 */
 	KeyPair GenerateKeyPair(int keySize) {
-		KeyPairGenerator gen = GetKeyPairGenerator();
+		global::Sharpen.KeyPairGenerator gen = KeyPairGenerator;
 		gen.Initialize(keySize);
 		return gen.GenerateKeyPair();
 	}
@@ -53,7 +53,7 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 		}
 		PUB pubCloned = default;
 		PublicKey pubOriginal = kp.GetPublic();
-		System.Type pubExpected = GetPublicKeyType();
+		System.Type pubExpected = PublicKeyType;
 		if (pubOriginal != null) {
 			System.Type orgType = pubOriginal.GetType();
 			if (!pubExpected.IsAssignableFrom(orgType)) {
@@ -64,7 +64,7 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 		}
 		PRV prvCloned = default;
 		PrivateKey prvOriginal = kp.GetPrivate();
-		System.Type prvExpected = GetPrivateKeyType();
+		System.Type prvExpected = PrivateKeyType;
 		if (prvOriginal != null) {
 			System.Type orgType = prvOriginal.GetType();
 			if (!prvExpected.IsAssignableFrom(orgType)) {
@@ -94,13 +94,13 @@ public interface KeyEntryResolver<out PUB, out PRV> : IdentityResourceLoader<PUB
 	 * @return                          A {@link KeyPairGenerator} suitable for this decoder
 	 * @throws GeneralSecurityException If failed to create the generator
 	 */
-	KeyPairGenerator GetKeyPairGenerator();
+	global::Sharpen.KeyPairGenerator KeyPairGenerator { get; }
 
 	/*
 	 * @return                          A {@link KeyFactory} suitable for the specific decoder type
 	 * @throws GeneralSecurityException If failed to create one
 	 */
-	KeyFactory GetKeyFactoryInstance();
+	KeyFactory KeyFactoryInstance { get; }
 }
 
 public static class KeyEntryResolver {

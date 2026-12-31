@@ -34,17 +34,13 @@ public class ClassLoaderResource : AbstractIoResource<ClassLoader> {
 		this.resourceName = ValidateUtils.CheckNotNullAndNotEmpty(resourceName, "No resource name provided");
 	}
 
-	public virtual ClassLoader GetResourceLoader() {
-		return GetResourceValue();
-	}
+	public virtual ClassLoader ResourceLoader => ResourceValue;
 
-	public override string GetName() {
-		return resourceName;
-	}
+	public override string Name => resourceName;
 
 	public override InputStream OpenInputStream() {
-		string name = GetName();
-		ClassLoader cl = GetResourceLoader();
+		string name = Name;
+		ClassLoader cl = ResourceLoader;
 		if (cl == null) {
 			throw new StreamCorruptedException("No resource loader for " + name);
 		}

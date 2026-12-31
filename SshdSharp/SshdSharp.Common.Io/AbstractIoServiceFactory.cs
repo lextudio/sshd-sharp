@@ -23,44 +23,40 @@ using AbstractCloseable = SshdSharp.Common.Util.Closeable.AbstractCloseable;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFactory, FactoryManagerHolder, ExecutorServiceCarrier {
-	private IoServiceEventListener eventListener;
+	private global::SshdSharp.Common.Io.IoServiceEventListener eventListener;
 
-	private readonly FactoryManager manager;
+	private readonly global::SshdSharp.Common.FactoryManager manager;
 
 	private readonly CloseableExecutorService executor;
 
-	protected internal AbstractIoServiceFactory(FactoryManager factoryManager, CloseableExecutorService executorService) {
-		manager = Objects.RequireNonNull<FactoryManager>(factoryManager, "No factory manager provided");
+	protected internal AbstractIoServiceFactory(global::SshdSharp.Common.FactoryManager factoryManager, CloseableExecutorService executorService) {
+		manager = Objects.RequireNonNull<global::SshdSharp.Common.FactoryManager>(factoryManager, "No factory manager provided");
 		executor = Objects.RequireNonNull<CloseableExecutorService>(executorService, "No executor service provided");
-		eventListener = factoryManager.GetIoServiceEventListener();
+		eventListener = factoryManager.IoServiceEventListener;
 	}
 
-	public FactoryManager GetFactoryManager() {
-		return manager;
-	}
+	public global::SshdSharp.Common.FactoryManager FactoryManager => manager;
 
-	public CloseableExecutorService GetExecutorService() {
-		return executor;
-	}
+	public CloseableExecutorService ExecutorService => executor;
 
-	public virtual IoServiceEventListener GetIoServiceEventListener() {
-		return eventListener;
-	}
-
-	public virtual void SetIoServiceEventListener(IoServiceEventListener listener) {
-		eventListener = listener;
+	public virtual global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener {
+		get {
+			return eventListener;
+		}
+		set {
+			eventListener = value;
+		}
 	}
 
 	protected internal override void DoCloseImmediately() {
 		try {
-			CloseableExecutorService service = GetExecutorService();
+			CloseableExecutorService service = ExecutorService;
 			if ((service != null) && (!service.IsShutdown())) {
 				log.Debug("Shutdown executor");
 				service.ShutdownNow();
@@ -84,11 +80,11 @@ public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFac
 		if (service == null) {
 			return service;
 		}
-		service.SetIoServiceEventListener(GetIoServiceEventListener());
+		service.IoServiceEventListener = IoServiceEventListener;
 		return service;
 	}
 
-	public static int GetNioWorkers(FactoryManager manager) {
+	public static int GetNioWorkers(global::SshdSharp.Common.FactoryManager manager) {
 		return CoreModuleProperties.NIO_WORKERS.GetRequired(manager).Value;
 	}
 

@@ -31,11 +31,11 @@ public interface CompressionInformation : NamedResource {
 	 *
 	 * @return if the compression is delayed after authentication or not
 	 */
-	bool IsDelayed();
+	bool IsDelayed { get; }
 
 	/*
 	 * @return {@code true} if there is any compression executed by this &quot;compressor&quot; - special case for
 	 *         'none'
 	 */
-	bool IsCompressionExecuted();
+	bool IsCompressionExecuted { get; }
 }

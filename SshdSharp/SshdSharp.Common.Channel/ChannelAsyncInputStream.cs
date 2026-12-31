@@ -35,7 +35,7 @@ using Session = SshdSharp.Common.Session.Session;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, ChannelHolder {
-	private readonly Channel channelInstance;
+	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
 
 	private readonly Buffer buffer = new ByteArrayBuffer();
 
@@ -43,14 +43,12 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 
 	private ChannelAsyncInputStream.IoReadFutureImpl pending;
 
-	public ChannelAsyncInputStream(Channel channel) {
-		this.channelInstance = Objects.RequireNonNull<Channel>(channel, "No channel");
+	public ChannelAsyncInputStream(global::SshdSharp.Common.Channel.Channel channel) {
+		this.channelInstance = Objects.RequireNonNull<global::SshdSharp.Common.Channel.Channel>(channel, "No channel");
 		this.readFutureId = ToString();
 	}
 
-	public virtual Channel GetChannel() {
-		return channelInstance;
-	}
+	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
 
 	public virtual void Write(Readable src) {
 		lock (buffer) {
@@ -61,7 +59,7 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 
 	public virtual IoReadFuture Read(Buffer buf) {
 		ChannelAsyncInputStream.IoReadFutureImpl future = new ChannelAsyncInputStream.IoReadFutureImpl(readFutureId, buf);
-		if (IsClosing()) {
+		if (IsClosing) {
 			lock (buffer) {
 				if (pending != null) {
 					throw new ReadPendingException("Previous pending read not handled");
@@ -70,10 +68,10 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 					Buffer fb = future.buffer;
 					int nbRead = fb.PutBuffer(buffer, false);
 					buffer.Compact();
-					future.SetValue(nbRead);
+					future.Value = nbRead;
 				}
 				else {
-					future.SetValue(new System.IO.EndOfStreamException("Closed"));
+					future.Value = new System.IO.EndOfStreamException("Closed");
 				}
 			}
 		}
@@ -93,7 +91,7 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 		lock (buffer) {
 			if (buffer.Available() == 0) {
 				if (pending != null) {
-					pending.SetValue(new System.IO.EndOfStreamException("Closed"));
+					pending.Value = new System.IO.EndOfStreamException("Closed");
 				}
 			}
 		}
@@ -133,33 +131,31 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 			}
 		}
 		if (nbRead > 0) {
-			Channel channel = GetChannel();
+			global::SshdSharp.Common.Channel.Channel channel = Channel;
 			try {
-				LocalWindow wLocal = channel.GetLocalWindow();
+				LocalWindow wLocal = channel.LocalWindow;
 				wLocal.Release(nbRead);
 			}
 			catch (System.IO.IOException e) {
-				Session session = channel.GetSession();
+				Session session = channel.Session;
 				session.ExceptionCaught(e);
 			}
-			future.SetValue(nbRead);
+			future.Value = nbRead;
 		}
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetChannel() + "]";
+		return this.GetType().GetSimpleName() + "[" + Channel + "]";
 	}
 
 	public class IoReadFutureImpl : global::SshdSharp.Common.Future.DefaultVerifiableSshFuture<IoReadFuture>, IoReadFuture {
-		internal readonly Buffer buffer;
+		internal readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 
-		public IoReadFutureImpl(object id, Buffer buffer) : base(id, null) {
+		public IoReadFutureImpl(object id, global::SshdSharp.Common.Util.Buffer.Buffer buffer) : base(id, null) {
 			this.buffer = buffer;
 		}
 
-		public virtual Buffer GetBuffer() {
-			return IsDone() ? buffer : null;
-		}
+		public virtual global::SshdSharp.Common.Util.Buffer.Buffer Buffer => IsDone ? buffer : null;
 
 		public override IoReadFuture Verify(long timeoutMillis, params CancelOption[] options) {
 			long startTime = JavaSystem.NanoTime();
@@ -171,38 +167,42 @@ public class ChannelAsyncInputStream : AbstractCloseable, IoInputStream, Channel
 			return this;
 		}
 
-		public virtual int GetRead() {
-			object v = GetValue();
-			if (v == null) {
-				return 0;
-			}
-			else if (v is object) {
-				return Number.IntValue(((object)v));
-			}
-			else if (v is System.IO.EndOfStreamException) {
-				return -1;
-			}
-			else if (Sharpen.Throwables.IsRuntime(v)) {
-				throw (System.Exception)v;
-			}
-			else if (Sharpen.Throwables.IsError(v)) {
-				throw (System.Exception)v;
-			}
-			else if (v is System.Exception) {
-				throw new RuntimeSshException("Error reading from channel.", (System.Exception)v);
-			}
-			else {
-				throw FormatExceptionMessage<System.InvalidOperationException>(new FunctionLambda<string, System.InvalidOperationException>((a0_) => new System.InvalidOperationException(a0_)), "Unknown read value type: %s", v.GetType().GetName());
+		public virtual int Read {
+			get {
+				object v = Value;
+				if (v == null) {
+					return 0;
+				}
+				else if (v is object) {
+					return Number.IntValue(((object)v));
+				}
+				else if (v is System.IO.EndOfStreamException) {
+					return -1;
+				}
+				else if (Sharpen.Throwables.IsRuntime(v)) {
+					throw (System.Exception)v;
+				}
+				else if (Sharpen.Throwables.IsError(v)) {
+					throw (System.Exception)v;
+				}
+				else if (v is System.Exception) {
+					throw new RuntimeSshException("Error reading from channel.", (System.Exception)v);
+				}
+				else {
+					throw FormatExceptionMessage<System.InvalidOperationException>(new FunctionLambda<string, System.InvalidOperationException>((a0_) => new System.InvalidOperationException(a0_)), "Unknown read value type: %s", v.GetType().GetName());
+				}
 			}
 		}
 
-		public virtual System.Exception GetException() {
-			object v = GetValue();
-			if (v is System.Exception) {
-				return (System.Exception)v;
-			}
-			else {
-				return null;
+		public virtual System.Exception Exception {
+			get {
+				object v = Value;
+				if (v is System.Exception) {
+					return (System.Exception)v;
+				}
+				else {
+					return null;
+				}
 			}
 		}
 	}

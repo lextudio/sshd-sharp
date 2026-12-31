@@ -84,27 +84,21 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 		this.fileSize = fileSize;
 	}
 
-	public AbstractSftpClient GetClient() {
-		return clientInstance;
-	}
+	public AbstractSftpClient Client => clientInstance;
 
 	/*
 	 * The remotely accessed file path
 	 *
 	 * @return Remote file path
 	 */
-	public string GetPath() {
-		return path;
-	}
+	public string Path => path;
 
 	/*
 	 * Check if the stream is at EOF
 	 *
 	 * @return <code>true</code> if all the data has been consumer
 	 */
-	public virtual bool IsEof() {
-		return eofIndicator && HasNoData();
-	}
+	public virtual bool IsEof => eofIndicator && HasNoData();
 
 	public override bool IsOpen() {
 		return (handle != null) && handle.IsOpen();
@@ -120,7 +114,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	public override int Read(byte[] b, int off, int len) {
 		if (!IsOpen()) {
-			throw new System.IO.IOException("read(" + GetPath() + ") stream closed");
+			throw new System.IO.IOException("read(" + Path + ") stream closed");
 		}
 		AtomicInteger offset = new AtomicInteger(off);
 		int res = (int)DoRead(len, new SftpInputStreamAsync.BufferConsumerLambda((buf) => {
@@ -135,7 +129,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	public virtual long TransferTo(long len, WritableByteChannel @out) {
 		if (!IsOpen()) {
-			throw new System.IO.IOException("transferTo(" + GetPath() + ") stream closed");
+			throw new System.IO.IOException("transferTo(" + Path + ") stream closed");
 		}
 		long numXfered = DoRead(len, new SftpInputStreamAsync.BufferConsumerLambda((buf) => {
 			ByteBuffer bb = ByteBuffer.Wrap(buf.Array(), buf.Rpos(), buf.Available());
@@ -151,7 +145,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	public override long TransferTo(OutputStream @out) {
 		if (!IsOpen()) {
-			throw new System.IO.IOException("transferTo(" + GetPath() + ") stream closed");
+			throw new System.IO.IOException("transferTo(" + Path + ") stream closed");
 		}
 		long numXfered = DoRead(Long.MAX_VALUE, new SftpInputStreamAsync.BufferConsumerLambda((buf) => @out.Write(buf.Array(), buf.Rpos(), buf.Available())));
 		if (log.IsDebugEnabled()) {
@@ -200,7 +194,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 
 	public override long Skip(long n) {
 		if (!IsOpen()) {
-			throw new System.IO.IOException("skip(" + GetPath() + ") stream closed");
+			throw new System.IO.IOException("skip(" + Path + ") stream closed");
 		}
 		if ((clientOffset == 0L) && pendingReads.IsEmpty()) {
 			if (log.IsDebugEnabled()) {
@@ -218,12 +212,12 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 	}
 
 	protected internal virtual void SendRequests() {
-		AbstractSftpClient client = GetClient();
-		Channel channel = client.GetChannel();
-		LocalWindow localWindow = channel.GetLocalWindow();
-		long windowSize = localWindow.GetMaxSize();
-		Session session = ((SubsystemClient)client).GetSession();
-		byte[] id = handle.GetIdentifier();
+		AbstractSftpClient client = Client;
+		Channel channel = client.Channel;
+		LocalWindow localWindow = channel.LocalWindow;
+		long windowSize = localWindow.MaxSize;
+		Session session = ((SubsystemClient)client).Session;
+		byte[] id = handle.Identifier;
 		bool debugEnabled = log.IsTraceEnabled();
 		if (fileSize > 0 && requestOffset > fileSize) {
 			// We'd be issuing requests for reading beyond the expected EOF. Do that only one by one.
@@ -279,7 +273,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 				log.Trace("fillData({}) reading {} bytes", this, nb);
 			}
 			AtomicReference<bool?> eof = new AtomicReference<bool?>();
-			SftpClient client = GetClient();
+			SftpClient client = Client;
 			int cur = 0;
 			while (cur < nb) {
 				int dlen = client.Read(handle, clientOffset + cur, data, cur, nb - cur, eof);
@@ -348,10 +342,10 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 		if (log.IsTraceEnabled()) {
 			log.Trace("pollBuffer({}) polling ack={}", this, ack);
 		}
-		AbstractSftpClient client = GetClient();
+		AbstractSftpClient client = Client;
 		SftpResponse response = client.Response(SftpConstants.SSH_FXP_READ, ack.id);
 		if (log.IsDebugEnabled()) {
-			log.Debug("pollBuffer({}) response={} for ack={} - len={}", this, response.GetType(), ack, response.GetLength());
+			log.Debug("pollBuffer({}) response={} for ack={} - len={}", this, response.Type, ack, response.Length);
 		}
 		AtomicReference<bool?> eofSignalled = new AtomicReference<bool?>();
 		Buffer buf = client.CheckDataResponse(ack, response, eofSignalled);
@@ -398,11 +392,9 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 	}
 
 	public override string ToString() {
-		SftpClient client = GetClient();
-		return this.GetType().GetSimpleName() + "[" + client.GetSession() + "]" + "[" + GetPath() + "]";
+		SftpClient client = Client;
+		return this.GetType().GetSimpleName() + "[" + client.Session + "]" + "[" + Path + "]";
 	}
 
-	SftpClient SftpClientHolder.GetClient() {
-		return GetClient();
-	}
+	SftpClient SftpClientHolder.Client => Client;
 }

@@ -44,36 +44,32 @@ public class KeyPairIdentity : PublicKeyIdentity, SignatureFactoriesHolder {
 		this.pair = Objects.RequireNonNull<KeyPair>(pair, "No key pair");
 	}
 
-	public virtual KeyPair GetKeyIdentity() {
-		return pair;
-	}
+	public virtual KeyPair KeyIdentity => pair;
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return signatureFactories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => signatureFactories;
 
 	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data) {
 		global::SshdSharp.Common.NamedFactory<Signature> factory;
 		if (GenericUtils.IsEmpty(Strings.Chars(algo))) {
-			KeyPair kp = GetKeyIdentity();
+			KeyPair kp = KeyIdentity;
 			algo = KeyUtils.GetKeyType(kp.GetPublic());
 			// SSHD-1104 check if the key type is aliased
-			factory = SignatureFactory.ResolveSignatureFactory(algo, GetSignatureFactories());
+			factory = SignatureFactory.ResolveSignatureFactory(algo, SignatureFactories);
 		}
 		else {
-			factory = NamedResource.FindByName<global::SshdSharp.Common.NamedFactory<Signature>>(algo, Strings.CASE_INSENSITIVE_ORDER, GetSignatureFactories());
+			factory = NamedResource.FindByName<global::SshdSharp.Common.NamedFactory<Signature>>(algo, Strings.CASE_INSENSITIVE_ORDER, SignatureFactories);
 		}
 		Signature verifier = (factory == null) ? null : factory.Create();
 		ValidateUtils.CheckNotNull<Signature>(verifier, "No signer could be located for key type=%s", algo);
 		verifier.InitSigner(session, pair.GetPrivate());
 		verifier.Update(session, data);
 		byte[] signature = verifier.Sign(session);
-		return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.GetName(), signature);
+		return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.Name, signature);
 	}
 
 	public override string ToString() {
-		KeyPair kp = GetKeyIdentity();
+		KeyPair kp = KeyIdentity;
 		PublicKey pubKey = kp.GetPublic();
-		return this.GetType().GetSimpleName() + " type=" + KeyUtils.GetKeyType(pubKey) + ", factories=" + ((SignatureFactoriesHolder)this).GetSignatureFactoriesNameList() + ", fingerprint=" + KeyUtils.GetFingerPrint(pubKey);
+		return this.GetType().GetSimpleName() + " type=" + KeyUtils.GetKeyType(pubKey) + ", factories=" + ((SignatureFactoriesHolder)this).SignatureFactoriesNameList + ", fingerprint=" + KeyUtils.GetFingerPrint(pubKey);
 	}
 }

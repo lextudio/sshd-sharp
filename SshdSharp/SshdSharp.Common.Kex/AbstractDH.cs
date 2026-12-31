@@ -40,9 +40,7 @@ public abstract class AbstractDH {
 
 	public abstract void SetF(byte[] f);
 
-	public virtual bool IsPublicDataAvailable() {
-		return e_array != null;
-	}
+	public virtual bool IsPublicDataAvailable => e_array != null;
 
 	/*
 	 * Lazy-called by {@link #getE()} if the public key data has not been generated yet.
@@ -56,12 +54,14 @@ public abstract class AbstractDH {
 	 * @return           The local public key data
 	 * @throws Exception If failed to calculate it
 	 */
-	public virtual byte[] GetE() {
-		if (e_array == null) {
-			e_array = CalculateE();
-			CheckKeyAgreementNecessity();
+	public virtual byte[] E {
+		get {
+			if (e_array == null) {
+				e_array = CalculateE();
+				CheckKeyAgreementNecessity();
+			}
+			return e_array;
 		}
-		return e_array;
 	}
 
 	public virtual void PutE(Buffer buffer, byte[] e) {
@@ -74,9 +74,7 @@ public abstract class AbstractDH {
 		buffer.PutMPInt(f);
 	}
 
-	public virtual bool IsSharedSecretAvailable() {
-		return k_array != null;
-	}
+	public virtual bool IsSharedSecretAvailable => k_array != null;
 
 	/*
 	 * Lazy-called by {@link #getK()} if the shared secret data has not been calculated yet
@@ -90,12 +88,14 @@ public abstract class AbstractDH {
 	 * @return           The shared secret key
 	 * @throws Exception If failed to calculate it
 	 */
-	public virtual byte[] GetK() {
-		if (k_array == null) {
-			k_array = CalculateK();
-			CheckKeyAgreementNecessity();
+	public virtual byte[] K {
+		get {
+			if (k_array == null) {
+				k_array = CalculateK();
+				CheckKeyAgreementNecessity();
+			}
+			return k_array;
 		}
-		return k_array;
 	}
 
 	/*
@@ -116,14 +116,12 @@ public abstract class AbstractDH {
 		}
 	}
 
-	public abstract Digest GetHash();
+	public abstract Digest Hash { get; }
 
-	public virtual KeyEncapsulationMethod GetKeyEncapsulation() {
-		return null;
-	}
+	public virtual KeyEncapsulationMethod KeyEncapsulation => null;
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[publicDataAvailable=" + Strings.Of(IsPublicDataAvailable()) + ", sharedSecretAvailable=" + Strings.Of(IsSharedSecretAvailable()) + "]";
+		return this.GetType().GetSimpleName() + "[publicDataAvailable=" + Strings.Of(IsPublicDataAvailable) + ", sharedSecretAvailable=" + Strings.Of(IsSharedSecretAvailable) + "]";
 	}
 
 	/*

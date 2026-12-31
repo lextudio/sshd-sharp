@@ -23,7 +23,6 @@ using AbstractUserAuth = SshdSharp.Server.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -40,14 +39,14 @@ public class UserAuthPassword : AbstractUserAuth {
 
 	public override bool? DoAuth(Buffer buffer, bool init) {
 		ValidateUtils.CheckTrue(init, "Instance not initialized");
-		ServerSession session = GetServerSession();
+		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
 		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport(session)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("doAuth({}) session is not secure", session);
 			}
 			return false;
 		}
-		string username = GetUsername();
+		string username = Username;
 		bool newPassword = buffer.GetBoolean();
 		string password = buffer.GetString();
 		if (newPassword) {
@@ -75,9 +74,9 @@ public class UserAuthPassword : AbstractUserAuth {
 	 * @see              #handleServerPasswordChangeRequest(Buffer, ServerSession, String, String,
 	 *                   PasswordChangeRequiredException)
 	 */
-	protected internal virtual bool? CheckPassword(Buffer buffer, ServerSession session, string username, string password) {
+	protected internal virtual bool? CheckPassword(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string password) {
 		bool debugEnabled = log.IsDebugEnabled();
-		PasswordAuthenticator auth = session.GetPasswordAuthenticator();
+		PasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (debugEnabled) {
 				log.Debug("checkPassword({}) no password authenticator", session);
@@ -119,7 +118,7 @@ public class UserAuthPassword : AbstractUserAuth {
 	 *                     i.e., handler has sent some extra query.
 	 * @throws Exception   If failed to handle the request.
 	 */
-	protected internal virtual bool? HandleClientPasswordChangeRequest(Buffer buffer, ServerSession session, string username, string oldPassword, string newPassword) {
+	protected internal virtual bool? HandleClientPasswordChangeRequest(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string oldPassword, string newPassword) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (!global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport(session)) {
 			if (debugEnabled) {
@@ -127,7 +126,7 @@ public class UserAuthPassword : AbstractUserAuth {
 			}
 			return false;
 		}
-		PasswordAuthenticator auth = session.GetPasswordAuthenticator();
+		PasswordAuthenticator auth = session.PasswordAuthenticator;
 		if (auth == null) {
 			if (debugEnabled) {
 				log.Debug("handleClientPasswordChangeRequest({}) no password authenticator", session);
@@ -150,9 +149,9 @@ public class UserAuthPassword : AbstractUserAuth {
 	 * @return           {@code null} by default to indicate incomplete authentication
 	 * @throws Exception If failed to dispatch the message
 	 */
-	protected internal virtual bool? HandleServerPasswordChangeRequest(Buffer buffer, ServerSession session, string username, string password, PasswordChangeRequiredException e) {
-		string prompt = e.GetPrompt();
-		string lang = e.GetLanguage();
+	protected internal virtual bool? HandleServerPasswordChangeRequest(Buffer buffer, global::SshdSharp.Server.Session.ServerSession session, string username, string password, PasswordChangeRequiredException e) {
+		string prompt = e.Prompt;
+		string lang = e.Language;
 		if (log.IsDebugEnabled()) {
 			log.Debug("handlePasswordChangeRequest({}) password change required - prompt={}, lang={}", session, prompt, lang);
 		}

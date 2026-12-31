@@ -34,6 +34,6 @@ public abstract class NamedFactoriesListParseResult<T, F> : FactoriesListParseRe
 	}
 
 	public override string ToString() {
-		return "parsed=" + NamedResource.GetNames<F>(GetParsedFactories()) + ";unknown=" + GenericUtils.Join<string>(GetUnsupportedFactories(), ',');
+		return "parsed=" + NamedResource.GetNames<F>(ParsedFactories) + ";unknown=" + GenericUtils.Join<string>(UnsupportedFactories, ',');
 	}
 }

@@ -34,36 +34,22 @@ using ChannelSubsystem = SshdSharp.Client.Channel.ChannelSubsystem;
 using CipherNone = SshdSharp.Common.Cipher.CipherNone;
 using ClientChannel = SshdSharp.Client.Channel.ClientChannel;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using FactoryManager = SshdSharp.Common.FactoryManager;
-using Forwarder = SshdSharp.Common.Forward.Forwarder;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using HostBasedAuthenticationReporter = SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter;
-using IoSession = SshdSharp.Common.Io.IoSession;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using KexExtensionHandler = SshdSharp.Common.Kex.Extension.KexExtensionHandler;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KexState = SshdSharp.Common.Kex.KexState;
 using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
-using PasswordAuthenticationReporter = SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter;
-using PasswordIdentityProvider = SshdSharp.Client.Auth.Password.PasswordIdentityProvider;
 using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
-using PublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using ServerKeyVerifier = SshdSharp.Client.Keyverifier.ServerKeyVerifier;
 using Service = SshdSharp.Common.Service;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SessionDisconnectHandler = SshdSharp.Common.Session.SessionDisconnectHandler;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
-using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
@@ -84,54 +70,46 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	private PublicKey serverKey;
 
-	private ServerKeyVerifier serverKeyVerifier;
+	private global::SshdSharp.Client.Keyverifier.ServerKeyVerifier serverKeyVerifier;
 
-	private UserInteraction userInteraction;
+	private global::SshdSharp.Client.Auth.Keyboard.UserInteraction userInteraction;
 
-	private PasswordIdentityProvider passwordIdentityProvider;
+	private global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider passwordIdentityProvider;
 
-	private PasswordAuthenticationReporter passwordAuthenticationReporter;
+	private global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter passwordAuthenticationReporter;
 
-	private KeyIdentityProvider keyIdentityProvider;
+	private global::SshdSharp.Common.Keyprovider.KeyIdentityProvider keyIdentityProvider;
 
-	private PublicKeyAuthenticationReporter publicKeyAuthenticationReporter;
+	private global::SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter publicKeyAuthenticationReporter;
 
-	private HostBasedAuthenticationReporter hostBasedAuthenticationReporter;
+	private global::SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter hostBasedAuthenticationReporter;
 
 	private List<UserAuthFactory> userAuthFactories;
 
 	private SocketAddress connectAddress;
 
-	private ClientProxyConnector proxyConnector;
+	private global::SshdSharp.Client.Session.ClientProxyConnector proxyConnector;
 
 	private volatile bool useNoneCipher;
 
-	protected internal AbstractClientSession(ClientFactoryManager factoryManager, IoSession ioSession) : base(false, factoryManager, ioSession) {
+	protected internal AbstractClientSession(ClientFactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(false, factoryManager, ioSession) {
 		sendImmediateClientIdentification = CoreModuleProperties.SEND_IMMEDIATE_IDENTIFICATION.GetRequired(this).Value;
 		sendImmediateKexInit = CoreModuleProperties.SEND_IMMEDIATE_KEXINIT.GetRequired(this).Value;
 		identitiesProvider = AuthenticationIdentitiesProvider.WrapIdentities(identities);
 		connectionContext = (AttributeRepository)ioSession.GetAttribute(typeof(AttributeRepository));
 	}
 
-	public virtual AttributeRepository GetConnectionContext() {
-		return connectionContext;
-	}
+	public virtual AttributeRepository ConnectionContext => connectionContext;
 
-	public override ClientFactoryManager GetFactoryManager() {
-		return (ClientFactoryManager)base.GetFactoryManager();
-	}
+	public override ClientFactoryManager FactoryManager => (ClientFactoryManager)base.FactoryManager;
 
-	public virtual SocketAddress GetConnectAddress() {
-		return ResolvePeerAddress(connectAddress);
-	}
+	public virtual SocketAddress ConnectAddress => ResolvePeerAddress(connectAddress);
 
 	public virtual void SetConnectAddress(SocketAddress connectAddress) {
 		this.connectAddress = connectAddress;
 	}
 
-	public virtual PublicKey GetServerKey() {
-		return serverKey;
-	}
+	public virtual PublicKey ServerKey => serverKey;
 
 	public virtual void SetServerKey(PublicKey serverKey) {
 		if (log.IsDebugEnabled()) {
@@ -140,92 +118,99 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		this.serverKey = serverKey;
 	}
 
-	public virtual ServerKeyVerifier GetServerKeyVerifier() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<ServerKeyVerifier>(typeof(ServerKeyVerifier), serverKeyVerifier, manager.GetServerKeyVerifier());
+	public virtual global::SshdSharp.Client.Keyverifier.ServerKeyVerifier ServerKeyVerifier {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Keyverifier.ServerKeyVerifier>(typeof(global::SshdSharp.Client.Keyverifier.ServerKeyVerifier), serverKeyVerifier, manager.ServerKeyVerifier);
+		}
+		set {
+			this.serverKeyVerifier = value;
+			// OK if null - inherit from parent
+		}
 	}
 
-	public virtual void SetServerKeyVerifier(ServerKeyVerifier serverKeyVerifier) {
-		this.serverKeyVerifier = serverKeyVerifier;
-		// OK if null - inherit from parent
+	public virtual global::SshdSharp.Client.Auth.Keyboard.UserInteraction UserInteraction {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Auth.Keyboard.UserInteraction>(typeof(global::SshdSharp.Client.Auth.Keyboard.UserInteraction), userInteraction, manager.UserInteraction);
+		}
+		set {
+			this.userInteraction = value;
+			// OK if null - inherit from parent
+		}
 	}
 
-	public virtual UserInteraction GetUserInteraction() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<UserInteraction>(typeof(UserInteraction), userInteraction, manager.GetUserInteraction());
+	public virtual global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter PasswordAuthenticationReporter {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter>(typeof(global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter), passwordAuthenticationReporter, manager.PasswordAuthenticationReporter);
+		}
+		set {
+			this.passwordAuthenticationReporter = value;
+		}
 	}
 
-	public virtual void SetUserInteraction(UserInteraction userInteraction) {
-		this.userInteraction = userInteraction;
-		// OK if null - inherit from parent
+	public virtual List<UserAuthFactory> UserAuthFactories {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveFactories<UserAuthFactory, List<UserAuthFactory>>(userAuthFactories, manager.UserAuthFactories);
+		}
+		set {
+			this.userAuthFactories = value;
+			// OK if null/empty - inherit from parent
+		}
 	}
 
-	public virtual PasswordAuthenticationReporter GetPasswordAuthenticationReporter() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<PasswordAuthenticationReporter>(typeof(PasswordAuthenticationReporter), passwordAuthenticationReporter, manager.GetPasswordAuthenticationReporter());
+	public virtual AuthenticationIdentitiesProvider RegisteredIdentities => identitiesProvider;
+
+	public virtual global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider PasswordIdentityProvider {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider>(typeof(global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider), passwordIdentityProvider, manager.PasswordIdentityProvider);
+		}
+		set {
+			passwordIdentityProvider = value;
+		}
 	}
 
-	public virtual void SetPasswordAuthenticationReporter(PasswordAuthenticationReporter reporter) {
-		this.passwordAuthenticationReporter = reporter;
+	public virtual global::SshdSharp.Common.Keyprovider.KeyIdentityProvider KeyIdentityProvider {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Common.Keyprovider.KeyIdentityProvider>(typeof(global::SshdSharp.Common.Keyprovider.KeyIdentityProvider), keyIdentityProvider, manager.KeyIdentityProvider);
+		}
+		set {
+			this.keyIdentityProvider = value;
+		}
 	}
 
-	public virtual List<UserAuthFactory> GetUserAuthFactories() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveFactories<UserAuthFactory, List<UserAuthFactory>>(userAuthFactories, manager.GetUserAuthFactories());
+	public virtual global::SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter PublicKeyAuthenticationReporter {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter>(typeof(global::SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter), publicKeyAuthenticationReporter, manager.PublicKeyAuthenticationReporter);
+		}
+		set {
+			this.publicKeyAuthenticationReporter = value;
+		}
 	}
 
-	public virtual void SetUserAuthFactories(List<UserAuthFactory> userAuthFactories) {
-		this.userAuthFactories = userAuthFactories;
-		// OK if null/empty - inherit from parent
+	public virtual global::SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter HostBasedAuthenticationReporter {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter>(typeof(global::SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter), hostBasedAuthenticationReporter, manager.HostBasedAuthenticationReporter);
+		}
+		set {
+			this.hostBasedAuthenticationReporter = value;
+		}
 	}
 
-	public virtual AuthenticationIdentitiesProvider GetRegisteredIdentities() {
-		return identitiesProvider;
-	}
-
-	public virtual PasswordIdentityProvider GetPasswordIdentityProvider() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<PasswordIdentityProvider>(typeof(PasswordIdentityProvider), passwordIdentityProvider, manager.GetPasswordIdentityProvider());
-	}
-
-	public virtual void SetPasswordIdentityProvider(PasswordIdentityProvider provider) {
-		passwordIdentityProvider = provider;
-	}
-
-	public virtual KeyIdentityProvider GetKeyIdentityProvider() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<KeyIdentityProvider>(typeof(KeyIdentityProvider), keyIdentityProvider, manager.GetKeyIdentityProvider());
-	}
-
-	public virtual void SetKeyIdentityProvider(KeyIdentityProvider keyIdentityProvider) {
-		this.keyIdentityProvider = keyIdentityProvider;
-	}
-
-	public virtual PublicKeyAuthenticationReporter GetPublicKeyAuthenticationReporter() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<PublicKeyAuthenticationReporter>(typeof(PublicKeyAuthenticationReporter), publicKeyAuthenticationReporter, manager.GetPublicKeyAuthenticationReporter());
-	}
-
-	public virtual void SetPublicKeyAuthenticationReporter(PublicKeyAuthenticationReporter reporter) {
-		this.publicKeyAuthenticationReporter = reporter;
-	}
-
-	public virtual HostBasedAuthenticationReporter GetHostBasedAuthenticationReporter() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<HostBasedAuthenticationReporter>(typeof(HostBasedAuthenticationReporter), hostBasedAuthenticationReporter, manager.GetHostBasedAuthenticationReporter());
-	}
-
-	public virtual void SetHostBasedAuthenticationReporter(HostBasedAuthenticationReporter reporter) {
-		this.hostBasedAuthenticationReporter = reporter;
-	}
-
-	public virtual ClientProxyConnector GetClientProxyConnector() {
-		ClientFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<ClientProxyConnector>(typeof(ClientProxyConnector), proxyConnector, manager.GetClientProxyConnector());
-	}
-
-	public virtual void SetClientProxyConnector(ClientProxyConnector proxyConnector) {
-		this.proxyConnector = proxyConnector;
+	public virtual global::SshdSharp.Client.Session.ClientProxyConnector ClientProxyConnector {
+		get {
+			ClientFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Client.Session.ClientProxyConnector>(typeof(global::SshdSharp.Client.Session.ClientProxyConnector), proxyConnector, manager.ClientProxyConnector);
+		}
+		set {
+			this.proxyConnector = value;
+		}
 	}
 
 	public virtual void AddPasswordIdentity(string password) {
@@ -276,9 +261,9 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	protected internal virtual void InitializeKeyExchangePhase() {
-		KexExtensionHandler extHandler = GetKexExtensionHandler();
-		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, KexExtensionHandler.AvailabilityPhase.PREKEX))) {
-			kexState.Set(KexState.INIT);
+		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.PREKEX))) {
+			kexState.Set(global::SshdSharp.Common.Kex.KexState.INIT);
 			SendKexInit();
 		}
 		else {
@@ -289,7 +274,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	protected internal virtual void InitializeProxyConnector() {
-		ClientProxyConnector proxyConnector = GetClientProxyConnector();
+		global::SshdSharp.Client.Session.ClientProxyConnector proxyConnector = ClientProxyConnector;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (proxyConnector == null) {
 			if (debugEnabled) {
@@ -318,7 +303,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	protected internal virtual IoWriteFuture SendClientIdentification() {
-		clientVersion = ResolveIdentificationString(CoreModuleProperties.CLIENT_IDENTIFICATION.GetName());
+		clientVersion = ResolveIdentificationString(CoreModuleProperties.CLIENT_IDENTIFICATION.Name);
 		// Note: we intentionally use an unmodifiable list in order to enforce the fact that client cannot send header lines
 		SignalSendIdentification(clientVersion, Collections.EmptyList<string>());
 		return SendIdentification(clientVersion, Collections.EmptyList<string>());
@@ -345,7 +330,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	public virtual ChannelExec CreateExecChannel(string command, Charset charset, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env) {
 		ChannelExec channel = new ChannelExec(command, charset, ptyConfig, env);
-		ConnectionService service = GetConnectionService();
+		global::SshdSharp.Common.Session.ConnectionService service = ConnectionService;
 		long id = service.RegisterChannel(channel);
 		if (log.IsDebugEnabled()) {
 			log.Debug("createExecChannel({})[{}] created id={} - PTY={}", this, command, id, ptyConfig);
@@ -355,7 +340,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	public virtual ChannelExec CreateExecChannel(byte[] command, PtyChannelConfigurationHolder ptyConfig, Map<string, object> env) {
 		ChannelExec channel = new ChannelExec(command, ptyConfig, env);
-		ConnectionService service = GetConnectionService();
+		global::SshdSharp.Common.Session.ConnectionService service = ConnectionService;
 		long id = service.RegisterChannel(channel);
 		if (log.IsDebugEnabled()) {
 			log.Debug("createExecChannel({})[{}] created id={} - PTY={}", this, Strings.New(command, StandardCharsets.UTF_8), id, ptyConfig);
@@ -365,7 +350,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	public virtual ChannelSubsystem CreateSubsystemChannel(string subsystem) {
 		ChannelSubsystem channel = new ChannelSubsystem(subsystem);
-		ConnectionService service = GetConnectionService();
+		global::SshdSharp.Common.Session.ConnectionService service = ConnectionService;
 		long id = service.RegisterChannel(channel);
 		if (log.IsDebugEnabled()) {
 			log.Debug("createSubsystemChannel({})[{}] created id={}", this, subsystem, id);
@@ -375,7 +360,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	public virtual ChannelDirectTcpip CreateDirectTcpipChannel(SshdSocketAddress local, SshdSocketAddress remote) {
 		ChannelDirectTcpip channel = new ChannelDirectTcpip(local, remote);
-		ConnectionService service = GetConnectionService();
+		global::SshdSharp.Common.Session.ConnectionService service = ConnectionService;
 		long id = service.RegisterChannel(channel);
 		if (log.IsDebugEnabled()) {
 			log.Debug("createDirectTcpipChannel({})[{} => {}] created id={}", this, local, remote, id);
@@ -383,57 +368,55 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		return channel;
 	}
 
-	protected internal virtual ClientUserAuthService GetUserAuthService() {
-		return GetService<ClientUserAuthService>(typeof(ClientUserAuthService));
-	}
+	protected internal virtual ClientUserAuthService UserAuthService => GetService<ClientUserAuthService>(typeof(ClientUserAuthService));
 
-	protected internal override ConnectionService GetConnectionService() {
-		return GetService<ConnectionService>(typeof(ConnectionService));
-	}
+	protected internal override global::SshdSharp.Common.Session.ConnectionService ConnectionService => GetService<global::SshdSharp.Common.Session.ConnectionService>(typeof(global::SshdSharp.Common.Session.ConnectionService));
 
 	public virtual SshdSocketAddress StartLocalPortForwarding(SshdSocketAddress local, SshdSocketAddress remote) {
-		Forwarder forwarder = GetForwarder();
+		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
 		return forwarder.StartLocalPortForwarding(local, remote);
 	}
 
 	public virtual void StopLocalPortForwarding(SshdSocketAddress local) {
-		Forwarder forwarder = GetForwarder();
+		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
 		forwarder.StopLocalPortForwarding(local);
 	}
 
 	public virtual SshdSocketAddress StartRemotePortForwarding(SshdSocketAddress remote, SshdSocketAddress local) {
-		Forwarder forwarder = GetForwarder();
+		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
 		return forwarder.StartRemotePortForwarding(remote, local);
 	}
 
 	public virtual void StopRemotePortForwarding(SshdSocketAddress remote) {
-		Forwarder forwarder = GetForwarder();
+		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
 		forwarder.StopRemotePortForwarding(remote);
 	}
 
 	public virtual SshdSocketAddress StartDynamicPortForwarding(SshdSocketAddress local) {
-		Forwarder forwarder = GetForwarder();
+		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
 		return forwarder.StartDynamicPortForwarding(local);
 	}
 
 	public virtual void StopDynamicPortForwarding(SshdSocketAddress local) {
-		Forwarder forwarder = GetForwarder();
+		global::SshdSharp.Common.Forward.Forwarder forwarder = Forwarder;
 		forwarder.StopDynamicPortForwarding(local);
 	}
 
-	protected internal override Forwarder GetForwarder() {
-		ConnectionService service = Objects.RequireNonNull<ConnectionService>(GetConnectionService(), "No connection service");
-		return Objects.RequireNonNull<Forwarder>(service.GetForwarder(), "No forwarder");
+	protected internal override global::SshdSharp.Common.Forward.Forwarder Forwarder {
+		get {
+			global::SshdSharp.Common.Session.ConnectionService service = Objects.RequireNonNull<global::SshdSharp.Common.Session.ConnectionService>(ConnectionService, "No connection service");
+			return Objects.RequireNonNull<global::SshdSharp.Common.Forward.Forwarder>(service.Forwarder, "No forwarder");
+		}
 	}
 
-	protected internal override string ResolveAvailableSignaturesProposal(FactoryManager manager) {
+	protected internal override string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager manager) {
 		// the client does not have to provide keys for the available signatures
-		ValidateUtils.CheckTrue((object)manager == (object)GetFactoryManager(), "Mismatched factory manager instances");
-		return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(GetSignatureFactories());
+		ValidateUtils.CheckTrue((object)manager == (object)FactoryManager, "Mismatched factory manager instances");
+		return NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);
 	}
 
 	public override void StartService(string name, Buffer buffer) {
-		SessionDisconnectHandler handler = GetSessionDisconnectHandler();
+		global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
 		if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST, name, buffer)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("startService({}) ignore unknown service={} by handler", this, name);
@@ -448,7 +431,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 			throw new System.InvalidOperationException("Interactive channels are not supported with none cipher");
 		}
 		ChannelShell channel = new ChannelShell(ptyConfig, env);
-		ConnectionService service = GetConnectionService();
+		global::SshdSharp.Common.Session.ConnectionService service = ConnectionService;
 		long id = service.RegisterChannel(channel);
 		if (log.IsDebugEnabled()) {
 			log.Debug("createShellChannel({}) created id={} - PTY={}", this, id, ptyConfig);
@@ -488,7 +471,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		if (GenericUtils.IsEmpty(lines)) {
 			return;
 		}
-		UserInteraction ui = GetUserInteraction();
+		global::SshdSharp.Client.Auth.Keyboard.UserInteraction ui = UserInteraction;
 		try {
 			if ((ui != null) && ui.IsInteractionAllowed(this)) {
 				ui.ServerVersionInfo(this, lines);
@@ -506,7 +489,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	protected internal override void SetKexSeed(params byte[] seed) {
-		SetClientKexData(seed);
+		ClientKexData = seed;
 	}
 
 	protected internal override byte[] ReceiveKexInit(Buffer buffer) {
@@ -515,11 +498,11 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		 * Check if the session has delayed its KEX-INIT until the server's one was received in order to support KEX
 		 * extension negotiation (RFC 8308).
 		 */
-		if (kexState.CompareAndSet(KexState.UNKNOWN, KexState.RUN)) {
+		if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.UNKNOWN, global::SshdSharp.Common.Kex.KexState.RUN)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("receiveKexInit({}) sending client proposal", this);
 			}
-			kexState.Set(KexState.INIT);
+			kexState.Set(global::SshdSharp.Common.Kex.KexState.INIT);
 			SendKexInit();
 		}
 		return seed;
@@ -527,14 +510,14 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	protected internal override void ReceiveKexInit(Map<KexProposalOption, string> proposal, byte[] seed) {
 		MergeProposals(serverProposal, proposal);
-		SetServerKexData(seed);
+		ServerKexData = seed;
 	}
 
 	protected internal override void CheckKeys() {
-		ServerKeyVerifier serverKeyVerifier = Objects.RequireNonNull<ServerKeyVerifier>(GetServerKeyVerifier(), "No server key verifier");
-		IoSession networkSession = GetIoSession();
-		SocketAddress remoteAddress = networkSession.GetRemoteAddress();
-		PublicKey serverKey = Objects.RequireNonNull<PublicKey>(GetServerKey(), "No server key to verify");
+		global::SshdSharp.Client.Keyverifier.ServerKeyVerifier serverKeyVerifier = Objects.RequireNonNull<global::SshdSharp.Client.Keyverifier.ServerKeyVerifier>(ServerKeyVerifier, "No server key verifier");
+		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
+		SocketAddress remoteAddress = networkSession.RemoteAddress;
+		PublicKey serverKey = Objects.RequireNonNull<PublicKey>(ServerKey, "No server key to verify");
 		SshdSocketAddress targetServerAddress = GetAttribute<SshdSocketAddress>(ClientSessionCreator.TARGET_SERVER);
 		if (targetServerAddress != null) {
 			remoteAddress = targetServerAddress.ToInetSocketAddress();
@@ -549,12 +532,12 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	public virtual KeyExchangeFuture SwitchToNoneCipher() {
-		Service service = currentService.GetService();
-		if (!(service is AbstractConnectionService) || !GenericUtils.IsEmpty(((AbstractConnectionService)service).GetChannels())) {
+		Service service = currentService.Service;
+		if (!(service is AbstractConnectionService) || !GenericUtils.IsEmpty(((AbstractConnectionService)service).Channels)) {
 			throw new System.InvalidOperationException("The switch to the none cipher must be done immediately after authentication");
 		}
-		Map<KexProposalOption, string> serverProposal = GetServerKexProposals();
-		Map<KexProposalOption, string> clientProposal = GetClientKexProposals();
+		Map<KexProposalOption, string> serverProposal = ServerKexProposals;
+		Map<KexProposalOption, string> clientProposal = ClientKexProposals;
 		// Figure out whether both do support the none cipher in both directions
 		bool c2sEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(serverProposal.Get(KexProposalOption.C2SENC));
 		bool s2cEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(serverProposal.Get(KexProposalOption.S2CENC));
@@ -570,20 +553,22 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		return ReExchangeKeys();
 	}
 
-	protected internal override Map<KexProposalOption, string> GetKexProposal() {
-		Map<KexProposalOption, string> result = base.GetKexProposal();
-		if (useNoneCipher) {
-			result.Put(KexProposalOption.C2SENC, BuiltinCiphers.none.GetName());
-			result.Put(KexProposalOption.S2CENC, BuiltinCiphers.none.GetName());
+	protected internal override Map<KexProposalOption, string> KexProposal {
+		get {
+			Map<KexProposalOption, string> result = base.KexProposal;
+			if (useNoneCipher) {
+				result.Put(KexProposalOption.C2SENC, BuiltinCiphers.none.Name);
+				result.Put(KexProposalOption.S2CENC, BuiltinCiphers.none.Name);
+			}
+			return result;
 		}
-		return result;
 	}
 
 	public abstract AuthFuture Auth();
 
-	public abstract Map<object, object> GetMetadataMap();
+	public abstract Map<object, object> MetadataMap { get; }
 
-	public abstract Set<ClientSession.ClientSessionEvent> GetSessionState();
+	public abstract Set<ClientSession.ClientSessionEvent> SessionState { get; }
 
 	public abstract Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> a0, long a1);
 }

@@ -23,34 +23,22 @@ using AbstractSession = SshdSharp.Common.Session.Helpers.AbstractSession;
 using AbstractUserAuthServiceFactory = SshdSharp.Common.Auth.AbstractUserAuthServiceFactory;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using HostBasedAuthenticator = SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator;
-using HostKeyCertificateProvider = SshdSharp.Common.Keyprovider.HostKeyCertificateProvider;
 using IoService = SshdSharp.Common.Io.IoService;
-using IoSession = SshdSharp.Common.Io.IoSession;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using KexExtensionHandler = SshdSharp.Common.Kex.Extension.KexExtensionHandler;
 using KexFactoryManager = SshdSharp.Common.Kex.KexFactoryManager;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KexState = SshdSharp.Common.Kex.KexState;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
-using KeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using PasswordAuthenticator = SshdSharp.Server.Auth.Password.PasswordAuthenticator;
-using PublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 using ServerAuthenticationManager = SshdSharp.Server.ServerAuthenticationManager;
 using ServerFactoryManager = SshdSharp.Server.ServerFactoryManager;
 using Service = SshdSharp.Common.Service;
 using ServiceFactory = SshdSharp.Common.ServiceFactory;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
-using SessionDisconnectHandler = SshdSharp.Common.Session.SessionDisconnectHandler;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SignatureFactory = SshdSharp.Common.Signature.SignatureFactory;
 using SshConstants = SshdSharp.Common.SshConstants;
@@ -65,112 +53,116 @@ using WelcomeBannerPhase = SshdSharp.Server.Auth.WelcomeBannerPhase;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractServerSession : AbstractSession, ServerSession {
-	private ServerProxyAcceptor proxyAcceptor;
+	private global::SshdSharp.Server.Session.ServerProxyAcceptor proxyAcceptor;
 
 	private SocketAddress clientAddress;
 
-	private PasswordAuthenticator passwordAuthenticator;
+	private global::SshdSharp.Server.Auth.Password.PasswordAuthenticator passwordAuthenticator;
 
-	private PublickeyAuthenticator publickeyAuthenticator;
+	private global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator publickeyAuthenticator;
 
-	private KeyboardInteractiveAuthenticator interactiveAuthenticator;
+	private global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator interactiveAuthenticator;
 
-	private HostBasedAuthenticator hostBasedAuthenticator;
+	private global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator hostBasedAuthenticator;
 
 	private List<UserAuthFactory> userAuthFactories;
 
-	private KeyPairProvider keyPairProvider;
+	private global::SshdSharp.Common.Keyprovider.KeyPairProvider keyPairProvider;
 
-	private HostKeyCertificateProvider hostKeyCertificateProvider;
+	private global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider hostKeyCertificateProvider;
 
-	protected internal AbstractServerSession(ServerFactoryManager factoryManager, IoSession ioSession) : base(true, factoryManager, ioSession) {
+	protected internal AbstractServerSession(ServerFactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(true, factoryManager, ioSession) {
 	}
 
-	public override ServerFactoryManager GetFactoryManager() {
-		return (ServerFactoryManager)base.GetFactoryManager();
+	public override ServerFactoryManager FactoryManager => (ServerFactoryManager)base.FactoryManager;
+
+	public virtual global::SshdSharp.Server.Session.ServerProxyAcceptor ServerProxyAcceptor {
+		get {
+			return ResolveEffectiveProvider<global::SshdSharp.Server.Session.ServerProxyAcceptor>(typeof(global::SshdSharp.Server.Session.ServerProxyAcceptor), proxyAcceptor, FactoryManager.ServerProxyAcceptor);
+		}
+		set {
+			this.proxyAcceptor = value;
+		}
 	}
 
-	public virtual ServerProxyAcceptor GetServerProxyAcceptor() {
-		return ResolveEffectiveProvider<ServerProxyAcceptor>(typeof(ServerProxyAcceptor), proxyAcceptor, GetFactoryManager().GetServerProxyAcceptor());
-	}
-
-	public virtual void SetServerProxyAcceptor(ServerProxyAcceptor proxyAcceptor) {
-		this.proxyAcceptor = proxyAcceptor;
-	}
-
-	public virtual SocketAddress GetClientAddress() {
-		return ResolvePeerAddress(clientAddress);
-	}
+	public virtual SocketAddress ClientAddress => ResolvePeerAddress(clientAddress);
 
 	public virtual void SetClientAddress(SocketAddress clientAddress) {
 		this.clientAddress = clientAddress;
 	}
 
-	public virtual PasswordAuthenticator GetPasswordAuthenticator() {
-		ServerFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<PasswordAuthenticator>(typeof(PasswordAuthenticator), passwordAuthenticator, manager.GetPasswordAuthenticator());
+	public virtual global::SshdSharp.Server.Auth.Password.PasswordAuthenticator PasswordAuthenticator {
+		get {
+			ServerFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Server.Auth.Password.PasswordAuthenticator>(typeof(global::SshdSharp.Server.Auth.Password.PasswordAuthenticator), passwordAuthenticator, manager.PasswordAuthenticator);
+		}
+		set {
+			this.passwordAuthenticator = value;
+			// OK if null - inherit from parent
+		}
 	}
 
-	public virtual void SetPasswordAuthenticator(PasswordAuthenticator passwordAuthenticator) {
-		this.passwordAuthenticator = passwordAuthenticator;
-		// OK if null - inherit from parent
+	public virtual global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator PublickeyAuthenticator {
+		get {
+			ServerFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator>(typeof(global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator), publickeyAuthenticator, manager.PublickeyAuthenticator);
+		}
+		set {
+			this.publickeyAuthenticator = value;
+			// OK if null - inherit from parent
+		}
 	}
 
-	public virtual PublickeyAuthenticator GetPublickeyAuthenticator() {
-		ServerFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<PublickeyAuthenticator>(typeof(PublickeyAuthenticator), publickeyAuthenticator, manager.GetPublickeyAuthenticator());
+	public virtual global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator {
+		get {
+			ServerFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator>(typeof(global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator), interactiveAuthenticator, manager.KeyboardInteractiveAuthenticator);
+		}
+		set {
+			this.interactiveAuthenticator = value;
+			// OK if null - inherit from parent
+		}
 	}
 
-	public virtual void SetPublickeyAuthenticator(PublickeyAuthenticator publickeyAuthenticator) {
-		this.publickeyAuthenticator = publickeyAuthenticator;
-		// OK if null - inherit from parent
+	public virtual global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator HostBasedAuthenticator {
+		get {
+			ServerFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator>(typeof(global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator), hostBasedAuthenticator, manager.HostBasedAuthenticator);
+		}
+		set {
+			this.hostBasedAuthenticator = value;
+		}
 	}
 
-	public virtual KeyboardInteractiveAuthenticator GetKeyboardInteractiveAuthenticator() {
-		ServerFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<KeyboardInteractiveAuthenticator>(typeof(KeyboardInteractiveAuthenticator), interactiveAuthenticator, manager.GetKeyboardInteractiveAuthenticator());
+	public virtual List<UserAuthFactory> UserAuthFactories {
+		get {
+			ServerFactoryManager manager = FactoryManager;
+			return ResolveEffectiveFactories<UserAuthFactory, List<UserAuthFactory>>(userAuthFactories, manager.UserAuthFactories);
+		}
+		set {
+			this.userAuthFactories = value;
+			// OK if null/empty - inherit from parent
+		}
 	}
 
-	public virtual void SetKeyboardInteractiveAuthenticator(KeyboardInteractiveAuthenticator interactiveAuthenticator) {
-		this.interactiveAuthenticator = interactiveAuthenticator;
-		// OK if null - inherit from parent
+	public virtual global::SshdSharp.Common.Keyprovider.KeyPairProvider KeyPairProvider {
+		get {
+			KexFactoryManager parent = Delegate;
+			return ResolveEffectiveProvider<global::SshdSharp.Common.Keyprovider.KeyPairProvider>(typeof(global::SshdSharp.Common.Keyprovider.KeyPairProvider), keyPairProvider, (parent == null) ? null : ((ServerAuthenticationManager)parent).KeyPairProvider);
+		}
+		set {
+			this.keyPairProvider = value;
+		}
 	}
 
-	public virtual HostBasedAuthenticator GetHostBasedAuthenticator() {
-		ServerFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<HostBasedAuthenticator>(typeof(HostBasedAuthenticator), hostBasedAuthenticator, manager.GetHostBasedAuthenticator());
-	}
-
-	public virtual void SetHostBasedAuthenticator(HostBasedAuthenticator hostBasedAuthenticator) {
-		this.hostBasedAuthenticator = hostBasedAuthenticator;
-	}
-
-	public virtual List<UserAuthFactory> GetUserAuthFactories() {
-		ServerFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveFactories<UserAuthFactory, List<UserAuthFactory>>(userAuthFactories, manager.GetUserAuthFactories());
-	}
-
-	public virtual void SetUserAuthFactories(List<UserAuthFactory> userAuthFactories) {
-		this.userAuthFactories = userAuthFactories;
-		// OK if null/empty - inherit from parent
-	}
-
-	public virtual KeyPairProvider GetKeyPairProvider() {
-		KexFactoryManager parent = GetDelegate();
-		return ResolveEffectiveProvider<KeyPairProvider>(typeof(KeyPairProvider), keyPairProvider, (parent == null) ? null : ((ServerAuthenticationManager)parent).GetKeyPairProvider());
-	}
-
-	public virtual HostKeyCertificateProvider GetHostKeyCertificateProvider() {
-		ServerFactoryManager manager = GetFactoryManager();
-		return ResolveEffectiveProvider<HostKeyCertificateProvider>(typeof(HostKeyCertificateProvider), hostKeyCertificateProvider, manager.GetHostKeyCertificateProvider());
-	}
-
-	public virtual void SetHostKeyCertificateProvider(HostKeyCertificateProvider hostKeyCertificateProvider) {
-		this.hostKeyCertificateProvider = hostKeyCertificateProvider;
-	}
-
-	public virtual void SetKeyPairProvider(KeyPairProvider keyPairProvider) {
-		this.keyPairProvider = keyPairProvider;
+	public virtual global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider HostKeyCertificateProvider {
+		get {
+			ServerFactoryManager manager = FactoryManager;
+			return ResolveEffectiveProvider<global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider>(typeof(global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider), hostKeyCertificateProvider, manager.HostKeyCertificateProvider);
+		}
+		set {
+			this.hostKeyCertificateProvider = value;
+		}
 	}
 
 	/*
@@ -184,7 +176,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	 * @see                <A HREF="https://tools.ietf.org/html/rfc4253#section-4.2">RFC 4253 - section 4.2</A>
 	 */
 	protected internal virtual IoWriteFuture SendServerIdentification(List<string> headerLines) {
-		serverVersion = ResolveIdentificationString(CoreModuleProperties.SERVER_IDENTIFICATION.GetName());
+		serverVersion = ResolveIdentificationString(CoreModuleProperties.SERVER_IDENTIFICATION.Name);
 		SignalSendIdentification(serverVersion, headerLines);
 		return SendIdentification(serverVersion, headerLines);
 	}
@@ -199,10 +191,10 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			return false;
 		}
 		if (AbstractUserAuthServiceFactory.DEFAULT_NAME.Equals(serviceName)) {
-			Service service = currentService.GetService();
+			Service service = currentService.Service;
 			if (service is ServerUserAuthService) {
 				ServerUserAuthService authService = (ServerUserAuthService)service;
-				if (WelcomeBannerPhase.IMMEDIATE.Equals(authService.GetWelcomePhase())) {
+				if (WelcomeBannerPhase.IMMEDIATE.Equals(authService.WelcomePhase)) {
 					authService.SendWelcomeBanner(this);
 				}
 			}
@@ -214,12 +206,12 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No service name specified");
 		Service service = null;
 		string factoryName = null;
-		if (name != null && !name.Equals(currentService.GetName())) {
-			FactoryManager factoryManager = GetFactoryManager();
-			ServiceFactory factory = NamedResource.FindByName<ServiceFactory>(name, new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToOrdinal(a1_)), factoryManager.GetServiceFactories());
+		if (name != null && !name.Equals(currentService.Name)) {
+			global::SshdSharp.Common.FactoryManager factoryManager = FactoryManager;
+			ServiceFactory factory = NamedResource.FindByName<ServiceFactory>(name, new ComparatorLambda<string>((a0_, a1_) => a0_.CompareToOrdinal(a1_)), factoryManager.ServiceFactories);
 			if (factory != null) {
 				service = factory.Create(this);
-				factoryName = factory.GetName();
+				factoryName = factory.Name;
 			}
 		}
 		/*
@@ -230,7 +222,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		 */
 		if (service == null) {
 			try {
-				SessionDisconnectHandler handler = GetSessionDisconnectHandler();
+				global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
 				if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST, name, buffer)) {
 					if (log.IsDebugEnabled()) {
 						log.Debug("startService({}) ignore unknown service={} by handler", this, name);
@@ -250,8 +242,8 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	}
 
 	public virtual IoWriteFuture SignalAuthenticationSuccess(string username, string authService, Buffer buffer) {
-		KexState curState = kexState.Get();
-		if (!KexState.DONE.Equals(curState)) {
+		global::SshdSharp.Common.Kex.KexState curState = kexState.Get();
+		if (!global::SshdSharp.Common.Kex.KexState.DONE.Equals(curState)) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Authentication success signalled though KEX state=" + curState);
 		}
 		/*
@@ -263,13 +255,13 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		 *
 		 * + Immediately preceding the server's SSH_MSG_USERAUTH_SUCCESS
 		 */
-		KexExtensionHandler extHandler = GetKexExtensionHandler();
-		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, KexExtensionHandler.AvailabilityPhase.AUTHOK)) {
-			extHandler.SendKexExtensions(this, KexExtensionHandler.KexPhase.AUTHOK);
+		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
+		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.AUTHOK)) {
+			extHandler.SendKexExtensions(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.KexPhase.AUTHOK);
 		}
 		Buffer response = CreateBuffer(SshConstants.SSH_MSG_USERAUTH_SUCCESS, Byte.SIZE);
 		IoWriteFuture future;
-		IoSession networkSession = GetIoSession();
+		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
 		encodeLock.Lock();
 		try {
 			Buffer packet = ResolveOutputPacket(response);
@@ -284,14 +276,14 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			encodeLock.Unlock();
 		}
 		ResetIdleTimeout();
-		log.Info("Session {}@{} authenticated", username, networkSession.GetRemoteAddress());
+		log.Info("Session {}@{} authenticated", username, networkSession.RemoteAddress);
 		return future;
 	}
 
 	protected internal override void HandleServiceAccept(string serviceName, Buffer buffer) {
 		base.HandleServiceAccept(serviceName, buffer);
 		try {
-			SessionDisconnectHandler handler = GetSessionDisconnectHandler();
+			global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
 			if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SSH_MSG_SERVICE_ACCEPT, serviceName, buffer)) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleServiceAccept({}) ignore unknown service={} by handler", this, serviceName);
@@ -315,27 +307,29 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	}
 
 	protected internal override void SetKexSeed(params byte[] seed) {
-		SetServerKexData(seed);
+		ServerKexData = seed;
 	}
 
-	public virtual string GetCurrentServiceName() {
-		if (currentService == null) {
-			return null;
+	public virtual string CurrentServiceName {
+		get {
+			if (currentService == null) {
+				return null;
+			}
+			return currentService.Name;
 		}
-		return currentService.GetName();
 	}
 
-	protected internal override string ResolveAvailableSignaturesProposal(FactoryManager proposedManager) {
+	protected internal override string ResolveAvailableSignaturesProposal(global::SshdSharp.Common.FactoryManager proposedManager) {
 		/*
 		 * Make sure we can provide key(s) for the available signatures
 		 */
-		ValidateUtils.CheckTrue((object)proposedManager == (object)GetFactoryManager(), "Mismatched signatures proposed factory manager");
-		KeyPairProvider kpp = GetKeyPairProvider();
+		ValidateUtils.CheckTrue((object)proposedManager == (object)FactoryManager, "Mismatched signatures proposed factory manager");
+		global::SshdSharp.Common.Keyprovider.KeyPairProvider kpp = KeyPairProvider;
 		Collection<string> provided = null;
 		try {
 			if (kpp != null) {
 				provided = GenericUtils.Stream<string>(kpp.GetKeyTypes(this)).Collect<Set<string>, object>(Collectors.ToSet<string>());
-				HostKeyCertificateProvider hostKeyCertificateProvider = GetHostKeyCertificateProvider();
+				global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider hostKeyCertificateProvider = HostKeyCertificateProvider;
 				if (hostKeyCertificateProvider != null) {
 					Iterable<OpenSshCertificate> certificates = hostKeyCertificateProvider.LoadCertificates(this);
 					foreach (OpenSshCertificate certificate in certificates) {
@@ -344,9 +338,9 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 						// a third-party implementation.
 						if (OpenSshCertificate.Type.HOST.Equals(certificate.GetType())) {
 							// Add the certificate alg only if the corresponding keyPair type is available
-							string rawKeyType = certificate.GetRawKeyType();
+							string rawKeyType = certificate.RawKeyType;
 							if (provided.Contains(rawKeyType)) {
-								provided.Add(certificate.GetKeyType());
+								provided.Add(certificate.KeyType);
 							}
 							else {
 								log.Info("resolveAvailableSignaturesProposal({}) No private key of type={} available in provided certificate", this, rawKeyType);
@@ -363,7 +357,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			Warn("resolveAvailableSignaturesProposal({}) failed ({}) to get key types: {}", this, e.GetType().GetSimpleName(), e.Message, e);
 			throw new RuntimeSshException(e);
 		}
-		Collection<string> available = NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(GetSignatureFactories());
+		Collection<string> available = NamedResource.GetNameList<global::SshdSharp.Common.NamedFactory<Signature>>(SignatureFactories);
 		if ((provided == null) || GenericUtils.IsEmpty(available)) {
 			return ResolveEmptySignaturesProposal(available, provided);
 		}
@@ -392,7 +386,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	}
 
 	protected internal override bool ReadIdentification(Buffer buffer) {
-		ServerProxyAcceptor acceptor = GetServerProxyAcceptor();
+		global::SshdSharp.Server.Session.ServerProxyAcceptor acceptor = ServerProxyAcceptor;
 		int rpos = buffer.Rpos();
 		bool debugEnabled = log.IsDebugEnabled();
 		if (acceptor != null) {
@@ -439,56 +433,58 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			err = new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_VERSION_NOT_SUPPORTED, "Unsupported protocol version: " + clientVersion);
 		}
 		if (err != null) {
-			IoSession networkSession = GetIoSession();
+			global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
 			networkSession.WriteBuffer(new ByteArrayBuffer((err.Message + "\n").GetBytes(StandardCharsets.UTF_8))).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => Close(true)));
 			throw err;
 		}
 		SignalPeerIdentificationReceived(clientVersion, ident);
-		kexState.Set(KexState.INIT);
+		kexState.Set(global::SshdSharp.Common.Kex.KexState.INIT);
 		SendKexInit();
 		return true;
 	}
 
 	protected internal override void ReceiveKexInit(Map<KexProposalOption, string> proposal, byte[] seed) {
 		MergeProposals(clientProposal, proposal);
-		SetClientKexData(seed);
+		ClientKexData = seed;
 	}
 
-	public virtual KeyPair GetHostKey() {
-		string proposedKey = GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
-		string keyType = KeyUtils.GetCanonicalKeyType(proposedKey);
-		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
-			return null;
-			// OK if not negotiated yet
-		}
-		KeyPairProvider provider = Objects.RequireNonNull<KeyPairProvider>(GetKeyPairProvider(), "No host keys provider");
-		try {
-			HostKeyCertificateProvider hostKeyCertificateProvider = GetHostKeyCertificateProvider();
-			if (hostKeyCertificateProvider != null) {
-				OpenSshCertificate publicKey = hostKeyCertificateProvider.LoadCertificate(this, keyType);
-				if (publicKey != null) {
-					string rawKeyType = publicKey.GetRawKeyType();
-					if (log.IsDebugEnabled()) {
-						log.Debug("getHostKey({}) using certified key {}/{} with ID={}", this, keyType, rawKeyType, publicKey.GetId());
-					}
-					KeyPair keyPair = provider.LoadKey(this, rawKeyType);
-					ValidateUtils.CheckNotNull<KeyPair>(keyPair, "No certified private key of type=%s available", rawKeyType);
-					return new KeyPair(publicKey, keyPair.GetPrivate());
-				}
+	public virtual KeyPair HostKey {
+		get {
+			string proposedKey = GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
+			string keyType = KeyUtils.GetCanonicalKeyType(proposedKey);
+			if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
+				return null;
+				// OK if not negotiated yet
 			}
-			return provider.LoadKey(this, keyType);
-		}
-		catch (System.IO.IOException e) {
-			Warn("getHostKey({}) failed ({}) to load key of type={}[{}]: {}", this, e.GetType().GetSimpleName(), proposedKey, keyType, e.Message, e);
-			throw new RuntimeSshException(e);
-		}
-		catch (GeneralSecurityException e) {
-			Warn("getHostKey({}) failed ({}) to load key of type={}[{}]: {}", this, e.GetType().GetSimpleName(), proposedKey, keyType, e.Message, e);
-			throw new RuntimeSshException(e);
-		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
-			Warn("getHostKey({}) failed ({}) to load key of type={}[{}]: {}", this, e.GetType().GetSimpleName(), proposedKey, keyType, e.Message, e);
-			throw new RuntimeSshException(e);
+			global::SshdSharp.Common.Keyprovider.KeyPairProvider provider = Objects.RequireNonNull<global::SshdSharp.Common.Keyprovider.KeyPairProvider>(KeyPairProvider, "No host keys provider");
+			try {
+				global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider hostKeyCertificateProvider = HostKeyCertificateProvider;
+				if (hostKeyCertificateProvider != null) {
+					OpenSshCertificate publicKey = hostKeyCertificateProvider.LoadCertificate(this, keyType);
+					if (publicKey != null) {
+						string rawKeyType = publicKey.RawKeyType;
+						if (log.IsDebugEnabled()) {
+							log.Debug("getHostKey({}) using certified key {}/{} with ID={}", this, keyType, rawKeyType, publicKey.Id);
+						}
+						KeyPair keyPair = provider.LoadKey(this, rawKeyType);
+						ValidateUtils.CheckNotNull<KeyPair>(keyPair, "No certified private key of type=%s available", rawKeyType);
+						return new KeyPair(publicKey, keyPair.GetPrivate());
+					}
+				}
+				return provider.LoadKey(this, keyType);
+			}
+			catch (System.IO.IOException e) {
+				Warn("getHostKey({}) failed ({}) to load key of type={}[{}]: {}", this, e.GetType().GetSimpleName(), proposedKey, keyType, e.Message, e);
+				throw new RuntimeSshException(e);
+			}
+			catch (GeneralSecurityException e) {
+				Warn("getHostKey({}) failed ({}) to load key of type={}[{}]: {}", this, e.GetType().GetSimpleName(), proposedKey, keyType, e.Message, e);
+				throw new RuntimeSshException(e);
+			}
+			catch (System.Exception e) when (Sharpen.Throwables.IsError(e)) {
+				Warn("getHostKey({}) failed ({}) to load key of type={}[{}]: {}", this, e.GetType().GetSimpleName(), proposedKey, keyType, e.Message, e);
+				throw new RuntimeSshException(e);
+			}
 		}
 	}
 
@@ -496,19 +492,19 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		if (GenericUtils.IsEmpty(Strings.Chars(userName))) {
 			return 0;
 		}
-		IoSession networkSession = GetIoSession();
-		IoService service = networkSession.GetService();
-		Map<long?, IoSession> sessionsMap = service.GetManagedSessions();
+		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
+		IoService service = networkSession.Service;
+		Map<long?, global::SshdSharp.Common.Io.IoSession> sessionsMap = service.ManagedSessions;
 		if (MapEntryUtils.IsEmpty(sessionsMap)) {
 			return 0;
 		}
 		int totalCount = 0;
-		foreach (IoSession @is in sessionsMap.Values()) {
+		foreach (global::SshdSharp.Common.Io.IoSession @is in sessionsMap.Values()) {
 			ServerSession session = (ServerSession)AbstractSession.GetSession(@is, true);
 			if (session == null) {
 				continue;
 			}
-			string sessionUser = session.GetUsername();
+			string sessionUser = session.Username;
 			if ((!GenericUtils.IsEmpty(Strings.Chars(sessionUser))) && Objects.Equals(sessionUser, userName)) {
 				totalCount++;
 			}
@@ -519,12 +515,12 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	/*
 	 * @return The underlying {@link IoSession} id.
 	 */
-	public virtual long GetId() {
-		IoSession networkSession = GetIoSession();
-		return networkSession.GetId();
+	public virtual long Id {
+		get {
+			global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
+			return networkSession.Id;
+		}
 	}
 
-	protected internal override ConnectionService GetConnectionService() {
-		return (this.currentService is ConnectionService) ? (ConnectionService)this.currentService : null;
-	}
+	protected internal override global::SshdSharp.Common.Session.ConnectionService ConnectionService => (this.currentService is global::SshdSharp.Common.Session.ConnectionService) ? (global::SshdSharp.Common.Session.ConnectionService)this.currentService : null;
 }

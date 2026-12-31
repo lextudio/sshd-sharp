@@ -36,20 +36,14 @@ public abstract class AbstractIoResource<T> : IoResource<T> {
 		this.resourceValue = Objects.RequireNonNull<T>(resourceValue, "No resource value provided");
 	}
 
-	public virtual System.Type GetResourceType() {
-		return resourceType;
-	}
+	public virtual System.Type ResourceType => resourceType;
 
-	public virtual T GetResourceValue() {
-		return resourceValue;
-	}
+	public virtual T ResourceValue => resourceValue;
 
-	public virtual string GetName() {
-		return Objects.ToString(GetResourceValue(), null);
-	}
+	public virtual string Name => Objects.ToString(ResourceValue, null);
 
 	public override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	public abstract InputStream OpenInputStream();

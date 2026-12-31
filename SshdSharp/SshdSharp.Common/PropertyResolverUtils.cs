@@ -201,7 +201,7 @@ public sealed class PropertyResolverUtils {
 	}
 
 	public static object UpdateProperty(PropertyResolver resolver, string name, long value) {
-		return UpdateProperty(resolver.GetProperties(), name, value);
+		return UpdateProperty(resolver.Properties, name, value);
 	}
 
 	public static object UpdateProperty(Map<string, object> props, string name, long value) {
@@ -254,7 +254,7 @@ public sealed class PropertyResolverUtils {
 	}
 
 	public static object UpdateProperty(PropertyResolver resolver, string name, int value) {
-		return UpdateProperty(resolver.GetProperties(), name, value);
+		return UpdateProperty(resolver.Properties, name, value);
 	}
 
 	public static object UpdateProperty(Map<string, object> props, string name, int value) {
@@ -364,7 +364,7 @@ public sealed class PropertyResolverUtils {
 	}
 
 	public static object UpdateProperty(PropertyResolver resolver, string name, bool value) {
-		return UpdateProperty(resolver.GetProperties(), name, value);
+		return UpdateProperty(resolver.Properties, name, value);
 	}
 
 	public static object UpdateProperty(Map<string, object> props, string name, bool value) {
@@ -458,7 +458,7 @@ public sealed class PropertyResolverUtils {
 	 * @return          The previous value - {@code null} if none
 	 */
 	public static object UpdateProperty(PropertyResolver resolver, string name, object value) {
-		return UpdateProperty(resolver.GetProperties(), name, value);
+		return UpdateProperty(resolver.Properties, name, value);
 	}
 
 	public static object UpdateProperty(Map<string, object> props, string name, object value) {
@@ -482,8 +482,8 @@ public sealed class PropertyResolverUtils {
 	 */
 	public static object ResolvePropertyValue(PropertyResolver resolver, string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
-		for (PropertyResolver r = resolver; r != null; r = r.GetParentPropertyResolver()) {
-			Map<string, object> props = r.GetProperties();
+		for (PropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
+			Map<string, object> props = r.Properties;
 			object value = GetObject(props, key);
 			if (value != null) {
 				return value;
@@ -502,8 +502,8 @@ public sealed class PropertyResolverUtils {
 	 */
 	public static Map<string, object> ResolvePropertiesSource(PropertyResolver resolver, string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
-		for (PropertyResolver r = resolver; r != null; r = r.GetParentPropertyResolver()) {
-			Map<string, object> props = r.GetProperties();
+		for (PropertyResolver r = resolver; r != null; r = r.ParentPropertyResolver) {
+			Map<string, object> props = r.Properties;
 			object value = GetObject(props, key);
 			if (value != null) {
 				return props;
@@ -544,13 +544,9 @@ public sealed class PropertyResolverUtils {
 			this.val_props = val_props;
 		}
 
-		public PropertyResolver GetParentPropertyResolver() {
-			return val_parent;
-		}
+		public PropertyResolver ParentPropertyResolver => val_parent;
 
-		public Map<string, object> GetProperties() {
-			return val_props;
-		}
+		public Map<string, object> Properties => val_props;
 
 		public override string ToString() {
 			return Objects.ToString(val_props);

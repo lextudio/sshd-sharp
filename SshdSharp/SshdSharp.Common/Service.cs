@@ -28,9 +28,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface Service : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>, PropertyResolver, Closeable {
-	PropertyResolver GetParentPropertyResolver() {
-		return GetSession();
-	}
+	PropertyResolver ParentPropertyResolver => Session;
 
 	void Start();
 
@@ -43,7 +41,5 @@ public interface Service : global::SshdSharp.Common.Session.SessionHolder<global
 	 */
 	void Process(int cmd, Buffer buffer);
 
-	PropertyResolver PropertyResolver.GetParentPropertyResolver() {
-		return GetParentPropertyResolver();
-	}
+	PropertyResolver PropertyResolver.ParentPropertyResolver => ParentPropertyResolver;
 }

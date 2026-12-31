@@ -36,7 +36,7 @@ public class SkECBufferPublicKeyParser : AbstractBufferPublicKeyParser<SkEcdsaPu
 	public override SkEcdsaPublicKey GetRawPublicKey(string keyType, Buffer buffer) {
 		// The "sk-ecdsa-sha2-nistp256@openssh.com" keytype has the same format as the "ecdsa-sha2-nistp256" keytype
 		// with an appname on the end
-		ECPublicKey ecPublicKey = ECBufferPublicKeyParser.INSTANCE.GetRawPublicKey(ECCurves.nistp256.GetKeyType(), buffer);
+		ECPublicKey ecPublicKey = ECBufferPublicKeyParser.INSTANCE.GetRawPublicKey(ECCurves.nistp256.KeyType, buffer);
 		string appName = buffer.GetString();
 		return new SkEcdsaPublicKey(appName, false, false, ecPublicKey);
 	}

@@ -59,7 +59,7 @@ public sealed class Builder : global::SshdSharp.Common.Util.ObjectBuilder<Closea
 
 	public Builder When<T>(global::SshdSharp.Common.Future.SshFuture<T> future) where T : global::SshdSharp.Common.Future.SshFuture<T> {
 		if (future != null) {
-			When<T>(future.GetId(), Collections.Singleton<global::SshdSharp.Common.Future.SshFuture<T>>(future));
+			When<T>(future.Id, Collections.Singleton<global::SshdSharp.Common.Future.SshFuture<T>>(future));
 		}
 		return this;
 	}

@@ -31,5 +31,5 @@ public interface SshPublicKey : PublicKey {
 	 *
 	 * @return the SSH key type, never {@code null}.
 	 */
-	string GetKeyType();
+	string KeyType { get; }
 }

@@ -54,7 +54,5 @@ public class SshException : System.IO.IOException {
 		}
 	}
 
-	public virtual int GetDisconnectCode() {
-		return disconnectCode;
-	}
+	public virtual int DisconnectCode => disconnectCode;
 }

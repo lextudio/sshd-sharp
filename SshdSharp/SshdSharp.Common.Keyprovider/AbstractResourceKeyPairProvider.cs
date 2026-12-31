@@ -19,7 +19,6 @@
 namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
@@ -33,7 +32,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
  * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvider, FilePasswordProviderManager {
-	internal FilePasswordProvider passwordFinder;
+	internal global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordFinder;
 
 	/*
 	 * NOTE: the map is case insensitive even for Linux, as it is (very) bad practice to have 2 key files that differ
@@ -45,20 +44,19 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 	}
 
 	/* For those who set the password finder of a provider without knowing what it loads its keys from. */
-	public virtual FilePasswordProvider GetFilePasswordProvider() {
-		return GetPasswordFinder();
+	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider => PasswordFinder;
+
+	public virtual void SetFilePasswordProvider(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
+		PasswordFinder = provider;
 	}
 
-	public virtual void SetFilePasswordProvider(FilePasswordProvider provider) {
-		SetPasswordFinder(provider);
-	}
-
-	public virtual FilePasswordProvider GetPasswordFinder() {
-		return passwordFinder;
-	}
-
-	public virtual void SetPasswordFinder(FilePasswordProvider passwordFinder) {
-		this.passwordFinder = passwordFinder;
+	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider PasswordFinder {
+		get {
+			return passwordFinder;
+		}
+		set {
+			this.passwordFinder = value;
+		}
 	}
 
 	/*
@@ -115,7 +113,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 
 	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, R resource) {
 		global::SshdSharp.Common.Util.Io.Resource.IoResource<object> ioResource = ValidateUtils.CheckNotNull<global::SshdSharp.Common.Util.Io.Resource.IoResource<object>>(GetIoResource(session, resource), "No I/O resource available for %s", resource);
-		string resourceKey = ValidateUtils.HasContent(ioResource.GetName(), "No resource string value for %s", resource);
+		string resourceKey = ValidateUtils.HasContent(ioResource.Name, "No resource string value for %s", resource);
 		Iterable<KeyPair> ids;
 		lock (cacheMap) {
 			// check if lucky enough to have already loaded this file
@@ -127,7 +125,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 			}
 			return ids;
 		}
-		ids = DoLoadKeys(session, ioResource, resource, GetPasswordFinder());
+		ids = DoLoadKeys(session, ioResource, resource, PasswordFinder);
 		if (ids != null) {
 			bool reusedKey;
 			lock (cacheMap) {
@@ -152,7 +150,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		return ids;
 	}
 
-	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, NamedResource resourceKey, R resource, FilePasswordProvider provider) {
+	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, NamedResource resourceKey, R resource, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
 		using (InputStream inputStream = OpenKeyPairResource(session, resourceKey, resource))
 		{
 			return DoLoadKeys(session, resourceKey, inputStream, provider);
@@ -166,7 +164,7 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 		throw new StreamCorruptedException("Cannot open resource data for " + resource);
 	}
 
-	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, NamedResource resourceKey, InputStream inputStream, FilePasswordProvider provider) {
+	protected internal virtual Iterable<KeyPair> DoLoadKeys(SessionContext session, NamedResource resourceKey, InputStream inputStream, global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
 		return SecurityUtils.LoadKeyPairIdentities(session, resourceKey, inputStream, provider);
 	}
 

@@ -40,8 +40,8 @@ public interface SignatureFactoriesManager : SignatureFactoriesHolder {
 
 	void SetSignatureFactoriesNames(Collection<string> names) {
 		BuiltinSignatures.ParseResult result = BuiltinSignatures.ParseSignatureList(names);
-		List<global::SshdSharp.Common.NamedFactory<Signature>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Signature>>(ValidateUtils.CheckNotNullAndNotEmpty<SignatureFactory, List<SignatureFactory>>(result.GetParsedFactories(), "No supported signature factories: %s", names)));
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		List<global::SshdSharp.Common.NamedFactory<Signature>> factories = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Signature>>(ValidateUtils.CheckNotNullAndNotEmpty<SignatureFactory, List<SignatureFactory>>(result.ParsedFactories, "No supported signature factories: %s", names)));
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported signature factories found: %s", unsupported);
 		SetSignatureFactories(factories);
 	}
@@ -66,6 +66,6 @@ public interface SignatureFactoriesManager : SignatureFactoriesHolder {
 	 *                 instance
 	 */
 	public static List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories(SignatureFactoriesManager manager) {
-		return (manager == null) ? null : manager.GetSignatureFactories();
+		return (manager == null) ? null : manager.SignatureFactories;
 	}
 }

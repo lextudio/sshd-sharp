@@ -33,12 +33,10 @@ public abstract class StaticPublickeyAuthenticator : AbstractLoggingBean, Public
 		this.acceptance = acceptance;
 	}
 
-	public bool IsAccepted() {
-		return acceptance;
-	}
+	public bool IsAccepted => acceptance;
 
 	public bool Authenticate(string username, PublicKey key, ServerSession session) {
-		bool accepted = IsAccepted();
+		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(username, key, session);
 		}

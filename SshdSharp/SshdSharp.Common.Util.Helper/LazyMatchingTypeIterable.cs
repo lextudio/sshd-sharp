@@ -38,24 +38,20 @@ public class LazyMatchingTypeIterable<T> : Iterable<T> {
 		this.type = Objects.RequireNonNull<System.Type>(type, "No type selector specified");
 	}
 
-	public virtual Iterable<object> GetValues() {
-		return values;
-	}
+	public virtual Iterable<object> Values => values;
 
-	public virtual System.Type GetType() {
-		return type;
-	}
+	public virtual System.Type Type => type;
 
 	public virtual global::Sharpen.Iterator<T> Iterator() {
-		Iterable<object> vals = GetValues();
+		Iterable<object> vals = Values;
 		if (vals == null) {
 			return Collections.EmptyIterator<T>();
 		}
-		return LazyMatchingTypeIterator.LazySelectMatchingTypes<T>(vals.Iterator(), GetType());
+		return LazyMatchingTypeIterator.LazySelectMatchingTypes<T>(vals.Iterator(), Type);
 	}
 
 	public override string ToString() {
-		System.Type t = GetType();
+		System.Type t = Type;
 		return (typeof(Iterable<object>)).GetSimpleName() + "[lazy-select](" + t.GetSimpleName() + ")";
 	}
 }

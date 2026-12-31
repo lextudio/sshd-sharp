@@ -41,7 +41,7 @@ public abstract class AbstractCheckFileExtension : AbstractSftpClientExtension {
 		buffer.PutLong(length);
 		buffer.PutUInt(blockSize);
 		if (log.IsDebugEnabled()) {
-			log.Debug("doGetHash({})[{}] - offset={}, length={}, block-size={}", GetName(), (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, (byte[])target), offset, length, blockSize);
+			log.Debug("doGetHash({})[{}] - offset={}, length={}, block-size={}", Name, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, (byte[])target), offset, length, blockSize);
 		}
 		buffer = CheckExtendedReplyBuffer(Receive(SendExtendedCommand(buffer)));
 		if (buffer == null) {

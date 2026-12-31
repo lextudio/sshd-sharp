@@ -24,5 +24,5 @@ public interface SshAgentServer : Channel {
 	/*
 	 * @return Agent server identifier
 	 */
-	string GetId();
+	string Id { get; }
 }

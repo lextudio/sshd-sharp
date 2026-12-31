@@ -73,15 +73,13 @@ public class SftpUniversalOwnerAndGroup : Sharpen.Enum, NamedResource {
 	private readonly string name;
 
 	internal SftpUniversalOwnerAndGroup() {
-		name = Name().ToUpperCase() + "@";
+		name = ((Sharpen.Enum)this).Name().ToUpperCase() + "@";
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	public override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	public static SftpUniversalOwnerAndGroup FromName(string name) {

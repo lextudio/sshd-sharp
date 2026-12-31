@@ -34,7 +34,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB, PRV>, PublicKeyRawDataDecoder<PUB>, PublicKeyEntryResolver where PUB : PublicKey where PRV : PrivateKey {
 	PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		Collection<string> supported = GetSupportedKeyTypes();
+		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
 			return DecodePublicKey(session, keyType, keyData, headers);
 		}
@@ -47,7 +47,7 @@ public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB,
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			throw new StreamCorruptedException("Missing key type string");
 		}
-		Collection<string> supported = GetSupportedKeyTypes();
+		Collection<string> supported = SupportedKeyTypes;
 		if (GenericUtils.IsEmpty(supported) || (!supported.Contains(type))) {
 			throw new InvalidKeySpecException("Reported key type (" + type + ") not in supported list: " + supported);
 		}

@@ -46,17 +46,15 @@ public class BuiltinClientIdentitiesWatcher : ClientIdentitiesWatcher {
 		this.supportedOnly = supportedOnly;
 	}
 
-	public bool IsSupportedOnly() {
-		return supportedOnly;
-	}
+	public bool IsSupportedOnly => supportedOnly;
 
 	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
-		return IsSupportedOnly() ? LoadKeys(session, new PredicateLambda<KeyPair>((p) => IsSupported(session, p))) : base.LoadKeys(session);
+		return IsSupportedOnly ? LoadKeys(session, new PredicateLambda<KeyPair>((p) => IsSupported(session, p))) : base.LoadKeys(session);
 	}
 
 	protected internal virtual bool IsSupported(SessionContext session, KeyPair kp) {
 		BuiltinIdentities id = BuiltinIdentities.FromKeyPair(kp);
-		if ((id != null) && id.IsSupported()) {
+		if ((id != null) && id.IsSupported) {
 			return true;
 		}
 		if (log.IsDebugEnabled()) {

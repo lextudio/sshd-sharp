@@ -20,7 +20,6 @@ namespace SshdSharp.Client.Future;
 
 using Sharpen;
 using CancelOption = SshdSharp.Common.Future.CancelOption;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
@@ -47,40 +46,40 @@ public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCance
 			cancellation = new CancelOption[] { CancelOption.CANCEL_ON_TIMEOUT, CancelOption.CANCEL_ON_INTERRUPT };
 		}
 		long startTime = JavaSystem.NanoTime();
-		ClientSession session = VerifyResult<ClientSession>(typeof(ClientSession), timeout, cancellation);
+		global::SshdSharp.Client.Session.ClientSession session = VerifyResult<global::SshdSharp.Client.Session.ClientSession>(typeof(global::SshdSharp.Client.Session.ClientSession), timeout, cancellation);
 		long endTime = JavaSystem.NanoTime();
 		if (log.IsDebugEnabled()) {
-			IoSession ioSession = session.GetIoSession();
-			log.Debug("Connected to {} after {} nanos", ioSession.GetRemoteAddress(), endTime - startTime);
+			IoSession ioSession = session.IoSession;
+			log.Debug("Connected to {} after {} nanos", ioSession.RemoteAddress, endTime - startTime);
 		}
 		return this;
 	}
 
-	public virtual ClientSession GetSession() {
-		object v = GetValue();
-		if (Sharpen.Throwables.IsRuntime(v)) {
-			throw (System.Exception)v;
-		}
-		else if (Sharpen.Throwables.IsError(v)) {
-			throw (System.Exception)v;
-		}
-		else if (v is System.Exception) {
-			throw new RuntimeSshException("Failed to get the session.", (System.Exception)v);
-		}
-		else if (v is ClientSession) {
-			return (ClientSession)v;
-		}
-		else {
-			return null;
+	public virtual global::SshdSharp.Client.Session.ClientSession Session {
+		get {
+			object v = Value;
+			if (Sharpen.Throwables.IsRuntime(v)) {
+				throw (System.Exception)v;
+			}
+			else if (Sharpen.Throwables.IsError(v)) {
+				throw (System.Exception)v;
+			}
+			else if (v is System.Exception) {
+				throw new RuntimeSshException("Failed to get the session.", (System.Exception)v);
+			}
+			else if (v is global::SshdSharp.Client.Session.ClientSession) {
+				return (global::SshdSharp.Client.Session.ClientSession)v;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
-	public virtual bool IsConnected() {
-		return GetValue() is ClientSession;
-	}
+	public virtual bool IsConnected => Value is global::SshdSharp.Client.Session.ClientSession;
 
-	public virtual void SetSession(ClientSession session) {
-		Objects.RequireNonNull<ClientSession>(session, "No client session provided");
-		SetValue(session);
+	public virtual void SetSession(global::SshdSharp.Client.Session.ClientSession session) {
+		Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(session, "No client session provided");
+		Value = session;
 	}
 }

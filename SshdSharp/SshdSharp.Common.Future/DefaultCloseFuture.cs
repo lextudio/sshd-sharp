@@ -36,16 +36,18 @@ public class DefaultCloseFuture : DefaultSshFuture<CloseFuture>, CloseFuture {
 	public DefaultCloseFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public virtual bool IsClosed() {
-		if (IsDone()) {
-			return ((bool?)GetValue()).Value;
-		}
-		else {
-			return false;
+	public virtual bool IsClosed {
+		get {
+			if (IsDone) {
+				return ((bool?)Value).Value;
+			}
+			else {
+				return false;
+			}
 		}
 	}
 
 	public virtual void SetClosed() {
-		SetValue(Boolean.TRUE);
+		Value = Boolean.TRUE;
 	}
 }

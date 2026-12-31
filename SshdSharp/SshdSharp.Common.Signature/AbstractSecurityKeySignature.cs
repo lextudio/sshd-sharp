@@ -53,9 +53,9 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		challengeDigest.Update(hash, off, len);
 	}
 
-	protected internal abstract string GetSignatureKeyType();
+	protected internal abstract string SignatureKeyType { get; }
 
-	protected internal abstract Signature GetDelegateSignature();
+	protected internal abstract Signature DelegateSignature { get; }
 
 	public virtual bool Verify(SessionContext session, byte[] sig) {
 		if (challengeDigest == null) {
@@ -70,10 +70,10 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		byte flags = data.GetByte();
 		long counter = data.GetUInt();
 		// Check user-presence flag is present if required by the public key
-		if ((flags & FLAG_USER_PRESENCE) != FLAG_USER_PRESENCE && !publicKey.IsNoTouchRequired()) {
+		if ((flags & FLAG_USER_PRESENCE) != FLAG_USER_PRESENCE && !publicKey.IsNoTouchRequired) {
 			return false;
 		}
-		if ((flags & FLAG_VERIFIED) != FLAG_VERIFIED && publicKey.IsVerifyRequired()) {
+		if ((flags & FLAG_VERIFIED) != FLAG_VERIFIED && publicKey.IsVerifyRequired) {
 			return false;
 		}
 		if (data.Available() > 0) {
@@ -81,20 +81,20 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		}
 		// Re-encode signature in a format to match the delegate
 		ByteArrayBuffer encoded = new ByteArrayBuffer();
-		encoded.PutString(GetSignatureKeyType());
+		encoded.PutString(SignatureKeyType);
 		encoded.PutBytes(rawSig);
 		MessageDigest md = SecurityUtils.GetMessageDigest("SHA-256");
-		byte[] appNameDigest = md.Digest(publicKey.GetAppName().GetBytes(StandardCharsets.UTF_8));
+		byte[] appNameDigest = md.Digest(publicKey.AppName.GetBytes(StandardCharsets.UTF_8));
 		byte[] challenge = this.challengeDigest.Digest();
 		ByteArrayBuffer counterData = new ByteArrayBuffer(Integer.BYTES, false);
 		counterData.PutUInt(counter);
-		Signature @delegate = GetDelegateSignature();
-		@delegate.InitVerifier(session, publicKey.GetDelegatePublicKey());
+		Signature @delegate = DelegateSignature;
+		@delegate.InitVerifier(session, publicKey.DelegatePublicKey);
 		@delegate.Update(session, appNameDigest);
 		@delegate.Update(session, new byte[] { flags });
-		@delegate.Update(session, counterData.GetCompactData());
+		@delegate.Update(session, counterData.CompactData);
 		@delegate.Update(session, challenge);
-		return @delegate.Verify(session, encoded.GetCompactData());
+		return @delegate.Verify(session, encoded.CompactData);
 	}
 
 	public virtual void InitSigner(SessionContext session, PrivateKey key) {
@@ -105,5 +105,5 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		throw new System.NotSupportedException("Security key private key signatures are unsupported.");
 	}
 
-	public abstract string GetAlgorithm();
+	public abstract string Algorithm { get; }
 }

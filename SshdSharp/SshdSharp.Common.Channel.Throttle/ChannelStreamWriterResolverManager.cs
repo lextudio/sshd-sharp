@@ -26,22 +26,20 @@ using Channel = SshdSharp.Common.Channel.Channel;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface ChannelStreamWriterResolverManager : ChannelStreamWriterResolver {
-	ChannelStreamWriterResolver GetChannelStreamWriterResolver();
+public interface ChannelStreamWriterResolverManager : global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver {
+	global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ChannelStreamWriterResolver { get; set; }
 
-	void SetChannelStreamWriterResolver(ChannelStreamWriterResolver resolver);
-
-	ChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
-		return GetChannelStreamWriterResolver();
+	global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ResolveChannelStreamWriterResolver() {
+		return ChannelStreamWriterResolver;
 	}
 
 	ChannelStreamWriter ResolveChannelStreamWriter(Channel channel, byte cmd) {
-		ChannelStreamWriterResolver resolver = ResolveChannelStreamWriterResolver();
-		ChannelStreamWriterResolver actual = (resolver == null) ? ChannelStreamWriterResolver.NONE : resolver;
+		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver resolver = ResolveChannelStreamWriterResolver();
+		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver actual = (resolver == null) ? global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver.NONE : resolver;
 		return actual.ResolveChannelStreamWriter(channel, cmd);
 	}
 
-	ChannelStreamWriter ChannelStreamWriterResolver.ResolveChannelStreamWriter(Channel a0, byte a1) {
+	ChannelStreamWriter global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver.ResolveChannelStreamWriter(Channel a0, byte a1) {
 		return ResolveChannelStreamWriter(a0, a1);
 	}
 }

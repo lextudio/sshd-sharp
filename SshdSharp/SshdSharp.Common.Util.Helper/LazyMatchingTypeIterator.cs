@@ -42,19 +42,15 @@ public class LazyMatchingTypeIterator<T> : Iterator<T> {
 		this.type = Objects.RequireNonNull<System.Type>(type, "No type selector specified");
 	}
 
-	public virtual Iterator<object> GetValues() {
-		return values;
-	}
+	public virtual Iterator<object> Values => values;
 
-	public virtual System.Type GetType() {
-		return type;
-	}
+	public virtual System.Type Type => type;
 
 	public virtual bool HasNext() {
 		if (finished) {
 			return false;
 		}
-		nextValue = GenericUtils.SelectNextMatchingValue<T>(GetValues(), GetType());
+		nextValue = GenericUtils.SelectNextMatchingValue<T>(Values, Type);
 		if (nextValue == null) {
 			finished = true;
 		}
@@ -75,7 +71,7 @@ public class LazyMatchingTypeIterator<T> : Iterator<T> {
 	}
 
 	public override string ToString() {
-		System.Type t = GetType();
+		System.Type t = Type;
 		return (typeof(Iterator<object>)).GetSimpleName() + "[lazy-select](" + t.GetSimpleName() + ")";
 	}
 }

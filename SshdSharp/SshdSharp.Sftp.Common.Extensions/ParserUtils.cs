@@ -36,7 +36,7 @@ using StatVfsExtensionParser = SshdSharp.Sftp.Common.Extensions.Openssh.StatVfsE
 public sealed class ParserUtils {
 	public static readonly Collection<ExtensionParser<object>> BUILT_IN_PARSERS = Collections.UnmodifiableList<ExtensionParser<object>>(Arrays.AsList<ExtensionParser<object>>(VendorIdParser.INSTANCE, NewlineParser.INSTANCE, VersionsParser.INSTANCE, SupportedParser.INSTANCE, Supported2Parser.INSTANCE, AclSupportedParser.INSTANCE, FilenameCharsetParser.INSTANCE, PosixRenameExtensionParser.INSTANCE, StatVfsExtensionParser.INSTANCE, FstatVfsExtensionParser.INSTANCE, HardLinkExtensionParser.INSTANCE, FsyncExtensionParser.INSTANCE, LSetStatExtensionParser.INSTANCE, LimitsExtensionParser.INSTANCE));
 
-	private static readonly NavigableMap<string, ExtensionParser<object>> PARSERS_MAP = Collections.UnmodifiableNavigableMap<string, ExtensionParser<object>>(BUILT_IN_PARSERS.Stream().Collect<TreeMap<string, ExtensionParser<object>>, object>(Collectors.ToMap<ExtensionParser<object>, string, ExtensionParser<object>, TreeMap<string, ExtensionParser<object>>>(new FunctionLambda<ExtensionParser<object>, string>((a0_) => a0_.GetName()), Function.Identity<ExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<ExtensionParser<object>>(), new SupplierLambda<TreeMap<string, ExtensionParser<object>>>(() => new TreeMap<string, ExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER)))));
+	private static readonly NavigableMap<string, ExtensionParser<object>> PARSERS_MAP = Collections.UnmodifiableNavigableMap<string, ExtensionParser<object>>(BUILT_IN_PARSERS.Stream().Collect<TreeMap<string, ExtensionParser<object>>, object>(Collectors.ToMap<ExtensionParser<object>, string, ExtensionParser<object>, TreeMap<string, ExtensionParser<object>>>(new FunctionLambda<ExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<ExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<ExtensionParser<object>>(), new SupplierLambda<TreeMap<string, ExtensionParser<object>>>(() => new TreeMap<string, ExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER)))));
 
 	private ParserUtils() {
 		throw new System.NotSupportedException("No instance");
@@ -49,7 +49,7 @@ public sealed class ParserUtils {
 	public static ExtensionParser<object> RegisterParser(ExtensionParser<object> parser) {
 		Objects.RequireNonNull<ExtensionParser<object>>(parser, "No parser instance");
 		lock (PARSERS_MAP) {
-			return PARSERS_MAP.Put(parser.GetName(), parser);
+			return PARSERS_MAP.Put(parser.Name, parser);
 		}
 	}
 
@@ -107,9 +107,9 @@ public sealed class ParserUtils {
 		if (MapEntryUtils.IsEmpty(parsed)) {
 			return Collections.EmptySet<string>();
 		}
-		SupportedParser.Supported sup = (SupportedParser.Supported)parsed.Get(SupportedParser.INSTANCE.GetName());
+		SupportedParser.Supported sup = (SupportedParser.Supported)parsed.Get(SupportedParser.INSTANCE.Name);
 		Collection<string> extra = (sup == null) ? null : sup.extensionNames;
-		Supported2Parser.Supported2 sup2 = (Supported2Parser.Supported2)parsed.Get(Supported2Parser.INSTANCE.GetName());
+		Supported2Parser.Supported2 sup2 = (Supported2Parser.Supported2)parsed.Get(Supported2Parser.INSTANCE.Name);
 		Collection<string> extra2 = (sup2 == null) ? null : sup2.extensionNames;
 		if (GenericUtils.IsEmpty(extra)) {
 			return GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, extra2);

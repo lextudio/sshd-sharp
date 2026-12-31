@@ -34,7 +34,7 @@ public class DelegatingServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifie
 	}
 
 	public virtual bool VerifyServerKey(ClientSession session, SocketAddress remoteAddress, PublicKey serverKey) {
-		Map<object, object> metadataMap = session.GetMetadataMap();
+		Map<object, object> metadataMap = session.MetadataMap;
 		object verifier = metadataMap.Get(typeof(ServerKeyVerifier));
 		if (verifier == null) {
 			if (log.IsTraceEnabled()) {

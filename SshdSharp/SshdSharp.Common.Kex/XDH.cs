@@ -39,9 +39,7 @@ public abstract class XDH : AbstractDH, CurveSizeIndicator {
 		myKeyAgree = curve.CreateKeyAgreement();
 	}
 
-	public virtual int GetByteLength() {
-		return curve.GetByteLength();
-	}
+	public virtual int ByteLength => curve.ByteLength;
 
 	protected internal override byte[] CalculateE() {
 		KeyPair keyPair = curve.GenerateKeyPair();

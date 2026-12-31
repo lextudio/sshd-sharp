@@ -24,11 +24,9 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface PasswordHolder {
-	string GetPassword();
+	string Password { get; }
 }
 
 public sealed class PasswordHolderLambda(System.Func<string> body) : PasswordHolder {
-	public string GetPassword() {
-		return body();
-	}
+	public string Password => body();
 }

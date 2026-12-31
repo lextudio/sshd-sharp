@@ -44,7 +44,7 @@ public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
 
 	public virtual SshAgent CreateClient() {
 		try {
-			Session session = this.service.GetSession();
+			Session session = this.service.Session;
 			string channelType = CoreModuleProperties.PROXY_CHANNEL_TYPE.GetRequired(session);
 			AgentForwardedChannel channel = new AgentForwardedChannel(channelType);
 			this.service.RegisterChannel(channel);
@@ -53,7 +53,7 @@ public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
 		}
 		catch (System.Exception t) {
 			if (log.IsDebugEnabled()) {
-				log.Warn("createClient({})[{}] failed to create client: {}", service.GetSession(), GetId(), Strings.Of(t));
+				log.Warn("createClient({})[{}] failed to create client: {}", service.Session, Id, Strings.Of(t));
 			}
 			if (t is System.IO.IOException) {
 				throw (System.IO.IOException)t;
@@ -62,9 +62,7 @@ public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
 		}
 	}
 
-	public virtual string GetId() {
-		return id;
-	}
+	public virtual string Id => id;
 
 	public virtual bool IsOpen() {
 		return open.Get();
@@ -73,7 +71,7 @@ public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
 	public virtual void Close() {
 		if (open.GetAndSet(false)) {
 			if (log.IsDebugEnabled()) {
-				log.Debug("closed({})[{}]", service.GetSession(), GetId());
+				log.Debug("closed({})[{}]", service.Session, Id);
 			}
 		}
 	}

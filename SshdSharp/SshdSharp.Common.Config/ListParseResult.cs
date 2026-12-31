@@ -44,18 +44,14 @@ public abstract class ListParseResult<E> {
 	 * @return The {@link List} of successfully parsed value instances in the <U>same order</U> as they were encountered
 	 *         during parsing
 	 */
-	public List<E> GetParsedValues() {
-		return parsed;
-	}
+	public List<E> ParsedValues => parsed;
 
 	/*
 	 * @return A {@link List} of unknown/unsupported configuration values for the factories
 	 */
-	public virtual List<string> GetUnsupportedValues() {
-		return unsupported;
-	}
+	public virtual List<string> UnsupportedValues => unsupported;
 
 	public override string ToString() {
-		return "parsed=" + GenericUtils.Join<E>(GetParsedValues(), ',') + ";unsupported=" + GenericUtils.Join<string>(GetUnsupportedValues(), ',');
+		return "parsed=" + GenericUtils.Join<E>(ParsedValues, ',') + ";unsupported=" + GenericUtils.Join<string>(UnsupportedValues, ',');
 	}
 }

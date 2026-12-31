@@ -19,7 +19,6 @@
 namespace SshdSharp.Sftp.Client.Impl;
 
 using Sharpen;
-using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 using SshException = SshdSharp.Common.SshException;
 
@@ -35,9 +34,9 @@ public sealed class SftpResponse {
 
 	private readonly int length;
 
-	private readonly Buffer buffer;
+	private readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 
-	private SftpResponse(int cmd, int id, int type, int length, Buffer buffer) {
+	private SftpResponse(int cmd, int id, int type, int length, global::SshdSharp.Common.Util.Buffer.Buffer buffer) {
 		this.cmd = cmd;
 		this.id = id;
 		this.type = type;
@@ -45,27 +44,17 @@ public sealed class SftpResponse {
 		this.buffer = buffer;
 	}
 
-	public int GetCmd() {
-		return cmd;
-	}
+	public int Cmd => cmd;
 
-	public int GetId() {
-		return id;
-	}
+	public int Id => id;
 
-	public int GetType() {
-		return type;
-	}
+	public int Type => type;
 
-	public int GetLength() {
-		return length;
-	}
+	public int Length => length;
 
-	public Buffer GetBuffer() {
-		return buffer;
-	}
+	public global::SshdSharp.Common.Util.Buffer.Buffer Buffer => buffer;
 
-	public static SftpResponse Parse(int cmd, Buffer buffer) {
+	public static SftpResponse Parse(int cmd, global::SshdSharp.Common.Util.Buffer.Buffer buffer) {
 		int length = buffer.GetInt();
 		int type = buffer.GetUByte();
 		int id = buffer.GetInt();
@@ -74,7 +63,7 @@ public sealed class SftpResponse {
 		return new SftpResponse(cmd, id, type, length, buffer);
 	}
 
-	public static void ValidateIncomingResponse(int cmd, int id, int type, int length, Buffer buffer) {
+	public static void ValidateIncomingResponse(int cmd, int id, int type, int length, global::SshdSharp.Common.Util.Buffer.Buffer buffer) {
 		int remaining = buffer.Available();
 		if ((length < 0) || (length > (remaining + 5))) {
 			throw new SshException("Bad length (" + length + ") for remaining data (" + remaining + ")" + " in response to " + SftpConstants.GetCommandMessageName(cmd) + ": type=" + SftpConstants.GetCommandMessageName(type) + ", id=" + id);

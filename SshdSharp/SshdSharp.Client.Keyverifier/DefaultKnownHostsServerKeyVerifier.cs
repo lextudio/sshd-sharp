@@ -42,7 +42,7 @@ public class DefaultKnownHostsServerKeyVerifier : KnownHostsServerKeyVerifier {
 	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, bool strict, File file) : this(@delegate, strict, Objects.RequireNonNull<File>(file, "No file provided").ToPath(), IoUtils.GetLinkOptions(true)) {
 	}
 
-	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, bool strict, Path file, params LinkOption[] options) : base(@delegate, file, options) {
+	public DefaultKnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, bool strict, global::Sharpen.Path file, params LinkOption[] options) : base(@delegate, file, options) {
 		this.strict = strict;
 	}
 
@@ -51,12 +51,10 @@ public class DefaultKnownHostsServerKeyVerifier : KnownHostsServerKeyVerifier {
 	 *         <B>Note:</B> for <I>Windows</I> it does not check these permissions
 	 * @see    #validateStrictConfigFilePermissions(Path, LinkOption...)
 	 */
-	public bool IsStrict() {
-		return strict;
-	}
+	public bool IsStrict => strict;
 
-	protected internal override List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(ClientSession session, Path file) {
-		if (IsStrict()) {
+	protected internal override List<KnownHostsServerKeyVerifier.HostEntryPair> ReloadKnownHosts(ClientSession session, global::Sharpen.Path file) {
+		if (IsStrict) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("reloadKnownHosts({}) check permissions", file);
 			}

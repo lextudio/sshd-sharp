@@ -43,7 +43,7 @@ public class DefaultConfigFileHostEntryResolver : ConfigFileHostEntryResolver {
 	public DefaultConfigFileHostEntryResolver(bool strict) : this(HostConfigEntry.GetDefaultHostConfigFile(), strict) {
 	}
 
-	public DefaultConfigFileHostEntryResolver(Path path, bool strict, params LinkOption[] options) : base(path, options) {
+	public DefaultConfigFileHostEntryResolver(global::Sharpen.Path path, bool strict, params LinkOption[] options) : base(path, options) {
 		this.strict = strict;
 	}
 
@@ -52,12 +52,10 @@ public class DefaultConfigFileHostEntryResolver : ConfigFileHostEntryResolver {
 	 *         <B>Note:</B> for <I>Windows</I> it does not check these permissions
 	 * @see    #validateStrictConfigFilePermissions(Path, LinkOption...)
 	 */
-	public bool IsStrict() {
-		return strict;
-	}
+	public bool IsStrict => strict;
 
-	protected internal override List<HostConfigEntry> ReloadHostConfigEntries(Path path, string host, int port, string username, string proxyJump) {
-		if (IsStrict()) {
+	protected internal override List<HostConfigEntry> ReloadHostConfigEntries(global::Sharpen.Path path, string host, int port, string username, string proxyJump) {
+		if (IsStrict) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("reloadHostConfigEntries({}@{}:{}/{}) check permissions of {}", username, host, port, proxyJump, path);
 			}

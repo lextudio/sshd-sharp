@@ -24,7 +24,6 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 using ClientChannelEvent = SshdSharp.Client.Channel.ClientChannelEvent;
 using Closeable = SshdSharp.Common.Closeable;
-using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
@@ -40,7 +39,6 @@ using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -54,14 +52,14 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdSharp.Common.Session.SessionHolder<Session> {
+public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
 	public static readonly Set<ClientChannelEvent> STATIC_IO_MSG_RECEIVED_EVENTS = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.OPENED, ClientChannelEvent.CLOSED));
 
-	private readonly ConnectionService service;
+	private readonly global::SshdSharp.Common.Session.ConnectionService service;
 
 	private IoHandlerFactory socksProxyIoHandlerFactory;
 
-	private readonly Session sessionInstance;
+	private readonly global::SshdSharp.Common.Session.Session sessionInstance;
 
 	private readonly object localLock = new object();
 
@@ -89,16 +87,14 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 
 	private IoAcceptor dynamicAcceptor;
 
-	public DefaultForwarder(ConnectionService service) {
+	public DefaultForwarder(global::SshdSharp.Common.Session.ConnectionService service) {
 		Init_();
-		this.service = Objects.RequireNonNull<ConnectionService>(service, "No connection service");
-		this.sessionInstance = Objects.RequireNonNull<Session>(service.GetSession(), "No session");
+		this.service = Objects.RequireNonNull<global::SshdSharp.Common.Session.ConnectionService>(service, "No connection service");
+		this.sessionInstance = Objects.RequireNonNull<global::SshdSharp.Common.Session.Session>(service.Session, "No session");
 		this.listenerProxy = EventListenerUtils.Tunnels(listeners);
 	}
 
-	public virtual PortForwardingEventListener GetPortForwardingEventListenerProxy() {
-		return listenerProxy;
-	}
+	public virtual PortForwardingEventListener PortForwardingEventListenerProxy => listenerProxy;
 
 	public virtual void AddPortForwardingEventListener(PortForwardingEventListener listener) {
 		listeners.Add(PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener));
@@ -111,9 +107,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		listeners.Remove(PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener));
 	}
 
-	public virtual Collection<PortForwardingEventListenerManager> GetRegisteredManagers() {
-		return managersHolder.IsEmpty() ? Collections.EmptyList<PortForwardingEventListenerManager>() : new ArrayList<PortForwardingEventListenerManager>(managersHolder);
-	}
+	public virtual Collection<PortForwardingEventListenerManager> RegisteredManagers => managersHolder.IsEmpty() ? Collections.EmptyList<PortForwardingEventListenerManager>() : new ArrayList<PortForwardingEventListenerManager>(managersHolder);
 
 	public virtual bool AddPortForwardingEventListenerManager(PortForwardingEventListenerManager manager) {
 		return managersHolder.Add(Objects.RequireNonNull<PortForwardingEventListenerManager>(manager, "No manager"));
@@ -126,43 +120,41 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		return managersHolder.Remove(manager);
 	}
 
-	public virtual Session GetSession() {
-		return sessionInstance;
-	}
+	public virtual global::SshdSharp.Common.Session.Session Session => sessionInstance;
 
-	public ConnectionService GetConnectionService() {
-		return service;
-	}
+	public global::SshdSharp.Common.Session.ConnectionService ConnectionService => service;
 
-	protected internal virtual Collection<PortForwardingEventListener> GetDefaultListeners() {
-		Collection<PortForwardingEventListener> defaultListeners = new ArrayList<PortForwardingEventListener>();
-		defaultListeners.Add(GetPortForwardingEventListenerProxy());
-		Session session = GetSession();
-		PortForwardingEventListener l = session.GetPortForwardingEventListenerProxy();
-		if (l != null) {
-			defaultListeners.Add(l);
+	protected internal virtual Collection<PortForwardingEventListener> DefaultListeners {
+		get {
+			Collection<PortForwardingEventListener> defaultListeners = new ArrayList<PortForwardingEventListener>();
+			defaultListeners.Add(PortForwardingEventListenerProxy);
+			global::SshdSharp.Common.Session.Session session = Session;
+			PortForwardingEventListener l = session.PortForwardingEventListenerProxy;
+			if (l != null) {
+				defaultListeners.Add(l);
+			}
+			FactoryManager manager = (session == null) ? null : session.FactoryManager;
+			l = (manager == null) ? null : manager.PortForwardingEventListenerProxy;
+			if (l != null) {
+				defaultListeners.Add(l);
+			}
+			return defaultListeners;
 		}
-		FactoryManager manager = (session == null) ? null : session.GetFactoryManager();
-		l = (manager == null) ? null : manager.GetPortForwardingEventListenerProxy();
-		if (l != null) {
-			defaultListeners.Add(l);
-		}
-		return defaultListeners;
 	}
 
 	public virtual SshdSocketAddress StartLocalPortForwarding(SshdSocketAddress local, SshdSocketAddress remote) {
 		lock (this) {
 			Objects.RequireNonNull<SshdSocketAddress>(local, "Local address is null");
-			ValidateUtils.CheckTrue(local.GetPort() >= 0, "Invalid local port: %s", local);
+			ValidateUtils.CheckTrue(local.Port >= 0, "Invalid local port: %s", local);
 			Objects.RequireNonNull<SshdSocketAddress>(remote, "Remote address is null");
-			if (IsClosed() || IsClosing()) {
+			if (IsClosed || IsClosing) {
 				throw new System.InvalidOperationException("TcpipForwarder is closed or closing: " + state);
 			}
 			SignalEstablishingExplicitTunnel(local, remote, true);
 			InetSocketAddress bound = null;
 			SshdSocketAddress result;
 			try {
-				bound = DoBind(local, GetLocalIoAcceptor());
+				bound = DoBind(local, LocalIoAcceptor);
 				int port = bound.GetPort();
 				result = new SshdSocketAddress(bound.GetHostString(), port);
 				lock (localLock) {
@@ -266,9 +258,9 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		lock (this) {
 			Objects.RequireNonNull<SshdSocketAddress>(local, "Local address is null");
 			Objects.RequireNonNull<SshdSocketAddress>(remote, "Remote address is null");
-			string remoteHost = remote.GetHostName();
-			int remotePort = remote.GetPort();
-			Session session = GetSession();
+			string remoteHost = remote.HostName;
+			int remotePort = remote.Port;
+			global::SshdSharp.Common.Session.Session session = Session;
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_GLOBAL_REQUEST, remoteHost.Length + Long.SIZE);
 			buffer.PutString("tcpip-forward");
 			buffer.PutBoolean(true);
@@ -284,7 +276,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 				if (result == null) {
 					throw new SshException("Tcpip forwarding request denied by server");
 				}
-				port = (remotePort == 0) ? result.GetInt() : remote.GetPort();
+				port = (remotePort == 0) ? result.GetInt() : remote.Port;
 				// TODO: Is it really safe to only store the local address after the request ?
 				lock (remoteToLocal) {
 					SshdSocketAddress prev = remoteToLocal.Get(port);
@@ -342,7 +334,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 	public virtual void StopRemotePortForwarding(SshdSocketAddress remote) {
 		lock (this) {
 			SshdSocketAddress bound;
-			int port = remote.GetPort();
+			int port = remote.Port;
 			lock (remoteToLocal) {
 				bound = remoteToLocal.Remove(port);
 			}
@@ -350,8 +342,8 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 				if (log.IsDebugEnabled()) {
 					log.Debug("stopRemotePortForwarding({}) cancel forwarding to {}", remote, bound);
 				}
-				string remoteHost = remote.GetHostName();
-				Session session = GetSession();
+				string remoteHost = remote.HostName;
+				global::SshdSharp.Common.Session.Session session = Session;
 				Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_GLOBAL_REQUEST, remoteHost.Length + Long.SIZE);
 				buffer.PutString("cancel-tcpip-forward");
 				buffer.PutBoolean(false);
@@ -405,7 +397,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.TearingDownExplicitTunnel(GetSession(), boundAddress, localForwarding, remoteAddress);
+		listener.TearingDownExplicitTunnel(Session, boundAddress, localForwarding, remoteAddress);
 	}
 
 	protected internal virtual void SignalTornDownExplicitTunnel(SshdSocketAddress boundAddress, bool localForwarding, SshdSocketAddress remoteAddress, System.Exception reason) {
@@ -433,14 +425,14 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.TornDownExplicitTunnel(GetSession(), boundAddress, localForwarding, remoteAddress, reason);
+		listener.TornDownExplicitTunnel(Session, boundAddress, localForwarding, remoteAddress, reason);
 	}
 
 	public virtual SshdSocketAddress StartDynamicPortForwarding(SshdSocketAddress local) {
 		lock (this) {
 			Objects.RequireNonNull<SshdSocketAddress>(local, "Local address is null");
-			ValidateUtils.CheckTrue(local.GetPort() >= 0, "Invalid local port: %s", local);
-			if (IsClosed() || IsClosing()) {
+			ValidateUtils.CheckTrue(local.Port >= 0, "Invalid local port: %s", local);
+			if (IsClosed || IsClosing) {
 				throw new System.InvalidOperationException("DefaultForwarder is closed or closing: " + state);
 			}
 			SocksProxy proxy = null;
@@ -448,7 +440,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 			int port;
 			SignalEstablishingDynamicTunnel(local);
 			try {
-				bound = DoBind(local, GetDynamicIoAcceptor());
+				bound = DoBind(local, DynamicIoAcceptor);
 				port = bound.GetPort();
 				lock (dynamicLock) {
 					SocksProxy prevProxy = dynamicLocal.Get(port);
@@ -534,7 +526,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.EstablishedDynamicTunnel(GetSession(), local, boundAddress, reason);
+		listener.EstablishedDynamicTunnel(Session, local, boundAddress, reason);
 	}
 
 	protected internal virtual void SignalEstablishingDynamicTunnel(SshdSocketAddress local) {
@@ -562,14 +554,14 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.EstablishingDynamicTunnel(GetSession(), local);
+		listener.EstablishingDynamicTunnel(Session, local);
 	}
 
 	public virtual void StopDynamicPortForwarding(SshdSocketAddress local) {
 		lock (this) {
 			SocksProxy proxy;
 			InetSocketAddress bound;
-			int port = local.GetPort();
+			int port = local.Port;
 			lock (dynamicLock) {
 				proxy = dynamicLocal.Remove(port);
 				bound = boundDynamic.Remove(port);
@@ -647,7 +639,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.TearingDownDynamicTunnel(GetSession(), address);
+		listener.TearingDownDynamicTunnel(Session, address);
 	}
 
 	protected internal virtual void SignalTornDownDynamicTunnel(SshdSocketAddress address, System.Exception reason) {
@@ -675,7 +667,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.TornDownDynamicTunnel(GetSession(), address, reason);
+		listener.TornDownDynamicTunnel(Session, address, reason);
 	}
 
 	public virtual SshdSocketAddress GetForwardedPort(int remotePort) {
@@ -689,10 +681,10 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 	public virtual SshdSocketAddress LocalPortForwardingRequested(SshdSocketAddress local) {
 		lock (this) {
 			Objects.RequireNonNull<SshdSocketAddress>(local, "Local address is null");
-			ValidateUtils.CheckTrue(local.GetPort() >= 0, "Invalid local port: %s", local);
-			Session session = GetSession();
-			FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No factory manager");
-			TcpForwardingFilter filter = manager.GetTcpForwardingFilter();
+			ValidateUtils.CheckTrue(local.Port >= 0, "Invalid local port: %s", local);
+			global::SshdSharp.Common.Session.Session session = Session;
+			FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+			TcpForwardingFilter filter = manager.TcpForwardingFilter;
 			try {
 				if ((filter == null) || (!filter.CanListen(local, session))) {
 					if (log.IsDebugEnabled()) {
@@ -708,7 +700,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 			SignalEstablishingExplicitTunnel(local, null, true);
 			SshdSocketAddress result;
 			try {
-				InetSocketAddress bound = DoBind(local, GetLocalIoAcceptor());
+				InetSocketAddress bound = DoBind(local, LocalIoAcceptor);
 				result = new SshdSocketAddress(bound);
 				if (log.IsDebugEnabled()) {
 					log.Debug("localPortForwardingRequested({}): {}", local, result);
@@ -779,7 +771,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		lock (this) {
 			LocalForwardingEntry entry;
 			lock (localForwards) {
-				entry = LocalForwardingEntry.FindMatchingEntry(local.GetHostName(), local.GetPort(), localForwards);
+				entry = LocalForwardingEntry.FindMatchingEntry(local.HostName, local.Port, localForwards);
 				if (entry != null) {
 					localForwards.Remove(entry);
 				}
@@ -788,9 +780,9 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 				if (log.IsDebugEnabled()) {
 					log.Debug("localPortForwardingCancelled({}) unbind {}", local, entry);
 				}
-				SshdSocketAddress reportedBoundAddress = entry.GetCombinedBoundAddress();
+				SshdSocketAddress reportedBoundAddress = entry.CombinedBoundAddress;
 				SignalTearingDownExplicitTunnel(reportedBoundAddress, true, null);
-				SshdSocketAddress boundAddress = entry.GetBoundAddress();
+				SshdSocketAddress boundAddress = entry.BoundAddress;
 				try {
 					localAcceptor.Unbind(boundAddress.ToInetSocketAddress());
 				}
@@ -837,7 +829,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.EstablishingExplicitTunnel(GetSession(), local, remote, localForwarding);
+		listener.EstablishingExplicitTunnel(Session, local, remote, localForwarding);
 	}
 
 	protected internal virtual void SignalEstablishedExplicitTunnel(SshdSocketAddress local, SshdSocketAddress remote, bool localForwarding, SshdSocketAddress boundAddress, System.Exception reason) {
@@ -865,13 +857,13 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		if (listener == null) {
 			return;
 		}
-		listener.EstablishedExplicitTunnel(GetSession(), local, remote, localForwarding, boundAddress, reason);
+		listener.EstablishedExplicitTunnel(Session, local, remote, localForwarding, boundAddress, reason);
 	}
 
 	protected internal virtual void InvokePortEventListenerSignaller(global::SshdSharp.Common.Util.Io.Functors.Invoker<PortForwardingEventListener, object> invoker) {
 		System.Exception err = null;
 		try {
-			InvokePortEventListenerSignallerListeners(GetDefaultListeners(), invoker);
+			InvokePortEventListenerSignallerListeners(DefaultListeners, invoker);
 		}
 		catch (System.Exception t) {
 			System.Exception e = ExceptionUtils.PeelException(t);
@@ -920,7 +912,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		// Need to go over the hierarchy (session, factory managed, connection service, etc...)
 		foreach (PortForwardingEventListenerManager m in holders) {
 			try {
-				PortForwardingEventListener listener = m.GetPortForwardingEventListenerProxy();
+				PortForwardingEventListener listener = m.PortForwardingEventListenerProxy;
 				if (listener != null) {
 					invoker.Invoke(listener);
 				}
@@ -931,7 +923,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 			}
 			if (m is PortForwardingEventListenerManagerHolder) {
 				try {
-					InvokePortEventListenerSignallerHolders(((PortForwardingEventListenerManagerHolder)m).GetRegisteredManagers(), invoker);
+					InvokePortEventListenerSignallerHolders(((PortForwardingEventListenerManagerHolder)m).RegisteredManagers, invoker);
 				}
 				catch (System.Exception t) {
 					System.Exception e = ExceptionUtils.PeelException(t);
@@ -957,25 +949,29 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 	}
 
 	protected internal virtual IoAcceptor CreateIoAcceptor(global::SshdSharp.Common.Factory<IoHandler> handlerFactory) {
-		Session session = GetSession();
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No factory manager");
-		IoServiceFactory factory = Objects.RequireNonNull<IoServiceFactory>(manager.GetIoServiceFactory(), "No I/O service factory");
+		global::SshdSharp.Common.Session.Session session = Session;
+		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+		IoServiceFactory factory = Objects.RequireNonNull<IoServiceFactory>(manager.IoServiceFactory, "No I/O service factory");
 		IoHandler handler = handlerFactory.Create();
 		return factory.CreateAcceptor(handler);
 	}
 
-	protected internal virtual IoAcceptor GetLocalIoAcceptor() {
-		if (localAcceptor == null) {
-			localAcceptor = CreateIoAcceptor(new global::SshdSharp.Common.FactoryLambda<IoHandler>(() => new DefaultForwarder.StaticIoHandler(this)));
+	protected internal virtual IoAcceptor LocalIoAcceptor {
+		get {
+			if (localAcceptor == null) {
+				localAcceptor = CreateIoAcceptor(new global::SshdSharp.Common.FactoryLambda<IoHandler>(() => new DefaultForwarder.StaticIoHandler(this)));
+			}
+			return localAcceptor;
 		}
-		return localAcceptor;
 	}
 
-	protected internal virtual IoAcceptor GetDynamicIoAcceptor() {
-		if (dynamicAcceptor == null) {
-			dynamicAcceptor = CreateIoAcceptor(socksProxyIoHandlerFactory);
+	protected internal virtual IoAcceptor DynamicIoAcceptor {
+		get {
+			if (dynamicAcceptor == null) {
+				dynamicAcceptor = CreateIoAcceptor(socksProxyIoHandlerFactory);
+			}
+			return dynamicAcceptor;
 		}
-		return dynamicAcceptor;
 	}
 
 	/*
@@ -986,10 +982,10 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 	 */
 	protected internal virtual InetSocketAddress DoBind(SshdSocketAddress address, IoAcceptor acceptor) {
 		// TODO find a better way to determine the resulting bind address - what if multi-threaded calls...
-		Collection<SocketAddress> before = acceptor.GetBoundAddresses();
+		Collection<SocketAddress> before = acceptor.BoundAddresses;
 		InetSocketAddress bindAddress = address.ToInetSocketAddress();
 		acceptor.Bind(bindAddress);
-		Collection<SocketAddress> after = acceptor.GetBoundAddresses();
+		Collection<SocketAddress> after = acceptor.BoundAddresses;
 		if (GenericUtils.Size(after) > 0) {
 			after.RemoveAll(before);
 		}
@@ -1004,7 +1000,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetSession() + "]";
+		return this.GetType().GetSimpleName() + "[" + Session + "]";
 	}
 
 	internal class StaticIoHandler : IoHandler {
@@ -1015,7 +1011,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		}
 
 		public virtual void SessionCreated(IoSession session) {
-			InetSocketAddress localAddress = (InetSocketAddress)session.GetLocalAddress();
+			InetSocketAddress localAddress = (InetSocketAddress)session.LocalAddress;
 			SshdSocketAddress local = new SshdSocketAddress(localAddress);
 			SshdSocketAddress remote;
 			lock (outer_.localLock) {
@@ -1030,13 +1026,13 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 			session.SuspendRead();
 			// Propagate original requested host name - see SSHD-792
 			if (channelType == TcpipClientChannel.Type.Forwarded) {
-				SocketAddress accepted = session.GetAcceptanceAddress();
+				SocketAddress accepted = session.AcceptanceAddress;
 				LocalForwardingEntry localEntry = null;
 				if (accepted is InetSocketAddress) {
 					InetSocketAddress inetSocketAddress = (InetSocketAddress)accepted;
 					InetAddress inetAddress = inetSocketAddress.GetAddress();
 					lock (outer_.localForwards) {
-						localEntry = LocalForwardingEntry.FindMatchingEntry(inetSocketAddress.GetHostString(), inetAddress.IsAnyLocalAddress(), local.GetPort(), outer_.localForwards);
+						localEntry = LocalForwardingEntry.FindMatchingEntry(inetSocketAddress.GetHostString(), inetAddress.IsAnyLocalAddress(), local.Port, outer_.localForwards);
 					}
 				}
 				if (localEntry != null) {
@@ -1057,7 +1053,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 			outer_.service.RegisterChannel(channel);
 			channel.Open().AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>((future) => {
 				session.ResumeRead();
-				System.Exception t = future.GetException();
+				System.Exception t = future.Exception;
 				if (t != null) {
 					outer_.Warn("Failed ({}) to open channel for session={}: {}", t.GetType().GetSimpleName(), session, t.Message, t);
 					this.outer_.service.UnregisterChannel(channel);
@@ -1086,9 +1082,9 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 				outer_.log.Trace("messageReceived({}) channel={}, count={}, handle len={}", session, channel, totalMessages, message.Available());
 			}
 			session.SuspendRead();
-			ThreadUtils.RunAsInternal<IoWriteFuture>(new CallableLambda<IoWriteFuture>(() => channel.GetAsyncIn().WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
+			ThreadUtils.RunAsInternal<IoWriteFuture>(new CallableLambda<IoWriteFuture>(() => channel.AsyncIn.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
 				session.ResumeRead();
-				System.Exception e = f.GetException();
+				System.Exception e = f.Exception;
 				if (e != null) {
 					try {
 						ExceptionCaught(session, e);
@@ -1114,31 +1110,37 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 
 	public virtual List<SshdSocketAddress> GetBoundLocalPortForwards(int port) {
 		lock (localLock) {
-			return localToRemote.IsEmpty() ? Collections.EmptyList<SshdSocketAddress>() : localToRemote.KeySet().Stream().Filter(new PredicateLambda<SshdSocketAddress>((k) => k.GetPort() == port)).Collect<List<SshdSocketAddress>, object>(Collectors.ToList<SshdSocketAddress>());
+			return localToRemote.IsEmpty() ? Collections.EmptyList<SshdSocketAddress>() : localToRemote.KeySet().Stream().Filter(new PredicateLambda<SshdSocketAddress>((k) => k.Port == port)).Collect<List<SshdSocketAddress>, object>(Collectors.ToList<SshdSocketAddress>());
 		}
 	}
 
 	public virtual bool IsLocalPortForwardingStartedForPort(int port) {
 		lock (localLock) {
-			return localToRemote.KeySet().Stream().AnyMatch(new PredicateLambda<SshdSocketAddress>((e) => e.GetPort() == port));
+			return localToRemote.KeySet().Stream().AnyMatch(new PredicateLambda<SshdSocketAddress>((e) => e.Port == port));
 		}
 	}
 
-	public virtual List<Map.Entry<SshdSocketAddress, SshdSocketAddress>> GetLocalForwardsBindings() {
-		lock (localLock) {
-			return localToRemote.IsEmpty() ? Collections.EmptyList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>() : localToRemote.EntrySet().Stream().Map<AbstractMap.SimpleImmutableEntry<SshdSocketAddress, SshdSocketAddress>>(new FunctionLambda<Map.Entry<SshdSocketAddress, SshdSocketAddress>, AbstractMap.SimpleImmutableEntry<SshdSocketAddress, SshdSocketAddress>>((e) => new AbstractMap.SimpleImmutableEntry<SshdSocketAddress, SshdSocketAddress>(e.GetKey(), e.GetValue()))).Collect<ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>, object>(Collectors.ToCollection<Map.Entry<SshdSocketAddress, SshdSocketAddress>, ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>>(new SupplierLambda<ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>>(() => new ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>(localToRemote.Size()))));
+	public virtual List<Map.Entry<SshdSocketAddress, SshdSocketAddress>> LocalForwardsBindings {
+		get {
+			lock (localLock) {
+				return localToRemote.IsEmpty() ? Collections.EmptyList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>() : localToRemote.EntrySet().Stream().Map<AbstractMap.SimpleImmutableEntry<SshdSocketAddress, SshdSocketAddress>>(new FunctionLambda<Map.Entry<SshdSocketAddress, SshdSocketAddress>, AbstractMap.SimpleImmutableEntry<SshdSocketAddress, SshdSocketAddress>>((e) => new AbstractMap.SimpleImmutableEntry<SshdSocketAddress, SshdSocketAddress>(e.GetKey(), e.GetValue()))).Collect<ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>, object>(Collectors.ToCollection<Map.Entry<SshdSocketAddress, SshdSocketAddress>, ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>>(new SupplierLambda<ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>>(() => new ArrayList<Map.Entry<SshdSocketAddress, SshdSocketAddress>>(localToRemote.Size()))));
+			}
 		}
 	}
 
-	public virtual List<SshdSocketAddress> GetStartedLocalPortForwards() {
-		lock (localLock) {
-			return localToRemote.IsEmpty() ? Collections.EmptyList<SshdSocketAddress>() : new ArrayList<SshdSocketAddress>(localToRemote.KeySet());
+	public virtual List<SshdSocketAddress> StartedLocalPortForwards {
+		get {
+			lock (localLock) {
+				return localToRemote.IsEmpty() ? Collections.EmptyList<SshdSocketAddress>() : new ArrayList<SshdSocketAddress>(localToRemote.KeySet());
+			}
 		}
 	}
 
-	public virtual List<Map.Entry<int?, SshdSocketAddress>> GetRemoteForwardsBindings() {
-		lock (remoteToLocal) {
-			return remoteToLocal.IsEmpty() ? Collections.EmptyList<Map.Entry<int?, SshdSocketAddress>>() : remoteToLocal.EntrySet().Stream().Map<AbstractMap.SimpleImmutableEntry<int?, SshdSocketAddress>>(new FunctionLambda<Map.Entry<int?, SshdSocketAddress>, AbstractMap.SimpleImmutableEntry<int?, SshdSocketAddress>>((e) => new AbstractMap.SimpleImmutableEntry<int?, SshdSocketAddress>(e.GetKey(), e.GetValue()))).Collect<ArrayList<Map.Entry<int?, SshdSocketAddress>>, object>(Collectors.ToCollection<Map.Entry<int?, SshdSocketAddress>, ArrayList<Map.Entry<int?, SshdSocketAddress>>>(new SupplierLambda<ArrayList<Map.Entry<int?, SshdSocketAddress>>>(() => new ArrayList<Map.Entry<int?, SshdSocketAddress>>(remoteToLocal.Size()))));
+	public virtual List<Map.Entry<int?, SshdSocketAddress>> RemoteForwardsBindings {
+		get {
+			lock (remoteToLocal) {
+				return remoteToLocal.IsEmpty() ? Collections.EmptyList<Map.Entry<int?, SshdSocketAddress>>() : remoteToLocal.EntrySet().Stream().Map<AbstractMap.SimpleImmutableEntry<int?, SshdSocketAddress>>(new FunctionLambda<Map.Entry<int?, SshdSocketAddress>, AbstractMap.SimpleImmutableEntry<int?, SshdSocketAddress>>((e) => new AbstractMap.SimpleImmutableEntry<int?, SshdSocketAddress>(e.GetKey(), e.GetValue()))).Collect<ArrayList<Map.Entry<int?, SshdSocketAddress>>, object>(Collectors.ToCollection<Map.Entry<int?, SshdSocketAddress>, ArrayList<Map.Entry<int?, SshdSocketAddress>>>(new SupplierLambda<ArrayList<Map.Entry<int?, SshdSocketAddress>>>(() => new ArrayList<Map.Entry<int?, SshdSocketAddress>>(remoteToLocal.Size()))));
+			}
 		}
 	}
 
@@ -1150,13 +1152,15 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 		}
 	}
 
-	public virtual NavigableSet<int?> GetStartedRemotePortForwards() {
-		lock (remoteToLocal) {
-			return remoteToLocal.IsEmpty() ? Collections.EmptyNavigableSet<int?>() : GenericUtils.AsSortedSet<int?>(remoteToLocal.KeySet());
+	public virtual NavigableSet<int?> StartedRemotePortForwards {
+		get {
+			lock (remoteToLocal) {
+				return remoteToLocal.IsEmpty() ? Collections.EmptyNavigableSet<int?>() : GenericUtils.AsSortedSet<int?>(remoteToLocal.KeySet());
+			}
 		}
 	}
 
 	private void Init_() {
-		socksProxyIoHandlerFactory = new IoHandlerFactoryLambda(() => new SocksProxy(GetConnectionService()));
+		socksProxyIoHandlerFactory = new IoHandlerFactoryLambda(() => new SocksProxy(ConnectionService));
 	}
 }

@@ -36,5 +36,5 @@ public interface IoService : Closeable, IoServiceEventListenerManager {
 	 *
 	 * @return the sessions. An empty collection if there's no session.
 	 */
-	Map<long?, IoSession> GetManagedSessions();
+	Map<long?, IoSession> ManagedSessions { get; }
 }

@@ -37,15 +37,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha1, new BigInteger(DHGroupData.GetP1()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(1024) && BuiltinDigests.sha1.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(1024) && BuiltinDigests.sha1.IsSupported;
 	}
 
 	/*
@@ -60,15 +58,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha1, new BigInteger(DHGroupData.GetP14()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(2048) && BuiltinDigests.sha1.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(2048) && BuiltinDigests.sha1.IsSupported;
 	}
 
 	/*
@@ -83,15 +79,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha256, new BigInteger(DHGroupData.GetP14()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(2048) && BuiltinDigests.sha256.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(2048) && BuiltinDigests.sha256.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories dhg14_256 = (BuiltinDHFactories)new BuiltinDHFactories_3(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP14_SHA256).Init("dhg14_256", 2);
@@ -102,15 +96,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha512, new BigInteger(DHGroupData.GetP15()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(3072) && BuiltinDigests.sha512.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(3072) && BuiltinDigests.sha512.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories dhg15_512 = (BuiltinDHFactories)new BuiltinDHFactories_4(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP15_SHA512).Init("dhg15_512", 3);
@@ -121,15 +113,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha512, new BigInteger(DHGroupData.GetP16()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(4096) && BuiltinDigests.sha512.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(4096) && BuiltinDigests.sha512.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories dhg16_512 = (BuiltinDHFactories)new BuiltinDHFactories_5(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP16_SHA512).Init("dhg16_512", 4);
@@ -140,15 +130,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha512, new BigInteger(DHGroupData.GetP17()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(6144) && BuiltinDigests.sha512.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(6144) && BuiltinDigests.sha512.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories dhg17_512 = (BuiltinDHFactories)new BuiltinDHFactories_6(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP17_SHA512).Init("dhg17_512", 5);
@@ -159,15 +147,13 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha512, new BigInteger(DHGroupData.GetP18()), new BigInteger(DHGroupData.GetG()));
 		}
 
 		// see https://tools.ietf.org/html/rfc4253#page-23
-		public override bool IsSupported() {
-			return SecurityUtils.IsDHOakelyGroupSupported(8192) && BuiltinDigests.sha512.IsSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(8192) && BuiltinDigests.sha512.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories dhg18_512 = (BuiltinDHFactories)new BuiltinDHFactories_7(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP18_SHA512).Init("dhg18_512", 6);
@@ -178,19 +164,19 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override DHG Create(params object[] @params) {
 			if ((GenericUtils.Length<object>(@params) != 2) || (!(@params[0] is BigInteger)) || (!(@params[1] is BigInteger))) {
-				throw new System.ArgumentException("Bad parameters for " + GetName());
+				throw new System.ArgumentException("Bad parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha1, (BigInteger)@params[0], (BigInteger)@params[1]);
 		}
 
-		public override bool IsGroupExchange() {
-			return true;
-		}
+		public override bool IsGroupExchange => true;
 
-		public override bool IsSupported() {
-			// avoid "Prime size must be multiple of 64, and can only range from 512 to 2048
-			// (inclusive)"
-			return SecurityUtils.IsDHGroupExchangeSupported() && BuiltinDigests.sha1.IsSupported();
+		public override bool IsSupported {
+			get {
+				// avoid "Prime size must be multiple of 64, and can only range from 512 to 2048
+				// (inclusive)"
+				return SecurityUtils.IsDHGroupExchangeSupported() && BuiltinDigests.sha1.IsSupported;
+			}
 		}
 	}
 
@@ -206,20 +192,20 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override AbstractDH Create(params object[] @params) {
 			if ((GenericUtils.Length<object>(@params) != 2) || (!(@params[0] is BigInteger)) || (!(@params[1] is BigInteger))) {
-				throw new System.ArgumentException("Bad parameters for " + GetName());
+				throw new System.ArgumentException("Bad parameters for " + Name);
 			}
 			return new DHG(BuiltinDigests.sha256, (BigInteger)@params[0], (BigInteger)@params[1]);
 		}
 
-		public override bool IsSupported() {
-			// avoid "Prime size must be multiple of 64, and can only range from 512 to 2048
-			// (inclusive)"
-			return SecurityUtils.IsDHGroupExchangeSupported() && BuiltinDigests.sha256.IsSupported();
+		public override bool IsSupported {
+			get {
+				// avoid "Prime size must be multiple of 64, and can only range from 512 to 2048
+				// (inclusive)"
+				return SecurityUtils.IsDHGroupExchangeSupported() && BuiltinDigests.sha256.IsSupported;
+			}
 		}
 
-		public override bool IsGroupExchange() {
-			return true;
-		}
+		public override bool IsGroupExchange => true;
 	}
 
 	public static readonly BuiltinDHFactories dhgex256 = (BuiltinDHFactories)new BuiltinDHFactories_9(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA256).Init("dhgex256", 8);
@@ -230,14 +216,12 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override ECDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new ECDH(ECCurves.nistp256);
 		}
 
-		public override bool IsSupported() {
-			return ECCurves.nistp256.IsSupported();
-		}
+		public override bool IsSupported => ECCurves.nistp256.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories ecdhp256 = (BuiltinDHFactories)new BuiltinDHFactories_10(BuiltinDHFactories.Constants.ECDH_SHA2_NISTP256).Init("ecdhp256", 9);
@@ -248,14 +232,12 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override ECDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new ECDH(ECCurves.nistp384);
 		}
 
-		public override bool IsSupported() {
-			return ECCurves.nistp384.IsSupported();
-		}
+		public override bool IsSupported => ECCurves.nistp384.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories ecdhp384 = (BuiltinDHFactories)new BuiltinDHFactories_11(BuiltinDHFactories.Constants.ECDH_SHA2_NISTP384).Init("ecdhp384", 10);
@@ -266,14 +248,12 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 		public override ECDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new ECDH(ECCurves.nistp521);
 		}
 
-		public override bool IsSupported() {
-			return ECCurves.nistp521.IsSupported();
-		}
+		public override bool IsSupported => ECCurves.nistp521.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories ecdhp521 = (BuiltinDHFactories)new BuiltinDHFactories_12(BuiltinDHFactories.Constants.ECDH_SHA2_NISTP521).Init("ecdhp521", 11);
@@ -287,23 +267,19 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override Digest GetHash() {
-				return BuiltinDigests.sha256.Create();
-			}
+			public override Digest Hash => BuiltinDigests.sha256.Create();
 
 			internal readonly BuiltinDHFactories_13 outer_;
 		}
 
 		public override XDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new XDH_14(this, MontgomeryCurve.x25519, false);
 		}
 
-		public override bool IsSupported() {
-			return MontgomeryCurve.x25519.IsSupported() && BuiltinDigests.sha256.IsSupported();
-		}
+		public override bool IsSupported => MontgomeryCurve.x25519.IsSupported && BuiltinDigests.sha256.IsSupported;
 	}
 
 	/*
@@ -319,9 +295,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 			return curve25519.Create(@params);
 		}
 
-		public override bool IsSupported() {
-			return curve25519.IsSupported();
-		}
+		public override bool IsSupported => curve25519.IsSupported;
 	}
 
 	public static readonly BuiltinDHFactories curve25519_libssh = (BuiltinDHFactories)new BuiltinDHFactories_15(BuiltinDHFactories.Constants.CURVE25519_SHA256_LIBSSH).Init("curve25519_libssh", 13);
@@ -335,23 +309,19 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override Digest GetHash() {
-				return BuiltinDigests.sha512.Create();
-			}
+			public override Digest Hash => BuiltinDigests.sha512.Create();
 
 			internal readonly BuiltinDHFactories_16 outer_;
 		}
 
 		public override XDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new XDH_17(this, MontgomeryCurve.x448, false);
 		}
 
-		public override bool IsSupported() {
-			return MontgomeryCurve.x448.IsSupported() && BuiltinDigests.sha512.IsSupported();
-		}
+		public override bool IsSupported => MontgomeryCurve.x448.IsSupported && BuiltinDigests.sha512.IsSupported;
 	}
 
 	/*
@@ -368,27 +338,21 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod GetKeyEncapsulation() {
-				return BuiltinKEM.mlkem768;
-			}
+			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem768;
 
-			public override Digest GetHash() {
-				return BuiltinDigests.sha256.Create();
-			}
+			public override Digest Hash => BuiltinDigests.sha256.Create();
 
 			internal readonly BuiltinDHFactories_18 outer_;
 		}
 
 		public override XDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new XDH_19(this, MontgomeryCurve.x25519, true);
 		}
 
-		public override bool IsSupported() {
-			return MontgomeryCurve.x25519.IsSupported() && BuiltinDigests.sha256.IsSupported() && BuiltinKEM.mlkem768.IsSupported();
-		}
+		public override bool IsSupported => MontgomeryCurve.x25519.IsSupported && BuiltinDigests.sha256.IsSupported && BuiltinKEM.mlkem768.IsSupported;
 	}
 
 	/*
@@ -406,23 +370,19 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod GetKeyEncapsulation() {
-				return BuiltinKEM.mlkem768;
-			}
+			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem768;
 
 			internal readonly BuiltinDHFactories_20 outer_;
 		}
 
 		public override ECDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new ECDH_21(this, ECCurves.nistp256, true);
 		}
 
-		public override bool IsSupported() {
-			return ECCurves.nistp256.IsSupported() && BuiltinKEM.mlkem768.IsSupported();
-		}
+		public override bool IsSupported => ECCurves.nistp256.IsSupported && BuiltinKEM.mlkem768.IsSupported;
 	}
 
 	/*
@@ -440,23 +400,19 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod GetKeyEncapsulation() {
-				return BuiltinKEM.mlkem1024;
-			}
+			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.mlkem1024;
 
 			internal readonly BuiltinDHFactories_22 outer_;
 		}
 
 		public override ECDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new ECDH_23(this, ECCurves.nistp384, true);
 		}
 
-		public override bool IsSupported() {
-			return ECCurves.nistp384.IsSupported() && BuiltinKEM.mlkem1024.IsSupported();
-		}
+		public override bool IsSupported => ECCurves.nistp384.IsSupported && BuiltinKEM.mlkem1024.IsSupported;
 	}
 
 	/*
@@ -474,27 +430,21 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 				this.outer_ = outer_;
 			}
 
-			public override KeyEncapsulationMethod GetKeyEncapsulation() {
-				return BuiltinKEM.sntrup761;
-			}
+			public override KeyEncapsulationMethod KeyEncapsulation => BuiltinKEM.sntrup761;
 
-			public override Digest GetHash() {
-				return BuiltinDigests.sha512.Create();
-			}
+			public override Digest Hash => BuiltinDigests.sha512.Create();
 
 			internal readonly BuiltinDHFactories_24 outer_;
 		}
 
 		public override XDH Create(params object[] @params) {
 			if (!GenericUtils.IsEmpty<object>(@params)) {
-				throw new System.ArgumentException("No accepted parameters for " + GetName());
+				throw new System.ArgumentException("No accepted parameters for " + Name);
 			}
 			return new XDH_25(this, MontgomeryCurve.x25519, true);
 		}
 
-		public override bool IsSupported() {
-			return MontgomeryCurve.x25519.IsSupported() && BuiltinDigests.sha512.IsSupported() && BuiltinKEM.sntrup761.IsSupported();
-		}
+		public override bool IsSupported => MontgomeryCurve.x25519.IsSupported && BuiltinDigests.sha512.IsSupported && BuiltinKEM.sntrup761.IsSupported;
 	}
 
 	/*
@@ -511,9 +461,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 			return sntrup761x25519.Create(@params);
 		}
 
-		public override bool IsSupported() {
-			return sntrup761x25519.IsSupported();
-		}
+		public override bool IsSupported => sntrup761x25519.IsSupported;
 	}
 
 	/*
@@ -542,16 +490,12 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		factoryName = name;
 	}
 
-	public string GetName() {
-		return factoryName;
-	}
+	public string Name => factoryName;
 
-	public virtual bool IsSupported() {
-		return true;
-	}
+	public virtual bool IsSupported => true;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	/*
@@ -563,7 +507,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	 *                                  another registered factory with the same name (case <U>insensitive</U>).
 	 */
 	public static void RegisterExtension(DHFactory extension) {
-		string name = Objects.RequireNonNull<DHFactory>(extension, "No extension provided").GetName();
+		string name = Objects.RequireNonNull<DHFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (EXTENSIONS) {
 			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -604,9 +548,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		return NamedResource.FindByName<BuiltinDHFactories>(name, Strings.CASE_INSENSITIVE_ORDER, VALUES);
 	}
 
-	public virtual bool IsGroupExchange() {
-		return false;
-	}
+	public virtual bool IsGroupExchange => false;
 
 	/*
 	 * @param  dhList A comma-separated list of ciphers' names - ignored if {@code null}/empty
@@ -673,13 +615,9 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public ParseResult(List<DHFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 
-		public List<DHFactory> GetParsedFactories() {
-			return GetParsedResources();
-		}
+		public List<DHFactory> ParsedFactories => ParsedResources;
 
-		public List<string> GetUnsupportedFactories() {
-			return GetUnsupportedResources();
-		}
+		public List<string> UnsupportedFactories => UnsupportedResources;
 	}
 
 	public sealed class Constants {

@@ -24,7 +24,5 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ServerProxyAcceptorHolder {
-	ServerProxyAcceptor GetServerProxyAcceptor();
-
-	void SetServerProxyAcceptor(ServerProxyAcceptor proxyAcceptor);
+	global::SshdSharp.Server.Session.ServerProxyAcceptor ServerProxyAcceptor { get; set; }
 }

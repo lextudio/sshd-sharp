@@ -19,7 +19,6 @@
 namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using IoSession = SshdSharp.Common.Io.IoSession;
 
 /*
@@ -29,16 +28,14 @@ using IoSession = SshdSharp.Common.Io.IoSession;
  * @param  <S> Type of {@link AbstractSession}
  * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public abstract class AbstractSessionFactory<M, S> : AbstractSessionIoHandler where M : FactoryManager where S : AbstractSession {
+public abstract class AbstractSessionFactory<M, S> : AbstractSessionIoHandler where M : global::SshdSharp.Common.FactoryManager where S : AbstractSession {
 	internal readonly M manager;
 
 	protected internal AbstractSessionFactory(M manager) {
 		this.manager = Objects.RequireNonNull<M>(manager, "No factory manager instance");
 	}
 
-	public virtual M GetFactoryManager() {
-		return manager;
-	}
+	public virtual M FactoryManager => manager;
 
 	protected internal override S CreateSession(IoSession ioSession) {
 		S session = DoCreateSession(ioSession);

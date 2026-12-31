@@ -48,28 +48,31 @@ public class KnownHostHashValue {
 	public KnownHostHashValue() {
 	}
 
-	public virtual global::SshdSharp.Common.NamedFactory<Mac> GetDigester() {
-		return digester;
+	public virtual global::SshdSharp.Common.NamedFactory<Mac> Digester {
+		get {
+			return digester;
+		}
+		set {
+			this.digester = value;
+		}
 	}
 
-	public virtual void SetDigester(global::SshdSharp.Common.NamedFactory<Mac> digester) {
-		this.digester = digester;
+	public virtual byte[] SaltValue {
+		get {
+			return saltValue;
+		}
+		set {
+			this.saltValue = value;
+		}
 	}
 
-	public virtual byte[] GetSaltValue() {
-		return saltValue;
-	}
-
-	public virtual void SetSaltValue(byte[] saltValue) {
-		this.saltValue = saltValue;
-	}
-
-	public virtual byte[] GetDigestValue() {
-		return digestValue;
-	}
-
-	public virtual void SetDigestValue(byte[] digestValue) {
-		this.digestValue = digestValue;
+	public virtual byte[] DigestValue {
+		get {
+			return digestValue;
+		}
+		set {
+			this.digestValue = value;
+		}
 	}
 
 	/*
@@ -85,8 +88,8 @@ public class KnownHostHashValue {
 			return false;
 		}
 		try {
-			byte[] expected = GetDigestValue();
-			byte[] actual = CalculateHashValue(host, port, GetDigester(), GetSaltValue());
+			byte[] expected = DigestValue;
+			byte[] actual = CalculateHashValue(host, port, Digester, SaltValue);
 			return Arrays.Equals(expected, actual);
 		}
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
@@ -98,8 +101,8 @@ public class KnownHostHashValue {
 	}
 
 	public override string ToString() {
-		if ((GetDigester() == null) || NumberUtils.IsEmpty(GetSaltValue()) || NumberUtils.IsEmpty(GetDigestValue())) {
-			return Objects.ToString(GetDigester(), null) + "-" + BufferUtils.ToHex(':', GetSaltValue()) + "-" + BufferUtils.ToHex(':', GetDigestValue());
+		if ((Digester == null) || NumberUtils.IsEmpty(SaltValue) || NumberUtils.IsEmpty(DigestValue)) {
+			return Objects.ToString(Digester, null) + "-" + BufferUtils.ToHex(':', SaltValue) + "-" + BufferUtils.ToHex(':', DigestValue);
 		}
 		try {
 			return Append<StringBuilder>(new StringBuilder((sbyte)Byte.MAX_VALUE), this).ToString();
@@ -155,12 +158,12 @@ public class KnownHostHashValue {
 	}
 
 	public static A Append<A>(A sb, KnownHostHashValue hashValue) where A : Appendable {
-		return (hashValue == null) ? sb : Append<A>(sb, hashValue.GetDigester(), hashValue.GetSaltValue(), hashValue.GetDigestValue());
+		return (hashValue == null) ? sb : Append<A>(sb, hashValue.Digester, hashValue.SaltValue, hashValue.DigestValue);
 	}
 
 	public static A Append<A>(A sb, NamedResource factory, byte[] salt, byte[] digest) where A : Appendable {
 		Base64.Encoder encoder = Base64.GetEncoder();
-		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(factory.GetName()));
+		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(factory.Name));
 		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(encoder.EncodeToString(salt)));
 		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(encoder.EncodeToString(digest)));
 		return sb;
@@ -181,9 +184,9 @@ public class KnownHostHashValue {
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(Strings.Chars(components[0])), "Invalid hash pattern (unexpected extra data): %s", pattern);
 		global::SshdSharp.Common.NamedFactory<Mac> factory = ValidateUtils.CheckNotNull<KnownHostDigest>(KnownHostDigest.FromName(components[1]), "Invalid hash pattern (unknown digest): %s", pattern);
 		Base64.Decoder decoder = Base64.GetDecoder();
-		value.SetDigester(factory);
-		value.SetSaltValue(decoder.Decode(components[2]));
-		value.SetDigestValue(decoder.Decode(components[3]));
+		value.Digester = factory;
+		value.SaltValue = decoder.Decode(components[2]);
+		value.DigestValue = decoder.Decode(components[3]);
 		return value;
 	}
 }

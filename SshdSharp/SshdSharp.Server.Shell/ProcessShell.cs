@@ -27,7 +27,6 @@ using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
 using PuttyRequestHandler = SshdSharp.Server.Channel.PuttyRequestHandler;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
@@ -40,7 +39,7 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 
 	private string cmdValue;
 
-	private ServerSession session;
+	private global::SshdSharp.Server.Session.ServerSession session;
 
 	private ChannelSession channelSession;
 
@@ -65,22 +64,18 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 		this.cmdValue = GenericUtils.Join<string>(command, ' ');
 	}
 
-	public virtual ServerSession GetServerSession() {
-		return session;
-	}
+	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => session;
 
-	public virtual void SetSession(ServerSession session) {
-		this.session = Objects.RequireNonNull<ServerSession>(session, "No server session");
+	public virtual void SetSession(global::SshdSharp.Server.Session.ServerSession session) {
+		this.session = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(session, "No server session");
 		ValidateUtils.CheckTrue(process == null, "Session set after process started");
 	}
 
-	public virtual ChannelSession GetServerChannelSession() {
-		return channelSession;
-	}
+	public virtual ChannelSession ServerChannelSession => channelSession;
 
 	public virtual void Start(ChannelSession channel, Environment env) {
 		this.channelSession = channel;
-		Map<string, string> varsMap = ResolveShellEnvironment(env.GetEnv());
+		Map<string, string> varsMap = ResolveShellEnvironment(env.Env);
 		for (int i = 0; i < command.Size(); i++) {
 			string cmd = command.Get(i);
 			if ("$USER".Equals(cmd)) {
@@ -103,7 +98,7 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 			log.Debug("start({}): command='{}', env={}", channel, builder.Command(), builder.Environment());
 		}
 		process = builder.Start();
-		Map<PtyMode, int?> modes = ResolveShellTtyOptions(env.GetPtyModes());
+		Map<PtyMode, int?> modes = ResolveShellTtyOptions(env.PtyModes);
 		@out = new TtyFilterInputStream(process.GetInputStream(), modes);
 		err = new TtyFilterInputStream(process.GetErrorStream(), modes);
 		@in = new TtyFilterOutputStream(process.GetOutputStream(), modes);
@@ -115,7 +110,7 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 
 	// for some reason these modes provide best results BOTH with Linux SSH client and PUTTY
 	protected internal virtual Map<PtyMode, int?> ResolveShellTtyOptions(Map<PtyMode, int?> modes) {
-		if (PuttyRequestHandler.IsPuttyClient(GetServerSession())) {
+		if (PuttyRequestHandler.IsPuttyClient(ServerSession)) {
 			return PuttyRequestHandler.ResolveShellTtyOptions(modes);
 		}
 		else {
@@ -123,24 +118,16 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 		}
 	}
 
-	public virtual OutputStream GetInputStream() {
-		return @in;
-	}
+	public virtual global::Sharpen.OutputStream InputStream => @in;
 
-	public virtual InputStream GetOutputStream() {
-		return @out;
-	}
+	public virtual global::Sharpen.InputStream OutputStream => @out;
 
-	public virtual InputStream GetErrorStream() {
-		return err;
-	}
+	public virtual global::Sharpen.InputStream ErrorStream => err;
 
-	public virtual bool IsAlive() {
-		return process.IsAlive();
-	}
+	public virtual bool IsAlive => process.IsAlive();
 
 	public virtual int ExitValue() {
-		if (IsAlive()) {
+		if (IsAlive) {
 			try {
 				return process.WaitFor();
 			}
@@ -160,7 +147,7 @@ public class ProcessShell : AbstractLoggingBean, InvertedShell {
 			}
 			process.Destroy();
 		}
-		System.IO.IOException e = IoUtils.CloseQuietly(GetInputStream(), GetOutputStream(), GetErrorStream());
+		System.IO.IOException e = IoUtils.CloseQuietly(InputStream, OutputStream, ErrorStream);
 		if (e != null) {
 			Debug("destroy({}) {} while destroy streams of '{}': {}", channel, e.GetType().GetSimpleName(), this, e.Message, e);
 		}

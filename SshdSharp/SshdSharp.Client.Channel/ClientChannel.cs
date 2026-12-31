@@ -20,7 +20,6 @@ namespace SshdSharp.Client.Channel;
 
 using Sharpen;
 using Channel = SshdSharp.Common.Channel.Channel;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 using IoInputStream = SshdSharp.Common.Io.IoInputStream;
 using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
@@ -35,20 +34,18 @@ using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder {
-	ClientSession GetClientSession() {
-		return (ClientSession)GetSession();
-	}
+	global::SshdSharp.Client.Session.ClientSession ClientSession => (global::SshdSharp.Client.Session.ClientSession)Session;
 
 	/*
 	 * @return The type of channel reported when it was created
 	 */
-	string GetChannelType();
+	string ChannelType { get; }
 
-	IoOutputStream GetAsyncIn();
+	IoOutputStream AsyncIn { get; }
 
-	IoInputStream GetAsyncOut();
+	IoInputStream AsyncOut { get; }
 
-	IoInputStream GetAsyncErr();
+	IoInputStream AsyncErr { get; }
 
 	/*
 	 * Obtains an {@link OutputStream} to send data directly to the remote end of the channel. This can be used instead
@@ -64,7 +61,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	 *         {@link #setIn(InputStream)}
 	 * @see    #setIn(InputStream)
 	 */
-	OutputStream GetInvertedIn();
+	OutputStream InvertedIn { get; }
 
 	/*
 	 * Obtains an {@link InputStream} to read received {@link SshConstants#SSH_MSG_CHANNEL_DATA} data directly from the
@@ -91,7 +88,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	 * @see    #setOut(OutputStream)
 	 * @see    #setRedirectErrorStream(boolean)
 	 */
-	InputStream GetInvertedOut();
+	InputStream InvertedOut { get; }
 
 	/*
 	 * Obtains an {@link InputStream} to read received {@link SshConstants#SSH_MSG_CHANNEL_EXTENDED_DATA} data directly
@@ -119,7 +116,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	 * @see    #setErr(OutputStream)
 	 * @see    #setRedirectErrorStream(boolean)
 	 */
-	InputStream GetInvertedErr();
+	InputStream InvertedErr { get; }
 
 	/*
 	 * Sets an {@link InputStream} that will be read by this channel and forwarded to the remote channel. Note that
@@ -190,7 +187,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	 * @return A snapshot of the current channel state
 	 * @see    #waitFor(Collection, long)
 	 */
-	Set<ClientChannelEvent> GetChannelState();
+	Set<ClientChannelEvent> ChannelState { get; }
 
 	/*
 	 * Waits until any of the specified events in the mask is signaled
@@ -217,12 +214,12 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	/*
 	 * @return The signaled exit status via &quot;exit-status&quot; request - {@code null} if not signaled
 	 */
-	int? GetExitStatus();
+	int? ExitStatus { get; }
 
 	/*
 	 * @return The signaled exit signal via &quot;exit-signal&quot; - {@code null} if not signaled
 	 */
-	string GetExitSignal();
+	string ExitSignal { get; }
 
 	/*
 	 * Makes sure remote command exit status has been provided and it is zero
@@ -240,7 +237,5 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 		}
 	}
 
-	ClientSession ClientSessionHolder.GetClientSession() {
-		return GetClientSession();
-	}
+	global::SshdSharp.Client.Session.ClientSession ClientSessionHolder.ClientSession => ClientSession;
 }

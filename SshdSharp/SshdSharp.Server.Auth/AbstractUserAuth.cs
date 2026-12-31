@@ -21,7 +21,6 @@ namespace SshdSharp.Server.Auth;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
@@ -30,7 +29,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 	private readonly string name;
 
-	private ServerSession session;
+	private global::SshdSharp.Server.Session.ServerSession session;
 
 	private string service;
 
@@ -40,28 +39,18 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public virtual string GetUsername() {
-		return username;
-	}
+	public virtual string Username => username;
 
-	public virtual string GetService() {
-		return service;
-	}
+	public virtual string Service => service;
 
-	public virtual ServerSession GetServerSession() {
-		return session;
-	}
+	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => session;
 
-	public virtual ServerSession GetSession() {
-		return GetServerSession();
-	}
+	public virtual global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
 
-	public virtual bool? Auth(ServerSession session, string username, string service, Buffer buffer) {
-		this.session = Objects.RequireNonNull<ServerSession>(session, "No server session");
+	public virtual bool? Auth(global::SshdSharp.Server.Session.ServerSession session, string username, string service, Buffer buffer) {
+		this.session = Objects.RequireNonNull<global::SshdSharp.Server.Session.ServerSession>(session, "No server session");
 		this.username = username;
 		this.service = service;
 		return DoAuth(buffer, true);
@@ -78,6 +67,6 @@ public abstract class AbstractUserAuth : AbstractLoggingBean, UserAuth {
 	public abstract bool? DoAuth(Buffer buffer, bool init);
 
 	public override string ToString() {
-		return GetName() + ": " + GetSession() + "[" + GetService() + "]";
+		return Name + ": " + Session + "[" + Service + "]";
 	}
 }

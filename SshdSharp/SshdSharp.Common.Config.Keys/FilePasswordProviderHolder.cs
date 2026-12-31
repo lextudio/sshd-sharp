@@ -28,15 +28,13 @@ public interface FilePasswordProviderHolder {
 	 * @return The {@link FilePasswordProvider} to use if need to load encrypted identities keys - never {@code null}
 	 * @see    FilePasswordProvider#EMPTY
 	 */
-	FilePasswordProvider GetFilePasswordProvider();
+	global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider { get; }
 
-	public static FilePasswordProviderHolder ProviderHolderOf(FilePasswordProvider provider) {
+	public static FilePasswordProviderHolder ProviderHolderOf(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {
 		return new FilePasswordProviderHolderLambda(() => provider);
 	}
 }
 
 public sealed class FilePasswordProviderHolderLambda(System.Func<FilePasswordProvider> body) : FilePasswordProviderHolder {
-	public FilePasswordProvider GetFilePasswordProvider() {
-		return body();
-	}
+	public FilePasswordProvider FilePasswordProvider => body();
 }

@@ -30,35 +30,33 @@ public class CipherNone : Cipher {
 	public CipherNone() {
 	}
 
-	public virtual string GetAlgorithm() {
-		return "none";
+	public virtual string Algorithm => "none";
+
+	public virtual int KeySize => 0;
+
+	public virtual string Transformation => "none";
+
+	public virtual int IVSize {
+		get {
+			return 8;
+			// dummy - not zero in order to avoid some code that uses it as divisor
+		}
 	}
 
-	public virtual int GetKeySize() {
-		return 0;
+	public virtual int AuthenticationTagSize => 0;
+
+	public virtual int KdfSize {
+		get {
+			return 16;
+			// dummy - not zero in order to avoid some code that uses it as divisor
+		}
 	}
 
-	public virtual string GetTransformation() {
-		return "none";
-	}
-
-	public virtual int GetIVSize() {
-		return 8;
-		// dummy - not zero in order to avoid some code that uses it as divisor
-	}
-
-	public virtual int GetAuthenticationTagSize() {
-		return 0;
-	}
-
-	public virtual int GetKdfSize() {
-		return 16;
-		// dummy - not zero in order to avoid some code that uses it as divisor
-	}
-
-	public virtual int GetCipherBlockSize() {
-		return 8;
-		// dummy - not zero in order to avoid some code that uses it as divisor
+	public virtual int CipherBlockSize {
+		get {
+			return 8;
+			// dummy - not zero in order to avoid some code that uses it as divisor
+		}
 	}
 
 	public virtual void Init(Cipher.Mode mode, byte[] key, byte[] iv) {

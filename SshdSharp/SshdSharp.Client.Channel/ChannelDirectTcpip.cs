@@ -21,9 +21,7 @@ namespace SshdSharp.Client.Channel;
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
-using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -57,37 +55,33 @@ public class ChannelDirectTcpip : AsyncCapableClientChannel {
 
 	public override OpenFuture Open() {
 		lock (this) {
-			if (closeFuture.IsClosed()) {
+			if (closeFuture.IsClosed) {
 				throw new SshException("Session has been closed");
 			}
 			openFuture = new DefaultOpenFuture(remote, futureLock);
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) SSH_MSG_CHANNEL_OPEN", this);
 			}
-			Session session = GetSession();
-			string remoteName = remote.GetHostName();
-			string localName = local.GetHostName();
-			LocalWindow wLocal = GetLocalWindow();
-			string type = GetChannelType();
+			global::SshdSharp.Common.Session.Session session = Session;
+			string remoteName = remote.HostName;
+			string localName = local.HostName;
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
+			string type = ChannelType;
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, type.Length + remoteName.Length + localName.Length + Long.SIZE);
 			buffer.PutString(type);
-			buffer.PutUInt(GetChannelId());
-			buffer.PutUInt(wLocal.GetSize());
-			buffer.PutUInt(wLocal.GetPacketSize());
+			buffer.PutUInt(ChannelId);
+			buffer.PutUInt(wLocal.Size);
+			buffer.PutUInt(wLocal.PacketSize);
 			buffer.PutString(remoteName);
-			buffer.PutUInt(remote.GetPort());
+			buffer.PutUInt(remote.Port);
 			buffer.PutString(localName);
-			buffer.PutUInt(local.GetPort());
+			buffer.PutUInt(local.Port);
 			WritePacket(buffer);
 			return openFuture;
 		}
 	}
 
-	public virtual SshdSocketAddress GetLocalSocketAddress() {
-		return this.local;
-	}
+	public virtual SshdSocketAddress LocalSocketAddress => this.local;
 
-	public virtual SshdSocketAddress GetRemoteSocketAddress() {
-		return this.remote;
-	}
+	public virtual SshdSocketAddress RemoteSocketAddress => this.remote;
 }

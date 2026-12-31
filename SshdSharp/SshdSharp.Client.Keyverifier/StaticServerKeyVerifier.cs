@@ -35,12 +35,10 @@ public abstract class StaticServerKeyVerifier : AbstractLoggingBean, ServerKeyVe
 		this.acceptance = acceptance;
 	}
 
-	public bool IsAccepted() {
-		return acceptance;
-	}
+	public bool IsAccepted => acceptance;
 
 	public bool VerifyServerKey(ClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
-		bool accepted = IsAccepted();
+		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(sshClientSession, remoteAddress, serverKey);
 		}

@@ -42,7 +42,7 @@ public class KeepAliveHandler : AbstractConnectionServiceRequestHandler {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
 		if (wantReply) {
-			Session session = connectionService.GetSession();
+			Session session = connectionService.Session;
 			buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS, Integer.BYTES);
 			session.WritePacket(buffer);
 		}

@@ -133,7 +133,7 @@ public class DirectoryScanner : PathScanningMatcher {
 	}
 
 	public DirectoryScanner(Path dir, Collection<string> includes) {
-		SetBasedir(dir);
+		Basedir = dir;
 		SetIncludes(includes);
 	}
 
@@ -143,26 +143,18 @@ public class DirectoryScanner : PathScanningMatcher {
 	 * @return {@code true} if items that are not regular files or subdirectories shall be omitted; {@code false}
 	 *         otherwise
 	 */
-	public virtual bool IsFilesOnly() {
-		return filesOnly;
-	}
-
-	/*
-	 * Sets whether the scanner shall return only regular files and subdirectories.
-	 *
-	 * @param filesOnly whether to skip all items that are not regular files
-	 */
-	public virtual void SetFilesOnly(bool filesOnly) {
-		this.filesOnly = filesOnly;
-	}
-
-	/*
-	 * Sets the base directory to be scanned. This is the directory which is scanned recursively.
-	 *
-	 * @param basedir The base directory for scanning. Should not be {@code null}.
-	 */
-	public virtual void SetBasedir(Path basedir) {
-		this.basedir = Objects.RequireNonNull<Path>(basedir, "No base directory provided");
+	public virtual bool IsFilesOnly {
+		get {
+			return filesOnly;
+		}
+		/*
+		 * Sets whether the scanner shall return only regular files and subdirectories.
+		 *
+		 * @param filesOnly whether to skip all items that are not regular files
+		 */
+		set {
+			this.filesOnly = value;
+		}
 	}
 
 	/*
@@ -170,8 +162,18 @@ public class DirectoryScanner : PathScanningMatcher {
 	 *
 	 * @return the base directory to be scanned
 	 */
-	public virtual Path GetBasedir() {
-		return basedir;
+	public virtual Path Basedir {
+		get {
+			return basedir;
+		}
+		/*
+		 * Sets the base directory to be scanned. This is the directory which is scanned recursively.
+		 *
+		 * @param basedir The base directory for scanning. Should not be {@code null}.
+		 */
+		set {
+			this.basedir = Objects.RequireNonNull<Path>(value, "No base directory provided");
+		}
 	}
 
 	/*
@@ -188,7 +190,7 @@ public class DirectoryScanner : PathScanningMatcher {
 	}
 
 	public virtual C Scan<C>(Supplier<C> factory) where C : Collection<Path> {
-		Path dir = GetBasedir();
+		Path dir = Basedir;
 		if (dir == null) {
 			throw new System.InvalidOperationException("No basedir set");
 		}
@@ -198,12 +200,12 @@ public class DirectoryScanner : PathScanningMatcher {
 		if (!Files.IsDirectory(dir)) {
 			throw new System.InvalidOperationException("basedir " + dir + " is not a directory");
 		}
-		if (GenericUtils.IsEmpty(GetIncludes())) {
+		if (GenericUtils.IsEmpty(Includes)) {
 			throw new System.InvalidOperationException("No includes set for " + dir);
 		}
 		FileSystem fs = dir.GetFileSystem();
 		string fsSep = fs.GetSeparator();
-		string curSep = GetSeparator();
+		string curSep = Separator;
 		if (!Objects.Equals(fsSep, curSep)) {
 			throw new System.InvalidOperationException("Mismatched separator - expected=" + curSep + ", actual=" + fsSep);
 		}

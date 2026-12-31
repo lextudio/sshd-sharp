@@ -40,7 +40,7 @@ public class OpenSSHCertPublicKeyParser : AbstractBufferPublicKeyParser<OpenSshC
 		certificate.SetKeyType(keyType);
 		int pos = buffer.Rpos();
 		certificate.SetNonce(buffer.GetBytes());
-		string rawKeyType = certificate.GetRawKeyType();
+		string rawKeyType = certificate.RawKeyType;
 		PublicKey certificatePublicKey = BufferPublicKeyParser.DEFAULT.GetRawPublicKey(rawKeyType, buffer);
 		certificate.SetCertPubKey(certificatePublicKey);
 		certificate.SetSerial(buffer.GetLong());
@@ -58,15 +58,15 @@ public class OpenSSHCertPublicKeyParser : AbstractBufferPublicKeyParser<OpenSshC
 			certificate.SetCaPubKey(buffer.GetPublicKey());
 		}
 		catch (SshException ex) {
-			throw new InvalidKeyException("Could not parse public CA key with ID: " + certificate.GetId(), ex);
+			throw new InvalidKeyException("Could not parse public CA key with ID: " + certificate.Id, ex);
 		}
 		Buffer tmp = new ByteArrayBuffer();
 		tmp.PutString(keyType);
 		tmp.PutRawBytes(buffer.GetBytesConsumed(pos));
-		certificate.SetMessage(tmp.GetCompactData());
+		certificate.SetMessage(tmp.CompactData);
 		certificate.SetSignature(buffer.GetBytes());
 		if (buffer.Rpos() != buffer.Wpos()) {
-			throw new InvalidKeyException("Cannot read OpenSSH certificate, got more data than expected: " + buffer.Rpos() + ", actual: " + buffer.Wpos() + ". ID of the ca certificate: " + certificate.GetId());
+			throw new InvalidKeyException("Cannot read OpenSSH certificate, got more data than expected: " + buffer.Rpos() + ", actual: " + buffer.Wpos() + ". ID of the ca certificate: " + certificate.Id);
 		}
 		return certificate;
 	}

@@ -20,7 +20,6 @@ namespace SshdSharp.Server.Shell;
 
 using Sharpen;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
 using Environment = SshdSharp.Server.Environment;
 using ExitCallback = SshdSharp.Server.ExitCallback;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -31,7 +30,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class UnknownCommand : Command, Runnable {
+public class UnknownCommand : global::SshdSharp.Server.Command.Command, Runnable {
 	private readonly string command;
 
 	private readonly string message;
@@ -49,13 +48,9 @@ public class UnknownCommand : Command, Runnable {
 		this.message = "Unknown command: " + command;
 	}
 
-	public virtual string GetCommand() {
-		return command;
-	}
+	public virtual string Command => command;
 
-	public virtual string GetMessage() {
-		return message;
-	}
+	public virtual string Message => message;
 
 	public virtual void SetInputStream(InputStream @in) {
 		this.@in = @in;
@@ -74,7 +69,7 @@ public class UnknownCommand : Command, Runnable {
 	}
 
 	public virtual void Run() {
-		string errorMessage = GetMessage();
+		string errorMessage = Message;
 		try {
 			try {
 				err.Write(errorMessage.GetBytes(StandardCharsets.UTF_8));
@@ -103,7 +98,7 @@ public class UnknownCommand : Command, Runnable {
 	}
 
 	public override int GetHashCode() {
-		return Objects.HashCode(GetCommand());
+		return Objects.HashCode(Command);
 	}
 
 	public override bool Equals(object obj) {
@@ -116,10 +111,10 @@ public class UnknownCommand : Command, Runnable {
 		if (this.GetType() != obj.GetType()) {
 			return false;
 		}
-		return Objects.Equals(this.GetCommand(), ((UnknownCommand)obj).GetCommand());
+		return Objects.Equals(this.Command, ((UnknownCommand)obj).Command);
 	}
 
 	public override string ToString() {
-		return GetMessage();
+		return Message;
 	}
 }

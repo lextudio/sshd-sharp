@@ -31,7 +31,6 @@ using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using Session = SshdSharp.Common.Session.Session;
 using SshAgent = SshdSharp.Agent.SshAgent;
 using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshConstants = SshdSharp.Common.SshConstants;
@@ -54,10 +53,10 @@ public class ChannelAgentForwarding : AbstractServerChannel {
 		OpenFuture f = new DefaultOpenFuture(this, this);
 		string changeEvent = "auth-agent";
 		try {
-			@out = new ChannelOutputStream(this, GetRemoteWindow(), log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
-			Session session = GetSession();
-			FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No factory manager");
-			SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.GetAgentFactory(), "No agent factory");
+			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+			global::SshdSharp.Common.Session.Session session = Session;
+			FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+			SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.AgentFactory, "No agent factory");
 			agent = factory.CreateClient(session, manager);
 			client = new ChannelAgentForwarding.AgentClient(this);
 			SignalChannelOpenSuccess();

@@ -23,25 +23,13 @@ using AbstractFactoryManager = SshdSharp.Common.Helpers.AbstractFactoryManager;
 using AbstractSession = SshdSharp.Common.Session.Helpers.AbstractSession;
 using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using Closeable = SshdSharp.Common.Closeable;
-using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using FileSystemFactory = SshdSharp.Common.File.FileSystemFactory;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using HostBasedAuthenticator = SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator;
-using HostKeyCertificateProvider = SshdSharp.Common.Keyprovider.HostKeyCertificateProvider;
 using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
-using IoServiceFactory = SshdSharp.Common.Io.IoServiceFactory;
 using IoSession = SshdSharp.Common.Io.IoSession;
-using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
-using KeyboardInteractiveAuthenticator = SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator;
-using PasswordAuthenticator = SshdSharp.Server.Auth.Password.PasswordAuthenticator;
-using PublickeyAuthenticator = SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator;
 using ServerConnectionServiceFactory = SshdSharp.Server.Session.ServerConnectionServiceFactory;
-using ServerProxyAcceptor = SshdSharp.Server.Session.ServerProxyAcceptor;
 using ServerUserAuthServiceFactory = SshdSharp.Server.Session.ServerUserAuthServiceFactory;
 using ServiceFactory = SshdSharp.Common.ServiceFactory;
-using SessionFactory = SshdSharp.Server.Session.SessionFactory;
-using ShellFactory = SshdSharp.Server.Shell.ShellFactory;
 using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
 using UserAuthFactory = SshdSharp.Server.Auth.UserAuthFactory;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -81,176 +69,177 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 
 	protected internal int port;
 
-	private ServerProxyAcceptor proxyAcceptor;
+	private global::SshdSharp.Server.Session.ServerProxyAcceptor proxyAcceptor;
 
-	private ShellFactory shellFactory;
+	private global::SshdSharp.Server.Shell.ShellFactory shellFactory;
 
-	private SessionFactory sessionFactory;
+	private global::SshdSharp.Server.Session.SessionFactory sessionFactory;
 
-	private CommandFactory commandFactory;
+	private global::SshdSharp.Server.Command.CommandFactory commandFactory;
 
 	private List<SubsystemFactory> subsystemFactories;
 
 	private List<UserAuthFactory> userAuthFactories;
 
-	private KeyPairProvider keyPairProvider;
+	private global::SshdSharp.Common.Keyprovider.KeyPairProvider keyPairProvider;
 
-	private HostKeyCertificateProvider hostKeyCertificateProvider;
+	private global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider hostKeyCertificateProvider;
 
-	private PasswordAuthenticator passwordAuthenticator;
+	private global::SshdSharp.Server.Auth.Password.PasswordAuthenticator passwordAuthenticator;
 
-	private PublickeyAuthenticator publickeyAuthenticator;
+	private global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator publickeyAuthenticator;
 
-	private KeyboardInteractiveAuthenticator interactiveAuthenticator;
+	private global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator interactiveAuthenticator;
 
-	private HostBasedAuthenticator hostBasedAuthenticator;
+	private global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator hostBasedAuthenticator;
 
 	private readonly AtomicBoolean started = new AtomicBoolean(false);
 
 	public SshServer() {
 	}
 
-	public virtual string GetHost() {
-		return host;
+	public virtual string Host {
+		get {
+			return host;
+		}
+		set {
+			this.host = value;
+		}
 	}
 
-	public virtual void SetHost(string host) {
-		this.host = host;
-	}
-
-	public virtual int GetPort() {
-		return port;
-	}
-
-	/*
-	 * Configure the port number to use for this SSH server.
-	 *
-	 * @param port the port number for this SSH server
-	 */
-	public virtual void SetPort(int port) {
-		this.port = port;
+	public virtual int Port {
+		get {
+			return port;
+		}
+		/*
+		 * Configure the port number to use for this SSH server.
+		 *
+		 * @param port the port number for this SSH server
+		 */
+		set {
+			this.port = value;
+		}
 	}
 
 	/*
 	 * @return The currently bound addresses - valid only after server {@link #start() started} and while not
 	 *         {@link #stop() stopped}
 	 */
-	public virtual Set<SocketAddress> GetBoundAddresses() {
-		return (acceptor == null) ? Collections.EmptySet<SocketAddress>() : acceptor.GetBoundAddresses();
+	public virtual Set<SocketAddress> BoundAddresses => (acceptor == null) ? Collections.EmptySet<SocketAddress>() : acceptor.BoundAddresses;
+
+	public virtual List<UserAuthFactory> UserAuthFactories {
+		get {
+			return userAuthFactories;
+		}
+		set {
+			this.userAuthFactories = value;
+		}
 	}
 
-	public virtual List<UserAuthFactory> GetUserAuthFactories() {
-		return userAuthFactories;
-	}
+	public virtual global::SshdSharp.Server.Shell.ShellFactory ShellFactory => shellFactory;
 
-	public virtual void SetUserAuthFactories(List<UserAuthFactory> userAuthFactories) {
-		this.userAuthFactories = userAuthFactories;
-	}
-
-	public virtual ShellFactory GetShellFactory() {
-		return shellFactory;
-	}
-
-	public virtual void SetShellFactory(ShellFactory shellFactory) {
+	public virtual void SetShellFactory(global::SshdSharp.Server.Shell.ShellFactory shellFactory) {
 		this.shellFactory = shellFactory;
 	}
 
-	public virtual SessionFactory GetSessionFactory() {
-		return sessionFactory;
+	public virtual global::SshdSharp.Server.Session.SessionFactory SessionFactory {
+		get {
+			return sessionFactory;
+		}
+		set {
+			this.sessionFactory = value;
+		}
 	}
 
-	public virtual void SetSessionFactory(SessionFactory sessionFactory) {
-		this.sessionFactory = sessionFactory;
+	public virtual global::SshdSharp.Server.Session.ServerProxyAcceptor ServerProxyAcceptor {
+		get {
+			return proxyAcceptor;
+		}
+		set {
+			this.proxyAcceptor = value;
+		}
 	}
 
-	public virtual ServerProxyAcceptor GetServerProxyAcceptor() {
-		return proxyAcceptor;
-	}
+	public virtual global::SshdSharp.Server.Command.CommandFactory CommandFactory => commandFactory;
 
-	public virtual void SetServerProxyAcceptor(ServerProxyAcceptor proxyAcceptor) {
-		this.proxyAcceptor = proxyAcceptor;
-	}
-
-	public virtual CommandFactory GetCommandFactory() {
-		return commandFactory;
-	}
-
-	public virtual void SetCommandFactory(CommandFactory commandFactory) {
+	public virtual void SetCommandFactory(global::SshdSharp.Server.Command.CommandFactory commandFactory) {
 		this.commandFactory = commandFactory;
 	}
 
-	public virtual List<SubsystemFactory> GetSubsystemFactories() {
-		return subsystemFactories;
-	}
+	public virtual List<SubsystemFactory> SubsystemFactories => subsystemFactories;
 
 	public virtual void SetSubsystemFactories<T0_>(List<T0_> subsystemFactories) where T0_ : class, SubsystemFactory {
 		this.subsystemFactories = Collections.ListOf<SubsystemFactory>(subsystemFactories);
 	}
 
-	public virtual PasswordAuthenticator GetPasswordAuthenticator() {
-		return passwordAuthenticator;
+	public virtual global::SshdSharp.Server.Auth.Password.PasswordAuthenticator PasswordAuthenticator {
+		get {
+			return passwordAuthenticator;
+		}
+		set {
+			this.passwordAuthenticator = value;
+		}
 	}
 
-	public virtual void SetPasswordAuthenticator(PasswordAuthenticator passwordAuthenticator) {
-		this.passwordAuthenticator = passwordAuthenticator;
+	public virtual global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator PublickeyAuthenticator {
+		get {
+			return publickeyAuthenticator;
+		}
+		set {
+			this.publickeyAuthenticator = value;
+		}
 	}
 
-	public virtual PublickeyAuthenticator GetPublickeyAuthenticator() {
-		return publickeyAuthenticator;
+	public virtual global::SshdSharp.Server.Auth.Keyboard.KeyboardInteractiveAuthenticator KeyboardInteractiveAuthenticator {
+		get {
+			return interactiveAuthenticator;
+		}
+		set {
+			this.interactiveAuthenticator = value;
+		}
 	}
 
-	public virtual void SetPublickeyAuthenticator(PublickeyAuthenticator publickeyAuthenticator) {
-		this.publickeyAuthenticator = publickeyAuthenticator;
+	public virtual global::SshdSharp.Server.Auth.Hostbased.HostBasedAuthenticator HostBasedAuthenticator {
+		get {
+			return hostBasedAuthenticator;
+		}
+		set {
+			this.hostBasedAuthenticator = value;
+		}
 	}
 
-	public virtual KeyboardInteractiveAuthenticator GetKeyboardInteractiveAuthenticator() {
-		return interactiveAuthenticator;
+	public virtual global::SshdSharp.Common.Keyprovider.KeyPairProvider KeyPairProvider {
+		get {
+			return keyPairProvider;
+		}
+		set {
+			this.keyPairProvider = value;
+		}
 	}
 
-	public virtual void SetKeyboardInteractiveAuthenticator(KeyboardInteractiveAuthenticator interactiveAuthenticator) {
-		this.interactiveAuthenticator = interactiveAuthenticator;
-	}
-
-	public virtual HostBasedAuthenticator GetHostBasedAuthenticator() {
-		return hostBasedAuthenticator;
-	}
-
-	public virtual void SetHostBasedAuthenticator(HostBasedAuthenticator hostBasedAuthenticator) {
-		this.hostBasedAuthenticator = hostBasedAuthenticator;
-	}
-
-	public virtual KeyPairProvider GetKeyPairProvider() {
-		return keyPairProvider;
-	}
-
-	public virtual void SetKeyPairProvider(KeyPairProvider keyPairProvider) {
-		this.keyPairProvider = keyPairProvider;
-	}
-
-	public virtual HostKeyCertificateProvider GetHostKeyCertificateProvider() {
-		return hostKeyCertificateProvider;
-	}
-
-	public virtual void SetHostKeyCertificateProvider(HostKeyCertificateProvider hostKeyCertificateProvider) {
-		this.hostKeyCertificateProvider = hostKeyCertificateProvider;
+	public virtual global::SshdSharp.Common.Keyprovider.HostKeyCertificateProvider HostKeyCertificateProvider {
+		get {
+			return hostKeyCertificateProvider;
+		}
+		set {
+			this.hostKeyCertificateProvider = value;
+		}
 	}
 
 	protected internal override void CheckConfig() {
 		base.CheckConfig();
-		ValidateUtils.CheckTrue(GetPort() >= 0, "Bad port number: %d", Integer.ValueOf(GetPort()));
+		ValidateUtils.CheckTrue(Port >= 0, "Bad port number: %d", Integer.ValueOf(Port));
 		List<UserAuthFactory> authFactories = ServerAuthenticationManager.ResolveUserAuthFactories(this);
-		SetUserAuthFactories(ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(authFactories, "UserAuthFactories not set"));
-		ValidateUtils.CheckNotNullAndNotEmpty<ChannelFactory, List<ChannelFactory>>(GetChannelFactories(), "ChannelFactories not set");
-		Objects.RequireNonNull<KeyPairProvider>(GetKeyPairProvider(), "HostKeyProvider not set");
-		Objects.RequireNonNull<FileSystemFactory>(GetFileSystemFactory(), "FileSystemFactory not set");
-		if (GenericUtils.IsEmpty(GetServiceFactories())) {
+		UserAuthFactories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(authFactories, "UserAuthFactories not set");
+		ValidateUtils.CheckNotNullAndNotEmpty<ChannelFactory, List<ChannelFactory>>(ChannelFactories, "ChannelFactories not set");
+		Objects.RequireNonNull<global::SshdSharp.Common.Keyprovider.KeyPairProvider>(KeyPairProvider, "HostKeyProvider not set");
+		Objects.RequireNonNull<global::SshdSharp.Common.File.FileSystemFactory>(FileSystemFactory, "FileSystemFactory not set");
+		if (GenericUtils.IsEmpty(ServiceFactories)) {
 			SetServiceFactories(DEFAULT_SERVICE_FACTORIES);
 		}
 	}
 
-	public virtual bool IsStarted() {
-		return started.Get();
-	}
+	public virtual bool IsStarted => started.Get();
 
 	/*
 	 * Start the SSH server and accept incoming exceptions on the configured port. Ignored if already
@@ -259,10 +248,10 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 	 * @throws IOException If failed to start
 	 */
 	public virtual void Start() {
-		if (IsClosed()) {
+		if (IsClosed) {
 			throw new System.InvalidOperationException("Can not start the server again");
 		}
-		if (IsStarted()) {
+		if (IsStarted) {
 			return;
 		}
 		CheckConfig();
@@ -271,7 +260,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		}
 		acceptor = CreateAcceptor();
 		SetupSessionTimeout(sessionFactory);
-		string hostsList = GetHost();
+		string hostsList = Host;
 		if (!GenericUtils.IsEmpty(Strings.Chars(hostsList))) {
 			string[] hosts = GenericUtils.Split(hostsList, ',');
 			foreach (string host in hosts) {
@@ -285,7 +274,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 					}
 					acceptor.Bind(new InetSocketAddress(inetAddress, port));
 					if (port == 0) {
-						SocketAddress selectedAddress = GenericUtils.Head<SocketAddress>(acceptor.GetBoundAddresses());
+						SocketAddress selectedAddress = GenericUtils.Head<SocketAddress>(acceptor.BoundAddresses);
 						port = ((InetSocketAddress)selectedAddress).GetPort();
 						log.Info("start() listen on auto-allocated port={}", port);
 					}
@@ -295,7 +284,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		else {
 			acceptor.Bind(new InetSocketAddress(port));
 			if (port == 0) {
-				SocketAddress selectedAddress = GenericUtils.Head<SocketAddress>(acceptor.GetBoundAddresses());
+				SocketAddress selectedAddress = GenericUtils.Head<SocketAddress>(acceptor.BoundAddresses);
 				port = ((InetSocketAddress)selectedAddress).GetPort();
 				log.Info("start() listen on auto-allocated port={}", port);
 			}
@@ -354,29 +343,31 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 	 *
 	 * @return A {@link List} of the currently active session
 	 */
-	public virtual List<AbstractSession> GetActiveSessions() {
-		List<AbstractSession> sessions = new ArrayList<AbstractSession>();
-		foreach (IoSession ioSession in acceptor.GetManagedSessions().Values()) {
-			AbstractSession session = AbstractSession.GetSession(ioSession, true);
-			if (session != null) {
-				sessions.Add(session);
+	public virtual List<AbstractSession> ActiveSessions {
+		get {
+			List<AbstractSession> sessions = new ArrayList<AbstractSession>();
+			foreach (IoSession ioSession in acceptor.ManagedSessions.Values()) {
+				AbstractSession session = AbstractSession.GetSession(ioSession, true);
+				if (session != null) {
+					sessions.Add(session);
+				}
 			}
+			return sessions;
 		}
-		return sessions;
 	}
 
 	protected internal virtual IoAcceptor CreateAcceptor() {
-		IoServiceFactory ioFactory = GetIoServiceFactory();
-		SessionFactory sessFactory = GetSessionFactory();
+		global::SshdSharp.Common.Io.IoServiceFactory ioFactory = IoServiceFactory;
+		global::SshdSharp.Server.Session.SessionFactory sessFactory = SessionFactory;
 		return ioFactory.CreateAcceptor(sessFactory);
 	}
 
-	protected internal virtual SessionFactory CreateSessionFactory() {
-		return new SessionFactory(this);
+	protected internal virtual global::SshdSharp.Server.Session.SessionFactory CreateSessionFactory() {
+		return new global::SshdSharp.Server.Session.SessionFactory(this);
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + Integer.ToHexString(GetHashCode()) + "]" + "(port=" + GetPort() + ")";
+		return this.GetType().GetSimpleName() + "[" + Integer.ToHexString(GetHashCode()) + "]" + "(port=" + Port + ")";
 	}
 
 	/*

@@ -20,19 +20,14 @@ namespace SshdSharp.Client.Subsystem;
 
 using Sharpen;
 using ClientChannelHolder = SshdSharp.Client.Channel.ClientChannelHolder;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 using NamedResource = SshdSharp.Common.NamedResource;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface SubsystemClient : global::SshdSharp.Common.Session.SessionHolder<ClientSession>, ClientSessionHolder, NamedResource, Channel, ClientChannelHolder {
-	ClientSession GetSession() {
-		return GetClientSession();
-	}
+public interface SubsystemClient : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder, NamedResource, global::Sharpen.Channel, ClientChannelHolder {
+	global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
 
-	ClientSession global::SshdSharp.Common.Session.SessionHolder<ClientSession>.GetSession() {
-		return GetSession();
-	}
+	global::SshdSharp.Client.Session.ClientSession global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>.Session => Session;
 }

@@ -46,7 +46,5 @@ public class SshChannelOpenException : SshChannelException {
 	 *
 	 * @return reason code; 0 if no standardized reason code is given.
 	 */
-	public virtual int GetReasonCode() {
-		return code;
-	}
+	public virtual int ReasonCode => code;
 }

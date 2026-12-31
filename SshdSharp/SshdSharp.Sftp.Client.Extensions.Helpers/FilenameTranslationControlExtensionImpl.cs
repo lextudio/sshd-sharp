@@ -44,7 +44,7 @@ public class FilenameTranslationControlExtensionImpl : AbstractSftpClientExtensi
 		Buffer request = GetCommandBuffer(Byte.SIZE);
 		request.PutBoolean(doTranslate);
 		if (log.IsDebugEnabled()) {
-			log.Debug("setFilenameTranslationControl({}) doTranslate={}", GetName(), doTranslate);
+			log.Debug("setFilenameTranslationControl({}) doTranslate={}", Name, doTranslate);
 		}
 		int id = SendExtendedCommand(request);
 		Buffer response = Receive(id);

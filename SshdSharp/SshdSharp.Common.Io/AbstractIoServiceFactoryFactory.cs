@@ -37,9 +37,7 @@ public abstract class AbstractIoServiceFactoryFactory : AbstractLoggingBean, IoS
 		executorServiceFactory = factory;
 	}
 
-	public virtual global::SshdSharp.Common.Factory<CloseableExecutorService> GetExecutorServiceFactory() {
-		return executorServiceFactory;
-	}
+	public virtual global::SshdSharp.Common.Factory<CloseableExecutorService> ExecutorServiceFactory => executorServiceFactory;
 
 	public virtual void SetExecutorServiceFactory(global::SshdSharp.Common.Factory<CloseableExecutorService> factory) {
 		executorServiceFactory = factory;

@@ -35,9 +35,7 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 		internal UserAuthHostBasedFactory_1() {
 		}
 
-		public override List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-			return null;
-		}
+		public override List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => null;
 
 		public override void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 			if (!GenericUtils.IsEmpty(factories)) {
@@ -58,15 +56,13 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 		// OK if null/empty
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return factories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
 
 	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 		this.factories = factories;
 	}
 
 	public override UserAuthHostBased CreateUserAuth(ServerSession session) {
-		return new UserAuthHostBased(GetSignatureFactories());
+		return new UserAuthHostBased(SignatureFactories);
 	}
 }

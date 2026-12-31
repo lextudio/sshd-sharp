@@ -68,7 +68,7 @@ public sealed class ServerIdentity {
 	public static S SetKeyPairProvider<S>(S server, Properties props, bool supportedOnly) where S : SshServer {
 		KeyPairProvider provider = LoadKeyPairProvider(props, supportedOnly, IoUtils.GetLinkOptions(true));
 		if (provider != null) {
-			server.SetKeyPairProvider(provider);
+			server.KeyPairProvider = provider;
 		}
 		return server;
 	}
@@ -177,7 +177,7 @@ public sealed class ServerIdentity {
 	}
 
 	public static string GetIdentityFileName(NamedResource r) {
-		return GetIdentityFileName((r == null) ? null : r.GetName());
+		return GetIdentityFileName((r == null) ? null : r.Name);
 	}
 
 	/*

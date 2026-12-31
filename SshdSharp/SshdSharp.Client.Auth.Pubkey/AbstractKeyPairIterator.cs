@@ -19,34 +19,29 @@
 namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 
 /*
  * @param  <I> Type of {@link PublicKeyIdentity} being iterated
  * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public abstract class AbstractKeyPairIterator<I> : Iterator<I>, global::SshdSharp.Common.Session.SessionHolder<ClientSession>, ClientSessionHolder where I : PublicKeyIdentity {
-	internal readonly ClientSession session;
+public abstract class AbstractKeyPairIterator<I> : Iterator<I>, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Client.Session.ClientSession>, ClientSessionHolder where I : PublicKeyIdentity {
+	internal readonly global::SshdSharp.Client.Session.ClientSession session;
 
-	protected internal AbstractKeyPairIterator(ClientSession session) {
-		this.session = Objects.RequireNonNull<ClientSession>(session, "No session");
+	protected internal AbstractKeyPairIterator(global::SshdSharp.Client.Session.ClientSession session) {
+		this.session = Objects.RequireNonNull<global::SshdSharp.Client.Session.ClientSession>(session, "No session");
 	}
 
-	public ClientSession GetClientSession() {
-		return session;
-	}
+	public global::SshdSharp.Client.Session.ClientSession ClientSession => session;
 
-	public ClientSession GetSession() {
-		return GetClientSession();
-	}
+	public global::SshdSharp.Client.Session.ClientSession Session => ClientSession;
 
 	public virtual void Remove() {
 		throw new System.NotSupportedException("No removal allowed");
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetClientSession() + "]";
+		return this.GetType().GetSimpleName() + "[" + ClientSession + "]";
 	}
 
 	public abstract bool HasNext();

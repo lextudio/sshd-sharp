@@ -33,12 +33,10 @@ public abstract class AbstractKexExtensionParser<T> : global::SshdSharp.Common.K
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name provided");
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	public virtual void PutExtension(object value, Buffer buffer) {
-		buffer.PutString(GetName());
+		buffer.PutString(Name);
 		Encode((T)(object)value, buffer);
 	}
 

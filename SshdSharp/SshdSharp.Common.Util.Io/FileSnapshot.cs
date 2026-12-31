@@ -91,36 +91,28 @@ public class FileSnapshot {
 	 *
 	 * @return the {@link FileTime}, may be {@code null}
 	 */
-	protected internal virtual FileTime GetLastModified() {
-		return lastModified;
-	}
+	protected internal virtual FileTime LastModified => lastModified;
 
 	/*
 	 * Retrieves the file size as recorded in this {@link FileSnapshot}.
 	 *
 	 * @return the size, {@link #UNKNOWN_SIZE} for a snapshot of a non-existing file
 	 */
-	protected internal virtual long GetSize() {
-		return size;
-	}
+	protected internal virtual long Size => size;
 
 	/*
 	 * Retrieves the file key as recorded in this {@link FileSnapshot}.
 	 *
 	 * @return the file key, may be {@code null}
 	 */
-	protected internal virtual object GetFileKey() {
-		return fileKey;
-	}
+	protected internal virtual object FileKey => fileKey;
 
 	/*
 	 * Retrieves the time this {@link FileSnapshot} was taken.
 	 *
 	 * @return the {@link Instant} the snapshot was taken, never {@code null}
 	 */
-	protected internal virtual Instant GetTime() {
-		return snapTime;
-	}
+	protected internal virtual Instant Time => snapTime;
 
 	/*
 	 * Creates a new {@link FileSnapshot} for the given path.
@@ -169,8 +161,8 @@ public class FileSnapshot {
 	 * @return {@code true} if so, {@code false} otherwise
 	 */
 	protected internal virtual bool MayBeRacilyClean() {
-		FileTime fTime = GetLastModified();
-		return fTime != null && Duration.Between(fTime.ToInstant(), GetTime()).CompareTo(WORST_CASE_TIMESTAMP_RESOLUTION) <= 0;
+		FileTime fTime = LastModified;
+		return fTime != null && Duration.Between(fTime.ToInstant(), Time).CompareTo(WORST_CASE_TIMESTAMP_RESOLUTION) <= 0;
 	}
 
 	/*
@@ -186,6 +178,6 @@ public class FileSnapshot {
 		if (other == null) {
 			return false;
 		}
-		return Objects.Equals(GetFileKey(), other.GetFileKey()) && Objects.Equals(GetLastModified(), other.GetLastModified()) && GetSize() == other.GetSize();
+		return Objects.Equals(FileKey, other.FileKey) && Objects.Equals(LastModified, other.LastModified) && Size == other.Size;
 	}
 }

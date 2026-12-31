@@ -56,14 +56,14 @@ public class SkECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkEcds
 		if (key == null) {
 			return null;
 		}
-		return new SkEcdsaPublicKey(key.GetAppName(), key.IsNoTouchRequired(), key.IsVerifyRequired(), ECDSAPublicKeyEntryDecoder.INSTANCE.ClonePublicKey(key.GetDelegatePublicKey()));
+		return new SkEcdsaPublicKey(key.AppName, key.IsNoTouchRequired, key.IsVerifyRequired, ECDSAPublicKeyEntryDecoder.INSTANCE.ClonePublicKey(key.DelegatePublicKey));
 	}
 
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
 		SkEcdsaPublicKey key = (SkEcdsaPublicKey)key0;
 		Objects.RequireNonNull<SkEcdsaPublicKey>(key, "No public key provided");
-		ECDSAPublicKeyEntryDecoder.EncodePublicKey(s, KEY_TYPE, ECCurves.nistp256, key.GetDelegatePublicKey().GetW());
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.GetAppName());
+		ECDSAPublicKeyEntryDecoder.EncodePublicKey(s, KEY_TYPE, ECCurves.nistp256, key.DelegatePublicKey.GetW());
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.AppName);
 		return KEY_TYPE;
 	}
 
@@ -71,15 +71,19 @@ public class SkECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkEcds
 		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
 	}
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	public override KeyFactory KeyFactoryInstance {
+		get {
+			throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+		}
 	}
 
 	public virtual KeyPair GenerateKeyPair(int keySize) {
 		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator {
+		get {
+			throw new System.NotSupportedException("Private key operations are not supported for security keys.");
+		}
 	}
 }

@@ -29,12 +29,12 @@ public interface IoResource<out T> : NamedResource, ResourceStreamProvider {
 	/*
 	 * @return The type of resource being represented
 	 */
-	System.Type GetResourceType();
+	System.Type ResourceType { get; }
 
 	/*
 	 * @return The resource value serving as basis for the provided data stream
 	 */
-	T GetResourceValue();
+	T ResourceValue { get; }
 }
 
 public static class IoResource {

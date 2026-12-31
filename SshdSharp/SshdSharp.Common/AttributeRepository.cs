@@ -59,7 +59,7 @@ public interface AttributeRepository {
 	/*
 	 * @return Current number of user-defined attributes stored in the repository
 	 */
-	int GetAttributesCount();
+	int AttributesCount { get; }
 
 	/*
 	 * Returns the value of the user-defined attribute.
@@ -98,9 +98,7 @@ public interface AttributeRepository {
 			this.val_attributes = val_attributes;
 		}
 
-		public int GetAttributesCount() {
-			return val_attributes.Size();
-		}
+		public int AttributesCount => val_attributes.Size();
 
 		public T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
 			Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key provided");

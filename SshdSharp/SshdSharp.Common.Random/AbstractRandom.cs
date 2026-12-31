@@ -28,12 +28,12 @@ public abstract class AbstractRandom : Random {
 	}
 
 	public override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	public abstract void Fill(byte[] a0, int a1, int a2);
 
 	public abstract int DoRandom(int a0);
 
-	public abstract string GetName();
+	public abstract string Name { get; }
 }

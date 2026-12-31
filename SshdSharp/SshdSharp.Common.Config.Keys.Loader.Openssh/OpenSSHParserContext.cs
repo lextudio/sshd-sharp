@@ -37,35 +37,39 @@ public class OpenSSHParserContext {
 	}
 
 	public OpenSSHParserContext(string cipherName, OpenSSHKdfOptions kdfOptions) {
-		SetCipherName(cipherName);
-		SetKdfOptions(kdfOptions);
+		CipherName = cipherName;
+		KdfOptions = kdfOptions;
 	}
 
-	public virtual bool IsEncrypted() {
-		if (!IS_NONE_CIPHER.Test(GetCipherName())) {
-			return true;
+	public virtual bool IsEncrypted {
+		get {
+			if (!IS_NONE_CIPHER.Test(CipherName)) {
+				return true;
+			}
+			OpenSSHKdfOptions options = KdfOptions;
+			return (options != null) && options.IsEncrypted;
 		}
-		OpenSSHKdfOptions options = GetKdfOptions();
-		return (options != null) && options.IsEncrypted();
 	}
 
-	public virtual string GetCipherName() {
-		return cipherName;
+	public virtual string CipherName {
+		get {
+			return cipherName;
+		}
+		set {
+			this.cipherName = value;
+		}
 	}
 
-	public virtual void SetCipherName(string cipherName) {
-		this.cipherName = cipherName;
-	}
-
-	public virtual OpenSSHKdfOptions GetKdfOptions() {
-		return kdfOptions;
-	}
-
-	public virtual void SetKdfOptions(OpenSSHKdfOptions kdfOptions) {
-		this.kdfOptions = kdfOptions;
+	public virtual OpenSSHKdfOptions KdfOptions {
+		get {
+			return kdfOptions;
+		}
+		set {
+			this.kdfOptions = value;
+		}
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[cipher=" + GetCipherName() + ", kdfOptions=" + GetKdfOptions() + "]";
+		return this.GetType().GetSimpleName() + "[cipher=" + CipherName + ", kdfOptions=" + KdfOptions + "]";
 	}
 }

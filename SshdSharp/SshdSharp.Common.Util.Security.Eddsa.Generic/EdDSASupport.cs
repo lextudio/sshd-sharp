@@ -38,17 +38,17 @@ public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV 
 	/*
 	 * @return the public key entry decoder implementation associated with the security provider.
 	 */
-	global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PUB, PRV> GetEDDSAPublicKeyEntryDecoder();
+	global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PUB, PRV> EDDSAPublicKeyEntryDecoder { get; }
 
 	/*
 	 * @return the private key entry decoder implementation associated with the security provider.
 	 */
-	global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> GetOpenSSHEDDSAPrivateKeyEntryDecoder();
+	global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> OpenSSHEDDSAPrivateKeyEntryDecoder { get; }
 
 	/*
 	 * @return the signature implementation associated with the security provider.
 	 */
-	Signature GetEDDSASigner();
+	Signature EDDSASigner { get; }
 
 	/*
 	 * @param  key the key to get the size of.
@@ -59,12 +59,12 @@ public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV 
 	/*
 	 * @return the public key class type associated with the security provider.
 	 */
-	System.Type GetEDDSAPublicKeyType();
+	System.Type EDDSAPublicKeyType { get; }
 
 	/*
 	 * @return the private key class type associated with the security provider.
 	 */
-	System.Type GetEDDSAPrivateKeyType();
+	System.Type EDDSAPrivateKeyType { get; }
 
 	/*
 	 * @param  k1 the first key
@@ -144,7 +144,7 @@ public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV 
 	/*
 	 * @return the algorithm name used by the provider's {@link java.security.KeyFactory}.
 	 */
-	string GetKeyFactoryAlgorithm();
+	string KeyFactoryAlgorithm { get; }
 }
 
 public static class EdDSASupport {
@@ -176,11 +176,11 @@ public static class EdDSASupport {
 			if (obj == null) {
 				throw new StreamCorruptedException("Missing key data container");
 			}
-			ASN1Type objType = obj.GetObjType();
+			ASN1Type objType = obj.ObjType;
 			if (objType != ASN1Type.OCTET_STRING) {
 				throw new StreamCorruptedException("Mismatched key data container type: " + objType);
 			}
-			return SecurityUtils.GenerateEDDSAPrivateKey(KeyPairProvider.SSH_ED25519, obj.GetValue());
+			return SecurityUtils.GenerateEDDSAPrivateKey(KeyPairProvider.SSH_ED25519, obj.Value);
 		}
 	}
 }

@@ -30,32 +30,34 @@ public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFutur
 	protected internal DefaultCancellableSshFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public virtual bool IsCanceled() {
-		return GetValue() is CancelFuture;
-	}
+	public virtual bool IsCanceled => Value is CancelFuture;
 
 	protected internal override CancelFuture CreateCancellation() {
-		return new DefaultCancelFuture(GetId());
+		return new DefaultCancelFuture(Id);
 	}
 
 	public virtual CancelFuture Cancel() {
 		CancelFuture cancellation = CreateCancellation();
 		if (cancellation == null) {
-			return GetCancellation();
+			return Cancellation;
 		}
-		cancellation.SetBackTrace(new CancellationException("Programmatically canceled"));
-		SetValue(cancellation);
-		return GetCancellation();
+		cancellation.BackTrace = new CancellationException("Programmatically canceled");
+		Value = cancellation;
+		return Cancellation;
 	}
 
-	public virtual CancelFuture GetCancellation() {
-		object v = GetValue();
-		return (v is CancelFuture) ? (CancelFuture)v : null;
+	public virtual CancelFuture Cancellation {
+		get {
+			object v = Value;
+			return (v is CancelFuture) ? (CancelFuture)v : null;
+		}
 	}
 
-	public virtual System.Exception GetException() {
-		object v = GetValue();
-		return (v is System.Exception) ? (System.Exception)v : null;
+	public virtual System.Exception Exception {
+		get {
+			object v = Value;
+			return (v is System.Exception) ? (System.Exception)v : null;
+		}
 	}
 
 	/*
@@ -65,9 +67,9 @@ public abstract class DefaultCancellableSshFuture<T> : DefaultVerifiableSshFutur
 	 * this future's {@link CancelFuture}.
 	 */
 	public virtual void SetException(System.Exception exception) {
-		SetValue(Objects.RequireNonNull<System.Exception>(exception, "No exception provided"));
-		if (GetException() == null) {
-			CancelFuture cancellation = GetCancellation();
+		Value = Objects.RequireNonNull<System.Exception>(exception, "No exception provided");
+		if (Exception == null) {
+			CancelFuture cancellation = Cancellation;
 			if (cancellation != null) {
 				cancellation.SetCanceled(exception);
 			}

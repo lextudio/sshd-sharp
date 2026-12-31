@@ -82,7 +82,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 								if (future != null) {
 									CancellationException cancellation = new CancellationException("Canceled on interrupt");
 									cancellation.InitCause(interrupted);
-									future.SetBackTrace(cancellation);
+									future.BackTrace = cancellation;
 									result = future;
 									canceled = true;
 								}
@@ -117,54 +117,17 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 				TimeoutException cause = new TimeoutException("Timed out after " + timeoutMillis + "msec");
 				CancellationException cancellation = new CancellationException(cause.Message);
 				cancellation.InitCause(cause);
-				future.SetBackTrace(cancellation);
+				future.BackTrace = cancellation;
 				return future;
 			}
 		}
 		return null;
 	}
 
-	public override bool IsDone() {
-		lock (@lock) {
-			return result != null;
-		}
-	}
-
-	/*
-	 * Sets the result of the asynchronous operation, and mark it as finished.
-	 *
-	 * @param newValue The operation result
-	 */
-	public virtual void SetValue(object newValue) {
-		lock (@lock) {
-			// Allow only once.
-			if (result != null) {
-				return;
-			}
-			result = (newValue != null) ? newValue : GenericUtils.NULL;
-			OnValueSet(newValue);
-			Sharpen.Monitors.NotifyAll(@lock);
-		}
-		NotifyListeners();
-	}
-
-	public virtual int GetNumRegisteredListeners() {
-		lock (@lock) {
-			if (listeners == null) {
-				return 0;
-			}
-			else if (!(listeners is object[])) {
-				return 1;
-			}
-			else {
-				int l = ((object[])listeners).Length;
-				int count = 0;
-				for (int i = 0; i < l; i++) {
-					if (((object[])listeners)[i] != null) {
-						count++;
-					}
-				}
-				return count;
+	public override bool IsDone {
+		get {
+			lock (@lock) {
+				return result != null;
 			}
 		}
 	}
@@ -172,9 +135,51 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 	/*
 	 * @return The result of the asynchronous operation - or {@code null} if none set.
 	 */
-	public virtual object GetValue() {
-		lock (@lock) {
-			return (result == GenericUtils.NULL) ? null : result;
+	public virtual object Value {
+		get {
+			lock (@lock) {
+				return (result == GenericUtils.NULL) ? null : result;
+			}
+		}
+		/*
+		 * Sets the result of the asynchronous operation, and mark it as finished.
+		 *
+		 * @param newValue The operation result
+		 */
+		set {
+			lock (@lock) {
+				// Allow only once.
+				if (result != null) {
+					return;
+				}
+				result = (value != null) ? value : GenericUtils.NULL;
+				OnValueSet(value);
+				Sharpen.Monitors.NotifyAll(@lock);
+			}
+			NotifyListeners();
+		}
+	}
+
+	public virtual int NumRegisteredListeners {
+		get {
+			lock (@lock) {
+				if (listeners == null) {
+					return 0;
+				}
+				else if (!(listeners is object[])) {
+					return 1;
+				}
+				else {
+					int l = ((object[])listeners).Length;
+					int count = 0;
+					for (int i = 0; i < l; i++) {
+						if (((object[])listeners)[i] != null) {
+							count++;
+						}
+					}
+					return count;
+				}
+			}
 		}
 	}
 

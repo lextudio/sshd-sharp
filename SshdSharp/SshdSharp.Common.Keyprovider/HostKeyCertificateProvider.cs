@@ -30,7 +30,7 @@ public interface HostKeyCertificateProvider {
 
 	OpenSshCertificate LoadCertificate(SessionContext session, string keyType) {
 		Iterable<OpenSshCertificate> certificates = LoadCertificates(session);
-		return StreamSupport.Stream<OpenSshCertificate>(certificates.Spliterator(), false).Filter(new PredicateLambda<OpenSshCertificate>((pubKey) => Objects.Equals(pubKey.GetKeyType(), keyType))).FindFirst().OrElse(null);
+		return StreamSupport.Stream<OpenSshCertificate>(certificates.Spliterator(), false).Filter(new PredicateLambda<OpenSshCertificate>((pubKey) => Objects.Equals(pubKey.KeyType, keyType))).FindFirst().OrElse(null);
 	}
 }
 

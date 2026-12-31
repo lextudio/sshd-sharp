@@ -34,14 +34,10 @@ public abstract class FactoriesListParseResult<T, F> : ListParseResult<F> where 
 	 * @return The {@link List} of successfully parsed {@link Factory} instances in the <U>same order</U> as they were
 	 *         encountered during parsing
 	 */
-	public List<F> GetParsedFactories() {
-		return GetParsedValues();
-	}
+	public List<F> ParsedFactories => ParsedValues;
 
 	/*
 	 * @return A {@link List} of unknown/unsupported configuration values for the factories
 	 */
-	public virtual List<string> GetUnsupportedFactories() {
-		return GetUnsupportedValues();
-	}
+	public virtual List<string> UnsupportedFactories => UnsupportedValues;
 }

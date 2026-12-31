@@ -35,7 +35,7 @@ public class OpenSSHFsyncExtensionImpl : AbstractSftpClientExtension, OpenSSHFsy
 	}
 
 	public virtual void Fsync(SftpClient.Handle fileHandle) {
-		byte[] handle = fileHandle.GetIdentifier();
+		byte[] handle = fileHandle.Identifier;
 		Buffer buffer = GetCommandBuffer(Integer.BYTES + NumberUtils.Length(handle));
 		buffer.PutBytes(handle);
 		SendAndCheckExtendedCommandStatus(buffer);

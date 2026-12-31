@@ -60,7 +60,7 @@ public static class NamedFactory {
 	 * @return                   the filtered list of transformed factories
 	 */
 	public static List<E> SetUpTransformedFactories<S, E>(bool ignoreUnsupported, Collection<S> preferred, Function<S, E> xform) where S : OptionalFeature where E : NamedResource {
-		return preferred.Stream().Filter(new PredicateLambda<S>((f) => ignoreUnsupported ? f.IsSupported() : true)).Map<E>(xform).Collect<List<E>, object>(Collectors.ToList<E>());
+		return preferred.Stream().Filter(new PredicateLambda<S>((f) => ignoreUnsupported ? f.IsSupported : true)).Map<E>(xform).Collect<List<E>, object>(Collectors.ToList<E>());
 	}
 
 	/*
@@ -72,6 +72,6 @@ public static class NamedFactory {
 	 * @return                   the filtered list of factories
 	 */
 	public static List<E> SetUpBuiltinFactories<E>(bool ignoreUnsupported, Collection<E> preferred) where E : NamedResource, OptionalFeature {
-		return preferred.Stream().Filter(new PredicateLambda<E>((f) => ignoreUnsupported ? f.IsSupported() : true)).Collect<List<E>, object>(Collectors.ToList<E>());
+		return preferred.Stream().Filter(new PredicateLambda<E>((f) => ignoreUnsupported ? f.IsSupported : true)).Collect<List<E>, object>(Collectors.ToList<E>());
 	}
 }

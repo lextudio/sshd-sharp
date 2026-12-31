@@ -25,19 +25,17 @@ using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class SessionWorkBuffer : ByteArrayBuffer, SessionHolder<Session> {
-	private readonly Session session;
+public class SessionWorkBuffer : ByteArrayBuffer, SessionHolder<global::SshdSharp.Common.Session.Session> {
+	private readonly global::SshdSharp.Common.Session.Session session;
 
-	public SessionWorkBuffer(Session session) {
-		this.session = Objects.RequireNonNull<Session>(session, "No session");
+	public SessionWorkBuffer(global::SshdSharp.Common.Session.Session session) {
+		this.session = Objects.RequireNonNull<global::SshdSharp.Common.Session.Session>(session, "No session");
 	}
 
-	public virtual Session GetSession() {
-		return session;
-	}
+	public virtual global::SshdSharp.Common.Session.Session Session => session;
 
 	public override Buffer Clear(bool wipeData) {
-		throw new System.NotSupportedException("Not allowed to clear session work buffer of " + GetSession());
+		throw new System.NotSupportedException("Not allowed to clear session work buffer of " + Session);
 	}
 
 	public virtual void ForceClear(bool wipeData) {

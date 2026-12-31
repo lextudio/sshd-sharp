@@ -29,7 +29,6 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
-using Session = SshdSharp.Common.Session.Session;
 
 /*
  * Represents a channel opened over an SSH session - holds information that is common both to server and client
@@ -37,7 +36,7 @@ using Session = SshdSharp.Common.Session.Session;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface Channel : global::SshdSharp.Common.Session.SessionHolder<Session>, ChannelIdentifier, ChannelListenerManager, PropertyResolver, AttributeStore, ChannelStreamWriterResolverManager, Closeable {
+public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>, ChannelIdentifier, ChannelListenerManager, PropertyResolver, AttributeStore, ChannelStreamWriterResolverManager, Closeable {
 	// Known types of channels
 	public const string CHANNEL_EXEC = "exec";
 
@@ -48,13 +47,13 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<Sessio
 	/*
 	 * @return Remote channel UITN32 identifier
 	 */
-	long GetRecipient();
+	long Recipient { get; }
 
-	LocalWindow GetLocalWindow();
+	global::SshdSharp.Common.Channel.LocalWindow LocalWindow { get; }
 
-	RemoteWindow GetRemoteWindow();
+	global::SshdSharp.Common.Channel.RemoteWindow RemoteWindow { get; }
 
-	List<RequestHandler<Channel>> GetRequestHandlers();
+	List<RequestHandler<Channel>> RequestHandlers { get; }
 
 	void AddRequestHandler(RequestHandler<Channel> handler);
 
@@ -136,7 +135,7 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<Sessio
 	 * @param  id          The locally assigned channel identifier (UINT32 represented as a {@code long})
 	 * @throws IOException If failed to process the initialization
 	 */
-	void Init(ConnectionService service, Session session, long id);
+	void Init(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id);
 
 	/*
 	 * Invoked after being successfully registered by the connection service - should throw a {@link RuntimeException}
@@ -147,7 +146,7 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<Sessio
 	 * @param id         The locally assigned channel identifier (UINT32 represented as a {@code long})
 	 * @param registered Whether registration was successful or not
 	 */
-	void HandleChannelRegistrationResult(ConnectionService service, Session session, long id, bool registered);
+	void HandleChannelRegistrationResult(ConnectionService service, global::SshdSharp.Common.Session.Session session, long id, bool registered);
 
 	/*
 	 * Called by the connection service to inform the channel that it has bee unregistered.
@@ -159,14 +158,14 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<Sessio
 	/*
 	 * @return {@code true} if call to {@link #init(ConnectionService, Session, long)} was successfully completed
 	 */
-	bool IsInitialized();
+	bool IsInitialized { get; }
 
 	/*
 	 * @return {@code true} if the peer signaled that it will not send any more data
 	 * @see    <A HREF="https://tools.ietf.org/html/rfc4254#section-5.3">RFC 4254 - section 5.3 -
 	 *         SSH_MSG_CHANNEL_EOF</A>
 	 */
-	bool IsEofSignalled();
+	bool IsEofSignalled { get; }
 
 	/*
 	 * For a server channel, this method will actually open the channel
@@ -223,7 +222,7 @@ public interface Channel : global::SshdSharp.Common.Session.SessionHolder<Sessio
 			return default;
 		}
 		T value = channel.GetAttribute<T>(key);
-		return (value != null) ? value : Session.ResolveAttribute<T>(channel.GetSession(), key);
+		return (value != null) ? value : global::SshdSharp.Common.Session.Session.ResolveAttribute<T>(channel.Session, key);
 	}
 
 	/*

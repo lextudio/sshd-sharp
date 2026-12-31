@@ -19,10 +19,8 @@
 namespace SshdSharp.Server;
 
 using Sharpen;
-using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using ServerProxyAcceptorHolder = SshdSharp.Server.Session.ServerProxyAcceptorHolder;
-using ShellFactory = SshdSharp.Server.Shell.ShellFactory;
 using SubsystemFactory = SshdSharp.Server.Subsystem.SubsystemFactory;
 
 /*
@@ -37,14 +35,14 @@ public interface ServerFactoryManager : FactoryManager, ServerProxyAcceptorHolde
 	 *
 	 * @return a valid {@link ShellFactory} object or {@code null} if shells are not supported on this server
 	 */
-	ShellFactory GetShellFactory();
+	global::SshdSharp.Server.Shell.ShellFactory ShellFactory { get; }
 
 	/*
 	 * Retrieve the <code>CommandFactory</code> to be used to process commands requests.
 	 *
 	 * @return A valid {@link CommandFactory} object or {@code null} if commands are not supported on this server
 	 */
-	CommandFactory GetCommandFactory();
+	global::SshdSharp.Server.Command.CommandFactory CommandFactory { get; }
 
 	/*
 	 * Retrieve the list of named factories for <code>CommandFactory.Command</code> to be used to create subsystems.
@@ -52,5 +50,5 @@ public interface ServerFactoryManager : FactoryManager, ServerProxyAcceptorHolde
 	 * @return a list of named {@link SubsystemFactory}-ies or {@code null}/empty if subsystems are not supported on
 	 *         this server
 	 */
-	List<SubsystemFactory> GetSubsystemFactories();
+	List<SubsystemFactory> SubsystemFactories { get; }
 }

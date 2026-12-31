@@ -32,9 +32,7 @@ public class ChannelSessionFactory : ChannelFactory {
 	public ChannelSessionFactory() {
 	}
 
-	public virtual string GetName() {
-		return "session";
-	}
+	public virtual string Name => "session";
 
 	public virtual Channel CreateChannel(Session session) {
 		return new ChannelSession();

@@ -28,7 +28,7 @@ public interface KeyTypeIndicator {
 	/*
 	 * @return The <U>SSH</U> key type name - e.g., &quot;ssh-rsa&quot;, &quot;sshd-dss&quot; etc.
 	 */
-	string GetKeyType();
+	string KeyType { get; }
 
 	/*
 	 * @param  <I>        The {@link KeyTypeIndicator}
@@ -37,12 +37,10 @@ public interface KeyTypeIndicator {
 	 *                    value = the {@link List} of all indicators having the same key type
 	 */
 	public static NavigableMap<string, List<I>> GroupByKeyType<I>(Collection<I> indicators) where I : KeyTypeIndicator {
-		return GenericUtils.IsEmpty(indicators) ? Collections.EmptyNavigableMap<string, List<I>>() : indicators.Stream().Collect<TreeMap<string, List<I>>, object>(Collectors.GroupingBy<I, string, List<I>, object, TreeMap<string, List<I>>>(new FunctionLambda<I, string>((a0_) => a0_.GetKeyType()), new SupplierLambda<TreeMap<string, List<I>>>(() => new TreeMap<string, List<I>>(Strings.CASE_INSENSITIVE_ORDER)), Collectors.ToList<I>()));
+		return GenericUtils.IsEmpty(indicators) ? Collections.EmptyNavigableMap<string, List<I>>() : indicators.Stream().Collect<TreeMap<string, List<I>>, object>(Collectors.GroupingBy<I, string, List<I>, object, TreeMap<string, List<I>>>(new FunctionLambda<I, string>((a0_) => a0_.KeyType), new SupplierLambda<TreeMap<string, List<I>>>(() => new TreeMap<string, List<I>>(Strings.CASE_INSENSITIVE_ORDER)), Collectors.ToList<I>()));
 	}
 }
 
 public sealed class KeyTypeIndicatorLambda(System.Func<string> body) : KeyTypeIndicator {
-	public string GetKeyType() {
-		return body();
-	}
+	public string KeyType => body();
 }

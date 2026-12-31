@@ -19,13 +19,10 @@
 namespace SshdSharp.Common.Session;
 
 using Sharpen;
-using AgentForwardSupport = SshdSharp.Agent.Common.AgentForwardSupport;
 using Channel = SshdSharp.Common.Channel.Channel;
-using Forwarder = SshdSharp.Common.Forward.Forwarder;
 using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardingEventListenerManager;
 using PortForwardingEventListenerManagerHolder = SshdSharp.Common.Forward.PortForwardingEventListenerManagerHolder;
 using Service = SshdSharp.Common.Service;
-using X11ForwardSupport = SshdSharp.Server.X11.X11ForwardSupport;
 
 /*
  * Interface implementing ssh-connection service.
@@ -54,15 +51,13 @@ public interface ConnectionService : Service, SessionHeartbeatController, Unknow
 	 *
 	 * @return The {@link Forwarder}
 	 */
-	Forwarder GetForwarder();
+	global::SshdSharp.Common.Forward.Forwarder Forwarder { get; }
 
 	// TODO: remove from interface, it's server side only
-	AgentForwardSupport GetAgentForwardSupport();
+	global::SshdSharp.Agent.Common.AgentForwardSupport AgentForwardSupport { get; }
 
 	// TODO: remove from interface, it's server side only
-	X11ForwardSupport GetX11ForwardSupport();
+	global::SshdSharp.Server.X11.X11ForwardSupport X11ForwardSupport { get; }
 
-	bool IsAllowMoreSessions();
-
-	void SetAllowMoreSessions(bool allow);
+	bool IsAllowMoreSessions { get; set; }
 }

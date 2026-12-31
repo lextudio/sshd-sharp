@@ -49,13 +49,9 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 		internal PropertyResolver_1() {
 		}
 
-		public Map<string, object> GetProperties() {
-			return INSTANCE;
-		}
+		public Map<string, object> Properties => INSTANCE;
 
-		public PropertyResolver GetParentPropertyResolver() {
-			return null;
-		}
+		public PropertyResolver ParentPropertyResolver => null;
 
 		public override string ToString() {
 			return "SYSPROPS";

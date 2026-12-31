@@ -60,56 +60,60 @@ public class ASN1Object {
 		value = data;
 	}
 
-	public virtual ASN1Class GetObjClass() {
-		return objClass;
+	public virtual ASN1Class ObjClass {
+		get {
+			return objClass;
+		}
+		set {
+			objClass = value;
+		}
 	}
 
-	public virtual void SetObjClass(ASN1Class c) {
-		objClass = c;
+	public virtual ASN1Type ObjType {
+		get {
+			return objType;
+		}
+		set {
+			objType = value;
+		}
 	}
 
-	public virtual ASN1Type GetObjType() {
-		return objType;
+	public virtual bool IsConstructed {
+		get {
+			return constructed;
+		}
+		set {
+			constructed = value;
+		}
 	}
 
-	public virtual void SetObjType(ASN1Type y) {
-		objType = y;
+	public virtual int Length {
+		get {
+			return length;
+		}
+		set {
+			length = value;
+		}
 	}
 
-	public virtual bool IsConstructed() {
-		return constructed;
-	}
-
-	public virtual void SetConstructed(bool c) {
-		constructed = c;
-	}
-
-	public virtual int GetLength() {
-		return length;
-	}
-
-	public virtual void SetLength(int l) {
-		length = l;
-	}
-
-	public virtual byte[] GetValue() {
-		return value;
-	}
+	public virtual byte[] Value => value;
 
 	// if length is less than value.length then returns copy of it
-	public virtual byte[] GetPureValueBytes() {
-		byte[] bytes = GetValue();
-		int available = GetLength();
-		int numBytes = NumberUtils.Length(bytes);
-		if (numBytes == available) {
-			return bytes;
+	public virtual byte[] PureValueBytes {
+		get {
+			byte[] bytes = Value;
+			int available = Length;
+			int numBytes = NumberUtils.Length(bytes);
+			if (numBytes == available) {
+				return bytes;
+			}
+			if (available == 0) {
+				return GenericUtils.EMPTY_BYTE_ARRAY;
+			}
+			byte[] pure = new byte[available];
+			JavaSystem.Arraycopy(bytes, 0, pure, 0, available);
+			return pure;
 		}
-		if (available == 0) {
-			return GenericUtils.EMPTY_BYTE_ARRAY;
-		}
-		byte[] pure = new byte[available];
-		JavaSystem.Arraycopy(bytes, 0, pure, 0, available);
-		return pure;
 	}
 
 	public virtual void SetValue(byte[] v) {
@@ -117,11 +121,11 @@ public class ASN1Object {
 	}
 
 	public virtual DERParser CreateParser() {
-		return new DERParser(GetValue(), 0, GetLength());
+		return new DERParser(Value, 0, Length);
 	}
 
 	public virtual object AsObject() {
-		ASN1Type type = GetObjType();
+		ASN1Type type = ObjType;
 		if (type == null) {
 			throw new System.IO.IOException("No type set");
 		}
@@ -141,7 +145,7 @@ public class ASN1Object {
 		case 6 /* OBJECT_IDENTIFIER */:
 			return AsOID();
 		case 10 /* SEQUENCE */:
-			return GetValue();
+			return Value;
 		default:
 			throw new System.IO.IOException("Invalid DER: unsupported type: " + type);
 		}
@@ -154,7 +158,7 @@ public class ASN1Object {
 	 * @throws IOException if type not an {@link ASN1Type#INTEGER}
 	 */
 	public virtual BigInteger AsInteger() {
-		ASN1Type typeValue = GetObjType();
+		ASN1Type typeValue = ObjType;
 		if (ASN1Type.INTEGER.Equals(typeValue)) {
 			return ToInteger();
 		}
@@ -165,7 +169,7 @@ public class ASN1Object {
 
 	// does not check if this is an integer
 	public virtual BigInteger ToInteger() {
-		return new BigInteger(GetPureValueBytes());
+		return new BigInteger(PureValueBytes);
 	}
 
 	/*
@@ -175,7 +179,7 @@ public class ASN1Object {
 	 * @throws IOException if
 	 */
 	public virtual string AsString() {
-		ASN1Type type = GetObjType();
+		ASN1Type type = ObjType;
 		if (type == null) {
 			throw new System.IO.IOException("No type set");
 		}
@@ -202,11 +206,11 @@ public class ASN1Object {
 		default:
 			throw new System.IO.IOException("Invalid DER: object is not a string: " + type);
 		}
-		return Strings.New(GetValue(), 0, GetLength(), encoding);
+		return Strings.New(Value, 0, Length, encoding);
 	}
 
 	public virtual List<int?> AsOID() {
-		ASN1Type typeValue = GetObjType();
+		ASN1Type typeValue = ObjType;
 		if (ASN1Type.OBJECT_IDENTIFIER.Equals(typeValue)) {
 			return ToOID();
 		}
@@ -217,12 +221,12 @@ public class ASN1Object {
 
 	// Does not check that type is OID
 	public virtual List<int?> ToOID() {
-		int vLen = GetLength();
+		int vLen = Length;
 		if (vLen <= 0) {
 			throw new System.IO.EndOfStreamException("Not enough data for an OID");
 		}
 		List<int?> oid = new ArrayList<int?>(vLen + 1);
-		byte[] bytes = GetValue();
+		byte[] bytes = Value;
 		int val1 = bytes[0] & 0xFF;
 		oid.Add(Integer.ValueOf(val1 / 40));
 		oid.Add(Integer.ValueOf(val1 % 40));
@@ -259,7 +263,7 @@ public class ASN1Object {
 	}
 
 	public override int GetHashCode() {
-		return Objects.Hash(GetObjClass(), GetObjType()) + Boolean.HashCode(IsConstructed()) + GetLength() + NumberUtils.HashCode(GetValue(), 0, GetLength());
+		return Objects.Hash(ObjClass, ObjType) + Boolean.HashCode(IsConstructed) + Length + NumberUtils.HashCode(Value, 0, Length);
 	}
 
 	public override bool Equals(object obj) {
@@ -273,13 +277,13 @@ public class ASN1Object {
 			return false;
 		}
 		ASN1Object other = (ASN1Object)obj;
-		return Objects.Equals(this.GetObjClass(), other.GetObjClass()) && Objects.Equals(this.GetObjType(), other.GetObjType()) && (this.IsConstructed() == other.IsConstructed()) && (this.GetLength() == other.GetLength()) && (NumberUtils.DiffOffset(this.GetValue(), 0, other.GetValue(), 0, this.GetLength()) < 0);
+		return Objects.Equals(this.ObjClass, other.ObjClass) && Objects.Equals(this.ObjType, other.ObjType) && (this.IsConstructed == other.IsConstructed) && (this.Length == other.Length) && (NumberUtils.DiffOffset(this.Value, 0, other.Value, 0, this.Length) < 0);
 	}
 
 	public virtual ASN1Object Clone() {
 		try {
 			ASN1Object cpy = ((ASN1Object)this.GetType().Cast(MemberwiseClone()));
-			byte[] data = cpy.GetValue();
+			byte[] data = cpy.Value;
 			if (data != null) {
 				cpy.SetValue(((byte[])data.Clone()));
 			}
@@ -291,6 +295,6 @@ public class ASN1Object {
 	}
 
 	public override string ToString() {
-		return Objects.ToString(GetObjClass()) + "/" + GetObjType() + "/" + Strings.Of(IsConstructed()) + "[" + GetLength() + "]" + ": " + BufferUtils.ToHex(GetValue(), 0, GetLength(), ':');
+		return Objects.ToString(ObjClass) + "/" + ObjType + "/" + Strings.Of(IsConstructed) + "[" + Length + "]" + ": " + BufferUtils.ToHex(Value, 0, Length, ':');
 	}
 }

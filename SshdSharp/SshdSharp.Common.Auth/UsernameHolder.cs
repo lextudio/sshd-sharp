@@ -27,11 +27,9 @@ public interface UsernameHolder {
 	/*
 	 * @return The attached username - may be {@code null}/empty if holder not yet initialized
 	 */
-	string GetUsername();
+	string Username { get; }
 }
 
 public sealed class UsernameHolderLambda(System.Func<string> body) : UsernameHolder {
-	public string GetUsername() {
-		return body();
-	}
+	public string Username => body();
 }

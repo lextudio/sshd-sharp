@@ -32,9 +32,6 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using IoInputStream = SshdSharp.Common.Io.IoInputStream;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
-using RemoteWindow = SshdSharp.Common.Channel.RemoteWindow;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
@@ -58,33 +55,27 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 
 	private T Unsupported<T>(Supplier<T> err) {
 		if (!withErrorStream) {
-			throw new System.NotSupportedException(GetChannelType() + " has no error stream");
+			throw new System.NotSupportedException(ChannelType + " has no error stream");
 		}
 		return err.Get();
 	}
 
-	public override OutputStream GetErr() {
-		return Unsupported<OutputStream>(new SupplierLambda<OutputStream>(() => base.GetErr()));
-	}
+	public override OutputStream Err => Unsupported<OutputStream>(new SupplierLambda<OutputStream>(() => base.Err));
 
-	public override IoInputStream GetAsyncErr() {
-		return Unsupported<IoInputStream>(new SupplierLambda<IoInputStream>(() => base.GetAsyncErr()));
-	}
+	public override IoInputStream AsyncErr => Unsupported<IoInputStream>(new SupplierLambda<IoInputStream>(() => base.AsyncErr));
 
-	public override InputStream GetInvertedErr() {
-		return Unsupported<InputStream>(new SupplierLambda<InputStream>(() => base.GetInvertedErr()));
-	}
+	public override InputStream InvertedErr => Unsupported<InputStream>(new SupplierLambda<InputStream>(() => base.InvertedErr));
 
 	public override void SetErr(OutputStream err) {
 		if (!withErrorStream) {
-			throw new System.NotSupportedException(GetChannelType() + " does not support an error stream");
+			throw new System.NotSupportedException(ChannelType + " does not support an error stream");
 		}
 		base.SetErr(err);
 	}
 
 	protected internal override void DoWriteExtendedData(byte[] data, int off, long len) {
 		if (!withErrorStream) {
-			throw new System.NotSupportedException(GetChannelType() + " does not support extended data");
+			throw new System.NotSupportedException(ChannelType + " does not support extended data");
 		}
 		base.DoWriteExtendedData(data, off, len);
 	}
@@ -95,7 +86,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 		}
 
 		protected internal override CloseFuture DoCloseGracefully() {
-			DefaultCloseFuture result = new DefaultCloseFuture(outer_.GetChannelId(), futureLock);
+			DefaultCloseFuture result = new DefaultCloseFuture(outer_.ChannelId, futureLock);
 			CloseFuture packetsWritten = base.DoCloseGracefully();
 			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((p) => {
 				try {
@@ -107,7 +98,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 					}
 				}
 				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-					outer_.GetSession().ExceptionCaught(e);
+					outer_.Session.ExceptionCaught(e);
 				}
 				result.SetClosed();
 			}));
@@ -131,8 +122,8 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 			}
 		}
 		else {
-			invertedIn = new ChannelOutputStream(this, GetRemoteWindow(), log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
-			LocalWindow wLocal = GetLocalWindow();
+			invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			if (@out == null) {
 				ChannelPipedInputStream pis = new ChannelPipedInputStream(this, wLocal);
 				ChannelPipedOutputStream pos = new ChannelPipedOutputStream(pis);
@@ -153,7 +144,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 			}
 			if (@in != null) {
 				// allocate a temporary executor service if none provided
-				CloseableExecutorService service = GetExecutorService();
+				CloseableExecutorService service = ExecutorService;
 				if (service == null) {
 					pumperService = ThreadUtils.NewSingleThreadExecutor("ClientInputStreamPump[" + JavaMath.Abs(JavaSystem.NanoTime() & 0xFFFF) + "]");
 				}
@@ -194,14 +185,14 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 	protected internal virtual void PumpInputStream() {
 		bool debugEnabled = log.IsDebugEnabled();
 		try {
-			Session session = GetSession();
-			RemoteWindow wRemote = GetRemoteWindow();
-			long packetSize = wRemote.GetPacketSize();
+			global::SshdSharp.Common.Session.Session session = Session;
+			global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
+			long packetSize = wRemote.PacketSize;
 			ValidateUtils.CheckTrue((packetSize > 0) && (packetSize < Integer.MAX_VALUE), "Invalid remote packet size int boundary: %d", packetSize);
 			byte[] buffer = new byte[(int)packetSize];
 			int maxChunkSize = CoreModuleProperties.INPUT_STREAM_PUMP_CHUNK_SIZE.GetRequired(session).Value;
-			maxChunkSize = JavaMath.Max(maxChunkSize, CoreModuleProperties.INPUT_STREAM_PUMP_CHUNK_SIZE.GetRequiredDefault().Value);
-			while (!closeFuture.IsClosed()) {
+			maxChunkSize = JavaMath.Max(maxChunkSize, CoreModuleProperties.INPUT_STREAM_PUMP_CHUNK_SIZE.RequiredDefault.Value);
+			while (!closeFuture.IsClosed) {
 				int len = SecuredRead(@in, maxChunkSize, buffer, 0, buffer.Length);
 				if (len < 0) {
 					if (debugEnabled) {
@@ -221,7 +212,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 			}
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			if (!IsClosing()) {
+			if (!IsClosing) {
 				Error("pumpInputStream({}) Caught {} : {}", this, e.GetType().GetSimpleName(), e.Message, e);
 				Close(false);
 			}

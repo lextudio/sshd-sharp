@@ -37,10 +37,7 @@ using IoInputStream = SshdSharp.Common.Io.IoInputStream;
 using IoOutputStream = SshdSharp.Common.Io.IoOutputStream;
 using IoReadFuture = SshdSharp.Common.Io.IoReadFuture;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
-using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using RemoteWindow = SshdSharp.Common.Channel.RemoteWindow;
-using Session = SshdSharp.Common.Session.Session;
 using SshChannelOpenException = SshdSharp.Common.Channel.Exception.SshChannelOpenException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -121,9 +118,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		AddRequestHandler(new ExitSignalChannelRequestHandler(exitSignalHolder, notifier));
 	}
 
-	public virtual string GetChannelType() {
-		return channelType;
-	}
+	public virtual string ChannelType => channelType;
 
 	public virtual StreamingChannel.Streaming GetStreaming() {
 		return streaming;
@@ -133,63 +128,51 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		this.streaming = streaming;
 	}
 
-	public virtual IoOutputStream GetAsyncIn() {
-		return asyncIn;
-	}
+	public virtual IoOutputStream AsyncIn => asyncIn;
 
-	public virtual IoInputStream GetAsyncOut() {
-		return asyncOut;
-	}
+	public virtual IoInputStream AsyncOut => asyncOut;
 
-	public virtual IoInputStream GetAsyncErr() {
-		if (asyncErr == asyncOut) {
-			return AbstractClientChannel.NullIoInputStream.INSTANCE;
+	public virtual IoInputStream AsyncErr {
+		get {
+			if (asyncErr == asyncOut) {
+				return AbstractClientChannel.NullIoInputStream.INSTANCE;
+			}
+			return asyncErr;
 		}
-		return asyncErr;
 	}
 
-	public virtual OutputStream GetInvertedIn() {
-		return invertedIn;
-	}
+	public virtual OutputStream InvertedIn => invertedIn;
 
-	public virtual InputStream GetIn() {
-		return @in;
-	}
+	public virtual InputStream In => @in;
 
 	public virtual void SetIn(InputStream @in) {
 		this.@in = @in;
 	}
 
-	public virtual InputStream GetInvertedOut() {
-		return invertedOut;
-	}
+	public virtual InputStream InvertedOut => invertedOut;
 
-	public virtual OutputStream GetOut() {
-		return @out;
-	}
+	public virtual OutputStream Out => @out;
 
 	public virtual void SetOut(OutputStream @out) {
 		this.@out = @out;
 	}
 
-	public virtual InputStream GetInvertedErr() {
-		if (invertedErr == invertedOut) {
-			return NULL_INPUT_STREAM;
+	public virtual InputStream InvertedErr {
+		get {
+			if (invertedErr == invertedOut) {
+				return NULL_INPUT_STREAM;
+			}
+			return invertedErr;
 		}
-		return invertedErr;
 	}
 
-	public virtual OutputStream GetErr() {
-		return err;
-	}
+	public virtual OutputStream Err => err;
 
 	public virtual void SetErr(OutputStream err) {
 		this.err = err;
 	}
 
-	public virtual bool IsRedirectErrorStream() {
-		return redirectErrorStream;
-	}
+	public virtual bool IsRedirectErrorStream => redirectErrorStream;
 
 	public virtual void SetRedirectErrorStream(bool redirectErrorStream) {
 		this.redirectErrorStream = redirectErrorStream;
@@ -276,22 +259,24 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		}
 	}
 
-	public virtual Set<ClientChannelEvent> GetChannelState() {
-		Set<ClientChannelEvent> cond = EnumSet.NoneOf<ClientChannelEvent>(typeof(ClientChannelEvent));
-		lock (futureLock) {
-			return UpdateCurrentChannelState<Set<ClientChannelEvent>>(cond);
+	public virtual Set<ClientChannelEvent> ChannelState {
+		get {
+			Set<ClientChannelEvent> cond = EnumSet.NoneOf<ClientChannelEvent>(typeof(ClientChannelEvent));
+			lock (futureLock) {
+				return UpdateCurrentChannelState<Set<ClientChannelEvent>>(cond);
+			}
 		}
 	}
 
 	// NOTE: assumed to be called under lock
 	protected internal virtual C UpdateCurrentChannelState<C>(C state) where C : Collection<ClientChannelEvent> {
-		if ((openFuture != null) && openFuture.IsOpened()) {
+		if ((openFuture != null) && openFuture.IsOpened) {
 			state.Add(ClientChannelEvent.OPENED);
 		}
-		if (closeFuture.IsClosed() || unregisterSignaled.Get() || IsClosed()) {
+		if (closeFuture.IsClosed || unregisterSignaled.Get() || IsClosed) {
 			state.Add(ClientChannelEvent.CLOSED);
 		}
-		if (IsEofSignalled()) {
+		if (IsEofSignalled) {
 			state.Add(ClientChannelEvent.EOF);
 		}
 		if (exitStatusHolder.Get() != null) {
@@ -305,21 +290,21 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	public virtual OpenFuture Open() {
 		lock (this) {
-			if (IsClosing()) {
+			if (IsClosing) {
 				throw new SshException("Session has been closed: " + state);
 			}
 			openFuture = new DefaultOpenFuture(this.ToString(), futureLock);
-			string type = GetChannelType();
+			string type = ChannelType;
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) Send SSH_MSG_CHANNEL_OPEN - type={}", this, type);
 			}
-			Session session = GetSession();
-			LocalWindow wLocal = GetLocalWindow();
+			global::SshdSharp.Common.Session.Session session = Session;
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, type.Length + Integer.SIZE);
 			buffer.PutString(type);
-			buffer.PutUInt(GetChannelId());
-			buffer.PutUInt(wLocal.GetSize());
-			buffer.PutUInt(wLocal.GetPacketSize());
+			buffer.PutUInt(ChannelId);
+			buffer.PutUInt(wLocal.Size);
+			buffer.PutUInt(wLocal.PacketSize);
 			WritePacket(buffer);
 			return openFuture;
 		}
@@ -331,9 +316,9 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	public override void HandleOpenSuccess(long recipient, long rwSize, long packetSize, Buffer buffer) {
 		SetRecipient(recipient);
-		Session session = GetSession();
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No factory manager");
-		RemoteWindow wRemote = GetRemoteWindow();
+		global::SshdSharp.Common.Session.Session session = Session;
+		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+		global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
 		wRemote.Init(rwSize, packetSize, manager);
 		string changeEvent = "SSH_MSG_CHANNEL_OPEN_CONFIRMATION";
 		try {
@@ -342,9 +327,9 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			this.opened.Set(true);
 			OpenFuture opened = this.openFuture;
 			opened.SetOpened();
-			if (opened.IsCanceled()) {
+			if (opened.IsCanceled) {
 				Close(false).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((f) => {
-					opened.GetCancellation().SetCanceled();
+					opened.Cancellation.SetCanceled();
 				}));
 			}
 		}
@@ -373,7 +358,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		this.openFailureReason = reason;
 		this.openFailureMsg = msg;
 		this.openFailureLang = lang;
-		this.openFuture.SetException(new SshChannelOpenException(GetChannelId(), reason, msg));
+		this.openFuture.SetException(new SshChannelOpenException(ChannelId, reason, msg));
 		this.closeFuture.SetClosed();
 		this.DoCloseImmediately();
 		NotifyStateChanged("SSH_MSG_CHANNEL_OPEN_FAILURE");
@@ -381,7 +366,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	protected internal override void DoWriteData(byte[] data, int off, long len) {
 		// If we're already closing, ignore incoming data
-		if (IsClosing()) {
+		if (IsClosing) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("doWriteData({}) ignored (len={}) channel state={}", this, len, state);
 			}
@@ -398,7 +383,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			}
 			finally {
 				if (invertedOut == null) {
-					LocalWindow wLocal = GetLocalWindow();
+					global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 					wLocal.Release(len);
 				}
 			}
@@ -410,7 +395,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 
 	protected internal override void DoWriteExtendedData(byte[] data, int off, long len) {
 		// If we're already closing, ignore incoming data
-		if (IsClosing()) {
+		if (IsClosing) {
 			return;
 		}
 		ValidateUtils.CheckTrue(len <= Integer.MAX_VALUE, "Extended data length exceeds int boundaries: %d", len);
@@ -424,7 +409,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			}
 			finally {
 				if (invertedErr == null) {
-					LocalWindow wLocal = GetLocalWindow();
+					global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 					wLocal.Release(len);
 				}
 			}
@@ -446,16 +431,12 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			return base.MayWrite();
 		}
 		// We need to allow writing while closing in order to be able to flush the ChannelAsyncOutputStream.
-		return !IsClosed();
+		return !IsClosed;
 	}
 
-	public virtual int? GetExitStatus() {
-		return exitStatusHolder.Get();
-	}
+	public virtual int? ExitStatus => exitStatusHolder.Get();
 
-	public virtual string GetExitSignal() {
-		return exitSignalHolder.Get();
-	}
+	public virtual string ExitSignal => exitSignalHolder.Get();
 
 	internal class NullIoInputStream : Sharpen.Enum, IoInputStream {
 		public static readonly NullIoInputStream INSTANCE = (NullIoInputStream)new NullIoInputStream().Init("INSTANCE", 0);
@@ -488,17 +469,13 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			closing.RemoveListener(listener);
 		}
 
-		public virtual bool IsClosed() {
-			return true;
-		}
+		public virtual bool IsClosed => true;
 
-		public virtual bool IsClosing() {
-			return true;
-		}
+		public virtual bool IsClosing => true;
 
 		public virtual IoReadFuture Read(Buffer buffer) {
 			ChannelAsyncInputStream.IoReadFutureImpl future = new ChannelAsyncInputStream.IoReadFutureImpl("", buffer);
-			future.SetValue(new System.IO.EndOfStreamException("Closed"));
+			future.Value = new System.IO.EndOfStreamException("Closed");
 			return future;
 		}
 	}

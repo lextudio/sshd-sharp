@@ -44,16 +44,12 @@ public class LocalForwardingEntry {
 	/*
 	 * @return The original requested local address for binding
 	 */
-	public virtual SshdSocketAddress GetLocalAddress() {
-		return local;
-	}
+	public virtual SshdSocketAddress LocalAddress => local;
 
 	/*
 	 * @return The actual bound address
 	 */
-	public virtual SshdSocketAddress GetBoundAddress() {
-		return bound;
-	}
+	public virtual SshdSocketAddress BoundAddress => bound;
 
 	/*
 	 * A combined address using the following logic:
@@ -70,9 +66,7 @@ public class LocalForwardingEntry {
 	 *
 	 * @return Combined result
 	 */
-	public virtual SshdSocketAddress GetCombinedBoundAddress() {
-		return combined;
-	}
+	public virtual SshdSocketAddress CombinedBoundAddress => combined;
 
 	public override bool Equals(object o) {
 		if (o == null) {
@@ -85,27 +79,27 @@ public class LocalForwardingEntry {
 			return false;
 		}
 		LocalForwardingEntry other = (LocalForwardingEntry)o;
-		return Objects.Equals(GetCombinedBoundAddress(), other.GetCombinedBoundAddress());
+		return Objects.Equals(CombinedBoundAddress, other.CombinedBoundAddress);
 	}
 
 	public override int GetHashCode() {
-		return Objects.HashCode(GetCombinedBoundAddress());
+		return Objects.HashCode(CombinedBoundAddress);
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[local=" + GetLocalAddress() + ", bound=" + GetBoundAddress() + ", combined=" + GetCombinedBoundAddress() + "]";
+		return this.GetType().GetSimpleName() + "[local=" + LocalAddress + ", bound=" + BoundAddress + ", combined=" + CombinedBoundAddress + "]";
 	}
 
 	public static SshdSocketAddress ResolveCombinedBoundAddress(SshdSocketAddress local, SshdSocketAddress bound) {
-		int localPort = local.GetPort();
-		int boundPort = bound.GetPort();
+		int localPort = local.Port;
+		int boundPort = bound.Port;
 		if ((localPort > 0) && (localPort != boundPort)) {
 			throw new System.ArgumentException("Mismatched ports for local (" + local + ") vs. bound (" + bound + ") entry");
 		}
 		if (Objects.Equals(local, bound)) {
 			return local;
 		}
-		string localName = local.GetHostName();
+		string localName = local.HostName;
 		bool wildcardLocal = SshdSocketAddress.IsWildcardAddress(localName);
 		if (wildcardLocal) {
 			return bound;
@@ -142,24 +136,24 @@ public class LocalForwardingEntry {
 		}
 		LocalForwardingEntry candidate = null;
 		foreach (LocalForwardingEntry e in entries) {
-			SshdSocketAddress bound = e.GetBoundAddress();
+			SshdSocketAddress bound = e.BoundAddress;
 			/*
 			 * Note we don't check the local port since it could be zero.
 			 * If it isn't then it must be equal to the bound port (enforced in constructor)
 			 */
-			if (port != bound.GetPort()) {
+			if (port != bound.Port) {
 				continue;
 			}
 			/*
 			 * We first try an exact match - if not found, declare this
 			 * a candidate and return it if host is any local address
 			 */
-			string boundName = bound.GetHostName();
+			string boundName = bound.HostName;
 			if (SshdSocketAddress.IsEquivalentHostName(host, boundName, false)) {
 				return e;
 			}
-			SshdSocketAddress local = e.GetLocalAddress();
-			string localName = local.GetHostName();
+			SshdSocketAddress local = e.LocalAddress;
+			string localName = local.HostName;
 			if (SshdSocketAddress.IsEquivalentHostName(host, localName, false)) {
 				return e;
 			}

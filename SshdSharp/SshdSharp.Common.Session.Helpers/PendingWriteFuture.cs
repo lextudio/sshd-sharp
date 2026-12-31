@@ -20,7 +20,6 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
-using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 
 /*
@@ -29,31 +28,29 @@ using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public class PendingWriteFuture : AbstractIoWriteFuture, global::SshdSharp.Common.Future.SshFutureListener<IoWriteFuture> {
-	private readonly Buffer buffer;
+	private readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 
-	public PendingWriteFuture(object id, Buffer buffer) : base(id, null) {
-		this.buffer = Objects.RequireNonNull<Buffer>(buffer, "No buffer provided");
+	public PendingWriteFuture(object id, global::SshdSharp.Common.Util.Buffer.Buffer buffer) : base(id, null) {
+		this.buffer = Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Buffer>(buffer, "No buffer provided");
 	}
 
-	public virtual Buffer GetBuffer() {
-		return buffer;
-	}
+	public virtual global::SshdSharp.Common.Util.Buffer.Buffer Buffer => buffer;
 
 	public virtual void SetWritten() {
-		SetValue(Boolean.TRUE);
+		Value = Boolean.TRUE;
 	}
 
 	public virtual void SetException(System.Exception cause) {
 		Objects.RequireNonNull<System.Exception>(cause, "No cause specified");
-		SetValue(cause);
+		Value = cause;
 	}
 
 	public virtual void OperationComplete(IoWriteFuture future) {
-		if (future.IsWritten()) {
+		if (future.IsWritten) {
 			SetWritten();
 		}
 		else {
-			SetException(future.GetException());
+			SetException(future.Exception);
 		}
 	}
 }

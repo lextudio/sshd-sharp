@@ -113,7 +113,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		this.clientInstance = Objects.RequireNonNull<AbstractSftpClient>(client, "No SFTP client instance");
 		this.path = path;
 		this.handle = handle;
-		this.handleId = this.handle.GetIdentifier();
+		this.handleId = this.handle.Identifier;
 		// SFTP WRITE packet header:
 		// 9 = length + type + sftp request id
 		// 4 = handle length
@@ -122,7 +122,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		// 4 = length of actual data
 		this.sftpPreamble = 9 + 4 + handleId.Length + 8 + 4;
 		this.ownsHandle = closeHandle;
-		this.packetSize = (int)client.GetChannel().GetRemoteWindow().GetPacketSize();
+		this.packetSize = (int)client.Channel.RemoteWindow.PacketSize;
 		int bufSize = bufferSize;
 		if (bufSize == 0) {
 			bufSize = packetSize;
@@ -139,9 +139,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		this.bufferSize = bufSize;
 	}
 
-	public AbstractSftpClient GetClient() {
-		return clientInstance;
-	}
+	public AbstractSftpClient Client => clientInstance;
 
 	public virtual void SetOffset(long offset) {
 		this.offset = offset;
@@ -152,9 +150,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	 *
 	 * @return Remote file path
 	 */
-	public string GetPath() {
-		return path;
-	}
+	public string Path => path;
 
 	public override bool IsOpen() {
 		return (handle != null) && handle.IsOpen();
@@ -181,7 +177,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	private Buffer GetBuffer(Session session) {
 		Buffer buf = bufferPool[nextBuffer];
 		if (buf == null) {
-			if (nextBuffer == 1 && lastMsg != null && lastMsg.GetFuture().IsDone()) {
+			if (nextBuffer == 1 && lastMsg != null && lastMsg.Future.IsDone) {
 				// No need to allocate a second buffer, we may re-use the 0 buffer
 				nextBuffer = 0;
 				buf = bufferPool[0];
@@ -250,8 +246,8 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	}
 
 	private long InternalTransfer(SftpOutputStreamAsync.ByteInput stream, bool forceFlush) {
-		SftpClient client = GetClient();
-		Session session = client.GetSession();
+		SftpClient client = Client;
+		Session session = client.Session;
 		bool traceEnabled = log.IsTraceEnabled();
 		long writtenCount = 0;
 		bool eof = false;
@@ -285,7 +281,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 
 	public override void Flush() {
 		if (!IsOpen()) {
-			throw new System.IO.IOException("flush(" + GetPath() + ") stream is closed");
+			throw new System.IO.IOException("flush(" + Path + ") stream is closed");
 		}
 		if (buffer != null && buffer.Available() > 0) {
 			InternalFlush();
@@ -298,10 +294,10 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 
 	private void InternalFlush() {
 		if (!IsOpen()) {
-			throw new System.IO.IOException("flush(" + GetPath() + ") stream is closed");
+			throw new System.IO.IOException("flush(" + Path + ") stream is closed");
 		}
 		bool debugEnabled = log.IsDebugEnabled();
-		AbstractSftpClient client = GetClient();
+		AbstractSftpClient client = Client;
 		for (int ackIndex = 1; ; ackIndex++) {
 			SftpAckData ack = pendingAcks.Peek();
 			if (ack == null) {
@@ -358,7 +354,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 			lastMsg.WaitUntilSent();
 		}
 		lastMsg = client.Write(SftpConstants.SSH_FXP_WRITE, currentData);
-		SftpAckData ack_1 = new SftpAckData(lastMsg.GetId(), currentOffset, avail);
+		SftpAckData ack_1 = new SftpAckData(lastMsg.Id, currentOffset, avail);
 		if (debugEnabled) {
 			log.Debug("flush({}) enqueue pending ack={}", this, ack_1);
 		}
@@ -383,7 +379,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 			buf.Rpos(rpos);
 		}
 		SftpResponse response = SftpResponse.Parse(SftpConstants.SSH_FXP_WRITE, buf);
-		client.CheckResponseStatus(SftpConstants.SSH_FXP_WRITE, response.GetId(), SftpStatus.Parse(response));
+		client.CheckResponseStatus(SftpConstants.SSH_FXP_WRITE, response.Id, SftpStatus.Parse(response));
 	}
 
 	public override void Close() {
@@ -404,11 +400,11 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 					lastMsg.WaitUntilSent();
 					lastMsg = null;
 				}
-				Duration idleTimeout = CoreModuleProperties.IDLE_TIMEOUT.GetRequired(GetClient().GetClientSession());
+				Duration idleTimeout = CoreModuleProperties.IDLE_TIMEOUT.GetRequired(Client.ClientSession);
 				if (GenericUtils.IsNegativeOrNull(idleTimeout)) {
-					idleTimeout = CoreModuleProperties.IDLE_TIMEOUT.GetRequiredDefault();
+					idleTimeout = CoreModuleProperties.IDLE_TIMEOUT.RequiredDefault;
 				}
-				AbstractSftpClient client = GetClient();
+				AbstractSftpClient client = Client;
 				for (int ackIndex = 1; !pendingAcks.IsEmpty(); ackIndex++) {
 					SftpAckData ack = pendingAcks.RemoveFirst();
 					if (debugEnabled) {
@@ -444,11 +440,9 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 	}
 
 	public override string ToString() {
-		SftpClient client = GetClient();
-		return this.GetType().GetSimpleName() + "[" + client.GetSession() + "]" + "[" + GetPath() + "]";
+		SftpClient client = Client;
+		return this.GetType().GetSimpleName() + "[" + client.Session + "]" + "[" + Path + "]";
 	}
 
-	SftpClient SftpClientHolder.GetClient() {
-		return GetClient();
-	}
+	SftpClient SftpClientHolder.Client => Client;
 }

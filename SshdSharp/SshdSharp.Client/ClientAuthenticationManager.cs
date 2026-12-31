@@ -23,15 +23,9 @@ using AuthenticationIdentitiesProvider = SshdSharp.Client.Auth.AuthenticationIde
 using BuiltinUserAuthFactories = SshdSharp.Client.Auth.BuiltinUserAuthFactories;
 using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using HostBasedAuthenticationReporter = SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter;
 using KeyIdentityProviderHolder = SshdSharp.Common.Keyprovider.KeyIdentityProviderHolder;
-using PasswordAuthenticationReporter = SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter;
-using PasswordIdentityProvider = SshdSharp.Client.Auth.Password.PasswordIdentityProvider;
-using PublicKeyAuthenticationReporter = SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter;
-using ServerKeyVerifier = SshdSharp.Client.Keyverifier.ServerKeyVerifier;
 using UserAuth = SshdSharp.Client.Auth.UserAuth;
 using UserAuthFactory = SshdSharp.Client.Auth.UserAuthFactory;
-using UserInteraction = SshdSharp.Client.Auth.Keyboard.UserInteraction;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
@@ -44,7 +38,7 @@ public interface ClientAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 * @return The {@link AuthenticationIdentitiesProvider} to be used for attempting password or public key
 	 *         authentication
 	 */
-	AuthenticationIdentitiesProvider GetRegisteredIdentities();
+	AuthenticationIdentitiesProvider RegisteredIdentities { get; }
 
 	/*
 	 * Retrieve {@link PasswordIdentityProvider} used to provide password candidates
@@ -52,9 +46,7 @@ public interface ClientAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 * @return The {@link PasswordIdentityProvider} instance - ignored if {@code null} (i.e., no passwords available).
 	 * @see    #addPasswordIdentity(String)
 	 */
-	PasswordIdentityProvider GetPasswordIdentityProvider();
-
-	void SetPasswordIdentityProvider(PasswordIdentityProvider provider);
+	global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider PasswordIdentityProvider { get; set; }
 
 	/*
 	 * @param password Password to be added - may not be {@code null}/empty. <B>Note:</B> this password is <U>in
@@ -89,36 +81,26 @@ public interface ClientAuthenticationManager : global::SshdSharp.Common.Auth.Use
 	 *
 	 * @return the {@link ServerKeyVerifier} to use - never {@code null}
 	 */
-	ServerKeyVerifier GetServerKeyVerifier();
-
-	void SetServerKeyVerifier(ServerKeyVerifier serverKeyVerifier);
+	global::SshdSharp.Client.Keyverifier.ServerKeyVerifier ServerKeyVerifier { get; set; }
 
 	/*
 	 * @return A {@link UserInteraction} object to communicate with the user (may be {@code null} to indicate that no
 	 *         such communication is allowed)
 	 */
-	UserInteraction GetUserInteraction();
+	global::SshdSharp.Client.Auth.Keyboard.UserInteraction UserInteraction { get; set; }
 
-	void SetUserInteraction(UserInteraction userInteraction);
+	global::SshdSharp.Client.Auth.Password.PasswordAuthenticationReporter PasswordAuthenticationReporter { get; set; }
 
-	PasswordAuthenticationReporter GetPasswordAuthenticationReporter();
+	global::SshdSharp.Client.Auth.Pubkey.PublicKeyAuthenticationReporter PublicKeyAuthenticationReporter { get; set; }
 
-	void SetPasswordAuthenticationReporter(PasswordAuthenticationReporter reporter);
-
-	PublicKeyAuthenticationReporter GetPublicKeyAuthenticationReporter();
-
-	void SetPublicKeyAuthenticationReporter(PublicKeyAuthenticationReporter reporter);
-
-	HostBasedAuthenticationReporter GetHostBasedAuthenticationReporter();
-
-	void SetHostBasedAuthenticationReporter(HostBasedAuthenticationReporter reporter);
+	global::SshdSharp.Client.Auth.Hostbased.HostBasedAuthenticationReporter HostBasedAuthenticationReporter { get; set; }
 
 	void SetUserAuthFactoriesNames(Collection<string> names) {
 		BuiltinUserAuthFactories.ParseResult result = BuiltinUserAuthFactories.ParseFactoriesList(names);
-		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(result.GetParsedFactories(), "No supported user authentication factories: %s", names);
-		Collection<string> unsupported = result.GetUnsupportedFactories();
+		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(result.ParsedFactories, "No supported user authentication factories: %s", names);
+		Collection<string> unsupported = result.UnsupportedFactories;
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(unsupported), "Unsupported user authentication factories found: %s", unsupported);
-		SetUserAuthFactories(factories);
+		UserAuthFactories = factories;
 	}
 
 	void global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ClientSession, UserAuth, UserAuthFactory>.SetUserAuthFactoriesNames(Collection<string> a0) {

@@ -52,27 +52,21 @@ public class SftpMessage {
 	 *
 	 * @return the SFTP message id
 	 */
-	public virtual int GetId() {
-		return id;
-	}
+	public virtual int Id => id;
 
 	/*
 	 * Retrieves the {@link IoWriteFuture} of the message; can be used to wait until the message has been actually sent.
 	 *
 	 * @return the {@link IoWriteFuture}, never {@code null}
 	 */
-	public virtual IoWriteFuture GetFuture() {
-		return future;
-	}
+	public virtual IoWriteFuture Future => future;
 
 	/*
 	 * Retrieves the write timeout configured when the message was sent.
 	 *
 	 * @return the timeout, never {@code null}
 	 */
-	public virtual Duration GetTimeout() {
-		return timeout;
-	}
+	public virtual Duration Timeout => timeout;
 
 	/*
 	 * Waits with the configured timeout until the message has been sent.
@@ -80,6 +74,6 @@ public class SftpMessage {
 	 * @throws IOException if the message could not be sent, or waiting is interrupted.
 	 */
 	public virtual void WaitUntilSent() {
-		GetFuture().Verify(GetTimeout());
+		Future.Verify(Timeout);
 	}
 }

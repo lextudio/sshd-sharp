@@ -24,7 +24,6 @@ using AbstractSession = SshdSharp.Common.Session.Helpers.AbstractSession;
 using AttributeRepository = SshdSharp.Common.AttributeRepository;
 using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using ChannelListener = SshdSharp.Common.Channel.ChannelListener;
-using ChannelStreamWriterResolver = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver;
 using Cipher = SshdSharp.Common.Cipher.Cipher;
 using Closeable = SshdSharp.Common.Closeable;
 using Compression = SshdSharp.Common.Compression.Compression;
@@ -33,27 +32,18 @@ using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using DefaultIoServiceFactoryFactory = SshdSharp.Common.Io.DefaultIoServiceFactoryFactory;
 using EventListenerUtils = SshdSharp.Common.Util.EventListenerUtils;
 using FactoryManager = SshdSharp.Common.FactoryManager;
-using FileSystemFactory = SshdSharp.Common.File.FileSystemFactory;
-using ForwarderFactory = SshdSharp.Common.Forward.ForwarderFactory;
-using ForwardingFilter = SshdSharp.Server.Forward.ForwardingFilter;
-using IoServiceEventListener = SshdSharp.Common.Io.IoServiceEventListener;
-using IoServiceFactory = SshdSharp.Common.Io.IoServiceFactory;
-using IoServiceFactoryFactory = SshdSharp.Common.Io.IoServiceFactoryFactory;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using Mac = SshdSharp.Common.Mac.Mac;
 using PortForwardingEventListener = SshdSharp.Common.Forward.PortForwardingEventListener;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
 using Random = SshdSharp.Common.Random.Random;
-using ReservedSessionMessagesHandler = SshdSharp.Common.Session.ReservedSessionMessagesHandler;
 using ServiceFactory = SshdSharp.Common.ServiceFactory;
 using Session = SshdSharp.Common.Session.Session;
-using SessionDisconnectHandler = SshdSharp.Common.Session.SessionDisconnectHandler;
 using SessionListener = SshdSharp.Common.Session.SessionListener;
 using SessionTimeoutListener = SshdSharp.Common.Session.Helpers.SessionTimeoutListener;
 using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SyspropsMapWrapper = SshdSharp.Common.SyspropsMapWrapper;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
-using UnknownChannelReferenceHandler = SshdSharp.Common.Session.UnknownChannelReferenceHandler;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 using VersionProperties = SshdSharp.Common.Config.VersionProperties;
 
@@ -61,9 +51,9 @@ using VersionProperties = SshdSharp.Common.Config.VersionProperties;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractFactoryManager : AbstractKexFactoryManager, FactoryManager {
-	protected internal IoServiceFactoryFactory ioServiceFactoryFactory;
+	protected internal global::SshdSharp.Common.Io.IoServiceFactoryFactory ioServiceFactoryFactory;
 
-	protected internal IoServiceFactory ioServiceFactory;
+	protected internal global::SshdSharp.Common.Io.IoServiceFactory ioServiceFactory;
 
 	protected internal global::SshdSharp.Common.Factory<Random> randomFactory;
 
@@ -71,15 +61,15 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 
 	protected internal SshAgentFactory agentFactory;
 
-	protected internal ScheduledExecutorService executor;
+	protected internal global::Sharpen.ScheduledExecutorService executor;
 
 	protected internal bool shutdownExecutor;
 
-	protected internal ForwarderFactory forwarderFactory;
+	protected internal global::SshdSharp.Common.Forward.ForwarderFactory forwarderFactory;
 
-	protected internal ForwardingFilter forwardingFilter;
+	protected internal global::SshdSharp.Server.Forward.ForwardingFilter forwardingFilter;
 
-	protected internal FileSystemFactory fileSystemFactory;
+	protected internal global::SshdSharp.Common.File.FileSystemFactory fileSystemFactory;
 
 	protected internal List<ServiceFactory> serviceFactories;
 
@@ -107,15 +97,15 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 
 	private PropertyResolver parentResolver = SyspropsMapWrapper.SYSPROPS_RESOLVER;
 
-	private ReservedSessionMessagesHandler reservedSessionMessagesHandler;
+	private global::SshdSharp.Common.Session.ReservedSessionMessagesHandler reservedSessionMessagesHandler;
 
-	private SessionDisconnectHandler sessionDisconnectHandler;
+	private global::SshdSharp.Common.Session.SessionDisconnectHandler sessionDisconnectHandler;
 
-	private ChannelStreamWriterResolver channelStreamWriterResolver;
+	private global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver channelStreamWriterResolver;
 
-	private UnknownChannelReferenceHandler unknownChannelReferenceHandler;
+	private global::SshdSharp.Common.Session.UnknownChannelReferenceHandler unknownChannelReferenceHandler;
 
-	private IoServiceEventListener eventListener;
+	private global::SshdSharp.Common.Io.IoServiceEventListener eventListener;
 
 	protected internal AbstractFactoryManager() {
 		sessionListenerProxy = EventListenerUtils.Sessions(sessionListeners);
@@ -123,46 +113,44 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 		tunnelListenerProxy = EventListenerUtils.Tunnels(tunnelListeners);
 	}
 
-	public virtual IoServiceFactory GetIoServiceFactory() {
-		lock (ioServiceFactoryFactory) {
-			if (ioServiceFactory == null) {
-				ioServiceFactory = ioServiceFactoryFactory.Create(this);
+	public virtual global::SshdSharp.Common.Io.IoServiceFactory IoServiceFactory {
+		get {
+			lock (ioServiceFactoryFactory) {
+				if (ioServiceFactory == null) {
+					ioServiceFactory = ioServiceFactoryFactory.Create(this);
+				}
 			}
+			return ioServiceFactory;
 		}
-		return ioServiceFactory;
 	}
 
-	public virtual IoServiceFactoryFactory GetIoServiceFactoryFactory() {
-		return ioServiceFactoryFactory;
+	public virtual global::SshdSharp.Common.Io.IoServiceFactoryFactory IoServiceFactoryFactory {
+		get {
+			return ioServiceFactoryFactory;
+		}
+		set {
+			this.ioServiceFactoryFactory = value;
+		}
 	}
 
-	public virtual void SetIoServiceFactoryFactory(IoServiceFactoryFactory ioServiceFactory) {
-		this.ioServiceFactoryFactory = ioServiceFactory;
+	public virtual global::SshdSharp.Common.Io.IoServiceEventListener IoServiceEventListener {
+		get {
+			return eventListener;
+		}
+		set {
+			eventListener = value;
+		}
 	}
 
-	public virtual IoServiceEventListener GetIoServiceEventListener() {
-		return eventListener;
-	}
-
-	public virtual void SetIoServiceEventListener(IoServiceEventListener listener) {
-		eventListener = listener;
-	}
-
-	public virtual global::SshdSharp.Common.Factory<Random> GetRandomFactory() {
-		return randomFactory;
-	}
+	public virtual global::SshdSharp.Common.Factory<Random> RandomFactory => randomFactory;
 
 	public virtual void SetRandomFactory(global::SshdSharp.Common.Factory<Random> randomFactory) {
 		this.randomFactory = randomFactory;
 	}
 
-	public virtual Map<string, object> GetProperties() {
-		return properties;
-	}
+	public virtual Map<string, object> Properties => properties;
 
-	public virtual int GetAttributesCount() {
-		return attributes.Size();
-	}
+	public virtual int AttributesCount => attributes.Size();
 
 	public virtual T GetAttribute<T>(AttributeRepository.AttributeKey<T> key) {
 		return (T)(object)attributes.Get(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"));
@@ -188,130 +176,119 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 		attributes.Clear();
 	}
 
-	public virtual PropertyResolver GetParentPropertyResolver() {
-		return parentResolver;
-	}
+	public virtual PropertyResolver ParentPropertyResolver => parentResolver;
 
 	public virtual void SetParentPropertyResolver(PropertyResolver parent) {
 		parentResolver = parent;
 	}
 
-	public virtual string GetVersion() {
-		string version = VersionProperties.GetVersionProperties().GetOrDefault(VersionProperties.REPORTED_VERSION, FactoryManager.DEFAULT_VERSION);
-		return version.ToUpperCase();
+	public virtual string Version {
+		get {
+			string version = VersionProperties.GetVersionProperties().GetOrDefault(VersionProperties.REPORTED_VERSION, FactoryManager.DEFAULT_VERSION);
+			return version.ToUpperCase();
+		}
 	}
 
-	public virtual List<ChannelFactory> GetChannelFactories() {
-		return channelFactories;
-	}
+	public virtual List<ChannelFactory> ChannelFactories => channelFactories;
 
 	public virtual void SetChannelFactories<T0_>(List<T0_> channelFactories) where T0_ : class, ChannelFactory {
 		this.channelFactories = Collections.ListOf<ChannelFactory>(channelFactories);
 	}
 
-	public virtual int GetNioWorkers() {
-		return CoreModuleProperties.NIO_WORKERS.GetRequired(this).Value;
+	public virtual int NioWorkers {
+		get {
+			return CoreModuleProperties.NIO_WORKERS.GetRequired(this).Value;
+		}
+		set {
+			CoreModuleProperties.NIO_WORKERS.Set(this, value);
+		}
 	}
 
-	public virtual void SetNioWorkers(int nioWorkers) {
-		CoreModuleProperties.NIO_WORKERS.Set(this, nioWorkers);
-	}
-
-	public virtual SshAgentFactory GetAgentFactory() {
-		return agentFactory;
-	}
+	public virtual SshAgentFactory AgentFactory => agentFactory;
 
 	public virtual void SetAgentFactory(SshAgentFactory agentFactory) {
 		this.agentFactory = agentFactory;
 	}
 
-	public virtual ScheduledExecutorService GetScheduledExecutorService() {
-		return executor;
-	}
+	public virtual global::Sharpen.ScheduledExecutorService ScheduledExecutorService => executor;
 
-	public virtual void SetScheduledExecutorService(ScheduledExecutorService executor) {
+	public virtual void SetScheduledExecutorService(global::Sharpen.ScheduledExecutorService executor) {
 		SetScheduledExecutorService(executor, false);
 	}
 
-	public virtual void SetScheduledExecutorService(ScheduledExecutorService executor, bool shutdownExecutor) {
+	public virtual void SetScheduledExecutorService(global::Sharpen.ScheduledExecutorService executor, bool shutdownExecutor) {
 		this.executor = executor;
 		this.shutdownExecutor = shutdownExecutor;
 	}
 
-	public virtual ForwarderFactory GetForwarderFactory() {
-		return forwarderFactory;
-	}
+	public virtual global::SshdSharp.Common.Forward.ForwarderFactory ForwarderFactory => forwarderFactory;
 
-	public virtual void SetForwarderFactory(ForwarderFactory forwarderFactory) {
+	public virtual void SetForwarderFactory(global::SshdSharp.Common.Forward.ForwarderFactory forwarderFactory) {
 		this.forwarderFactory = forwarderFactory;
 	}
 
-	public virtual ForwardingFilter GetForwardingFilter() {
-		return forwardingFilter;
-	}
+	public virtual global::SshdSharp.Server.Forward.ForwardingFilter ForwardingFilter => forwardingFilter;
 
-	public virtual void SetForwardingFilter(ForwardingFilter forwardingFilter) {
+	public virtual void SetForwardingFilter(global::SshdSharp.Server.Forward.ForwardingFilter forwardingFilter) {
 		this.forwardingFilter = forwardingFilter;
 	}
 
-	public virtual FileSystemFactory GetFileSystemFactory() {
-		return fileSystemFactory;
-	}
+	public virtual global::SshdSharp.Common.File.FileSystemFactory FileSystemFactory => fileSystemFactory;
 
-	public virtual void SetFileSystemFactory(FileSystemFactory fileSystemFactory) {
+	public virtual void SetFileSystemFactory(global::SshdSharp.Common.File.FileSystemFactory fileSystemFactory) {
 		this.fileSystemFactory = fileSystemFactory;
 	}
 
-	public virtual List<ServiceFactory> GetServiceFactories() {
-		return serviceFactories;
-	}
+	public virtual List<ServiceFactory> ServiceFactories => serviceFactories;
 
 	public virtual void SetServiceFactories<T0_>(List<T0_> serviceFactories) where T0_ : class, ServiceFactory {
 		this.serviceFactories = Collections.ListOf<ServiceFactory>(serviceFactories);
 	}
 
-	public virtual List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> GetGlobalRequestHandlers() {
-		return globalRequestHandlers;
-	}
+	public virtual List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> GlobalRequestHandlers => globalRequestHandlers;
 
 	public virtual void SetGlobalRequestHandlers(List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> globalRequestHandlers) {
 		this.globalRequestHandlers = globalRequestHandlers;
 	}
 
-	public virtual ReservedSessionMessagesHandler GetReservedSessionMessagesHandler() {
-		return reservedSessionMessagesHandler;
+	public virtual global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ReservedSessionMessagesHandler {
+		get {
+			return reservedSessionMessagesHandler;
+		}
+		set {
+			reservedSessionMessagesHandler = value;
+		}
 	}
 
-	public virtual void SetReservedSessionMessagesHandler(ReservedSessionMessagesHandler handler) {
-		reservedSessionMessagesHandler = handler;
+	public virtual global::SshdSharp.Common.Session.SessionDisconnectHandler SessionDisconnectHandler {
+		get {
+			return sessionDisconnectHandler;
+		}
+		set {
+			this.sessionDisconnectHandler = value;
+		}
 	}
 
-	public virtual SessionDisconnectHandler GetSessionDisconnectHandler() {
-		return sessionDisconnectHandler;
+	public virtual global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver ChannelStreamWriterResolver {
+		get {
+			return channelStreamWriterResolver;
+		}
+		set {
+			channelStreamWriterResolver = value;
+		}
 	}
 
-	public virtual void SetSessionDisconnectHandler(SessionDisconnectHandler sessionDisconnectHandler) {
-		this.sessionDisconnectHandler = sessionDisconnectHandler;
+	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler {
+		get {
+			return unknownChannelReferenceHandler;
+		}
+		set {
+			this.unknownChannelReferenceHandler = value;
+		}
 	}
 
-	public virtual ChannelStreamWriterResolver GetChannelStreamWriterResolver() {
-		return channelStreamWriterResolver;
-	}
-
-	public virtual void SetChannelStreamWriterResolver(ChannelStreamWriterResolver resolver) {
-		channelStreamWriterResolver = resolver;
-	}
-
-	public virtual UnknownChannelReferenceHandler GetUnknownChannelReferenceHandler() {
-		return unknownChannelReferenceHandler;
-	}
-
-	public virtual void SetUnknownChannelReferenceHandler(UnknownChannelReferenceHandler unknownChannelReferenceHandler) {
-		this.unknownChannelReferenceHandler = unknownChannelReferenceHandler;
-	}
-
-	public virtual UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler() {
-		return GetUnknownChannelReferenceHandler();
+	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler() {
+		return UnknownChannelReferenceHandler;
 	}
 
 	public virtual void AddSessionListener(SessionListener listener) {
@@ -350,9 +327,7 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 		}
 	}
 
-	public virtual SessionListener GetSessionListenerProxy() {
-		return sessionListenerProxy;
-	}
+	public virtual SessionListener SessionListenerProxy => sessionListenerProxy;
 
 	public virtual void AddChannelListener(ChannelListener listener) {
 		ChannelListener.ValidateListener<ChannelListener>(listener);
@@ -390,13 +365,9 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 		}
 	}
 
-	public virtual ChannelListener GetChannelListenerProxy() {
-		return channelListenerProxy;
-	}
+	public virtual ChannelListener ChannelListenerProxy => channelListenerProxy;
 
-	public virtual PortForwardingEventListener GetPortForwardingEventListenerProxy() {
-		return tunnelListenerProxy;
-	}
+	public virtual PortForwardingEventListener PortForwardingEventListenerProxy => tunnelListenerProxy;
 
 	public virtual void AddPortForwardingEventListener(PortForwardingEventListener listener) {
 		PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener);
@@ -476,7 +447,7 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 
 	private void EnsureTimeoutScheduled() {
 		if (((Closeable)this).IsOpen() && timeoutListenerFuture.Get() == null) {
-			timeoutListenerFuture.Set(GetScheduledExecutorService().ScheduleAtFixedRate(sessionTimeoutListener.Get(), 1, 1, TimeUnit.SECONDS));
+			timeoutListenerFuture.Set(ScheduledExecutorService.ScheduleAtFixedRate(sessionTimeoutListener.Get(), 1, 1, TimeUnit.SECONDS));
 		}
 	}
 
@@ -498,17 +469,17 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 	}
 
 	protected internal virtual void CheckConfig() {
-		ValidateUtils.CheckNotNullAndNotEmpty<KeyExchangeFactory, List<KeyExchangeFactory>>(GetKeyExchangeFactories(), "KeyExchangeFactories not set");
-		if (GetScheduledExecutorService() == null) {
+		ValidateUtils.CheckNotNullAndNotEmpty<KeyExchangeFactory, List<KeyExchangeFactory>>(KeyExchangeFactories, "KeyExchangeFactories not set");
+		if (ScheduledExecutorService == null) {
 			SetScheduledExecutorService(ThreadUtils.NewSingleThreadScheduledExecutor(this.ToString() + "-timer"), true);
 		}
-		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(GetCipherFactories(), "CipherFactories not set");
-		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Compression>, List<global::SshdSharp.Common.NamedFactory<Compression>>>(GetCompressionFactories(), "CompressionFactories not set");
-		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(GetMacFactories(), "MacFactories not set");
-		Objects.RequireNonNull<global::SshdSharp.Common.Factory<Random>>(GetRandomFactory(), "RandomFactory not set");
-		if (GetIoServiceFactoryFactory() == null) {
-			IoServiceFactoryFactory defaultFactory = DefaultIoServiceFactoryFactory.GetDefaultIoServiceFactoryFactoryInstance();
-			SetIoServiceFactoryFactory(defaultFactory);
+		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(CipherFactories, "CipherFactories not set");
+		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Compression>, List<global::SshdSharp.Common.NamedFactory<Compression>>>(CompressionFactories, "CompressionFactories not set");
+		ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(MacFactories, "MacFactories not set");
+		Objects.RequireNonNull<global::SshdSharp.Common.Factory<Random>>(RandomFactory, "RandomFactory not set");
+		if (IoServiceFactoryFactory == null) {
+			global::SshdSharp.Common.Io.IoServiceFactoryFactory defaultFactory = DefaultIoServiceFactoryFactory.GetDefaultIoServiceFactoryFactoryInstance();
+			IoServiceFactoryFactory = defaultFactory;
 		}
 	}
 }

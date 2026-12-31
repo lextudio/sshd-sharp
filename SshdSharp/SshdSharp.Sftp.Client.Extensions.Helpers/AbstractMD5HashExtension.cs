@@ -35,7 +35,7 @@ public abstract class AbstractMD5HashExtension : AbstractSftpClientExtension {
 
 	protected internal virtual byte[] DoGetHash(object target, long offset, long length, byte[] quickHash) {
 		Buffer buffer = GetCommandBuffer(target, Long.SIZE + 2 * Long.BYTES + Integer.BYTES + NumberUtils.Length(quickHash));
-		string opcode = GetName();
+		string opcode = Name;
 		PutTarget(buffer, target);
 		buffer.PutLong(offset);
 		buffer.PutLong(length);

@@ -26,5 +26,5 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface FilePasswordProviderManager : FilePasswordProviderHolder {
-	void SetFilePasswordProvider(FilePasswordProvider provider);
+	void SetFilePasswordProvider(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider);
 }

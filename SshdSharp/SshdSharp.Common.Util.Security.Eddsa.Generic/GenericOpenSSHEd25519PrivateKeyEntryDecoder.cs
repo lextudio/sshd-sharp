@@ -95,9 +95,7 @@ public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::Ssh
 		return KeyPairProvider.SSH_ED25519;
 	}
 
-	public virtual bool IsPublicKeyRecoverySupported() {
-		return true;
-	}
+	public virtual bool IsPublicKeyRecoverySupported => true;
 
 	public virtual PUB RecoverPublicKey(PrivateKey prvKey0) {
 		PRV prvKey = (PRV)(object)prvKey0;
@@ -124,13 +122,9 @@ public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::Ssh
 		}
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		return SecurityUtils.GetKeyPairGenerator(SecurityUtils.EDDSA);
-	}
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(SecurityUtils.EDDSA);
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		return SecurityUtils.GetKeyFactory(SecurityUtils.EDDSA);
-	}
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(SecurityUtils.EDDSA);
 }
 
 public static class GenericOpenSSHEd25519PrivateKeyEntryDecoder {

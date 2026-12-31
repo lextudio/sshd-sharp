@@ -38,7 +38,7 @@ public interface Mac : MacInformation {
 	void UpdateUInt(long foo);
 
 	byte[] DoFinal() {
-		int blockSize = GetBlockSize();
+		int blockSize = BlockSize;
 		byte[] buf = new byte[blockSize];
 		DoFinal(buf);
 		return buf;

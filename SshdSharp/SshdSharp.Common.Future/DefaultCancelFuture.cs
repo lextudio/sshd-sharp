@@ -55,28 +55,27 @@ public class DefaultCancelFuture : DefaultSshFuture<CancelFuture>, CancelFuture 
 				backTrace.AddSuppressed(error);
 			}
 		}
-		SetValue(Boolean.TRUE);
+		Value = Boolean.TRUE;
 	}
 
 	public virtual void SetNotCanceled() {
-		SetValue(Boolean.FALSE);
+		Value = Boolean.FALSE;
 	}
 
-	public virtual bool IsCanceled() {
-		return Boolean.TRUE.Equals(GetValue());
-	}
+	public virtual bool IsCanceled => Boolean.TRUE.Equals(Value);
 
-	public virtual void SetBackTrace(CancellationException backTrace) {
-		lock (this) {
-			if (this.backTrace == null) {
-				this.backTrace = Objects.RequireNonNull<CancellationException>(backTrace, "Cancellation backtrace must not be null");
+	public virtual CancellationException BackTrace {
+		get {
+			lock (this) {
+				return backTrace;
 			}
 		}
-	}
-
-	public virtual CancellationException GetBackTrace() {
-		lock (this) {
-			return backTrace;
+		set {
+			lock (this) {
+				if (this.backTrace == null) {
+					this.backTrace = Objects.RequireNonNull<CancellationException>(value, "Cancellation backtrace must not be null");
+				}
+			}
 		}
 	}
 }

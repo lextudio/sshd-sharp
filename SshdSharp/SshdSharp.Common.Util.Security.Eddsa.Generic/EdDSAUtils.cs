@@ -190,7 +190,7 @@ public sealed class EdDSAUtils {
 				int n;
 				using (DERParser algorithmIdentifier = oneAsymmetricKey.ReadObject().CreateParser())
 				{
-					byte[] oid = algorithmIdentifier.ReadObject().GetValue();
+					byte[] oid = algorithmIdentifier.ReadObject().Value;
 					if (ArrayEq(ED25519_OID, oid)) {
 						n = ED25519_LENGTH;
 					}
@@ -201,7 +201,7 @@ public sealed class EdDSAUtils {
 						throw new InvalidKeyException("Private key is neither ed25519 nor ed448");
 					}
 				}
-				privateKey = oneAsymmetricKey.ReadObject().GetValue();
+				privateKey = oneAsymmetricKey.ReadObject().Value;
 				// The last n bytes of this must be the private key bytes.
 				return Arrays.CopyOfRange(privateKey, privateKey.Length - n, privateKey.Length);
 				// Depending on the version there may be optional stuff following, but we don't care about that.

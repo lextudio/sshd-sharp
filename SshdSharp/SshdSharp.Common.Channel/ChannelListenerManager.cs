@@ -42,5 +42,5 @@ public interface ChannelListenerManager {
 	 * @return A (never {@code null} proxy {@link ChannelListener} that represents all the currently registered
 	 *         listeners. Any method invocation on the proxy is replicated to the currently registered listeners
 	 */
-	ChannelListener GetChannelListenerProxy();
+	ChannelListener ChannelListenerProxy { get; }
 }

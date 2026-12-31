@@ -34,24 +34,25 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public class FileWatcherKeyPairResourceLoader : ModifiableFileWatcher, KeyPairResourceLoader {
+public class FileWatcherKeyPairResourceLoader : ModifiableFileWatcher, global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader {
 	protected internal readonly AtomicReference<Collection<KeyPair>> keysHolder = new AtomicReference<Collection<KeyPair>>(Collections.EmptyList<KeyPair>());
 
-	private KeyPairResourceLoader delegateLoader;
+	private global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader delegateLoader;
 
-	public FileWatcherKeyPairResourceLoader(Path file, KeyPairResourceLoader delegateLoader) : this(file, delegateLoader, IoUtils.GetLinkOptions(true)) {
+	public FileWatcherKeyPairResourceLoader(global::Sharpen.Path file, global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader delegateLoader) : this(file, delegateLoader, IoUtils.GetLinkOptions(true)) {
 	}
 
-	public FileWatcherKeyPairResourceLoader(Path file, KeyPairResourceLoader delegateLoader, params LinkOption[] options) : base(file, options) {
-		this.delegateLoader = Objects.RequireNonNull<KeyPairResourceLoader>(delegateLoader, "No delegate loader provided");
+	public FileWatcherKeyPairResourceLoader(global::Sharpen.Path file, global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader delegateLoader, params LinkOption[] options) : base(file, options) {
+		this.delegateLoader = Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader>(delegateLoader, "No delegate loader provided");
 	}
 
-	public virtual KeyPairResourceLoader GetKeyPairResourceLoader() {
-		return delegateLoader;
-	}
-
-	public virtual void SetKeyPairResourceLoader(KeyPairResourceLoader loader) {
-		this.delegateLoader = Objects.RequireNonNull<KeyPairResourceLoader>(loader, "No delegate loader provided");
+	public virtual global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader KeyPairResourceLoader {
+		get {
+			return delegateLoader;
+		}
+		set {
+			this.delegateLoader = Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader>(value, "No delegate loader provided");
+		}
 	}
 
 	public virtual Collection<KeyPair> LoadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, List<string> lines) {
@@ -62,7 +63,7 @@ public class FileWatcherKeyPairResourceLoader : ModifiableFileWatcher, KeyPairRe
 			if (!Exists()) {
 				return keysHolder.Get();
 			}
-			Path path = GetPath();
+			global::Sharpen.Path path = Path;
 			ids = ReloadKeyPairs(session, new PathResource(path), passwordProvider, lines);
 			int numKeys = GenericUtils.Size(ids);
 			if (log.IsDebugEnabled()) {
@@ -77,7 +78,7 @@ public class FileWatcherKeyPairResourceLoader : ModifiableFileWatcher, KeyPairRe
 	}
 
 	protected internal virtual Collection<KeyPair> ReloadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, List<string> lines) {
-		KeyPairResourceLoader loader = ValidateUtils.CheckNotNull<KeyPairResourceLoader>(GetKeyPairResourceLoader(), "No resource loader for %s", resourceKey.GetName());
+		global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader loader = ValidateUtils.CheckNotNull<global::SshdSharp.Common.Config.Keys.Loader.KeyPairResourceLoader>(KeyPairResourceLoader, "No resource loader for %s", resourceKey.Name);
 		return loader.LoadKeyPairs(session, resourceKey, passwordProvider, lines);
 	}
 }

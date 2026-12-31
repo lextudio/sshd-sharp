@@ -27,18 +27,19 @@ public interface IoConnectFuture : global::SshdSharp.Common.Future.SshFuture<IoC
 	 *         failed
 	 * @see    #getException()
 	 */
-	IoSession GetSession();
+	IoSession Session {
+		get;
+		/*
+		 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
+		 * internally. Please do not call this method directly.
+		 *
+		 * @param session The connected {@link IoSession}
+		 */
+		set;
+	}
 
 	/*
 	 * @return <tt>true</tt> if the connect operation is finished successfully.
 	 */
-	bool IsConnected();
-
-	/*
-	 * Sets the newly connected session and notifies all threads waiting for this future. This method is invoked by SSHD
-	 * internally. Please do not call this method directly.
-	 *
-	 * @param session The connected {@link IoSession}
-	 */
-	void SetSession(IoSession session);
+	bool IsConnected { get; }
 }

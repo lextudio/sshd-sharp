@@ -30,14 +30,12 @@ public interface MacInformation : AlgorithmNameProvider {
 	/*
 	 * @return MAC output block size in bytes - may be less than the default - e.g., MD5-96
 	 */
-	int GetBlockSize();
+	int BlockSize { get; }
 
 	/*
 	 * @return The &quot;natural&quot; MAC block size in bytes
 	 */
-	int GetDefaultBlockSize();
+	int DefaultBlockSize { get; }
 
-	bool IsEncryptThenMac() {
-		return false;
-	}
+	bool IsEncryptThenMac => false;
 }

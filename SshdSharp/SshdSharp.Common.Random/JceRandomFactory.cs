@@ -31,9 +31,7 @@ public class JceRandomFactory : AbstractRandomFactory {
 	public JceRandomFactory() : base(NAME) {
 	}
 
-	public override bool IsSupported() {
-		return true;
-	}
+	public override bool IsSupported => true;
 
 	public override Random Create() {
 		return new JceRandom();

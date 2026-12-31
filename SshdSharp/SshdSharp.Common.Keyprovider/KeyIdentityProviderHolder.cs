@@ -29,7 +29,5 @@ public interface KeyIdentityProviderHolder {
 	/*
 	 * @return The {@link KeyIdentityProvider} used to provide key-pair(s) for public key authentication
 	 */
-	KeyIdentityProvider GetKeyIdentityProvider();
-
-	void SetKeyIdentityProvider(KeyIdentityProvider provider);
+	global::SshdSharp.Common.Keyprovider.KeyIdentityProvider KeyIdentityProvider { get; set; }
 }

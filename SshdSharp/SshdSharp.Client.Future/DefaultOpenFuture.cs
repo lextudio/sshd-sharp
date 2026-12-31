@@ -39,12 +39,14 @@ public class DefaultOpenFuture : global::SshdSharp.Common.Future.DefaultCancella
 		return this;
 	}
 
-	public virtual bool IsOpened() {
-		object value = GetValue();
-		return (value is bool) && ((bool?)value).Value;
+	public virtual bool IsOpened {
+		get {
+			object value = Value;
+			return (value is bool) && ((bool?)value).Value;
+		}
 	}
 
 	public virtual void SetOpened() {
-		SetValue(Boolean.TRUE);
+		Value = Boolean.TRUE;
 	}
 }

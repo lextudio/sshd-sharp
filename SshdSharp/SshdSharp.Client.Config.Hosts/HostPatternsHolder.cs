@@ -63,12 +63,13 @@ public abstract class HostPatternsHolder {
 	protected internal HostPatternsHolder() {
 	}
 
-	public virtual Collection<HostPatternValue> GetPatterns() {
-		return patterns;
-	}
-
-	public virtual void SetPatterns(Collection<HostPatternValue> patterns) {
-		this.patterns = patterns;
+	public virtual Collection<HostPatternValue> Patterns {
+		get {
+			return patterns;
+		}
+		set {
+			this.patterns = value;
+		}
 	}
 
 	/*
@@ -80,7 +81,7 @@ public abstract class HostPatternsHolder {
 	 * @see         #isHostMatch(String, Pattern)
 	 */
 	public virtual bool IsHostMatch(string host, int port) {
-		return IsHostMatch(host, port, GetPatterns());
+		return IsHostMatch(host, port, Patterns);
 	}
 
 	/*
@@ -109,17 +110,17 @@ public abstract class HostPatternsHolder {
 		}
 		bool matchFound = false;
 		foreach (HostPatternValue pv in patterns) {
-			bool negated = pv.IsNegated();
+			bool negated = pv.IsNegated;
 			/*
 			 * If already found a match we are interested only in negations
 			 */
 			if (matchFound && (!negated)) {
 				continue;
 			}
-			if (!IsHostMatch(host, pv.GetPattern())) {
+			if (!IsHostMatch(host, pv.Pattern)) {
 				continue;
 			}
-			if (!IsPortMatch(port, pv.GetPort())) {
+			if (!IsPortMatch(port, pv.Port)) {
 				continue;
 			}
 			/*

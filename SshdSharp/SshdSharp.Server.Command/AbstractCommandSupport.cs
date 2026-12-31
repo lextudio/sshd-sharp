@@ -22,14 +22,10 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
-using Environment = SshdSharp.Server.Environment;
 using ExecutorServiceCarrier = SshdSharp.Common.Util.Threads.ExecutorServiceCarrier;
-using ExitCallback = SshdSharp.Server.ExitCallback;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ServerSessionAware = SshdSharp.Server.Session.ServerSessionAware;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
-using Session = SshdSharp.Common.Session.Session;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
 /*
@@ -37,7 +33,7 @@ using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public abstract class AbstractCommandSupport : AbstractLoggingBean, Command, Runnable, ExecutorServiceCarrier, ServerSessionAware, global::SshdSharp.Common.Session.SessionHolder<ServerSession>, ServerSessionHolder {
+public abstract class AbstractCommandSupport : AbstractLoggingBean, global::SshdSharp.Server.Command.Command, Runnable, ExecutorServiceCarrier, ServerSessionAware, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Server.Session.ServerSession>, ServerSessionHolder {
 	protected internal volatile Thread cmdRunner;
 
 	protected internal CloseableExecutorService executorService;
@@ -46,19 +42,19 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, Command, Run
 
 	private readonly string command;
 
-	private InputStream @in;
+	private global::Sharpen.InputStream @in;
 
-	private OutputStream @out;
+	private global::Sharpen.OutputStream @out;
 
-	private OutputStream err;
+	private global::Sharpen.OutputStream err;
 
-	private ExitCallback callback;
+	private global::SshdSharp.Server.ExitCallback callback;
 
-	private Environment environment;
+	private global::SshdSharp.Server.Environment environment;
 
 	private Future<object> cmdFuture;
 
-	private ServerSession serverSession;
+	private global::SshdSharp.Server.Session.ServerSession serverSession;
 
 	protected internal AbstractCommandSupport(string command, CloseableExecutorService executorService) {
 		this.command = command;
@@ -71,74 +67,54 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, Command, Run
 		}
 	}
 
-	public virtual string GetCommand() {
-		return command;
-	}
+	public virtual string Command => command;
 
-	public virtual ServerSession GetSession() {
-		return GetServerSession();
-	}
+	public virtual global::SshdSharp.Server.Session.ServerSession Session => ServerSession;
 
-	public virtual ServerSession GetServerSession() {
-		return serverSession;
-	}
+	public virtual global::SshdSharp.Server.Session.ServerSession ServerSession => serverSession;
 
-	public virtual void SetSession(ServerSession session) {
+	public virtual void SetSession(global::SshdSharp.Server.Session.ServerSession session) {
 		serverSession = session;
 	}
 
-	public virtual CloseableExecutorService GetExecutorService() {
-		return executorService;
-	}
+	public virtual CloseableExecutorService ExecutorService => executorService;
 
-	public virtual InputStream GetInputStream() {
-		return @in;
-	}
+	public virtual global::Sharpen.InputStream InputStream => @in;
 
-	public virtual void SetInputStream(InputStream @in) {
+	public virtual void SetInputStream(global::Sharpen.InputStream @in) {
 		this.@in = @in;
 	}
 
-	public virtual OutputStream GetOutputStream() {
-		return @out;
-	}
+	public virtual global::Sharpen.OutputStream OutputStream => @out;
 
-	public virtual void SetOutputStream(OutputStream @out) {
+	public virtual void SetOutputStream(global::Sharpen.OutputStream @out) {
 		this.@out = @out;
 	}
 
-	public virtual OutputStream GetErrorStream() {
-		return err;
-	}
+	public virtual global::Sharpen.OutputStream ErrorStream => err;
 
-	public virtual void SetErrorStream(OutputStream err) {
+	public virtual void SetErrorStream(global::Sharpen.OutputStream err) {
 		this.err = err;
 	}
 
-	public virtual ExitCallback GetExitCallback() {
-		return callback;
-	}
+	public virtual global::SshdSharp.Server.ExitCallback ExitCallback => callback;
 
-	public virtual void SetExitCallback(ExitCallback callback) {
+	public virtual void SetExitCallback(global::SshdSharp.Server.ExitCallback callback) {
 		this.callback = callback;
 	}
 
-	public virtual Environment GetEnvironment() {
-		return environment;
-	}
+	public virtual global::SshdSharp.Server.Environment Environment => environment;
 
-	protected internal virtual Future<object> GetStartedCommandFuture() {
-		return cmdFuture;
-	}
+	protected internal virtual Future<object> StartedCommandFuture => cmdFuture;
 
-	public virtual void Start(ChannelSession channel, Environment env) {
+	public virtual void Start(ChannelSession channel, global::SshdSharp.Server.Environment env) {
 		environment = env;
-		string cmd = GetCommand();
+		string cmd = Command;
 		try {
 			if (log.IsDebugEnabled()) {
 				log.Debug("start({}) starting runner for command={}", channel, cmd);
 			}
-			CloseableExecutorService executors = GetExecutorService();
+			CloseableExecutorService executors = ExecutorService;
 			cmdFuture = executors.Submit(new RunnableLambda(() => {
 				cmdRunner = Thread.CurrentThread();
 				this.Run();
@@ -161,7 +137,7 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, Command, Run
 			}
 		}
 		cmdFuture = null;
-		CloseableExecutorService executors = GetExecutorService();
+		CloseableExecutorService executors = ExecutorService;
 		if ((executors != null) && (!executors.IsShutdown())) {
 			Collection<Runnable> runners = executors.ShutdownNow();
 			if (debugEnabled) {
@@ -176,14 +152,14 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, Command, Run
 	}
 
 	protected internal virtual void OnExit(int exitValue, string exitMessage) {
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		if (cbCalled) {
 			if (log.IsTraceEnabled()) {
 				log.Trace("onExit({})[{}] ignore exitValue={}, message={} - already called", session, this, exitValue, exitMessage);
 			}
 			return;
 		}
-		ExitCallback cb = GetExitCallback();
+		global::SshdSharp.Server.ExitCallback cb = ExitCallback;
 		try {
 			if (log.IsDebugEnabled()) {
 				log.Debug("onExit({})[{}] exiting - value={}, message={}", session, this, exitValue, exitMessage);
@@ -196,7 +172,7 @@ public abstract class AbstractCommandSupport : AbstractLoggingBean, Command, Run
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetCommand() + "]";
+		return this.GetType().GetSimpleName() + "[" + Command + "]";
 	}
 
 	public abstract void Run();

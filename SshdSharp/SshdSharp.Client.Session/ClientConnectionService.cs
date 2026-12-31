@@ -20,7 +20,6 @@ namespace SshdSharp.Client.Session;
 
 using Sharpen;
 using AbstractConnectionService = SshdSharp.Common.Session.Helpers.AbstractConnectionService;
-using AgentForwardSupport = SshdSharp.Agent.Common.AgentForwardSupport;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using FactoryManager = SshdSharp.Common.FactoryManager;
@@ -28,10 +27,8 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using GlobalRequestFuture = SshdSharp.Common.Future.GlobalRequestFuture;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KexState = SshdSharp.Common.Kex.KexState;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
-using X11ForwardSupport = SshdSharp.Server.X11.X11ForwardSupport;
 
 /*
  * Client side <code>ssh-connection</code> service.
@@ -93,18 +90,14 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 		// that kills the session after the timeout and cancel that if we get a reply, but it seems a bit pointless.
 	}
 
-	public ClientSession GetClientSession() {
-		return GetSession();
-	}
+	public global::SshdSharp.Client.Session.ClientSession ClientSession => Session;
 
 	// co-variant return
-	public override AbstractClientSession GetSession() {
-		return (AbstractClientSession)base.GetSession();
-	}
+	public override AbstractClientSession Session => (AbstractClientSession)base.Session;
 
 	public override void Start() {
-		ClientSession session = GetClientSession();
-		if (!session.IsAuthenticated()) {
+		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+		if (!session.IsAuthenticated) {
 			throw new System.InvalidOperationException("Session is not authenticated");
 		}
 		base.Start();
@@ -118,9 +111,9 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 			if (!GenericUtils.IsNegativeOrNull(heartbeatInterval) && GenericUtils.IsNotEmpty(Strings.Chars(heartbeatRequest))) {
 				StopHeartBeat();
 				outstandingHeartbeats.Set(0);
-				ClientSession session = GetClientSession();
-				FactoryManager manager = session.GetFactoryManager();
-				ScheduledExecutorService service = manager.GetScheduledExecutorService();
+				global::SshdSharp.Client.Session.ClientSession session = ClientSession;
+				FactoryManager manager = session.FactoryManager;
+				ScheduledExecutorService service = manager.ScheduledExecutorService;
 				clientHeartbeat = service.ScheduleAtFixedRate(new RunnableLambda(() => this.SendHeartBeat()), heartbeatInterval.ToMillis(), heartbeatInterval.ToMillis(), TimeUnit.MILLISECONDS);
 				if (log.IsDebugEnabled()) {
 					log.Debug("startHeartbeat({}) - started at interval={} with request={}", session, heartbeatInterval, heartbeatRequest);
@@ -151,8 +144,8 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 		if (clientHeartbeat == null) {
 			return base.SendHeartBeat();
 		}
-		Session session = GetSession();
-		if (session.GetKexState() != KexState.DONE) {
+		global::SshdSharp.Common.Session.Session session = Session;
+		if (session.KexState != KexState.DONE) {
 			// During KEX, global requests are delayed until after the key exchange is over. Don't count during KEX,
 			// otherwise a slow KEX might cause us to kill the session prematurely.
 			return false;
@@ -199,11 +192,15 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 		}
 	}
 
-	public override AgentForwardSupport GetAgentForwardSupport() {
-		throw new System.InvalidOperationException("Server side operation");
+	public override global::SshdSharp.Agent.Common.AgentForwardSupport AgentForwardSupport {
+		get {
+			throw new System.InvalidOperationException("Server side operation");
+		}
 	}
 
-	public override X11ForwardSupport GetX11ForwardSupport() {
-		throw new System.InvalidOperationException("Server side operation");
+	public override global::SshdSharp.Server.X11.X11ForwardSupport X11ForwardSupport {
+		get {
+			throw new System.InvalidOperationException("Server side operation");
+		}
 	}
 }

@@ -44,7 +44,5 @@ public class GlobalRequestException : System.Exception {
 	 * @return the code, normally {@link SshConstants#SSH_MSG_UNIMPLEMENTED} or
 	 *         {@link SshConstants#SSH_MSG_REQUEST_FAILURE}
 	 */
-	public virtual int GetCode() {
-		return code;
-	}
+	public virtual int Code => code;
 }

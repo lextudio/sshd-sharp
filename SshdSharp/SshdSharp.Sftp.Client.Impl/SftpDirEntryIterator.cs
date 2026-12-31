@@ -77,9 +77,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 		this.dirEntries = Load(dirHandle);
 	}
 
-	public SftpClient GetClient() {
-		return client;
-	}
+	public SftpClient Client => client;
 
 	/*
 	 * The remotely accessed directory path
@@ -87,16 +85,12 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 	 * @return Remote directory hint - may be the handle's value if accessed directly via a {@link Handle} instead of
 	 *         via a path - used only for logging
 	 */
-	public string GetPath() {
-		return dirPath;
-	}
+	public string Path => dirPath;
 
 	/*
 	 * @return The directory {@link Handle} used to access the remote directory
 	 */
-	public SftpClient.Handle GetHandle() {
-		return dirHandle;
-	}
+	public SftpClient.Handle Handle => dirHandle;
 
 	public virtual bool HasNext() {
 		return (dirEntries != null) && (index < dirEntries.Size());
@@ -107,7 +101,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 		if (index >= dirEntries.Size()) {
 			index = 0;
 			try {
-				dirEntries = Load(GetHandle());
+				dirEntries = Load(Handle);
 			}
 			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 				dirEntries = null;
@@ -121,16 +115,14 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 		return open.Get();
 	}
 
-	public virtual bool IsCloseOnFinished() {
-		return closeOnFinished;
-	}
+	public virtual bool IsCloseOnFinished => closeOnFinished;
 
 	public virtual void Close() {
 		if (open.GetAndSet(false)) {
-			SftpClient.Handle handle = GetHandle();
-			if ((handle is Closeable) && IsCloseOnFinished()) {
+			SftpClient.Handle handle = Handle;
+			if ((handle is Closeable) && IsCloseOnFinished) {
 				if (log.IsDebugEnabled()) {
-					log.Debug("close({}) handle={}", GetPath(), handle);
+					log.Debug("close({}) handle={}", Path, handle);
 				}
 				((Closeable)handle).Close();
 			}
@@ -143,7 +135,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 			bool? eolReached = eolIndicator.GetAndSet(null);
 			if ((eolReached != null) && eolReached.Value) {
 				if (log.IsTraceEnabled()) {
-					log.Trace("load({})[{}] exhausted all entries on previous call", GetPath(), handle);
+					log.Trace("load({})[{}] exhausted all entries on previous call", Path, handle);
 				}
 				return null;
 			}
@@ -151,7 +143,7 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 			eolReached = eolIndicator.Get();
 			if ((entries == null) || ((eolReached != null) && eolReached.Value)) {
 				if (log.IsTraceEnabled()) {
-					log.Trace("load({})[{}] exhausted all entries - EOL={}", GetPath(), handle, eolReached);
+					log.Trace("load({})[{}] exhausted all entries - EOL={}", Path, handle, eolReached);
 				}
 				Close();
 			}
@@ -170,6 +162,6 @@ public class SftpDirEntryIterator : AbstractLoggingBean, SftpClientHolder, Itera
 	}
 
 	public virtual void Remove() {
-		throw new System.NotSupportedException("readDir(" + GetPath() + ")[" + GetHandle() + "] Iterator#remove() N/A");
+		throw new System.NotSupportedException("readDir(" + Path + ")[" + Handle + "] Iterator#remove() N/A");
 	}
 }

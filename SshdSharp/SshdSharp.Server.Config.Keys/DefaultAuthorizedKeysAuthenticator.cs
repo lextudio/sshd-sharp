@@ -54,32 +54,28 @@ public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, U
 	public DefaultAuthorizedKeysAuthenticator(string user, bool strict) : this(user, AuthorizedKeysAuthenticator.GetDefaultAuthorizedKeysFile(), strict) {
 	}
 
-	public DefaultAuthorizedKeysAuthenticator(Path path, bool strict, params LinkOption[] options) : this(OsUtils.GetCurrentUser(), path, strict, options) {
+	public DefaultAuthorizedKeysAuthenticator(global::Sharpen.Path path, bool strict, params LinkOption[] options) : this(OsUtils.GetCurrentUser(), path, strict, options) {
 	}
 
-	public DefaultAuthorizedKeysAuthenticator(string user, Path path, bool strict, params LinkOption[] options) : base(path, options) {
+	public DefaultAuthorizedKeysAuthenticator(string user, global::Sharpen.Path path, bool strict, params LinkOption[] options) : base(path, options) {
 		this.user = ValidateUtils.HasContent(user, "No username provided");
 		this.strict = strict;
 	}
 
-	public string GetUsername() {
-		return user;
-	}
+	public string Username => user;
 
-	public bool IsStrict() {
-		return strict;
-	}
+	public bool IsStrict => strict;
 
 	protected internal override bool IsValidUsername(string username, ServerSession session) {
 		if (!base.IsValidUsername(username, session)) {
 			return false;
 		}
-		string expected = GetUsername();
+		string expected = Username;
 		return username.Equals(expected);
 	}
 
-	protected internal override Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(Path path, string username, ServerSession session) {
-		if (IsStrict()) {
+	protected internal override Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, ServerSession session) {
+		if (IsStrict) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("reloadAuthorizedKeys({})[{}] check permissions of {}", username, session, path);
 			}
@@ -100,7 +96,7 @@ public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, U
 	 * @return             The original path
 	 * @throws IOException If an excluded permission appears in the current ones
 	 */
-	protected internal virtual Path ValidateFilePath(Path path, Collection<PosixFilePermission> perms, Collection<PosixFilePermission> excluded) {
+	protected internal virtual global::Sharpen.Path ValidateFilePath(global::Sharpen.Path path, Collection<PosixFilePermission> perms, Collection<PosixFilePermission> excluded) {
 		PosixFilePermission p = IoUtils.ValidateExcludedPermissions(perms, excluded);
 		if (p != null) {
 			string filePath = path.ToString();

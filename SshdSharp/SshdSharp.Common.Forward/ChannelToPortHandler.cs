@@ -49,9 +49,7 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 	 *
 	 * @return the {@link IoSession}, never {@code null}
 	 */
-	public virtual IoSession GetPortSession() {
-		return port;
-	}
+	public virtual IoSession PortSession => port;
 
 	/*
 	 * Perform appropriate actions on the port session when the channel received an SSH_MSG_CHANNEL_EOF message.
@@ -88,11 +86,11 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 		ValidateUtils.CheckTrue(len <= Integer.MAX_VALUE, "Data length exceeds int boundaries: %d", len);
 		Buffer buf = ByteArrayBuffer.GetCompactClone(data, off, (int)len);
 		SendToPort(buf).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
-			if (future.IsWritten()) {
+			if (future.IsWritten) {
 				HandleWriteDataSuccess(cmd, buf.Array(), 0, (int)len);
 			}
 			else {
-				HandleWriteDataFailure(cmd, buf.Array(), 0, (int)len, future.GetException());
+				HandleWriteDataFailure(cmd, buf.Array(), 0, (int)len, future.Exception);
 			}
 		}));
 	}
@@ -124,8 +122,8 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 
 	private void CheckWindow(byte cmd, long len) {
 		try {
-			LocalWindow wLocal = channel.GetLocalWindow();
-			if (wLocal.IsOpen()) {
+			LocalWindow wLocal = channel.LocalWindow;
+			if (wLocal.IsOpen) {
 				wLocal.Release(len);
 			}
 		}
@@ -133,7 +131,7 @@ public class ChannelToPortHandler : AbstractLoggingBean {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleWriteDataSuccess({})[{}] failed ({}) to check local window: {}", channel, SshConstants.GetCommandMessageName(cmd & 0xFF), e.GetType().GetSimpleName(), e.Message);
 			}
-			channel.GetSession().ExceptionCaught(e);
+			channel.Session.ExceptionCaught(e);
 		}
 	}
 }

@@ -149,20 +149,16 @@ public class SshdSocketAddress : SocketAddress {
 		this.port = port;
 	}
 
-	public virtual string GetHostName() {
-		return hostName;
-	}
+	public virtual string HostName => hostName;
 
-	public virtual int GetPort() {
-		return port;
-	}
+	public virtual int Port => port;
 
 	public virtual InetSocketAddress ToInetSocketAddress() {
-		return new InetSocketAddress(GetHostName(), GetPort());
+		return new InetSocketAddress(HostName, Port);
 	}
 
 	public override string ToString() {
-		return GetHostName() + ":" + GetPort();
+		return HostName + ":" + Port;
 	}
 
 	protected internal virtual bool IsEquivalent(SshdSocketAddress that) {
@@ -173,7 +169,7 @@ public class SshdSocketAddress : SocketAddress {
 			return true;
 		}
 		else {
-			return (this.GetPort() == that.GetPort()) && IsEquivalentHostName(this.GetHostName(), that.GetHostName(), false);
+			return (this.Port == that.Port) && IsEquivalentHostName(this.HostName, that.HostName, false);
 		}
 	}
 
@@ -188,7 +184,7 @@ public class SshdSocketAddress : SocketAddress {
 	}
 
 	public override int GetHashCode() {
-		return GenericUtils.HashCode(GetHostName(), Boolean.FALSE) + 31 * Integer.HashCode(GetPort());
+		return GenericUtils.HashCode(HostName, Boolean.FALSE) + 31 * Integer.HashCode(Port);
 	}
 
 	/*
@@ -374,7 +370,7 @@ public class SshdSocketAddress : SocketAddress {
 			return ((InetSocketAddress)addr).GetHostString();
 		}
 		else if (addr is SshdSocketAddress) {
-			return ((SshdSocketAddress)addr).GetHostName();
+			return ((SshdSocketAddress)addr).HostName;
 		}
 		else {
 			return addr.ToString();
@@ -392,7 +388,7 @@ public class SshdSocketAddress : SocketAddress {
 			return ((InetSocketAddress)addr).GetPort();
 		}
 		else if (addr is SshdSocketAddress) {
-			return ((SshdSocketAddress)addr).GetPort();
+			return ((SshdSocketAddress)addr).Port;
 		}
 		else {
 			return -1;
@@ -645,14 +641,14 @@ public class SshdSocketAddress : SocketAddress {
 		if (MapEntryUtils.IsEmpty(map) || (address == null)) {
 			return null;
 		}
-		string hostName = address.GetHostName();
+		string hostName = address.HostName;
 		Map.Entry<SshdSocketAddress, V> candidate = null;
 		foreach (var e in map.EntrySet()) {
 			SshdSocketAddress a = e.GetKey();
-			if (a.GetPort() != address.GetPort()) {
+			if (a.Port != address.Port) {
 				continue;
 			}
-			string candidateName = a.GetHostName();
+			string candidateName = a.HostName;
 			if (hostName.EqualsIgnoreCase(candidateName)) {
 				return e;
 				// If found exact match then use it

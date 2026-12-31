@@ -34,9 +34,7 @@ public class MultiKeyIdentityProvider : KeyIdentityProvider {
 		this.providers = providers;
 	}
 
-	public virtual Iterable<KeyIdentityProvider> GetProviders() {
-		return providers == null ? new IterableLambda<KeyIdentityProvider>(() => Collections.EmptyIterator<KeyIdentityProvider>()) : providers;
-	}
+	public virtual Iterable<KeyIdentityProvider> Providers => providers == null ? new IterableLambda<KeyIdentityProvider>(() => Collections.EmptyIterator<KeyIdentityProvider>()) : providers;
 
 	internal sealed class Iterable_1 : Iterable<KeyPair> {
 		internal Iterable_1(MultiKeyIdentityProvider outer_, SessionContext val_session) {

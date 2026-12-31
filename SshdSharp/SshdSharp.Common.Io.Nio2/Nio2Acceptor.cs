@@ -22,8 +22,6 @@ using Sharpen;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using IoAcceptor = SshdSharp.Common.Io.IoAcceptor;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
-using IoServiceEventListener = SshdSharp.Common.Io.IoServiceEventListener;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using IoUtils = SshdSharp.Common.Util.Io.IoUtils;
 using PropertyResolver = SshdSharp.Common.PropertyResolver;
@@ -39,7 +37,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 
 	private int backlog;
 
-	public Nio2Acceptor(Nio2ServiceFactory nio2ServiceFactory, PropertyResolver propertyResolver, IoHandler handler, AsynchronousChannelGroup group, ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
+	public Nio2Acceptor(Nio2ServiceFactory nio2ServiceFactory, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
 		this.nio2ServiceFactory = nio2ServiceFactory;
 		backlog = CoreModuleProperties.SOCKET_BACKLOG.GetRequired(propertyResolver).Value;
 	}
@@ -48,7 +46,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 		if (GenericUtils.IsEmpty(addresses)) {
 			return;
 		}
-		AsynchronousChannelGroup group = GetChannelGroup();
+		AsynchronousChannelGroup group = ChannelGroup;
 		Collection<Closeable> bound = new ArrayList<Closeable>(addresses.Size());
 		try {
 			bool debugEnabled = log.IsDebugEnabled();
@@ -162,7 +160,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 	}
 
 	public virtual void Unbind() {
-		Collection<SocketAddress> addresses = GetBoundAddresses();
+		Collection<SocketAddress> addresses = BoundAddresses;
 		if (log.IsDebugEnabled()) {
 			log.Debug("Unbinding {}", addresses);
 		}
@@ -196,9 +194,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 		Unbind(Collections.Singleton<SocketAddress>(address));
 	}
 
-	public virtual Set<SocketAddress> GetBoundAddresses() {
-		return new HashSet<SocketAddress>(channels.KeySet());
-	}
+	public virtual Set<SocketAddress> BoundAddresses => new HashSet<SocketAddress>(channels.KeySet());
 
 	protected internal override void PreClose() {
 		Unbind();
@@ -210,7 +206,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 	}
 
 	protected internal virtual void CloseImmediately0() {
-		Collection<SocketAddress> boundAddresses = GetBoundAddresses();
+		Collection<SocketAddress> boundAddresses = BoundAddresses;
 		bool debugEnabled = log.IsDebugEnabled();
 		foreach (SocketAddress address in boundAddresses) {
 			AsynchronousServerSocketChannel asyncChannel = channels.Remove(address);
@@ -233,7 +229,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetBoundAddresses() + "]";
+		return this.GetType().GetSimpleName() + "[" + BoundAddresses + "]";
 	}
 
 	protected internal class AcceptCompletionHandler : Nio2CompletionHandler<AsynchronousSocketChannel, SocketAddress> {
@@ -255,7 +251,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 			Nio2Session session = null;
 			long? sessionId = null;
 			bool keepAccepting;
-			IoServiceEventListener listener = outer_.GetIoServiceEventListener();
+			global::SshdSharp.Common.Io.IoServiceEventListener listener = outer_.IoServiceEventListener;
 			try {
 				if (listener != null) {
 					SocketAddress localAddress = result.GetLocalAddress();
@@ -263,16 +259,16 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 					listener.ConnectionAccepted(this.outer_, localAddress, remoteAddress, address);
 				}
 				// Create a session
-				IoHandler handler = outer_.GetIoHandler();
+				global::SshdSharp.Common.Io.IoHandler handler = outer_.IoHandler;
 				outer_.SetSocketOptions<AsynchronousSocketChannel>(result);
 				session = Objects.RequireNonNull<Nio2Session>(CreateSession(this.outer_, address, result, handler), "No NIO2 session created");
-				sessionId = session.GetId();
+				sessionId = session.Id;
 				handler.SessionCreated(session);
 				IoSession registered = outer_.MapSession(session);
 				if ((object)registered != (object)session) {
 					((global::SshdSharp.Common.Closeable)session).Close();
 				}
-				else if (session.IsClosing()) {
+				else if (session.IsClosing) {
 					try {
 						handler.SessionClosed(session);
 					}
@@ -324,7 +320,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 			}
 		}
 
-		protected internal virtual Nio2Session CreateSession(Nio2Acceptor acceptor, SocketAddress address, AsynchronousSocketChannel channel, IoHandler handler) {
+		protected internal virtual Nio2Session CreateSession(Nio2Acceptor acceptor, SocketAddress address, AsynchronousSocketChannel channel, global::SshdSharp.Common.Io.IoHandler handler) {
 			if (outer_.log.IsTraceEnabled()) {
 				outer_.log.Trace("createNio2Session({}) address={}", acceptor, address);
 			}

@@ -21,7 +21,6 @@ namespace SshdSharp.Server.Shell;
 using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 using ChannelSession = SshdSharp.Server.Channel.ChannelSession;
-using Command = SshdSharp.Server.Command.Command;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
@@ -60,16 +59,12 @@ public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 	/*
 	 * @return The original unparsed raw command
 	 */
-	public virtual string GetCommand() {
-		return command;
-	}
+	public virtual string Command => command;
 
 	/*
 	 * @return The parsed command elements
 	 */
-	public virtual List<string> GetElements() {
-		return elements;
-	}
+	public virtual List<string> Elements => elements;
 
 	public virtual void SetCommand(string command, params string[] elements) {
 		SetCommand(command, GenericUtils.IsEmpty<string>(elements) ? Collections.EmptyList<string>() : Arrays.AsList<string>(elements));
@@ -80,13 +75,13 @@ public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 		this.elements = ValidateUtils.CheckNotNullAndNotEmpty<string, List<string>>(elements, "No parsed elements");
 	}
 
-	public virtual Command CreateShell(ChannelSession channel) {
+	public virtual global::SshdSharp.Server.Command.Command CreateShell(ChannelSession channel) {
 		InvertedShell shell = CreateInvertedShell(channel);
 		return new InvertedShellWrapper(shell);
 	}
 
 	protected internal virtual InvertedShell CreateInvertedShell(ChannelSession channel) {
-		return new ProcessShell(ResolveEffectiveCommand(channel, GetCommand(), GetElements()));
+		return new ProcessShell(ResolveEffectiveCommand(channel, Command, Elements));
 	}
 
 	/*

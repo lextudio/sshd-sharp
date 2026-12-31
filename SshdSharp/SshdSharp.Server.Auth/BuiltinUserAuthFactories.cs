@@ -62,9 +62,7 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 		return factory;
 	}
 
-	public virtual string GetName() {
-		return factory.GetName();
-	}
+	public virtual string Name => factory.Name;
 
 	/*
 	 * @param  name The factory name (case <U>insensitive</U>) - ignored if {@code null}/empty

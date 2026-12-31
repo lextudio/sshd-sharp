@@ -37,13 +37,9 @@ public abstract class AbstractSimpleClient : AbstractLoggingBean, SimpleClient {
 
 	public abstract ClientSession SessionLogin(string a0, KeyPair a1);
 
-	public abstract long GetAuthenticationTimeout();
+	public abstract long AuthenticationTimeout { get; set; }
 
-	public abstract long GetConnectTimeout();
-
-	public abstract void SetAuthenticationTimeout(long a0);
-
-	public abstract void SetConnectTimeout(long a0);
+	public abstract long ConnectTimeout { get; set; }
 
 	public abstract void Close();
 

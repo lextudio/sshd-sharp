@@ -47,7 +47,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 
 	private readonly AtomicReference<Iterable<KeyPair>> keyPairHolder = new AtomicReference<Iterable<KeyPair>>();
 
-	private Path path;
+	private global::Sharpen.Path path;
 
 	private string algorithm = DEFAULT_ALGORITHM;
 
@@ -62,44 +62,43 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 	protected internal AbstractGeneratorHostKeyProvider() {
 	}
 
-	public virtual Path GetPath() {
-		return path;
+	public virtual global::Sharpen.Path Path {
+		get {
+			return path;
+		}
+		set {
+			this.path = (value == null) ? null : value.ToAbsolutePath();
+		}
 	}
 
-	public virtual void SetPath(Path path) {
-		this.path = (path == null) ? null : path.ToAbsolutePath();
-	}
-
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
 	public virtual void SetAlgorithm(string algorithm) {
 		this.algorithm = algorithm;
 	}
 
-	public virtual int GetKeySize() {
-		return keySize;
-	}
+	public virtual int KeySize => keySize;
 
 	public virtual void SetKeySize(int keySize) {
 		this.keySize = keySize;
 	}
 
-	public virtual AlgorithmParameterSpec GetKeySpec() {
-		return keySpec;
+	public virtual AlgorithmParameterSpec KeySpec {
+		get {
+			return keySpec;
+		}
+		set {
+			this.keySpec = value;
+		}
 	}
 
-	public virtual void SetKeySpec(AlgorithmParameterSpec keySpec) {
-		this.keySpec = keySpec;
-	}
-
-	public virtual bool IsOverwriteAllowed() {
-		return overwriteAllowed;
-	}
-
-	public virtual void SetOverwriteAllowed(bool overwriteAllowed) {
-		this.overwriteAllowed = overwriteAllowed;
+	public virtual bool IsOverwriteAllowed {
+		get {
+			return overwriteAllowed;
+		}
+		set {
+			this.overwriteAllowed = value;
+		}
 	}
 
 	public virtual bool HasStrictFilePermissions() {
@@ -122,13 +121,13 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 			ids = keyPairHolder.GetAndSet(null);
 		}
 		if ((ids != null) && log.IsDebugEnabled()) {
-			log.Debug("clearLoadedKeys({}) removed keys", GetPath());
+			log.Debug("clearLoadedKeys({}) removed keys", Path);
 		}
 	}
 
 	public override List<KeyPair> LoadKeys(SessionContext session) {
 		lock (this) {
-			Path keyPath = GetPath();
+			global::Sharpen.Path keyPath = Path;
 			Iterable<KeyPair> ids;
 			lock (keyPairHolder) {
 				ids = keyPairHolder.Get();
@@ -161,8 +160,8 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		}
 	}
 
-	protected internal virtual Iterable<KeyPair> ResolveKeyPairs(SessionContext session, Path keyPath) {
-		string alg = GetAlgorithm();
+	protected internal virtual Iterable<KeyPair> ResolveKeyPairs(SessionContext session, global::Sharpen.Path keyPath) {
+		string alg = Algorithm;
 		if (keyPath != null) {
 			try {
 				Iterable<KeyPair> ids = LoadFromFile(session, alg, keyPath);
@@ -202,7 +201,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		return Collections.SingletonList<KeyPair>(kp_1);
 	}
 
-	protected internal virtual Iterable<KeyPair> LoadFromFile(SessionContext session, string alg, Path keyPath) {
+	protected internal virtual Iterable<KeyPair> LoadFromFile(SessionContext session, string alg, global::Sharpen.Path keyPath) {
 		LinkOption[] options = IoUtils.GetLinkOptions(true);
 		if ((!Files.Exists(keyPath, options)) || (!Files.IsRegularFile(keyPath, options))) {
 			return null;
@@ -232,7 +231,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		return null;
 	}
 
-	protected internal virtual Iterable<KeyPair> ReadKeyPairs(SessionContext session, Path keyPath, params OpenOption[] options) {
+	protected internal virtual Iterable<KeyPair> ReadKeyPairs(SessionContext session, global::Sharpen.Path keyPath, params OpenOption[] options) {
 		PathResource location = new PathResource(keyPath, options);
 		using (InputStream inputStream = location.OpenInputStream())
 		{
@@ -244,9 +243,9 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		return SecurityUtils.LoadKeyPairIdentities(session, resourceKey, inputStream, null);
 	}
 
-	protected internal virtual void WriteKeyPair(KeyPair kp, Path keyPath) {
+	protected internal virtual void WriteKeyPair(KeyPair kp, global::Sharpen.Path keyPath) {
 		Objects.RequireNonNull<KeyPair>(kp, "No host key");
-		if (!Files.Exists(keyPath) || IsOverwriteAllowed()) {
+		if (!Files.Exists(keyPath) || IsOverwriteAllowed) {
 			// Create an empty file or truncate an existing file
 			Files.NewOutputStream(keyPath).Close();
 			if (enforceFilePermissions) {
@@ -273,7 +272,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 	 * @param  path        {@link Path} of a newly created (empty) host key file
 	 * @throws IOException on errors
 	 */
-	protected internal virtual void SetFilePermissions(Path path) {
+	protected internal virtual void SetFilePermissions(global::Sharpen.Path path) {
 		System.Exception t = null;
 		if (OsUtils.IsWin32()) {
 			AclFileAttributeView view = Files.GetFileAttributeView<AclFileAttributeView>(path, typeof(AclFileAttributeView));
@@ -342,7 +341,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 					throw new InvalidKeyException("No match found for curve with key size=" + keySize);
 				}
 			}
-			generator.Initialize(curve.GetParameters());
+			generator.Initialize(curve.Parameters);
 			log.Info("generateKeyPair({}) generating host key={}", algorithm, curve);
 		}
 		else if (keySize != 0) {

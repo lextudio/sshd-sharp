@@ -39,12 +39,10 @@ public class FileHostKeyCertificateProvider : AbstractLoggingBean, HostKeyCertif
 		this.files = ValidateUtils.CheckNotNullAndNotEmpty<Path, Collection<Path>>(files, "No paths provided");
 	}
 
-	public virtual Collection<Path> GetPaths() {
-		return files;
-	}
+	public virtual Collection<Path> Paths => files;
 
 	public virtual Iterable<OpenSshCertificate> LoadCertificates(SessionContext session) {
-		Collection<Path> keyPaths = GetPaths();
+		Collection<Path> keyPaths = Paths;
 		List<OpenSshCertificate> certificates = new ArrayList<OpenSshCertificate>();
 		bool debugEnabled = log.IsDebugEnabled();
 		foreach (Path file in keyPaths) {

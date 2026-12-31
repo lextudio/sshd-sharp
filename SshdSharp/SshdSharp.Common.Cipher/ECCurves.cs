@@ -63,16 +63,16 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 	/*
 	 * A {@link Set} of all the known curves names
 	 */
-	public static readonly NavigableSet<string> NAMES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.GetName()), Strings.CASE_INSENSITIVE_ORDER));
+	public static readonly NavigableSet<string> NAMES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.Name), Strings.CASE_INSENSITIVE_ORDER));
 
 	/*
 	 * A {@link Set} of all the known curves key types
 	 */
-	public static readonly NavigableSet<string> KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.GetKeyType()), Strings.CASE_INSENSITIVE_ORDER));
+	public static readonly NavigableSet<string> KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType), Strings.CASE_INSENSITIVE_ORDER));
 
 	public static readonly Comparator<ECCurves> BY_KEY_SIZE = new ComparatorLambda<ECCurves>((o1, o2) => {
-		int k1 = (o1 == null) ? Integer.MAX_VALUE : o1.GetKeySize();
-		int k2 = (o2 == null) ? Integer.MAX_VALUE : o2.GetKeySize();
+		int k1 = (o1 == null) ? Integer.MAX_VALUE : o1.KeySize;
+		int k2 = (o2 == null) ? Integer.MAX_VALUE : o2.KeySize;
 		return Integer.Compare(k1, k2);
 	});
 
@@ -124,57 +124,47 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 	}
 
 	// The curve's standard name
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public string GetOID() {
-		return oidString;
-	}
+	public string OID => oidString;
 
-	public List<int?> GetOIDValue() {
-		return oidValue;
-	}
+	public List<int?> OIDValue => oidValue;
 
-	public string GetKeyType() {
-		return keyType;
-	}
+	public string KeyType => keyType;
 
-	public bool IsSupported() {
-		return SecurityUtils.IsECCSupported() && digestFactory.IsSupported();
-	}
+	public bool IsSupported => SecurityUtils.IsECCSupported() && digestFactory.IsSupported;
 
-	public ECParameterSpec GetParameters() {
-		lock (this) {
-			if (@params == null) {
-				@params = ValidateUtils.CheckNotNull<ECParameterSpec>(GetParams(secName), "No EC params for %s", name);
+	public ECParameterSpec Parameters {
+		get {
+			lock (this) {
+				if (@params == null) {
+					@params = ValidateUtils.CheckNotNull<ECParameterSpec>(GetParams(secName), "No EC params for %s", name);
+				}
+				return @params;
 			}
-			return @params;
 		}
 	}
 
-	public int GetKeySize() {
-		int sz = keySize;
-		if (sz < 0) {
-			sz = GetCurveSize(GetParameters());
-			keySize = sz;
+	public int KeySize {
+		get {
+			int sz = keySize;
+			if (sz < 0) {
+				sz = GetCurveSize(Parameters);
+				keySize = sz;
+			}
+			return sz;
 		}
-		return sz;
 	}
 
 	/*
 	 * @return The number of octets used to represent the point(s) for the curve
 	 */
-	public int GetNumPointOctets() {
-		return numOctets;
-	}
+	public int NumPointOctets => numOctets;
 
 	/*
 	 * @return The {@link Digest} to use when hashing the curve's parameters
 	 */
-	public Digest GetDigestForParams() {
-		return digestFactory.Create();
-	}
+	public Digest DigestForParams => digestFactory.Create();
 
 	/*
 	 * @param  type The key type value - ignored if {@code null}/empty
@@ -185,7 +175,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			return null;
 		}
 		foreach (ECCurves c in VALUES) {
-			if (type.EqualsIgnoreCase(c.GetKeyType())) {
+			if (type.EqualsIgnoreCase(c.KeyType)) {
 				return c;
 			}
 		}
@@ -232,7 +222,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			return null;
 		}
 		foreach (ECCurves c in VALUES) {
-			if (keySize == c.GetKeySize()) {
+			if (keySize == c.KeySize) {
 				return c;
 			}
 		}
@@ -244,7 +234,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			return null;
 		}
 		foreach (ECCurves c in VALUES) {
-			List<int?> v = c.GetOIDValue();
+			List<int?> v = c.OIDValue;
 			if (oid.Size() != v.Size()) {
 				continue;
 			}
@@ -269,7 +259,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			return null;
 		}
 		foreach (ECCurves c in VALUES) {
-			if (oid.EqualsIgnoreCase(c.GetOID())) {
+			if (oid.EqualsIgnoreCase(c.OID)) {
 				return c;
 			}
 		}
@@ -449,9 +439,9 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 				if (curve == null) {
 					throw new StreamCorruptedException("writeECPoint(" + Name() + ")[" + curveName + "] cannot determine octets count");
 				}
-				int numElements = curve.GetNumPointOctets();
+				int numElements = curve.NumPointOctets;
 				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeInt(s, 1 + 2 * numElements);
-				s.Write((sbyte)GetIndicatorValue());
+				s.Write((sbyte)IndicatorValue);
 				WriteCoordinate(s, "X", p.GetAffineX(), numElements);
 				WriteCoordinate(s, "Y", p.GetAffineY(), numElements);
 			}
@@ -477,9 +467,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			indicatorValue = indicator;
 		}
 
-		public byte GetIndicatorValue() {
-			return indicatorValue;
-		}
+		public byte IndicatorValue => indicatorValue;
 
 		public abstract ECPoint OctetStringToEcPoint(byte[] octets, int startIndex, int len);
 
@@ -533,7 +521,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 				// must be a byte value
 			}
 			foreach (ECCurves.ECPointCompression c in VALUES) {
-				if (value == (sbyte)c.GetIndicatorValue()) {
+				if (value == (sbyte)c.IndicatorValue) {
 					return c;
 				}
 			}

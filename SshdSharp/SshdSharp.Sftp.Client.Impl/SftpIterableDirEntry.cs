@@ -42,22 +42,18 @@ public class SftpIterableDirEntry : SftpClientHolder, Iterable<SftpClient.DirEnt
 		this.path = ValidateUtils.HasContent(path, "No remote path");
 	}
 
-	public SftpClient GetClient() {
-		return client;
-	}
+	public SftpClient Client => client;
 
 	/*
 	 * The remotely accessed directory path
 	 *
 	 * @return Remote directory path
 	 */
-	public string GetPath() {
-		return path;
-	}
+	public string Path => path;
 
 	public virtual SftpDirEntryIterator Iterator() {
 		try {
-			return new SftpDirEntryIterator(GetClient(), GetPath());
+			return new SftpDirEntryIterator(Client, Path);
 		}
 		catch (System.IO.IOException e) {
 			throw new UncheckedIOException(e);

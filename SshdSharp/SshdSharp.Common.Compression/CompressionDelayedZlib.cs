@@ -33,7 +33,5 @@ public class CompressionDelayedZlib : CompressionZlib {
 	public CompressionDelayedZlib() : base(BuiltinCompressions.Constants.DELAYED_ZLIB) {
 	}
 
-	public override bool IsDelayed() {
-		return true;
-	}
+	public override bool IsDelayed => true;
 }

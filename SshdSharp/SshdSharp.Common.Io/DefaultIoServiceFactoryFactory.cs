@@ -39,32 +39,34 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 	}
 
 	public override IoServiceFactory Create(FactoryManager manager) {
-		IoServiceFactoryFactory factoryInstance = GetIoServiceProvider();
+		IoServiceFactoryFactory factoryInstance = IoServiceProvider;
 		return factoryInstance.Create(manager);
 	}
 
 	/*
 	 * @return The actual {@link IoServiceFactoryFactory} being delegated
 	 */
-	public virtual IoServiceFactoryFactory GetIoServiceProvider() {
-		lock (this) {
-			if (factory != null) {
-				return factory;
+	public virtual IoServiceFactoryFactory IoServiceProvider {
+		get {
+			lock (this) {
+				if (factory != null) {
+					return factory;
+				}
+				factory = NewInstance<IoServiceFactoryFactory>(typeof(IoServiceFactoryFactory));
+				if (factory == null) {
+					factory = BuiltinIoServiceFactoryFactories.NIO2.Create();
+					log.Info("No detected/configured IoServiceFactoryFactory; using {}", factory.GetType().GetSimpleName());
+				}
+				else {
+					log.Info("Using {}", factory.GetType().GetSimpleName());
+				}
+				global::SshdSharp.Common.Factory<CloseableExecutorService> executorServiceFactory = ExecutorServiceFactory;
+				if (executorServiceFactory != null) {
+					factory.SetExecutorServiceFactory(executorServiceFactory);
+				}
 			}
-			factory = NewInstance<IoServiceFactoryFactory>(typeof(IoServiceFactoryFactory));
-			if (factory == null) {
-				factory = BuiltinIoServiceFactoryFactories.NIO2.Create();
-				log.Info("No detected/configured IoServiceFactoryFactory; using {}", factory.GetType().GetSimpleName());
-			}
-			else {
-				log.Info("Using {}", factory.GetType().GetSimpleName());
-			}
-			global::SshdSharp.Common.Factory<CloseableExecutorService> executorServiceFactory = GetExecutorServiceFactory();
-			if (executorServiceFactory != null) {
-				factory.SetExecutorServiceFactory(executorServiceFactory);
-			}
+			return factory;
 		}
-		return factory;
 	}
 
 	public static T NewInstance<T>(System.Type clazz) where T : IoServiceFactoryFactory {

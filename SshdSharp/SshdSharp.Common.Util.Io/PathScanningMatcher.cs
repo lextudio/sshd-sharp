@@ -66,9 +66,7 @@ public abstract class PathScanningMatcher {
 	/*
 	 * @return Un-modifiable list of the inclusion patterns
 	 */
-	public virtual List<string> GetIncludes() {
-		return includePatterns;
-	}
+	public virtual List<string> Includes => includePatterns;
 
 	public virtual void SetIncludes(Collection<string> includes) {
 		this.includePatterns = GenericUtils.IsEmpty(includes) ? Collections.EmptyList<string>() : Collections.UnmodifiableList<string>(includes.Stream().Map<string>(new FunctionLambda<string, string>((a0_) => NormalizePattern(a0_))).Collect<ArrayList<string>, object>(Collectors.ToCollection<string, ArrayList<string>>(new SupplierLambda<ArrayList<string>>(() => new ArrayList<string>(includes.Size())))));
@@ -77,23 +75,25 @@ public abstract class PathScanningMatcher {
 	/*
 	 * @return Whether or not the file system should be treated as a case sensitive one.
 	 */
-	public virtual bool IsCaseSensitive() {
-		return caseSensitive;
-	}
-
-	public virtual void SetCaseSensitive(bool caseSensitive) {
-		this.caseSensitive = caseSensitive;
+	public virtual bool IsCaseSensitive {
+		get {
+			return caseSensitive;
+		}
+		set {
+			this.caseSensitive = value;
+		}
 	}
 
 	/*
 	 * @return The file separator to use to parse paths - default=local O/S separator
 	 */
-	public virtual string GetSeparator() {
-		return separator;
-	}
-
-	public virtual void SetSeparator(string separator) {
-		this.separator = ValidateUtils.CheckNotNullAndNotEmpty(separator, "No separator provided");
+	public virtual string Separator {
+		get {
+			return separator;
+		}
+		set {
+			this.separator = ValidateUtils.CheckNotNullAndNotEmpty(value, "No separator provided");
+		}
 	}
 
 	/*
@@ -104,12 +104,12 @@ public abstract class PathScanningMatcher {
 	 *              otherwise.
 	 */
 	protected internal virtual bool IsIncluded(string name) {
-		Collection<string> includes = GetIncludes();
+		Collection<string> includes = Includes;
 		if (GenericUtils.IsEmpty(includes)) {
 			return false;
 		}
-		bool cs = IsCaseSensitive();
-		string sep = GetSeparator();
+		bool cs = IsCaseSensitive;
+		string sep = Separator;
 		foreach (string include in includes) {
 			if (SelectorUtils.MatchPath(include, name, sep, cs)) {
 				return true;
@@ -126,12 +126,12 @@ public abstract class PathScanningMatcher {
 	 *              <code>false</code> otherwise.
 	 */
 	protected internal virtual bool CouldHoldIncluded(string name) {
-		Collection<string> includes = GetIncludes();
+		Collection<string> includes = Includes;
 		if (GenericUtils.IsEmpty(includes)) {
 			return false;
 		}
-		bool cs = IsCaseSensitive();
-		string sep = GetSeparator();
+		bool cs = IsCaseSensitive;
+		string sep = Separator;
 		foreach (string include in includes) {
 			if (SelectorUtils.MatchPatternStart(include, name, sep, cs)) {
 				return true;

@@ -46,7 +46,6 @@ using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
 using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
-using Session = SshdSharp.Common.Session.Session;
 using SshChannelOpenException = SshdSharp.Common.Channel.Exception.SshChannelOpenException;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -65,20 +64,14 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 			this.type = type;
 		}
 
-		public TcpForwardingFilter.Type GetType() {
-			return type;
-		}
+		public TcpForwardingFilter.Type Type => type;
 
-		public string GetName() {
-			return type.GetName();
-		}
+		public string Name => type.Name;
 
-		public virtual CloseableExecutorService GetExecutorService() {
-			return null;
-		}
+		public virtual CloseableExecutorService ExecutorService => null;
 
-		public virtual Channel CreateChannel(Session session) {
-			return new TcpipServerChannel(GetType(), ThreadUtils.NoClose(GetExecutorService()));
+		public virtual Channel CreateChannel(global::SshdSharp.Common.Session.Session session) {
+			return new TcpipServerChannel(Type, ThreadUtils.NoClose(ExecutorService));
 		}
 	}
 
@@ -102,29 +95,22 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		this.type = Objects.RequireNonNull<TcpForwardingFilter.Type>(type, "No channel type specified");
 	}
 
-	public virtual TcpForwardingFilter.Type GetTcpipChannelType() {
-		return type;
+	public virtual TcpForwardingFilter.Type TcpipChannelType => type;
+
+	public virtual SocketAddress LocalAddress {
+		get {
+			return localAddress;
+		}
+		set {
+			this.localAddress = value;
+		}
 	}
 
-	public virtual SocketAddress GetLocalAddress() {
-		return localAddress;
-	}
+	public virtual SshdSocketAddress TunnelEntrance => tunnelEntrance;
 
-	public virtual void SetLocalAddress(SocketAddress localAddress) {
-		this.localAddress = localAddress;
-	}
+	public virtual SshdSocketAddress TunnelExit => tunnelExit;
 
-	public virtual SshdSocketAddress GetTunnelEntrance() {
-		return tunnelEntrance;
-	}
-
-	public virtual SshdSocketAddress GetTunnelExit() {
-		return tunnelExit;
-	}
-
-	public virtual SshdSocketAddress GetOriginatorAddress() {
-		return originatorAddress;
-	}
+	public virtual SshdSocketAddress OriginatorAddress => originatorAddress;
 
 	public override void HandleWindowAdjust(Buffer buffer) {
 		base.HandleWindowAdjust(buffer);
@@ -139,7 +125,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		}
 
 		protected internal override CloseFuture DoCloseGracefully() {
-			DefaultCloseFuture result = new DefaultCloseFuture(outer_.GetChannelId(), futureLock);
+			DefaultCloseFuture result = new DefaultCloseFuture(outer_.ChannelId, futureLock);
 			CloseFuture packetsWritten = base.DoCloseGracefully();
 			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((p) => {
 				try {
@@ -151,7 +137,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 					}
 				}
 				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-					outer_.GetSession().ExceptionCaught(e);
+					outer_.Session.ExceptionCaught(e);
 				}
 				result.SetClosed();
 			}));
@@ -171,14 +157,14 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 			log.Debug("doInit({}) Receiving request for direct tcpip:" + " hostToConnect={}, portToConnect={}, originatorIpAddress={}, originatorPort={}", this, hostToConnect, portToConnect, originatorIpAddress, originatorPort);
 		}
 		SshdSocketAddress address;
-		TcpForwardingFilter.Type channelType = GetTcpipChannelType();
+		TcpForwardingFilter.Type channelType = TcpipChannelType;
 		switch (type.Ordinal()) {
 		case 0 /* Direct */:
 			address = new SshdSocketAddress(hostToConnect, portToConnect);
 			break;
 		case 1 /* Forwarded */:
 			{
-				Forwarder forwarder = service.GetForwarder();
+				Forwarder forwarder = service.Forwarder;
 				address = forwarder.GetForwardedPort(portToConnect);
 				break;
 			}
@@ -188,9 +174,9 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		originatorAddress = new SshdSocketAddress(originatorIpAddress, originatorPort);
 		tunnelEntrance = new SshdSocketAddress(hostToConnect, portToConnect);
 		tunnelExit = address;
-		Session session = GetSession();
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No factory manager");
-		TcpForwardingFilter filter = manager.GetTcpForwardingFilter();
+		global::SshdSharp.Common.Session.Session session = Session;
+		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+		TcpForwardingFilter filter = manager.TcpForwardingFilter;
 		OpenFuture f = new DefaultOpenFuture(this, this);
 		try {
 			if ((address == null) || (filter == null) || (!filter.CanConnect(channelType, address, session))) {
@@ -198,7 +184,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 					log.Debug("doInit({})[{}][haveFilter={}] filtered out {}", this, type, filter != null, address);
 				}
 				try {
-					f.SetException(new SshChannelOpenException(GetChannelId(), SshConstants.SSH_OPEN_ADMINISTRATIVELY_PROHIBITED, "Connection denied"));
+					f.SetException(new SshChannelOpenException(ChannelId, SshConstants.SSH_OPEN_ADMINISTRATIVELY_PROHIBITED, "Connection denied"));
 				}
 				finally {
 					base.Close(true);
@@ -211,9 +197,9 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 			throw new RuntimeSshException(e);
 		}
 		@out = new ChannelAsyncOutputStream_1(this, this, SshConstants.SSH_MSG_CHANNEL_DATA);
-		IoServiceFactory ioServiceFactory = manager.GetIoServiceFactory();
+		IoServiceFactory ioServiceFactory = manager.IoServiceFactory;
 		connector = ioServiceFactory.CreateConnector(new TcpipServerChannel.PortIoHandler(this));
-		IoConnectFuture future = connector.Connect(address.ToInetSocketAddress(), null, GetLocalAddress());
+		IoConnectFuture future = connector.Connect(address.ToInetSocketAddress(), null, LocalAddress);
 		future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoConnectFuture>((future1) => HandleChannelConnectResult(f, future1)));
 		return f;
 	}
@@ -223,22 +209,20 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 	 *
 	 * @return the port handler, if set, or {@code null} otherwise
 	 */
-	public virtual ChannelToPortHandler GetPort() {
-		return port;
-	}
+	public virtual ChannelToPortHandler Port => port;
 
 	protected internal override bool MayWrite() {
 		// We need to allow writing while closing in order to be able to flush the ChannelAsyncOutputStream.
-		return !IsClosed();
+		return !IsClosed;
 	}
 
 	protected internal virtual void HandleChannelConnectResult(OpenFuture f, IoConnectFuture future) {
 		try {
-			if (future.IsConnected()) {
-				HandleChannelOpenSuccess(f, future.GetSession());
+			if (future.IsConnected) {
+				HandleChannelOpenSuccess(f, future.Session);
 				return;
 			}
-			System.Exception problem = ExceptionUtils.PeelException(future.GetException());
+			System.Exception problem = ExceptionUtils.PeelException(future.Exception);
 			if (problem != null) {
 				HandleChannelOpenFailure(f, problem);
 			}
@@ -261,9 +245,9 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		try {
 			SignalChannelOpenSuccess();
 			f.SetOpened();
-			if (f.IsCanceled()) {
+			if (f.IsCanceled) {
 				Close(false).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((cf) => {
-					f.GetCancellation().SetCanceled();
+					f.Cancellation.SetCanceled();
 				}));
 			}
 			else {
@@ -287,7 +271,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		NotifyStateChanged(problem.GetType().GetSimpleName());
 		try {
 			if (problem is ConnectException) {
-				f.SetException(new SshChannelOpenException(GetChannelId(), SshConstants.SSH_OPEN_CONNECT_FAILED, problem.Message, problem));
+				f.SetException(new SshChannelOpenException(ChannelId, SshConstants.SSH_OPEN_CONNECT_FAILED, problem.Message, problem));
 			}
 			else {
 				f.SetException(problem);
@@ -325,7 +309,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		}
 
 		private void Init_() {
-			executor = ThreadUtils.NewCachedThreadPool("TcpIpServerChannel-ConnectorCleanup[" + outer_.GetSession() + "]");
+			executor = ThreadUtils.NewCachedThreadPool("TcpIpServerChannel-ConnectorCleanup[" + outer_.Session + "]");
 		}
 
 		internal readonly TcpipServerChannel outer_;
@@ -340,7 +324,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 	}
 
 	protected internal override void DoWriteExtendedData(byte[] data, int off, long len) {
-		throw new System.NotSupportedException(GetTcpipChannelType() + " Tcpip channel does not support extended data");
+		throw new System.NotSupportedException(TcpipChannelType + " Tcpip channel does not support extended data");
 	}
 
 	protected internal virtual ChannelToPortHandler CreateChannelToPortHandler(IoSession session) {
@@ -353,7 +337,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		}
 
 		public virtual void MessageReceived(IoSession session, Readable message) {
-			if (outer_.IsClosing()) {
+			if (outer_.IsClosing) {
 				if (outer_.log.IsDebugEnabled()) {
 					outer_.log.Debug("messageReceived({}) Ignoring write to channel {} in CLOSING state", session, this.outer_);
 				}
@@ -365,7 +349,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 				session.SuspendRead();
 				ThreadUtils.RunAsInternal<IoWriteFuture>(new CallableLambda<IoWriteFuture>(() => outer_.@out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
 					session.ResumeRead();
-					System.Exception e = f.GetException();
+					System.Exception e = f.Exception;
 					if (e != null) {
 						outer_.log.Warn("messageReceived({}) channel={} signal close immediately=true due to {}[{}]", session, this.outer_, e.GetType().GetSimpleName(), e.Message);
 						outer_.Close(true);

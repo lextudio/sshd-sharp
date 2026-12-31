@@ -32,9 +32,7 @@ public class ExitStatusChannelRequestHandler : AbstractChannelExitRequestHandler
 	public ExitStatusChannelRequestHandler(AtomicReference<int?> holder, global::SshdSharp.Common.Util.EventNotifier<string> notifier) : base(holder, notifier) {
 	}
 
-	public sealed override string GetName() {
-		return NAME;
-	}
+	public sealed override string Name => NAME;
 
 	protected internal override int? ProcessRequestValue(Channel channel, string request, Buffer buffer) {
 		return ProcessRequestValue(channel, buffer.GetInt());

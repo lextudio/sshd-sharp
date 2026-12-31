@@ -87,8 +87,8 @@ public class DSSPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		{
 			sequence = parser.ReadObject();
 		}
-		if (!ASN1Type.SEQUENCE.Equals(sequence.GetObjType())) {
-			throw new System.IO.IOException("Invalid DER: not a sequence: " + sequence.GetObjType());
+		if (!ASN1Type.SEQUENCE.Equals(sequence.ObjType)) {
+			throw new System.IO.IOException("Invalid DER: not a sequence: " + sequence.ObjType);
 		}
 		// Parse inside the sequence
 		using (DERParser parser = sequence.CreateParser())

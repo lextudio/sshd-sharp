@@ -49,7 +49,7 @@ using TcpipForwardHandler = SshdSharp.Server.Global.TcpipForwardHandler;
  * SshServer builder
  */
 public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, ServerBuilder> {
-	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange() ? DHGEXServer.NewFactory(factory) : DHGServer.NewFactory(factory));
+	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXServer.NewFactory(factory) : DHGServer.NewFactory(factory));
 
 	public static readonly List<ChannelFactory> DEFAULT_CHANNEL_FACTORIES = Collections.UnmodifiableList<ChannelFactory>(Arrays.AsList<ChannelFactory>(ChannelSessionFactory.INSTANCE, DirectTcpipFactory.INSTANCE));
 
@@ -127,8 +127,8 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 
 	public override SshServer Build(bool isFillWithDefaultValues) {
 		SshServer server = base.Build(isFillWithDefaultValues);
-		server.SetPublickeyAuthenticator(pubkeyAuthenticator);
-		server.SetKeyboardInteractiveAuthenticator(interactiveAuthenticator);
+		server.PublickeyAuthenticator = pubkeyAuthenticator;
+		server.KeyboardInteractiveAuthenticator = interactiveAuthenticator;
 		return server;
 	}
 

@@ -57,10 +57,10 @@ public class CancelTcpipForwardHandler : AbstractConnectionServiceRequestHandler
 		if (log.IsDebugEnabled()) {
 			log.Debug("process({})[{}] {} reply={}", connectionService, request, socketAddress, wantReply);
 		}
-		Forwarder forwarder = Objects.RequireNonNull<Forwarder>(connectionService.GetForwarder(), "No TCP/IP forwarder");
+		Forwarder forwarder = Objects.RequireNonNull<Forwarder>(connectionService.Forwarder, "No TCP/IP forwarder");
 		forwarder.LocalPortForwardingCancelled(socketAddress);
 		if (wantReply) {
-			Session session = connectionService.GetSession();
+			Session session = connectionService.Session;
 			buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS, Integer.BYTES);
 			buffer.PutUInt(port);
 			session.WritePacket(buffer);

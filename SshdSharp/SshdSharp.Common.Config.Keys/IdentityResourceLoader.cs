@@ -29,12 +29,12 @@ public interface IdentityResourceLoader<out PUB, out PRV> : KeyTypeNamesSupport 
 	/*
 	 * @return The {@link Class} of the {@link PublicKey} that is the result of decoding
 	 */
-	System.Type GetPublicKeyType();
+	System.Type PublicKeyType { get; }
 
 	/*
 	 * @return The {@link Class} of the {@link PrivateKey} that matches the public one
 	 */
-	System.Type GetPrivateKeyType();
+	System.Type PrivateKeyType { get; }
 }
 
 public static class IdentityResourceLoader {

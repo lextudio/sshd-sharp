@@ -44,12 +44,13 @@ public class FilenameCharsetParser : AbstractParser<FilenameCharsetParser.Filena
 			this.charset = charset;
 		}
 
-		public virtual string GetCharset() {
-			return charset;
-		}
-
-		public virtual void SetCharset(string charset) {
-			this.charset = charset;
+		public virtual string Charset {
+			get {
+				return charset;
+			}
+			set {
+				this.charset = value;
+			}
 		}
 
 		public virtual FilenameCharsetParser.FilenameCharset Clone() {
@@ -62,7 +63,7 @@ public class FilenameCharsetParser : AbstractParser<FilenameCharsetParser.Filena
 		}
 
 		public override int GetHashCode() {
-			return GenericUtils.HashCode(GetCharset(), Boolean.TRUE);
+			return GenericUtils.HashCode(Charset, Boolean.TRUE);
 		}
 
 		public override bool Equals(object o) {
@@ -72,11 +73,11 @@ public class FilenameCharsetParser : AbstractParser<FilenameCharsetParser.Filena
 			if ((o == null) || (o.GetType() != this.GetType())) {
 				return false;
 			}
-			return GenericUtils.SafeCompare(this.GetCharset(), ((FilenameCharsetParser.FilenameCharset)o).GetCharset(), false) == 0;
+			return GenericUtils.SafeCompare(this.Charset, ((FilenameCharsetParser.FilenameCharset)o).Charset, false) == 0;
 		}
 
 		public override string ToString() {
-			return GetCharset();
+			return Charset;
 		}
 	}
 

@@ -81,11 +81,7 @@ public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicK
 		return GeneratePrivateKey(new DSAPrivateKeySpec(key.GetX(), @params.GetP(), @params.GetQ(), @params.GetG()));
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		return SecurityUtils.GetKeyPairGenerator(KeyUtils.DSS_ALGORITHM);
-	}
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.DSS_ALGORITHM);
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		return SecurityUtils.GetKeyFactory(KeyUtils.DSS_ALGORITHM);
-	}
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.DSS_ALGORITHM);
 }

@@ -39,9 +39,7 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		this.id = id;
 	}
 
-	public virtual object GetId() {
-		return id;
-	}
+	public virtual object Id => id;
 
 	public virtual bool Await(long timeoutMillis, params CancelOption[] options) {
 		return Await0(timeoutMillis, true, options) != null;
@@ -107,7 +105,7 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 			return ((R)expectedType.Cast(value));
 		}
 		if (value is CancelFuture) {
-			value = ((CancelFuture)value).GetBackTrace();
+			value = ((CancelFuture)value).BackTrace;
 			if (value == null) {
 				// Should not really occur
 				value = new CancellationException("Operation was cancelled before");
@@ -117,7 +115,7 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 		if ((typeof(System.Exception)).IsAssignableFrom(actualType)) {
 			System.Exception t = ExceptionUtils.PeelException((System.Exception)value);
 			if (t is SshException) {
-				throw new SshException(((SshException)t).GetDisconnectCode(), t.Message, t);
+				throw new SshException(((SshException)t).DisconnectCode, t.Message, t);
 			}
 			System.Exception cause = t is ConnectException ? t : ExceptionUtils.ResolveExceptionCause(t);
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((msg) => new SshException(msg, cause)), "Failed (%s) to execute: %s", t.GetType().GetSimpleName(), t.Message);
@@ -174,17 +172,17 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 	 */
 	protected internal virtual E FormatExceptionMessage<E>(Function<string, E> exceptionCreator, string format, params object[] args) where E : System.Exception {
 		string messagePayload = Strings.Format(format, args);
-		string excMessage = this.GetType().GetSimpleName() + "[" + GetId() + "]: " + messagePayload;
+		string excMessage = this.GetType().GetSimpleName() + "[" + Id + "]: " + messagePayload;
 		return exceptionCreator.Apply(excMessage);
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[id=" + GetId() + "]";
+		return this.GetType().GetSimpleName() + "[id=" + Id + "]";
 	}
 
 	public abstract T AddListener(SshFutureListener<T> a0);
 
 	public abstract T RemoveListener(SshFutureListener<T> a0);
 
-	public abstract bool IsDone();
+	public abstract bool IsDone { get; }
 }

@@ -57,8 +57,8 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 		ByteArrayBuffer buffer = new ByteArrayBuffer();
 		// use Buffer.putRawPublicKey so the certificate type is prepended
 		buffer.PutRawPublicKey(key);
-		s.Write(buffer.GetCompactData());
-		return key.GetKeyType();
+		s.Write(buffer.CompactData);
+		return key.KeyType;
 	}
 
 	public override OpenSshCertificate ClonePublicKey(PublicKey key0) {
@@ -74,7 +74,7 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 			}
 		}
 		catch (System.IO.IOException e) {
-			throw new GeneralSecurityException("Unable to clone key ID=" + key.GetId(), e);
+			throw new GeneralSecurityException("Unable to clone key ID=" + key.Id, e);
 		}
 	}
 
@@ -83,11 +83,7 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 		return ClonePublicKey(key);
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		return null;
-	}
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => null;
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		return null;
-	}
+	public override KeyFactory KeyFactoryInstance => null;
 }

@@ -35,13 +35,9 @@ public class SimpleCloseable : IoBaseCloseable {
 		closing = new AtomicBoolean(false);
 	}
 
-	public override bool IsClosed() {
-		return future.IsClosed();
-	}
+	public override bool IsClosed => future.IsClosed;
 
-	public override bool IsClosing() {
-		return closing.Get();
-	}
+	public override bool IsClosing => closing.Get();
 
 	public override void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
 		future.AddListener(listener);

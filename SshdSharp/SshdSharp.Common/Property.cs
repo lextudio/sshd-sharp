@@ -31,16 +31,14 @@ public interface Property<T> : NamedResource {
 	/*
 	 * @return Property type - <B>Note:</B> for primitive types the wrapper equivalent is returned
 	 */
-	System.Type GetType();
+	System.Type Type { get; }
 
 	/*
 	 * @return The {@link Optional} pre-defined default value
 	 */
-	Optional<T> GetDefault();
+	Optional<T> Default { get; }
 
-	T GetRequiredDefault() {
-		return GetDefault().Get();
-	}
+	T RequiredDefault => Default.Get();
 
 	/*
 	 * @param  resolver The {@link PropertyResolver} to query for the property value.
@@ -85,7 +83,7 @@ public interface Property<T> : NamedResource {
 	 * @param resolver The {@link PropertyResolver} to remove the property from
 	 */
 	void Remove(PropertyResolver resolver) {
-		PropertyResolverUtils.UpdateProperty(resolver, GetName(), null);
+		PropertyResolverUtils.UpdateProperty(resolver, Name, null);
 	}
 }
 
@@ -192,30 +190,24 @@ public static class Property {
 			this.defaultValue = Optional.OfNullable<T>(defaultValue);
 		}
 
-		public virtual string GetName() {
-			return name;
-		}
+		public virtual string Name => name;
 
-		public virtual System.Type GetType() {
-			return type;
-		}
+		public virtual System.Type Type => type;
 
-		public virtual Optional<T> GetDefault() {
-			return defaultValue;
-		}
+		public virtual Optional<T> Default => defaultValue;
 
 		public virtual Optional<T> Get(PropertyResolver resolver) {
-			object propValue = PropertyResolverUtils.ResolvePropertyValue(resolver, GetName());
-			return (propValue != null) ? Optional.Of<T>(FromStorage(propValue)) : GetDefault();
+			object propValue = PropertyResolverUtils.ResolvePropertyValue(resolver, Name);
+			return (propValue != null) ? Optional.Of<T>(FromStorage(propValue)) : Default;
 		}
 
 		public virtual T GetOrCustomDefault(PropertyResolver resolver, T defaultValue) {
-			object propValue = PropertyResolverUtils.ResolvePropertyValue(resolver, GetName());
+			object propValue = PropertyResolverUtils.ResolvePropertyValue(resolver, Name);
 			return (propValue != null) ? FromStorage(propValue) : defaultValue;
 		}
 
 		public virtual void Set(PropertyResolver resolver, T value) {
-			PropertyResolverUtils.UpdateProperty(resolver, GetName(), ToStorage(value));
+			PropertyResolverUtils.UpdateProperty(resolver, Name, ToStorage(value));
 		}
 
 		protected internal virtual object ToStorage(T value) {
@@ -225,7 +217,7 @@ public static class Property {
 		protected internal abstract T FromStorage(object value);
 
 		public override string ToString() {
-			return "Property[" + GetName() + "](" + GetType().GetSimpleName() + "]";
+			return "Property[" + Name + "](" + Type.GetSimpleName() + "]";
 		}
 	}
 
@@ -244,7 +236,7 @@ public static class Property {
 		}
 
 		protected internal override object ToStorage(global::Sharpen.Duration value) {
-			AtLeast(GetName(), value, min);
+			AtLeast(Name, value, min);
 			return (value != null) ? value.ToMillis() : null;
 		}
 
@@ -276,7 +268,7 @@ public static class Property {
 		}
 
 		protected internal override object ToStorage(global::Sharpen.Duration value) {
-			Property.DurationProperty.AtLeast(GetName(), value, min);
+			Property.DurationProperty.AtLeast(Name, value, min);
 			return (value != null) ? value.GetSeconds() : null;
 		}
 
@@ -369,7 +361,7 @@ public static class Property {
 		}
 
 		protected internal override T FromStorage(object value) {
-			System.Type type = GetType();
+			System.Type type = Type;
 			return PropertyResolverUtils.ToEnum<T>(type, value, false, values);
 		}
 	}
@@ -384,21 +376,13 @@ public static class Property {
 			this.validator = validator;
 		}
 
-		public virtual string GetName() {
-			return @delegate.GetName();
-		}
+		public virtual string Name => @delegate.Name;
 
-		public virtual System.Type GetType() {
-			return @delegate.GetType();
-		}
+		public virtual System.Type Type => @delegate.Type;
 
-		public virtual Optional<T> GetDefault() {
-			return @delegate.GetDefault();
-		}
+		public virtual Optional<T> Default => @delegate.Default;
 
-		public virtual T GetRequiredDefault() {
-			return @delegate.GetRequiredDefault();
-		}
+		public virtual T RequiredDefault => @delegate.RequiredDefault;
 
 		public virtual Optional<T> Get(PropertyResolver resolver) {
 			Optional<T> t = @delegate.Get(resolver);

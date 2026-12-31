@@ -42,9 +42,7 @@ public class ChaCha20Cipher : Cipher {
 		this.mac = new Poly1305Mac();
 	}
 
-	public virtual string GetAlgorithm() {
-		return "ChaCha20";
-	}
+	public virtual string Algorithm => "ChaCha20";
 
 	public virtual void Init(Cipher.Mode mode, byte[] key, byte[] iv) {
 		this.mode = mode;
@@ -88,29 +86,17 @@ public class ChaCha20Cipher : Cipher {
 		mac.Init(bodyEngine.PolyKey());
 	}
 
-	public virtual string GetTransformation() {
-		return "ChaCha20";
-	}
+	public virtual string Transformation => "ChaCha20";
 
-	public virtual int GetIVSize() {
-		return 8;
-	}
+	public virtual int IVSize => 8;
 
-	public virtual int GetAuthenticationTagSize() {
-		return 16;
-	}
+	public virtual int AuthenticationTagSize => 16;
 
-	public virtual int GetCipherBlockSize() {
-		return 8;
-	}
+	public virtual int CipherBlockSize => 8;
 
-	public virtual int GetKdfSize() {
-		return 64;
-	}
+	public virtual int KdfSize => 64;
 
-	public virtual int GetKeySize() {
-		return 512;
-	}
+	public virtual int KeySize => 512;
 
 	public override string ToString() {
 		return "chacha20-poly1305";

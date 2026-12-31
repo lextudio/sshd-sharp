@@ -65,20 +65,16 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 		this.maxWaitForPendingWrites = Objects.RequireNonNull<Duration>(maxWaitForPendingWrites, "No max. pending time value provided");
 	}
 
-	public virtual long GetChannelId() {
-		return channelId;
-	}
+	public virtual long ChannelId => channelId;
 
-	public virtual object GetId() {
-		return id;
-	}
+	public virtual object Id => id;
 
 	public virtual IoWriteFuture WriteBuffer(Buffer buffer) {
-		if (IsClosing()) {
+		if (IsClosing) {
 			throw new System.IO.EndOfStreamException("Closed/ing - state=" + state);
 		}
 		WaitForAvailableWriteSpace(buffer.Available());
-		IoWriteFutureImpl future = new IoWriteFutureImpl(GetId(), buffer);
+		IoWriteFutureImpl future = new IoWriteFutureImpl(Id, buffer);
 		writes.Add(future);
 		StartWriting();
 		return future;
@@ -137,7 +133,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 			// Don't try to write any further if pending exception signaled
 			System.Exception pendingError = pendingException.Get();
 			if (pendingError != null) {
-				log.Error("startWriting({})[{}] propagate to {} write requests pending error={}[{}]", GetId(), @out, writes.Size(), this.GetType().GetSimpleName(), pendingError.Message);
+				log.Error("startWriting({})[{}] propagate to {} write requests pending error={}[{}]", Id, @out, writes.Size(), this.GetType().GetSimpleName(), pendingError.Message);
 				IoWriteFutureImpl currentFuture = currentWrite.GetAndSet(null);
 				foreach (IoWriteFutureImpl pendingWrite in writes) {
 					// Checking reference by design
@@ -145,7 +141,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 						continue;
 						// will be taken care of when its listener is eventually called
 					}
-					future.SetValue(pendingError);
+					future.Value = pendingError;
 				}
 				writes.Clear();
 				return null;
@@ -154,7 +150,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 			if (!currentWrite.CompareAndSet(null, future)) {
 				return null;
 			}
-			if (future.IsDone()) {
+			if (future.IsDone) {
 				// A write was on-going, and finishWrite hadn't removed the future yet when we got it
 				// above. See https://github.com/apache/mina-sshd/issues/263 .
 				// Re-try.
@@ -170,14 +166,14 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 		if (future == null) {
 			return;
 		}
-		Buffer buffer = future.GetBuffer();
+		Buffer buffer = future.Buffer;
 		int bufferSize = buffer.Available();
 		@out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => {
-			if (f.IsWritten()) {
-				future.SetValue(Boolean.TRUE);
+			if (f.IsWritten) {
+				future.Value = Boolean.TRUE;
 			}
 			else {
-				future.SetValue(f.GetException());
+				future.Value = f.Exception;
 			}
 			FinishWrite(future, bufferSize);
 		}));
@@ -188,7 +184,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 		 * Update the pending bytes count only if successfully written,
 		 * otherwise signal an error
 		 */
-		if (future.IsWritten()) {
+		if (future.IsWritten) {
 			long writtenSize = writtenBytesCount.AddAndGet(bufferSize);
 			int stillPending;
 			lock (pendingBytesCount) {
@@ -201,12 +197,12 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 			 * - see comment in waitForAvailableWriteSpace
 			 */
 			if (stillPending < 0) {
-				log.Error("finishWrite({})[{}] - pending byte counts underflow ({}) after {} bytes", GetId(), @out, stillPending, writtenSize);
+				log.Error("finishWrite({})[{}] - pending byte counts underflow ({}) after {} bytes", Id, @out, stillPending, writtenSize);
 				pendingException.CompareAndSet(null, new SshChannelBufferedOutputException(channelId, "Pending byte counts underflow"));
 			}
 		}
 		else {
-			System.Exception t = future.GetException();
+			System.Exception t = future.Exception;
 			if (t is SshChannelBufferedOutputException) {
 				pendingException.CompareAndSet(null, (SshChannelBufferedOutputException)t);
 			}
@@ -230,15 +226,15 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 			else {
 				pendingException.CompareAndSet(null, new SshChannelBufferedOutputException(channelId, e));
 			}
-			Error("finishWrite({})[{}] failed ({}) re-start writing: {}", GetId(), @out, e.GetType().GetSimpleName(), e.Message, e);
+			Error("finishWrite({})[{}] failed ({}) re-start writing: {}", Id, @out, e.GetType().GetSimpleName(), e.Message, e);
 		}
 	}
 
 	protected internal override Closeable GetInnerCloseable() {
-		return Builder().When<IoWriteFuture>(GetId(), writes).Close(@out).Build();
+		return Builder().When<IoWriteFuture>(Id, writes).Close(@out).Build();
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "(" + GetId() + "@" + channelId + ")[" + @out + "]";
+		return this.GetType().GetSimpleName() + "(" + Id + "@" + channelId + ")[" + @out + "]";
 	}
 }

@@ -72,29 +72,21 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 		this.supported = DigestUtils.CheckSupported(algorithm);
 	}
 
-	public string GetName() {
-		return factoryName;
-	}
+	public string Name => factoryName;
 
-	public string GetAlgorithm() {
-		return algorithm;
-	}
+	public string Algorithm => algorithm;
 
-	public int GetBlockSize() {
-		return blockSize;
-	}
+	public int BlockSize => blockSize;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
 	public Digest Create() {
-		return new BaseDigest(GetAlgorithm(), GetBlockSize());
+		return new BaseDigest(Algorithm, BlockSize);
 	}
 
-	public bool IsSupported() {
-		return supported;
-	}
+	public bool IsSupported => supported;
 
 	/*
 	 * @param  s The {@link Enum}'s name - ignored if {@code null}/empty
@@ -106,7 +98,7 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 			return null;
 		}
 		foreach (BuiltinDigests c in VALUES) {
-			if (s.EqualsIgnoreCase(c.Name())) {
+			if (s.EqualsIgnoreCase(((Sharpen.Enum)c).Name())) {
 				return c;
 			}
 		}
@@ -124,7 +116,7 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 			return null;
 		}
 		else {
-			return FromFactoryName(factory.GetName());
+			return FromFactoryName(factory.Name);
 		}
 	}
 
@@ -143,7 +135,7 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 	 *           <U>insensitive</U>) the digets's algorithm - {@code null} if no match
 	 */
 	public static BuiltinDigests FromDigest(Digest d) {
-		return FromAlgorithm((d == null) ? null : d.GetAlgorithm());
+		return FromAlgorithm((d == null) ? null : d.Algorithm);
 	}
 
 	/*

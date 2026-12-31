@@ -31,9 +31,7 @@ public class AsyncDataReceiver : ChannelDataReceiver {
 		@in = new ChannelAsyncInputStream(channel);
 	}
 
-	public virtual IoInputStream GetIn() {
-		return @in;
-	}
+	public virtual IoInputStream In => @in;
 
 	public virtual int Data(ChannelSession channel, byte[] buf, int start, int len) {
 		@in.Write(new ByteArrayBuffer(buf, start, len));

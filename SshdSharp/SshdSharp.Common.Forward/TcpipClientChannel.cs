@@ -31,10 +31,8 @@ using DefaultCloseFuture = SshdSharp.Common.Future.DefaultCloseFuture;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
-using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using NamedResource = SshdSharp.Common.NamedResource;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -72,9 +70,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 			this.channelType = channelType;
 		}
 
-		public virtual string GetName() {
-			return channelType;
-		}
+		public virtual string Name => channelType;
 	}
 
 	protected internal readonly SshdSocketAddress remote;
@@ -89,10 +85,10 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 
 	private SshdSocketAddress tunnelExit;
 
-	public TcpipClientChannel(TcpipClientChannel.Type type, IoSession serverSession, SshdSocketAddress remote) : base(Objects.RequireNonNull<TcpipClientChannel.Type>(type, "No type specified").GetName()) {
+	public TcpipClientChannel(TcpipClientChannel.Type type, IoSession serverSession, SshdSocketAddress remote) : base(Objects.RequireNonNull<TcpipClientChannel.Type>(type, "No type specified").Name) {
 		this.typeEnum = type;
 		this.port = CreateChannelToPortHandler(Objects.RequireNonNull<IoSession>(serverSession, "No server session provided"));
-		this.localEntry = new SshdSocketAddress((InetSocketAddress)serverSession.GetLocalAddress());
+		this.localEntry = new SshdSocketAddress((InetSocketAddress)serverSession.LocalAddress);
 		this.remote = remote;
 	}
 
@@ -100,9 +96,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 		return new ChannelToPortHandler(session, this);
 	}
 
-	public virtual TcpipClientChannel.Type GetTcpipChannelType() {
-		return typeEnum;
-	}
+	public virtual TcpipClientChannel.Type TcpipChannelType => typeEnum;
 
 	public virtual void UpdateLocalForwardingEntry(LocalForwardingEntry entry) {
 		Objects.RequireNonNull<LocalForwardingEntry>(entry, "No local forwarding entry provided");
@@ -112,25 +106,25 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 		// Note: Apache MINA sshd is currently more lenient in that respect and compares only the port. RFC 4254
 		// states that "Implementations MUST reject these messages unless they have previously requested a remote TCP/IP
 		// port forwarding with the given port number"; it does not require the host name to be checked.
-		localEntry = new SshdSocketAddress(entry.GetLocalAddress().GetHostName(), entry.GetBoundAddress().GetPort());
+		localEntry = new SshdSocketAddress(entry.LocalAddress.HostName, entry.BoundAddress.Port);
 	}
 
 	public override OpenFuture Open() {
 		lock (this) {
 			InetSocketAddress src;
 			SshdSocketAddress dst;
-			IoSession portSession = port.GetPortSession();
-			InetSocketAddress loc = (InetSocketAddress)portSession.GetLocalAddress();
-			TcpipClientChannel.Type openType = GetTcpipChannelType();
+			IoSession portSession = port.PortSession;
+			InetSocketAddress loc = (InetSocketAddress)portSession.LocalAddress;
+			TcpipClientChannel.Type openType = TcpipChannelType;
 			switch (openType.Ordinal()) {
 			case 0 /* Direct */:
-				src = (InetSocketAddress)portSession.GetRemoteAddress();
+				src = (InetSocketAddress)portSession.RemoteAddress;
 				dst = this.remote;
 				tunnelEntrance = new SshdSocketAddress(loc.GetHostString(), loc.GetPort());
-				tunnelExit = new SshdSocketAddress(dst.GetHostName(), dst.GetPort());
+				tunnelExit = new SshdSocketAddress(dst.HostName, dst.Port);
 				break;
 			case 1 /* Forwarded */:
-				src = (InetSocketAddress)portSession.GetRemoteAddress();
+				src = (InetSocketAddress)portSession.RemoteAddress;
 				dst = localEntry;
 				tunnelEntrance = new SshdSocketAddress(src.GetHostString(), src.GetPort());
 				tunnelExit = new SshdSocketAddress(loc.GetHostString(), loc.GetPort());
@@ -138,25 +132,25 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 			default:
 				throw new SshException("Unknown client channel type: " + openType);
 			}
-			if (closeFuture.IsClosed()) {
+			if (closeFuture.IsClosed) {
 				throw new SshException("Session has been closed");
 			}
 			openFuture = new DefaultOpenFuture(src, futureLock);
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) send SSH_MSG_CHANNEL_OPEN", this);
 			}
-			Session session = GetSession();
+			global::SshdSharp.Common.Session.Session session = Session;
 			string srcHost = src.GetHostString();
-			string dstHost = dst.GetHostName();
-			LocalWindow wLocal = GetLocalWindow();
-			string type = GetChannelType();
+			string dstHost = dst.HostName;
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
+			string type = ChannelType;
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, type.Length + srcHost.Length + dstHost.Length + Long.SIZE);
 			buffer.PutString(type);
-			buffer.PutUInt(GetChannelId());
-			buffer.PutUInt(wLocal.GetSize());
-			buffer.PutUInt(wLocal.GetPacketSize());
+			buffer.PutUInt(ChannelId);
+			buffer.PutUInt(wLocal.Size);
+			buffer.PutUInt(wLocal.PacketSize);
 			buffer.PutString(dstHost);
-			buffer.PutUInt(dst.GetPort());
+			buffer.PutUInt(dst.Port);
 			buffer.PutString(srcHost);
 			buffer.PutUInt(src.GetPort());
 			WritePacket(buffer);
@@ -170,7 +164,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 		}
 
 		protected internal override CloseFuture DoCloseGracefully() {
-			DefaultCloseFuture result = new DefaultCloseFuture(outer_.GetChannelId(), futureLock);
+			DefaultCloseFuture result = new DefaultCloseFuture(outer_.ChannelId, futureLock);
 			CloseFuture packetsWritten = base.DoCloseGracefully();
 			packetsWritten.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((p) => {
 				try {
@@ -182,7 +176,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 					}
 				}
 				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-					outer_.GetSession().ExceptionCaught(e);
+					outer_.Session.ExceptionCaught(e);
 				}
 				result.SetClosed();
 			}));
@@ -199,14 +193,14 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 				asyncOut = new ChannelAsyncInputStream(this);
 			}
 			else {
-				@out = new ChannelOutputStream(this, GetRemoteWindow(), log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+				@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
 				invertedIn = @out;
 			}
 		}
 	}
 
 	protected internal override Closeable GetInnerCloseable() {
-		return Builder().Sequential(port.GetPortSession(), base.GetInnerCloseable()).Build();
+		return Builder().Sequential(port.PortSession, base.GetInnerCloseable()).Build();
 	}
 
 	protected internal override void DoWriteData(byte[] data, int off, long len) {
@@ -214,7 +208,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 	}
 
 	protected internal override void DoWriteExtendedData(byte[] data, int off, long len) {
-		throw new System.NotSupportedException(GetChannelType() + " Tcpip channel does not support extended data");
+		throw new System.NotSupportedException(ChannelType + " Tcpip channel does not support extended data");
 	}
 
 	public override void HandleEof() {
@@ -222,11 +216,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 		port.HandleEof();
 	}
 
-	public virtual SshdSocketAddress GetTunnelEntrance() {
-		return tunnelEntrance;
-	}
+	public virtual SshdSocketAddress TunnelEntrance => tunnelEntrance;
 
-	public virtual SshdSocketAddress GetTunnelExit() {
-		return tunnelExit;
-	}
+	public virtual SshdSocketAddress TunnelExit => tunnelExit;
 }

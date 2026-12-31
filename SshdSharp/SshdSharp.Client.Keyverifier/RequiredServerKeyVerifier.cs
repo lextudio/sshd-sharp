@@ -37,15 +37,13 @@ public class RequiredServerKeyVerifier : AbstractLoggingBean, ServerKeyVerifier 
 		this.requiredKey = requiredKey;
 	}
 
-	public PublicKey GetRequiredKey() {
-		return requiredKey;
-	}
+	public PublicKey RequiredKey => requiredKey;
 
 	public virtual bool VerifyServerKey(ClientSession sshClientSession, SocketAddress remoteAddress, PublicKey serverKey) {
 		bool sameKey = KeyUtils.CompareKeys(requiredKey, serverKey);
 		if (!sameKey) {
-			PublicKey req = (requiredKey is OpenSshCertificate) ? ((OpenSshCertificate)requiredKey).GetCaPubKey() : requiredKey;
-			PublicKey srv = (serverKey is OpenSshCertificate) ? ((OpenSshCertificate)serverKey).GetCaPubKey() : serverKey;
+			PublicKey req = (requiredKey is OpenSshCertificate) ? ((OpenSshCertificate)requiredKey).CaPubKey : requiredKey;
+			PublicKey srv = (serverKey is OpenSshCertificate) ? ((OpenSshCertificate)serverKey).CaPubKey : serverKey;
 			sameKey = KeyUtils.CompareKeys(req, srv);
 		}
 		if (sameKey) {

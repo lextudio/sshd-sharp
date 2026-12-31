@@ -38,7 +38,7 @@ public class BaseDigest : Digest {
 
 	private string s;
 
-	private MessageDigest md;
+	private global::Sharpen.MessageDigest md;
 
 	/*
 	 * Create a new digest using the given algorithm and block size. The initialization and creation of the underlying
@@ -53,16 +53,12 @@ public class BaseDigest : Digest {
 		this.bsize = bsize;
 	}
 
-	public string GetAlgorithm() {
-		return algorithm;
-	}
+	public string Algorithm => algorithm;
 
-	public virtual int GetBlockSize() {
-		return bsize;
-	}
+	public virtual int BlockSize => bsize;
 
 	public virtual void Init() {
-		this.md = SecurityUtils.GetMessageDigest(GetAlgorithm());
+		this.md = SecurityUtils.GetMessageDigest(Algorithm);
 	}
 
 	public virtual void Update(byte[] data) {
@@ -70,24 +66,22 @@ public class BaseDigest : Digest {
 	}
 
 	public virtual void Update(byte[] data, int start, int len) {
-		Objects.RequireNonNull<MessageDigest>(md, "Digest not initialized").Update(data, start, len);
+		Objects.RequireNonNull<global::Sharpen.MessageDigest>(md, "Digest not initialized").Update(data, start, len);
 	}
 
 	/*
 	 * @return The current {@link MessageDigest} - may be {@code null} if {@link #init()} not called
 	 */
-	protected internal virtual MessageDigest GetMessageDigest() {
-		return md;
-	}
+	protected internal virtual global::Sharpen.MessageDigest MessageDigest => md;
 
 	public virtual byte[] DoDigest() {
-		return Objects.RequireNonNull<MessageDigest>(md, "Digest not initialized").Digest();
+		return Objects.RequireNonNull<global::Sharpen.MessageDigest>(md, "Digest not initialized").Digest();
 	}
 
 	public override int GetHashCode() {
 		lock (this) {
 			if (h == 0) {
-				h = Objects.HashCode(GetAlgorithm()) + GetBlockSize();
+				h = Objects.HashCode(Algorithm) + BlockSize;
 				if (h == 0) {
 					h = 1;
 				}
@@ -104,14 +98,14 @@ public class BaseDigest : Digest {
 		else if ((object)this == (object)that) {
 			return 0;
 		}
-		string thisAlg = GetAlgorithm();
-		string thatAlg = that.GetAlgorithm();
+		string thisAlg = Algorithm;
+		string thatAlg = that.Algorithm;
 		int nRes = GenericUtils.SafeCompare(thisAlg, thatAlg, false);
 		if (nRes != 0) {
 			return nRes;
 			// debug breakpoint
 		}
-		nRes = Integer.Compare(this.GetBlockSize(), that.GetBlockSize());
+		nRes = Integer.Compare(this.BlockSize, that.BlockSize);
 		if (nRes != 0) {
 			return nRes;
 			// debug breakpoint
@@ -136,7 +130,7 @@ public class BaseDigest : Digest {
 	public override string ToString() {
 		lock (this) {
 			if (s == null) {
-				s = this.GetType().GetSimpleName() + "[" + GetAlgorithm() + ":" + GetBlockSize() + "]";
+				s = this.GetType().GetSimpleName() + "[" + Algorithm + ":" + BlockSize + "]";
 			}
 		}
 		return s;

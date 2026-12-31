@@ -41,20 +41,19 @@ public abstract class AbstractOpenSSHExtensionParser : global::SshdSharp.Sftp.Co
 			this.version = version;
 		}
 
-		public string GetName() {
-			return name;
-		}
+		public string Name => name;
 
-		public virtual string GetVersion() {
-			return version;
-		}
-
-		public virtual void SetVersion(string version) {
-			this.version = version;
+		public virtual string Version {
+			get {
+				return version;
+			}
+			set {
+				this.version = value;
+			}
 		}
 
 		public override int GetHashCode() {
-			return Objects.Hash(GetName(), GetVersion());
+			return Objects.Hash(Name, Version);
 		}
 
 		public override bool Equals(object obj) {
@@ -68,7 +67,7 @@ public abstract class AbstractOpenSSHExtensionParser : global::SshdSharp.Sftp.Co
 				return false;
 			}
 			AbstractOpenSSHExtensionParser.OpenSSHExtension other = (AbstractOpenSSHExtensionParser.OpenSSHExtension)obj;
-			return Objects.Equals(GetName(), other.GetName()) && Objects.Equals(GetVersion(), other.GetVersion());
+			return Objects.Equals(Name, other.Name) && Objects.Equals(Version, other.Version);
 		}
 
 		public virtual AbstractOpenSSHExtensionParser.OpenSSHExtension Clone() {
@@ -81,7 +80,7 @@ public abstract class AbstractOpenSSHExtensionParser : global::SshdSharp.Sftp.Co
 		}
 
 		public override string ToString() {
-			return GetName() + " " + GetVersion();
+			return Name + " " + Version;
 		}
 	}
 
@@ -93,6 +92,6 @@ public abstract class AbstractOpenSSHExtensionParser : global::SshdSharp.Sftp.Co
 	}
 
 	public virtual AbstractOpenSSHExtensionParser.OpenSSHExtension Parse(string version) {
-		return new AbstractOpenSSHExtensionParser.OpenSSHExtension(GetName(), version);
+		return new AbstractOpenSSHExtensionParser.OpenSSHExtension(Name, version);
 	}
 }

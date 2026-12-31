@@ -20,7 +20,6 @@ namespace SshdSharp.Server.Auth;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
 using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
 
@@ -29,7 +28,7 @@ using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface UserAuth : ServerSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<ServerSession>, UsernameHolder {
+public interface UserAuth : ServerSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<global::SshdSharp.Server.Session.ServerSession>, UsernameHolder {
 	/*
 	 * Try to authenticate the user. This methods should return a non {@code null} value indicating if the
 	 * authentication succeeded. If the authentication is still ongoing, a {@code null} value should be returned.
@@ -43,7 +42,7 @@ public interface UserAuth : ServerSessionHolder, global::SshdSharp.Common.Auth.U
 	 * @throws AsyncAuthException if the service is willing to perform an asynchronous authentication
 	 * @throws Exception          if the authentication fails
 	 */
-	bool? Auth(ServerSession session, string username, string service, Buffer buffer);
+	bool? Auth(global::SshdSharp.Server.Session.ServerSession session, string username, string service, Buffer buffer);
 
 	/*
 	 * Handle another step in the authentication process.

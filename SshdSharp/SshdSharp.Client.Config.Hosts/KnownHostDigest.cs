@@ -53,9 +53,7 @@ public class KnownHostDigest : Sharpen.Enum, global::SshdSharp.Common.NamedFacto
 		this.factory = Objects.RequireNonNull<global::SshdSharp.Common.Factory<Mac>>(factory, "No factory");
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	public virtual Mac Create() {
 		return factory.Create();

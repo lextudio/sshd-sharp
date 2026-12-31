@@ -116,8 +116,8 @@ public class KeyExchangeMessageHandler {
 		this.session = Objects.RequireNonNull<AbstractSession>(session);
 		this.log = Objects.RequireNonNull<Logger>(log);
 		// Start with a fulfilled kexFlushed future.
-		DefaultKeyExchangeFuture initialFuture = new DefaultKeyExchangeFuture(session.ToString(), session.GetFutureLock());
-		initialFuture.SetValue(Boolean.TRUE);
+		DefaultKeyExchangeFuture initialFuture = new DefaultKeyExchangeFuture(session.ToString(), session.FutureLock);
+		initialFuture.Value = Boolean.TRUE;
 		kexFlushedFuture.Set(initialFuture);
 	}
 
@@ -161,7 +161,7 @@ public class KeyExchangeMessageHandler {
 	public virtual DefaultKeyExchangeFuture InitNewKeyExchange() {
 		return UpdateState<DefaultKeyExchangeFuture>(new SupplierLambda<DefaultKeyExchangeFuture>(() => {
 			kexFlushed.Set(false);
-			return kexFlushedFuture.GetAndSet(new DefaultKeyExchangeFuture(session.ToString(), session.GetFutureLock()));
+			return kexFlushedFuture.GetAndSet(new DefaultKeyExchangeFuture(session.ToString(), session.FutureLock));
 		}));
 	}
 
@@ -191,7 +191,7 @@ public class KeyExchangeMessageHandler {
 			kexFlushed.Set(true);
 			return new AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture>(Integer.ValueOf(pendingPackets.Size()), kexFlushedFuture.Get());
 		}));
-		items.GetValue().SetValue(Boolean.ValueOf(items.GetKey().IntValue() == 0));
+		items.GetValue().Value = Boolean.ValueOf(items.GetKey().IntValue() == 0);
 	}
 
 	/*
@@ -270,7 +270,7 @@ public class KeyExchangeMessageHandler {
 	 * @throws IOException if an error occurs
 	 */
 	protected internal virtual IoWriteFuture WriteOrEnqueue(int cmd, Buffer buffer, long timeout, TimeUnit unit) {
-		bool holdsFutureLock = Thread.HoldsLock(session.GetFutureLock());
+		bool holdsFutureLock = Thread.HoldsLock(session.FutureLock);
 		for (; ; ) {
 			DefaultKeyExchangeFuture block = null;
 			// We must decide _and_ write the packet while holding the lock. If we'd write the packet outside this
@@ -451,7 +451,7 @@ public class KeyExchangeMessageHandler {
 						if (!((Closeable)session).IsOpen()) {
 							log.Info("flushQueue({}): Session closed while flushing pending packets at end of KEX", session);
 							AbstractIoWriteFuture aborted = new AbstractIoWriteFuture_1(this, session, null);
-							aborted.SetValue(new SshException("Session closed while flushing pending packets at end of KEX"));
+							aborted.Value = new SshException("Session closed while flushing pending packets at end of KEX");
 							DrainQueueTo(pendingFutures, aborted);
 							kexFlushed.Set(true);
 							error = Boolean.FALSE;
@@ -493,14 +493,14 @@ public class KeyExchangeMessageHandler {
 							IoWriteFuture written;
 							try {
 								if (log.IsTraceEnabled()) {
-									log.Trace("flushQueue({}): Flushing a packet at end of KEX for {}", session, pending.GetId());
+									log.Trace("flushQueue({}): Flushing a packet at end of KEX for {}", session, pending.Id);
 								}
-								written = session.DoWritePacket(pending.GetBuffer());
+								written = session.DoWritePacket(pending.Buffer);
 							}
 							catch (System.Exception e) {
-								log.Error("flushQueue({}): Exception while flushing packet at end of KEX for {}", session, pending.GetId(), e);
-								AbstractIoWriteFuture aborted = new AbstractIoWriteFuture_2(this, pending.GetId(), null);
-								aborted.SetValue(e);
+								log.Error("flushQueue({}): Exception while flushing packet at end of KEX for {}", session, pending.Id, e);
+								AbstractIoWriteFuture aborted = new AbstractIoWriteFuture_2(this, pending.Id, null);
+								aborted.Value = e;
 								pendingFutures.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>(pending, aborted));
 								DrainQueueTo(pendingFutures, aborted);
 								kexFlushed.Set(true);
@@ -510,7 +510,7 @@ public class KeyExchangeMessageHandler {
 							}
 							pendingFutures.Add(new AbstractMap.SimpleImmutableEntry<PendingWriteFuture, IoWriteFuture>(pending, written));
 							if (log.IsTraceEnabled()) {
-								log.Trace("flushQueue({}): Flushed a packet at end of KEX for {}", session, pending.GetId());
+								log.Trace("flushQueue({}): Flushed a packet at end of KEX for {}", session, pending.Id);
 							}
 							session.ResetIdleTimeout();
 						}
@@ -530,19 +530,19 @@ public class KeyExchangeMessageHandler {
 			}
 			finally {
 				if (allFlushed) {
-					flushDone.SetValue(Boolean.TRUE);
+					flushDone.Value = Boolean.TRUE;
 				}
 				else if (error != null) {
 					// We'll close the session (or it is closing already). Pretend we had written everything.
-					flushDone.SetValue(error);
+					flushDone.Value = error;
 					if (error is System.Exception) {
 						session.ExceptionCaught((System.Exception)error);
 					}
 				}
 				else if (newFuture != null) {
 					newFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<KeyExchangeFuture>((f) => {
-						System.Exception failed = f.GetException();
-						flushDone.SetValue(failed != null ? failed : Boolean.TRUE);
+						System.Exception failed = f.Exception;
+						flushDone.Value = failed != null ? failed : Boolean.TRUE;
 					}));
 				}
 				// Connect all futures of packets that we wrote. We do this at the end instead of one-by-one inside the

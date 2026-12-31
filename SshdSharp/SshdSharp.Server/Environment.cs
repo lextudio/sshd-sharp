@@ -55,14 +55,14 @@ public interface Environment {
 	 *
 	 * @return the environment {@link Map} - never {@code null}
 	 */
-	Map<string, string> GetEnv();
+	Map<string, string> Env { get; }
 
 	/*
 	 * Retrieve the PTY modes settings
 	 *
 	 * @return the {@link Map} of {@link PtyMode}s - never {@code null}
 	 */
-	Map<PtyMode, int?> GetPtyModes();
+	Map<PtyMode, int?> PtyModes { get; }
 
 	/*
 	 * Add a qualified listener for the specific signals

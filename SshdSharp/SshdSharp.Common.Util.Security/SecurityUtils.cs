@@ -424,9 +424,9 @@ public sealed class SecurityUtils {
 	 */
 	public static SecurityProviderRegistrar RegisterSecurityProvider(SecurityProviderRegistrar registrar) {
 		Objects.RequireNonNull<SecurityProviderRegistrar>(registrar, "No registrar instance to register");
-		string name = registrar.GetName();
+		string name = registrar.Name;
 		SecurityProviderRegistrar registeredInstance = GetRegisteredProvider(name);
-		if ((registeredInstance == null) && registrar.IsEnabled() && registrar.IsSupported()) {
+		if ((registeredInstance == null) && registrar.IsEnabled && registrar.IsSupported) {
 			try {
 				SecurityProviderRegistrar.RegisterSecurityProvider(registrar);
 				lock (REGISTERED_PROVIDERS) {
@@ -498,13 +498,13 @@ public sealed class SecurityUtils {
 			// Prefer the net.i2p.crypto provider if it's available for backwards compatibility
 			SecurityProviderRegistrar netI2pCryptoProvider = REGISTERED_PROVIDERS.Get(EDDSA);
 			if (netI2pCryptoProvider != null) {
-				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = netI2pCryptoProvider.GetEdDSASupport();
+				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = netI2pCryptoProvider.EdDSASupport;
 				if (support.IsPresent()) {
 					return support;
 				}
 			}
 			foreach (Map.Entry<string, SecurityProviderRegistrar> entry in REGISTERED_PROVIDERS.EntrySet()) {
-				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = entry.GetValue().GetEdDSASupport();
+				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = entry.GetValue().EdDSASupport;
 				if (support.IsPresent()) {
 					return support;
 				}
@@ -519,7 +519,7 @@ public sealed class SecurityUtils {
 		if (!support.IsPresent()) {
 			throw new System.NotSupportedException(EDDSA + " provider N/A");
 		}
-		return support.Get().GetEDDSAPublicKeyEntryDecoder();
+		return support.Get().EDDSAPublicKeyEntryDecoder;
 	}
 
 	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetOpenSSHEDDSAPrivateKeyEntryDecoder() {
@@ -527,13 +527,13 @@ public sealed class SecurityUtils {
 		if (!support.IsPresent()) {
 			throw new System.NotSupportedException(EDDSA + " provider N/A");
 		}
-		return support.Get().GetOpenSSHEDDSAPrivateKeyEntryDecoder();
+		return support.Get().OpenSSHEDDSAPrivateKeyEntryDecoder;
 	}
 
 	public static Signature GetEDDSASigner() {
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (support.IsPresent()) {
-			return support.Get().GetEDDSASigner();
+			return support.Get().EDDSASigner;
 		}
 		throw new System.NotSupportedException(EDDSA + " Signer not available");
 	}
@@ -548,7 +548,7 @@ public sealed class SecurityUtils {
 		if (!support.IsPresent()) {
 			return typeof(PublicKey);
 		}
-		return support.Get().GetEDDSAPublicKeyType();
+		return support.Get().EDDSAPublicKeyType;
 	}
 
 	public static System.Type GetEDDSAPrivateKeyType() {
@@ -556,7 +556,7 @@ public sealed class SecurityUtils {
 		if (!support.IsPresent()) {
 			return typeof(PrivateKey);
 		}
-		return support.Get().GetEDDSAPrivateKeyType();
+		return support.Get().EDDSAPrivateKeyType;
 	}
 
 	public static bool CompareEDDSAPPublicKeys(PublicKey k1, PublicKey k2) {

@@ -33,12 +33,10 @@ public class StaticHostBasedAuthenticator : AbstractLoggingBean, HostBasedAuthen
 		this.acceptance = acceptance;
 	}
 
-	public bool IsAccepted() {
-		return acceptance;
-	}
+	public bool IsAccepted => acceptance;
 
 	public bool Authenticate(ServerSession session, string username, PublicKey clientHostKey, string clientHostName, string clientUsername, List<X509Certificate> certificates) {
-		bool accepted = IsAccepted();
+		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(session, username, clientHostKey, clientHostName, clientUsername, certificates);
 		}

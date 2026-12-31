@@ -146,11 +146,11 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	}
 
 	public HostConfigEntry(string pattern, string host, int port, string username, string proxyJump) {
-		SetHost(pattern);
-		SetHostName(host);
-		SetPort(port);
+		Host = pattern;
+		HostName = host;
+		Port = port;
 		SetUsername(username);
-		SetProxyJump(proxyJump);
+		ProxyJump = proxyJump;
 	}
 
 	/*
@@ -196,55 +196,56 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	/*
 	 * @return The <U>pattern(s)</U> represented by this entry
 	 */
-	public virtual string GetHost() {
-		return host;
-	}
-
-	public virtual void SetHost(string host) {
-		this.host = host;
-		SetPatterns(HostPatternsHolder.ParsePatterns(ParseConfigValue(host)));
+	public virtual string Host {
+		get {
+			return host;
+		}
+		set {
+			this.host = value;
+			Patterns = HostPatternsHolder.ParsePatterns(ParseConfigValue(value));
+		}
 	}
 
 	public virtual void SetHost(Collection<string> patterns) {
 		this.host = GenericUtils.Join<string>(ValidateUtils.CheckNotNullAndNotEmpty<string, Collection<string>>(patterns, "No patterns"), ',');
-		SetPatterns(HostPatternsHolder.ParsePatterns(patterns));
+		Patterns = HostPatternsHolder.ParsePatterns(patterns);
 	}
 
 	/*
 	 * @return The effective host name to connect to if the pattern matches
 	 */
-	public virtual string GetHostName() {
-		return hostName;
-	}
-
-	public virtual void SetHostName(string hostName) {
-		this.hostName = hostName;
-		SetProperty(HOST_NAME_CONFIG_PROP, hostName);
+	public virtual string HostName {
+		get {
+			return hostName;
+		}
+		set {
+			this.hostName = value;
+			SetProperty(HOST_NAME_CONFIG_PROP, value);
+		}
 	}
 
 	/*
 	 * @return A port override - if positive
 	 */
-	public virtual int GetPort() {
-		return port;
-	}
-
-	public virtual void SetPort(int port) {
-		this.port = port;
-		if (port <= 0) {
-			properties.Remove(PORT_CONFIG_PROP);
+	public virtual int Port {
+		get {
+			return port;
 		}
-		else {
-			SetProperty(PORT_CONFIG_PROP, Strings.ValueOf(port));
+		set {
+			this.port = value;
+			if (value <= 0) {
+				properties.Remove(PORT_CONFIG_PROP);
+			}
+			else {
+				SetProperty(PORT_CONFIG_PROP, Strings.ValueOf(value));
+			}
 		}
 	}
 
 	/*
 	 * @return A username override - if not {@code null}/empty
 	 */
-	public virtual string GetUsername() {
-		return username;
-	}
+	public virtual string Username => username;
 
 	public virtual void SetUsername(string username) {
 		this.username = username;
@@ -254,20 +255,30 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	/*
 	 * @return the host to use as a proxy
 	 */
-	public virtual string GetProxyJump() {
-		return proxyJump;
-	}
-
-	public virtual void SetProxyJump(string proxyJump) {
-		this.proxyJump = proxyJump;
-		SetProperty(PROXY_JUMP_CONFIG_PROP, proxyJump);
+	public virtual string ProxyJump {
+		get {
+			return proxyJump;
+		}
+		set {
+			this.proxyJump = value;
+			SetProperty(PROXY_JUMP_CONFIG_PROP, value);
+		}
 	}
 
 	/*
 	 * @return The current identities file paths - may be {@code null}/empty
 	 */
-	public virtual Collection<string> GetIdentities() {
-		return identities;
+	public virtual Collection<string> Identities {
+		get {
+			return identities;
+		}
+		set {
+			this.identities.Clear();
+			properties.Remove(IDENTITY_FILE_CONFIG_PROP);
+			if (value != null) {
+				value.ForEach(new ConsumerLambda<string>((a0_) => this.AddIdentity(a0_)));
+			}
+		}
 	}
 
 	/*
@@ -288,24 +299,17 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		AppendPropertyValue(IDENTITY_FILE_CONFIG_PROP, id);
 	}
 
-	public virtual void SetIdentities(Collection<string> identities) {
-		this.identities.Clear();
-		properties.Remove(IDENTITY_FILE_CONFIG_PROP);
-		if (identities != null) {
-			identities.ForEach(new ConsumerLambda<string>((a0_) => this.AddIdentity(a0_)));
-		}
-	}
-
 	/*
 	 * @return {@code true} if must use only the identities in this entry
 	 */
-	public virtual bool IsIdentitiesOnly() {
-		return (exclusiveIdentites == null) ? DEFAULT_EXCLUSIVE_IDENTITIES : exclusiveIdentites.Value;
-	}
-
-	public virtual void SetIdentitiesOnly(bool identitiesOnly) {
-		exclusiveIdentites = identitiesOnly;
-		SetProperty(EXCLUSIVE_IDENTITIES_CONFIG_PROP, Boolean.ToString(identitiesOnly));
+	public virtual bool IsIdentitiesOnly {
+		get {
+			return (exclusiveIdentites == null) ? DEFAULT_EXCLUSIVE_IDENTITIES : exclusiveIdentites.Value;
+		}
+		set {
+			exclusiveIdentites = value;
+			SetProperty(EXCLUSIVE_IDENTITIES_CONFIG_PROP, Boolean.ToString(value));
+		}
 	}
 
 	/*
@@ -313,8 +317,20 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	 *         values that have been parsed and set as members of the entry (e.g., host, port, etc.). <B>Note:</B>
 	 *         multi-valued keys use a comma-separated list of values
 	 */
-	public virtual Map<string, string> GetProperties() {
-		return properties;
+	public virtual Map<string, string> Properties {
+		get {
+			return properties;
+		}
+		/*
+		 * @param properties The properties to set - if {@code null} then an empty map is effectively set. <B>Note:</B> it
+		 *                   is highly recommended to use a <U>case insensitive</U> key mapper.
+		 */
+		set {
+			this.properties.Clear();
+			if (value != null) {
+				this.properties.PutAll(value);
+			}
+		}
 	}
 
 	/*
@@ -333,7 +349,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	 */
 	public virtual string GetProperty(string name, string defaultValue) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
-		Map<string, string> props = GetProperties();
+		Map<string, string> props = Properties;
 		if (MapEntryUtils.IsEmpty(props)) {
 			return defaultValue;
 		}
@@ -359,13 +375,13 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		string joinedValue = GenericUtils.Join<string>(valsList, ',');
 		if (HOST_NAME_CONFIG_PROP.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) == 1, "Multiple target hosts N/A: %s", joinedValue);
-			SetHostName(joinedValue);
+			HostName = joinedValue;
 		}
 		else if (PORT_CONFIG_PROP.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) == 1, "Multiple target ports N/A: %s", joinedValue);
 			int newValue = Integer.ParseInt(joinedValue);
 			ValidateUtils.CheckTrue(newValue > 0, "Bad new port value: %d", newValue);
-			SetPort(newValue);
+			Port = newValue;
 		}
 		else if (USER_CONFIG_PROP.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) == 1, "Multiple target users N/A: %s", joinedValue);
@@ -378,10 +394,10 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 			}
 		}
 		else if (EXCLUSIVE_IDENTITIES_CONFIG_PROP.EqualsIgnoreCase(key)) {
-			SetIdentitiesOnly(ConfigFileReaderSupport.ParseBooleanValue(ValidateUtils.CheckNotNullAndNotEmpty(joinedValue, "No identities option value")));
+			IsIdentitiesOnly = ConfigFileReaderSupport.ParseBooleanValue(ValidateUtils.CheckNotNullAndNotEmpty(joinedValue, "No identities option value"));
 		}
 		else if (PROXY_JUMP_CONFIG_PROP.EqualsIgnoreCase(key)) {
-			SetProxyJump(joinedValue);
+			ProxyJump = joinedValue;
 		}
 		else if (CERTIFICATE_FILE_CONFIG_PROP.EqualsIgnoreCase(key)) {
 			AppendPropertyValue(key, joinedValue);
@@ -433,7 +449,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	 */
 	public virtual string RemoveProperty(string name) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
-		Map<string, string> props = GetProperties();
+		Map<string, string> props = Properties;
 		if (MapEntryUtils.IsEmpty(props)) {
 			return null;
 		}
@@ -442,32 +458,21 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 	}
 
-	/*
-	 * @param properties The properties to set - if {@code null} then an empty map is effectively set. <B>Note:</B> it
-	 *                   is highly recommended to use a <U>case insensitive</U> key mapper.
-	 */
-	public virtual void SetProperties(Map<string, string> properties) {
-		this.properties.Clear();
-		if (properties != null) {
-			this.properties.PutAll(properties);
-		}
-	}
-
 	public virtual A Append<A>(A sb) where A : Appendable {
-		sb.Append(Strings.Chars(HOST_CONFIG_PROP)).Append(' ').Append(Strings.Chars(ValidateUtils.CheckNotNullAndNotEmpty(GetHost(), "No host pattern"))).Append(Strings.Chars(IoUtils.EOL));
-		AppendNonEmptyProperty<A>(sb, HOST_NAME_CONFIG_PROP, GetHostName());
-		AppendNonEmptyPort<A>(sb, PORT_CONFIG_PROP, GetPort());
-		AppendNonEmptyProperty<A>(sb, USER_CONFIG_PROP, GetUsername());
-		AppendNonEmptyValues(sb, IDENTITY_FILE_CONFIG_PROP, GetIdentities());
+		sb.Append(Strings.Chars(HOST_CONFIG_PROP)).Append(' ').Append(Strings.Chars(ValidateUtils.CheckNotNullAndNotEmpty(Host, "No host pattern"))).Append(Strings.Chars(IoUtils.EOL));
+		AppendNonEmptyProperty<A>(sb, HOST_NAME_CONFIG_PROP, HostName);
+		AppendNonEmptyPort<A>(sb, PORT_CONFIG_PROP, Port);
+		AppendNonEmptyProperty<A>(sb, USER_CONFIG_PROP, Username);
+		AppendNonEmptyValues(sb, IDENTITY_FILE_CONFIG_PROP, Identities);
 		if (exclusiveIdentites != null) {
 			AppendNonEmptyProperty<A>(sb, EXCLUSIVE_IDENTITIES_CONFIG_PROP, ConfigFileReaderSupport.YesNoValueOf(exclusiveIdentites.Value));
 		}
-		AppendNonEmptyProperties<A>(sb, GetProperties());
+		AppendNonEmptyProperties<A>(sb, Properties);
 		return sb;
 	}
 
 	public override string ToString() {
-		return GetHost() + ": " + GetUsername() + "@" + GetHostName() + ":" + GetPort();
+		return Host + ": " + Username + "@" + HostName + ":" + Port;
 	}
 
 	/*
@@ -627,28 +632,28 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 					entry.Collate(m);
 				}
 				// Apply standard defaults.
-				string temp = entry.GetHostName();
+				string temp = entry.HostName;
 				// Remember that this was null above.
 				if (temp == null || temp.IsEmpty()) {
-					entry.SetHostName(host);
+					entry.HostName = host;
 				}
 				else {
-					entry.SetHostName(SubstituteHostName(temp, host));
+					entry.HostName = SubstituteHostName(temp, host);
 				}
-				temp = entry.GetUsername();
+				temp = entry.Username;
 				if (temp == null || temp.IsEmpty()) {
 					entry.SetUsername(OsUtils.GetCurrentUser());
 				}
-				if (entry.GetPort() < 1) {
-					entry.SetPort(SshConstants.DEFAULT_PORT);
+				if (entry.Port < 1) {
+					entry.Port = SshConstants.DEFAULT_PORT;
 				}
 				// Resolve file names
-				Collection<string> identities = entry.GetIdentities();
+				Collection<string> identities = entry.Identities;
 				if (!GenericUtils.IsEmpty(identities)) {
 					identities = new ArrayList<string>(identities);
-					entry.SetIdentities(Collections.EmptyList<string>());
+					entry.Identities = Collections.EmptyList<string>();
 					foreach (string id in identities) {
-						entry.AddIdentity(ResolveIdentityFilePath(id, entry.GetHostName(), entry.GetPort(), entry.GetUsername()));
+						entry.AddIdentity(ResolveIdentityFilePath(id, entry.HostName, entry.Port, entry.Username));
 					}
 				}
 				// Same for CertificateFile
@@ -658,7 +663,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 					string[] split = certificateFiles.SplitRegex(",");
 					List<string> resolved = new ArrayList<string>(split.Length);
 					foreach (string raw in split) {
-						resolved.Add(ResolveIdentityFilePath(raw, entry.GetHostName(), entry.GetPort(), entry.GetUsername()));
+						resolved.Add(ResolveIdentityFilePath(raw, entry.HostName, entry.Port, entry.Username));
 					}
 					entry.ProcessProperty(CERTIFICATE_FILE_CONFIG_PROP, resolved);
 				}

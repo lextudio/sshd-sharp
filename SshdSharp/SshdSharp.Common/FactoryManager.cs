@@ -19,16 +19,11 @@
 namespace SshdSharp.Common;
 
 using Sharpen;
-using AgentForwardingFilter = SshdSharp.Server.Forward.AgentForwardingFilter;
 using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using ChannelListenerManager = SshdSharp.Common.Channel.ChannelListenerManager;
 using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
 using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using FileSystemFactory = SshdSharp.Common.File.FileSystemFactory;
-using ForwarderFactory = SshdSharp.Common.Forward.ForwarderFactory;
-using ForwardingFilter = SshdSharp.Server.Forward.ForwardingFilter;
 using IoServiceEventListenerManager = SshdSharp.Common.Io.IoServiceEventListenerManager;
-using IoServiceFactory = SshdSharp.Common.Io.IoServiceFactory;
 using KexFactoryManager = SshdSharp.Common.Kex.KexFactoryManager;
 using PortForwardingEventListenerManager = SshdSharp.Common.Forward.PortForwardingEventListenerManager;
 using ReservedSessionMessagesManager = SshdSharp.Common.Session.ReservedSessionMessagesManager;
@@ -36,9 +31,7 @@ using SessionDisconnectHandlerManager = SshdSharp.Common.Session.SessionDisconne
 using SessionHeartbeatController = SshdSharp.Common.Session.SessionHeartbeatController;
 using SessionListenerManager = SshdSharp.Common.Session.SessionListenerManager;
 using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
-using TcpForwardingFilter = SshdSharp.Server.Forward.TcpForwardingFilter;
 using UnknownChannelReferenceHandlerManager = SshdSharp.Common.Session.UnknownChannelReferenceHandlerManager;
-using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 
 /*
  * This interface allows retrieving all the <code>NamedFactory</code> used in the SSH protocol.
@@ -58,37 +51,37 @@ public interface FactoryManager : KexFactoryManager, SessionListenerManager, Res
 	 *
 	 * @return the version of the software
 	 */
-	string GetVersion();
+	string Version { get; }
 
-	IoServiceFactory GetIoServiceFactory();
+	global::SshdSharp.Common.Io.IoServiceFactory IoServiceFactory { get; }
 
 	/*
 	 * Retrieve the <code>Random</code> factory to be used.
 	 *
 	 * @return The <code>Random</code> factory, never {@code null}
 	 */
-	Factory<global::SshdSharp.Common.Random.Random> GetRandomFactory();
+	Factory<global::SshdSharp.Common.Random.Random> RandomFactory { get; }
 
 	/*
 	 * Retrieve the list of named factories for <code>Channel</code> objects.
 	 *
 	 * @return A list of {@link ChannelFactory}-ies, never {@code null}
 	 */
-	List<ChannelFactory> GetChannelFactories();
+	List<ChannelFactory> ChannelFactories { get; }
 
 	/*
 	 * Retrieve the agent factory for creating <code>SshAgent</code> objects.
 	 *
 	 * @return The {@link SshAgentFactory}
 	 */
-	SshAgentFactory GetAgentFactory();
+	SshAgentFactory AgentFactory { get; }
 
 	/*
 	 * Retrieve the <code>ScheduledExecutorService</code> to be used.
 	 *
 	 * @return The {@link ScheduledExecutorService}, never {@code null}
 	 */
-	ScheduledExecutorService GetScheduledExecutorService();
+	global::Sharpen.ScheduledExecutorService ScheduledExecutorService { get; }
 
 	/*
 	 * Retrieve the <code>ForwardingFilter</code> to be used by the SSH server. If no filter has been configured (i.e.
@@ -96,26 +89,20 @@ public interface FactoryManager : KexFactoryManager, SessionListenerManager, Res
 	 *
 	 * @return The {@link ForwardingFilter} or {@code null}
 	 */
-	ForwardingFilter GetForwardingFilter();
+	global::SshdSharp.Server.Forward.ForwardingFilter ForwardingFilter { get; }
 
-	TcpForwardingFilter GetTcpForwardingFilter() {
-		return GetForwardingFilter();
-	}
+	global::SshdSharp.Server.Forward.TcpForwardingFilter TcpForwardingFilter => ForwardingFilter;
 
-	AgentForwardingFilter GetAgentForwardingFilter() {
-		return GetForwardingFilter();
-	}
+	global::SshdSharp.Server.Forward.AgentForwardingFilter AgentForwardingFilter => ForwardingFilter;
 
-	X11ForwardingFilter GetX11ForwardingFilter() {
-		return GetForwardingFilter();
-	}
+	global::SshdSharp.Server.Forward.X11ForwardingFilter X11ForwardingFilter => ForwardingFilter;
 
 	/*
 	 * Retrieve the forwarder factory used to support forwarding.
 	 *
 	 * @return The {@link ForwarderFactory}
 	 */
-	ForwarderFactory GetForwarderFactory();
+	global::SshdSharp.Common.Forward.ForwarderFactory ForwarderFactory { get; }
 
 	/*
 	 * Retrieve the <code>FileSystemFactory</code> to be used to traverse the file system.
@@ -123,21 +110,21 @@ public interface FactoryManager : KexFactoryManager, SessionListenerManager, Res
 	 * @return a valid {@link FileSystemFactory} instance or {@code null} if file based interactions are not supported
 	 *         on this server
 	 */
-	FileSystemFactory GetFileSystemFactory();
+	global::SshdSharp.Common.File.FileSystemFactory FileSystemFactory { get; }
 
 	/*
 	 * Retrieve the list of SSH <code>Service</code> factories.
 	 *
 	 * @return a list of named <code>Service</code> factories, never {@code null}
 	 */
-	List<ServiceFactory> GetServiceFactories();
+	List<ServiceFactory> ServiceFactories { get; }
 
 	/*
 	 * Retrieve the list of global request handlers.
 	 *
 	 * @return a list of named <code>GlobalRequestHandler</code>
 	 */
-	List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> GetGlobalRequestHandlers();
+	List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> GlobalRequestHandlers { get; }
 
 	T ResolveAttribute<T>(AttributeRepository.AttributeKey<T> key) {
 		return FactoryManager.ResolveAttribute<T>(this, key);

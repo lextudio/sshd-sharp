@@ -50,18 +50,19 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 	/*
 	 * @return The root location where users home is to be created - never {@code null}/empty.
 	 */
-	public virtual string GetUsersHomeDir() {
-		return usersHomeDir;
-	}
-
-	/*
-	 * Set the root location where users home is to be created
-	 *
-	 * @param usersHomeDir The root location where users home is to be created - never {@code null}/empty.
-	 * @see                #isCreateHome()
-	 */
-	public virtual void SetUsersHomeDir(string usersHomeDir) {
-		this.usersHomeDir = ValidateUtils.HasContent(usersHomeDir, "No users home dir");
+	public virtual string UsersHomeDir {
+		get {
+			return usersHomeDir;
+		}
+		/*
+		 * Set the root location where users home is to be created
+		 *
+		 * @param usersHomeDir The root location where users home is to be created - never {@code null}/empty.
+		 * @see                #isCreateHome()
+		 */
+		set {
+			this.usersHomeDir = ValidateUtils.HasContent(value, "No users home dir");
+		}
 	}
 
 	/*
@@ -69,26 +70,27 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 	 *
 	 * @return {@code true} if the file system will create the home directory if not available
 	 */
-	public virtual bool IsCreateHome() {
-		return createHome;
-	}
-
-	/*
-	 * Set if the home directories be created automatically
-	 *
-	 * @param createHome {@code true} if the file system should create the home directory automatically if not available
-	 * @see              #getUsersHomeDir()
-	 */
-	public virtual void SetCreateHome(bool createHome) {
-		this.createHome = createHome;
+	public virtual bool IsCreateHome {
+		get {
+			return createHome;
+		}
+		/*
+		 * Set if the home directories be created automatically
+		 *
+		 * @param createHome {@code true} if the file system should create the home directory automatically if not available
+		 * @see              #getUsersHomeDir()
+		 */
+		set {
+			this.createHome = value;
+		}
 	}
 
 	public virtual Path GetUserHomeDir(SessionContext session) {
-		string userName = session.GetUsername();
+		string userName = session.Username;
 		if (GenericUtils.IsEmpty(Strings.Chars(userName))) {
 			return null;
 		}
-		string homeRoot = GetUsersHomeDir();
+		string homeRoot = UsersHomeDir;
 		if (GenericUtils.IsEmpty(Strings.Chars(homeRoot))) {
 			return null;
 		}
@@ -97,10 +99,10 @@ public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
 
 	public virtual FileSystem CreateFileSystem(SessionContext session) {
 		// create home if does not exist
-		if (IsCreateHome()) {
+		if (IsCreateHome) {
 			Path homeDir = GetUserHomeDir(session);
 			if (homeDir == null) {
-				throw new InvalidPathException(session.GetUsername(), "Cannot resolve home directory");
+				throw new InvalidPathException(session.Username, "Cannot resolve home directory");
 			}
 			if (Files.Exists(homeDir)) {
 				if (!Files.IsDirectory(homeDir)) {

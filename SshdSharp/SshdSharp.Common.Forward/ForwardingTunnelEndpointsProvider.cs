@@ -25,7 +25,7 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ForwardingTunnelEndpointsProvider {
-	SshdSocketAddress GetTunnelEntrance();
+	SshdSocketAddress TunnelEntrance { get; }
 
-	SshdSocketAddress GetTunnelExit();
+	SshdSocketAddress TunnelExit { get; }
 }

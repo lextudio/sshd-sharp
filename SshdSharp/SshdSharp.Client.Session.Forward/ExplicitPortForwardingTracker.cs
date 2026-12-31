@@ -19,7 +19,6 @@
 namespace SshdSharp.Client.Session.Forward;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
 using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
@@ -32,40 +31,32 @@ public class ExplicitPortForwardingTracker : PortForwardingTracker, ConnectionEn
 
 	private readonly SshdSocketAddress remoteAddress;
 
-	public ExplicitPortForwardingTracker(ClientSession session, bool localForwarding, SshdSocketAddress localAddress, SshdSocketAddress remoteAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
+	public ExplicitPortForwardingTracker(global::SshdSharp.Client.Session.ClientSession session, bool localForwarding, SshdSocketAddress localAddress, SshdSocketAddress remoteAddress, SshdSocketAddress boundAddress) : base(session, localAddress, boundAddress) {
 		this.localForwarding = localForwarding;
 		this.remoteAddress = Objects.RequireNonNull<SshdSocketAddress>(remoteAddress, "No remote address specified");
 	}
 
-	public virtual bool IsLocalForwarding() {
-		return localForwarding;
-	}
+	public virtual bool IsLocalForwarding => localForwarding;
 
-	public virtual SshdSocketAddress GetRemoteAddress() {
-		return remoteAddress;
-	}
+	public virtual SshdSocketAddress RemoteAddress => remoteAddress;
 
 	public override void Close() {
 		if (open.GetAndSet(false)) {
-			PortForwardingManager manager = GetClientSession();
-			if (IsLocalForwarding()) {
-				manager.StopLocalPortForwarding(GetBoundAddress());
+			PortForwardingManager manager = ClientSession;
+			if (IsLocalForwarding) {
+				manager.StopLocalPortForwarding(BoundAddress);
 			}
 			else {
-				manager.StopRemotePortForwarding(GetRemoteAddress());
+				manager.StopRemotePortForwarding(RemoteAddress);
 			}
 		}
 	}
 
 	public override string ToString() {
-		return base.ToString() + "[localForwarding=" + Strings.Of(IsLocalForwarding()) + ", remote=" + GetRemoteAddress() + "]";
+		return base.ToString() + "[localForwarding=" + Strings.Of(IsLocalForwarding) + ", remote=" + RemoteAddress + "]";
 	}
 
-	SocketAddress ConnectionEndpointsIndicator.GetLocalAddress() {
-		return GetLocalAddress();
-	}
+	SocketAddress ConnectionEndpointsIndicator.LocalAddress => LocalAddress;
 
-	SocketAddress ConnectionEndpointsIndicator.GetRemoteAddress() {
-		return GetRemoteAddress();
-	}
+	SocketAddress ConnectionEndpointsIndicator.RemoteAddress => RemoteAddress;
 }

@@ -19,7 +19,6 @@
 namespace SshdSharp.Client.Config.Keys;
 
 using Sharpen;
-using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
 using FilePasswordProviderHolder = SshdSharp.Common.Config.Keys.FilePasswordProviderHolder;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
@@ -32,36 +31,28 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public class LazyClientKeyIdentityProvider : KeyIdentityProvider, ClientIdentityLoaderHolder, FilePasswordProviderHolder {
-	private readonly ClientIdentityLoader clientIdentityLoader;
+	private readonly global::SshdSharp.Client.Config.Keys.ClientIdentityLoader clientIdentityLoader;
 
 	private readonly Collection<NamedResource> locations;
 
-	private readonly FilePasswordProvider passwordProvider;
+	private readonly global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordProvider;
 
 	private readonly bool ignoreNonExisting;
 
-	public LazyClientKeyIdentityProvider(ClientIdentityLoader loader, Collection<NamedResource> locations, FilePasswordProvider passwordProvider, bool ignoreNonExisting) {
-		this.clientIdentityLoader = Objects.RequireNonNull<ClientIdentityLoader>(loader, "No client identity loader provided");
+	public LazyClientKeyIdentityProvider(global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader, Collection<NamedResource> locations, global::SshdSharp.Common.Config.Keys.FilePasswordProvider passwordProvider, bool ignoreNonExisting) {
+		this.clientIdentityLoader = Objects.RequireNonNull<global::SshdSharp.Client.Config.Keys.ClientIdentityLoader>(loader, "No client identity loader provided");
 		this.locations = locations;
 		this.passwordProvider = passwordProvider;
 		this.ignoreNonExisting = ignoreNonExisting;
 	}
 
-	public virtual ClientIdentityLoader GetClientIdentityLoader() {
-		return clientIdentityLoader;
-	}
+	public virtual global::SshdSharp.Client.Config.Keys.ClientIdentityLoader ClientIdentityLoader => clientIdentityLoader;
 
-	public virtual Collection<NamedResource> GetLocations() {
-		return locations;
-	}
+	public virtual Collection<NamedResource> Locations => locations;
 
-	public virtual FilePasswordProvider GetFilePasswordProvider() {
-		return passwordProvider;
-	}
+	public virtual global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider => passwordProvider;
 
-	public virtual bool IsIgnoreNonExisting() {
-		return ignoreNonExisting;
-	}
+	public virtual bool IsIgnoreNonExisting => ignoreNonExisting;
 
 	internal sealed class Iterator_1 : Iterator<KeyPair> {
 		internal Iterator_1(LazyClientKeyIdentityProvider outer_, Collection<NamedResource> val_locs, SessionContext val_session) {
@@ -94,10 +85,10 @@ public class LazyClientKeyIdentityProvider : KeyIdentityProvider, ClientIdentity
 					ids = outer_.LoadClientIdentities(val_session, l);
 				}
 				catch (System.IO.IOException e) {
-					throw new System.InvalidOperationException("Failed (" + e.GetType().GetSimpleName() + ")" + " to load key from " + l.GetName() + ": " + e.Message, e);
+					throw new System.InvalidOperationException("Failed (" + e.GetType().GetSimpleName() + ")" + " to load key from " + l.Name + ": " + e.Message, e);
 				}
 				catch (GeneralSecurityException e) {
-					throw new System.InvalidOperationException("Failed (" + e.GetType().GetSimpleName() + ")" + " to load key from " + l.GetName() + ": " + e.Message, e);
+					throw new System.InvalidOperationException("Failed (" + e.GetType().GetSimpleName() + ")" + " to load key from " + l.Name + ": " + e.Message, e);
 				}
 				currentIdentities = (ids == null) ? null : ids.Iterator();
 				currentPair = KeyIdentityProvider.ExhaustCurrentIdentities(currentIdentities);
@@ -137,7 +128,7 @@ public class LazyClientKeyIdentityProvider : KeyIdentityProvider, ClientIdentity
 	}
 
 	public virtual Iterable<KeyPair> LoadKeys(SessionContext session) {
-		Collection<NamedResource> locs = GetLocations();
+		Collection<NamedResource> locs = Locations;
 		if (GenericUtils.IsEmpty(locs)) {
 			return Collections.EmptyList<KeyPair>();
 		}
@@ -145,14 +136,14 @@ public class LazyClientKeyIdentityProvider : KeyIdentityProvider, ClientIdentity
 	}
 
 	protected internal virtual Iterable<KeyPair> LoadClientIdentities(SessionContext session, NamedResource location) {
-		ClientIdentityLoader loader = GetClientIdentityLoader();
-		bool ignoreInvalid = IsIgnoreNonExisting();
+		global::SshdSharp.Client.Config.Keys.ClientIdentityLoader loader = ClientIdentityLoader;
+		bool ignoreInvalid = IsIgnoreNonExisting;
 		try {
 			if (!loader.IsValidLocation(location)) {
 				if (ignoreInvalid) {
 					return null;
 				}
-				throw new System.IO.FileNotFoundException("Invalid identity location: " + location.GetName());
+				throw new System.IO.FileNotFoundException("Invalid identity location: " + location.Name);
 			}
 		}
 		catch (System.IO.IOException e) {
@@ -161,6 +152,6 @@ public class LazyClientKeyIdentityProvider : KeyIdentityProvider, ClientIdentity
 			}
 			throw e;
 		}
-		return loader.LoadClientIdentities(session, location, GetFilePasswordProvider());
+		return loader.LoadClientIdentities(session, location, FilePasswordProvider);
 	}
 }

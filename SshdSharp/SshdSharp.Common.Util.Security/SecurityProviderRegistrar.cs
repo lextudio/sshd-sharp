@@ -60,12 +60,10 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	 */
 	public static readonly List<System.Type> SECURITY_ENTITIES = Collections.UnmodifiableList<System.Type>(Arrays.AsList<System.Type>(typeof(Cipher), typeof(KeyFactory), typeof(MessageDigest), typeof(KeyPairGenerator), typeof(KeyAgreement), typeof(Mac), typeof(Signature), typeof(CertificateFactory)));
 
-	string GetBasePropertyName() {
-		return SecurityProviderRegistrar.CONFIG_PROP_BASE + "." + GetName();
-	}
+	string BasePropertyName => SecurityProviderRegistrar.CONFIG_PROP_BASE + "." + Name;
 
 	string GetConfigurationPropertyName(string name) {
-		return GetBasePropertyName() + "." + name;
+		return BasePropertyName + "." + name;
 	}
 
 	/*
@@ -74,21 +72,19 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	 *         {@link SecurityUtils#setAPrioriDisabledProvider(String, boolean)}
 	 * @see    #ENABLED_PROPERTY
 	 */
-	bool IsEnabled() {
-		if (SecurityUtils.IsAPrioriDisabledProvider(GetName())) {
-			return false;
+	bool IsEnabled {
+		get {
+			if (SecurityUtils.IsAPrioriDisabledProvider(Name)) {
+				return false;
+			}
+			string configPropName = GetConfigurationPropertyName(SecurityProviderRegistrar.ENABLED_PROPERTY);
+			return this.GetBooleanProperty(configPropName, true);
 		}
-		string configPropName = GetConfigurationPropertyName(SecurityProviderRegistrar.ENABLED_PROPERTY);
-		return this.GetBooleanProperty(configPropName, true);
 	}
 
-	PropertyResolver GetParentPropertyResolver() {
-		return SyspropsMapWrapper.RAW_PROPS_RESOLVER;
-	}
+	PropertyResolver ParentPropertyResolver => SyspropsMapWrapper.RAW_PROPS_RESOLVER;
 
-	Map<string, object> GetProperties() {
-		return global::SshdSharp.Common.Util.IgnoringEmptyMap.GetInstance<string, object>();
-	}
+	Map<string, object> Properties => global::SshdSharp.Common.Util.IgnoringEmptyMap.GetInstance<string, object>();
 
 	/*
 	 * @param  transformation The requested {@link Cipher} transformation
@@ -165,9 +161,7 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	/*
 	 * @return the EdDSA support implementation associated with the security provider (if applicable)
 	 */
-	Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> GetEdDSASupport() {
-		return Optional.Empty<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>>();
-	}
+	Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> EdDSASupport => Optional.Empty<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>>();
 
 	/*
 	 * @param  entityType The requested entity type - its simple name serves to build the configuration property name.
@@ -190,9 +184,7 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	 * @see    #getSecurityProvider()
 	 * @see    #registerSecurityProvider(SecurityProviderRegistrar)
 	 */
-	bool IsNamedProviderUsed() {
-		return PropertyResolverUtils.GetBooleanProperty(this, GetConfigurationPropertyName(SecurityProviderRegistrar.NAMED_PROVIDER_PROPERTY), true);
-	}
+	bool IsNamedProviderUsed => PropertyResolverUtils.GetBooleanProperty(this, GetConfigurationPropertyName(SecurityProviderRegistrar.NAMED_PROVIDER_PROPERTY), true);
 
 	/*
 	 * @param  v Value to be examined
@@ -218,7 +210,7 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	 * @see                 #isAllOptionsValue(String)
 	 */
 	public static bool IsSecurityEntitySupported(SecurityProviderRegistrar registrar, System.Type entityType, string name, string defaultValue) {
-		return Objects.RequireNonNull<SecurityProviderRegistrar>(registrar, "No registrar instance").IsSupported() && SecurityProviderRegistrar.IsSecurityEntitySupported(registrar, registrar.GetConfigurationPropertyName(entityType.GetSimpleName()), entityType, name, defaultValue);
+		return Objects.RequireNonNull<SecurityProviderRegistrar>(registrar, "No registrar instance").IsSupported && SecurityProviderRegistrar.IsSecurityEntitySupported(registrar, registrar.GetConfigurationPropertyName(entityType.GetSimpleName()), entityType, name, defaultValue);
 	}
 
 	public static bool IsSecurityEntitySupported(PropertyResolver resolver, string propName, System.Type entityType, string name, string defaultValue) {
@@ -273,31 +265,25 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	 * @see              Security#addProvider(Provider)
 	 */
 	public static bool RegisterSecurityProvider(SecurityProviderRegistrar registrar) {
-		string name = ValidateUtils.CheckNotNullAndNotEmpty((registrar == null) ? null : registrar.GetProviderName(), "No name for registrar=%s", registrar);
+		string name = ValidateUtils.CheckNotNullAndNotEmpty((registrar == null) ? null : registrar.ProviderName, "No name for registrar=%s", registrar);
 		Provider p = Security.GetProvider(name);
 		if (p != null) {
 			return false;
 		}
-		p = ValidateUtils.CheckNotNull<Provider>(registrar.GetSecurityProvider(), "No provider created for registrar %s of %s", registrar.GetName(), name);
-		if (registrar.IsNamedProviderUsed()) {
+		p = ValidateUtils.CheckNotNull<Provider>(registrar.SecurityProvider, "No provider created for registrar %s of %s", registrar.Name, name);
+		if (registrar.IsNamedProviderUsed) {
 			Security.AddProvider(p);
 		}
 		return true;
 	}
 
 	public static SecurityProviderRegistrar FindSecurityProviderRegistrarBySecurityEntity<T0_>(Predicate<SecurityProviderRegistrar> entitySelector, Collection<T0_> registrars) where T0_ : class, SecurityProviderRegistrar {
-		return GenericUtils.FindFirstMatchingMember<SecurityProviderRegistrar>(new PredicateLambda<SecurityProviderRegistrar>((r) => ((SecurityProviderRegistrar)r).IsEnabled() && r.IsSupported() && entitySelector.Test(r)), Collections.ListOf<SecurityProviderRegistrar>(registrars));
+		return GenericUtils.FindFirstMatchingMember<SecurityProviderRegistrar>(new PredicateLambda<SecurityProviderRegistrar>((r) => ((SecurityProviderRegistrar)r).IsEnabled && r.IsSupported && entitySelector.Test(r)), Collections.ListOf<SecurityProviderRegistrar>(registrars));
 	}
 
-	PropertyResolver PropertyResolver.GetParentPropertyResolver() {
-		return GetParentPropertyResolver();
-	}
+	PropertyResolver PropertyResolver.ParentPropertyResolver => ParentPropertyResolver;
 
-	Map<string, object> PropertyResolver.GetProperties() {
-		return GetProperties();
-	}
+	Map<string, object> PropertyResolver.Properties => Properties;
 
-	bool SecurityProviderChoice.IsNamedProviderUsed() {
-		return IsNamedProviderUsed();
-	}
+	bool SecurityProviderChoice.IsNamedProviderUsed => IsNamedProviderUsed;
 }

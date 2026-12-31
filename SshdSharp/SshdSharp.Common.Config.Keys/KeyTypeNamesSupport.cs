@@ -32,7 +32,7 @@ public interface KeyTypeNamesSupport {
 	 *         decoder - e.g., {@code ssh-rsa, ssh-dss, ecdsa-sha2-nistp384}. This is not a single name - e.g., ECDSA
 	 *         keys have several curve names. <B>Caveat:</B> this collection may be un-modifiable...
 	 */
-	NavigableSet<string> GetSupportedKeyTypes();
+	NavigableSet<string> SupportedKeyTypes { get; }
 
 	/*
 	 * @param  <S>        Generic supporter type
@@ -43,14 +43,12 @@ public interface KeyTypeNamesSupport {
 	 */
 	public static S FindSupporterByKeyTypeName<S>(string typeName, Collection<S> supporters) where S : KeyTypeNamesSupport {
 		return (GenericUtils.IsEmpty(Strings.Chars(typeName)) || GenericUtils.IsEmpty(supporters)) ? default : supporters.Stream().Filter(new PredicateLambda<S>((s) => {
-			Collection<string> names = (s == null) ? Collections.EmptyNavigableSet<string>() : s.GetSupportedKeyTypes();
+			Collection<string> names = (s == null) ? Collections.EmptyNavigableSet<string>() : s.SupportedKeyTypes;
 			return GenericUtils.IsNotEmpty(names) && names.Contains(typeName);
 		})).FindFirst().OrElse(default);
 	}
 }
 
 public sealed class KeyTypeNamesSupportLambda(System.Func<NavigableSet<string>> body) : KeyTypeNamesSupport {
-	public NavigableSet<string> GetSupportedKeyTypes() {
-		return body();
-	}
+	public NavigableSet<string> SupportedKeyTypes => body();
 }

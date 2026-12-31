@@ -61,24 +61,18 @@ public class TimeValueConfig : Sharpen.Enum {
 		this.interval = interval;
 	}
 
-	public char GetLowerCaseValue() {
-		return loChar;
-	}
+	public char LowerCaseValue => loChar;
 
-	public char GetUpperCaseValue() {
-		return hiChar;
-	}
+	public char UpperCaseValue => hiChar;
 
-	public long GetInterval() {
-		return interval;
-	}
+	public long Interval => interval;
 
 	public static TimeValueConfig FromValueChar(char ch) {
 		if ((ch <= ' ') || (ch >= 0x7F)) {
 			return null;
 		}
 		foreach (TimeValueConfig v in VALUES) {
-			if ((v.GetLowerCaseValue() == ch) || (v.GetUpperCaseValue() == ch)) {
+			if ((v.LowerCaseValue == ch) || (v.UpperCaseValue == ch)) {
 				return v;
 			}
 		}
@@ -167,7 +161,7 @@ public class TimeValueConfig : Sharpen.Enum {
 			if (factor < 0L) {
 				throw new System.ArgumentException("valueOf(" + spec + ") bad factor (" + c + ") for " + v.Name());
 			}
-			long added = v.GetInterval() * factor;
+			long added = v.Interval * factor;
 			total += added;
 		}
 		return total;

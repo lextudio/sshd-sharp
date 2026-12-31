@@ -24,8 +24,6 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
 using CurrentService = SshdSharp.Common.Session.Helpers.CurrentService;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
-using IoSession = SshdSharp.Common.Io.IoSession;
-using KexState = SshdSharp.Common.Kex.KexState;
 using Service = SshdSharp.Common.Service;
 using ServiceFactory = SshdSharp.Common.ServiceFactory;
 using SessionListener = SshdSharp.Common.Session.SessionListener;
@@ -59,14 +57,14 @@ public class ClientSessionImpl : AbstractClientSession {
 	 */
 	private Map<object, object> metadataMap = new HashMap<object, object>();
 
-	public ClientSessionImpl(ClientFactoryManager client, IoSession ioSession) : base(client, ioSession) {
+	public ClientSessionImpl(ClientFactoryManager client, global::SshdSharp.Common.Io.IoSession ioSession) : base(client, ioSession) {
 		if (log.IsDebugEnabled()) {
 			log.Debug("Client session created: {}", ioSession);
 		}
 		// Need to set the initial service early as calling code likes to start trying to
 		// manipulate it before the connection has even been established. For instance, to
 		// set the authPassword.
-		GetCurrentServices().Initialize(client.GetServiceFactories());
+		CurrentServices.Initialize(client.ServiceFactories);
 	}
 
 	public override void Start() {
@@ -88,15 +86,13 @@ public class ClientSessionImpl : AbstractClientSession {
 		return new ClientSessionImpl.Services(this);
 	}
 
-	private ClientSessionImpl.Services GetCurrentServices() {
-		return (ClientSessionImpl.Services)currentService;
-	}
+	private ClientSessionImpl.Services CurrentServices => (ClientSessionImpl.Services)currentService;
 
 	protected internal override List<Service> GetServices() {
-		ClientSessionImpl.Services services = GetCurrentServices();
+		ClientSessionImpl.Services services = CurrentServices;
 		Service nextService = services.GetNext();
 		if (nextService != null) {
-			return Arrays.AsList<Service>(services.GetService(), nextService);
+			return Arrays.AsList<Service>(services.Service, nextService);
 		}
 		else {
 			return base.GetServices();
@@ -104,10 +100,10 @@ public class ClientSessionImpl : AbstractClientSession {
 	}
 
 	public override AuthFuture Auth() {
-		if (GetUsername() == null) {
+		if (Username == null) {
 			throw new System.InvalidOperationException("No username specified when the session was created");
 		}
-		ClientUserAuthService authService = GetUserAuthService();
+		ClientUserAuthService authService = UserAuthService;
 		string serviceName = NextServiceName();
 		System.Exception earlyError;
 		AuthFuture future;
@@ -168,17 +164,17 @@ public class ClientSessionImpl : AbstractClientSession {
 			future.SetException(t);
 		}
 		if (log.IsDebugEnabled()) {
-			bool signalled = (future != null) && (t == future.GetException());
+			bool signalled = (future != null) && (t == future.Exception);
 			log.Debug("signalAuthFailure({}) type={}, signalled={}, first={}: {}", this, t.GetType().GetSimpleName(), signalled, firstError, t.Message);
 		}
 	}
 
 	protected internal virtual string NextServiceName() {
-		return GetCurrentServices().GetNextName();
+		return CurrentServices.GetNextName();
 	}
 
 	public virtual void SwitchToNextService() {
-		GetCurrentServices().SwitchServices();
+		CurrentServices.SwitchServices();
 	}
 
 	protected internal override void SignalSessionEvent(SessionListener.Event @event) {
@@ -195,8 +191,8 @@ public class ClientSessionImpl : AbstractClientSession {
 		if (initialServiceRequestSent.GetAndSet(true)) {
 			return;
 		}
-		ClientSessionImpl.Services services = GetCurrentServices();
-		string serviceName = services.GetName();
+		ClientSessionImpl.Services services = CurrentServices;
+		string serviceName = services.Name;
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendInitialServiceRequest({}) Send SSH_MSG_SERVICE_REQUEST for {}", this, serviceName);
 		}
@@ -268,40 +264,40 @@ public class ClientSessionImpl : AbstractClientSession {
 		}
 	}
 
-	public override Set<ClientSession.ClientSessionEvent> GetSessionState() {
-		Set<ClientSession.ClientSessionEvent> state = EnumSet.NoneOf<ClientSession.ClientSessionEvent>(typeof(ClientSession.ClientSessionEvent));
-		lock (futureLock) {
-			return UpdateCurrentSessionState<Set<ClientSession.ClientSessionEvent>>(state);
+	public override Set<ClientSession.ClientSessionEvent> SessionState {
+		get {
+			Set<ClientSession.ClientSessionEvent> state = EnumSet.NoneOf<ClientSession.ClientSessionEvent>(typeof(ClientSession.ClientSessionEvent));
+			lock (futureLock) {
+				return UpdateCurrentSessionState<Set<ClientSession.ClientSessionEvent>>(state);
+			}
 		}
 	}
 
 	// NOTE: assumed to be called under lock
 	protected internal virtual C UpdateCurrentSessionState<C>(C state) where C : Collection<ClientSession.ClientSessionEvent> {
-		if (IsClosed()) {
+		if (IsClosed) {
 			state.Add(ClientSession.ClientSessionEvent.CLOSED);
 		}
-		if (IsAuthenticated()) {
+		if (IsAuthenticated) {
 			// authFuture.isSuccess()
 			state.Add(ClientSession.ClientSessionEvent.AUTHED);
 		}
-		if (KexState.DONE.Equals(kexState.Get())) {
+		if (global::SshdSharp.Common.Kex.KexState.DONE.Equals(kexState.Get())) {
 			AuthFuture future = authFuture;
-			if (future == null || future.IsFailure()) {
+			if (future == null || future.IsFailure) {
 				state.Add(ClientSession.ClientSessionEvent.WAIT_AUTH);
 			}
 		}
 		return state;
 	}
 
-	public override Map<object, object> GetMetadataMap() {
-		return metadataMap;
-	}
+	public override Map<object, object> MetadataMap => metadataMap;
 
 	public override string ToString() {
 		string id = base.ToString();
-		IoSession networkSession = GetIoSession();
+		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
 		if (networkSession != null) {
-			SocketAddress localAddress = networkSession.GetLocalAddress();
+			SocketAddress localAddress = networkSession.LocalAddress;
 			string suffix = null;
 			if (localAddress is InetSocketAddress) {
 				suffix = ":" + ((InetSocketAddress)localAddress).GetPort();
@@ -320,7 +316,7 @@ public class ClientSessionImpl : AbstractClientSession {
 	internal class Services : CurrentService {
 		internal string nextName;
 
-		internal Service next;
+		internal global::SshdSharp.Common.Service next;
 
 		internal Services(ClientSessionImpl session) : base(session) {
 		}
@@ -331,10 +327,10 @@ public class ClientSessionImpl : AbstractClientSession {
 				ValidateUtils.CheckTrue((numFactories > 0) && (numFactories <= 2), "One or two services must be configured: %d", numFactories);
 				ServiceFactory currentFactory = factories.Get(0);
 				// Delay starting the service until after the initial request has been sent.
-				Set(currentFactory.Create(session), currentFactory.GetName(), false);
+				Set(currentFactory.Create(session), currentFactory.Name, false);
 				if (numFactories > 1) {
 					ServiceFactory nextFactory = factories.Get(1);
-					nextName = nextFactory.GetName();
+					nextName = nextFactory.Name;
 					next = nextFactory.Create(session);
 				}
 			}
@@ -361,7 +357,7 @@ public class ClientSessionImpl : AbstractClientSession {
 			}
 		}
 
-		internal virtual Service GetNext() {
+		internal virtual global::SshdSharp.Common.Service GetNext() {
 			lock (this) {
 				return next;
 			}

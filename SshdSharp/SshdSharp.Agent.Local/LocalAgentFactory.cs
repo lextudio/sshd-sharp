@@ -41,9 +41,7 @@ public class LocalAgentFactory : SshAgentFactory {
 		this.agent = agent;
 	}
 
-	public virtual SshAgent GetAgent() {
-		return agent;
-	}
+	public virtual SshAgent Agent => agent;
 
 	public virtual List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager) {
 		return DEFAULT_FORWARDING_CHANNELS;

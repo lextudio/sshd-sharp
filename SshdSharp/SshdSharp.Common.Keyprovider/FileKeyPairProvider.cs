@@ -46,19 +46,20 @@ public class FileKeyPairProvider : AbstractResourceKeyPairProvider<Path> {
 		this.files = files;
 	}
 
-	public virtual Collection<Path> GetPaths() {
-		return files;
-	}
-
-	public virtual void SetPaths(Collection<Path> paths) {
-		// use absolute path in order to have unique cache keys
-		Collection<Path> resolved = GenericUtils.Map<Path, Path>(paths, new FunctionLambda<Path, Path>((a0_) => a0_.ToAbsolutePath()));
-		ResetCacheMap(resolved);
-		files = resolved;
+	public virtual Collection<Path> Paths {
+		get {
+			return files;
+		}
+		set {
+			// use absolute path in order to have unique cache keys
+			Collection<Path> resolved = GenericUtils.Map<Path, Path>(value, new FunctionLambda<Path, Path>((a0_) => a0_.ToAbsolutePath()));
+			ResetCacheMap(resolved);
+			files = resolved;
+		}
 	}
 
 	public override Iterable<KeyPair> LoadKeys(SessionContext session) {
-		return LoadKeys(session, GetPaths());
+		return LoadKeys(session, Paths);
 	}
 
 	protected internal override global::SshdSharp.Common.Util.Io.Resource.IoResource<object> GetIoResource(SessionContext session, Path resource) {

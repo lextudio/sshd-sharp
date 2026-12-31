@@ -171,9 +171,7 @@ public interface SftpClient : SubsystemClient {
 		/*
 		 * @return The remote path represented by this handle
 		 */
-		public virtual string GetPath() {
-			return path;
-		}
+		public virtual string Path => path;
 
 		public virtual int Length() {
 			return id.Length;
@@ -183,9 +181,7 @@ public interface SftpClient : SubsystemClient {
 		 * @return A <U>cloned</U> instance of the identifier in order to avoid inadvertent modifications to the handle
 		 *         contents
 		 */
-		public virtual byte[] GetIdentifier() {
-			return ((byte[])id.Clone());
-		}
+		public virtual byte[] Identifier => ((byte[])id.Clone());
 
 		public override int GetHashCode() {
 			return Arrays.HashCode(id);
@@ -206,12 +202,12 @@ public interface SftpClient : SubsystemClient {
 		}
 
 		public override string ToString() {
-			return GetPath() + ": " + BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, id);
+			return Path + ": " + BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, id);
 		}
 	}
 
 	// CHECKSTYLE:OFF
-	public abstract class CloseableHandle : SftpClient.Handle, Channel {
+	public abstract class CloseableHandle : SftpClient.Handle, global::Sharpen.Channel {
 		protected internal CloseableHandle(string path, byte[] id) : base(path, id) {
 		}
 
@@ -253,9 +249,7 @@ public interface SftpClient : SubsystemClient {
 		public Attributes() {
 		}
 
-		public virtual Set<SftpClient.Attribute> GetFlags() {
-			return flags;
-		}
+		public virtual Set<SftpClient.Attribute> Flags => flags;
 
 		public virtual SftpClient.Attributes AddFlag(SftpClient.Attribute flag) {
 			flags.Add(flag);
@@ -267,12 +261,13 @@ public interface SftpClient : SubsystemClient {
 			return this;
 		}
 
-		public virtual int GetType() {
-			return type;
-		}
-
-		public virtual void SetType(int type) {
-			this.type = type;
+		public virtual int Type {
+			get {
+				return type;
+			}
+			set {
+				this.type = value;
+			}
 		}
 
 		public virtual long GetSize() {
@@ -341,13 +336,9 @@ public interface SftpClient : SubsystemClient {
 			}
 		}
 
-		public virtual int GetUserId() {
-			return uid;
-		}
+		public virtual int UserId => uid;
 
-		public virtual int GetGroupId() {
-			return gid;
-		}
+		public virtual int GroupId => gid;
 
 		public virtual SftpClient.Attributes Owner(int uid, int gid) {
 			this.uid = uid;
@@ -356,18 +347,19 @@ public interface SftpClient : SubsystemClient {
 			return this;
 		}
 
-		public virtual int GetPermissions() {
-			return perms;
+		public virtual int Permissions {
+			get {
+				return perms;
+			}
+			set {
+				this.perms = value;
+				AddFlag(SftpClient.Attribute.Perms);
+			}
 		}
 
 		public virtual SftpClient.Attributes Perms(int perms) {
-			SetPermissions(perms);
+			Permissions = perms;
 			return this;
-		}
-
-		public virtual void SetPermissions(int perms) {
-			this.perms = perms;
-			AddFlag(SftpClient.Attribute.Perms);
 		}
 
 		public virtual FileTime GetAccessTime() {
@@ -468,21 +460,13 @@ public interface SftpClient : SubsystemClient {
 			AddFlag(SftpClient.Attribute.Extensions);
 		}
 
-		public virtual bool IsRegularFile() {
-			return (GetPermissions() & SftpConstants.S_IFMT) == SftpConstants.S_IFREG;
-		}
+		public virtual bool IsRegularFile => (Permissions & SftpConstants.S_IFMT) == SftpConstants.S_IFREG;
 
-		public virtual bool IsDirectory() {
-			return (GetPermissions() & SftpConstants.S_IFMT) == SftpConstants.S_IFDIR;
-		}
+		public virtual bool IsDirectory => (Permissions & SftpConstants.S_IFMT) == SftpConstants.S_IFDIR;
 
-		public virtual bool IsSymbolicLink() {
-			return (GetPermissions() & SftpConstants.S_IFMT) == SftpConstants.S_IFLNK;
-		}
+		public virtual bool IsSymbolicLink => (Permissions & SftpConstants.S_IFMT) == SftpConstants.S_IFLNK;
 
-		public virtual bool IsOther() {
-			return !IsRegularFile() && !IsDirectory() && !IsSymbolicLink();
-		}
+		public virtual bool IsOther => !IsRegularFile && !IsDirectory && !IsSymbolicLink;
 
 		public virtual string LongName() {
 			return longName;
@@ -493,7 +477,7 @@ public interface SftpClient : SubsystemClient {
 		}
 
 		public override string ToString() {
-			return "type=" + GetType() + ";size=" + GetSize() + ";uid=" + GetUserId() + ";gid=" + GetGroupId() + ";perms=0x" + Integer.ToHexString(GetPermissions()) + ";flags=" + GetFlags() + ";owner=" + GetOwner() + ";group=" + GetGroup() + ";aTime=" + GetAccessTime() + ";cTime=" + GetCreateTime() + ";mTime=" + GetModifyTime() + ";longName=" + longName + ";extensions=" + GetExtensions().KeySet();
+			return "type=" + Type + ";size=" + GetSize() + ";uid=" + UserId + ";gid=" + GroupId + ";perms=0x" + Integer.ToHexString(Permissions) + ";flags=" + Flags + ";owner=" + GetOwner() + ";group=" + GetGroup() + ";aTime=" + GetAccessTime() + ";cTime=" + GetCreateTime() + ";mTime=" + GetModifyTime() + ";longName=" + longName + ";extensions=" + GetExtensions().KeySet();
 		}
 	}
 
@@ -509,7 +493,7 @@ public interface SftpClient : SubsystemClient {
 				return -1;
 			}
 			else {
-				return GenericUtils.SafeCompare(e1.GetFilename(), e2.GetFilename(), true);
+				return GenericUtils.SafeCompare(e1.Filename, e2.Filename, true);
 			}
 		});
 
@@ -524,7 +508,7 @@ public interface SftpClient : SubsystemClient {
 				return -1;
 			}
 			else {
-				return GenericUtils.SafeCompare(e1.GetFilename(), e2.GetFilename(), false);
+				return GenericUtils.SafeCompare(e1.Filename, e2.Filename, false);
 			}
 		});
 
@@ -534,7 +518,7 @@ public interface SftpClient : SubsystemClient {
 
 		internal readonly SftpClient.Attributes attributes;
 
-		public DirEntry(SftpClient.DirEntry other) : this(other.GetFilename(), other.GetLongFilename(), other.GetAttributes()) {
+		public DirEntry(SftpClient.DirEntry other) : this(other.Filename, other.LongFilename, other.Attributes) {
 		}
 
 		public DirEntry(string filename, string longFilename, SftpClient.Attributes attributes) {
@@ -543,20 +527,14 @@ public interface SftpClient : SubsystemClient {
 			this.attributes = attributes;
 		}
 
-		public virtual string GetFilename() {
-			return filename;
-		}
+		public virtual string Filename => filename;
 
-		public virtual string GetLongFilename() {
-			return longFilename;
-		}
+		public virtual string LongFilename => longFilename;
 
-		public virtual SftpClient.Attributes GetAttributes() {
-			return attributes;
-		}
+		public virtual SftpClient.Attributes Attributes => attributes;
 
 		public override string ToString() {
-			return GetFilename() + "[" + GetLongFilename() + "]: " + GetAttributes();
+			return Filename + "[" + LongFilename + "]: " + Attributes;
 		}
 	}
 
@@ -579,27 +557,23 @@ public interface SftpClient : SubsystemClient {
 	/*
 	 * @return The negotiated SFTP protocol version
 	 */
-	int GetVersion();
+	int Version { get; }
 
-	string GetName() {
-		return SftpConstants.SFTP_SUBSYSTEM_NAME;
-	}
+	string Name => SftpConstants.SFTP_SUBSYSTEM_NAME;
 
 	/*
 	 * @return The (never {@code null}) {@link Charset} used to decode referenced files/folders names
 	 * @see    SftpModuleProperties#NAME_DECODING_CHARSET
 	 */
-	Charset GetNameDecodingCharset();
-
-	void SetNameDecodingCharset(Charset cs);
+	Charset NameDecodingCharset { get; set; }
 
 	/*
 	 * @return An (unmodifiable) {@link NavigableMap} of the reported server extensions. where key=extension name (case
 	 *         <U>insensitive</U>)
 	 */
-	NavigableMap<string, byte[]> GetServerExtensions();
+	NavigableMap<string, byte[]> ServerExtensions { get; }
 
-	bool IsClosing();
+	bool IsClosing { get; }
 
 	//
 	// Low level API
@@ -1080,7 +1054,5 @@ public interface SftpClient : SubsystemClient {
 	 */
 	SftpClientExtension GetExtension(SftpClientExtensionFactory factory);
 
-	string NamedResource.GetName() {
-		return GetName();
-	}
+	string NamedResource.Name => Name;
 }

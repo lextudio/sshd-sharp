@@ -42,20 +42,22 @@ public interface SimpleClientConfigurator {
 	/*
 	 * @return Current connect timeout (msec.) - always positive
 	 */
-	long GetConnectTimeout();
-
-	/*
-	 * @param timeout Requested connect timeout (msec.) - always positive
-	 */
-	void SetConnectTimeout(long timeout);
+	long ConnectTimeout {
+		get;
+		/*
+		 * @param timeout Requested connect timeout (msec.) - always positive
+		 */
+		set;
+	}
 
 	/*
 	 * @return Current authentication timeout (msec.) - always positive
 	 */
-	long GetAuthenticationTimeout();
-
-	/*
-	 * @param timeout Requested authentication timeout (msec.) - always positive
-	 */
-	void SetAuthenticationTimeout(long timeout);
+	long AuthenticationTimeout {
+		get;
+		/*
+		 * @param timeout Requested authentication timeout (msec.) - always positive
+		 */
+		set;
+	}
 }

@@ -23,7 +23,6 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -76,7 +75,7 @@ public class ChannelSession : AsyncCapableClientChannel {
 		}
 	}
 
-	protected internal virtual void SendEnvVariables(Session session) {
+	protected internal virtual void SendEnvVariables(global::SshdSharp.Common.Session.Session session) {
 		if (MapEntryUtils.Size(env) > 0) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("Sending env variables ({}) Send SSH_MSG_CHANNEL_REQUEST env: {}", this, env);
@@ -87,7 +86,7 @@ public class ChannelSession : AsyncCapableClientChannel {
 				object value = entry.GetValue();
 				string str = Objects.ToString(value);
 				Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, key.Length + GenericUtils.Length(Strings.Chars(str)) + Integer.SIZE);
-				buffer.PutInt(GetRecipient());
+				buffer.PutInt(Recipient);
 				buffer.PutString("env");
 				buffer.PutBoolean(false);
 				// want-reply

@@ -28,7 +28,6 @@ using PtyChannelConfiguration = SshdSharp.Common.Channel.PtyChannelConfiguration
 using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
 using PtyChannelConfigurationMutator = SshdSharp.Common.Channel.PtyChannelConfigurationMutator;
 using PtyMode = SshdSharp.Common.Channel.PtyMode;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /*
@@ -95,7 +94,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 	}
 
 	protected internal virtual string ResolvePtyType(PtyChannelConfigurationHolder configHolder) {
-		string ptyType = configHolder.GetPtyType();
+		string ptyType = configHolder.PtyType;
 		if (GenericUtils.IsNotEmpty(Strings.Chars(ptyType))) {
 			return ptyType;
 		}
@@ -115,72 +114,62 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		}
 	}
 
-	public virtual bool IsAgentForwarding() {
-		return agentForwarding;
+	public virtual bool IsAgentForwarding {
+		get {
+			return agentForwarding;
+		}
+		set {
+			this.agentForwarding = value;
+		}
 	}
 
-	public virtual void SetAgentForwarding(bool agentForwarding) {
-		this.agentForwarding = agentForwarding;
+	public virtual bool IsUsePty {
+		get {
+			return usePty;
+		}
+		set {
+			this.usePty = value;
+		}
 	}
 
-	public virtual bool IsUsePty() {
-		return usePty;
-	}
-
-	public virtual void SetUsePty(bool usePty) {
-		this.usePty = usePty;
-	}
-
-	public virtual string GetPtyType() {
-		return config.GetPtyType();
-	}
+	public virtual string PtyType => config.PtyType;
 
 	public virtual void SetPtyType(string ptyType) {
 		config.SetPtyType(ptyType);
 	}
 
-	public virtual int GetPtyColumns() {
-		return config.GetPtyColumns();
-	}
+	public virtual int PtyColumns => config.PtyColumns;
 
 	public virtual void SetPtyColumns(int ptyColumns) {
 		config.SetPtyColumns(ptyColumns);
 	}
 
-	public virtual int GetPtyLines() {
-		return config.GetPtyLines();
-	}
+	public virtual int PtyLines => config.PtyLines;
 
 	public virtual void SetPtyLines(int ptyLines) {
 		config.SetPtyLines(ptyLines);
 	}
 
-	public virtual int GetPtyWidth() {
-		return config.GetPtyWidth();
-	}
+	public virtual int PtyWidth => config.PtyWidth;
 
 	public virtual void SetPtyWidth(int ptyWidth) {
 		config.SetPtyWidth(ptyWidth);
 	}
 
-	public virtual int GetPtyHeight() {
-		return config.GetPtyHeight();
-	}
+	public virtual int PtyHeight => config.PtyHeight;
 
 	public virtual void SetPtyHeight(int ptyHeight) {
 		config.SetPtyHeight(ptyHeight);
 	}
 
-	public virtual Map<PtyMode, int?> GetPtyModes() {
-		return config.GetPtyModes();
-	}
+	public virtual Map<PtyMode, int?> PtyModes => config.PtyModes;
 
 	public virtual void SetPtyModes(Map<PtyMode, int?> ptyModes) {
 		config.SetPtyModes((ptyModes == null) ? Collections.EmptyMap<PtyMode, int?>() : ptyModes);
 	}
 
 	public virtual void SendWindowChange(int columns, int lines) {
-		SendWindowChange(columns, lines, GetPtyHeight(), GetPtyWidth());
+		SendWindowChange(columns, lines, PtyHeight, PtyWidth);
 	}
 
 	public virtual void SendWindowChange(int columns, int lines, int height, int width) {
@@ -191,21 +180,21 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		SetPtyLines(lines);
 		SetPtyHeight(height);
 		SetPtyWidth(width);
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Long.SIZE);
-		buffer.PutUInt(GetRecipient());
+		buffer.PutUInt(Recipient);
 		buffer.PutString("window-change");
 		buffer.PutBoolean(false);
 		// want-reply
-		buffer.PutInt(GetPtyColumns());
-		buffer.PutInt(GetPtyLines());
-		buffer.PutInt(GetPtyHeight());
-		buffer.PutInt(GetPtyWidth());
+		buffer.PutInt(PtyColumns);
+		buffer.PutInt(PtyLines);
+		buffer.PutInt(PtyHeight);
+		buffer.PutInt(PtyWidth);
 		WritePacket(buffer);
 	}
 
 	protected internal virtual void DoOpenPty() {
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (agentForwarding) {
 			if (debugEnabled) {
@@ -213,7 +202,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 			}
 			string channelType = CoreModuleProperties.PROXY_AUTH_CHANNEL_TYPE.GetRequired(session);
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Long.SIZE);
-			buffer.PutInt(GetRecipient());
+			buffer.PutInt(Recipient);
 			buffer.PutString(channelType);
 			buffer.PutBoolean(false);
 			// want-reply
@@ -224,16 +213,16 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 				log.Debug("doOpenPty({}) Send SSH_MSG_CHANNEL_REQUEST pty-req: {}", this, config);
 			}
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, (sbyte)Byte.MAX_VALUE);
-			buffer.PutInt(GetRecipient());
+			buffer.PutInt(Recipient);
 			buffer.PutString("pty-req");
 			buffer.PutBoolean(false);
 			// want-reply
-			buffer.PutString(GetPtyType());
-			buffer.PutInt(GetPtyColumns());
-			buffer.PutInt(GetPtyLines());
-			buffer.PutInt(GetPtyHeight());
-			buffer.PutInt(GetPtyWidth());
-			Map<PtyMode, int?> ptyModes = GetPtyModes();
+			buffer.PutString(PtyType);
+			buffer.PutInt(PtyColumns);
+			buffer.PutInt(PtyLines);
+			buffer.PutInt(PtyHeight);
+			buffer.PutInt(PtyWidth);
+			Map<PtyMode, int?> ptyModes = PtyModes;
 			int numModes = MapEntryUtils.Size(ptyModes);
 			Buffer modes = new ByteArrayBuffer(numModes * (1 + Integer.BYTES) + Long.SIZE, false);
 			if (numModes > 0) {
@@ -243,7 +232,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 				}));
 			}
 			modes.PutByte(PtyMode.TTY_OP_END);
-			buffer.PutBytes(modes.GetCompactData());
+			buffer.PutBytes(modes.CompactData);
 			WritePacket(buffer);
 		}
 		SendEnvVariables(session);

@@ -70,14 +70,14 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		int blockSize = 8;
 		// OpenSSH "none" cipher has block size 8
 		if (opt != null) {
-			cipherName = opt.GetCipherFactoryName();
+			cipherName = opt.CipherFactoryName;
 			CipherInformation spec = BuiltinCiphers.FromFactoryName(cipherName);
 			if (spec == null) {
 				// Internal error, no translation
 				throw new System.ArgumentException("Unsupported cipher " + cipherName);
 				//$NON-NLS-1$
 			}
-			blockSize = spec.GetCipherBlockSize();
+			blockSize = spec.CipherBlockSize;
 		}
 		byte[] privateBytes = EncodePrivateKey(key, keyType, blockSize, comment);
 		string kdfName = OpenSSHParserContext.NONE_CIPHER;
@@ -89,12 +89,12 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 				bytes.Write(0);
 				if (opt != null) {
 					OpenSSHKeyPairResourceWriter.KeyEncryptor encryptor = new OpenSSHKeyPairResourceWriter.KeyEncryptor(opt);
-					opt.SetPrivateKeyObfuscator(encryptor);
+					opt.PrivateKeyObfuscator = encryptor;
 					byte[] encodedBytes = encryptor.ApplyPrivateKeyCipher(privateBytes, opt, true);
 					Arrays.Fill(privateBytes, unchecked((byte)(0)));
 					privateBytes = encodedBytes;
 					kdfName = BCryptKdfOptions.NAME;
-					kdfOptions = encryptor.GetKdfOptions();
+					kdfOptions = encryptor.KdfOptions;
 				}
 				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(bytes, cipherName);
 				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(bytes, kdfName);
@@ -115,7 +115,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 	}
 
 	public static OpenSSHKeyEncryptionContext DetermineEncryption(OpenSSHKeyEncryptionContext options) {
-		CharSequence password = (options == null) ? null : Strings.Chars(options.GetPassword());
+		CharSequence password = (options == null) ? null : Strings.Chars(options.Password);
 		if (GenericUtils.IsEmpty(password)) {
 			return null;
 		}
@@ -238,9 +238,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		 *
 		 * @return the number of KDF rounds applied
 		 */
-		public virtual byte[] GetKdfOptions() {
-			return kdfOptions;
-		}
+		public virtual byte[] KdfOptions => kdfOptions;
 
 		/*
 		 * Derives an encryption key and set the IV on the {@code context} from the passphase provided by the context
@@ -255,7 +253,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 			if (SecurityUtils.IsFipsMode()) {
 				throw new NoSuchAlgorithmException(BCryptKdfOptions.NAME + " is disabled in FIPS mode");
 			}
-			byte[] iv = context.GetInitVector();
+			byte[] iv = context.InitVector;
 			if (iv == null) {
 				iv = GenerateInitializationVector(context);
 			}
@@ -268,8 +266,8 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 			try {
 				using (ByteArrayOutputStream kdf = new ByteArrayOutputStream())
 				{
-					int rounds = options.GetKdfRounds();
-					byte[] pwd = Convert(options.GetPassword());
+					int rounds = options.KdfRounds;
+					byte[] pwd = Convert(options.Password);
 					try {
 						bcrypt.Pbkdf(pwd, salt, rounds, kdfOutput);
 					}

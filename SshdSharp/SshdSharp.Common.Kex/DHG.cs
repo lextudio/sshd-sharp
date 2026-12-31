@@ -72,40 +72,40 @@ public class DHG : AbstractDH {
 	}
 
 	public virtual void SetP(byte[] p) {
-		SetP(new BigInteger(p));
+		P = new BigInteger(p);
 	}
 
 	public virtual void SetG(byte[] g) {
-		SetG(new BigInteger(g));
+		G = new BigInteger(g);
 	}
 
 	public override void SetF(byte[] f) {
 		SetF(new BigInteger(f));
 	}
 
-	public virtual BigInteger GetP() {
-		return p;
+	public virtual BigInteger P {
+		get {
+			return p;
+		}
+		set {
+			this.p = value;
+		}
 	}
 
-	public virtual void SetP(BigInteger p) {
-		this.p = p;
-	}
-
-	public virtual BigInteger GetG() {
-		return g;
-	}
-
-	public virtual void SetG(BigInteger g) {
-		this.g = g;
+	public virtual BigInteger G {
+		get {
+			return g;
+		}
+		set {
+			this.g = value;
+		}
 	}
 
 	public virtual void SetF(BigInteger f) {
 		this.f = Objects.RequireNonNull<BigInteger>(f, "No 'f' value specified");
 	}
 
-	public override Digest GetHash() {
-		return factory.Create();
-	}
+	public override Digest Hash => factory.Create();
 
 	public override string ToString() {
 		return base.ToString() + "[p=" + p + ", g=" + g + ", f=" + f + ", digest=" + factory + "]";

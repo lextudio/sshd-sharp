@@ -36,9 +36,7 @@ public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFil
 		this.acceptance = acceptance;
 	}
 
-	public bool IsAccepted() {
-		return acceptance;
-	}
+	public bool IsAccepted => acceptance;
 
 	public virtual bool CanForwardAgent(Session session, string requestType) {
 		return CheckAcceptance(requestType, session, SshdSocketAddress.LOCALHOST_ADDRESS);
@@ -53,7 +51,7 @@ public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFil
 	}
 
 	public virtual bool CanConnect(TcpForwardingFilter.Type type, SshdSocketAddress address, Session session) {
-		return CheckAcceptance(type.GetName(), session, address);
+		return CheckAcceptance(type.Name, session, address);
 	}
 
 	/*
@@ -63,7 +61,7 @@ public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFil
 	 * @return         The (static) {@link #isAccepted()} flag
 	 */
 	protected internal virtual bool CheckAcceptance(string request, Session session, SshdSocketAddress target) {
-		bool accepted = IsAccepted();
+		bool accepted = IsAccepted;
 		if (log.IsDebugEnabled()) {
 			log.Debug("checkAcceptance({})[{}] acceptance for target={} is {}", request, session, target, accepted);
 		}

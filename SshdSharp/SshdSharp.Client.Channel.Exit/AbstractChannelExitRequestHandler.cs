@@ -49,7 +49,7 @@ public abstract class AbstractChannelExitRequestHandler<V> : AbstractChannelRequ
 
 	// see RFC4254 section 6.10
 	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(Channel channel, string request, bool wantReply, Buffer buffer) {
-		string name = GetName();
+		string name = Name;
 		if (name.Equals(request)) {
 			V value = ProcessRequestValue(channel, request, buffer);
 			if (value != null) {
@@ -113,8 +113,8 @@ public abstract class AbstractChannelExitRequestHandler<V> : AbstractChannelRequ
 	 * @return         The event name to be used - default: {@link #getName()} value
 	 */
 	protected internal virtual string GetEvent(Channel channel, string request, V value) {
-		return GetName();
+		return Name;
 	}
 
-	public abstract string GetName();
+	public abstract string Name { get; }
 }

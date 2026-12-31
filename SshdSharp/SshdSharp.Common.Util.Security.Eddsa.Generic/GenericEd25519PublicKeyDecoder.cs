@@ -54,9 +54,7 @@ public class GenericEd25519PublicKeyDecoder<PUB, PRV> : global::SshdSharp.Common
 		}
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		return SecurityUtils.GetKeyPairGenerator(SecurityUtils.EDDSA);
-	}
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(SecurityUtils.EDDSA);
 
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
 		PUB key = (PUB)(object)key0;
@@ -67,9 +65,7 @@ public class GenericEd25519PublicKeyDecoder<PUB, PRV> : global::SshdSharp.Common
 		return KeyPairProvider.SSH_ED25519;
 	}
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		return SecurityUtils.GetKeyFactory(SecurityUtils.EDDSA);
-	}
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(SecurityUtils.EDDSA);
 
 	public override PUB DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		byte[] seed = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericEd25519PublicKeyDecoder.MAX_ALLOWED_SEED_LEN);

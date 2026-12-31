@@ -30,5 +30,5 @@ public interface KeyExchangeFuture : SshFuture<KeyExchangeFuture>, VerifiableFut
 	 * @return {@code null} if the exchange operation is not finished yet, or if the connection attempt is successful
 	 *         (use {@link #isDone()} to distinguish between the two).
 	 */
-	System.Exception GetException();
+	System.Exception Exception { get; }
 }

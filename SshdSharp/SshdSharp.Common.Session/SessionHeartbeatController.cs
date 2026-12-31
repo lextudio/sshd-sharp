@@ -54,13 +54,9 @@ public interface SessionHeartbeatController : PropertyResolver {
 		}
 	}
 
-	SessionHeartbeatController.HeartbeatType GetSessionHeartbeatType() {
-		return CommonModuleProperties.SESSION_HEARTBEAT_TYPE.GetRequired(this);
-	}
+	SessionHeartbeatController.HeartbeatType SessionHeartbeatType => CommonModuleProperties.SESSION_HEARTBEAT_TYPE.GetRequired(this);
 
-	Duration GetSessionHeartbeatInterval() {
-		return CommonModuleProperties.SESSION_HEARTBEAT_INTERVAL.GetRequired(this);
-	}
+	Duration SessionHeartbeatInterval => CommonModuleProperties.SESSION_HEARTBEAT_INTERVAL.GetRequired(this);
 
 	/*
 	 * Disables the session heartbeat feature - <B>Note:</B> if heartbeat already in progress then it may be ignored.

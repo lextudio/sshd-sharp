@@ -25,7 +25,6 @@ using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using Closeable = SshdSharp.Common.Closeable;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
-using IoHandler = SshdSharp.Common.Io.IoHandler;
 using IoService = SshdSharp.Common.Io.IoService;
 using IoSession = SshdSharp.Common.Io.IoSession;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
@@ -45,7 +44,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	private readonly Nio2Service service;
 
-	private readonly IoHandler ioHandler;
+	private readonly global::SshdSharp.Common.Io.IoHandler ioHandler;
 
 	private readonly AsynchronousSocketChannel socketChannel;
 
@@ -81,10 +80,10 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	private Thread readerThread;
 
-	public Nio2Session(Nio2Service service, PropertyResolver propertyResolver, IoHandler handler, AsynchronousSocketChannel socket, SocketAddress acceptanceAddress) {
+	public Nio2Session(Nio2Service service, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousSocketChannel socket, SocketAddress acceptanceAddress) {
 		this.service = Objects.RequireNonNull<Nio2Service>(service, "No service instance");
 		this.propertyResolver = Objects.RequireNonNull<PropertyResolver>(propertyResolver, "No property resolver");
-		this.ioHandler = Objects.RequireNonNull<IoHandler>(handler, "No IoHandler");
+		this.ioHandler = Objects.RequireNonNull<global::SshdSharp.Common.Io.IoHandler>(handler, "No IoHandler");
 		this.socketChannel = Objects.RequireNonNull<AsynchronousSocketChannel>(socket, "No socket channel");
 		this.localAddress = socket.GetLocalAddress();
 		this.remoteAddress = socket.GetRemoteAddress();
@@ -94,9 +93,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		}
 	}
 
-	public virtual long GetId() {
-		return id;
-	}
+	public virtual long Id => id;
 
 	public virtual object GetAttribute(object key) {
 		lock (attributes) {
@@ -122,32 +119,22 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		}
 	}
 
-	public virtual SocketAddress GetRemoteAddress() {
-		return remoteAddress;
-	}
+	public virtual SocketAddress RemoteAddress => remoteAddress;
 
-	public virtual SocketAddress GetLocalAddress() {
-		return localAddress;
-	}
+	public virtual SocketAddress LocalAddress => localAddress;
 
-	public virtual SocketAddress GetAcceptanceAddress() {
-		return acceptanceAddress;
-	}
+	public virtual SocketAddress AcceptanceAddress => acceptanceAddress;
 
-	public virtual AsynchronousSocketChannel GetSocket() {
-		return socketChannel;
-	}
+	public virtual AsynchronousSocketChannel Socket => socketChannel;
 
-	public virtual IoHandler GetIoHandler() {
-		return ioHandler;
-	}
+	public virtual global::SshdSharp.Common.Io.IoHandler IoHandler => ioHandler;
 
 	/*
 	 * Intended for tests simulating a sudden connection drop only! Do not call otherwise.
 	 */
 	public virtual void Suspend() {
 		// Invoked reflectively in org.apache.sshd.client.ClientTest
-		AsynchronousSocketChannel socket = GetSocket();
+		AsynchronousSocketChannel socket = Socket;
 		try {
 			socket.ShutdownInput();
 		}
@@ -169,8 +156,8 @@ public class Nio2Session : AbstractCloseable, IoSession {
 			log.Debug("writeBuffer({}) writing {} bytes", this, buffer.Available());
 		}
 		ByteBuffer buf = ByteBuffer.Wrap(buffer.Array(), buffer.Rpos(), buffer.Available());
-		Nio2DefaultIoWriteFuture future = new Nio2DefaultIoWriteFuture(GetRemoteAddress(), null, buf);
-		if (IsClosing()) {
+		Nio2DefaultIoWriteFuture future = new Nio2DefaultIoWriteFuture(RemoteAddress, null, buf);
+		if (IsClosing) {
 			System.Exception exc = new ClosedChannelException();
 			future.SetException(exc);
 			ExceptionCaught(exc);
@@ -182,12 +169,12 @@ public class Nio2Session : AbstractCloseable, IoSession {
 	}
 
 	protected internal virtual void ExceptionCaught(System.Exception exc) {
-		if (closeFuture.IsClosed()) {
+		if (closeFuture.IsClosed) {
 			return;
 		}
-		AsynchronousSocketChannel socket = GetSocket();
+		AsynchronousSocketChannel socket = Socket;
 		if (((Closeable)this).IsOpen() && socket.IsOpen()) {
-			IoHandler handler = GetIoHandler();
+			global::SshdSharp.Common.Io.IoHandler handler = IoHandler;
 			try {
 				if (log.IsDebugEnabled()) {
 					log.Debug("exceptionCaught({}) caught {}[{}] - calling handler", this, exc.GetType().GetSimpleName(), exc.Message);
@@ -206,7 +193,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		object closeId = ToString();
 		return Builder().When<IoWriteFuture>(closeId, writes).Run(closeId, new RunnableLambda(() => {
 			try {
-				AsynchronousSocketChannel socket = GetSocket();
+				AsynchronousSocketChannel socket = Socket;
 				if (socket.IsOpen()) {
 					socket.ShutdownOutput();
 				}
@@ -223,13 +210,13 @@ public class Nio2Session : AbstractCloseable, IoSession {
 			// Cancel pending requests informing them of the cancellation
 			Nio2DefaultIoWriteFuture future = writes.Poll();
 			if (future != null) {
-				if (future.IsWritten()) {
+				if (future.IsWritten) {
 					if (debugEnabled) {
 						log.Debug("doCloseImmediately({}) skip already written future={}", this, future);
 					}
 					continue;
 				}
-				System.Exception error = future.GetException();
+				System.Exception error = future.Exception;
 				if (error == null) {
 					if (debugEnabled) {
 						log.Debug("doCloseImmediately({}) signal write abort for future={}", this, future);
@@ -241,7 +228,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 				break;
 			}
 		}
-		AsynchronousSocketChannel socket = GetSocket();
+		AsynchronousSocketChannel socket = Socket;
 		try {
 			if (debugEnabled) {
 				log.Debug("doCloseImmediately({}) closing socket={}", this, socket);
@@ -256,7 +243,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 		}
 		service.SessionClosed(this);
 		base.DoCloseImmediately();
-		IoHandler handler = GetIoHandler();
+		global::SshdSharp.Common.Io.IoHandler handler = IoHandler;
 		try {
 			handler.SessionClosed(this);
 		}
@@ -269,15 +256,13 @@ public class Nio2Session : AbstractCloseable, IoSession {
 	}
 
 	// co-variant return
-	public virtual Nio2Service GetService() {
-		return service;
-	}
+	public virtual Nio2Service Service => service;
 
 	public virtual void ShutdownOutputStream() {
 		if (outputShutDown.CompareAndSet(false, true)) {
 			// Schedule a "shut down the output stream" fake write packet with a null buffer. Let already pending writes
 			// finish first.
-			Nio2DefaultIoWriteFuture future = new Nio2DefaultIoWriteFuture("shutdown-" + GetRemoteAddress(), null, null);
+			Nio2DefaultIoWriteFuture future = new Nio2DefaultIoWriteFuture("shutdown-" + RemoteAddress, null, null);
 			writes.Add(future);
 			StartWriting();
 		}
@@ -385,9 +370,9 @@ public class Nio2Session : AbstractCloseable, IoSession {
 					log.Trace("handleReadCycleCompletion({}) read {} bytes after {} nanos at cycle={}", this, result, JavaSystem.NanoTime() - lastReadCycleStart.Get(), readCyclesCounter);
 				}
 				buffer.Flip();
-				IoHandler handler = GetIoHandler();
+				global::SshdSharp.Common.Io.IoHandler handler = IoHandler;
 				handler.MessageReceived(this, bufReader);
-				if (!closeFuture.IsClosed()) {
+				if (!closeFuture.IsClosed) {
 					DoReadCycle(buffer, completionHandler);
 				}
 				else {
@@ -442,7 +427,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 				// read from its session until these 16 other reads for the resumed session are all dealt with.
 				// Completion handlers should run quickly and must not block. While it won't block, doing up to 16
 				// nested synchronous reads is not exactly "quickly".
-				service.GetExecutorService().Execute(runnable);
+				service.ExecutorService.Execute(runnable);
 			}
 			// If we resume in the reader thread, we're still in our own completion handler, which will execute the
 			// read. So there is no need to run the runnable.
@@ -462,7 +447,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 				}
 			}
 		}
-		AsynchronousSocketChannel socket = GetSocket();
+		AsynchronousSocketChannel socket = Socket;
 		Duration readTimeout = CoreModuleProperties.NIO2_READ_TIMEOUT.GetRequired(propertyResolver);
 		readCyclesCounter.IncrementAndGet();
 		lastReadCycleStart.Set(JavaSystem.NanoTime());
@@ -479,8 +464,8 @@ public class Nio2Session : AbstractCloseable, IoSession {
 			return;
 		}
 		try {
-			AsynchronousSocketChannel socket = GetSocket();
-			ByteBuffer buffer = future.GetBuffer();
+			AsynchronousSocketChannel socket = Socket;
+			ByteBuffer buffer = future.Buffer;
 			if (buffer == null) {
 				// Marker for shutting down the output stream
 				DoShutdownOutputStream(future, socket);
@@ -503,7 +488,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 	}
 
 	protected internal virtual void DoWriteCycle(ByteBuffer buffer, Nio2CompletionHandler<int?, object> completion) {
-		AsynchronousSocketChannel socket = GetSocket();
+		AsynchronousSocketChannel socket = Socket;
 		Duration writeTimeout = CoreModuleProperties.NIO2_MIN_WRITE_TIMEOUT.GetRequired(propertyResolver);
 		writeCyclesCounter.IncrementAndGet();
 		lastWriteCycleStart.Set(JavaSystem.NanoTime());
@@ -593,10 +578,8 @@ public class Nio2Session : AbstractCloseable, IoSession {
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[local=" + GetLocalAddress() + ", remote=" + GetRemoteAddress() + "]";
+		return this.GetType().GetSimpleName() + "[local=" + LocalAddress + ", remote=" + RemoteAddress + "]";
 	}
 
-	IoService IoSession.GetService() {
-		return GetService();
-	}
+	IoService IoSession.Service => Service;
 }

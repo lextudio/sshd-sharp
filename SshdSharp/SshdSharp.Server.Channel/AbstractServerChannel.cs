@@ -27,8 +27,6 @@ using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using ExceptionUtils = SshdSharp.Common.Util.ExceptionUtils;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using RemoteWindow = SshdSharp.Common.Channel.RemoteWindow;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /*
@@ -47,9 +45,9 @@ public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
 
 	public override OpenFuture Open(long recipient, long rwSize, long packetSize, Buffer buffer) {
 		SetRecipient(recipient);
-		Session s = GetSession();
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(s.GetFactoryManager(), "No factory manager");
-		RemoteWindow wRemote = GetRemoteWindow();
+		global::SshdSharp.Common.Session.Session s = Session;
+		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(s.FactoryManager, "No factory manager");
+		global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
 		wRemote.Init(rwSize, packetSize, manager);
 		ConfigureWindow();
 		return DoInit(buffer);
@@ -94,9 +92,9 @@ public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendExitStatus({}) SSH_MSG_CHANNEL_REQUEST exit-status={}", this, v);
 		}
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Long.SIZE);
-		buffer.PutUInt(GetRecipient());
+		buffer.PutUInt(Recipient);
 		buffer.PutString("exit-status");
 		// want-reply - must be FALSE - see https://tools.ietf.org/html/rfc4254 section 6.10
 		buffer.PutBoolean(false);

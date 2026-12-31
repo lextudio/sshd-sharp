@@ -50,17 +50,17 @@ public interface KeyPairProvider : KeyIdentityProvider {
 	/*
 	 * SSH identifier for EC keys in NIST curve P-256
 	 */
-	public static readonly string ECDSA_SHA2_NISTP256 = ECCurves.nistp256.GetKeyType();
+	public static readonly string ECDSA_SHA2_NISTP256 = ECCurves.nistp256.KeyType;
 
 	/*
 	 * SSH identifier for EC keys in NIST curve P-384
 	 */
-	public static readonly string ECDSA_SHA2_NISTP384 = ECCurves.nistp384.GetKeyType();
+	public static readonly string ECDSA_SHA2_NISTP384 = ECCurves.nistp384.KeyType;
 
 	/*
 	 * SSH identifier for EC keys in NIST curve P-521
 	 */
-	public static readonly string ECDSA_SHA2_NISTP521 = ECCurves.nistp521.GetKeyType();
+	public static readonly string ECDSA_SHA2_NISTP521 = ECCurves.nistp521.KeyType;
 
 	/*
 	 * SSH identifier for openssh cert keys

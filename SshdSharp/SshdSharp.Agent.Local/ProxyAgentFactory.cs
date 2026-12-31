@@ -63,9 +63,7 @@ public class ProxyAgentFactory : SshAgentFactory {
 
 		internal readonly AtomicBoolean open = new AtomicBoolean(true);
 
-		public string GetId() {
-			return val_proxy.GetId();
-		}
+		public string Id => val_proxy.Id;
 
 		public bool IsOpen() {
 			return open.Get() && val_proxy.IsOpen();
@@ -73,7 +71,7 @@ public class ProxyAgentFactory : SshAgentFactory {
 
 		public void Close() {
 			if (open.GetAndSet(false)) {
-				outer_.proxies.Remove(val_proxy.GetId());
+				outer_.proxies.Remove(val_proxy.Id);
 				val_proxy.Close();
 			}
 		}
@@ -84,10 +82,10 @@ public class ProxyAgentFactory : SshAgentFactory {
 	}
 
 	public virtual SshAgentServer CreateServer(ConnectionService service) {
-		Session session = service.GetSession();
+		Session session = service.Session;
 		ValidateUtils.CheckInstanceOf<ServerSession>(session, typeof(ServerSession), "The session used to create an agent server proxy must be a server session: %s", session);
 		AgentServerProxy proxy = new AgentServerProxy(service);
-		proxies.Put(proxy.GetId(), proxy);
+		proxies.Put(proxy.Id, proxy);
 		return new SshAgentServer_1(this, proxy);
 	}
 }

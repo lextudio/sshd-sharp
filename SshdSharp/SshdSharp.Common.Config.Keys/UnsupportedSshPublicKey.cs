@@ -37,7 +37,7 @@ public class UnsupportedSshPublicKey : SshPublicKey {
 
 	public virtual string GetAlgorithm() {
 		// Won't match any JCE algorithm.
-		return GetKeyType();
+		return KeyType;
 	}
 
 	public virtual string GetFormat() {
@@ -50,18 +50,14 @@ public class UnsupportedSshPublicKey : SshPublicKey {
 		return null;
 	}
 
-	public virtual string GetKeyType() {
-		return keyType;
-	}
+	public virtual string KeyType => keyType;
 
 	/*
 	 * Retrieves the raw key bytes (serialized form).
 	 *
 	 * @return the key bytes
 	 */
-	public virtual byte[] GetKeyData() {
-		return ((byte[])keyData.Clone());
-	}
+	public virtual byte[] KeyData => ((byte[])keyData.Clone());
 
 	public override int GetHashCode() {
 		return Arrays.HashCode(keyData) * 31 + Objects.Hash(keyType);

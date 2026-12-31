@@ -92,7 +92,7 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 		// Client determines order; server says what it supports. Re-order such that supported ones are
 		// at the front, in client order, followed by unsupported ones, also in client order.
 		if (serverAlgorithms != null && !serverAlgorithms.IsEmpty()) {
-			List<global::SshdSharp.Common.NamedFactory<Signature>> clientAlgorithms = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(session.GetSignatureFactories());
+			List<global::SshdSharp.Common.NamedFactory<Signature>> clientAlgorithms = new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(session.SignatureFactories);
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleServerSignatureAlgorithms({}): PubkeyAcceptedAlgorithms before: {}", session, clientAlgorithms);
 			}
@@ -101,7 +101,7 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 			known.AddAll(serverAlgorithms);
 			for (Iterator<global::SshdSharp.Common.NamedFactory<Signature>> i = clientAlgorithms.Iterator(); i.HasNext(); ) {
 				global::SshdSharp.Common.NamedFactory<Signature> algo = i.Next();
-				if (!known.Contains(algo.GetName())) {
+				if (!known.Contains(algo.Name)) {
 					unknown.Add(algo);
 					i.Remove();
 				}

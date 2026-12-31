@@ -31,7 +31,6 @@ using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
 using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
-using Session = SshdSharp.Common.Session.Session;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -59,7 +58,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 
 	private BigInteger pValue;
 
-	protected internal DHGEXClient(DHFactory factory, Session session) : base(session) {
+	protected internal DHGEXClient(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
 		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
 		// SSHD-941 give the user a chance to intervene in the choice
 		min = CoreModuleProperties.PROP_DHGEX_CLIENT_MIN_KEY.Get(session).OrElse(SecurityUtils.GetMinDHGroupExchangeKeySize()).Value;
@@ -67,35 +66,36 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 		prf = CoreModuleProperties.PROP_DHGEX_CLIENT_PRF_KEY.Get(session).OrElse(JavaMath.Min(SecurityUtils.PREFERRED_DHGEX_KEY_SIZE, max)).Value;
 	}
 
-	public sealed override string GetName() {
-		return factory.GetName();
-	}
+	public sealed override string Name => factory.Name;
 
-	protected internal virtual byte[] GetP() {
-		return p;
-	}
-
-	protected internal virtual BigInteger GetPValue() {
-		if (pValue == null) {
-			pValue = BufferUtils.FromMPIntBytes(GetP());
+	protected internal virtual byte[] P {
+		get {
+			return p;
 		}
-		return pValue;
+		set {
+			this.p = value;
+			if (pValue != null) {
+				pValue = null;
+				// force lazy re-initialization
+			}
+		}
 	}
 
-	protected internal virtual void SetP(byte[] p) {
-		this.p = p;
-		if (pValue != null) {
-			pValue = null;
-			// force lazy re-initialization
+	protected internal virtual BigInteger PValue {
+		get {
+			if (pValue == null) {
+				pValue = BufferUtils.FromMPIntBytes(P);
+			}
+			return pValue;
 		}
 	}
 
 	protected internal virtual void ValidateEValue() {
-		ValidateEValue(GetPValue());
+		ValidateEValue(PValue);
 	}
 
 	protected internal virtual void ValidateFValue() {
-		ValidateFValue(GetPValue());
+		ValidateFValue(PValue);
 	}
 
 	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
@@ -103,16 +103,14 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			this.val_delegate = val_delegate;
 		}
 
-		public string GetName() {
-			return val_delegate.GetName();
-		}
+		public string Name => val_delegate.Name;
 
-		public KeyExchange CreateKeyExchange(Session session) {
+		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
 			return new DHGEXClient(val_delegate, session);
 		}
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + GetName() + "]";
+			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
 		internal readonly DHFactory val_delegate;
@@ -124,7 +122,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 
 	public override void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
 		base.Init(v_s, v_c, i_s, i_c);
-		Session s = GetSession();
+		global::SshdSharp.Common.Session.Session s = Session;
 		if (log.IsDebugEnabled()) {
 			log.Debug("init({})[{}] Send SSH_MSG_KEX_DH_GEX_REQUEST - min={}, prf={}, max={}", this, s, min, prf, max);
 		}
@@ -140,7 +138,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 	}
 
 	public override bool Next(int cmd, Buffer buffer) {
-		AbstractClientSession session = GetClientSession();
+		AbstractClientSession session = ClientSession;
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
 			log.Debug("next({})[{}] process command={} (expected={})", this, session, KeyExchange.GetGroupKexOpcodeName(cmd), KeyExchange.GetGroupKexOpcodeName((sbyte)expected));
@@ -149,12 +147,12 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: expected packet " + KeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + KeyExchange.GetGroupKexOpcodeName(cmd));
 		}
 		if (cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_GROUP) {
-			SetP(buffer.GetMPIntAsBytes());
+			P = buffer.GetMPIntAsBytes();
 			g = buffer.GetMPIntAsBytes();
-			dh = GetDH(GetPValue(), new BigInteger(g));
-			hash = dh.GetHash();
+			dh = GetDH(PValue, new BigInteger(g));
+			hash = dh.Hash;
 			hash.Init();
-			byte[] e = UpdateE(dh.GetE());
+			byte[] e = UpdateE(dh.E);
 			ValidateEValue();
 			if (debugEnabled) {
 				log.Debug("next({})[{}] Send SSH_MSG_KEX_DH_GEX_INIT", this, session);
@@ -174,7 +172,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			byte[] sig = buffer.GetBytes();
 			ValidateFValue();
 			dh.SetF(f);
-			k = Normalize(dh.GetK());
+			k = Normalize(dh.K);
 			buffer = new ByteArrayBuffer(k_s);
 			PublicKey serverKey = buffer.GetRawPublicKey();
 			string keyAlg = session.GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
@@ -190,14 +188,14 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			buffer.PutInt(min);
 			buffer.PutInt(prf);
 			buffer.PutInt(max);
-			buffer.PutMPInt(GetP());
+			buffer.PutMPInt(P);
 			buffer.PutMPInt(g);
-			buffer.PutMPInt(GetE());
+			buffer.PutMPInt(E);
 			buffer.PutMPInt(f);
 			buffer.PutBytes(k);
 			hash.Update(buffer.Array(), 0, buffer.Available());
 			h = hash.DoDigest();
-			Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.GetSignatureFactories(), keyAlg), "No verifier located for algorithm=%s", keyAlg);
+			Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, keyAlg), "No verifier located for algorithm=%s", keyAlg);
 			verif.InitVerifier(session, serverKey);
 			verif.Update(session, h);
 			if (!verif.Verify(session, sig)) {

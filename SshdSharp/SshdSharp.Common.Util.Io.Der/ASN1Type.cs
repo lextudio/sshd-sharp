@@ -93,9 +93,7 @@ public class ASN1Type : Sharpen.Enum {
 		typeValue = typeVal;
 	}
 
-	public virtual byte GetTypeValue() {
-		return typeValue;
-	}
+	public virtual byte TypeValue => typeValue;
 
 	public static ASN1Type FromName(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
@@ -140,7 +138,7 @@ public class ASN1Type : Sharpen.Enum {
 			return null;
 		}
 		foreach (ASN1Type t in VALUES) {
-			if ((sbyte)t.GetTypeValue() == value) {
+			if ((sbyte)t.TypeValue == value) {
 				return t;
 			}
 		}

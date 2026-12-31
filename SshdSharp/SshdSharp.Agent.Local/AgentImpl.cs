@@ -70,7 +70,7 @@ public class AgentImpl : SshAgent {
 			verif.InitSigner(session, kp.GetPrivate());
 			verif.Update(session, data);
 			byte[] signature = verif.Sign(session);
-			return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.GetName(), signature);
+			return new AbstractMap.SimpleImmutableEntry<string, byte[]>(factory.Name, signature);
 		}
 		catch (System.IO.IOException e) {
 			throw e;

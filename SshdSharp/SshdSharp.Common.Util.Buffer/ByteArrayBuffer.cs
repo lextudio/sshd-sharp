@@ -139,10 +139,12 @@ public class ByteArrayBuffer : Buffer {
 		return data;
 	}
 
-	public override byte[] GetBytesConsumed() {
-		byte[] consumed = new byte[rpos];
-		JavaSystem.Arraycopy(data, 0, consumed, 0, rpos);
-		return consumed;
+	public override byte[] BytesConsumed {
+		get {
+			byte[] consumed = new byte[rpos];
+			JavaSystem.Arraycopy(data, 0, consumed, 0, rpos);
+			return consumed;
+		}
 	}
 
 	public override byte[] GetBytesConsumed(int from) {

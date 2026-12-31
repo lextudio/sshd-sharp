@@ -34,7 +34,6 @@ using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
-using Session = SshdSharp.Common.Session.Session;
 using Signature = SshdSharp.Common.Signature.Signature;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -54,29 +53,25 @@ public class DHGClient : AbstractDHClientKeyExchange {
 
 	private KeyEncapsulationMethod.Client kemClient;
 
-	protected internal DHGClient(DHFactory factory, Session session) : base(session) {
+	protected internal DHGClient(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
 		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
 	}
 
-	public sealed override string GetName() {
-		return factory.GetName();
-	}
+	public sealed override string Name => factory.Name;
 
 	internal sealed class KeyExchangeFactory_1 : KeyExchangeFactory {
 		internal KeyExchangeFactory_1(DHFactory val_delegate) {
 			this.val_delegate = val_delegate;
 		}
 
-		public string GetName() {
-			return val_delegate.GetName();
-		}
+		public string Name => val_delegate.Name;
 
-		public KeyExchange CreateKeyExchange(Session session) {
+		public KeyExchange CreateKeyExchange(global::SshdSharp.Common.Session.Session session) {
 			return new DHGClient(val_delegate, session);
 		}
 
 		public override string ToString() {
-			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + GetName() + "]";
+			return (typeof(global::SshdSharp.Common.NamedFactory<object>)).GetSimpleName() + "<" + (typeof(KeyExchange)).GetSimpleName() + ">" + "[" + Name + "]";
 		}
 
 		internal readonly DHFactory val_delegate;
@@ -88,25 +83,25 @@ public class DHGClient : AbstractDHClientKeyExchange {
 
 	public override void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
 		base.Init(v_s, v_c, i_s, i_c);
-		dh = GetDH();
-		hash = dh.GetHash();
+		dh = DH;
+		hash = dh.Hash;
 		hash.Init();
-		KeyEncapsulationMethod kem = dh.GetKeyEncapsulation();
+		KeyEncapsulationMethod kem = dh.KeyEncapsulation;
 		byte[] e;
 		if (kem == null) {
-			e = UpdateE(dh.GetE());
+			e = UpdateE(dh.E);
 		}
 		else {
 			kemClient = kem.GetClient();
 			kemClient.Init();
-			e = kemClient.GetPublicKey();
-			byte[] dhE = dh.GetE();
+			e = kemClient.PublicKey;
+			byte[] dhE = dh.E;
 			int l = e.Length;
 			e = Arrays.CopyOf(e, l + dhE.Length);
 			JavaSystem.Arraycopy(dhE, 0, e, l, dhE.Length);
 			e = UpdateE(e);
 		}
-		Session s = GetSession();
+		global::SshdSharp.Common.Session.Session s = Session;
 		if (log.IsDebugEnabled()) {
 			log.Debug("init({})[{}] Send SSH_MSG_KEXDH_INIT", this, s);
 		}
@@ -115,12 +110,10 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		s.WritePacket(buffer);
 	}
 
-	protected internal virtual AbstractDH GetDH() {
-		return factory.Create();
-	}
+	protected internal virtual AbstractDH DH => factory.Create();
 
 	public override bool Next(int cmd, Buffer buffer) {
-		AbstractClientSession session = GetClientSession();
+		AbstractClientSession session = ClientSession;
 		if (log.IsDebugEnabled()) {
 			log.Debug("next({})[{}] process command={}", this, session, KeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
@@ -132,13 +125,13 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		byte[] sig = buffer.GetBytes();
 		if (kemClient == null) {
 			dh.SetF(f);
-			k = Normalize(dh.GetK());
+			k = Normalize(dh.K);
 		}
 		else {
 			try {
-				int l = kemClient.GetEncapsulationLength();
+				int l = kemClient.EncapsulationLength;
 				if (dh is CurveSizeIndicator) {
-					int expectedLength = l + ((CurveSizeIndicator)dh).GetByteLength();
+					int expectedLength = l + ((CurveSizeIndicator)dh).ByteLength;
 					if (f.Length != expectedLength) {
 						throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Wrong F length (should be " + expectedLength + " bytes): " + f.Length);
 					}
@@ -147,10 +140,10 @@ public class DHGClient : AbstractDHClientKeyExchange {
 					throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Strange F length: " + f.Length + "  <= " + l);
 				}
 				dh.SetF(Arrays.CopyOfRange(f, l, f.Length));
-				Digest keyHash = dh.GetHash();
+				Digest keyHash = dh.Hash;
 				keyHash.Init();
 				keyHash.Update(kemClient.ExtractSecret(Arrays.CopyOf(f, l)));
-				keyHash.Update(dh.GetK());
+				keyHash.Update(dh.K);
 				k = keyHash.DoDigest();
 			}
 			catch (System.ArgumentException ex) {
@@ -169,7 +162,7 @@ public class DHGClient : AbstractDHClientKeyExchange {
 				log.Error("Got a server key certificate, but negotiated algorithm is {}", keyAlg);
 				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "OpenSshCertificate found with KEX algorithm " + keyAlg);
 			}
-			serverPublicHostKey = openSshKey.GetCertPubKey();
+			serverPublicHostKey = openSshKey.CertPubKey;
 			try {
 				VerifyCertificate(session, openSshKey);
 			}
@@ -179,8 +172,8 @@ public class DHGClient : AbstractDHClientKeyExchange {
 				}
 				else {
 					// ignore certificate
-					serverKey = openSshKey.GetCertPubKey();
-					log.Info("Ignoring invalid certificate {}", openSshKey.GetId(), e);
+					serverKey = openSshKey.CertPubKey;
+					log.Info("Ignoring invalid certificate {}", openSshKey.Id, e);
 				}
 			}
 		}
@@ -194,12 +187,12 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		buffer.PutBytes(i_c);
 		buffer.PutBytes(i_s);
 		buffer.PutBytes(k_s);
-		dh.PutE(buffer, GetE());
+		dh.PutE(buffer, E);
 		dh.PutF(buffer, f);
 		buffer.PutBytes(k);
 		hash.Update(buffer.Array(), 0, buffer.Available());
 		h = hash.DoDigest();
-		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.GetSignatureFactories(), keyAlg), "No verifier located for algorithm=%s", keyAlg);
+		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, keyAlg), "No verifier located for algorithm=%s", keyAlg);
 		verif.InitVerifier(session, serverPublicHostKey);
 		verif.Update(session, h);
 		if (!verif.Verify(session, sig)) {
@@ -209,24 +202,24 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		return true;
 	}
 
-	protected internal virtual void VerifyCertificate(Session session, OpenSshCertificate openSshKey) {
-		PublicKey signatureKey = openSshKey.GetCaPubKey();
+	protected internal virtual void VerifyCertificate(global::SshdSharp.Common.Session.Session session, OpenSshCertificate openSshKey) {
+		PublicKey signatureKey = openSshKey.CaPubKey;
 		string keyAlg = KeyUtils.GetKeyType(signatureKey);
-		string keyId = openSshKey.GetId();
+		string keyId = openSshKey.Id;
 		if (!OpenSshCertificate.Type.HOST.Equals(openSshKey.GetType())) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange signature verification failed, not a host key (2) " + openSshKey.GetType() + " for key ID=" + keyId);
 		}
 		if (!OpenSshCertificate.IsValidNow(openSshKey)) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange signature verification failed, CA expired for key ID=" + keyId);
 		}
-		string sigAlg = openSshKey.GetSignatureAlgorithm();
+		string sigAlg = openSshKey.SignatureAlgorithm;
 		if (!keyAlg.Equals(KeyUtils.GetCanonicalKeyType(sigAlg))) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Found invalid signature alg " + sigAlg + " for key ID=" + keyId + " using a " + keyAlg + " CA key");
 		}
-		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.GetSignatureFactories(), sigAlg), "No KeyExchange CA verifier located for algorithm=%s of key ID=%s", sigAlg, keyId);
+		Signature verif = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, sigAlg), "No KeyExchange CA verifier located for algorithm=%s of key ID=%s", sigAlg, keyId);
 		verif.InitVerifier(session, signatureKey);
-		verif.Update(session, openSshKey.GetMessage());
-		if (!verif.Verify(session, openSshKey.GetSignature())) {
+		verif.Update(session, openSshKey.Message);
+		if (!verif.Verify(session, openSshKey.Signature)) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange CA signature verification failed for key type=" + keyAlg + " of key ID=" + keyId);
 		}
 		// OpenSSH < 10.3:
@@ -238,13 +231,13 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		// Empty principals in a host certificate mean the certificate is valid for any host.
 		//
 		// OpenSSH >= 10.3: such certificates are never valid.
-		Collection<string> principals = openSshKey.GetPrincipals();
+		Collection<string> principals = openSshKey.Principals;
 		if (!GenericUtils.IsEmpty(principals)) {
 			/*
 			 * We compare only the connect address against the principals and do not do any reverse DNS lookups. If one
 			 * wants to connect with the IP it has to be included in the principals list of the certificate.
 			 */
-			SocketAddress connectSocketAddress = GetClientSession().GetConnectAddress();
+			SocketAddress connectSocketAddress = ClientSession.ConnectAddress;
 			if (connectSocketAddress is SshdSocketAddress) {
 				connectSocketAddress = ((SshdSocketAddress)connectSocketAddress).ToInetSocketAddress();
 			}
@@ -261,9 +254,9 @@ public class DHGClient : AbstractDHClientKeyExchange {
 		else if (!CoreModuleProperties.ALLOW_EMPTY_CERTIFICATE_PRINCIPALS.GetRequired(session).Value) {
 			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange signature verification failed because the certificate has no principals; key ID=" + keyId);
 		}
-		if (!GenericUtils.IsEmpty(openSshKey.GetCriticalOptions())) {
+		if (!GenericUtils.IsEmpty(openSshKey.CriticalOptions)) {
 			// no critical option defined for host keys yet
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange signature verification failed, unrecognized critical options " + openSshKey.GetCriticalOptions() + " for key ID=" + keyId);
+			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange signature verification failed, unrecognized critical options " + openSshKey.CriticalOptions + " for key ID=" + keyId);
 		}
 	}
 

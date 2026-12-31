@@ -35,12 +35,10 @@ public abstract class AbstractUserAuthMethodFactory<S, M> : AbstractLoggingBean,
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No factory name provided");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + GetName() + "]";
+		return this.GetType().GetSimpleName() + "[" + Name + "]";
 	}
 
 	public abstract M CreateUserAuth(S a0);

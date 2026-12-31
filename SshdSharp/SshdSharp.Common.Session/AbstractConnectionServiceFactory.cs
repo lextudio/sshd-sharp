@@ -36,9 +36,7 @@ public abstract class AbstractConnectionServiceFactory : AbstractLoggingBean, Po
 		listenerProxy = EventListenerUtils.Tunnels(listeners);
 	}
 
-	public virtual PortForwardingEventListener GetPortForwardingEventListenerProxy() {
-		return listenerProxy;
-	}
+	public virtual PortForwardingEventListener PortForwardingEventListenerProxy => listenerProxy;
 
 	public virtual void AddPortForwardingEventListener(PortForwardingEventListener listener) {
 		listeners.Add(Objects.RequireNonNull<PortForwardingEventListener>(listener, "No listener to add"));

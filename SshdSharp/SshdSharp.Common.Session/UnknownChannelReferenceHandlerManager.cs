@@ -28,13 +28,14 @@ public interface UnknownChannelReferenceHandlerManager {
 	 * @return The {@link UnknownChannelReferenceHandlerManager} to use - if {@code null} then any reference to unknown
 	 *         channel causes an {@link SshChannelNotFoundException}
 	 */
-	UnknownChannelReferenceHandler GetUnknownChannelReferenceHandler();
-
-	/*
-	 * @param handler The {@link UnknownChannelReferenceHandlerManager} to use - if {@code null} then any reference to
-	 *                unknown channel causes an {@link SshChannelNotFoundException}
-	 */
-	void SetUnknownChannelReferenceHandler(UnknownChannelReferenceHandler handler);
+	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler {
+		get;
+		/*
+		 * @param handler The {@link UnknownChannelReferenceHandlerManager} to use - if {@code null} then any reference to
+		 *                unknown channel causes an {@link SshChannelNotFoundException}
+		 */
+		set;
+	}
 
 	/*
 	 * Check if current manager has a specific handler set for it - if not, try and resolve one from the
@@ -42,5 +43,5 @@ public interface UnknownChannelReferenceHandlerManager {
 	 *
 	 * @return The resolved handler instance
 	 */
-	UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler();
+	global::SshdSharp.Common.Session.UnknownChannelReferenceHandler ResolveUnknownChannelReferenceHandler();
 }

@@ -20,7 +20,6 @@ namespace SshdSharp.Common.Session.Helpers;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using Service = SshdSharp.Common.Service;
 using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
@@ -35,7 +34,7 @@ public class CurrentService {
 
 	private string currentName;
 
-	private Service currentService;
+	private global::SshdSharp.Common.Service currentService;
 
 	/*
 	 * Creates a new {@link CurrentService} instance belonging to the given {@link Session}.
@@ -51,9 +50,11 @@ public class CurrentService {
 	 *
 	 * @return the name, or {@code null} if none is set
 	 */
-	public virtual string GetName() {
-		lock (this) {
-			return currentName;
+	public virtual string Name {
+		get {
+			lock (this) {
+				return currentName;
+			}
 		}
 	}
 
@@ -62,9 +63,11 @@ public class CurrentService {
 	 *
 	 * @return the current service, or {@code null} if none is set
 	 */
-	public virtual Service GetService() {
-		lock (this) {
-			return currentService;
+	public virtual global::SshdSharp.Common.Service Service {
+		get {
+			lock (this) {
+				return currentService;
+			}
 		}
 	}
 
@@ -75,9 +78,9 @@ public class CurrentService {
 	 * @param name    Name of the service (the name of the {@link ServiceFactory} that created it)
 	 * @param start   whether to start the service
 	 */
-	public virtual void Set(Service service, string name, bool start) {
+	public virtual void Set(global::SshdSharp.Common.Service service, string name, bool start) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No service name specified");
-		Objects.RequireNonNull<Service>(service, "No service specified");
+		Objects.RequireNonNull<global::SshdSharp.Common.Service>(service, "No service specified");
 		lock (this) {
 			currentName = name;
 			currentService = service;
@@ -91,7 +94,7 @@ public class CurrentService {
 	 * Starts the current service.
 	 */
 	public virtual void Start() {
-		Service current = GetService();
+		global::SshdSharp.Common.Service current = Service;
 		ValidateUtils.CheckState(current != null, "No current SSH service; cannot start");
 		current.Start();
 	}
@@ -105,7 +108,7 @@ public class CurrentService {
 	 * @throws Exception when the current service fails
 	 */
 	public virtual bool Process(int cmd, Buffer buffer) {
-		Service current = GetService();
+		global::SshdSharp.Common.Service current = Service;
 		if (current != null) {
 			current.Process(cmd, buffer);
 			return true;

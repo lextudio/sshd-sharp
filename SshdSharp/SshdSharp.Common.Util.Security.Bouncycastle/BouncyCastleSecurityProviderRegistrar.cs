@@ -12,23 +12,15 @@ public class BouncyCastleSecurityProviderRegistrar : AbstractSecurityProviderReg
 	public BouncyCastleSecurityProviderRegistrar() : base(SecurityUtils.BOUNCY_CASTLE) {
 	}
 
-	public virtual string GetProviderName() {
-		return SecurityUtils.BOUNCY_CASTLE;
-	}
+	public virtual string ProviderName => SecurityUtils.BOUNCY_CASTLE;
 
-	public override Provider GetSecurityProvider() {
-		return Security.GetProvider(SecurityUtils.BOUNCY_CASTLE);
-	}
+	public override Provider SecurityProvider => Security.GetProvider(SecurityUtils.BOUNCY_CASTLE);
 
 	public virtual string GetDefaultSecurityEntitySupportValue(System.Type entityType) {
 		return SecurityProviderRegistrar.ALL_OPTIONS_VALUE;
 	}
 
-	public override bool IsSupported() {
-		return true;
-	}
+	public override bool IsSupported => true;
 
-	public virtual Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> GetEdDSASupport() {
-		return Optional.Of<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>>(new BouncyCastleEdDSASupport());
-	}
+	public virtual Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> EdDSASupport => Optional.Of<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>>(new BouncyCastleEdDSASupport());
 }

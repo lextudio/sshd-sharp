@@ -27,11 +27,9 @@ public interface ClientSessionHolder {
 	/*
 	 * @return The underlying {@link ClientSession} used
 	 */
-	ClientSession GetClientSession();
+	global::SshdSharp.Client.Session.ClientSession ClientSession { get; }
 }
 
 public sealed class ClientSessionHolderLambda(System.Func<ClientSession> body) : ClientSessionHolder {
-	public ClientSession GetClientSession() {
-		return body();
-	}
+	public ClientSession ClientSession => body();
 }

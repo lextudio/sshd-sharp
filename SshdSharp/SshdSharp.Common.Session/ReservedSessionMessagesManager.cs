@@ -27,10 +27,11 @@ public interface ReservedSessionMessagesManager {
 	/*
 	 * @return The currently registered {@link ReservedSessionMessagesHandler} - may be {@code null}
 	 */
-	ReservedSessionMessagesHandler GetReservedSessionMessagesHandler();
-
-	/*
-	 * @param handler The {@link ReservedSessionMessagesHandler} to use - may be {@code null}
-	 */
-	void SetReservedSessionMessagesHandler(ReservedSessionMessagesHandler handler);
+	global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ReservedSessionMessagesHandler {
+		get;
+		/*
+		 * @param handler The {@link ReservedSessionMessagesHandler} to use - may be {@code null}
+		 */
+		set;
+	}
 }

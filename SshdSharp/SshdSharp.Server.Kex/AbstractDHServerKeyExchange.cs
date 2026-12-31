@@ -20,19 +20,15 @@ namespace SshdSharp.Server.Kex;
 
 using Sharpen;
 using AbstractDHKeyExchange = SshdSharp.Common.Kex.Dh.AbstractDHKeyExchange;
-using ServerSession = SshdSharp.Server.Session.ServerSession;
 using ServerSessionHolder = SshdSharp.Server.Session.ServerSessionHolder;
-using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractDHServerKeyExchange : AbstractDHKeyExchange, ServerSessionHolder {
-	protected internal AbstractDHServerKeyExchange(Session s) : base(ValidateUtils.CheckInstanceOf<ServerSession>(s, typeof(ServerSession), "Using a client side KeyExchange on a server: %s", s)) {
+	protected internal AbstractDHServerKeyExchange(global::SshdSharp.Common.Session.Session s) : base(ValidateUtils.CheckInstanceOf<global::SshdSharp.Server.Session.ServerSession>(s, typeof(global::SshdSharp.Server.Session.ServerSession), "Using a client side KeyExchange on a server: %s", s)) {
 	}
 
-	public ServerSession GetServerSession() {
-		return (ServerSession)GetSession();
-	}
+	public global::SshdSharp.Server.Session.ServerSession ServerSession => (global::SshdSharp.Server.Session.ServerSession)Session;
 }

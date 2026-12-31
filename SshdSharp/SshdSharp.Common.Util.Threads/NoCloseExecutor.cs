@@ -85,11 +85,11 @@ public class NoCloseExecutor : CloseableExecutorService {
 	}
 
 	public virtual bool IsShutdown() {
-		return IsClosed();
+		return IsClosed;
 	}
 
 	public virtual bool IsTerminated() {
-		return IsClosed();
+		return IsClosed;
 	}
 
 	public virtual bool AwaitTermination(long timeout, TimeUnit unit) {
@@ -114,11 +114,7 @@ public class NoCloseExecutor : CloseableExecutorService {
 		closeFuture.RemoveListener(listener);
 	}
 
-	public virtual bool IsClosed() {
-		return closeFuture.IsClosed();
-	}
+	public virtual bool IsClosed => closeFuture.IsClosed;
 
-	public virtual bool IsClosing() {
-		return IsClosed();
-	}
+	public virtual bool IsClosing => IsClosed;
 }

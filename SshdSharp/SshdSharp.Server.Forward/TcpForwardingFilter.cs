@@ -92,9 +92,7 @@ public interface TcpForwardingFilter {
 			this.name = name;
 		}
 
-		public string GetName() {
-			return name;
-		}
+		public string Name => name;
 
 		/*
 		 * @param  name Either the enum name or the request - ignored if {@code null}/empty
@@ -130,7 +128,7 @@ public interface TcpForwardingFilter {
 				return null;
 			}
 			foreach (TcpForwardingFilter.Type t in VALUES) {
-				if (name.EqualsIgnoreCase(t.Name())) {
+				if (name.EqualsIgnoreCase(((Sharpen.Enum)t).Name())) {
 					return t;
 				}
 			}

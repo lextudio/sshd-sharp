@@ -36,8 +36,8 @@ public class BaseRC4Cipher : BaseCipher {
 	}
 
 	protected internal override global::Sharpen.Cipher CreateCipherInstance(Cipher.Mode mode, byte[] key, byte[] iv) {
-		global::Sharpen.Cipher instance = SecurityUtils.GetCipher(GetTransformation());
-		instance.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, new SecretKeySpec(key, GetAlgorithm()));
+		global::Sharpen.Cipher instance = SecurityUtils.GetCipher(Transformation);
+		instance.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, new SecretKeySpec(key, Algorithm));
 		byte[] foo = new byte[1];
 		for (int i = 0; i < SKIP_SIZE; i++) {
 			instance.Update(foo, 0, 1, foo, 0);
@@ -46,6 +46,6 @@ public class BaseRC4Cipher : BaseCipher {
 	}
 
 	public override void Update(byte[] input, int inputOffset, int inputLen) {
-		GetCipherInstance().Update(input, inputOffset, inputLen, input, inputOffset);
+		CipherInstance.Update(input, inputOffset, inputLen, input, inputOffset);
 	}
 }

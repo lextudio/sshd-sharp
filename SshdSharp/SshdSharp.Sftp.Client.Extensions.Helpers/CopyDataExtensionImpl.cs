@@ -37,8 +37,8 @@ public class CopyDataExtensionImpl : AbstractSftpClientExtension, CopyDataExtens
 	}
 
 	public virtual void CopyData(SftpClient.Handle readHandle, long readOffset, long readLength, SftpClient.Handle writeHandle, long writeOffset) {
-		byte[] srcId = readHandle.GetIdentifier();
-		byte[] dstId = writeHandle.GetIdentifier();
+		byte[] srcId = readHandle.Identifier;
+		byte[] dstId = writeHandle.Identifier;
 		Buffer buffer = GetCommandBuffer(Integer.BYTES + NumberUtils.Length(srcId) + Integer.BYTES + NumberUtils.Length(dstId) + (3 * (Long.SIZE + Integer.BYTES)));
 		buffer.PutBytes(srcId);
 		buffer.PutLong(readOffset);

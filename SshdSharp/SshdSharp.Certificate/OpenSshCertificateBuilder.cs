@@ -101,8 +101,8 @@ public class OpenSshCertificateBuilder {
 	public virtual OpenSshCertificateBuilder CriticalOptions(List<OpenSshCertificate.CertificateOption> criticalOptions) {
 		this.criticalOptions.Clear();
 		foreach (OpenSshCertificate.CertificateOption option in criticalOptions) {
-			string key = ValidateUtils.CheckNotNullAndNotEmpty(option.GetName(), "Critical option name must be set");
-			string value = option.GetData();
+			string key = ValidateUtils.CheckNotNullAndNotEmpty(option.Name, "Critical option name must be set");
+			string value = option.Data;
 			string prev = this.criticalOptions.Put(key, value == null ? "" : value);
 			if (prev != null) {
 				throw new System.ArgumentException("Duplicate certificate option " + key);
@@ -129,8 +129,8 @@ public class OpenSshCertificateBuilder {
 	public virtual OpenSshCertificateBuilder Extensions(List<OpenSshCertificate.CertificateOption> extensions) {
 		this.extensions.Clear();
 		foreach (OpenSshCertificate.CertificateOption option in extensions) {
-			string key = ValidateUtils.CheckNotNullAndNotEmpty(option.GetName(), "Extension name must be set");
-			string value = option.GetData();
+			string key = ValidateUtils.CheckNotNullAndNotEmpty(option.Name, "Extension name must be set");
+			string value = option.Data;
 			string prev = this.extensions.Put(key, value == null ? "" : value);
 			if (prev != null) {
 				throw new System.ArgumentException("Duplicate certificate extension " + key);
@@ -283,14 +283,14 @@ public class OpenSshCertificateBuilder {
 		ValidateUtils.CheckNotNull<Signature>(signer, "No signer could be located for signature algorithm=%s", algo);
 		ByteArrayBuffer toBeSignedBuf = new ByteArrayBuffer();
 		toBeSignedBuf.PutRawPublicKey(cert);
-		byte[] toSign = toBeSignedBuf.GetCompactData();
+		byte[] toSign = toBeSignedBuf.CompactData;
 		signer.InitSigner(null, caKeypair.GetPrivate());
 		signer.Update(null, toSign);
 		ByteArrayBuffer tmpBuffer = new ByteArrayBuffer();
-		tmpBuffer.PutString(factory.GetName());
+		tmpBuffer.PutString(factory.Name);
 		tmpBuffer.PutBytes(signer.Sign(null));
 		cert.SetMessage(toSign);
-		cert.SetSignature(tmpBuffer.GetCompactData());
+		cert.SetSignature(tmpBuffer.CompactData);
 		return cert;
 	}
 }

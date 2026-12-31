@@ -27,13 +27,13 @@ public interface PrivateKeyObfuscator {
 	/*
 	 * @return Basic cipher used to obfuscate
 	 */
-	string GetCipherName();
+	string CipherName { get; }
 
 	/*
 	 * @return A {@link List} of the supported key sizes - <B>Note:</B> every call returns a and <U>un-modifiable</U>
 	 *         instance.
 	 */
-	List<int?> GetSupportedKeySizes();
+	List<int?> SupportedKeySizes { get; }
 
 	/*
 	 * @param  <A>         Appendable generic type

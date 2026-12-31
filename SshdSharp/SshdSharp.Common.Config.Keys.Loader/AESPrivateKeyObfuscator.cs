@@ -34,9 +34,7 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	public AESPrivateKeyObfuscator() : base(CIPHER_NAME) {
 	}
 
-	public override List<int?> GetSupportedKeySizes() {
-		return GetAvailableKeyLengths();
-	}
+	public override List<int?> SupportedKeySizes => GetAvailableKeyLengths();
 
 	public override byte[] ApplyPrivateKeyCipher(byte[] bytes, PrivateKeyEncryptionContext encContext, bool encryptIt) {
 		int keyLength = ResolveKeyLength(encContext);
@@ -46,11 +44,11 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 
 	protected internal override int ResolveInitializationVectorLength(PrivateKeyEncryptionContext encContext) {
 		int keyLength = ResolveKeyLength(encContext);
-		CipherInformation ci = ResolveCipherInformation(keyLength, encContext.GetCipherMode());
+		CipherInformation ci = ResolveCipherInformation(keyLength, encContext.CipherMode);
 		if (ci == null) {
 			throw new NoSuchAlgorithmException("No match found for " + encContext);
 		}
-		return ci.GetIVSize();
+		return ci.IVSize;
 	}
 
 	protected internal virtual CipherInformation ResolveCipherInformation(int keyLength, string cipherMode) {
@@ -59,19 +57,19 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	}
 
 	protected internal override int ResolveKeyLength(PrivateKeyEncryptionContext encContext) {
-		string cipherType = encContext.GetCipherType();
+		string cipherType = encContext.CipherType;
 		try {
 			int keyLength = Integer.ParseInt(cipherType);
-			List<int?> sizes = GetSupportedKeySizes();
+			List<int?> sizes = SupportedKeySizes;
 			foreach (int? s in sizes) {
 				if (s.IntValue() == keyLength) {
 					return keyLength;
 				}
 			}
-			throw new InvalidKeySpecException("Unknown " + GetCipherName() + " key length: " + cipherType + " - supported: " + sizes);
+			throw new InvalidKeySpecException("Unknown " + CipherName + " key length: " + cipherType + " - supported: " + sizes);
 		}
 		catch (NumberFormatException e) {
-			throw new InvalidKeySpecException("Bad " + GetCipherName() + " key length (" + cipherType + "): " + e.Message, e);
+			throw new InvalidKeySpecException("Bad " + CipherName + " key length (" + cipherType + "): " + e.Message, e);
 		}
 	}
 
@@ -87,7 +85,7 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 
 	public static Predicate<CipherInformation> CreateCipherSelector(int keyLength, string cipherMode) {
 		string xformMode = "/" + cipherMode.ToUpperCase() + "/";
-		return new PredicateLambda<CipherInformation>((c) => CIPHER_NAME.EqualsIgnoreCase(c.GetAlgorithm()) && (keyLength == c.GetKeySize()) && c.GetTransformation().Contains(xformMode));
+		return new PredicateLambda<CipherInformation>((c) => CIPHER_NAME.EqualsIgnoreCase(c.Algorithm) && (keyLength == c.KeySize) && c.Transformation.Contains(xformMode));
 	}
 
 	internal sealed class LazyKeyLengthsHolder {

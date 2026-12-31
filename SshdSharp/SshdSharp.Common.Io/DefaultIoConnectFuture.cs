@@ -31,18 +31,21 @@ public class DefaultIoConnectFuture : global::SshdSharp.Common.Future.DefaultCan
 	public DefaultIoConnectFuture(object id, object @lock) : base(id, @lock) {
 	}
 
-	public virtual IoSession GetSession() {
-		object v = GetValue();
-		return (v is IoSession) ? (IoSession)v : null;
+	public virtual IoSession Session {
+		get {
+			object v = Value;
+			return (v is IoSession) ? (IoSession)v : null;
+		}
+		set {
+			Value = value;
+		}
 	}
 
-	public virtual bool IsConnected() {
-		object v = GetValue();
-		return v is IoSession;
-	}
-
-	public virtual void SetSession(IoSession session) {
-		SetValue(session);
+	public virtual bool IsConnected {
+		get {
+			object v = Value;
+			return v is IoSession;
+		}
 	}
 
 	public override IoConnectFuture Verify(long timeoutMillis, params CancelOption[] options) {

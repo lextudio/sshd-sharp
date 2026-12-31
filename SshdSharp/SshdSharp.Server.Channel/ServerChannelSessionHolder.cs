@@ -24,11 +24,9 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface ServerChannelSessionHolder {
-	ChannelSession GetServerChannelSession();
+	ChannelSession ServerChannelSession { get; }
 }
 
 public sealed class ServerChannelSessionHolderLambda(System.Func<ChannelSession> body) : ServerChannelSessionHolder {
-	public ChannelSession GetServerChannelSession() {
-		return body();
-	}
+	public ChannelSession ServerChannelSession => body();
 }

@@ -27,10 +27,10 @@ public interface ConnectionEndpointsIndicator {
 	/*
 	 * @return the socket address of remote peer.
 	 */
-	SocketAddress GetRemoteAddress();
+	SocketAddress RemoteAddress { get; }
 
 	/*
 	 * @return the socket address of local machine which is associated with this session.
 	 */
-	SocketAddress GetLocalAddress();
+	SocketAddress LocalAddress { get; }
 }

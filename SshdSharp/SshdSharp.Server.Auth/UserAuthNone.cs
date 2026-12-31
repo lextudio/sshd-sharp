@@ -34,7 +34,7 @@ public class UserAuthNone : AbstractUserAuth {
 
 	public override bool? DoAuth(Buffer buffer, bool init) {
 		if (log.IsDebugEnabled()) {
-			log.Debug("doAuth({}@{}) init={}", GetUsername(), GetServerSession(), init);
+			log.Debug("doAuth({}@{}) init={}", Username, ServerSession, init);
 		}
 		return Boolean.TRUE;
 	}

@@ -39,9 +39,7 @@ public class ChannelAgentForwardingFactory : ChannelFactory {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No channel factory name specified");
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	public virtual Channel CreateChannel(Session session) {
 		return new ChannelAgentForwarding(null);

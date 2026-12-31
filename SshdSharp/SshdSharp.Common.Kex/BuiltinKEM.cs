@@ -38,9 +38,7 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 			return MLKEM.GetServer(MLKEM.Parameters.mlkem768);
 		}
 
-		public override bool IsSupported() {
-			return MLKEM.Parameters.mlkem768.IsSupported();
-		}
+		public override bool IsSupported => MLKEM.Parameters.mlkem768.IsSupported;
 	}
 
 	public static readonly BuiltinKEM mlkem768 = (BuiltinKEM)new BuiltinKEM_1("mlkem768").Init("mlkem768", 0);
@@ -57,9 +55,7 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 			return MLKEM.GetServer(MLKEM.Parameters.mlkem1024);
 		}
 
-		public override bool IsSupported() {
-			return MLKEM.Parameters.mlkem1024.IsSupported();
-		}
+		public override bool IsSupported => MLKEM.Parameters.mlkem1024.IsSupported;
 	}
 
 	public static readonly BuiltinKEM mlkem1024 = (BuiltinKEM)new BuiltinKEM_2("mlkem1024").Init("mlkem1024", 1);
@@ -76,9 +72,7 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 			return new SNTRUP761.Server();
 		}
 
-		public override bool IsSupported() {
-			return SNTRUP761.IsSupported();
-		}
+		public override bool IsSupported => SNTRUP761.IsSupported();
 	}
 
 	public static readonly BuiltinKEM sntrup761 = (BuiltinKEM)new BuiltinKEM_3("sntrup761").Init("sntrup761", 2);
@@ -99,13 +93,11 @@ public abstract class BuiltinKEM : Sharpen.Enum, KeyEncapsulationMethod, NamedRe
 		this.name = name;
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	public abstract KeyEncapsulationMethod.Client GetClient();
 
 	public abstract KeyEncapsulationMethod.Server GetServer();
 
-	public abstract bool IsSupported();
+	public abstract bool IsSupported { get; }
 }

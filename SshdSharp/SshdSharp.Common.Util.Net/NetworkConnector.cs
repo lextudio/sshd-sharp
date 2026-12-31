@@ -44,47 +44,52 @@ public class NetworkConnector : AbstractLoggingBean {
 	public NetworkConnector() {
 	}
 
-	public virtual string GetProtocol() {
-		return protocol;
+	public virtual string Protocol {
+		get {
+			return protocol;
+		}
+		set {
+			this.protocol = value;
+		}
 	}
 
-	public virtual void SetProtocol(string protocol) {
-		this.protocol = protocol;
+	public virtual string Host {
+		get {
+			return host;
+		}
+		set {
+			this.host = value;
+		}
 	}
 
-	public virtual string GetHost() {
-		return host;
+	public virtual int Port {
+		get {
+			return port;
+		}
+		set {
+			this.port = value;
+		}
 	}
 
-	public virtual void SetHost(string host) {
-		this.host = host;
+	public virtual long ConnectTimeout {
+		get {
+			return connectTimeout;
+		}
+		set {
+			this.connectTimeout = value;
+		}
 	}
 
-	public virtual int GetPort() {
-		return port;
-	}
-
-	public virtual void SetPort(int port) {
-		this.port = port;
-	}
-
-	public virtual long GetConnectTimeout() {
-		return connectTimeout;
-	}
-
-	public virtual void SetConnectTimeout(long connectTimeout) {
-		this.connectTimeout = connectTimeout;
-	}
-
-	public virtual long GetReadTimeout() {
-		return readTimeout;
-	}
-
-	public virtual void SetReadTimeout(long readTimeout) {
-		this.readTimeout = readTimeout;
+	public virtual long ReadTimeout {
+		get {
+			return readTimeout;
+		}
+		set {
+			this.readTimeout = value;
+		}
 	}
 
 	public override string ToString() {
-		return GetProtocol() + "://" + GetHost() + ":" + GetPort() + ";connect=" + GetConnectTimeout() + ";read=" + GetReadTimeout();
+		return Protocol + "://" + Host + ":" + Port + ";connect=" + ConnectTimeout + ";read=" + ReadTimeout;
 	}
 }

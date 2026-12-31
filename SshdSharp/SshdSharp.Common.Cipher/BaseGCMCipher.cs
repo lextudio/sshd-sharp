@@ -36,29 +36,31 @@ public class BaseGCMCipher : BaseCipher {
 
 	protected internal override global::Sharpen.Cipher CreateCipherInstance(Cipher.Mode mode, byte[] key, byte[] iv) {
 		this.mode = mode;
-		secretKey = new SecretKeySpec(key, GetAlgorithm());
-		parameters = new BaseGCMCipher.CounterGCMParameterSpec(GetAuthenticationTagSize() * Byte.SIZE, iv);
-		return SecurityUtils.GetCipher(GetTransformation());
+		secretKey = new SecretKeySpec(key, Algorithm);
+		parameters = new BaseGCMCipher.CounterGCMParameterSpec(AuthenticationTagSize * Byte.SIZE, iv);
+		return SecurityUtils.GetCipher(Transformation);
 	}
 
-	protected internal virtual global::Sharpen.Cipher GetInitializedCipherInstance() {
-		global::Sharpen.Cipher cipher = GetCipherInstance();
-		if (!initialized) {
-			cipher.Init(mode == Cipher.Mode.Encrypt ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, parameters);
-			initialized = true;
+	protected internal virtual global::Sharpen.Cipher InitializedCipherInstance {
+		get {
+			global::Sharpen.Cipher cipher = CipherInstance;
+			if (!initialized) {
+				cipher.Init(mode == Cipher.Mode.Encrypt ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, parameters);
+				initialized = true;
+			}
+			return cipher;
 		}
-		return cipher;
 	}
 
 	public override void UpdateAAD(byte[] data, int offset, int length) {
-		GetInitializedCipherInstance().UpdateAAD(data, offset, length);
+		InitializedCipherInstance.UpdateAAD(data, offset, length);
 	}
 
 	public override void Update(byte[] input, int inputOffset, int inputLen) {
 		if (mode == Cipher.Mode.Decrypt) {
-			inputLen += GetAuthenticationTagSize();
+			inputLen += AuthenticationTagSize;
 		}
-		global::Sharpen.Cipher cipher = GetInitializedCipherInstance();
+		global::Sharpen.Cipher cipher = InitializedCipherInstance;
 		cipher.DoFinal(input, inputOffset, inputLen, input, inputOffset);
 		parameters.IncrementCounter();
 		initialized = false;

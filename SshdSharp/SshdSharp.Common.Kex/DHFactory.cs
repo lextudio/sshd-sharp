@@ -26,7 +26,7 @@ using OptionalFeature = SshdSharp.Common.OptionalFeature;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface DHFactory : NamedResource, OptionalFeature {
-	bool IsGroupExchange();
+	bool IsGroupExchange { get; }
 
 	AbstractDH Create(params object[] @params);
 }

@@ -123,12 +123,12 @@ public class DERWriter : FilterOutputStream {
 
 	public virtual void WriteObject(ASN1Object obj) {
 		Objects.RequireNonNull<ASN1Object>(obj, "No ASN.1 object");
-		ASN1Type type = obj.GetObjType();
-		byte typeValue = type.GetTypeValue();
-		ASN1Class clazz = obj.GetObjClass();
-		byte classValue = clazz.GetClassValue();
+		ASN1Type type = obj.ObjType;
+		byte typeValue = type.TypeValue;
+		ASN1Class clazz = obj.ObjClass;
+		byte classValue = clazz.ClassValue;
 		byte tagValue = (byte)((((sbyte)classValue << 6) & 0xC0) | (typeValue & 0x1F));
-		WriteObject(tagValue, obj.GetLength(), obj.GetValue());
+		WriteObject(tagValue, obj.Length, obj.Value);
 	}
 
 	public virtual void WriteObject(byte tag, int len, params byte[] data) {

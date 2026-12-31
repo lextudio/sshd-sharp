@@ -40,9 +40,7 @@ public abstract class AbstractUserAuthServiceFactory : AbstractLoggingBean, Serv
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No factory name");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
 	public abstract Service Create(Session a0);
 }

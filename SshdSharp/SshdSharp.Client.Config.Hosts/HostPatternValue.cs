@@ -30,7 +30,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
  *         OpenSSH cookbook - About the Contents of the known hosts Files</A>
  */
 public class HostPatternValue {
-	private Pattern pattern;
+	private global::Sharpen.Pattern pattern;
 
 	private int port;
 
@@ -39,47 +39,50 @@ public class HostPatternValue {
 	public HostPatternValue() {
 	}
 
-	public HostPatternValue(Pattern pattern, bool negated) : this(pattern, 0, negated) {
+	public HostPatternValue(global::Sharpen.Pattern pattern, bool negated) : this(pattern, 0, negated) {
 	}
 
-	public HostPatternValue(Pattern pattern, int port, bool negated) {
+	public HostPatternValue(global::Sharpen.Pattern pattern, int port, bool negated) {
 		this.pattern = pattern;
 		this.port = port;
 		this.negated = negated;
 	}
 
-	public virtual Pattern GetPattern() {
-		return pattern;
+	public virtual global::Sharpen.Pattern Pattern {
+		get {
+			return pattern;
+		}
+		set {
+			this.pattern = value;
+		}
 	}
 
-	public virtual void SetPattern(Pattern pattern) {
-		this.pattern = pattern;
+	public virtual int Port {
+		get {
+			return port;
+		}
+		set {
+			this.port = value;
+		}
 	}
 
-	public virtual int GetPort() {
-		return port;
-	}
-
-	public virtual void SetPort(int port) {
-		this.port = port;
-	}
-
-	public virtual bool IsNegated() {
-		return negated;
-	}
-
-	public virtual void SetNegated(bool negated) {
-		this.negated = negated;
+	public virtual bool IsNegated {
+		get {
+			return negated;
+		}
+		set {
+			this.negated = value;
+		}
 	}
 
 	public override string ToString() {
-		Pattern p = GetPattern();
+		global::Sharpen.Pattern p = Pattern;
 		string purePattern = (p == null) ? null : p.Pattern();
 		StringBuilder sb = new StringBuilder(GenericUtils.Length(Strings.Chars(purePattern)) + Short.SIZE);
-		if (IsNegated()) {
+		if (IsNegated) {
 			sb.Append(HostPatternsHolder.NEGATION_CHAR_PATTERN);
 		}
-		int portValue = GetPort();
+		int portValue = Port;
 		try {
 			KnownHostHashValue.AppendHostPattern<StringBuilder>(sb, purePattern, portValue);
 		}

@@ -77,11 +77,7 @@ public class RSAPublicKeyDecoder : AbstractPublicKeyEntryDecoder<RSAPublicKey, R
 		return GeneratePrivateKey(new RSAPrivateCrtKeySpec(rsaPrv.GetModulus(), rsaPrv.GetPublicExponent(), rsaPrv.GetPrivateExponent(), rsaPrv.GetPrimeP(), rsaPrv.GetPrimeQ(), rsaPrv.GetPrimeExponentP(), rsaPrv.GetPrimeExponentQ(), rsaPrv.GetCrtCoefficient()));
 	}
 
-	public override KeyPairGenerator GetKeyPairGenerator() {
-		return SecurityUtils.GetKeyPairGenerator(KeyUtils.RSA_ALGORITHM);
-	}
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.RSA_ALGORITHM);
 
-	public override KeyFactory GetKeyFactoryInstance() {
-		return SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
-	}
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
 }

@@ -27,11 +27,9 @@ public interface FactoryManagerHolder {
 	/*
 	 * @return The currently associated {@link FactoryManager}
 	 */
-	FactoryManager GetFactoryManager();
+	global::SshdSharp.Common.FactoryManager FactoryManager { get; }
 }
 
 public sealed class FactoryManagerHolderLambda(System.Func<FactoryManager> body) : FactoryManagerHolder {
-	public FactoryManager GetFactoryManager() {
-		return body();
-	}
+	public FactoryManager FactoryManager => body();
 }

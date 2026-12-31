@@ -36,6 +36,6 @@ public class MD5HandleExtensionImpl : AbstractMD5HashExtension, MD5HandleExtensi
 	}
 
 	public virtual byte[] GetHash(SftpClient.Handle handle, long offset, long length, byte[] quickHash) {
-		return DoGetHash(handle.GetIdentifier(), offset, length, quickHash);
+		return DoGetHash(handle.Identifier, offset, length, quickHash);
 	}
 }

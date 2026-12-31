@@ -55,23 +55,17 @@ public class LazyClientIdentityIterator : Iterator<KeyPair> {
 		this.filter = filter;
 	}
 
-	public virtual Iterator<ClientIdentityProvider> GetProviders() {
-		return providers;
-	}
+	public virtual Iterator<ClientIdentityProvider> Providers => providers;
 
-	public virtual Function<ClientIdentityProvider, Iterable<KeyPair>> GetIdentitiesExtractor() {
-		return kpExtractor;
-	}
+	public virtual Function<ClientIdentityProvider, Iterable<KeyPair>> IdentitiesExtractor => kpExtractor;
 
-	public virtual Predicate<KeyPair> GetFilter() {
-		return filter;
-	}
+	public virtual Predicate<KeyPair> Filter => filter;
 
 	public virtual bool HasNext() {
 		if (finished) {
 			return false;
 		}
-		Iterator<ClientIdentityProvider> provs = GetProviders();
+		Iterator<ClientIdentityProvider> provs = Providers;
 		if (provs == null) {
 			finished = true;
 			return false;
@@ -80,8 +74,8 @@ public class LazyClientIdentityIterator : Iterator<KeyPair> {
 		if (currentPair != null) {
 			return true;
 		}
-		Function<ClientIdentityProvider, Iterable<KeyPair>> x = GetIdentitiesExtractor();
-		Predicate<KeyPair> f = GetFilter();
+		Function<ClientIdentityProvider, Iterable<KeyPair>> x = IdentitiesExtractor;
+		Predicate<KeyPair> f = Filter;
 		while (provs.HasNext()) {
 			ClientIdentityProvider p = provs.Next();
 			if (p == null) {

@@ -37,9 +37,7 @@ public class CompressionNone : BaseCompression {
 		this.level = level;
 	}
 
-	public override bool IsCompressionExecuted() {
-		return false;
-	}
+	public override bool IsCompressionExecuted => false;
 
 	public override void Compress(Buffer buffer) {
 		if (!Compression.Type.Deflater.Equals(type)) {
@@ -56,9 +54,7 @@ public class CompressionNone : BaseCompression {
 		}
 	}
 
-	public override bool IsDelayed() {
-		return false;
-	}
+	public override bool IsDelayed => false;
 
 	public override string ToString() {
 		return base.ToString() + "[" + type + "/" + level + "]";

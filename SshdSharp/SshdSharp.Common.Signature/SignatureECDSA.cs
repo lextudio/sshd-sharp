@@ -37,21 +37,21 @@ public class SignatureECDSA : AbstractSignature {
 	public class SignatureECDSA256 : SignatureECDSA {
 		public const string DEFAULT_ALGORITHM = "SHA256withECDSA";
 
-		public SignatureECDSA256() : base(DEFAULT_ALGORITHM, ECCurves.nistp256.GetKeyType()) {
+		public SignatureECDSA256() : base(DEFAULT_ALGORITHM, ECCurves.nistp256.KeyType) {
 		}
 	}
 
 	public class SignatureECDSA384 : SignatureECDSA {
 		public const string DEFAULT_ALGORITHM = "SHA384withECDSA";
 
-		public SignatureECDSA384() : base(DEFAULT_ALGORITHM, ECCurves.nistp384.GetKeyType()) {
+		public SignatureECDSA384() : base(DEFAULT_ALGORITHM, ECCurves.nistp384.KeyType) {
 		}
 	}
 
 	public class SignatureECDSA521 : SignatureECDSA {
 		public const string DEFAULT_ALGORITHM = "SHA512withECDSA";
 
-		public SignatureECDSA521() : base(DEFAULT_ALGORITHM, ECCurves.nistp521.GetKeyType()) {
+		public SignatureECDSA521() : base(DEFAULT_ALGORITHM, ECCurves.nistp521.KeyType) {
 		}
 	}
 
@@ -83,7 +83,7 @@ public class SignatureECDSA : AbstractSignature {
 			Buffer rsBuf = new ByteArrayBuffer();
 			rsBuf.PutMPInt(r);
 			rsBuf.PutMPInt(s);
-			return rsBuf.GetCompactData();
+			return rsBuf.CompactData;
 		}
 	}
 

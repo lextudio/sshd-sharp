@@ -42,9 +42,7 @@ public class ClientConnectionServiceFactory : AbstractConnectionServiceFactory, 
 			throw new System.NotSupportedException("removePortForwardingEventListener(" + listener + ") N/A on default instance");
 		}
 
-		public override PortForwardingEventListener GetPortForwardingEventListenerProxy() {
-			return PortForwardingEventListener.EMPTY;
-		}
+		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.EMPTY;
 	}
 
 	public static readonly ClientConnectionServiceFactory INSTANCE = new ClientConnectionServiceFactory_1();
@@ -52,9 +50,7 @@ public class ClientConnectionServiceFactory : AbstractConnectionServiceFactory, 
 	public ClientConnectionServiceFactory() {
 	}
 
-	public virtual string GetName() {
-		return "ssh-connection";
-	}
+	public virtual string Name => "ssh-connection";
 
 	public virtual Service Create(Session session) {
 		AbstractClientSession abstractSession = ValidateUtils.CheckInstanceOf<AbstractClientSession>(session, typeof(AbstractClientSession), "Not a client session: %s", session);

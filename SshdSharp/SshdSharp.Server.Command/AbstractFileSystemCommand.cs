@@ -29,16 +29,14 @@ using FileSystemAware = SshdSharp.Common.File.FileSystemAware;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public abstract class AbstractFileSystemCommand : AbstractCommandSupport, FileSystemAware {
-	protected internal FileSystem fileSystem;
+	protected internal global::Sharpen.FileSystem fileSystem;
 
 	protected internal AbstractFileSystemCommand(string command, CloseableExecutorService executorService) : base(command, executorService) {
 	}
 
-	public virtual FileSystem GetFileSystem() {
-		return fileSystem;
-	}
+	public virtual global::Sharpen.FileSystem FileSystem => fileSystem;
 
-	public virtual void SetFileSystem(FileSystem fileSystem) {
+	public virtual void SetFileSystem(global::Sharpen.FileSystem fileSystem) {
 		this.fileSystem = fileSystem;
 	}
 

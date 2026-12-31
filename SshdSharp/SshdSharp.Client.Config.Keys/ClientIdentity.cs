@@ -63,7 +63,7 @@ public sealed class ClientIdentity {
 	}
 
 	public static string GetIdentityFileName(NamedResource r) {
-		return GetIdentityFileName((r == null) ? null : r.GetName());
+		return GetIdentityFileName((r == null) ? null : r.Name);
 	}
 
 	/*

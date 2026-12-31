@@ -31,7 +31,7 @@ public interface WaitableFuture {
 	/*
 	 * @return Some identifier useful as {@code toString()} value
 	 */
-	object GetId();
+	object Id { get; }
 
 	/*
 	 * Wait {@link Long#MAX_VALUE} msec. for the asynchronous operation to complete. The attached listeners will be
@@ -231,5 +231,5 @@ public interface WaitableFuture {
 	 * @return {@code true} if the asynchronous operation is completed. <B>Note:</B> it is up to the <B>caller</B> to
 	 *         determine whether it was a successful or failed completion.
 	 */
-	bool IsDone();
+	bool IsDone { get; }
 }

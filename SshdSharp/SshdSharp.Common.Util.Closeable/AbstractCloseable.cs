@@ -74,9 +74,7 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 		closeFuture = new DefaultCloseFuture(discriminator, futureLock);
 	}
 
-	public virtual object GetFutureLock() {
-		return futureLock;
-	}
+	public virtual object FutureLock => futureLock;
 
 	public override void AddCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> listener) {
 		closeFuture.AddListener(listener);
@@ -132,13 +130,9 @@ public abstract class AbstractCloseable : IoBaseCloseable {
 		return closeFuture;
 	}
 
-	public sealed override bool IsClosed() {
-		return state.Get() == AbstractCloseable.State.Closed;
-	}
+	public sealed override bool IsClosed => state.Get() == AbstractCloseable.State.Closed;
 
-	public sealed override bool IsClosing() {
-		return state.Get() != AbstractCloseable.State.Opened;
-	}
+	public sealed override bool IsClosing => state.Get() != AbstractCloseable.State.Opened;
 
 	/*
 	 * preClose is guaranteed to be called before doCloseGracefully or doCloseImmediately. When preClose() is called,

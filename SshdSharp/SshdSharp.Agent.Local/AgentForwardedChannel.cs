@@ -28,9 +28,7 @@ using CloseFuture = SshdSharp.Common.Future.CloseFuture;
 using Closeable = SshdSharp.Common.Closeable;
 using CloseableExecutorService = SshdSharp.Common.Util.Threads.CloseableExecutorService;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
-using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
-using Session = SshdSharp.Common.Session.Session;
 using SshAgent = SshdSharp.Agent.SshAgent;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
@@ -88,18 +86,18 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	public virtual SshAgent GetAgent() {
 		AbstractAgentProxy rtn = new AbstractAgentProxy_1(this, null);
-		string chType = PropertyResolverUtils.GetString(GetSession(), CoreModuleProperties.AGENT_FORWARDING_TYPE);
-		rtn.SetChannelType(chType);
+		string chType = PropertyResolverUtils.GetString(Session, CoreModuleProperties.AGENT_FORWARDING_TYPE);
+		rtn.ChannelType = chType;
 		return rtn;
 	}
 
 	protected internal virtual Buffer Request(Buffer buffer) {
 		int reqLen = buffer.Available();
 		lock (messages) {
-			OutputStream outputStream = GetInvertedIn();
+			OutputStream outputStream = InvertedIn;
 			outputStream.Write(buffer.Array(), buffer.Rpos(), reqLen);
 			outputStream.Flush();
-			LocalWindow wLocal = GetLocalWindow();
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			wLocal.Release(reqLen);
 			return WaitForMessageBuffer();
 		}
@@ -107,14 +105,14 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	// NOTE: assumes messages lock is obtained prior to calling this method
 	protected internal virtual Buffer WaitForMessageBuffer() {
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		long idleTimeout = PropertyResolverUtils.GetLongProperty(session, MESSAGE_POLL_FREQUENCY, DEFAULT_MESSAGE_POLL_FREQUENCY);
 		if (idleTimeout <= 0L) {
 			idleTimeout = DEFAULT_MESSAGE_POLL_FREQUENCY;
 		}
 		bool traceEnabled = log.IsTraceEnabled();
 		for (int count = 1; ; count++) {
-			if (IsClosing() || (!((Closeable)this).IsOpen())) {
+			if (IsClosing || (!((Closeable)this).IsOpen())) {
 				throw new SshException("Channel is being closed");
 			}
 			if (!messages.IsEmpty()) {
@@ -134,7 +132,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	protected internal override void DoOpen() {
 		ValidateUtils.CheckTrue(!StreamingChannel.Streaming.Async.Equals(streaming), "Asynchronous streaming isn't supported yet on this channel");
-		invertedIn = new ChannelOutputStream(this, GetRemoteWindow(), log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+		invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
 	}
 
 	protected internal override void DoWriteData(byte[] data, int off, long len) {

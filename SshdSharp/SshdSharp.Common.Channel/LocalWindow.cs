@@ -44,9 +44,7 @@ public class LocalWindow : Window {
 	}
 
 	// Co-variant override
-	public override AbstractChannel GetChannel() {
-		return channel;
-	}
+	public override AbstractChannel Channel => channel;
 
 	/*
 	 * Initializes the {@link LocalWindow} with the packet and window sizes from the {@code resolver}.
@@ -63,7 +61,7 @@ public class LocalWindow : Window {
 		CheckInitialized("consume");
 		long remainLen;
 		lock (@lock) {
-			remainLen = GetSize() - len;
+			remainLen = Size - len;
 			if (remainLen >= 0L) {
 				UpdateSize(remainLen);
 			}
@@ -88,8 +86,8 @@ public class LocalWindow : Window {
 		if (len < 0) {
 			throw new System.ArgumentException("LocalWindow: number of released bytes must be positive, was " + len);
 		}
-		long maxFree = GetMaxSize();
-		long packetSize = GetPacketSize();
+		long maxFree = MaxSize;
+		long packetSize = PacketSize;
 		bool trySend = false;
 		lock (@lock) {
 			released += len;
@@ -99,7 +97,7 @@ public class LocalWindow : Window {
 			// at least some halfway reasonable amount having been released before sending a window adjustment.
 			if (released > packetSize / 2 || released > maxFree / 10 || released > 16 * 1024) {
 				// TODO make the adjust factor configurable via FactoryManager property
-				long size = GetSize();
+				long size = Size;
 				// Same logic as in OpenSSH
 				if (size < maxFree / 2 || maxFree - size > 3 * packetSize) {
 					// Math.min() is just belt and suspenders; size + released <= maxFree should always be true
@@ -121,7 +119,7 @@ public class LocalWindow : Window {
 		if (trySend) {
 			long adjustSize = adjustment.GetAndSet(0);
 			if (adjustSize > 0) {
-				GetChannel().SendWindowAdjust(adjustSize);
+				Channel.SendWindowAdjust(adjustSize);
 			}
 		}
 	}

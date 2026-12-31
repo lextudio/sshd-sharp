@@ -30,26 +30,26 @@ public abstract class AbstractKeyEntryResolver<PUB, PRV> : AbstractIdentityResou
 	}
 
 	public virtual PUB GeneratePublicKey(KeySpec keySpec) {
-		KeyFactory factory = GetKeyFactoryInstance();
-		System.Type keyType = GetPublicKeyType();
+		KeyFactory factory = KeyFactoryInstance;
+		System.Type keyType = PublicKeyType;
 		return ((PUB)keyType.Cast(factory.GeneratePublic(keySpec)));
 	}
 
 	public virtual PRV GeneratePrivateKey(KeySpec keySpec) {
-		KeyFactory factory = GetKeyFactoryInstance();
-		System.Type keyType = GetPrivateKeyType();
+		KeyFactory factory = KeyFactoryInstance;
+		System.Type keyType = PrivateKeyType;
 		return ((PRV)keyType.Cast(factory.GeneratePrivate(keySpec)));
 	}
 
 	public override string ToString() {
-		return GetPublicKeyType().GetSimpleName() + ": " + GetSupportedKeyTypes();
+		return PublicKeyType.GetSimpleName() + ": " + SupportedKeyTypes;
 	}
 
 	public abstract PRV ClonePrivateKey(PrivateKey a0);
 
 	public abstract PUB ClonePublicKey(PublicKey a0);
 
-	public abstract KeyFactory GetKeyFactoryInstance();
+	public abstract KeyFactory KeyFactoryInstance { get; }
 
-	public abstract KeyPairGenerator GetKeyPairGenerator();
+	public abstract global::Sharpen.KeyPairGenerator KeyPairGenerator { get; }
 }

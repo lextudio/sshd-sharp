@@ -39,28 +39,31 @@ public class InteractiveChallenge {
 	public InteractiveChallenge() {
 	}
 
-	public virtual string GetInteractionName() {
-		return interactionName;
+	public virtual string InteractionName {
+		get {
+			return interactionName;
+		}
+		set {
+			this.interactionName = value;
+		}
 	}
 
-	public virtual void SetInteractionName(string interactionName) {
-		this.interactionName = interactionName;
+	public virtual string InteractionInstruction {
+		get {
+			return interactionInstruction;
+		}
+		set {
+			this.interactionInstruction = value;
+		}
 	}
 
-	public virtual string GetInteractionInstruction() {
-		return interactionInstruction;
-	}
-
-	public virtual void SetInteractionInstruction(string interactionInstruction) {
-		this.interactionInstruction = interactionInstruction;
-	}
-
-	public virtual string GetLanguageTag() {
-		return languageTag;
-	}
-
-	public virtual void SetLanguageTag(string languageTag) {
-		this.languageTag = languageTag;
+	public virtual string LanguageTag {
+		get {
+			return languageTag;
+		}
+		set {
+			this.languageTag = value;
+		}
 	}
 
 	public virtual void AddPrompt(string prompt, bool echo) {
@@ -71,9 +74,7 @@ public class InteractiveChallenge {
 		this.prompts.Add(Objects.RequireNonNull<PromptEntry>(entry, "No entry"));
 	}
 
-	public virtual List<PromptEntry> GetPrompts() {
-		return prompts;
-	}
+	public virtual List<PromptEntry> Prompts => prompts;
 
 	// NOTE: prompts are COPIED to the local one
 	public virtual void SetPrompts<T0_>(Collection<T0_> prompts) where T0_ : PromptEntry {
@@ -88,10 +89,10 @@ public class InteractiveChallenge {
 	}
 
 	public virtual B Append<B>(B buffer) where B : Buffer {
-		buffer.PutString(GetInteractionName());
-		buffer.PutString(GetInteractionInstruction());
-		buffer.PutString(GetLanguageTag());
-		List<PromptEntry> entries = GetPrompts();
+		buffer.PutString(InteractionName);
+		buffer.PutString(InteractionInstruction);
+		buffer.PutString(LanguageTag);
+		List<PromptEntry> entries = Prompts;
 		int numEntries = GenericUtils.Size(entries);
 		buffer.PutUInt(numEntries);
 		for (int index = 0; index < numEntries; index++) {
@@ -105,7 +106,7 @@ public class InteractiveChallenge {
 		try {
 			InteractiveChallenge other = ((InteractiveChallenge)this.GetType().Cast(MemberwiseClone()));
 			other.prompts = new ArrayList<PromptEntry>();
-			foreach (PromptEntry entry in GetPrompts()) {
+			foreach (PromptEntry entry in Prompts) {
 				other.AddPrompt(entry.Clone());
 			}
 			return other;
@@ -116,6 +117,6 @@ public class InteractiveChallenge {
 	}
 
 	public override string ToString() {
-		return GetInteractionName() + "[" + GetInteractionInstruction() + "]" + "(" + GetLanguageTag() + ")" + ": " + GetPrompts();
+		return InteractionName + "[" + InteractionInstruction + "]" + "(" + LanguageTag + ")" + ": " + Prompts;
 	}
 }

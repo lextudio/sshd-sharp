@@ -62,9 +62,7 @@ public abstract class SshAgentKeyConstraint {
 	 *
 	 * @return the protocol id of this constraint
 	 */
-	public virtual byte GetId() {
-		return id;
-	}
+	public virtual byte Id => id;
 
 	/*
 	 * Writes this constraint into the given {@link Buffer}.

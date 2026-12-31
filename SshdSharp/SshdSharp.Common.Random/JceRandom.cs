@@ -51,9 +51,7 @@ public class JceRandom : AbstractRandom {
 		return JceRandom.Cache.INSTANCE;
 	}
 
-	public override string GetName() {
-		return NAME;
-	}
+	public override string Name => NAME;
 
 	public override void Fill(byte[] foo, int start, int len) {
 		lock (this) {

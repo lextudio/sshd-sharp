@@ -60,18 +60,14 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		this.supported = supported;
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public SftpClient GetClient() {
-		return client;
-	}
+	public SftpClient Client => client;
 
 	protected internal virtual void SendAndCheckExtendedCommandStatus(Buffer buffer) {
 		int reqId = SendExtendedCommand(buffer);
 		if (log.IsDebugEnabled()) {
-			log.Debug("sendAndCheckExtendedCommandStatus({}) id={}", GetName(), reqId);
+			log.Debug("sendAndCheckExtendedCommandStatus({}) id={}", Name, reqId);
 		}
 		CheckStatus(Receive(reqId));
 	}
@@ -100,9 +96,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 		return raw.Receive(id, timeout);
 	}
 
-	public bool IsSupported() {
-		return supported;
-	}
+	public bool IsSupported => supported;
 
 	protected internal virtual void CheckStatus(Buffer buffer) {
 		if (CheckExtendedReplyBuffer(buffer) != null) {
@@ -125,7 +119,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 			buffer.PutBytes((byte[])target);
 		}
 		else if (target is SftpClient.Handle) {
-			buffer.PutBytes(((SftpClient.Handle)target).GetIdentifier());
+			buffer.PutBytes(((SftpClient.Handle)target).Identifier);
 		}
 		else {
 			throw new System.NotSupportedException("Unknown target type: " + target);
@@ -168,7 +162,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 	 * @return           A {@link Buffer} with the extension name set
 	 */
 	protected internal virtual Buffer GetCommandBuffer(int extraSize) {
-		string opcode = GetName();
+		string opcode = Name;
 		Buffer buffer = new ByteArrayBuffer(Integer.BYTES + GenericUtils.Length(Strings.Chars(opcode)) + extraSize + Byte.SIZE, false);
 		buffer.PutString(opcode);
 		return buffer;
@@ -184,24 +178,24 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 	 */
 	protected internal virtual Buffer CheckExtendedReplyBuffer(Buffer buffer) {
 		SftpResponse response = SftpResponse.Parse(SftpConstants.SSH_FXP_EXTENDED, buffer);
-		switch (response.GetType()) {
+		switch (response.Type) {
 		case SftpConstants.SSH_FXP_EXTENDED_REPLY:
-			return response.GetBuffer();
+			return response.Buffer;
 		case SftpConstants.SSH_FXP_STATUS:
 			SftpStatus status = SftpStatus.Parse(response);
 			if (log.IsDebugEnabled()) {
-				log.Debug("checkExtendedReplyBuffer({})[id={}] - status: {}", GetName(), response.GetId(), status);
+				log.Debug("checkExtendedReplyBuffer({})[id={}] - status: {}", Name, response.Id, status);
 			}
-			if (!status.IsOk()) {
-				ThrowStatusException(response.GetId(), status);
+			if (!status.IsOk) {
+				ThrowStatusException(response.Id, status);
 			}
 			return null;
 		default:
-			throw new SshException("Unexpected SFTP packet received: type=" + SftpConstants.GetCommandMessageName(response.GetType()) + ", id=" + response.GetId() + ", length=" + response.GetLength());
+			throw new SshException("Unexpected SFTP packet received: type=" + SftpConstants.GetCommandMessageName(response.Type) + ", id=" + response.Id + ", length=" + response.Length);
 		}
 	}
 
 	protected internal virtual void ThrowStatusException(int id, SftpStatus status) {
-		throw new SftpException(status.GetStatusCode(), status.GetMessage());
+		throw new SftpException(status.StatusCode, status.Message);
 	}
 }

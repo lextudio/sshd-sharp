@@ -65,9 +65,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 	/*
 	 * @return Some kind of mnemonic identifier for the authenticator - used also in {@code toString()}
 	 */
-	public virtual object GetId() {
-		return id;
-	}
+	public virtual object Id => id;
 
 	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
 		if (MapEntryUtils.IsEmpty(resolvedKeys)) {
@@ -79,12 +77,12 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		PublicKey keyToCheck = key;
 		bool isCert = false;
 		if (key is OpenSshCertificate) {
-			keyToCheck = ((OpenSshCertificate)key).GetCaPubKey();
+			keyToCheck = ((OpenSshCertificate)key).CaPubKey;
 			isCert = true;
 		}
 		foreach (Map.Entry<AuthorizedKeyEntry, PublicKey> e in resolvedKeys.EntrySet()) {
 			AuthorizedKeyEntry entry = e.GetKey();
-			if (isCert == entry.GetLoginOptions().ContainsKey("cert-authority") && KeyUtils.CompareKeys(keyToCheck, e.GetValue())) {
+			if (isCert == entry.LoginOptions.ContainsKey("cert-authority") && KeyUtils.CompareKeys(keyToCheck, e.GetValue())) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("authenticate({})[{}] match found", username, session);
 				}
@@ -107,7 +105,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 	}
 
 	protected internal virtual bool MatchesLoginOptions(AuthorizedKeyEntry entry, string username, ServerSession session) {
-		Map<string, string> options = entry.GetLoginOptions();
+		Map<string, string> options = entry.LoginOptions;
 		if (MapEntryUtils.IsEmpty(options)) {
 			return true;
 		}
@@ -186,7 +184,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 				}
 				else {
 					HostPatternValue hostPattern = HostPatternsHolder.ToPattern(Strings.Chars(candidate));
-					matched = HostPatternsHolder.IsHostMatch(remoteHostAddress, hostPattern.GetPattern()) || HostPatternsHolder.IsHostMatch(remoteCanonicalHostName, hostPattern.GetPattern());
+					matched = HostPatternsHolder.IsHostMatch(remoteHostAddress, hostPattern.Pattern) || HostPatternsHolder.IsHostMatch(remoteCanonicalHostName, hostPattern.Pattern);
 				}
 				if (!matched) {
 					continue;
@@ -212,15 +210,15 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		if (session == null) {
 			return null;
 		}
-		SocketAddress address = session.GetClientAddress();
+		SocketAddress address = session.ClientAddress;
 		if (!(address is InetSocketAddress)) {
-			address = session.GetRemoteAddress();
+			address = session.RemoteAddress;
 		}
 		return (address is InetSocketAddress) ? (InetSocketAddress)address : null;
 	}
 
 	protected internal virtual bool MatchesPrincipals(AuthorizedKeyEntry entry, string username, OpenSshCertificate cert, ServerSession session) {
-		Collection<string> certPrincipals = cert.GetPrincipals();
+		Collection<string> certPrincipals = cert.Principals;
 		// OpenSSH < 10.3:
 		//
 		// "As a special case, a zero-length "valid principals" field means the certificate is valid for
@@ -233,7 +231,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 		//
 		// OpenSSH >= 10.3: certificates without principals never match
 		if (!GenericUtils.IsEmpty(certPrincipals)) {
-			string allowedPrincipals = entry.GetLoginOptions().Get("principals");
+			string allowedPrincipals = entry.LoginOptions.Get("principals");
 			if (!GenericUtils.IsEmpty(Strings.Chars(allowedPrincipals))) {
 				if (Stream.Of<string>(allowedPrincipals.SplitRegex(",")).Map<string>(new FunctionLambda<string, string>((a0_) => a0_.TrimAscii())).Filter(new PredicateLambda<string>((s) => !GenericUtils.IsEmpty(Strings.Chars(s)))).NoneMatch(new PredicateLambda<string>((arg0) => certPrincipals.Contains(arg0)))) {
 					log.Debug("authenticate({})[{}] certificate match ignored, none of the allowed principals matched: {}", username, session, allowedPrincipals);
@@ -257,6 +255,6 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 	}
 
 	public override string ToString() {
-		return Objects.ToString(GetId());
+		return Objects.ToString(Id);
 	}
 }

@@ -20,7 +20,6 @@ namespace SshdSharp.Client.Auth;
 
 using Sharpen;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
 
 /*
@@ -28,13 +27,13 @@ using ClientSessionHolder = SshdSharp.Client.Session.ClientSessionHolder;
  *
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<ClientSession> {
+public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.UserAuthInstance<global::SshdSharp.Client.Session.ClientSession> {
 	/*
 	 * @param  session   The {@link ClientSession}
 	 * @param  service   The requesting service name
 	 * @throws Exception If failed to initialize the mechanism
 	 */
-	void Init(ClientSession session, string service);
+	void Init(global::SshdSharp.Client.Session.ClientSession session, string service);
 
 	/*
 	 * @param  buffer    The {@link Buffer} to process - {@code null} if not a response buffer, i.e., the underlying
@@ -54,7 +53,7 @@ public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.U
 	 *                   it)
 	 * @throws Exception If failed to handle the callback - <B>Note:</B> may cause session close
 	 */
-	void SignalAuthMethodSuccess(ClientSession session, string service, Buffer buffer) {
+	void SignalAuthMethodSuccess(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		// ignored
 	}
 
@@ -69,7 +68,7 @@ public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.U
 	 *                       from it)
 	 * @throws Exception     If failed to handle the callback - <B>Note:</B> may cause session close
 	 */
-	void SignalAuthMethodFailure(ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
+	void SignalAuthMethodFailure(global::SshdSharp.Client.Session.ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
 		// ignored
 	}
 
@@ -78,9 +77,7 @@ public interface UserAuth : ClientSessionHolder, global::SshdSharp.Common.Auth.U
 	 *
 	 * @return {@code true} if the protocol can be canceled at its current state; {@code false} if not.
 	 */
-	bool IsCancellable() {
-		return false;
-	}
+	bool IsCancellable => false;
 
 	/*
 	 * Called to release any allocated resources

@@ -68,7 +68,7 @@ public class KexProposalOption : Sharpen.Enum {
 	/*
 	 * Compares values according to {@link KexProposalOption#getProposalIndex()}
 	 */
-	public static readonly Comparator<KexProposalOption> BY_PROPOSAL_INDEX = Comparator.ComparingInt<KexProposalOption>(new ToIntFunctionLambda<KexProposalOption>((a0_) => a0_.GetProposalIndex()));
+	public static readonly Comparator<KexProposalOption> BY_PROPOSAL_INDEX = Comparator.ComparingInt<KexProposalOption>(new ToIntFunctionLambda<KexProposalOption>((a0_) => a0_.ProposalIndex));
 
 	/*
 	 * A {@link List} of all the options <U>sorted</U> according to {@link #getProposalIndex()}
@@ -91,17 +91,13 @@ public class KexProposalOption : Sharpen.Enum {
 	/*
 	 * @return The proposal option location in the KEX array
 	 */
-	public int GetProposalIndex() {
-		return proposalIndex;
-	}
+	public int ProposalIndex => proposalIndex;
 
 	/*
 	 * @return User-friendly name for the KEX negotiation item
 	 * @see    <A HREF="http://tools.ietf.org/html/rfc4253#section-7.1">RFC-4253 - section 7.1</A>
 	 */
-	public string GetDescription() {
-		return description;
-	}
+	public string Description => description;
 
 	/*
 	 * @param  n The option name - ignored if {@code null}/empty

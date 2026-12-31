@@ -23,7 +23,6 @@ using AbstractUserAuth = SshdSharp.Client.Auth.AbstractUserAuth;
 using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 using ByteArrayBuffer = SshdSharp.Common.Util.Buffer.ByteArrayBuffer;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using OsUtils = SshdSharp.Common.Util.OsUtils;
@@ -57,42 +56,42 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		// OK if null
 	}
 
-	public override void Init(ClientSession session, string service) {
+	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
 		base.Init(session, service);
 		keys = HostKeyIdentityProvider.IteratorOf(session, clientHostKeys);
 		// in case multiple calls to the method
 	}
 
-	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> GetSignatureFactories() {
-		return factories;
-	}
+	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
 
 	public virtual void SetSignatureFactories(List<global::SshdSharp.Common.NamedFactory<Signature>> factories) {
 		this.factories = factories;
 	}
 
-	public virtual string GetClientUsername() {
-		return clientUsername;
+	public virtual string ClientUsername {
+		get {
+			return clientUsername;
+		}
+		set {
+			this.clientUsername = value;
+		}
 	}
 
-	public virtual void SetClientUsername(string clientUsername) {
-		this.clientUsername = clientUsername;
+	public virtual string ClientHostname {
+		get {
+			return clientHostname;
+		}
+		set {
+			this.clientHostname = value;
+		}
 	}
 
-	public virtual string GetClientHostname() {
-		return clientHostname;
-	}
-
-	public virtual void SetClientHostname(string clientHostname) {
-		this.clientHostname = clientHostname;
-	}
-
-	protected internal override bool SendAuthDataRequest(ClientSession session, string service) {
-		string name = GetName();
+	protected internal override bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
+		string name = Name;
 		bool debugEnabled = log.IsDebugEnabled();
 		string clientUsername = ResolveClientUsername(session);
 		string clientHostname = ResolveClientHostname(session);
-		HostBasedAuthenticationReporter reporter = session.GetHostBasedAuthenticationReporter();
+		HostBasedAuthenticationReporter reporter = session.HostBasedAuthenticationReporter;
 		keyInfo = ((keys != null) && keys.HasNext()) ? keys.Next() : null;
 		if (keyInfo == null) {
 			if (debugEnabled) {
@@ -111,8 +110,8 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		}
 		Collection<global::SshdSharp.Common.NamedFactory<Signature>> factories = ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Signature>, List<global::SshdSharp.Common.NamedFactory<Signature>>>(SignatureFactoriesManager.ResolveSignatureFactories(this, session), "No signature factories for session=%s", session);
 		Signature verifier = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(factories, keyType), "No signer could be located for key type=%s", keyType);
-		byte[] id = session.GetSessionId();
-		string username = session.GetUsername();
+		byte[] id = session.SessionId;
+		string username = session.Username;
 		if (debugEnabled) {
 			log.Debug("sendAuthDataRequest({})[{}][{}] client={}@{}", session, service, name, clientUsername, clientHostname);
 		}
@@ -128,7 +127,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 			}
 		}
 		verifier.InitSigner(session, kp.GetPrivate());
-		byte[] keyBytes = buffer.GetCompactData();
+		byte[] keyBytes = buffer.CompactData;
 		buffer = session.PrepareBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, BufferUtils.Clear<Buffer>(buffer));
 		buffer.PutString(username);
 		buffer.PutString(service);
@@ -145,10 +144,10 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		return true;
 	}
 
-	protected internal virtual byte[] AppendSignature(ClientSession session, string service, string keyType, PublicKey key, byte[] keyBytes, string clientHostname, string clientUsername, Signature verifier, Buffer buffer) {
-		byte[] id = session.GetSessionId();
-		string username = session.GetUsername();
-		string name = GetName();
+	protected internal virtual byte[] AppendSignature(global::SshdSharp.Client.Session.ClientSession session, string service, string keyType, PublicKey key, byte[] keyBytes, string clientHostname, string clientUsername, Signature verifier, Buffer buffer) {
+		byte[] id = session.SessionId;
+		string username = session.Username;
+		string name = Name;
 		int length = id.Length + username.Length + service.Length + name.Length + keyType.Length + keyBytes.Length + clientHostname.Length + clientUsername.Length + ByteArrayBuffer.DEFAULT_SIZE + Long.SIZE;
 		Buffer bs = new ByteArrayBuffer(length, false);
 		bs.PutBytes(id);
@@ -172,32 +171,32 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		return signature;
 	}
 
-	protected internal override bool ProcessAuthDataRequest(ClientSession session, string service, Buffer buffer) {
+	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		int cmd = buffer.GetUByte();
 		throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
 	}
 
-	public virtual void SignalAuthMethodSuccess(ClientSession session, string service, Buffer buffer) {
-		HostBasedAuthenticationReporter reporter = session.GetHostBasedAuthenticationReporter();
+	public virtual void SignalAuthMethodSuccess(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
+		HostBasedAuthenticationReporter reporter = session.HostBasedAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalAuthenticationSuccess(session, service, (keyInfo == null) ? null : keyInfo.GetKey(), ResolveClientHostname(session), ResolveClientUsername(session));
 		}
 	}
 
-	public virtual void SignalAuthMethodFailure(ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
-		HostBasedAuthenticationReporter reporter = session.GetHostBasedAuthenticationReporter();
+	public virtual void SignalAuthMethodFailure(global::SshdSharp.Client.Session.ClientSession session, string service, bool partial, List<string> serverMethods, Buffer buffer) {
+		HostBasedAuthenticationReporter reporter = session.HostBasedAuthenticationReporter;
 		if (reporter != null) {
 			reporter.SignalAuthenticationFailure(session, service, (keyInfo == null) ? null : keyInfo.GetKey(), ResolveClientHostname(session), ResolveClientUsername(session), partial, serverMethods);
 		}
 	}
 
-	protected internal virtual string ResolveClientUsername(ClientSession session) {
-		string value = GetClientUsername();
+	protected internal virtual string ResolveClientUsername(global::SshdSharp.Client.Session.ClientSession session) {
+		string value = ClientUsername;
 		return GenericUtils.IsEmpty(Strings.Chars(value)) ? OsUtils.GetCurrentUser() : value;
 	}
 
-	protected internal virtual string ResolveClientHostname(ClientSession session) {
-		string value = GetClientHostname();
+	protected internal virtual string ResolveClientHostname(global::SshdSharp.Client.Session.ClientSession session) {
+		string value = ClientHostname;
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			value = SshdSocketAddress.ToAddressString(SshdSocketAddress.GetFirstExternalNetwork4Address());
 		}

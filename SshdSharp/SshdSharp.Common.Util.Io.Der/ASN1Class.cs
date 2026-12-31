@@ -52,9 +52,7 @@ public class ASN1Class : Sharpen.Enum {
 		byteValue = classValue;
 	}
 
-	public virtual byte GetClassValue() {
-		return byteValue;
-	}
+	public virtual byte ClassValue => byteValue;
 
 	public static ASN1Class FromName(string s) {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {

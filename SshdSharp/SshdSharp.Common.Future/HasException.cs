@@ -31,11 +31,9 @@ public interface HasException {
 	 *
 	 * @return the {@link Throwable} of the failure, or {@code null} if not failed (yet).
 	 */
-	System.Exception GetException();
+	System.Exception Exception { get; }
 }
 
 public sealed class HasExceptionLambda(System.Func<System.Exception> body) : HasException {
-	public System.Exception GetException() {
-		return body();
-	}
+	public System.Exception Exception => body();
 }

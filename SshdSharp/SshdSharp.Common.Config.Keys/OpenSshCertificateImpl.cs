@@ -64,100 +64,74 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 	public OpenSshCertificateImpl() {
 	}
 
-	public virtual string GetRawKeyType() {
-		return GenericUtils.IsEmpty(Strings.Chars(keyType)) ? null : keyType.SplitRegex("@")[0].SubstringTo(0, keyType.IndexOfOrdinal("-cert"));
-	}
+	public virtual string RawKeyType => GenericUtils.IsEmpty(Strings.Chars(keyType)) ? null : keyType.SplitRegex("@")[0].SubstringTo(0, keyType.IndexOfOrdinal("-cert"));
 
-	public virtual byte[] GetNonce() {
-		return nonce;
-	}
+	public virtual byte[] Nonce => nonce;
 
-	public virtual string GetKeyType() {
-		return keyType;
-	}
+	public virtual string KeyType => keyType;
 
-	public virtual PublicKey GetCertPubKey() {
-		return certificatePublicKey;
-	}
+	public virtual PublicKey CertPubKey => certificatePublicKey;
 
-	public virtual long GetSerial() {
-		return serial;
-	}
+	public virtual long Serial => serial;
 
 	public virtual OpenSshCertificate.Type GetType() {
 		return OpenSshCertificate.Type.FromCode(type);
 	}
 
-	public virtual string GetId() {
-		return id;
-	}
+	public virtual string Id => id;
 
-	public virtual Collection<string> GetPrincipals() {
-		return principals == null ? Collections.EmptyList<string>() : principals;
-	}
+	public virtual Collection<string> Principals => principals == null ? Collections.EmptyList<string>() : principals;
 
-	public virtual long GetValidAfter() {
-		return validAfter;
-	}
+	public virtual long ValidAfter => validAfter;
 
-	public virtual long GetValidBefore() {
-		return validBefore;
-	}
+	public virtual long ValidBefore => validBefore;
 
-	public virtual List<OpenSshCertificate.CertificateOption> GetCriticalOptions() {
-		if (criticalOptions == null || criticalOptions.IsEmpty()) {
-			return Collections.EmptyList<OpenSshCertificate.CertificateOption>();
+	public virtual List<OpenSshCertificate.CertificateOption> CriticalOptions {
+		get {
+			if (criticalOptions == null || criticalOptions.IsEmpty()) {
+				return Collections.EmptyList<OpenSshCertificate.CertificateOption>();
+			}
+			List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>(criticalOptions.Size());
+			criticalOptions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new OpenSshCertificate.CertificateOption(k, v))));
+			return Collections.UnmodifiableList<OpenSshCertificate.CertificateOption>(list);
 		}
-		List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>(criticalOptions.Size());
-		criticalOptions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new OpenSshCertificate.CertificateOption(k, v))));
-		return Collections.UnmodifiableList<OpenSshCertificate.CertificateOption>(list);
 	}
 
-	public virtual SortedMap<string, string> GetCriticalOptionsMap() {
-		return criticalOptions == null ? Collections.EmptySortedMap<string, string>() : Collections.UnmodifiableSortedMap<string, string>(criticalOptions);
-	}
+	public virtual SortedMap<string, string> CriticalOptionsMap => criticalOptions == null ? Collections.EmptySortedMap<string, string>() : Collections.UnmodifiableSortedMap<string, string>(criticalOptions);
 
-	public virtual List<OpenSshCertificate.CertificateOption> GetExtensions() {
-		if (extensions == null || extensions.IsEmpty()) {
-			return Collections.EmptyList<OpenSshCertificate.CertificateOption>();
+	public virtual List<OpenSshCertificate.CertificateOption> Extensions {
+		get {
+			if (extensions == null || extensions.IsEmpty()) {
+				return Collections.EmptyList<OpenSshCertificate.CertificateOption>();
+			}
+			List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>(extensions.Size());
+			extensions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new OpenSshCertificate.CertificateOption(k, v))));
+			return Collections.UnmodifiableList<OpenSshCertificate.CertificateOption>(list);
 		}
-		List<OpenSshCertificate.CertificateOption> list = new ArrayList<OpenSshCertificate.CertificateOption>(extensions.Size());
-		extensions.ForEach(new BiConsumerLambda<string, string>((k, v) => list.Add(new OpenSshCertificate.CertificateOption(k, v))));
-		return Collections.UnmodifiableList<OpenSshCertificate.CertificateOption>(list);
 	}
 
-	public virtual SortedMap<string, string> GetExtensionsMap() {
-		return extensions == null ? Collections.EmptySortedMap<string, string>() : Collections.UnmodifiableSortedMap<string, string>(extensions);
-	}
+	public virtual SortedMap<string, string> ExtensionsMap => extensions == null ? Collections.EmptySortedMap<string, string>() : Collections.UnmodifiableSortedMap<string, string>(extensions);
 
-	public virtual string GetReserved() {
-		return reserved;
-	}
+	public virtual string Reserved => reserved;
 
-	public virtual PublicKey GetCaPubKey() {
-		return caPubKey;
-	}
+	public virtual PublicKey CaPubKey => caPubKey;
 
-	public virtual byte[] GetMessage() {
-		return message;
-	}
+	public virtual byte[] Message => message;
 
-	public virtual byte[] GetSignature() {
-		return signature;
-	}
+	public virtual byte[] Signature => signature;
 
-	public virtual byte[] GetRawSignature() {
-		if (signature == null) {
-			return null;
+	public virtual byte[] RawSignature {
+		get {
+			if (signature == null) {
+				return null;
+			}
+			ByteArrayBuffer buffer = new ByteArrayBuffer(signature);
+			buffer.GetString();
+			return buffer.GetBytes();
 		}
-		ByteArrayBuffer buffer = new ByteArrayBuffer(signature);
-		buffer.GetString();
-		return buffer.GetBytes();
 	}
 
-	public virtual string GetSignatureAlgorithm() {
-		return NumberUtils.IsEmpty(signature) ? null : (new ByteArrayBuffer(signature)).GetString();
-	}
+	public virtual string SignatureAlgorithm => NumberUtils.IsEmpty(signature) ? null : (new ByteArrayBuffer(signature)).GetString();
 
 	public virtual string GetAlgorithm() {
 		return null;
@@ -188,7 +162,7 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 	}
 
 	public virtual void SetType(OpenSshCertificate.Type type) {
-		this.type = type.GetCode();
+		this.type = type.Code;
 	}
 
 	public virtual void SetId(string id) {
@@ -253,8 +227,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		else {
 			this.criticalOptions = new TreeMap<string, string>();
 			foreach (OpenSshCertificate.CertificateOption option in criticalOptions) {
-				string data = option.GetData();
-				this.criticalOptions.Put(option.GetName(), data == null ? "" : data);
+				string data = option.Data;
+				this.criticalOptions.Put(option.Name, data == null ? "" : data);
 			}
 		}
 	}
@@ -311,8 +285,8 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		else {
 			this.extensions = new TreeMap<string, string>();
 			foreach (OpenSshCertificate.CertificateOption option in extensions) {
-				string data = option.GetData();
-				this.extensions.Put(option.GetName(), data == null ? "" : data);
+				string data = option.Data;
+				this.extensions.Put(option.Name, data == null ? "" : data);
 			}
 		}
 	}
@@ -383,6 +357,6 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 	}
 
 	public override string ToString() {
-		return GetKeyType() + "[id=" + GetId() + ", serial=" + GetSerial() + ", type=" + GetType() + ", validAfter=" + ToDate(GetValidAfter()) + ", validBefore=" + ToDate(GetValidBefore()) + "]";
+		return KeyType + "[id=" + Id + ", serial=" + Serial + ", type=" + GetType() + ", validAfter=" + ToDate(ValidAfter) + ", validBefore=" + ToDate(ValidBefore) + "]";
 	}
 }

@@ -53,13 +53,9 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 		}
 	}
 
-	public virtual Map<string, string> GetEnv() {
-		return env;
-	}
+	public virtual Map<string, string> Env => env;
 
-	public virtual Map<PtyMode, int?> GetPtyModes() {
-		return ptyModes;
-	}
+	public virtual Map<PtyMode, int?> PtyModes => ptyModes;
 
 	public virtual void RemoveSignalListener(SignalListener listener) {
 		if (listener == null) {
@@ -105,7 +101,7 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 	 */
 	public virtual void Set(string key, string value) {
 		// TODO: listening for property changes would be nice too.
-		Map<string, string> environ = GetEnv();
+		Map<string, string> environ = Env;
 		environ.Put(ValidateUtils.CheckNotNullAndNotEmpty(key, "Empty environment variable name"), value);
 	}
 
@@ -132,6 +128,6 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 	}
 
 	public override string ToString() {
-		return "env=" + GetEnv() + ", modes=" + GetPtyModes();
+		return "env=" + Env + ", modes=" + PtyModes;
 	}
 }

@@ -36,17 +36,13 @@ public class BasicCredentialsImpl : MutableBasicCredentials {
 		this.password = password;
 	}
 
-	public virtual string GetUsername() {
-		return username;
-	}
+	public virtual string Username => username;
 
 	public virtual void SetUsername(string username) {
 		this.username = username;
 	}
 
-	public virtual string GetPassword() {
-		return password;
-	}
+	public virtual string Password => password;
 
 	public virtual void SetPassword(string password) {
 		this.password = password;
@@ -62,7 +58,7 @@ public class BasicCredentialsImpl : MutableBasicCredentials {
 	}
 
 	public override int GetHashCode() {
-		return Objects.Hash(GetUsername(), GetPassword());
+		return Objects.Hash(Username, Password);
 	}
 
 	public override bool Equals(object obj) {
@@ -76,6 +72,6 @@ public class BasicCredentialsImpl : MutableBasicCredentials {
 			return false;
 		}
 		BasicCredentialsImpl other = (BasicCredentialsImpl)obj;
-		return Objects.Equals(GetUsername(), other.GetUsername()) && Objects.Equals(GetPassword(), other.GetPassword());
+		return Objects.Equals(Username, other.Username) && Objects.Equals(Password, other.Password);
 	}
 }

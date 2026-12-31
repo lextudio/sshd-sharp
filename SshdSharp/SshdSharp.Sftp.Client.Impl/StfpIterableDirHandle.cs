@@ -36,19 +36,15 @@ public class StfpIterableDirHandle : SftpClientHolder, Iterable<SftpClient.DirEn
 		this.handle = handle;
 	}
 
-	public SftpClient GetClient() {
-		return client;
-	}
+	public SftpClient Client => client;
 
 	/*
 	 * @return The remote directory {@link Handle}
 	 */
-	public SftpClient.Handle GetHandle() {
-		return handle;
-	}
+	public SftpClient.Handle Handle => handle;
 
 	public virtual SftpDirEntryIterator Iterator() {
-		return new SftpDirEntryIterator(GetClient(), GetHandle());
+		return new SftpDirEntryIterator(Client, Handle);
 	}
 
 	global::Sharpen.Iterator<SftpClient.DirEntry> Iterable<SftpClient.DirEntry>.Iterator() {

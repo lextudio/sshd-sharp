@@ -84,7 +84,7 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 	 * @see            #isPuttyClient(String)
 	 */
 	public static bool IsPuttyClient(Session session) {
-		return IsPuttyClient((session == null) ? null : session.GetClientVersion());
+		return IsPuttyClient((session == null) ? null : session.ClientVersion);
 	}
 
 	/*

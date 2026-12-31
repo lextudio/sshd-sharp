@@ -31,15 +31,13 @@ public abstract class AbstractRandomFactory : RandomFactory {
 		this.name = ValidateUtils.CheckNotNullAndNotEmpty(name, "No name");
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
 	public override string ToString() {
-		return GetName();
+		return Name;
 	}
 
-	public abstract bool IsSupported();
+	public abstract bool IsSupported { get; }
 
 	public abstract Random Create();
 }

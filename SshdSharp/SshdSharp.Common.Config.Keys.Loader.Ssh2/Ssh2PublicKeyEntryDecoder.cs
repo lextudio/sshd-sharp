@@ -66,13 +66,11 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 	public Ssh2PublicKeyEntryDecoder() {
 	}
 
-	public virtual NavigableSet<string> GetSupportedKeyTypes() {
-		return SUPPORTED_KEY_TYPES;
-	}
+	public virtual NavigableSet<string> SupportedKeyTypes => SUPPORTED_KEY_TYPES;
 
 	public virtual PublicKey Resolve(SessionContext session, string keyType, byte[] keyData, Map<string, string> headers) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		Collection<string> supported = GetSupportedKeyTypes();
+		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
 			return ((global::SshdSharp.Common.Config.Keys.PublicKeyRawDataDecoder<PublicKey>)this).DecodePublicKey(session, keyType, keyData, headers);
 		}
@@ -165,6 +163,6 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 			}
 			headers.Put(name, value.TrimAscii());
 		}
-		throw new StreamCorruptedException("No viable data lines found in " + resourceKey.GetName() + " after " + startLine);
+		throw new StreamCorruptedException("No viable data lines found in " + resourceKey.Name + " after " + startLine);
 	}
 }

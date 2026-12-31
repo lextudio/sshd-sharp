@@ -28,13 +28,13 @@ public interface IoSession : ConnectionEndpointsIndicator, Closeable {
 	/*
 	 * @return a unique identifier for this session. Every session has its own ID which is different from any other.
 	 */
-	long GetId();
+	long Id { get; }
 
 	/*
 	 * @return The service address through which this session was accepted - {@code null} if session was initiated by
 	 *         this peer instead of being accepted
 	 */
-	SocketAddress GetAcceptanceAddress();
+	SocketAddress AcceptanceAddress { get; }
 
 	/*
 	 * Returns the value of the user-defined attribute of this session.
@@ -94,7 +94,7 @@ public interface IoSession : ConnectionEndpointsIndicator, Closeable {
 	/*
 	 * @return the {@link IoService} that created this session.
 	 */
-	IoService GetService();
+	IoService Service { get; }
 
 	/*
 	 * Handle received EOF.

@@ -27,11 +27,9 @@ public interface ChannelIdentifier {
 	/*
 	 * @return Local channel UINT32 identifier
 	 */
-	long GetChannelId();
+	long ChannelId { get; }
 }
 
 public sealed class ChannelIdentifierLambda(System.Func<long> body) : ChannelIdentifier {
-	public long GetChannelId() {
-		return body();
-	}
+	public long ChannelId => body();
 }

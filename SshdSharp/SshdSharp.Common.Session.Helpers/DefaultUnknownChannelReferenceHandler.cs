@@ -39,7 +39,7 @@ public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, Unknow
 	}
 
 	public virtual Channel HandleUnknownChannelCommand(ConnectionService service, byte cmd, long channelId, Buffer buffer) {
-		Session session = service.GetSession();
+		Session session = service.Session;
 		// Use DEBUG level to avoid log overflow due to invalid messages flood
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
@@ -82,7 +82,7 @@ public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, Unknow
 	}
 
 	protected internal virtual IoWriteFuture SendFailureResponse(ConnectionService service, byte cmd, long channelId) {
-		Session session = service.GetSession();
+		Session session = service.Session;
 		// Use DEBUG level to avoid log overflow due to invalid messages flood
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendFailureResponse({}) send SSH_MSG_CHANNEL_FAILURE for {} command on unknown channel: {}", session, SshConstants.GetCommandMessageName((sbyte)cmd), channelId);

@@ -32,12 +32,10 @@ public class StaticPasswordAuthenticator : AbstractLoggingBean, PasswordAuthenti
 		this.acceptance = acceptance;
 	}
 
-	public bool IsAccepted() {
-		return acceptance;
-	}
+	public bool IsAccepted => acceptance;
 
 	public bool Authenticate(string username, string password, ServerSession session) {
-		bool accepted = IsAccepted();
+		bool accepted = IsAccepted;
 		if (accepted) {
 			HandleAcceptance(username, password, session);
 		}

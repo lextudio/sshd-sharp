@@ -123,19 +123,21 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureRSASHA512();
 		}
 
-		public override bool IsSupported() {
-			bool? supported = supportHolder.Get();
-			if (supported == null) {
-				try {
-					global::Sharpen.Signature sig = SecurityUtils.GetSignature(SignatureRSASHA512.ALGORITHM);
-					supported = sig != null;
+		public override bool IsSupported {
+			get {
+				bool? supported = supportHolder.Get();
+				if (supported == null) {
+					try {
+						global::Sharpen.Signature sig = SecurityUtils.GetSignature(SignatureRSASHA512.ALGORITHM);
+						supported = sig != null;
+					}
+					catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+						supported = Boolean.FALSE;
+					}
+					supportHolder.Set(supported);
 				}
-				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-					supported = Boolean.FALSE;
-				}
-				supportHolder.Set(supported);
+				return supported.Value;
 			}
-			return supported.Value;
 		}
 	}
 
@@ -151,19 +153,21 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureRSASHA512();
 		}
 
-		public override bool IsSupported() {
-			bool? supported = supportHolder.Get();
-			if (supported == null) {
-				try {
-					global::Sharpen.Signature sig = SecurityUtils.GetSignature(SignatureRSASHA512.ALGORITHM);
-					supported = sig != null;
+		public override bool IsSupported {
+			get {
+				bool? supported = supportHolder.Get();
+				if (supported == null) {
+					try {
+						global::Sharpen.Signature sig = SecurityUtils.GetSignature(SignatureRSASHA512.ALGORITHM);
+						supported = sig != null;
+					}
+					catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
+						supported = Boolean.FALSE;
+					}
+					supportHolder.Set(supported);
 				}
-				catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-					supported = Boolean.FALSE;
-				}
-				supportHolder.Set(supported);
+				return supported.Value;
 			}
-			return supported.Value;
 		}
 	}
 
@@ -177,9 +181,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureECDSA.SignatureECDSA256();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures nistp256 = (BuiltinSignatures)new BuiltinSignatures_9(KeyPairProvider.ECDSA_SHA2_NISTP256).Init("nistp256", 8);
@@ -192,9 +194,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureECDSA.SignatureECDSA256();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures nistp256_cert = (BuiltinSignatures)new BuiltinSignatures_10(KeyPairProvider.SSH_ECDSA_SHA2_NISTP256_CERT).Init("nistp256_cert", 9);
@@ -207,9 +207,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureECDSA.SignatureECDSA384();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures nistp384 = (BuiltinSignatures)new BuiltinSignatures_11(KeyPairProvider.ECDSA_SHA2_NISTP384).Init("nistp384", 10);
@@ -222,9 +220,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureECDSA.SignatureECDSA384();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures nistp384_cert = (BuiltinSignatures)new BuiltinSignatures_12(KeyPairProvider.SSH_ECDSA_SHA2_NISTP384_CERT).Init("nistp384_cert", 11);
@@ -237,9 +233,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureECDSA.SignatureECDSA521();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures nistp521 = (BuiltinSignatures)new BuiltinSignatures_13(KeyPairProvider.ECDSA_SHA2_NISTP521).Init("nistp521", 12);
@@ -252,9 +246,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureECDSA.SignatureECDSA521();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures nistp521_cert = (BuiltinSignatures)new BuiltinSignatures_14(KeyPairProvider.SSH_ECDSA_SHA2_NISTP521_CERT).Init("nistp521_cert", 13);
@@ -267,9 +259,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureSkECDSA();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
 	public static readonly BuiltinSignatures sk_ecdsa_sha2_nistp256 = (BuiltinSignatures)new BuiltinSignatures_15(SkECDSAPublicKeyEntryDecoder.KEY_TYPE).Init("sk_ecdsa_sha2_nistp256", 14);
@@ -282,9 +272,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return SecurityUtils.GetEDDSASigner();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsEDDSACurveSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
 	public static readonly BuiltinSignatures ed25519 = (BuiltinSignatures)new BuiltinSignatures_16(KeyPairProvider.SSH_ED25519).Init("ed25519", 15);
@@ -297,9 +285,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return SecurityUtils.GetEDDSASigner();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsEDDSACurveSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
 	public static readonly BuiltinSignatures ed25519_cert = (BuiltinSignatures)new BuiltinSignatures_17(KeyPairProvider.SSH_ED25519_CERT).Init("ed25519_cert", 16);
@@ -312,9 +298,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return new SignatureSkED25519();
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsEDDSACurveSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
 	public static readonly BuiltinSignatures sk_ssh_ed25519 = (BuiltinSignatures)new BuiltinSignatures_18(SkED25519PublicKeyEntryDecoder.KEY_TYPE).Init("sk_ssh_ed25519", 17);
@@ -357,17 +341,13 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		return (factory == null) ? null : factory.Create();
 	}
 
-	public string GetName() {
-		return factoryName;
-	}
+	public string Name => factoryName;
 
 	public sealed override string ToString() {
-		return GetName();
+		return Name;
 	}
 
-	public virtual bool IsSupported() {
-		return true;
-	}
+	public virtual bool IsSupported => true;
 
 	/*
 	 * Registered a {@link NamedFactory} to be available besides the built-in ones when parsing configuration
@@ -377,7 +357,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	 *                                  another registered factory with the same name (case <U>insensitive</U>).
 	 */
 	public static void RegisterExtension(SignatureFactory extension) {
-		string name = Objects.RequireNonNull<SignatureFactory>(extension, "No extension provided").GetName();
+		string name = Objects.RequireNonNull<SignatureFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
 		lock (EXTENSIONS) {
 			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
@@ -420,7 +400,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return null;
 		}
 		foreach (BuiltinSignatures c in VALUES) {
-			if (s.EqualsIgnoreCase(c.Name())) {
+			if (s.EqualsIgnoreCase(((Sharpen.Enum)c).Name())) {
 				return c;
 			}
 		}
@@ -438,7 +418,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 			return null;
 		}
 		else {
-			return FromFactoryName(factory.GetName());
+			return FromFactoryName(factory.Name);
 		}
 	}
 

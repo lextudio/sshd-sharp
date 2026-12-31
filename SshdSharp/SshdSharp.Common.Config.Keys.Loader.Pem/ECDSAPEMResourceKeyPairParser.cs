@@ -125,7 +125,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	 * @throws IOException If failed to to decode the DER stream
 	 */
 	public static Map.Entry<ECPublicKeySpec, ECPrivateKeySpec> DecodeECPrivateKeySpec(ECCurves curve, ASN1Object sequence) {
-		ASN1Type objType = (sequence == null) ? null : sequence.GetObjType();
+		ASN1Type objType = (sequence == null) ? null : sequence.ObjType;
 		if (!ASN1Type.SEQUENCE.Equals(objType)) {
 			throw new System.IO.IOException("Invalid DER: not a sequence: " + objType);
 		}
@@ -170,7 +170,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		if (keyObject == null) {
 			throw new StreamCorruptedException("No private key value");
 		}
-		ASN1Type objType = keyObject.GetObjType();
+		ASN1Type objType = keyObject.ObjType;
 		if (!ASN1Type.OCTET_STRING.Equals(objType)) {
 			throw new StreamCorruptedException("Non-matching private key object type: " + objType);
 		}
@@ -196,8 +196,8 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		else if (namedParam != curve) {
 			throw new StreamCorruptedException("Mismatched provide (" + curve + ") vs. parsed curve (" + namedParam + ")");
 		}
-		BigInteger s = ECCurves.OctetStringToInteger(keyObject.GetPureValueBytes());
-		ECPrivateKeySpec keySpec = new ECPrivateKeySpec(s, curve.GetParameters());
+		BigInteger s = ECCurves.OctetStringToInteger(keyObject.PureValueBytes);
+		ECPrivateKeySpec keySpec = new ECPrivateKeySpec(s, curve.Parameters);
 		return new AbstractMap.SimpleImmutableEntry<ECPrivateKeySpec, ASN1Object>(keySpec, (result == null) ? null : result.GetValue());
 	}
 
@@ -209,7 +209,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		if (paramsObject == null) {
 			return null;
 		}
-		ASN1Type objType = paramsObject.GetObjType();
+		ASN1Type objType = paramsObject.ObjType;
 		if (objType == ASN1Type.NULL) {
 			return null;
 		}
@@ -224,7 +224,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 			 * The curve OID is OPTIONAL - if it is not there then the
 			 * public key data replaces it
 			 */
-			objType = namedCurve.GetObjType();
+			objType = namedCurve.ObjType;
 			if (objType == ASN1Type.BIT_STRING) {
 				return new AbstractMap.SimpleImmutableEntry<ECCurves, ASN1Object>(null, namedCurve);
 			}
@@ -278,12 +278,12 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		if (pointData == null) {
 			throw new StreamCorruptedException("Missing public key data parameter");
 		}
-		ASN1Type objType = pointData.GetObjType();
+		ASN1Type objType = pointData.ObjType;
 		if (!ASN1Type.BIT_STRING.Equals(objType)) {
 			throw new StreamCorruptedException("Non-matching public key object type: " + objType);
 		}
 		// see https://tools.ietf.org/html/rfc5480#section-2.2
-		byte[] octets = pointData.GetValue();
+		byte[] octets = pointData.Value;
 		return ECCurves.OctetStringToEcPoint(octets);
 	}
 }

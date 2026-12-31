@@ -24,10 +24,8 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using ChannelListenerManager = SshdSharp.Common.Channel.ChannelListenerManager;
 using ChannelStreamWriterResolverManager = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolverManager;
 using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 using GlobalRequestFuture = SshdSharp.Common.Future.GlobalRequestFuture;
-using IoSession = SshdSharp.Common.Io.IoSession;
 using IoWriteFuture = SshdSharp.Common.Io.IoWriteFuture;
 using KexFactoryManager = SshdSharp.Common.Kex.KexFactoryManager;
 using KeyExchange = SshdSharp.Common.Kex.KeyExchange;
@@ -255,16 +253,20 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/*
 	 * @return The {@link IoSession} associated to this session
 	 */
-	IoSession GetIoSession();
+	global::SshdSharp.Common.Io.IoSession IoSession { get; }
 
-	SocketAddress GetLocalAddress() {
-		IoSession s = GetIoSession();
-		return (s == null) ? null : s.GetLocalAddress();
+	SocketAddress LocalAddress {
+		get {
+			global::SshdSharp.Common.Io.IoSession s = IoSession;
+			return (s == null) ? null : s.LocalAddress;
+		}
 	}
 
-	SocketAddress GetRemoteAddress() {
-		IoSession s = GetIoSession();
-		return (s == null) ? null : s.GetRemoteAddress();
+	SocketAddress RemoteAddress {
+		get {
+			global::SshdSharp.Common.Io.IoSession s = IoSession;
+			return (s == null) ? null : s.RemoteAddress;
+		}
 	}
 
 	/*
@@ -272,17 +274,17 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	 *
 	 * @return the timeout status - never {@code null}
 	 */
-	TimeoutIndicator GetTimeoutStatus();
+	TimeoutIndicator TimeoutStatus { get; }
 
 	/*
 	 * @return Timeout value in milliseconds for communication
 	 */
-	Duration GetIdleTimeout();
+	Duration IdleTimeout { get; }
 
 	/*
 	 * @return The timestamp value (milliseconds since EPOCH) when timer was started
 	 */
-	Instant GetIdleTimeoutStart();
+	Instant IdleTimeoutStart { get; }
 
 	/*
 	 * Re-start idle timeout timer
@@ -295,12 +297,12 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/*
 	 * @return Timeout value in milliseconds for authentication stage
 	 */
-	Duration GetAuthTimeout();
+	Duration AuthTimeout { get; }
 
 	/*
 	 * @return The timestamp value (milliseconds since EPOCH) when timer was started
 	 */
-	Instant GetAuthTimeoutStart();
+	Instant AuthTimeoutStart { get; }
 
 	/*
 	 * Re-start the authentication timeout timer
@@ -315,7 +317,7 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 	/*
 	 * @return The current {@link KeyExchange} in progress - {@code null} if KEX not started or successfully completed
 	 */
-	KeyExchange GetKex();
+	KeyExchange Kex { get; }
 
 	/*
 	 * Send a disconnect packet with the given reason and message. Once the packet has been sent, the session will be
@@ -354,16 +356,12 @@ public interface Session : SessionContext, MutableUserHolder, KexFactoryManager,
 			return default;
 		}
 		T value = session.GetAttribute<T>(key);
-		return (value != null) ? value : FactoryManager.ResolveAttribute<T>(session.GetFactoryManager(), key);
+		return (value != null) ? value : global::SshdSharp.Common.FactoryManager.ResolveAttribute<T>(session.FactoryManager, key);
 	}
 
-	SocketAddress ConnectionEndpointsIndicator.GetLocalAddress() {
-		return GetLocalAddress();
-	}
+	SocketAddress ConnectionEndpointsIndicator.LocalAddress => LocalAddress;
 
-	SocketAddress ConnectionEndpointsIndicator.GetRemoteAddress() {
-		return GetRemoteAddress();
-	}
+	SocketAddress ConnectionEndpointsIndicator.RemoteAddress => RemoteAddress;
 
 	T AttributeRepository.ResolveAttribute<T>(AttributeRepository.AttributeKey<T> a0) {
 		return ResolveAttribute(a0);

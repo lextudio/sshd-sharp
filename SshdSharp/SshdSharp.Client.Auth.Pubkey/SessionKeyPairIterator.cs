@@ -19,7 +19,6 @@
 namespace SshdSharp.Client.Auth.Pubkey;
 
 using Sharpen;
-using ClientSession = SshdSharp.Client.Session.ClientSession;
 using SignatureFactoriesManager = SshdSharp.Common.Signature.SignatureFactoriesManager;
 
 /*
@@ -30,7 +29,7 @@ public class SessionKeyPairIterator : AbstractKeyPairIterator<KeyPairIdentity> {
 
 	private readonly Iterator<KeyPair> keys;
 
-	public SessionKeyPairIterator(ClientSession session, SignatureFactoriesManager signatureFactories, Iterator<KeyPair> keys) : base(session) {
+	public SessionKeyPairIterator(global::SshdSharp.Client.Session.ClientSession session, SignatureFactoriesManager signatureFactories, Iterator<KeyPair> keys) : base(session) {
 		this.signatureFactories = signatureFactories;
 		// OK if null
 		this.keys = keys;
@@ -42,6 +41,6 @@ public class SessionKeyPairIterator : AbstractKeyPairIterator<KeyPairIdentity> {
 	}
 
 	public override KeyPairIdentity Next() {
-		return new KeyPairIdentity(signatureFactories, GetClientSession(), keys.Next());
+		return new KeyPairIdentity(signatureFactories, ClientSession, keys.Next());
 	}
 }

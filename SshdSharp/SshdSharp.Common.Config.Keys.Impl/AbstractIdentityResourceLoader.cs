@@ -41,15 +41,9 @@ public abstract class AbstractIdentityResourceLoader<PUB, PRV> : AbstractLogging
 		this.types = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, ValidateUtils.CheckNotNullAndNotEmpty<string, Collection<string>>(keyTypes, "No key type names provided")));
 	}
 
-	public System.Type GetPublicKeyType() {
-		return pubType;
-	}
+	public System.Type PublicKeyType => pubType;
 
-	public System.Type GetPrivateKeyType() {
-		return prvType;
-	}
+	public System.Type PrivateKeyType => prvType;
 
-	public virtual NavigableSet<string> GetSupportedKeyTypes() {
-		return types;
-	}
+	public virtual NavigableSet<string> SupportedKeyTypes => types;
 }

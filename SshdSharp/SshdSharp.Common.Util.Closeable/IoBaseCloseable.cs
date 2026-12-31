@@ -37,9 +37,9 @@ public abstract class IoBaseCloseable : AbstractLoggingBean, Closeable {
 
 	public abstract CloseFuture Close(bool a0);
 
-	public abstract bool IsClosed();
+	public abstract bool IsClosed { get; }
 
-	public abstract bool IsClosing();
+	public abstract bool IsClosing { get; }
 
 	public abstract void RemoveCloseFutureListener(global::SshdSharp.Common.Future.SshFutureListener<CloseFuture> a0);
 }

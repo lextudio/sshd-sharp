@@ -50,7 +50,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 	}
 
 	public virtual void SessionCreated(IoSession session) {
-		if (IsClosing()) {
+		if (IsClosing) {
 			throw new SshException("SocksProxy is closing or closed: " + state);
 		}
 	}
@@ -101,7 +101,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 
 		protected internal virtual void OnMessage(Buffer buffer) {
 			session.SuspendRead();
-			ThreadUtils.RunAsInternal<IoOutputStream, IoWriteFuture>(channel.GetAsyncIn(), new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IoOutputStream, IoWriteFuture>((@out) => @out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => session.ResumeRead()))));
+			ThreadUtils.RunAsInternal<IoOutputStream, IoWriteFuture>(channel.AsyncIn, new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IoOutputStream, IoWriteFuture>((@out) => @out.WriteBuffer(buffer).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((f) => session.ResumeRead()))));
 		}
 
 		public virtual void Close() {
@@ -159,7 +159,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 			session.ResumeRead();
 			Buffer buffer = new ByteArrayBuffer(Long.SIZE, false);
 			buffer.PutByte(unchecked((byte)(0x00)));
-			System.Exception t = future.GetException();
+			System.Exception t = future.Exception;
 			if (t != null) {
 				outer_.service.UnregisterChannel(channel);
 				channel.Close(true);
@@ -357,7 +357,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 
 		protected internal virtual void OnChannelOpened(OpenFuture future) {
 			lock (this) {
-				System.Exception t = future.GetException();
+				System.Exception t = future.Exception;
 				if (t != null) {
 					outer_.service.UnregisterChannel(channel);
 					channel.Close(true);
@@ -377,7 +377,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 			response.PutRawBytes(new byte[] { 0x05, status, 0x00, 0x01, 0, 0, 0, 0, 0, 0 });
 			try {
 				session.WriteBuffer(response).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
-					if (future.IsWritten()) {
+					if (future.IsWritten) {
 						completion.Run();
 					}
 					else {
@@ -405,8 +405,8 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 				int payloadSize = payload.Available();
 				session.SuspendRead();
 				try {
-					ThreadUtils.RunAsInternal<IoOutputStream, IoWriteFuture>(channel.GetAsyncIn(), new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IoOutputStream, IoWriteFuture>((@out) => @out.WriteBuffer(payload).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
-						if (future.GetException() == null) {
+					ThreadUtils.RunAsInternal<IoOutputStream, IoWriteFuture>(channel.AsyncIn, new global::SshdSharp.Common.Util.Io.Functors.IOFunctionLambda<IoOutputStream, IoWriteFuture>((@out) => @out.WriteBuffer(payload).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
+						if (future.Exception == null) {
 							if (outer_.log.IsDebugEnabled()) {
 								outer_.log.Debug("Forwarded {} queued socks5 bytes", payloadSize);
 							}

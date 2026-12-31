@@ -40,9 +40,7 @@ public class DefaultForwarderFactory : ForwarderFactory, PortForwardingEventList
 			throw new System.NotSupportedException("removePortForwardingEventListener(" + listener + ") N/A on default instance");
 		}
 
-		public override PortForwardingEventListener GetPortForwardingEventListenerProxy() {
-			return PortForwardingEventListener.EMPTY;
-		}
+		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.EMPTY;
 	}
 
 	public static readonly DefaultForwarderFactory INSTANCE = new DefaultForwarderFactory_1();
@@ -55,9 +53,7 @@ public class DefaultForwarderFactory : ForwarderFactory, PortForwardingEventList
 		listenerProxy = EventListenerUtils.Tunnels(listeners);
 	}
 
-	public virtual PortForwardingEventListener GetPortForwardingEventListenerProxy() {
-		return listenerProxy;
-	}
+	public virtual PortForwardingEventListener PortForwardingEventListenerProxy => listenerProxy;
 
 	public virtual void AddPortForwardingEventListener(PortForwardingEventListener listener) {
 		listeners.Add(PortForwardingEventListener.ValidateListener<PortForwardingEventListener>(listener));

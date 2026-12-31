@@ -75,48 +75,32 @@ public class BaseCipher : Cipher {
 		this.blkSize = blkSize;
 	}
 
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
-	public virtual int GetKeySize() {
-		return keySize;
-	}
+	public virtual int KeySize => keySize;
 
-	public virtual string GetTransformation() {
-		return transformation;
-	}
+	public virtual string Transformation => transformation;
 
-	public virtual int GetIVSize() {
-		return ivsize;
-	}
+	public virtual int IVSize => ivsize;
 
-	public virtual int GetAuthenticationTagSize() {
-		return authSize;
-	}
+	public virtual int AuthenticationTagSize => authSize;
 
-	public virtual int GetKdfSize() {
-		return kdfSize;
-	}
+	public virtual int KdfSize => kdfSize;
 
-	public virtual int GetCipherBlockSize() {
-		return blkSize;
-	}
+	public virtual int CipherBlockSize => blkSize;
 
 	public virtual void Init(Cipher.Mode mode, byte[] key, byte[] iv) {
-		key = InitializeKeyData(mode, key, GetKdfSize());
-		iv = InitializeIVData(mode, iv, GetIVSize());
+		key = InitializeKeyData(mode, key, KdfSize);
+		iv = InitializeIVData(mode, iv, IVSize);
 		cipher = CreateCipherInstance(mode, key, iv);
 	}
 
-	protected internal virtual global::Sharpen.Cipher GetCipherInstance() {
-		return cipher;
-	}
+	protected internal virtual global::Sharpen.Cipher CipherInstance => cipher;
 
 	protected internal virtual global::Sharpen.Cipher CreateCipherInstance(Cipher.Mode mode, byte[] key, byte[] iv) {
-		global::Sharpen.Cipher instance = factory.GetCipher(GetTransformation());
+		global::Sharpen.Cipher instance = factory.GetCipher(Transformation);
 		this.mode = mode;
-		this.secretKey = new SecretKeySpec(key, GetAlgorithm());
+		this.secretKey = new SecretKeySpec(key, Algorithm);
 		instance.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(iv));
 		return instance;
 	}
@@ -145,7 +129,7 @@ public class BaseCipher : Cipher {
 		}
 		catch (GeneralSecurityException e) {
 			// Add algorithm information
-			throw new GeneralSecurityException("BaseCipher.update() for " + GetTransformation() + '/' + GetKeySize() + " failed (" + mode + ')', e);
+			throw new GeneralSecurityException("BaseCipher.update() for " + Transformation + '/' + KeySize + " failed (" + mode + ')', e);
 		}
 	}
 
@@ -174,7 +158,7 @@ public class BaseCipher : Cipher {
 	public override string ToString() {
 		lock (this) {
 			if (s == null) {
-				s = this.GetType().GetSimpleName() + "[" + GetAlgorithm() + ", ivSize=" + GetIVSize() + ", kdfSize=" + GetKdfSize() + "," + GetTransformation() + ", blkSize=" + GetCipherBlockSize() + "]";
+				s = this.GetType().GetSimpleName() + "[" + Algorithm + ", ivSize=" + IVSize + ", kdfSize=" + KdfSize + "," + Transformation + ", blkSize=" + CipherBlockSize + "]";
 			}
 		}
 		return s;

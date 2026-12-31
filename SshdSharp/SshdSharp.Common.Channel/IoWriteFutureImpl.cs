@@ -20,19 +20,16 @@ namespace SshdSharp.Common.Channel;
 
 using Sharpen;
 using AbstractIoWriteFuture = SshdSharp.Common.Io.AbstractIoWriteFuture;
-using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 
 /*
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public class IoWriteFutureImpl : AbstractIoWriteFuture {
-	private readonly Buffer buffer;
+	private readonly global::SshdSharp.Common.Util.Buffer.Buffer buffer;
 
-	public IoWriteFutureImpl(object id, Buffer buffer) : base(id, null) {
-		this.buffer = Objects.RequireNonNull<Buffer>(buffer, "No buffer provided");
+	public IoWriteFutureImpl(object id, global::SshdSharp.Common.Util.Buffer.Buffer buffer) : base(id, null) {
+		this.buffer = Objects.RequireNonNull<global::SshdSharp.Common.Util.Buffer.Buffer>(buffer, "No buffer provided");
 	}
 
-	public virtual Buffer GetBuffer() {
-		return buffer;
-	}
+	public virtual global::SshdSharp.Common.Util.Buffer.Buffer Buffer => buffer;
 }

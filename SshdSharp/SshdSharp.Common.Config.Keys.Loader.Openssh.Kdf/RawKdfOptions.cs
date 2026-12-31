@@ -42,35 +42,32 @@ public class RawKdfOptions : OpenSSHKdfOptions {
 
 	public virtual void Initialize(string name, byte[] kdfOptions) {
 		SetName(name);
-		SetOptions(options);
+		Options = options;
 	}
 
-	public virtual string GetName() {
-		return name;
-	}
+	public virtual string Name => name;
 
 	public virtual void SetName(string name) {
 		this.name = name;
 	}
 
-	public virtual byte[] GetOptions() {
-		return NumberUtils.EmptyIfNull(options);
+	public virtual byte[] Options {
+		get {
+			return NumberUtils.EmptyIfNull(options);
+		}
+		set {
+			this.options = NumberUtils.EmptyIfNull(value);
+		}
 	}
 
-	public virtual void SetOptions(byte[] options) {
-		this.options = NumberUtils.EmptyIfNull(options);
-	}
-
-	public virtual bool IsEncrypted() {
-		return !OpenSSHKdfOptions.IS_NONE_KDF.Test(GetName());
-	}
+	public virtual bool IsEncrypted => !OpenSSHKdfOptions.IS_NONE_KDF.Test(Name);
 
 	public virtual byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password) {
-		throw new NoSuchAlgorithmException("Unsupported KDF algorithm (" + GetName() + ")");
+		throw new NoSuchAlgorithmException("Unsupported KDF algorithm (" + Name + ")");
 	}
 
 	public override int GetHashCode() {
-		return GenericUtils.HashCode(GetName(), Boolean.FALSE) + Arrays.HashCode(GetOptions());
+		return GenericUtils.HashCode(Name, Boolean.FALSE) + Arrays.HashCode(Options);
 	}
 
 	public override bool Equals(object obj) {
@@ -84,10 +81,10 @@ public class RawKdfOptions : OpenSSHKdfOptions {
 			return false;
 		}
 		RawKdfOptions other = (RawKdfOptions)obj;
-		return (GenericUtils.SafeCompare(GetName(), other.GetName(), false) == 0) && Arrays.Equals(GetOptions(), other.GetOptions());
+		return (GenericUtils.SafeCompare(Name, other.Name, false) == 0) && Arrays.Equals(Options, other.Options);
 	}
 
 	public override string ToString() {
-		return GetName() + ": options=" + BufferUtils.ToHex(':', GetOptions());
+		return Name + ": options=" + BufferUtils.ToHex(':', Options);
 	}
 }

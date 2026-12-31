@@ -40,16 +40,12 @@ public class KeySetPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthen
 	/*
 	 * @return Some kind of mnemonic identifier for the authenticator - used also in {@code toString()}
 	 */
-	public virtual object GetId() {
-		return id;
-	}
+	public virtual object Id => id;
 
-	public Collection<PublicKey> GetKeySet() {
-		return keySet;
-	}
+	public Collection<PublicKey> KeySet => keySet;
 
 	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
-		return Authenticate(username, key, session, GetKeySet());
+		return Authenticate(username, key, session, KeySet);
 	}
 
 	public virtual bool Authenticate<T0_>(string username, PublicKey key, ServerSession session, Collection<T0_> keys) where T0_ : class, PublicKey {
@@ -68,6 +64,6 @@ public class KeySetPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthen
 	}
 
 	public override string ToString() {
-		return Objects.ToString(GetId());
+		return Objects.ToString(Id);
 	}
 }

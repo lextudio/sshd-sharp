@@ -31,13 +31,10 @@ using ClientChannelEvent = SshdSharp.Client.Channel.ClientChannelEvent;
 using ClientFactoryManager = SshdSharp.Client.ClientFactoryManager;
 using DynamicPortForwardingTracker = SshdSharp.Client.Session.Forward.DynamicPortForwardingTracker;
 using ExplicitPortForwardingTracker = SshdSharp.Client.Session.Forward.ExplicitPortForwardingTracker;
-using FactoryManager = SshdSharp.Common.FactoryManager;
 using FactoryManagerHolder = SshdSharp.Common.FactoryManagerHolder;
 using KeyExchangeFuture = SshdSharp.Common.Future.KeyExchangeFuture;
-using KeyIdentityProvider = SshdSharp.Common.Keyprovider.KeyIdentityProvider;
 using NoCloseOutputStream = SshdSharp.Common.Util.Io.Output.NoCloseOutputStream;
 using NullOutputStream = SshdSharp.Common.Util.Io.Output.NullOutputStream;
-using PasswordIdentityProvider = SshdSharp.Client.Auth.Password.PasswordIdentityProvider;
 using PortForwardingManager = SshdSharp.Common.Forward.PortForwardingManager;
 using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
 using Session = SshdSharp.Common.Session.Session;
@@ -98,12 +95,12 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	 *
 	 * @return The original requested address
 	 */
-	SocketAddress GetConnectAddress();
+	SocketAddress ConnectAddress { get; }
 
 	/*
 	 * @return The &quot;context&quot; data provided when session connection was established - {@code null} if none.
 	 */
-	AttributeRepository GetConnectionContext();
+	AttributeRepository ConnectionContext { get; }
 
 	/*
 	 * Starts the authentication process. User identities will be tried until the server successfully authenticate the
@@ -122,7 +119,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	 *
 	 * @return The server's {@link PublicKey} - {@code null} if KEX not started or not completed
 	 */
-	PublicKey GetServerKey();
+	PublicKey ServerKey { get; }
 
 	/*
 	 * Create a channel of the given type. Same as calling <code>createChannel(type, null)</code>.
@@ -375,7 +372,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 			if (waitMask.Contains(ClientChannelEvent.TIMEOUT)) {
 				throw new SocketTimeoutException(Strings.Format("Failed to retrieve command '%s' result within timeout of %s ms", command, timeout));
 			}
-			int? exitStatus = channel.GetExitStatus();
+			int? exitStatus = channel.ExitStatus;
 			ClientChannel.ValidateCommandExitStatusCode(command, exitStatus);
 		}
 	}
@@ -460,7 +457,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	 * @return A snapshot of the current session state
 	 * @see    #waitFor(Collection, long)
 	 */
-	Set<ClientSession.ClientSessionEvent> GetSessionState();
+	Set<ClientSession.ClientSessionEvent> SessionState { get; }
 
 	/*
 	 * Wait for any one of a specific state to be signaled.
@@ -490,12 +487,12 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	 * @return The metadata {@link Map} - <B>Note:</B> access to the map is not {@code synchronized} in any way - up to
 	 *         the user to take care of mutual exclusion if necessary
 	 */
-	Map<object, object> GetMetadataMap();
+	Map<object, object> MetadataMap { get; }
 
 	/*
 	 * @return The ClientFactoryManager for this session.
 	 */
-	ClientFactoryManager GetFactoryManager();
+	ClientFactoryManager FactoryManager { get; }
 
 	/*
 	 * <P>
@@ -523,8 +520,8 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	 * @see            ClientSession#getRegisteredIdentities()
 	 * @see            ClientSession#getKeyIdentityProvider()
 	 */
-	public static KeyIdentityProvider ProviderOf(ClientSession session) {
-		return (session == null) ? KeyIdentityProvider.EMPTY_KEYS_PROVIDER : KeyIdentityProvider.ResolveKeyIdentityProvider(session.GetRegisteredIdentities(), session.GetKeyIdentityProvider());
+	public static global::SshdSharp.Common.Keyprovider.KeyIdentityProvider ProviderOf(ClientSession session) {
+		return (session == null) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EMPTY_KEYS_PROVIDER : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.ResolveKeyIdentityProvider(session.RegisteredIdentities, session.KeyIdentityProvider);
 	}
 
 	/*
@@ -540,10 +537,8 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	 * @see                             ClientSession#getPasswordIdentityProvider()
 	 */
 	public static Iterator<string> PasswordIteratorOf(ClientSession session) {
-		return (session == null) ? Collections.EmptyIterator<string>() : PasswordIdentityProvider.IteratorOf(session, session.GetRegisteredIdentities(), session.GetPasswordIdentityProvider());
+		return (session == null) ? Collections.EmptyIterator<string>() : global::SshdSharp.Client.Auth.Password.PasswordIdentityProvider.IteratorOf(session, session.RegisteredIdentities, session.PasswordIdentityProvider);
 	}
 
-	FactoryManager FactoryManagerHolder.GetFactoryManager() {
-		return GetFactoryManager();
-	}
+	global::SshdSharp.Common.FactoryManager FactoryManagerHolder.FactoryManager => FactoryManager;
 }

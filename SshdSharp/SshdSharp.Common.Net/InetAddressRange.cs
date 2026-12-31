@@ -89,18 +89,14 @@ public sealed class InetAddressRange {
 	 *
 	 * @return {@code true} if this is an IPv4 address range, {@code false} otherwise
 	 */
-	public bool IsIpV4() {
-		return @base.Length == 4;
-	}
+	public bool IsIpV4 => @base.Length == 4;
 
 	/*
 	 * Tells whether this is an IPv6 address range.
 	 *
 	 * @return {@code true} if this is an IPv6 address range, {@code false} otherwise
 	 */
-	public bool IsIpV6() {
-		return @base.Length == 16;
-	}
+	public bool IsIpV6 => @base.Length == 16;
 
 	/*
 	 * Retrieves the first address of this range as a MSB-first byte array.

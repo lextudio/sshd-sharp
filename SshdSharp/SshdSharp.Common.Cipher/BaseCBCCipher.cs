@@ -28,7 +28,7 @@ public class BaseCBCCipher : BaseCipher {
 
 	public override void Update(byte[] input, int inputOffset, int inputLen) {
 		if (mode == Cipher.Mode.Decrypt) {
-			lastEncryptedBlock = Arrays.CopyOfRange(input, inputOffset + inputLen - GetCipherBlockSize(), inputOffset + inputLen);
+			lastEncryptedBlock = Arrays.CopyOfRange(input, inputOffset + inputLen - CipherBlockSize, inputOffset + inputLen);
 		}
 		base.Update(input, inputOffset, inputLen);
 	}
@@ -40,6 +40,6 @@ public class BaseCBCCipher : BaseCipher {
 			lastEncryptedBlock = null;
 			return new IvParameterSpec(result);
 		}
-		return new IvParameterSpec(Arrays.CopyOfRange(processed, offset + length - GetCipherBlockSize(), offset + length));
+		return new IvParameterSpec(Arrays.CopyOfRange(processed, offset + length - CipherBlockSize, offset + length));
 	}
 }

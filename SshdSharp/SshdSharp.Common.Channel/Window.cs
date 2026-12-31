@@ -44,7 +44,7 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 
 	private readonly AtomicBoolean initialized = new AtomicBoolean(false);
 
-	private readonly Channel channelInstance;
+	private readonly global::SshdSharp.Common.Channel.Channel channelInstance;
 
 	private readonly string suffix;
 
@@ -57,8 +57,8 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 	private long packetSize;
 
 	// actually uint32
-	protected internal Window(Channel channel, bool isClient) {
-		this.channelInstance = Objects.RequireNonNull<Channel>(channel, "No channel provided");
+	protected internal Window(global::SshdSharp.Common.Channel.Channel channel, bool isClient) {
+		this.channelInstance = Objects.RequireNonNull<global::SshdSharp.Common.Channel.Channel>(channel, "No channel provided");
 		this.suffix = isClient ? "client" : "server";
 	}
 
@@ -66,23 +66,19 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 		return new PredicateLambda<Window>((window) => window.size > minSize);
 	}
 
-	public virtual Channel GetChannel() {
-		return channelInstance;
-	}
+	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
 
-	public virtual long GetSize() {
-		lock (@lock) {
-			return size;
+	public virtual long Size {
+		get {
+			lock (@lock) {
+				return size;
+			}
 		}
 	}
 
-	public virtual long GetMaxSize() {
-		return maxSize;
-	}
+	public virtual long MaxSize => maxSize;
 
-	public virtual long GetPacketSize() {
-		return packetSize;
-	}
+	public virtual long PacketSize => packetSize;
 
 	public virtual void Init(long size, long packetSize, PropertyResolver resolver) {
 		BufferUtils.ValidateUint32Value(size, "Illegal initial size: %d");
@@ -104,7 +100,7 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 			}
 		}
 		if (debugEnabled) {
-			log.Debug("init({}) size={}, max={}, packet={}", this, GetSize(), GetMaxSize(), GetPacketSize());
+			log.Debug("init({}) size={}, max={}, packet={}", this, Size, MaxSize, PacketSize);
 		}
 	}
 
@@ -122,9 +118,7 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 		}
 	}
 
-	public virtual bool IsOpen() {
-		return !closed.Get();
-	}
+	public virtual bool IsOpen => !closed.Get();
 
 	public virtual void Close() {
 		if (!closed.GetAndSet(true)) {
@@ -139,6 +133,6 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + suffix + "](" + GetChannel() + ")";
+		return this.GetType().GetSimpleName() + "[" + suffix + "](" + Channel + ")";
 	}
 }

@@ -39,15 +39,15 @@ public interface PtyChannelConfigurationHolder {
 
 	public static readonly Map<PtyMode, int?> DEFAULT_PTY_MODES = MapEntryUtils.EnumMapBuilder.Builder<PtyMode, int?>(typeof(PtyMode)).Put(PtyMode.ISIG, 1).Put(PtyMode.ICANON, 1).Put(PtyMode.ECHO, 1).Put(PtyMode.ECHOE, 1).Put(PtyMode.ECHOK, 1).Put(PtyMode.ECHONL, 0).Put(PtyMode.NOFLSH, 0).Immutable();
 
-	string GetPtyType();
+	string PtyType { get; }
 
-	int GetPtyColumns();
+	int PtyColumns { get; }
 
-	int GetPtyLines();
+	int PtyLines { get; }
 
-	int GetPtyWidth();
+	int PtyWidth { get; }
 
-	int GetPtyHeight();
+	int PtyHeight { get; }
 
-	Map<PtyMode, int?> GetPtyModes();
+	Map<PtyMode, int?> PtyModes { get; }
 }

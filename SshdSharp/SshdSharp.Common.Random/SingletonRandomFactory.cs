@@ -36,12 +36,14 @@ public class SingletonRandomFactory : AbstractRandom, RandomFactory {
 		this.random = Objects.RequireNonNull<Random>(factory.Create(), "No random instance created");
 	}
 
-	public virtual bool IsSupported() {
-		if (factory is OptionalFeature) {
-			return ((OptionalFeature)(object)factory).IsSupported();
-		}
-		else {
-			return true;
+	public virtual bool IsSupported {
+		get {
+			if (factory is OptionalFeature) {
+				return ((OptionalFeature)(object)factory).IsSupported;
+			}
+			else {
+				return true;
+			}
 		}
 	}
 
@@ -53,9 +55,7 @@ public class SingletonRandomFactory : AbstractRandom, RandomFactory {
 		return random.DoRandom(max);
 	}
 
-	public override string GetName() {
-		return factory.GetName();
-	}
+	public override string Name => factory.Name;
 
 	public virtual Random Create() {
 		return this;

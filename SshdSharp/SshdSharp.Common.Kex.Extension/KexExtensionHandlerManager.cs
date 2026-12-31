@@ -26,7 +26,5 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface KexExtensionHandlerManager {
-	KexExtensionHandler GetKexExtensionHandler();
-
-	void SetKexExtensionHandler(KexExtensionHandler handler);
+	global::SshdSharp.Common.Kex.Extension.KexExtensionHandler KexExtensionHandler { get; set; }
 }

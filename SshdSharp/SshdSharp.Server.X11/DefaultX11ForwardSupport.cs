@@ -58,10 +58,10 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 	public virtual string CreateDisplay(bool singleConnection, string authenticationProtocol, string authenticationCookie, int screen) {
 		lock (this) {
 			bool debugEnabled = log.IsDebugEnabled();
-			if (IsClosed()) {
+			if (IsClosed) {
 				throw new System.InvalidOperationException("X11ForwardSupport is closed");
 			}
-			if (IsClosing()) {
+			if (IsClosing) {
 				throw new System.InvalidOperationException("X11ForwardSupport is closing");
 			}
 			// only support non windows systems
@@ -71,10 +71,10 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 				}
 				return null;
 			}
-			Session session = Objects.RequireNonNull<Session>(service.GetSession(), "No session");
+			Session session = Objects.RequireNonNull<Session>(service.Session, "No session");
 			if (acceptor == null) {
-				FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No factory manager");
-				IoServiceFactory factory = Objects.RequireNonNull<IoServiceFactory>(manager.GetIoServiceFactory(), "No I/O service factory");
+				FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
+				IoServiceFactory factory = Objects.RequireNonNull<IoServiceFactory>(manager.IoServiceFactory, "No I/O service factory");
 				acceptor = factory.CreateAcceptor(this);
 			}
 			int minDisplayNumber = CoreModuleProperties.X11_DISPLAY_OFFSET.GetRequired(session).Value;
@@ -99,7 +99,7 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 			}
 			if (addr == null) {
 				log.Warn("createDisplay(auth={}, cookie={}, screen={})" + " failed to allocate internet-domain X11 display socket in range {}-{}", authenticationProtocol, authenticationCookie, screen, minDisplayNumber, maxDisplayNumber);
-				Collection<SocketAddress> boundAddresses = acceptor.GetBoundAddresses();
+				Collection<SocketAddress> boundAddresses = acceptor.BoundAddresses;
 				if (GenericUtils.IsEmpty(boundAddresses)) {
 					if (debugEnabled) {
 						log.Debug("createDisplay(auth={}, cookie={}, screen={}) closing - no more bound addresses", authenticationProtocol, authenticationCookie, screen);
@@ -173,7 +173,7 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 		if (log.IsTraceEnabled()) {
 			log.Trace("messageReceived({}) channel={}, len={}", session, channel, buffer.Available());
 		}
-		OutputStream outputStream = channel.GetInvertedIn();
+		OutputStream outputStream = channel.InvertedIn;
 		outputStream.Write(buffer.Array(), buffer.Rpos(), buffer.Available());
 		outputStream.Flush();
 	}

@@ -67,12 +67,13 @@ public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 		return open.Get();
 	}
 
-	public virtual void SetTimeout(long timeout) {
-		this.timeout = timeout;
-	}
-
-	public virtual long GetTimeout() {
-		return timeout;
+	public virtual long Timeout {
+		get {
+			return timeout;
+		}
+		set {
+			this.timeout = value;
+		}
 	}
 
 	public override int Available() {
@@ -143,14 +144,14 @@ public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 			if (buffer.Available() == 0) {
 				buffer = new ByteArrayBuffer();
 			}
-			else if (buffer.Rpos() > localWindow.GetPacketSize()) {
+			else if (buffer.Rpos() > localWindow.PacketSize) {
 				buffer.Compact();
 			}
 		}
 		finally {
 			@lock.Unlock();
 		}
-		if (localWindow.IsOpen()) {
+		if (localWindow.IsOpen) {
 			localWindow.Release(len);
 		}
 		return len;

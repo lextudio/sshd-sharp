@@ -29,16 +29,12 @@ using SshException = SshdSharp.Common.SshException;
  */
 public class ServerConnectionService : AbstractConnectionService, ServerSessionHolder {
 	protected internal ServerConnectionService(AbstractServerSession s) : base(s) {
-		if (!s.IsAuthenticated()) {
+		if (!s.IsAuthenticated) {
 			throw new SshException("Session is not authenticated");
 		}
 	}
 
-	public ServerSession GetServerSession() {
-		return GetSession();
-	}
+	public global::SshdSharp.Server.Session.ServerSession ServerSession => Session;
 
-	public override AbstractServerSession GetSession() {
-		return (AbstractServerSession)base.GetSession();
-	}
+	public override AbstractServerSession Session => (AbstractServerSession)base.Session;
 }

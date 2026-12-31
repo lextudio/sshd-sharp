@@ -49,21 +49,13 @@ public class BaseMac : Mac {
 		this.etmMode = etmMode;
 	}
 
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
-	public virtual int GetBlockSize() {
-		return bsize;
-	}
+	public virtual int BlockSize => bsize;
 
-	public virtual int GetDefaultBlockSize() {
-		return defbsize;
-	}
+	public virtual int DefaultBlockSize => defbsize;
 
-	public virtual bool IsEncryptThenMac() {
-		return etmMode;
-	}
+	public virtual bool IsEncryptThenMac => etmMode;
 
 	public virtual void Init(byte[] key) {
 		if (key.Length > defbsize) {
@@ -89,8 +81,8 @@ public class BaseMac : Mac {
 	}
 
 	public virtual void DoFinal(byte[] buf, int offset) {
-		int blockSize = GetBlockSize();
-		int defaultSize = GetDefaultBlockSize();
+		int blockSize = BlockSize;
+		int defaultSize = DefaultBlockSize;
 		if (blockSize != defaultSize) {
 			mac.DoFinal(tmp, 0);
 			JavaSystem.Arraycopy(tmp, 0, buf, offset, blockSize);
@@ -103,7 +95,7 @@ public class BaseMac : Mac {
 	public override string ToString() {
 		lock (this) {
 			if (s == null) {
-				s = this.GetType().GetSimpleName() + "[" + GetAlgorithm() + "] - " + " block=" + GetBlockSize() + "/" + GetDefaultBlockSize() + " bytes" + ", encrypt-then-mac=" + Strings.Of(IsEncryptThenMac());
+				s = this.GetType().GetSimpleName() + "[" + Algorithm + "] - " + " block=" + BlockSize + "/" + DefaultBlockSize + " bytes" + ", encrypt-then-mac=" + Strings.Of(IsEncryptThenMac);
 			}
 		}
 		return s;

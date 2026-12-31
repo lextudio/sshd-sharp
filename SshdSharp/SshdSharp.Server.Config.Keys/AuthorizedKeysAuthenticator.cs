@@ -43,7 +43,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 	public const string STD_AUTHORIZED_KEYS_FILENAME = "authorized_keys";
 
 	internal sealed class LazyDefaultAuthorizedKeysFileHolder {
-		internal static readonly Path KEYS_FILE = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(STD_AUTHORIZED_KEYS_FILENAME);
+		internal static readonly global::Sharpen.Path KEYS_FILE = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(STD_AUTHORIZED_KEYS_FILENAME);
 
 		internal LazyDefaultAuthorizedKeysFileHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -52,17 +52,17 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 
 	private readonly AtomicReference<PublickeyAuthenticator> delegateHolder = new AtomicReference<PublickeyAuthenticator>(RejectAllPublickeyAuthenticator.INSTANCE);
 
-	public AuthorizedKeysAuthenticator(Path file) : this(file, IoUtils.GetLinkOptions(false)) {
+	public AuthorizedKeysAuthenticator(global::Sharpen.Path file) : this(file, IoUtils.GetLinkOptions(false)) {
 	}
 
-	public AuthorizedKeysAuthenticator(Path file, params LinkOption[] options) : base(file, options) {
+	public AuthorizedKeysAuthenticator(global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
 	}
 
 	public virtual bool Authenticate(string username, PublicKey key, ServerSession session) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (!IsValidUsername(username, session)) {
 			if (debugEnabled) {
-				log.Debug("authenticate({})[{}][{}] invalid user name - file = {}", username, session, key.GetAlgorithm(), GetPath());
+				log.Debug("authenticate({})[{}][{}] invalid user name - file = {}", username, session, key.GetAlgorithm(), Path);
 			}
 			return false;
 		}
@@ -70,12 +70,12 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 			PublickeyAuthenticator @delegate = Objects.RequireNonNull<PublickeyAuthenticator>(ResolvePublickeyAuthenticator(username, session), "No delegate");
 			bool accepted = @delegate.Authenticate(username, key, session);
 			if (debugEnabled) {
-				log.Debug("authenticate({})[{}][{}] invalid user name - accepted={} from file = {}", username, session, key.GetAlgorithm(), accepted, GetPath());
+				log.Debug("authenticate({})[{}][{}] invalid user name - accepted={} from file = {}", username, session, key.GetAlgorithm(), accepted, Path);
 			}
 			return accepted;
 		}
 		catch (System.Exception e) {
-			Debug("authenticate({})[{}] failed ({}) to authenticate {} key from {}: {}", username, session, e.GetType().GetSimpleName(), key.GetAlgorithm(), GetPath(), e.Message, e);
+			Debug("authenticate({})[{}] failed ({}) to authenticate {} key from {}: {}", username, session, e.GetType().GetSimpleName(), key.GetAlgorithm(), Path, e.Message, e);
 			return false;
 		}
 	}
@@ -91,11 +91,11 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 			 * remain with the previous data - safer that way
 			 */
 			delegateHolder.Set(RejectAllPublickeyAuthenticator.INSTANCE);
-			Path path = GetPath();
+			global::Sharpen.Path path = Path;
 			if (Exists()) {
 				Collection<AuthorizedKeyEntry> entries = ReloadAuthorizedKeys(path, username, session);
 				if (GenericUtils.Size(entries) > 0) {
-					PublickeyAuthenticator authDelegate = CreateDelegateAuthenticator(username, session, path, entries, GetFallbackPublicKeyEntryResolver());
+					PublickeyAuthenticator authDelegate = CreateDelegateAuthenticator(username, session, path, entries, FallbackPublicKeyEntryResolver);
 					delegateHolder.Set(authDelegate);
 				}
 			}
@@ -106,15 +106,13 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 		return delegateHolder.Get();
 	}
 
-	protected internal virtual PublickeyAuthenticator CreateDelegateAuthenticator(string username, ServerSession session, Path path, Collection<AuthorizedKeyEntry> entries, PublicKeyEntryResolver fallbackResolver) {
+	protected internal virtual PublickeyAuthenticator CreateDelegateAuthenticator(string username, ServerSession session, global::Sharpen.Path path, Collection<AuthorizedKeyEntry> entries, PublicKeyEntryResolver fallbackResolver) {
 		return PublickeyAuthenticator.FromAuthorizedEntries(path, session, entries, fallbackResolver);
 	}
 
-	protected internal virtual PublicKeyEntryResolver GetFallbackPublicKeyEntryResolver() {
-		return PublicKeyEntryResolver.IGNORING;
-	}
+	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.IGNORING;
 
-	protected internal virtual Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(Path path, string username, ServerSession session) {
+	protected internal virtual Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, ServerSession session) {
 		Collection<AuthorizedKeyEntry> entries = AuthorizedKeyEntry.ReadAuthorizedKeys(path);
 		log.Info("reloadAuthorizedKeys({})[{}] loaded {} keys from {}", username, session, GenericUtils.Size(entries), path);
 		UpdateReloadAttributes();
@@ -124,7 +122,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 	/*
 	 * @return The default {@link Path} location of the OpenSSH authorized keys file
 	 */
-	public static Path GetDefaultAuthorizedKeysFile() {
+	public static global::Sharpen.Path GetDefaultAuthorizedKeysFile() {
 		return AuthorizedKeysAuthenticator.LazyDefaultAuthorizedKeysFileHolder.KEYS_FILE;
 	}
 
@@ -137,7 +135,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 	 * @throws IOException If failed to read keys from file
 	 */
 	public static List<AuthorizedKeyEntry> ReadDefaultAuthorizedKeys(params OpenOption[] options) {
-		Path keysFile = GetDefaultAuthorizedKeysFile();
+		global::Sharpen.Path keysFile = GetDefaultAuthorizedKeysFile();
 		if (Files.Exists(keysFile, IoUtils.EMPTY_LINK_OPTIONS)) {
 			return AuthorizedKeyEntry.ReadAuthorizedKeys(keysFile);
 		}

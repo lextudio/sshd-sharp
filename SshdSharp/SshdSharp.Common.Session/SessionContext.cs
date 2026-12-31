@@ -27,7 +27,6 @@ using CompressionInformation = SshdSharp.Common.Compression.CompressionInformati
 using ConnectionEndpointsIndicator = SshdSharp.Common.Util.Net.ConnectionEndpointsIndicator;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using KexProposalOption = SshdSharp.Common.Kex.KexProposalOption;
-using KexState = SshdSharp.Common.Kex.KexState;
 using MacInformation = SshdSharp.Common.Mac.MacInformation;
 using SshConstants = SshdSharp.Common.SshConstants;
 using UsernameHolder = SshdSharp.Common.Auth.UsernameHolder;
@@ -69,46 +68,46 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	/*
 	 * @return A <U>clone</U> of the established session identifier - {@code null} if not yet established
 	 */
-	byte[] GetSessionId();
+	byte[] SessionId { get; }
 
 	/*
 	 * Quick indication if this is a server or client session (instead of having to ask {@code instanceof}).
 	 *
 	 * @return {@code true} if this is a server session
 	 */
-	bool IsServerSession();
+	bool IsServerSession { get; }
 
 	/*
 	 * Retrieve the client version for this session.
 	 *
 	 * @return the client version - may be {@code null}/empty if versions not yet exchanged
 	 */
-	string GetClientVersion();
+	string ClientVersion { get; }
 
 	/*
 	 * @return An <U>un-modifiable</U> map of the latest KEX client proposal options May be empty if KEX not yet
 	 *         completed or re-keying in progress
 	 * @see    #getKexState()
 	 */
-	Map<KexProposalOption, string> GetClientKexProposals();
+	Map<KexProposalOption, string> ClientKexProposals { get; }
 
 	/*
 	 * Retrieve the server version for this session.
 	 *
 	 * @return the server version - may be {@code null}/empty if versions not yet exchanged
 	 */
-	string GetServerVersion();
+	string ServerVersion { get; }
 
 	/*
 	 * @return An <U>un-modifiable</U> map of the latest KEX client proposal options. May be empty if KEX not yet
 	 *         completed or re-keying in progress
 	 * @see    #getKexState()
 	 */
-	Map<KexProposalOption, string> GetServerKexProposals();
+	Map<KexProposalOption, string> ServerKexProposals { get; }
 
-	KexState GetKexState();
+	global::SshdSharp.Common.Kex.KexState KexState { get; }
 
-	Map<KexProposalOption, string> GetKexNegotiationResult();
+	Map<KexProposalOption, string> KexNegotiationResult { get; }
 
 	/*
 	 * Retrieve one of the negotiated values during the KEX stage
@@ -146,7 +145,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	/*
 	 * @return {@code true} if session has successfully completed the authentication phase
 	 */
-	bool IsAuthenticated();
+	bool IsAuthenticated { get; }
 
 	/*
 	 * @param  version The reported client/server version

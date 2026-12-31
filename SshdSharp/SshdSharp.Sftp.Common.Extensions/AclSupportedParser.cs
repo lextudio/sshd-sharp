@@ -50,16 +50,17 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 			this.capabilities = capabilities;
 		}
 
-		public virtual int GetCapabilities() {
-			return capabilities;
-		}
-
-		public virtual void SetCapabilities(int capabilities) {
-			this.capabilities = capabilities;
+		public virtual int Capabilities {
+			get {
+				return capabilities;
+			}
+			set {
+				this.capabilities = value;
+			}
 		}
 
 		public override int GetHashCode() {
-			return GetCapabilities();
+			return Capabilities;
 		}
 
 		public override bool Equals(object obj) {
@@ -72,7 +73,7 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 			if (this.GetType() != obj.GetType()) {
 				return false;
 			}
-			return ((AclSupportedParser.AclCapabilities)obj).GetCapabilities() == GetCapabilities();
+			return ((AclSupportedParser.AclCapabilities)obj).Capabilities == Capabilities;
 		}
 
 		public virtual AclSupportedParser.AclCapabilities Clone() {
@@ -85,7 +86,7 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 		}
 
 		public override string ToString() {
-			return Objects.ToString(DecodeAclCapabilities(GetCapabilities()));
+			return Objects.ToString(DecodeAclCapabilities(Capabilities));
 		}
 
 		internal sealed class LazyAclCapabilityNameHolder {

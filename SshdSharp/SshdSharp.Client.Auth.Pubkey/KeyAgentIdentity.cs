@@ -43,25 +43,25 @@ public class KeyAgentIdentity : PublicKeyIdentity {
 		this.comment = comment;
 	}
 
-	public virtual KeyPair GetKeyIdentity() {
-		if (resolvedPair == null) {
-			resolvedPair = agent.ResolveLocalIdentity(keyPair.GetPublic());
+	public virtual KeyPair KeyIdentity {
+		get {
+			if (resolvedPair == null) {
+				resolvedPair = agent.ResolveLocalIdentity(keyPair.GetPublic());
+			}
+			return (resolvedPair == null) ? keyPair : resolvedPair;
 		}
-		return (resolvedPair == null) ? keyPair : resolvedPair;
 	}
 
-	public virtual string GetComment() {
-		return comment;
-	}
+	public virtual string Comment => comment;
 
 	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, string algo, byte[] data) {
-		KeyPair kp = GetKeyIdentity();
+		KeyPair kp = KeyIdentity;
 		return agent.Sign(session, kp.GetPublic(), algo, data);
 	}
 
 	public override string ToString() {
-		KeyPair kp = GetKeyIdentity();
+		KeyPair kp = KeyIdentity;
 		PublicKey pubKey = kp.GetPublic();
-		return this.GetType().GetSimpleName() + "[" + KeyUtils.GetKeyType(pubKey) + "]" + " fingerprint=" + KeyUtils.GetFingerPrint(pubKey) + ", comment=" + GetComment();
+		return this.GetType().GetSimpleName() + "[" + KeyUtils.GetKeyType(pubKey) + "]" + " fingerprint=" + KeyUtils.GetFingerPrint(pubKey) + ", comment=" + Comment;
 	}
 }

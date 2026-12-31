@@ -216,13 +216,9 @@ public abstract class BuiltinSftpClientExtensions : Sharpen.Enum, SftpClientExte
 		this.type = type;
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public System.Type GetType() {
-		return type;
-	}
+	public System.Type Type => type;
 
 	public static BuiltinSftpClientExtensions FromName(string n) {
 		return NamedResource.FindByName<BuiltinSftpClientExtensions>(n, Strings.CASE_INSENSITIVE_ORDER, VALUES);
@@ -241,7 +237,7 @@ public abstract class BuiltinSftpClientExtensions : Sharpen.Enum, SftpClientExte
 			return null;
 		}
 		foreach (BuiltinSftpClientExtensions v in VALUES) {
-			System.Type vt = v.GetType();
+			System.Type vt = v.Type;
 			if (vt.IsAssignableFrom(type)) {
 				return v;
 			}

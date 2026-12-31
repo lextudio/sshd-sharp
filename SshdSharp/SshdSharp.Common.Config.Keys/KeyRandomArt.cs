@@ -103,13 +103,9 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 	/*
 	 * @return The algorithm that was used to generate the key - e.g., &quot;RSA&quot;, &quot;DSA&quot;, &quot;EC&quot;.
 	 */
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
-	public virtual int GetKeySize() {
-		return keySize;
-	}
+	public virtual int KeySize => keySize;
 
 	/*
 	 * Outputs the generated random art
@@ -121,7 +117,7 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 	 */
 	public virtual A Append<A>(A sb) where A : Appendable {
 		// Upper border
-		string s = Strings.Format("+--[%4s %4d]", GetAlgorithm(), GetKeySize());
+		string s = Strings.Format("+--[%4s %4d]", Algorithm, KeySize);
 		sb.Append(Strings.Chars(s));
 		for (int index = s.Length; index <= FLDSIZE_X; index++) {
 			sb.Append('-');

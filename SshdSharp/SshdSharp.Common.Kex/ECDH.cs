@@ -54,7 +54,7 @@ public class ECDH : AbstractDH {
 	public ECDH(string curveName, bool raw) : this(ValidateUtils.CheckNotNull<ECCurves>(ECCurves.FromCurveName(curveName), "Unknown curve name: %s", curveName), raw) {
 	}
 
-	public ECDH(ECCurves curve, bool raw) : this(Objects.RequireNonNull<ECCurves>(curve, "No known curve instance provided").GetParameters(), raw) {
+	public ECDH(ECCurves curve, bool raw) : this(Objects.RequireNonNull<ECCurves>(curve, "No known curve instance provided").Parameters, raw) {
 		this.curve = curve;
 	}
 
@@ -101,9 +101,7 @@ public class ECDH : AbstractDH {
 		buffer.PutBytes(f);
 	}
 
-	public override Digest GetHash() {
-		return FindCurve().GetDigestForParams();
-	}
+	public override Digest Hash => FindCurve().DigestForParams;
 
 	private ECCurves FindCurve() {
 		if (curve == null) {

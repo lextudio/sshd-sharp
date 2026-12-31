@@ -38,9 +38,7 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 			// ignored
 		}
 
-		public bool IsWriteEnabled() {
-			return false;
-		}
+		public bool IsWriteEnabled => false;
 
 		public void Close() {
 			// do nothing
@@ -56,7 +54,7 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 	/*
 	 * @return {@code true} if OK to accumulate data in work buffer
 	 */
-	bool IsWriteEnabled();
+	bool IsWriteEnabled { get; }
 
 	void Consume(CharSequence lineData) {
 		WriteLineData(lineData);
@@ -99,9 +97,7 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 			writtenFirstLine = true;
 		}
 
-		public bool IsWriteEnabled() {
-			return val_writeEnabled.GetAsBoolean();
-		}
+		public bool IsWriteEnabled => val_writeEnabled.GetAsBoolean();
 
 		public override string ToString() {
 			return val_appendable.ToString();

@@ -60,38 +60,40 @@ public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.
 		factoryClassName = clazz;
 	}
 
-	public string GetFactoryClassName() {
-		if (factoryClass != null) {
-			return factoryClass.GetName();
-		}
-		else {
-			return factoryClassName;
+	public string FactoryClassName {
+		get {
+			if (factoryClass != null) {
+				return factoryClass.GetName();
+			}
+			else {
+				return factoryClassName;
+			}
 		}
 	}
 
-	public System.Type GetFactoryClass() {
-		if (factoryClass != null) {
-			return factoryClass;
-		}
-		try {
-			return (System.Type)Classes.ForName(factoryClassName, true, (typeof(BuiltinIoServiceFactoryFactories)).GetClassLoader());
-		}
-		catch (ClassNotFoundException e) {
+	public System.Type FactoryClass {
+		get {
+			if (factoryClass != null) {
+				return factoryClass;
+			}
 			try {
-				return (System.Type)Classes.ForName(factoryClassName, true, Thread.CurrentThread().GetContextClassLoader());
+				return (System.Type)Classes.ForName(factoryClassName, true, (typeof(BuiltinIoServiceFactoryFactories)).GetClassLoader());
 			}
-			catch (ClassNotFoundException e1) {
-				throw new System.InvalidOperationException(Throwables.TextOf(e), e);
+			catch (ClassNotFoundException e) {
+				try {
+					return (System.Type)Classes.ForName(factoryClassName, true, Thread.CurrentThread().GetContextClassLoader());
+				}
+				catch (ClassNotFoundException e1) {
+					throw new System.InvalidOperationException(Throwables.TextOf(e), e);
+				}
 			}
 		}
 	}
 
-	public string GetName() {
-		return Name().ToLowerCase();
-	}
+	public string Name => ((Sharpen.Enum)this).Name().ToLowerCase();
 
 	public IoServiceFactoryFactory Create() {
-		System.Type clazz = GetFactoryClass();
+		System.Type clazz = FactoryClass;
 		try {
 			return ReflectionUtils.NewInstance<IoServiceFactoryFactory>(clazz, typeof(IoServiceFactoryFactory));
 		}
@@ -106,12 +108,14 @@ public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.
 		}
 	}
 
-	public virtual bool IsSupported() {
-		try {
-			return GetFactoryClass() != null;
-		}
-		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
-			return false;
+	public virtual bool IsSupported {
+		get {
+			try {
+				return FactoryClass != null;
+			}
+			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
+				return false;
+			}
 		}
 	}
 
@@ -124,10 +128,10 @@ public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.
 			return null;
 		}
 		foreach (BuiltinIoServiceFactoryFactories f in VALUES) {
-			if (!f.IsSupported()) {
+			if (!f.IsSupported) {
 				continue;
 			}
-			if (clazz.IsAssignableFrom(f.GetFactoryClass())) {
+			if (clazz.IsAssignableFrom(f.FactoryClass)) {
 				return f;
 			}
 		}

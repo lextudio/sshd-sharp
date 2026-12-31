@@ -31,17 +31,11 @@ public interface SecurityProviderChoice : NamedResource {
 		internal SecurityProviderChoice_1() {
 		}
 
-		public string GetName() {
-			return null;
-		}
+		public string Name => null;
 
-		public bool IsNamedProviderUsed() {
-			return false;
-		}
+		public bool IsNamedProviderUsed => false;
 
-		public Provider GetSecurityProvider() {
-			return null;
-		}
+		public Provider SecurityProvider => null;
 
 		public override string ToString() {
 			return "EMPTY";
@@ -54,26 +48,26 @@ public interface SecurityProviderChoice : NamedResource {
 	 * @return {@code true} if to use the provider's name rather than its {@link Provider} instance -
 	 *         default={@code true}.
 	 */
-	bool IsNamedProviderUsed() {
-		return true;
-	}
+	bool IsNamedProviderUsed => true;
 
 	/*
 	 * Retrieves the underlying {@link Provider}'s name.
 	 *
 	 * @return the {@link Provider}'s name
 	 */
-	string GetProviderName() {
-		// By default, assume choice name and provider name are the same. For a SecurityProviderRegistrar, these may be
-		// different!
-		return GetName();
+	string ProviderName {
+		get {
+			// By default, assume choice name and provider name are the same. For a SecurityProviderRegistrar, these may be
+			// different!
+			return Name;
+		}
 	}
 
 	/*
 	 * @return The security {@link Provider} to use in case {@link #isNamedProviderUsed()} is {@code false}. Can be
 	 *         {@code null} if {@link #isNamedProviderUsed()} is {@code true}, but not recommended.
 	 */
-	Provider GetSecurityProvider();
+	Provider SecurityProvider { get; }
 
 	internal sealed class SecurityProviderChoice_2 : SecurityProviderChoice {
 		internal SecurityProviderChoice_2(string val_name) {
@@ -83,17 +77,11 @@ public interface SecurityProviderChoice : NamedResource {
 
 		internal string s;
 
-		public string GetName() {
-			return val_name;
-		}
+		public string Name => val_name;
 
-		public bool IsNamedProviderUsed() {
-			return true;
-		}
+		public bool IsNamedProviderUsed => true;
 
-		public Provider GetSecurityProvider() {
-			return null;
-		}
+		public Provider SecurityProvider => null;
 
 		public override string ToString() {
 			return s;
@@ -119,17 +107,11 @@ public interface SecurityProviderChoice : NamedResource {
 
 		internal string s;
 
-		public string GetName() {
-			return val_provider.GetName();
-		}
+		public string Name => val_provider.GetName();
 
-		public bool IsNamedProviderUsed() {
-			return false;
-		}
+		public bool IsNamedProviderUsed => false;
 
-		public Provider GetSecurityProvider() {
-			return val_provider;
-		}
+		public Provider SecurityProvider => val_provider;
 
 		public override string ToString() {
 			return s;

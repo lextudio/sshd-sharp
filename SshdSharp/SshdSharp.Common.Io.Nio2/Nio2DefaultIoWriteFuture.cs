@@ -31,15 +31,13 @@ public class Nio2DefaultIoWriteFuture : AbstractIoWriteFuture {
 		this.buffer = buffer;
 	}
 
-	public virtual ByteBuffer GetBuffer() {
-		return buffer;
-	}
+	public virtual ByteBuffer Buffer => buffer;
 
 	public virtual void SetWritten() {
-		SetValue(Boolean.TRUE);
+		Value = Boolean.TRUE;
 	}
 
 	public virtual void SetException(System.Exception exception) {
-		SetValue(Objects.RequireNonNull<System.Exception>(exception, "No exception specified"));
+		Value = Objects.RequireNonNull<System.Exception>(exception, "No exception specified");
 	}
 }

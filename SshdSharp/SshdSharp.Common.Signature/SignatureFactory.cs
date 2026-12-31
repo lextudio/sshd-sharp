@@ -90,7 +90,7 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 			return -1;
 			// just add it to the end
 		}
-		string name = factory.GetName();
+		string name = factory.Name;
 		if (KeyPairProvider.SSH_RSA.EqualsIgnoreCase(name)) {
 			return -1;
 		}
@@ -99,7 +99,7 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 			Map<string, int?> posMap = new TreeMap<string, int?>(Strings.CASE_INSENSITIVE_ORDER);
 			for (int index = 0, count = factories.Size(); index < count; index++) {
 				global::SshdSharp.Common.NamedFactory<Signature> f = factories.Get(index);
-				string keyType = f.GetName();
+				string keyType = f.Name;
 				string canonicalName = KeyUtils.GetCanonicalKeyType(keyType);
 				if (!KeyPairProvider.SSH_RSA.EqualsIgnoreCase(canonicalName)) {
 					continue;
@@ -114,7 +114,7 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 			Map<string, int?> posMap = new TreeMap<string, int?>(Strings.CASE_INSENSITIVE_ORDER);
 			for (int index = 0, count = factories.Size(); index < count; index++) {
 				global::SshdSharp.Common.NamedFactory<Signature> f = factories.Get(index);
-				string keyType = f.GetName();
+				string keyType = f.Name;
 				if (!SignatureFactory.ECC_SIGNATURE_TYPE_PREFERENCES.Contains(keyType)) {
 					continue;
 					// debug breakpoint
@@ -208,7 +208,7 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 		if (GenericUtils.IsEmpty(Strings.Chars(algo)) || (factory == null)) {
 			return factory;
 		}
-		string name = factory.GetName();
+		string name = factory.Name;
 		if (!algo.EqualsIgnoreCase(name)) {
 			throw new InvalidKeySpecException("Mismatched factory name (" + name + ")" + " for algorithm=" + algo + " when using key type" + KeyUtils.GetKeyType(pubKey));
 		}

@@ -40,26 +40,28 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 	}
 
 	protected internal AbstractSimpleClientSessionCreator(long connTimeout, long authTimeout) {
-		SetConnectTimeout(connTimeout);
-		SetAuthenticationTimeout(authTimeout);
+		ConnectTimeout = connTimeout;
+		AuthenticationTimeout = authTimeout;
 	}
 
-	public override long GetConnectTimeout() {
-		return connectTimeout;
+	public override long ConnectTimeout {
+		get {
+			return connectTimeout;
+		}
+		set {
+			ValidateUtils.CheckTrue(value > 0, "Non-positive connect timeout: %d", value);
+			connectTimeout = value;
+		}
 	}
 
-	public override void SetConnectTimeout(long timeout) {
-		ValidateUtils.CheckTrue(timeout > 0, "Non-positive connect timeout: %d", timeout);
-		connectTimeout = timeout;
-	}
-
-	public override long GetAuthenticationTimeout() {
-		return authenticateTimeout;
-	}
-
-	public override void SetAuthenticationTimeout(long timeout) {
-		ValidateUtils.CheckTrue(timeout > 0, "Non-positive authentication timeout: %d", timeout);
-		authenticateTimeout = timeout;
+	public override long AuthenticationTimeout {
+		get {
+			return authenticateTimeout;
+		}
+		set {
+			ValidateUtils.CheckTrue(value > 0, "Non-positive authentication timeout: %d", value);
+			authenticateTimeout = value;
+		}
 	}
 
 	public override ClientSession SessionLogin(SocketAddress target, string username, string password) {
@@ -79,21 +81,21 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 	}
 
 	protected internal virtual ClientSession LoginSession(ConnectFuture future, string password) {
-		return AuthSession(future.Verify(GetConnectTimeout()), password);
+		return AuthSession(future.Verify(ConnectTimeout), password);
 	}
 
 	protected internal virtual ClientSession LoginSession(ConnectFuture future, KeyPair identity) {
-		return AuthSession(future.Verify(GetConnectTimeout()), identity);
+		return AuthSession(future.Verify(ConnectTimeout), identity);
 	}
 
 	protected internal virtual ClientSession AuthSession(ConnectFuture future, string password) {
-		ClientSession session = future.GetSession();
+		ClientSession session = future.Session;
 		session.AddPasswordIdentity(password);
 		return AuthSession(session);
 	}
 
 	protected internal virtual ClientSession AuthSession(ConnectFuture future, KeyPair identity) {
-		ClientSession session = future.GetSession();
+		ClientSession session = future.Session;
 		session.AddPublicKeyIdentity(identity);
 		return AuthSession(session);
 	}
@@ -103,7 +105,7 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 		System.IO.IOException err = null;
 		try {
 			AuthFuture auth = session.Auth();
-			auth.Verify(GetAuthenticationTimeout());
+			auth.Verify(AuthenticationTimeout);
 			session = null;
 			// disable auto-close
 		}

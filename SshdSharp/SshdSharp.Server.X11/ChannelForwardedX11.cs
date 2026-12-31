@@ -26,9 +26,7 @@ using ChannelOutputStream = SshdSharp.Common.Channel.ChannelOutputStream;
 using Closeable = SshdSharp.Common.Closeable;
 using DefaultOpenFuture = SshdSharp.Client.Future.DefaultOpenFuture;
 using IoSession = SshdSharp.Common.Io.IoSession;
-using LocalWindow = SshdSharp.Common.Channel.LocalWindow;
 using OpenFuture = SshdSharp.Client.Future.OpenFuture;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 using SshException = SshdSharp.Common.SshException;
 using StreamingChannel = SshdSharp.Common.Channel.StreamingChannel;
@@ -46,24 +44,24 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 
 	public override OpenFuture Open() {
 		lock (this) {
-			InetSocketAddress remote = (InetSocketAddress)serverSession.GetRemoteAddress();
-			if (closeFuture.IsClosed()) {
+			InetSocketAddress remote = (InetSocketAddress)serverSession.RemoteAddress;
+			if (closeFuture.IsClosed) {
 				throw new SshException("Session has been closed");
 			}
 			openFuture = new DefaultOpenFuture(remote, futureLock);
-			Session session = GetSession();
+			global::SshdSharp.Common.Session.Session session = Session;
 			if (log.IsDebugEnabled()) {
 				log.Debug("open({}) SSH_MSG_CHANNEL_OPEN", this);
 			}
 			InetAddress remoteAddress = remote.GetAddress();
 			string remoteHost = remoteAddress.GetHostAddress();
-			LocalWindow wLocal = GetLocalWindow();
-			string type = GetChannelType();
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
+			string type = ChannelType;
 			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, remoteHost.Length + type.Length + Integer.SIZE);
 			buffer.PutString(type);
-			buffer.PutUInt(GetChannelId());
-			buffer.PutUInt(wLocal.GetSize());
-			buffer.PutUInt(wLocal.GetPacketSize());
+			buffer.PutUInt(ChannelId);
+			buffer.PutUInt(wLocal.Size);
+			buffer.PutUInt(wLocal.PacketSize);
 			buffer.PutString(remoteHost);
 			buffer.PutUInt(remote.GetPort());
 			WritePacket(buffer);
@@ -76,7 +74,7 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 			if (StreamingChannel.Streaming.Async.Equals(streaming)) {
 				throw new System.ArgumentException("Asynchronous streaming isn't supported yet on this channel");
 			}
-			@out = new ChannelOutputStream(this, GetRemoteWindow(), log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
 			invertedIn = @out;
 		}
 	}
@@ -88,7 +86,7 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 	protected internal override void DoWriteData(byte[] data, int off, long len) {
 		lock (this) {
 			ValidateUtils.CheckTrue(len <= Integer.MAX_VALUE, "Data length exceeds int boundaries: %d", len);
-			LocalWindow wLocal = GetLocalWindow();
+			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			wLocal.Release(len);
 			// use a clone in case data buffer is re-used
 			Buffer packet = ByteArrayBuffer.GetCompactClone(data, off, (int)len);

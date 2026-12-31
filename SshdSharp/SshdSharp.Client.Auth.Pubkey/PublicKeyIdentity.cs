@@ -30,7 +30,7 @@ public interface PublicKeyIdentity {
 	/*
 	 * @return The {@link KeyPair} identity value
 	 */
-	KeyPair GetKeyIdentity();
+	KeyPair KeyIdentity { get; }
 
 	/*
 	 * Proves the public key identity by signing the given data

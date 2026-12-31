@@ -41,18 +41,18 @@ public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport
 	}
 
 	public virtual string Initialize() {
-		Session session = serviceInstance.GetSession();
+		Session session = serviceInstance.Session;
 		try {
 			SshAgentServer agentServer;
 			lock (agentServerHolder) {
 				agentServer = agentServerHolder.Get();
 				if (agentServer != null) {
-					return agentServer.GetId();
+					return agentServer.Id;
 				}
 				agentServer = Objects.RequireNonNull<SshAgentServer>(CreateSshAgentServer(serviceInstance, session), "No agent server created");
 				agentServerHolder.Set(agentServer);
 			}
-			string agentId = agentServer.GetId();
+			string agentId = agentServer.Id;
 			if (log.IsDebugEnabled()) {
 				log.Debug("initialize({}) id={}, server={}", session, agentId, agentServer);
 			}
@@ -70,8 +70,8 @@ public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport
 	}
 
 	protected internal virtual SshAgentServer CreateSshAgentServer(ConnectionService service, Session session) {
-		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.GetFactoryManager(), "No session factory manager");
-		SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.GetAgentFactory(), "No agent factory");
+		FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No session factory manager");
+		SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.AgentFactory, "No agent factory");
 		return factory.CreateServer(service);
 	}
 
@@ -79,7 +79,7 @@ public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport
 		SshAgentServer agentServer = agentServerHolder.GetAndSet(null);
 		if (agentServer != null) {
 			if (log.IsDebugEnabled()) {
-				log.Debug("close({}) closing server={}", serviceInstance.GetSession(), agentServer);
+				log.Debug("close({}) closing server={}", serviceInstance.Session, agentServer);
 			}
 			agentServer.Close();
 		}
@@ -96,6 +96,6 @@ public class DefaultAgentForwardSupport : AbstractCloseable, AgentForwardSupport
 	}
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[" + serviceInstance.GetSession() + "]";
+		return this.GetType().GetSimpleName() + "[" + serviceInstance.Session + "]";
 	}
 }

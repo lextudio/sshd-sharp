@@ -34,16 +34,17 @@ public class OpenSSHKeyEncryptionContext : PrivateKeyEncryptionContext {
 	private int kdfRounds = DEFAULT_KDF_ROUNDS;
 
 	public OpenSSHKeyEncryptionContext() {
-		SetCipherMode("CTR");
+		CipherMode = "CTR";
 		// Set default to CTR, as in OpenSSH
 	}
 
-	public override string GetCipherName() {
-		return AES;
-	}
-
-	public override void SetCipherName(string value) {
-		ValidateUtils.CheckTrue((value != null) && value.EqualsIgnoreCase(AES), "OpenSSHKeyEncryptionContext works only with AES encryption");
+	public override string CipherName {
+		get {
+			return AES;
+		}
+		set {
+			ValidateUtils.CheckTrue((value != null) && value.EqualsIgnoreCase(AES), "OpenSSHKeyEncryptionContext works only with AES encryption");
+		}
 	}
 
 	/*
@@ -51,23 +52,22 @@ public class OpenSSHKeyEncryptionContext : PrivateKeyEncryptionContext {
 	 *
 	 * @return the default number of KDF rounds, >= {@link #DEFAULT_KDF_ROUNDS}
 	 */
-	public virtual int GetKdfRounds() {
-		return kdfRounds;
-	}
-
-	/*
-	 * Sets the number of KDF rounds to apply. If smaller than the {@link #DEFAULT_KDF_ROUNDS}, set that default.
-	 *
-	 * @param rounds number of rounds to apply
-	 */
-	public virtual void SetKdfRounds(int rounds) {
-		this.kdfRounds = JavaMath.Max(DEFAULT_KDF_ROUNDS, rounds);
+	public virtual int KdfRounds {
+		get {
+			return kdfRounds;
+		}
+		/*
+		 * Sets the number of KDF rounds to apply. If smaller than the {@link #DEFAULT_KDF_ROUNDS}, set that default.
+		 *
+		 * @param rounds number of rounds to apply
+		 */
+		set {
+			this.kdfRounds = JavaMath.Max(DEFAULT_KDF_ROUNDS, value);
+		}
 	}
 
 	/*
 	 * @return the cipher's factory name.
 	 */
-	protected internal virtual string GetCipherFactoryName() {
-		return GetCipherName().ToLowerCase() + GetCipherType() + '-' + GetCipherMode().ToLowerCase();
-	}
+	protected internal virtual string CipherFactoryName => CipherName.ToLowerCase() + CipherType + '-' + CipherMode.ToLowerCase();
 }

@@ -28,7 +28,7 @@ public class BaseCTRCipher : BaseCipher {
 	}
 
 	public override void Update(byte[] input, int inputOffset, int inputLen) {
-		blocksProcessed += inputLen / GetCipherBlockSize();
+		blocksProcessed += inputLen / CipherBlockSize;
 		base.Update(input, inputOffset, inputLen);
 	}
 
@@ -38,7 +38,7 @@ public class BaseCTRCipher : BaseCipher {
 	}
 
 	protected internal override AlgorithmParameterSpec DetermineNewParameters(byte[] processed, int offset, int length) {
-		byte[] iv = ((byte[])GetCipherInstance().GetIV().Clone());
+		byte[] iv = ((byte[])CipherInstance.GetIV().Clone());
 		// Treat the IV as a counter and add blocksProcessed
 		ByteArrayBuffer buf = new ByteArrayBuffer(iv, iv.Length - Long.BYTES, Long.BYTES);
 		long unsigned = buf.GetLong();

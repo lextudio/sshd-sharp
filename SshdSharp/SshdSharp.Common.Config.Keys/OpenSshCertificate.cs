@@ -51,9 +51,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 
 		public static readonly List<OpenSshCertificate.Type> VALUES = Collections.UnmodifiableList<OpenSshCertificate.Type>(Arrays.AsList<OpenSshCertificate.Type>(Values()));
 
-		public virtual int GetCode() {
-			return Ordinal() + 1;
-		}
+		public virtual int Code => Ordinal() + 1;
 
 		public static OpenSshCertificate.Type FromCode(int code) {
 			ValidateUtils.CheckTrue((code > 0) && (code <= VALUES.Size()), "Invalid type code: %d", code);
@@ -97,28 +95,28 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 *
 	 * @return the key type, for instance "ssh-rsa" for a "ssh-rsa-cert-v01@openssh.com" certificate
 	 */
-	string GetRawKeyType();
+	string RawKeyType { get; }
 
 	/*
 	 * Retrieves the nonce of this certificate.
 	 *
 	 * @return the nonce.
 	 */
-	byte[] GetNonce();
+	byte[] Nonce { get; }
 
 	/*
 	 * Retrieves the certified public key.
 	 *
 	 * @return the {@link PublicKey}
 	 */
-	PublicKey GetCertPubKey();
+	PublicKey CertPubKey { get; }
 
 	/*
 	 * Retrieves the serial number of this certificate.
 	 *
 	 * @return the serial number
 	 */
-	long GetSerial();
+	long Serial { get; }
 
 	/*
 	 * Retrieves the type of certificate.
@@ -133,14 +131,14 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 *
 	 * @return the id; never {@code null} but may be empty.
 	 */
-	string GetId();
+	string Id { get; }
 
 	/*
 	 * Retrieves the principals mentioned in the certificate.
 	 *
 	 * @return the collection of principals, never {@code null} but possibly empty
 	 */
-	Collection<string> GetPrincipals();
+	Collection<string> Principals { get; }
 
 	/*
 	 * Retrieves the time in number of seconds since the {@link java.time.Instant#EPOCH} at which this certificate
@@ -149,7 +147,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 * @return the number of seconds since the {@link java.time.Instant#EPOCH} <em>as an unsigned 64bit value</em>
 	 * @see    #isValidNow(OpenSshCertificate)
 	 */
-	long GetValidAfter();
+	long ValidAfter { get; }
 
 	/*
 	 * Retrieves the time in number of seconds since the {@link java.time.Instant#EPOCH} at which this certificate
@@ -158,7 +156,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 * @return the number of seconds since the {@link java.time.Instant#EPOCH} <em>as an unsigned 64bit value</em>
 	 * @see    #isValidNow(OpenSshCertificate)
 	 */
-	long GetValidBefore();
+	long ValidBefore { get; }
 
 	/*
 	 * Retrieves the critical options set in the certificate.
@@ -166,14 +164,14 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 * @return the critical options as an unmodifiable list, never {@code null} but possibly empty
 	 * @see    #getCriticalOptionsMap()
 	 */
-	List<OpenSshCertificate.CertificateOption> GetCriticalOptions();
+	List<OpenSshCertificate.CertificateOption> CriticalOptions { get; }
 
 	/*
 	 * Retrieves the critical options set in the certificate.
 	 *
 	 * @return the critical options as an unmodifiable map, never {@code null} but possibly empty
 	 */
-	SortedMap<string, string> GetCriticalOptionsMap();
+	SortedMap<string, string> CriticalOptionsMap { get; }
 
 	/*
 	 * Retrieves the extensions set in the certificate.
@@ -181,35 +179,35 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 * @return the extensions as an unmodifiable list, never {@code null} but possibly empty
 	 * @see    #getExtensionsMap()
 	 */
-	List<OpenSshCertificate.CertificateOption> GetExtensions();
+	List<OpenSshCertificate.CertificateOption> Extensions { get; }
 
 	/*
 	 * Retrieves the extensions set in the certificate.
 	 *
 	 * @return the extensions as an unmodifiable map, never {@code null} but possibly empty
 	 */
-	SortedMap<string, string> GetExtensionsMap();
+	SortedMap<string, string> ExtensionsMap { get; }
 
 	/*
 	 * Retrieves the "reserved" field of the certificate. OpenSSH currently doesn't use it and ignores it.
 	 *
 	 * @return the "reserved" field.
 	 */
-	string GetReserved();
+	string Reserved { get; }
 
 	/*
 	 * Retrieves the CA public key of this certificate.
 	 *
 	 * @return the {@link PublicKey}
 	 */
-	PublicKey GetCaPubKey();
+	PublicKey CaPubKey { get; }
 
 	/*
 	 * Retrieves the raw byte content of the certificate, minus the signature. This is the data that was signed.
 	 *
 	 * @return the part of the certificate raw data that was signed
 	 */
-	byte[] GetMessage();
+	byte[] Message { get; }
 
 	/*
 	 * Retrieves the signature of the certificate, including the signature algorithm.
@@ -217,14 +215,14 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 * @return the signature bytes
 	 * @see    #getRawSignature()
 	 */
-	byte[] GetSignature();
+	byte[] Signature { get; }
 
 	/*
 	 * Retrieves the signature algorithm used for the signature.
 	 *
 	 * @return the signature algorithm as recorded in the certificate
 	 */
-	string GetSignatureAlgorithm();
+	string SignatureAlgorithm { get; }
 
 	/*
 	 * Retrieves the raw signature bytes, without the signature algorithm.
@@ -232,7 +230,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	 * @return the signature bytes
 	 * @see    #getSignature()
 	 */
-	byte[] GetRawSignature();
+	byte[] RawSignature { get; }
 
 	/*
 	 * Determines whether the given {@link OpenSshCertificate} is valid at the current local system time.
@@ -255,7 +253,7 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 		if (at < 0) {
 			return false;
 		}
-		return Long.CompareUnsigned(cert.GetValidAfter(), at) <= 0 && Long.CompareUnsigned(at, cert.GetValidBefore()) < 0;
+		return Long.CompareUnsigned(cert.ValidAfter, at) <= 0 && Long.CompareUnsigned(at, cert.ValidBefore) < 0;
 	}
 
 	/*
@@ -301,18 +299,14 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 		 *
 		 * @return the name, never {@code null}
 		 */
-		public string GetName() {
-			return name;
-		}
+		public string Name => name;
 
 		/*
 		 * Retrieves the data.
 		 *
 		 * @return the data, may be{@code null} or empty
 		 */
-		public string GetData() {
-			return data;
-		}
+		public string Data => data;
 
 		public override string ToString() {
 			return "CertificateOption{name='" + name + "', data='" + data + "'}";

@@ -24,7 +24,6 @@ using ClientProxyConnectorHolder = SshdSharp.Client.Session.ClientProxyConnector
 using ClientSessionCreator = SshdSharp.Client.Session.ClientSessionCreator;
 using FactoryManager = SshdSharp.Common.FactoryManager;
 using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
-using HostConfigEntryResolver = SshdSharp.Client.Config.Hosts.HostConfigEntryResolver;
 
 /*
  * The <code>ClientFactoryManager</code> enable the retrieval of additional configuration needed specifically for the
@@ -37,7 +36,5 @@ public interface ClientFactoryManager : FactoryManager, ClientSessionCreator, Cl
 	 * @return The {@link HostConfigEntryResolver} to use in order to resolve the effective session parameters - never
 	 *         {@code null}
 	 */
-	HostConfigEntryResolver GetHostConfigEntryResolver();
-
-	void SetHostConfigEntryResolver(HostConfigEntryResolver resolver);
+	global::SshdSharp.Client.Config.Hosts.HostConfigEntryResolver HostConfigEntryResolver { get; set; }
 }

@@ -37,18 +37,22 @@ public abstract class AbstractIoWriteFuture : global::SshdSharp.Common.Future.De
 		return this;
 	}
 
-	public virtual bool IsWritten() {
-		object value = GetValue();
-		return (value is bool) && ((bool?)value).Value;
+	public virtual bool IsWritten {
+		get {
+			object value = Value;
+			return (value is bool) && ((bool?)value).Value;
+		}
 	}
 
-	public virtual System.Exception GetException() {
-		object v = GetValue();
-		if (v is System.Exception) {
-			return (System.Exception)v;
-		}
-		else {
-			return null;
+	public virtual System.Exception Exception {
+		get {
+			object v = Value;
+			if (v is System.Exception) {
+				return (System.Exception)v;
+			}
+			else {
+				return null;
+			}
 		}
 	}
 
@@ -60,7 +64,7 @@ public abstract class AbstractIoWriteFuture : global::SshdSharp.Common.Future.De
 
 	public static IoWriteFuture Fulfilled(object id, object value) {
 		AbstractIoWriteFuture result = new AbstractIoWriteFuture_1(id, null);
-		result.SetValue(Objects.RequireNonNull<object>(value));
+		result.Value = Objects.RequireNonNull<object>(value);
 		return result;
 	}
 }

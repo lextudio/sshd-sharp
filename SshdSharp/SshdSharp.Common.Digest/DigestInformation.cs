@@ -30,5 +30,5 @@ public interface DigestInformation : AlgorithmNameProvider {
 	/*
 	 * @return The number of bytes in the digest's output
 	 */
-	int GetBlockSize();
+	int BlockSize { get; }
 }

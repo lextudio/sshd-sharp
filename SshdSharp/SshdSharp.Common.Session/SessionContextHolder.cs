@@ -24,11 +24,9 @@ using Sharpen;
  * @author <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
 public interface SessionContextHolder {
-	SessionContext GetSessionContext();
+	global::SshdSharp.Common.Session.SessionContext SessionContext { get; }
 }
 
 public sealed class SessionContextHolderLambda(System.Func<SessionContext> body) : SessionContextHolder {
-	public SessionContext GetSessionContext() {
-		return body();
-	}
+	public SessionContext SessionContext => body();
 }

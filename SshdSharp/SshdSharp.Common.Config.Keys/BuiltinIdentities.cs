@@ -38,20 +38,16 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		internal BuiltinIdentities_1(string base0_, string base1_, System.Type base2_, System.Type base3_, Collection<string> base4_) : base(base0_, base1_, base2_, base3_, base4_) {
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsECCSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinIdentities ECDSA = (BuiltinIdentities)new BuiltinIdentities_1(BuiltinIdentities.Constants.ECDSA, KeyUtils.EC_ALGORITHM, typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.VALUES.Stream().Map<string>(new FunctionLambda<ECCurves, string>((a0_) => a0_.GetKeyType())).Collect<List<string>, object>(Collectors.ToList<string>())).Init("ECDSA", 2);
+	public static readonly BuiltinIdentities ECDSA = (BuiltinIdentities)new BuiltinIdentities_1(BuiltinIdentities.Constants.ECDSA, KeyUtils.EC_ALGORITHM, typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.VALUES.Stream().Map<string>(new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType)).Collect<List<string>, object>(Collectors.ToList<string>())).Init("ECDSA", 2);
 
 	internal sealed class BuiltinIdentities_2 : BuiltinIdentities {
 		internal BuiltinIdentities_2(string base0_, string base1_, System.Type base2_, System.Type base3_, string base4_) : base(base0_, base1_, base2_, base3_, base4_) {
 		}
 
-		public override bool IsSupported() {
-			return SecurityUtils.IsEDDSACurveSupported();
-		}
+		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
 	public static readonly BuiltinIdentities ED25119 = (BuiltinIdentities)new BuiltinIdentities_2(BuiltinIdentities.Constants.ED25519, SecurityUtils.EDDSA, SecurityUtils.GetEDDSAPublicKeyType(), SecurityUtils.GetEDDSAPrivateKeyType(), KeyPairProvider.SSH_ED25519).Init("ED25119", 3);
@@ -97,29 +93,17 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		this.types = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, ValidateUtils.CheckNotNullAndNotEmpty<string, Collection<string>>(keyTypes, "No key type names provided")));
 	}
 
-	public string GetName() {
-		return name;
-	}
+	public string Name => name;
 
-	public virtual bool IsSupported() {
-		return true;
-	}
+	public virtual bool IsSupported => true;
 
-	public virtual NavigableSet<string> GetSupportedKeyTypes() {
-		return types;
-	}
+	public virtual NavigableSet<string> SupportedKeyTypes => types;
 
-	public virtual string GetAlgorithm() {
-		return algorithm;
-	}
+	public virtual string Algorithm => algorithm;
 
-	public System.Type GetPublicKeyType() {
-		return pubType;
-	}
+	public System.Type PublicKeyType => pubType;
 
-	public System.Type GetPrivateKeyType() {
-		return prvType;
-	}
+	public System.Type PrivateKeyType => prvType;
 
 	/*
 	 * @param  name The identity name - ignored if {@code null}/empty
@@ -140,7 +124,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 			return null;
 		}
 		foreach (BuiltinIdentities id in VALUES) {
-			if (algorithm.EqualsIgnoreCase(id.GetAlgorithm())) {
+			if (algorithm.EqualsIgnoreCase(id.Algorithm)) {
 				return id;
 			}
 		}
@@ -190,8 +174,8 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 			return null;
 		}
 		foreach (BuiltinIdentities id in VALUES) {
-			System.Type pubType = id.GetPublicKeyType();
-			System.Type prvType = id.GetPrivateKeyType();
+			System.Type pubType = id.PublicKeyType;
+			System.Type prvType = id.PrivateKeyType;
 			// Ignore placeholder classes (e.g., if ed25519 is not supported)
 			if ((prvType == null) || (pubType == null)) {
 				continue;

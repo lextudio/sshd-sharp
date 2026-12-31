@@ -39,11 +39,11 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler {
 	public static readonly OpenSshHostKeysHandler INSTANCE = new OpenSshHostKeysHandler();
 
 	public OpenSshHostKeysHandler() : base(REQUEST) {
-		SetIgnoreInvalidKeys(true);
+		IsIgnoreInvalidKeys = true;
 	}
 
 	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(REQUEST, parser) {
-		SetIgnoreInvalidKeys(true);
+		IsIgnoreInvalidKeys = true;
 	}
 
 	protected internal override global::SshdSharp.Common.Channel.RequestHandler.Result HandleHostKeys<T0_>(Session session, Collection<T0_> keys, bool wantReply, Buffer buffer) {

@@ -23,7 +23,6 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 using Channel = SshdSharp.Common.Channel.Channel;
 using CoreModuleProperties = SshdSharp.Core.CoreModuleProperties;
 using PtyChannelConfigurationHolder = SshdSharp.Common.Channel.PtyChannelConfigurationHolder;
-using Session = SshdSharp.Common.Session.Session;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 /*
@@ -40,10 +39,10 @@ public class ChannelShell : PtyCapableChannelSession {
 		if (log.IsDebugEnabled()) {
 			log.Debug("doOpen({}) send SSH_MSG_CHANNEL_REQUEST shell", this);
 		}
-		Session session = GetSession();
+		global::SshdSharp.Common.Session.Session session = Session;
 		bool wantReply = CoreModuleProperties.REQUEST_SHELL_REPLY.GetRequired(this).Value;
 		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Integer.SIZE);
-		buffer.PutUInt(GetRecipient());
+		buffer.PutUInt(Recipient);
 		buffer.PutString(Channel.CHANNEL_SHELL);
 		buffer.PutBoolean(wantReply);
 		AddPendingRequest(Channel.CHANNEL_SHELL, wantReply);

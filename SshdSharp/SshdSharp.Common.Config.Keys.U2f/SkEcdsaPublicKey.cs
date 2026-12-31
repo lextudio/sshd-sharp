@@ -55,9 +55,7 @@ public class SkEcdsaPublicKey : SecurityKeyPublicKey<ECPublicKey> {
 		return ALGORITHM;
 	}
 
-	public virtual string GetKeyType() {
-		return SkECDSAPublicKeyEntryDecoder.KEY_TYPE;
-	}
+	public virtual string KeyType => SkECDSAPublicKeyEntryDecoder.KEY_TYPE;
 
 	public virtual string GetFormat() {
 		return null;
@@ -67,24 +65,16 @@ public class SkEcdsaPublicKey : SecurityKeyPublicKey<ECPublicKey> {
 		return null;
 	}
 
-	public virtual string GetAppName() {
-		return appName;
-	}
+	public virtual string AppName => appName;
 
-	public virtual bool IsNoTouchRequired() {
-		return noTouchRequired;
-	}
+	public virtual bool IsNoTouchRequired => noTouchRequired;
 
-	public virtual bool IsVerifyRequired() {
-		return verifyRequired;
-	}
+	public virtual bool IsVerifyRequired => verifyRequired;
 
-	public virtual ECPublicKey GetDelegatePublicKey() {
-		return delegatePublicKey;
-	}
+	public virtual ECPublicKey DelegatePublicKey => delegatePublicKey;
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[appName=" + GetAppName() + ", noTouchRequired=" + Strings.Of(IsNoTouchRequired()) + ", verifyRequired=" + Strings.Of(IsVerifyRequired()) + ", delegatePublicKey=" + GetDelegatePublicKey() + "]";
+		return this.GetType().GetSimpleName() + "[appName=" + AppName + ", noTouchRequired=" + Strings.Of(IsNoTouchRequired) + ", verifyRequired=" + Strings.Of(IsVerifyRequired) + ", delegatePublicKey=" + DelegatePublicKey + "]";
 	}
 
 	public override int GetHashCode() {

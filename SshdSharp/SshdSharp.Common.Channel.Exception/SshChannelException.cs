@@ -37,7 +37,5 @@ public abstract class SshChannelException : System.IO.IOException, ChannelIdenti
 		this.channelId = channelId;
 	}
 
-	public virtual long GetChannelId() {
-		return channelId;
-	}
+	public virtual long ChannelId => channelId;
 }

@@ -29,7 +29,7 @@ using SftpClient = SshdSharp.Sftp.Client.SftpClient;
  */
 public interface SftpClientExtensionFactory : NamedResource {
 	SftpClientExtension Create(SftpClient client, RawSftpClient raw) {
-		Map<string, byte[]> extensions = client.GetServerExtensions();
+		Map<string, byte[]> extensions = client.ServerExtensions;
 		return Create(client, raw, extensions, ParserUtils.Parse(extensions));
 	}
 

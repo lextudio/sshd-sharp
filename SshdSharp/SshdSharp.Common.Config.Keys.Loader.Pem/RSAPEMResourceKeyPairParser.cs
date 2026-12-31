@@ -91,8 +91,8 @@ public class RSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		{
 			sequence = parser.ReadObject();
 		}
-		if (!ASN1Type.SEQUENCE.Equals(sequence.GetObjType())) {
-			throw new System.IO.IOException("Invalid DER: not a sequence: " + sequence.GetObjType());
+		if (!ASN1Type.SEQUENCE.Equals(sequence.ObjType)) {
+			throw new System.IO.IOException("Invalid DER: not a sequence: " + sequence.ObjType);
 		}
 		using (DERParser parser = sequence.CreateParser())
 		{

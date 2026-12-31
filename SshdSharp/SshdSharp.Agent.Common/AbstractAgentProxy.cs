@@ -47,17 +47,16 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		executor = executorService;
 	}
 
-	public virtual string GetChannelType() {
-		return channelType;
+	public virtual string ChannelType {
+		get {
+			return channelType;
+		}
+		set {
+			this.channelType = value;
+		}
 	}
 
-	public virtual void SetChannelType(string channelType) {
-		this.channelType = channelType;
-	}
-
-	public virtual CloseableExecutorService GetExecutorService() {
-		return executor;
-	}
+	public virtual CloseableExecutorService ExecutorService => executor;
 
 	public virtual Iterable<Map.Entry<PublicKey, string>> GetIdentities() {
 		int cmd = (sbyte)SshAgentConstants.SSH2_AGENTC_REQUEST_IDENTITIES;
@@ -177,7 +176,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	}
 
 	private static byte[] GetSecurityKeySignature(Buffer buf) {
-		byte[] signature = buf.GetCompactData();
+		byte[] signature = buf.CompactData;
 		Buffer verifier = new ByteArrayBuffer(signature);
 		try {
 			verifier.GetBytes();
@@ -245,7 +244,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	}
 
 	public virtual void Close() {
-		CloseableExecutorService service = GetExecutorService();
+		CloseableExecutorService service = ExecutorService;
 		if ((service != null) && (!service.IsShutdown())) {
 			Collection<object> runners = Collections.ListOf<object>(service.ShutdownNow());
 			if (log.IsDebugEnabled()) {

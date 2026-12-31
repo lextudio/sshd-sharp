@@ -66,20 +66,14 @@ public class TimeoutIndicator {
 		this.expiredValue = expiredValue;
 	}
 
-	public virtual TimeoutIndicator.TimeoutStatus GetStatus() {
-		return status;
-	}
+	public virtual TimeoutIndicator.TimeoutStatus Status => status;
 
-	public virtual Duration GetThresholdValue() {
-		return thresholdValue;
-	}
+	public virtual Duration ThresholdValue => thresholdValue;
 
-	public virtual Duration GetExpiredValue() {
-		return expiredValue;
-	}
+	public virtual Duration ExpiredValue => expiredValue;
 
 	public override string ToString() {
-		return this.GetType().GetSimpleName() + "[status=" + GetStatus() + ", threshold=" + ToDisplayDurationValue(GetThresholdValue()) + ", expired=" + ToDisplayDurationValue(GetExpiredValue()) + "]";
+		return this.GetType().GetSimpleName() + "[status=" + Status + ", threshold=" + ToDisplayDurationValue(ThresholdValue) + ", expired=" + ToDisplayDurationValue(ExpiredValue) + "]";
 	}
 
 	public static string ToDisplayDurationValue(Duration d) {

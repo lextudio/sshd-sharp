@@ -106,13 +106,9 @@ public class SshThreadPoolExecutor : ThreadPoolExecutor, CloseableExecutorServic
 		closeable.RemoveCloseFutureListener(listener);
 	}
 
-	public virtual bool IsClosed() {
-		return closeable.IsClosed();
-	}
+	public virtual bool IsClosed => closeable.IsClosed;
 
-	public virtual bool IsClosing() {
-		return closeable.IsClosing();
-	}
+	public virtual bool IsClosing => closeable.IsClosing;
 
 	private void Init_() {
 		closeable = new SshThreadPoolExecutor.DelegateCloseable(this);
