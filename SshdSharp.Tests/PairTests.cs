@@ -152,6 +152,26 @@ public class PairTests {
 	}
 
 	[Fact]
+	public void The_streams_of_dotnet_and_those_of_java_stand_for_each_other() {
+		using Pair pair = new();
+		pair.Start();
+		using ClientSession session = pair.SignIn();
+		using ChannelExec channel = session.CreateExecChannel("cat");
+		System.IO.MemoryStream received = new();
+		channel.SetIn(new System.IO.MemoryStream("over and back"u8.ToArray()));
+		channel.SetOut(received);
+		channel.SetErr(System.IO.Stream.Null);
+		channel.Open().Verify(10_000);
+		channel.WaitFor(EnumSet.Of(ClientChannelEvent.CLOSED), 20_000);
+		Assert.Equal("over and back"u8.ToArray(), received.ToArray());
+
+		ByteArrayOutputStream written = new();
+		using (System.IO.StreamWriter writer = new(written)) writer.Write("text");
+		using System.IO.StreamReader reader = new(new ByteArrayInputStream(written.ToByteArray()));
+		Assert.Equal("text", reader.ReadToEnd());
+	}
+
+	[Fact]
 	public void The_key_of_a_certificate_verifies_signatures() {
 		using var key = System.Security.Cryptography.RSA.Create(2048);
 		var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test", key, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
