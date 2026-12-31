@@ -800,16 +800,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 	 * @see               #getFilePasswordProvider()
 	 */
 	protected internal virtual KeyIdentityProvider EnsureFilePasswordProvider(KeyIdentityProvider identities) {
-		if (identities is global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider<object>) {
-			global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider<object> keyProvider = (global::SshdSharp.Common.Keyprovider.AbstractResourceKeyPairProvider<object>)(object)identities;
-			if (keyProvider.GetPasswordFinder() == null) {
-				FilePasswordProvider passwordProvider = GetFilePasswordProvider();
-				if (passwordProvider != null) {
-					keyProvider.SetPasswordFinder(passwordProvider);
-				}
-			}
-		}
-		else if (identities is FilePasswordProviderManager) {
+		if (identities is FilePasswordProviderManager) {
 			FilePasswordProviderManager keyProvider = (FilePasswordProviderManager)identities;
 			if (keyProvider.GetFilePasswordProvider() == null) {
 				FilePasswordProvider passwordProvider = GetFilePasswordProvider();

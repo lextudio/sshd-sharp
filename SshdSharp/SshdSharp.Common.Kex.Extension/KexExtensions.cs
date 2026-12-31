@@ -164,7 +164,7 @@ public sealed class KexExtensions {
 		if (count <= 0) {
 			return;
 		}
-		foreach (Map.Entry<string, object> ee in exts) {
+		foreach (var ee in exts) {
 			string name = ee.GetKey();
 			object value = ee.GetValue();
 			KexExtensionParser<object> parser = GetRegisteredExtensionParser(name);

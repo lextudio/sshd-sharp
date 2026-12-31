@@ -647,7 +647,7 @@ public class SshdSocketAddress : SocketAddress {
 		}
 		string hostName = address.GetHostName();
 		Map.Entry<SshdSocketAddress, V> candidate = null;
-		foreach (Map.Entry<SshdSocketAddress, V> e in map.EntrySet()) {
+		foreach (var e in map.EntrySet()) {
 			SshdSocketAddress a = e.GetKey();
 			if (a.GetPort() != address.GetPort()) {
 				continue;

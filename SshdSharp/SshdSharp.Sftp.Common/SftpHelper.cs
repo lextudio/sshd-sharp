@@ -159,7 +159,7 @@ public sealed class SftpHelper {
 		object size = (object)attributes.Get(IoUtils.SIZE_VIEW_ATTR);
 		FileTime lastModifiedTime = (FileTime)attributes.Get(IoUtils.LASTMOD_TIME_VIEW_ATTR);
 		FileTime lastAccessTime = (FileTime)attributes.Get(IoUtils.LASTACC_TIME_VIEW_ATTR);
-		Map<object, object> extensions = (Map<object, object>)(object)attributes.Get(IoUtils.EXTENDED_VIEW_ATTR);
+		Map<string, byte[]> extensions = (Map<string, byte[]>)(object)attributes.Get(IoUtils.EXTENDED_VIEW_ATTR);
 		int flags = (size != null ? SftpConstants.SSH_FILEXFER_ATTR_SIZE : 0) | (attributes.ContainsKey(IoUtils.USERID_VIEW_ATTR) && attributes.ContainsKey(IoUtils.GROUPID_VIEW_ATTR) ? SftpConstants.SSH_FILEXFER_ATTR_UIDGID : 0) | ((perms != null) ? SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS : 0) | (((lastModifiedTime != null) && (lastAccessTime != null)) ? SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME : 0) | ((extensions != null) ? SftpConstants.SSH_FILEXFER_ATTR_EXTENDED : 0);
 		buffer.PutInt(flags);
 		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
@@ -202,7 +202,7 @@ public sealed class SftpHelper {
 		FileTime lastAccessTime = (FileTime)attributes.Get(IoUtils.LASTACC_TIME_VIEW_ATTR);
 		FileTime creationTime = (FileTime)attributes.Get(IoUtils.CREATE_TIME_VIEW_ATTR);
 		Collection<AclEntry> acl = (Collection<AclEntry>)(object)attributes.Get(IoUtils.ACL_VIEW_ATTR);
-		Map<object, object> extensions = (Map<object, object>)(object)attributes.Get(IoUtils.EXTENDED_VIEW_ATTR);
+		Map<string, byte[]> extensions = (Map<string, byte[]>)(object)attributes.Get(IoUtils.EXTENDED_VIEW_ATTR);
 		int flags = (((isReg || isLnk) && (size != null)) ? SftpConstants.SSH_FILEXFER_ATTR_SIZE : 0) | ((attributes.ContainsKey(IoUtils.OWNER_VIEW_ATTR) && attributes.ContainsKey(IoUtils.GROUP_VIEW_ATTR)) ? SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP : 0) | ((perms != null) ? SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS : 0) | ((lastModifiedTime != null) ? SftpConstants.SSH_FILEXFER_ATTR_MODIFYTIME : 0) | ((creationTime != null) ? SftpConstants.SSH_FILEXFER_ATTR_CREATETIME : 0) | ((lastAccessTime != null) ? SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME : 0) | ((acl != null) ? SftpConstants.SSH_FILEXFER_ATTR_ACL : 0) | ((extensions != null) ? SftpConstants.SSH_FILEXFER_ATTR_EXTENDED : 0);
 		buffer.PutInt(flags);
 		buffer.PutByte((byte)(isReg ? SftpConstants.SSH_FILEXFER_TYPE_REGULAR : isDir ? SftpConstants.SSH_FILEXFER_TYPE_DIRECTORY : isLnk ? SftpConstants.SSH_FILEXFER_TYPE_SYMLINK : SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN));
@@ -780,7 +780,7 @@ public sealed class SftpHelper {
 		if (numExtensions <= 0) {
 			return buffer;
 		}
-		foreach (Map.Entry<object, object> ee in extensions.EntrySet()) {
+		foreach (var ee in extensions.EntrySet()) {
 			object key = Objects.RequireNonNull<object>(ee.GetKey(), "No extension type");
 			object value = Objects.RequireNonNull<object>(ee.GetValue(), "No extension value");
 			buffer.PutString(key.ToString());
@@ -801,7 +801,7 @@ public sealed class SftpHelper {
 		// NOTE: even though extensions are probably case sensitive we do not allow duplicate name that differs only in
 		// case
 		NavigableMap<string, string> map = new TreeMap<string, string>(Strings.CASE_INSENSITIVE_ORDER);
-		foreach (Map.Entry<object, object> ee in extensions.EntrySet()) {
+		foreach (var ee in extensions.EntrySet()) {
 			object key = Objects.RequireNonNull<object>(ee.GetKey(), "No extension type");
 			object value = ValidateUtils.CheckNotNull<object>(ee.GetValue(), "No value for extension=%s", key);
 			string prev = map.Put(key.ToString(), (value is byte[]) ? Strings.New((byte[])value, StandardCharsets.UTF_8) : value.ToString());

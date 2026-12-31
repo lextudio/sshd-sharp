@@ -111,7 +111,7 @@ public sealed class IdentityUtils {
 		}
 		NavigableMap<string, KeyPair> ids = new TreeMap<string, KeyPair>(Strings.CASE_INSENSITIVE_ORDER);
 		// Cannot use forEach because the potential for IOExceptions being thrown
-		foreach (Map.Entry<string, Path> pe in paths.EntrySet()) {
+		foreach (var pe in paths.EntrySet()) {
 			string type = pe.GetKey();
 			Path path = pe.GetValue();
 			PathResource location = new PathResource(path, options);

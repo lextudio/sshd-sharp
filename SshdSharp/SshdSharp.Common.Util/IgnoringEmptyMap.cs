@@ -78,7 +78,7 @@ public class IgnoringEmptyMap<K, V> : AbstractMap<K, V> {
 	}
 
 	public override bool Equals(object o) {
-		return o is IgnoringEmptyMap<object, object>;
+		return o != null && o.GetType() == this.GetType();
 	}
 
 	public override int GetHashCode() {

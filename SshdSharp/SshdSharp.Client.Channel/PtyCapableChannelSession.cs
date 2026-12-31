@@ -88,7 +88,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		this.config = PtyChannelConfigurationMutator.CopyConfiguration<PtyChannelConfiguration>(configHolder, new PtyChannelConfiguration());
 		this.config.SetPtyType(ResolvePtyType(this.config));
 		if (MapEntryUtils.IsNotEmpty(env)) {
-			foreach (Map.Entry<string, object> ee in env.EntrySet()) {
+			foreach (var ee in env.EntrySet()) {
 				SetEnv(ee.GetKey(), ee.GetValue());
 			}
 		}

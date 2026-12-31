@@ -107,7 +107,11 @@ public sealed class EventListenerUtils {
 	}
 
 	/* Tells each of several listeners, in their order, and then throws what went wrong. */
-	internal abstract class Fan<T> where T : SshdEventListener {
+	/* What every {@link Fan} is, whatever it fans out to. */
+	internal interface FanOut {
+	}
+
+	internal abstract class Fan<T> : EventListenerUtils.FanOut where T : SshdEventListener {
 		internal readonly Iterable<T> listeners;
 
 		internal Fan(Iterable<T> listeners) {
@@ -265,6 +269,6 @@ public sealed class EventListenerUtils {
 	}
 
 	public static bool IsFan(object listener) {
-		return listener is EventListenerUtils.Fan<SshdEventListener>;
+		return listener is EventListenerUtils.FanOut;
 	}
 }

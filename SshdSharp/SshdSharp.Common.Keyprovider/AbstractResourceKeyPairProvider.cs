@@ -20,6 +20,7 @@ namespace SshdSharp.Common.Keyprovider;
 
 using Sharpen;
 using FilePasswordProvider = SshdSharp.Common.Config.Keys.FilePasswordProvider;
+using FilePasswordProviderManager = SshdSharp.Common.Config.Keys.FilePasswordProviderManager;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 using ResourceStreamProvider = SshdSharp.Common.Util.Io.Resource.ResourceStreamProvider;
@@ -31,7 +32,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
  * @param  <R> Type of resource from which the {@link KeyPair} is generated
  * @author     <a href="mailto:dev@mina.apache.org">Apache MINA SSHD Project</a>
  */
-public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvider {
+public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvider, FilePasswordProviderManager {
 	internal FilePasswordProvider passwordFinder;
 
 	/*
@@ -41,6 +42,15 @@ public abstract class AbstractResourceKeyPairProvider<R> : AbstractKeyPairProvid
 	internal readonly Map<string, Iterable<KeyPair>> cacheMap = new TreeMap<string, Iterable<KeyPair>>(Strings.CASE_INSENSITIVE_ORDER);
 
 	protected internal AbstractResourceKeyPairProvider() {
+	}
+
+	/* For those who set the password finder of a provider without knowing what it loads its keys from. */
+	public virtual FilePasswordProvider GetFilePasswordProvider() {
+		return GetPasswordFinder();
+	}
+
+	public virtual void SetFilePasswordProvider(FilePasswordProvider provider) {
+		SetPasswordFinder(provider);
 	}
 
 	public virtual FilePasswordProvider GetPasswordFinder() {

@@ -65,7 +65,7 @@ public static class Invoker {
 			return;
 		}
 		System.Exception err = null;
-		foreach (Invoker<ARG, object> i in invokers) {
+		foreach (var i in invokers) {
 			if (i == null) {
 				continue;
 			}
@@ -113,7 +113,7 @@ public static class Invoker {
 		if (GenericUtils.IsEmpty(invokers)) {
 			return null;
 		}
-		foreach (Invoker<ARG, object> i in invokers) {
+		foreach (var i in invokers) {
 			if (i == null) {
 				continue;
 			}

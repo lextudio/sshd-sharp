@@ -90,7 +90,7 @@ public interface SftpVersionSelector {
 	 *                   listed as available.
 	 */
 	public static SftpVersionSelector.NamedVersionSelector PreferredVersionSelector(Iterable<int?> preferred) {
-		ValidateUtils.CheckNotNullAndNotEmpty<object, Collection<object>>((Collection<object>)(object)preferred, "Empty preferred versions");
+		ValidateUtils.CheckNotNullAndNotEmpty<int?, Collection<int?>>((Collection<int?>)(object)preferred, "Empty preferred versions");
 		return new SftpVersionSelector.NamedVersionSelector(GenericUtils.Join<int?>(preferred, ','), new SftpVersionSelectorLambda((session, initial, current, available) => StreamSupport.Stream<int?>(preferred.Spliterator(), false).MapToInt(new ToIntFunctionLambda<int?>((a0_) => Number.IntValue(a0_))).Filter(new IntPredicateLambda((v) => (v == current) || available.Contains(v))).FindFirst().OrElseThrow<System.InvalidOperationException>(new SupplierLambda<System.InvalidOperationException>(() => new System.InvalidOperationException("Preferred versions (" + preferred + ") not available: " + available)))));
 	}
 

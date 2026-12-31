@@ -145,7 +145,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 				}
 			}
 			List<KeyPair> pairs = Collections.EmptyList<KeyPair>();
-			if (ids is List<object>) {
+			if (ids is List<KeyPair>) {
 				pairs = (List<KeyPair>)(object)ids;
 			}
 			else if (ids != null) {

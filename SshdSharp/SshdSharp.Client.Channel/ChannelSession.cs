@@ -82,7 +82,7 @@ public class ChannelSession : AsyncCapableClientChannel {
 				log.Debug("Sending env variables ({}) Send SSH_MSG_CHANNEL_REQUEST env: {}", this, env);
 			}
 			// Cannot use forEach because of the IOException being thrown by writePacket
-			foreach (Map.Entry<string, object> entry in env.EntrySet()) {
+			foreach (var entry in env.EntrySet()) {
 				string key = entry.GetKey();
 				object value = entry.GetValue();
 				string str = Objects.ToString(value);

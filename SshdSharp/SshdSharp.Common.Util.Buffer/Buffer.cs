@@ -151,7 +151,7 @@ public abstract class Buffer : Readable {
 		}
 		int remainLen = Available();
 		int readOffset = 0;
-		foreach (System.Type ft in fieldTypes) {
+		foreach (var ft in fieldTypes) {
 			if ((ft == typeof(bool)) || (ft == typeof(bool)) || (ft == typeof(byte)) || (ft == typeof(byte))) {
 				if (remainLen < Byte.BYTES) {
 					return false;

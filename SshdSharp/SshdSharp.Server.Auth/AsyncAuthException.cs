@@ -42,7 +42,7 @@ public class AsyncAuthException : RuntimeSshException {
 			listener = this.listener;
 		}
 		if (listener != null) {
-			if (listener is Consumer<object>) {
+			if (!(listener is object[])) {
 				Consumer<bool?> lst = AsListener(listener);
 				lst.Accept(authed);
 			}
@@ -69,7 +69,7 @@ public class AsyncAuthException : RuntimeSshException {
 			if (this.listener == null) {
 				this.listener = listener;
 			}
-			else if (this.listener is Consumer<object>) {
+			else if (!(this.listener is object[])) {
 				this.listener = new object[] { this.listener, listener };
 			}
 			else {

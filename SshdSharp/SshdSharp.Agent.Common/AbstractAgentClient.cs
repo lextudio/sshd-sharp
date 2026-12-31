@@ -93,7 +93,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 			{
 				Iterable<Map.Entry<PublicKey, string>> ids = agent.GetIdentities();
 				Collection<Map.Entry<PublicKey, string>> keys;
-				if (ids is Collection<object>) {
+				if (ids is Collection<Map.Entry<PublicKey, string>>) {
 					keys = (Collection<Map.Entry<PublicKey, string>>)(object)ids;
 				}
 				else {

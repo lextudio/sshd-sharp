@@ -340,7 +340,7 @@ public class OpenSSHKeyPairResourceParser : AbstractKeyPairResourceParser {
 				return decoder;
 			}
 			// in case it is a derived class
-			foreach (global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> dec in BY_KEY_CLASS_DECODERS_MAP.Values()) {
+			foreach (var dec in BY_KEY_CLASS_DECODERS_MAP.Values()) {
 				System.Type pubType = dec.GetPublicKeyType();
 				System.Type prvType = dec.GetPrivateKeyType();
 				if (pubType.IsAssignableFrom(keyType) || prvType.IsAssignableFrom(keyType)) {

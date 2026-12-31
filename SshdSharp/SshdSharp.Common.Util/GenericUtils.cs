@@ -360,8 +360,8 @@ public sealed class GenericUtils {
 		if (iter == null) {
 			return true;
 		}
-		else if (iter is Collection<object>) {
-			return IsEmpty((Collection<object>)(object)iter);
+		else if (iter is Collection<T>) {
+			return IsEmpty((Collection<T>)(object)iter);
 		}
 		else {
 			return IsEmpty<T>(iter.Iterator());
@@ -543,7 +543,7 @@ public sealed class GenericUtils {
 		if (IsEmpty<T>(values)) {
 			return global::Sharpen.Stream.Empty<T>();
 		}
-		else if (values is Collection<object>) {
+		else if (values is Collection<T>) {
 			return ((Collection<T>)(object)values).Stream();
 		}
 		else {
@@ -726,16 +726,16 @@ public sealed class GenericUtils {
 		if (it == null) {
 			return default;
 		}
-		else if (it is Deque<object>) {
+		else if (it is Deque<T>) {
 			// check before (!) instanceof List since LinkedList implements List
 			Deque<T> l = (Deque<T>)(object)it;
 			return !l.IsEmpty() ? l.GetFirst() : default;
 		}
-		else if (it is List<object>) {
+		else if (it is List<T>) {
 			List<T> l = (List<T>)(object)it;
 			return !l.IsEmpty() ? l.Get(0) : default;
 		}
-		else if (it is SortedSet<object>) {
+		else if (it is SortedSet<T>) {
 			SortedSet<T> s = (SortedSet<T>)(object)it;
 			return !s.IsEmpty() ? s.First() : default;
 		}

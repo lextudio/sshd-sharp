@@ -160,7 +160,7 @@ public class TimeValueConfig : Sharpen.Enum {
 		}
 		long total = 0L;
 		// Cannot use forEach because the total value is not effectively final
-		foreach (Map.Entry<TimeValueConfig, object> se in spec.EntrySet()) {
+		foreach (var se in spec.EntrySet()) {
 			TimeValueConfig v = se.GetKey();
 			object c = se.GetValue();
 			long factor = Number.LongValue(c);

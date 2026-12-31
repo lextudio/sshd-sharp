@@ -173,7 +173,7 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 	}
 
 	public virtual T ComputeAttributeIfAbsent<T>(AttributeRepository.AttributeKey<T> key, Function<AttributeRepository.AttributeKey<T>, T> resolver) {
-		return (T)(object)attributes.ComputeIfAbsent(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"), (Function<object, object>)resolver);
+		return (T)(object)attributes.ComputeIfAbsent(Objects.RequireNonNull<AttributeRepository.AttributeKey<T>>(key, "No key"), new FunctionLambda<object, object>((k) => resolver.Apply(key)));
 	}
 
 	public virtual T SetAttribute<T>(AttributeRepository.AttributeKey<T> key, T value) {

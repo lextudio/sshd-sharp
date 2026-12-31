@@ -61,7 +61,7 @@ public sealed class MapEntryUtils {
 
 		public virtual MapEntryUtils.GenericMapPopulator<K, V, M> PutAll<T0_, T1_>(Map<T0_, T1_> other) where T0_ : K where T1_ : V {
 			if (MapEntryUtils.IsNotEmpty(other)) {
-				foreach (Map.Entry<K, V> e in other.EntrySet()) {
+				foreach (var e in other.EntrySet()) {
 					Put(e.GetKey(), e.GetValue());
 				}
 			}

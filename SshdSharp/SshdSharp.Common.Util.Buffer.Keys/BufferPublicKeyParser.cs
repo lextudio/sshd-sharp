@@ -72,7 +72,7 @@ public static class BufferPublicKeyParser {
 		}
 
 		public bool IsKeyTypeSupported(string keyType) {
-			foreach (BufferPublicKeyParser<PublicKey> p in val_parsers) {
+			foreach (var p in val_parsers) {
 				if (p.IsKeyTypeSupported(keyType)) {
 					return true;
 				}
@@ -81,7 +81,7 @@ public static class BufferPublicKeyParser {
 		}
 
 		public PublicKey GetRawPublicKey(string keyType, Buffer buffer) {
-			foreach (BufferPublicKeyParser<PublicKey> p in val_parsers) {
+			foreach (var p in val_parsers) {
 				if (p.IsKeyTypeSupported(keyType)) {
 					return p.GetRawPublicKey(keyType, buffer);
 				}
