@@ -29,32 +29,32 @@ public sealed class CommonModuleProperties {
 	/// <see cref="global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsSecureAuthenticationTransport"/> returns
 	/// <c>true</c> even if transport is insecure.
 	/// </summary>
-	public static readonly Property<bool?> ALLOW_INSECURE_AUTH = Property.Bool("allow-insecure-auth", false);
+	[Sharpen.JavaName("ALLOW_INSECURE_AUTH")] public static readonly Property<bool?> AllowInsecureAuth = Property.Bool("allow-insecure-auth", false);
 
 	/// <summary>
 	/// If set to <c>true</c> then
 	/// <see cref="global::SshdSharp.Common.Auth.UserAuthMethodFactory.IsDataIntegrityAuthenticationTransport"/>
 	/// returns <c>true</c> even if transport has no MAC(s) to verify message integrity
 	/// </summary>
-	public static readonly Property<bool?> ALLOW_NON_INTEGRITY_AUTH = Property.Bool("allow-non-integrity-auth", false);
+	[Sharpen.JavaName("ALLOW_NON_INTEGRITY_AUTH")] public static readonly Property<bool?> AllowNonIntegrityAuth = Property.Bool("allow-non-integrity-auth", false);
 
 	/// <summary>
 	/// Property used to register the <see cref="SessionHeartbeatController.HeartbeatType"/> -
 	/// if non-existent or <c>NONE</c> then disabled. Same if some unknown string value is set as the property value.
 	/// </summary>
-	public static readonly Property<SessionHeartbeatController.HeartbeatType> SESSION_HEARTBEAT_TYPE = Property.Enum_<SessionHeartbeatController.HeartbeatType>("session-connection-heartbeat-type", typeof(SessionHeartbeatController.HeartbeatType), SessionHeartbeatController.HeartbeatType.NONE);
+	[Sharpen.JavaName("SESSION_HEARTBEAT_TYPE")] public static readonly Property<SessionHeartbeatController.HeartbeatType> SessionHeartbeatType = Property.Enum_<SessionHeartbeatController.HeartbeatType>("session-connection-heartbeat-type", typeof(SessionHeartbeatController.HeartbeatType), SessionHeartbeatController.HeartbeatType.None);
 
 	/// <summary>
 	/// Property used to register the interval for the heartbeat - if not set or non-positive then disabled
 	/// </summary>
-	public static readonly Property<Duration> SESSION_HEARTBEAT_INTERVAL = Property.Duration("session-connection-heartbeat-interval", Duration.ZERO);
+	[Sharpen.JavaName("SESSION_HEARTBEAT_INTERVAL")] public static readonly Property<Duration> SessionHeartbeatInterval = Property.Duration("session-connection-heartbeat-interval", Duration.ZERO);
 
-	public static readonly Property<int?> HEXDUMP_CHUNK_SIZE = Property.Integer("sshd-hexdump-chunk-size", 64);
+	[Sharpen.JavaName("HEXDUMP_CHUNK_SIZE")] public static readonly Property<int?> HexdumpChunkSize = Property.Integer("sshd-hexdump-chunk-size", 64);
 
 	/// <summary>
 	/// Timeout (milliseconds) for waiting on a <see cref="CloseFuture"/> to successfully complete its action.
 	/// </summary>
-	public static readonly Property<Duration> CLOSE_WAIT_TIMEOUT = Property.Duration("sshd-close-wait-time", Duration.OfSeconds(15L));
+	[Sharpen.JavaName("CLOSE_WAIT_TIMEOUT")] public static readonly Property<Duration> CloseWaitTimeout = Property.Duration("sshd-close-wait-time", Duration.OfSeconds(15L));
 
 	private CommonModuleProperties() {
 		throw new System.NotSupportedException("No instance");

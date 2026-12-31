@@ -33,7 +33,7 @@ public interface PublicKeyEntryDataResolver {
 		}
 	}
 
-	public static readonly PublicKeyEntryDataResolver DEFAULT = new PublicKeyEntryDataResolver_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly PublicKeyEntryDataResolver Default = new PublicKeyEntryDataResolver_1();
 
 	/// <summary>
 	/// Decodes the public key entry data bytes from their string representation - by default it assume <c>Base64</c>
@@ -43,7 +43,7 @@ public interface PublicKeyEntryDataResolver {
 	/// <returns>The decoded data bytes</returns>
 	byte[] DecodeEntryKeyData(string encData) {
 		if (GenericUtils.IsEmpty(Strings.Chars(encData))) {
-			return GenericUtils.EMPTY_BYTE_ARRAY;
+			return GenericUtils.EmptyByteArray;
 		}
 		Base64.Decoder decoder = Base64.GetDecoder();
 		return decoder.Decode(encData);

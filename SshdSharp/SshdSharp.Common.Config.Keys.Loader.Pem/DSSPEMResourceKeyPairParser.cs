@@ -32,23 +32,23 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 /// <seealso href="https://tools.ietf.org/html/rfc3279#section-2.3.2"/>
 public class DSSPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	// Not exactly according to standard but good enough
-	public const string BEGIN_MARKER = "BEGIN DSA PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN DSA PRIVATE KEY";
 
-	public static readonly List<string> BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BEGIN_MARKER));
+	public static readonly List<string> BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BeginMarker));
 
-	public const string END_MARKER = "END DSA PRIVATE KEY";
+	[Sharpen.JavaName("END_MARKER")] public const string EndMarker = "END DSA PRIVATE KEY";
 
-	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(END_MARKER));
+	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(EndMarker));
 
-	public const string DSS_OID = "1.2.840.10040.4.1";
+	[Sharpen.JavaName("DSS_OID")] public const string DssOid = "1.2.840.10040.4.1";
 
-	public static readonly DSSPEMResourceKeyPairParser INSTANCE = new DSSPEMResourceKeyPairParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DSSPEMResourceKeyPairParser Instance = new DSSPEMResourceKeyPairParser();
 
-	public DSSPEMResourceKeyPairParser() : base(KeyUtils.DSS_ALGORITHM, DSS_OID, BEGINNERS, ENDERS) {
+	public DSSPEMResourceKeyPairParser() : base(KeyUtils.DssAlgorithm, DssOid, BEGINNERS, ENDERS) {
 	}
 
 	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
-		KeyPair kp = DecodeDSSKeyPair(SecurityUtils.GetKeyFactory(KeyUtils.DSS_ALGORITHM), stream, false);
+		KeyPair kp = DecodeDSSKeyPair(SecurityUtils.GetKeyFactory(KeyUtils.DssAlgorithm), stream, false);
 		return Collections.SingletonList<KeyPair>(kp);
 	}
 
@@ -79,7 +79,7 @@ public class DSSPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		{
 			sequence = parser.ReadObject();
 		}
-		if (!ASN1Type.SEQUENCE.Equals(sequence.ObjType)) {
+		if (!ASN1Type.Sequence.Equals(sequence.ObjType)) {
 			throw new System.IO.IOException("Invalid DER: not a sequence: " + sequence.ObjType);
 		}
 		// Parse inside the sequence

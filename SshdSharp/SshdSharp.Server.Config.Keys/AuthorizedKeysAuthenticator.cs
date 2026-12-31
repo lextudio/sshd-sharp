@@ -36,17 +36,17 @@ using ServerSession = SshdSharp.Server.Session.ServerSession;
 /// </summary>
 public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthenticator {
 	/// <summary>Standard OpenSSH authorized keys file name</summary>
-	public const string STD_AUTHORIZED_KEYS_FILENAME = "authorized_keys";
+	[Sharpen.JavaName("STD_AUTHORIZED_KEYS_FILENAME")] public const string StdAuthorizedKeysFilename = "authorized_keys";
 
 	internal sealed class LazyDefaultAuthorizedKeysFileHolder {
-		internal static readonly global::Sharpen.Path KEYS_FILE = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(STD_AUTHORIZED_KEYS_FILENAME);
+		[Sharpen.JavaName("KEYS_FILE")] internal static readonly global::Sharpen.Path KeysFile = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(StdAuthorizedKeysFilename);
 
 		internal LazyDefaultAuthorizedKeysFileHolder() {
 			throw new System.NotSupportedException("No instance allowed");
 		}
 	}
 
-	private readonly AtomicReference<PublickeyAuthenticator> delegateHolder = new AtomicReference<PublickeyAuthenticator>(RejectAllPublickeyAuthenticator.INSTANCE);
+	private readonly AtomicReference<PublickeyAuthenticator> delegateHolder = new AtomicReference<PublickeyAuthenticator>(RejectAllPublickeyAuthenticator.Instance);
 
 	public AuthorizedKeysAuthenticator(global::Sharpen.Path file) : this(file, IoUtils.GetLinkOptions(false)) {
 	}
@@ -86,7 +86,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 			 * Start fresh - NOTE: if there is any error then we want to reject all attempts since we don't want to
 			 * remain with the previous data - safer that way
 			 */
-			delegateHolder.Set(RejectAllPublickeyAuthenticator.INSTANCE);
+			delegateHolder.Set(RejectAllPublickeyAuthenticator.Instance);
 			global::Sharpen.Path path = Path;
 			if (Exists()) {
 				Collection<AuthorizedKeyEntry> entries = ReloadAuthorizedKeys(path, username, session);
@@ -106,7 +106,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 		return PublickeyAuthenticator.FromAuthorizedEntries(path, session, entries, fallbackResolver);
 	}
 
-	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.IGNORING;
+	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.Ignoring;
 
 	protected internal virtual Collection<AuthorizedKeyEntry> ReloadAuthorizedKeys(global::Sharpen.Path path, string username, ServerSession session) {
 		Collection<AuthorizedKeyEntry> entries = AuthorizedKeyEntry.ReadAuthorizedKeys(path);
@@ -117,7 +117,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 
 	/// <returns>The default <c>Path</c> location of the OpenSSH authorized keys file</returns>
 	public static global::Sharpen.Path GetDefaultAuthorizedKeysFile() {
-		return AuthorizedKeysAuthenticator.LazyDefaultAuthorizedKeysFileHolder.KEYS_FILE;
+		return AuthorizedKeysAuthenticator.LazyDefaultAuthorizedKeysFileHolder.KeysFile;
 	}
 
 	/// <summary>Reads read the contents of the default OpenSSH <c>authorized_keys</c> file</summary>
@@ -129,7 +129,7 @@ public class AuthorizedKeysAuthenticator : ModifiableFileWatcher, PublickeyAuthe
 	/// <exception cref="System.IO.IOException">If failed to read keys from file</exception>
 	public static List<AuthorizedKeyEntry> ReadDefaultAuthorizedKeys(params OpenOption[] options) {
 		global::Sharpen.Path keysFile = GetDefaultAuthorizedKeysFile();
-		if (Files.Exists(keysFile, IoUtils.EMPTY_LINK_OPTIONS)) {
+		if (Files.Exists(keysFile, IoUtils.EmptyLinkOptions)) {
 			return AuthorizedKeyEntry.ReadAuthorizedKeys(keysFile);
 		}
 		else {

@@ -36,7 +36,7 @@ public interface ChannelListener : SshdEventListener {
 		}
 	}
 
-	public static readonly ChannelListener EMPTY = new ChannelListener_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly ChannelListener Empty = new ChannelListener_1();
 
 	/// <summary>
 	/// Called to inform about initial setup of a channel via the

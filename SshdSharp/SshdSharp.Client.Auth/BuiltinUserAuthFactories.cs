@@ -28,15 +28,15 @@ using UserAuthPublicKeyFactory = SshdSharp.Client.Auth.Pubkey.UserAuthPublicKeyF
 
 /// <summary>Provides a centralized location for the default built-in authentication factories</summary>
 public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<UserAuthFactory> {
-	public static readonly BuiltinUserAuthFactories PASSWORD = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPasswordFactory.INSTANCE).Init("PASSWORD", 0);
+	[Sharpen.JavaName("PASSWORD")] public static readonly BuiltinUserAuthFactories Password = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPasswordFactory.Instance).Init("PASSWORD", 0);
 
-	public static readonly BuiltinUserAuthFactories PUBLICKEY = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPublicKeyFactory.INSTANCE).Init("PUBLICKEY", 1);
+	[Sharpen.JavaName("PUBLICKEY")] public static readonly BuiltinUserAuthFactories Publickey = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthPublicKeyFactory.Instance).Init("PUBLICKEY", 1);
 
-	public static readonly BuiltinUserAuthFactories KBINTERACTIVE = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthKeyboardInteractiveFactory.INSTANCE).Init("KBINTERACTIVE", 2);
+	[Sharpen.JavaName("KBINTERACTIVE")] public static readonly BuiltinUserAuthFactories Kbinteractive = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthKeyboardInteractiveFactory.Instance).Init("KBINTERACTIVE", 2);
 
-	public static readonly BuiltinUserAuthFactories HOSTBASED = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthHostBasedFactory.INSTANCE).Init("HOSTBASED", 3);
+	[Sharpen.JavaName("HOSTBASED")] public static readonly BuiltinUserAuthFactories Hostbased = (BuiltinUserAuthFactories)new BuiltinUserAuthFactories(UserAuthHostBasedFactory.Instance).Init("HOSTBASED", 3);
 
-	private static readonly BuiltinUserAuthFactories[] values_ = { PASSWORD, PUBLICKEY, KBINTERACTIVE, HOSTBASED };
+	private static readonly BuiltinUserAuthFactories[] values_ = { Password, Publickey, Kbinteractive, Hostbased };
 
 	public static BuiltinUserAuthFactories[] Values() {
 		return (BuiltinUserAuthFactories[])values_.Clone();
@@ -85,7 +85,7 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 
 	public static BuiltinUserAuthFactories.ParseResult ParseFactoriesList(Collection<string> factories) {
 		if (GenericUtils.IsEmpty(factories)) {
-			return BuiltinUserAuthFactories.ParseResult.EMPTY;
+			return BuiltinUserAuthFactories.ParseResult.Empty;
 		}
 		List<UserAuthFactory> resolved = new ArrayList<UserAuthFactory>(factories.Size());
 		List<string> unknown = Collections.EmptyList<string>();
@@ -114,7 +114,7 @@ public class BuiltinUserAuthFactories : Sharpen.Enum, global::SshdSharp.Common.N
 
 	/// <summary>Holds the result of <see cref="BuiltinUserAuthFactories.ParseFactoriesList"/></summary>
 	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<UserAuth, UserAuthFactory> {
-		public static readonly BuiltinUserAuthFactories.ParseResult EMPTY = new BuiltinUserAuthFactories.ParseResult(Collections.EmptyList<UserAuthFactory>(), Collections.EmptyList<string>());
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinUserAuthFactories.ParseResult Empty = new BuiltinUserAuthFactories.ParseResult(Collections.EmptyList<UserAuthFactory>(), Collections.EmptyList<string>());
 
 		public ParseResult(List<UserAuthFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}

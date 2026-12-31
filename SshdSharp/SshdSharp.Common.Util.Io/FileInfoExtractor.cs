@@ -26,19 +26,19 @@ public interface FileInfoExtractor<out T> {
 }
 
 public static class FileInfoExtractor {
-	public static readonly FileInfoExtractor<bool?> EXISTS = new FileInfoExtractorLambda<bool?>((a0_, a1_) => Files.Exists(a0_, a1_));
+	[Sharpen.JavaName("EXISTS")] public static readonly FileInfoExtractor<bool?> Exists = new FileInfoExtractorLambda<bool?>((a0_, a1_) => Files.Exists(a0_, a1_));
 
-	public static readonly FileInfoExtractor<bool?> ISDIR = new FileInfoExtractorLambda<bool?>((a0_, a1_) => Files.IsDirectory(a0_, a1_));
+	[Sharpen.JavaName("ISDIR")] public static readonly FileInfoExtractor<bool?> Isdir = new FileInfoExtractorLambda<bool?>((a0_, a1_) => Files.IsDirectory(a0_, a1_));
 
-	public static readonly FileInfoExtractor<bool?> ISREG = new FileInfoExtractorLambda<bool?>((a0_, a1_) => Files.IsRegularFile(a0_, a1_));
+	[Sharpen.JavaName("ISREG")] public static readonly FileInfoExtractor<bool?> Isreg = new FileInfoExtractorLambda<bool?>((a0_, a1_) => Files.IsRegularFile(a0_, a1_));
 
-	public static readonly FileInfoExtractor<bool?> ISSYMLINK = new FileInfoExtractorLambda<bool?>((file, options) => Files.IsSymbolicLink(file));
+	[Sharpen.JavaName("ISSYMLINK")] public static readonly FileInfoExtractor<bool?> Issymlink = new FileInfoExtractorLambda<bool?>((file, options) => Files.IsSymbolicLink(file));
 
-	public static readonly FileInfoExtractor<long?> SIZE = new FileInfoExtractorLambda<long?>((file, options) => Files.Size(file));
+	[Sharpen.JavaName("SIZE")] public static readonly FileInfoExtractor<long?> Size = new FileInfoExtractorLambda<long?>((file, options) => Files.Size(file));
 
-	public static readonly FileInfoExtractor<Set<PosixFilePermission>> PERMISSIONS = new FileInfoExtractorLambda<Set<PosixFilePermission>>((a0_, a1_) => IoUtils.GetPermissions(a0_, a1_));
+	[Sharpen.JavaName("PERMISSIONS")] public static readonly FileInfoExtractor<Set<PosixFilePermission>> Permissions = new FileInfoExtractorLambda<Set<PosixFilePermission>>((a0_, a1_) => IoUtils.GetPermissions(a0_, a1_));
 
-	public static readonly FileInfoExtractor<FileTime> LASTMODIFIED = new FileInfoExtractorLambda<FileTime>((a0_, a1_) => Files.GetLastModifiedTime(a0_, a1_));
+	[Sharpen.JavaName("LASTMODIFIED")] public static readonly FileInfoExtractor<FileTime> Lastmodified = new FileInfoExtractorLambda<FileTime>((a0_, a1_) => Files.GetLastModifiedTime(a0_, a1_));
 }
 
 public sealed class FileInfoExtractorLambda<T>(System.Func<Path, LinkOption[], T> body) : FileInfoExtractor<T> {

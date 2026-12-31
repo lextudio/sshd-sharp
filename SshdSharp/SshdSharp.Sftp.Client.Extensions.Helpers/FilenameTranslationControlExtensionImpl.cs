@@ -29,10 +29,10 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;filename-translation-control&quot; extension command</summary>
 public class FilenameTranslationControlExtensionImpl : AbstractSftpClientExtension, FilenameTranslationControlExtension {
-	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.EXT_FILENAME_XLATE_CONTROL, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(SftpConstants.EXT_FILENAME_CHARSET)) {
+	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtFilenameXlateControl, client, raw, GenericUtils.IsNotEmpty(extras) && extras.Contains(SftpConstants.ExtFilenameCharset)) {
 	}
 
-	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(SftpConstants.EXT_FILENAME_XLATE_CONTROL, client, raw, MapEntryUtils.IsNotEmpty(extensions) && extensions.ContainsKey(SftpConstants.EXT_FILENAME_CHARSET)) {
+	public FilenameTranslationControlExtensionImpl(SftpClient client, RawSftpClient raw, Map<string, byte[]> extensions) : base(SftpConstants.ExtFilenameXlateControl, client, raw, MapEntryUtils.IsNotEmpty(extensions) && extensions.ContainsKey(SftpConstants.ExtFilenameCharset)) {
 	}
 
 	public virtual void SetFilenameTranslationControl(bool doTranslate) {

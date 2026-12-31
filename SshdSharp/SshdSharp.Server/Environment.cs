@@ -28,24 +28,24 @@ using PtyMode = SshdSharp.Common.Channel.PtyMode;
 /// <seealso cref="Signal"/>
 public interface Environment {
 	/// <summary>Key for the user environment variable</summary>
-	public const string ENV_USER = "USER";
+	[Sharpen.JavaName("ENV_USER")] public const string EnvUser = "USER";
 
 	/// <summary>
 	/// Key for the lines environment variable. Specifies the number of lines visible on the client side.
-	/// <see cref="Environment.ENV_LINES"/> and <see cref="Environment.ENV_COLUMNS"/> make up the console screen size.
+	/// <see cref="Environment.EnvLines"/> and <see cref="Environment.EnvColumns"/> make up the console screen size.
 	/// </summary>
-	public const string ENV_LINES = "LINES";
+	[Sharpen.JavaName("ENV_LINES")] public const string EnvLines = "LINES";
 
 	/// <summary>
 	/// Key for the columns environment variable. Specifies the number of columns visible on the client side.
-	/// <see cref="Environment.ENV_LINES"/> and <see cref="Environment.ENV_COLUMNS"/> make up the console screen size.
+	/// <see cref="Environment.EnvLines"/> and <see cref="Environment.EnvColumns"/> make up the console screen size.
 	/// </summary>
-	public const string ENV_COLUMNS = "COLUMNS";
+	[Sharpen.JavaName("ENV_COLUMNS")] public const string EnvColumns = "COLUMNS";
 
 	/// <summary>
 	/// Key for the term environment variable. Describes the terminal or terminal emulation which is in use.
 	/// </summary>
-	public const string ENV_TERM = "TERM";
+	[Sharpen.JavaName("ENV_TERM")] public const string EnvTerm = "TERM";
 
 	/// <summary>Retrieve the environment map</summary>
 	/// <value>the environment <c>Map</c> - never <c>null</c></value>
@@ -65,7 +65,7 @@ public interface Environment {
 	/// <summary>Add a global listener for all signals</summary>
 	/// <param name="listener">the <see cref="SignalListener"/> to register</param>
 	void AddSignalListener(SignalListener listener) {
-		AddSignalListener(listener, Signal.SIGNALS);
+		AddSignalListener(listener, Signal.Signals);
 	}
 
 	/// <summary>Add a qualified listener for the specific signals</summary>

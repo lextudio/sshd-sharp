@@ -172,7 +172,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 	/// </returns>
 	/// <exception cref="System.Exception">If failed to send identification</exception>
 	protected internal virtual IoWriteFuture SendServerIdentification(List<string> headerLines) {
-		serverVersion = ResolveIdentificationString(CoreModuleProperties.SERVER_IDENTIFICATION.Name);
+		serverVersion = ResolveIdentificationString(CoreModuleProperties.ServerIdentification.Name);
 		SignalSendIdentification(serverVersion, headerLines);
 		return SendIdentification(serverVersion, headerLines);
 	}
@@ -186,11 +186,11 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		if (!started) {
 			return false;
 		}
-		if (AbstractUserAuthServiceFactory.DEFAULT_NAME.Equals(serviceName)) {
+		if (AbstractUserAuthServiceFactory.DefaultName.Equals(serviceName)) {
 			Service service = currentService.Service;
 			if (service is ServerUserAuthService) {
 				ServerUserAuthService authService = (ServerUserAuthService)service;
-				if (WelcomeBannerPhase.IMMEDIATE.Equals(authService.WelcomePhase)) {
+				if (WelcomeBannerPhase.Immediate.Equals(authService.WelcomePhase)) {
 					authService.SendWelcomeBanner(this);
 				}
 			}
@@ -219,7 +219,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		if (service == null) {
 			try {
 				global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
-				if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST, name, buffer)) {
+				if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SshMsgServiceRequest, name, buffer)) {
 					if (log.IsDebugEnabled()) {
 						log.Debug("startService({}) ignore unknown service={} by handler", this, name);
 					}
@@ -232,15 +232,15 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 				Warn("startService({})[{}] failed ({}) to invoke disconnect handler: {}", this, name, e.GetType().GetSimpleName(), e.Message, e);
 			}
-			throw new SshException(SshConstants.SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE, "Unknown service: " + name);
+			throw new SshException(SshConstants.Ssh2DisconnectServiceNotAvailable, "Unknown service: " + name);
 		}
 		currentService.Set(service, factoryName, true);
 	}
 
 	public virtual IoWriteFuture SignalAuthenticationSuccess(string username, string authService, Buffer buffer) {
 		global::SshdSharp.Common.Kex.KexState curState = kexState.Get();
-		if (!global::SshdSharp.Common.Kex.KexState.DONE.Equals(curState)) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Authentication success signalled though KEX state=" + curState);
+		if (!global::SshdSharp.Common.Kex.KexState.Done.Equals(curState)) {
+			throw new SshException(SshConstants.Ssh2DisconnectProtocolError, "Authentication success signalled though KEX state=" + curState);
 		}
 		/*
 		 * According to https://tools.ietf.org/html/rfc8308#section-2.4
@@ -252,10 +252,10 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		 * + Immediately preceding the server's SSH_MSG_USERAUTH_SUCCESS
 		 */
 		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.AUTHOK)) {
-			extHandler.SendKexExtensions(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.KexPhase.AUTHOK);
+		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Authok)) {
+			extHandler.SendKexExtensions(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.KexPhase.Authok);
 		}
-		Buffer response = CreateBuffer(SshConstants.SSH_MSG_USERAUTH_SUCCESS, Byte.SIZE);
+		Buffer response = CreateBuffer(SshConstants.SshMsgUserauthSuccess, Byte.SIZE);
 		IoWriteFuture future;
 		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
 		encodeLock.Lock();
@@ -280,7 +280,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 		base.HandleServiceAccept(serviceName, buffer);
 		try {
 			global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
-			if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SSH_MSG_SERVICE_ACCEPT, serviceName, buffer)) {
+			if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SshMsgServiceAccept, serviceName, buffer)) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleServiceAccept({}) ignore unknown service={} by handler", this, serviceName);
 				}
@@ -294,7 +294,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			Warn("handleServiceAccept({}) failed ({}) to invoke disconnect handler of unknown service={}: {}", this, e.GetType().GetSimpleName(), serviceName, e.Message, e);
 		}
 		// TODO: can services be initiated by the server-side ?
-		Disconnect(SshConstants.SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE, "Unsupported packet: SSH_MSG_SERVICE_ACCEPT for " + serviceName);
+		Disconnect(SshConstants.Ssh2DisconnectServiceNotAvailable, "Unsupported packet: SSH_MSG_SERVICE_ACCEPT for " + serviceName);
 	}
 
 	protected internal override byte[] SendKexInit(Map<KexProposalOption, string> proposal) {
@@ -332,7 +332,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 						// Actually the HostKeyCertificateProvider is supposed to check for
 						// SSH_CERT_TYPE_HOST. We check again because a server may be configured to use
 						// a third-party implementation.
-						if (OpenSshCertificate.Type.HOST.Equals(certificate.GetType())) {
+						if (OpenSshCertificate.Type.Host.Equals(certificate.GetType())) {
 							// Add the certificate alg only if the corresponding keyPair type is available
 							string rawKeyType = certificate.RawKeyType;
 							if (provided.Contains(rawKeyType)) {
@@ -422,10 +422,10 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 			 * NOTE: because of the way that "doReadIdentification" works we are assured that there are no extra lines
 			 * beyond the version one, but we check this nevertheless
 			 */
-			err = (numLines > 1) ? new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Unexpected extra " + (numLines - 1) + " lines from client=" + clientVersion) : null;
+			err = (numLines > 1) ? new SshException(SshConstants.Ssh2DisconnectProtocolError, "Unexpected extra " + (numLines - 1) + " lines from client=" + clientVersion) : null;
 		}
 		else {
-			err = new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_VERSION_NOT_SUPPORTED, "Unsupported protocol version: " + clientVersion);
+			err = new SshException(SshConstants.Ssh2DisconnectProtocolVersionNotSupported, "Unsupported protocol version: " + clientVersion);
 		}
 		if (err != null) {
 			global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
@@ -445,7 +445,7 @@ public abstract class AbstractServerSession : AbstractSession, ServerSession {
 
 	public virtual KeyPair HostKey {
 		get {
-			string proposedKey = GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
+			string proposedKey = GetNegotiatedKexParameter(KexProposalOption.Serverkeys);
 			string keyType = KeyUtils.GetCanonicalKeyType(proposedKey);
 			if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 				return null;

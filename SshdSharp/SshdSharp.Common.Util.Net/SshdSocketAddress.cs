@@ -46,54 +46,54 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </list>
 /// </remarks>
 public class SshdSocketAddress : SocketAddress {
-	public const string LOCALHOST_NAME = "localhost";
+	[Sharpen.JavaName("LOCALHOST_NAME")] public const string LocalhostName = "localhost";
 
-	public const string LOCALHOST_IPV4 = "127.0.0.1";
+	[Sharpen.JavaName("LOCALHOST_IPV4")] public const string LocalhostIpv4 = "127.0.0.1";
 
-	public const string IPV4_ANYADDR = "0.0.0.0";
+	[Sharpen.JavaName("IPV4_ANYADDR")] public const string Ipv4Anyaddr = "0.0.0.0";
 
-	public static readonly Set<string> WELL_KNOWN_IPV4_ADDRESSES = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(LOCALHOST_IPV4, IPV4_ANYADDR)));
+	[Sharpen.JavaName("WELL_KNOWN_IPV4_ADDRESSES")] public static readonly Set<string> WellKnownIpv4Addresses = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(LocalhostIpv4, Ipv4Anyaddr)));
 
 	// 10.0.0.0 - 10.255.255.255
-	public const string PRIVATE_CLASS_A_PREFIX = "10.";
+	[Sharpen.JavaName("PRIVATE_CLASS_A_PREFIX")] public const string PrivateClassAPrefix = "10.";
 
 	// 172.16.0.0 - 172.31.255.255
-	public const string PRIVATE_CLASS_B_PREFIX = "172.";
+	[Sharpen.JavaName("PRIVATE_CLASS_B_PREFIX")] public const string PrivateClassBPrefix = "172.";
 
 	// 192.168.0.0 - 192.168.255.255
-	public const string PRIVATE_CLASS_C_PREFIX = "192.168.";
+	[Sharpen.JavaName("PRIVATE_CLASS_C_PREFIX")] public const string PrivateClassCPrefix = "192.168.";
 
 	// 100.64.0.0 - 100.127.255.255
-	public const string CARRIER_GRADE_NAT_PREFIX = "100.";
+	[Sharpen.JavaName("CARRIER_GRADE_NAT_PREFIX")] public const string CarrierGradeNatPrefix = "100.";
 
 	// The IPv4 broadcast address
-	public const string BROADCAST_ADDRESS = "255.255.255.255";
+	[Sharpen.JavaName("BROADCAST_ADDRESS")] public const string BroadcastAddress = "255.255.255.255";
 
 	/// <summary>Max. number of hex groups (separated by &quot;:&quot;) in an IPV6 address</summary>
-	public const int IPV6_MAX_HEX_GROUPS = 8;
+	[Sharpen.JavaName("IPV6_MAX_HEX_GROUPS")] public const int Ipv6MaxHexGroups = 8;
 
 	/// <summary>Max. hex digits in each IPv6 group</summary>
-	public const int IPV6_MAX_HEX_DIGITS_PER_GROUP = 4;
+	[Sharpen.JavaName("IPV6_MAX_HEX_DIGITS_PER_GROUP")] public const int Ipv6MaxHexDigitsPerGroup = 4;
 
-	public const string IPV6_LONG_ANY_ADDRESS = "0:0:0:0:0:0:0:0";
+	[Sharpen.JavaName("IPV6_LONG_ANY_ADDRESS")] public const string Ipv6LongAnyAddress = "0:0:0:0:0:0:0:0";
 
-	public const string IPV6_SHORT_ANY_ADDRESS = "::";
+	[Sharpen.JavaName("IPV6_SHORT_ANY_ADDRESS")] public const string Ipv6ShortAnyAddress = "::";
 
-	public const string IPV6_LONG_LOCALHOST = "0:0:0:0:0:0:0:1";
+	[Sharpen.JavaName("IPV6_LONG_LOCALHOST")] public const string Ipv6LongLocalhost = "0:0:0:0:0:0:0:1";
 
-	public const string IPV6_SHORT_LOCALHOST = "::1";
+	[Sharpen.JavaName("IPV6_SHORT_LOCALHOST")] public const string Ipv6ShortLocalhost = "::1";
 
-	public static readonly Set<string> WELL_KNOWN_IPV6_ADDRESSES = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(IPV6_LONG_LOCALHOST, IPV6_SHORT_LOCALHOST, IPV6_LONG_ANY_ADDRESS, IPV6_SHORT_ANY_ADDRESS)));
+	[Sharpen.JavaName("WELL_KNOWN_IPV6_ADDRESSES")] public static readonly Set<string> WellKnownIpv6Addresses = Collections.UnmodifiableSet<string>(new LinkedHashSet<string>(Arrays.AsList<string>(Ipv6LongLocalhost, Ipv6ShortLocalhost, Ipv6LongAnyAddress, Ipv6ShortAnyAddress)));
 
 	/// <summary>A dummy placeholder that can be used instead of <c>null</c>s</summary>
-	public static readonly SshdSocketAddress LOCALHOST_ADDRESS = new SshdSocketAddress(LOCALHOST_IPV4, 0);
+	[Sharpen.JavaName("LOCALHOST_ADDRESS")] public static readonly SshdSocketAddress LocalhostAddress = new SshdSocketAddress(LocalhostIpv4, 0);
 
 	/// <summary>
 	/// Compares <c>InetAddress</c>-es according to their <c>InetAddress.getHostAddress()</c> value case
 	/// insensitive
 	/// </summary>
 	/// <seealso cref="SshdSocketAddress.ToAddressString"/>
-	public static readonly Comparator<InetAddress> BY_HOST_ADDRESS = new ComparatorLambda<InetAddress>((a1, a2) => {
+	[Sharpen.JavaName("BY_HOST_ADDRESS")] public static readonly Comparator<InetAddress> ByHostAddress = new ComparatorLambda<InetAddress>((a1, a2) => {
 		string n1 = GenericUtils.TrimToEmpty(ToAddressString(a1));
 		string n2 = GenericUtils.TrimToEmpty(ToAddressString(a2));
 		return Strings.CASE_INSENSITIVE_ORDER.Compare(n1, n2);
@@ -105,7 +105,7 @@ public class SshdSocketAddress : SocketAddress {
 	/// </summary>
 	/// <seealso cref="SshdSocketAddress.ToAddressString"/>
 	/// <seealso cref="SshdSocketAddress.ToAddressPort"/>
-	public static readonly Comparator<SocketAddress> BY_HOST_AND_PORT = new ComparatorLambda<SocketAddress>((a1, a2) => {
+	[Sharpen.JavaName("BY_HOST_AND_PORT")] public static readonly Comparator<SocketAddress> ByHostAndPort = new ComparatorLambda<SocketAddress>((a1, a2) => {
 		string n1 = GenericUtils.TrimToEmpty(ToAddressString(a1));
 		string n2 = GenericUtils.TrimToEmpty(ToAddressString(a2));
 		int nRes = Strings.CASE_INSENSITIVE_ORDER.Compare(n1, n2);
@@ -125,20 +125,20 @@ public class SshdSocketAddress : SocketAddress {
 
 	private readonly int port;
 
-	public SshdSocketAddress(int port) : this(IPV4_ANYADDR, port) {
+	public SshdSocketAddress(int port) : this(Ipv4Anyaddr, port) {
 	}
 
 	public SshdSocketAddress(InetSocketAddress addr) {
 		Objects.RequireNonNull<InetSocketAddress>(addr, "No address provided");
 		string host = addr.GetHostString();
-		hostName = GenericUtils.IsEmpty(Strings.Chars(host)) ? IPV4_ANYADDR : host;
+		hostName = GenericUtils.IsEmpty(Strings.Chars(host)) ? Ipv4Anyaddr : host;
 		port = addr.GetPort();
 		ValidateUtils.CheckTrue(port >= 0, "Port must be >= 0: %d", port);
 	}
 
 	public SshdSocketAddress(string hostName, int port) {
 		Objects.RequireNonNull<string>(hostName, "Host name may not be null");
-		this.hostName = GenericUtils.IsEmpty(Strings.Chars(hostName)) ? IPV4_ANYADDR : hostName;
+		this.hostName = GenericUtils.IsEmpty(Strings.Chars(hostName)) ? Ipv4Anyaddr : hostName;
 		ValidateUtils.CheckTrue(port >= 0, "Port must be >= 0: %d", port);
 		this.port = port;
 	}
@@ -195,7 +195,7 @@ public class SshdSocketAddress : SocketAddress {
 
 	/// <returns>
 	/// a <c>List</c> of local network addresses which are not multicast or localhost sorted according to
-	///         <see cref="SshdSocketAddress.BY_HOST_ADDRESS"/>
+	///         <see cref="SshdSocketAddress.ByHostAddress"/>
 	/// </returns>
 	public static List<InetAddress> GetExternalNetwork4Addresses() {
 		List<InetAddress> addresses = new ArrayList<InetAddress>();
@@ -218,7 +218,7 @@ public class SshdSocketAddress : SocketAddress {
 			// swallow
 		}
 		if (GenericUtils.Size(addresses) > 1) {
-			Collections.Sort<InetAddress>(addresses, BY_HOST_ADDRESS);
+			Collections.Sort<InetAddress>(addresses, ByHostAddress);
 		}
 		return addresses;
 	}
@@ -279,7 +279,7 @@ public class SshdSocketAddress : SocketAddress {
 		if (GenericUtils.IsEmpty(Strings.Chars(ip))) {
 			return false;
 		}
-		if (LOCALHOST_NAME.Equals(ip)) {
+		if (LocalhostName.Equals(ip)) {
 			return true;
 		}
 		return IsIPv4LoopbackAddress(ip) || IsIPv6LoopbackAddress(ip);
@@ -289,7 +289,7 @@ public class SshdSocketAddress : SocketAddress {
 		if (GenericUtils.IsEmpty(Strings.Chars(ip))) {
 			return false;
 		}
-		if (LOCALHOST_IPV4.Equals(ip)) {
+		if (LocalhostIpv4.Equals(ip)) {
 			return true;
 			// most used
 		}
@@ -314,7 +314,7 @@ public class SshdSocketAddress : SocketAddress {
 
 	public static bool IsIPv6LoopbackAddress(string ip) {
 		// TODO add more patterns - e.g., https://tools.ietf.org/id/draft-smith-v6ops-larger-ipv6-loopback-prefix-04.html
-		return IPV6_LONG_LOCALHOST.Equals(ip) || IPV6_SHORT_LOCALHOST.Equals(ip);
+		return Ipv6LongLocalhost.Equals(ip) || Ipv6ShortLocalhost.Equals(ip);
 	}
 
 	public static bool IsEquivalentHostName(string h1, string h2, bool allowWildcard) {
@@ -328,11 +328,11 @@ public class SshdSocketAddress : SocketAddress {
 	}
 
 	public static bool IsLoopbackAlias(string h1, string h2) {
-		return (LOCALHOST_NAME.Equals(h1) && IsLoopback(h2)) || (LOCALHOST_NAME.Equals(h2) && IsLoopback(h1));
+		return (LocalhostName.Equals(h1) && IsLoopback(h2)) || (LocalhostName.Equals(h2) && IsLoopback(h1));
 	}
 
 	public static bool IsWildcardAddress(string addr) {
-		return IPV4_ANYADDR.EqualsIgnoreCase(addr) || IPV6_LONG_ANY_ADDRESS.EqualsIgnoreCase(addr) || IPV6_SHORT_ANY_ADDRESS.EqualsIgnoreCase(addr);
+		return Ipv4Anyaddr.EqualsIgnoreCase(addr) || Ipv6LongAnyAddress.EqualsIgnoreCase(addr) || Ipv6ShortAnyAddress.EqualsIgnoreCase(addr);
 	}
 
 	public static SshdSocketAddress ToSshdSocketAddress(SocketAddress addr) {
@@ -421,7 +421,7 @@ public class SshdSocketAddress : SocketAddress {
 		if (GenericUtils.IsEmpty(Strings.Chars(addr))) {
 			return false;
 		}
-		if (WELL_KNOWN_IPV4_ADDRESSES.Contains(addr)) {
+		if (WellKnownIpv4Addresses.Contains(addr)) {
 			return true;
 		}
 		string[] comps = GenericUtils.Split(addr, '.');
@@ -443,25 +443,25 @@ public class SshdSocketAddress : SocketAddress {
 	///              address string is indeed an IPv4 address
 	/// </returns>
 	/// <seealso cref="SshdSocketAddress.IsIPv4Address"/>
-	/// <seealso cref="SshdSocketAddress.PRIVATE_CLASS_A_PREFIX"/>
-	/// <seealso cref="SshdSocketAddress.PRIVATE_CLASS_B_PREFIX"/>
-	/// <seealso cref="SshdSocketAddress.PRIVATE_CLASS_C_PREFIX"/>
+	/// <seealso cref="SshdSocketAddress.PrivateClassAPrefix"/>
+	/// <seealso cref="SshdSocketAddress.PrivateClassBPrefix"/>
+	/// <seealso cref="SshdSocketAddress.PrivateClassCPrefix"/>
 	public static bool IsPrivateIPv4Address(string addr) {
 		if (GenericUtils.IsEmpty(Strings.Chars(addr))) {
 			return false;
 		}
-		if (addr.StartsWithOrdinal(PRIVATE_CLASS_A_PREFIX) || addr.StartsWithOrdinal(PRIVATE_CLASS_C_PREFIX)) {
+		if (addr.StartsWithOrdinal(PrivateClassAPrefix) || addr.StartsWithOrdinal(PrivateClassCPrefix)) {
 			return true;
 		}
 		// for 172.x.x.x we need further checks
-		if (!addr.StartsWithOrdinal(PRIVATE_CLASS_B_PREFIX)) {
+		if (!addr.StartsWithOrdinal(PrivateClassBPrefix)) {
 			return false;
 		}
-		int nextCompPos = addr.IndexOfOrdinal('.', PRIVATE_CLASS_B_PREFIX.Length);
-		if (nextCompPos <= PRIVATE_CLASS_B_PREFIX.Length) {
+		int nextCompPos = addr.IndexOfOrdinal('.', PrivateClassBPrefix.Length);
+		if (nextCompPos <= PrivateClassBPrefix.Length) {
 			return false;
 		}
-		string value = addr.SubstringTo(PRIVATE_CLASS_B_PREFIX.Length, nextCompPos);
+		string value = addr.SubstringTo(PrivateClassBPrefix.Length, nextCompPos);
 		if (!IsValidIPv4AddressComponent(Strings.Chars(value))) {
 			return false;
 		}
@@ -475,14 +475,14 @@ public class SshdSocketAddress : SocketAddress {
 		if (GenericUtils.IsEmpty(Strings.Chars(addr))) {
 			return false;
 		}
-		if (!addr.StartsWithOrdinal(CARRIER_GRADE_NAT_PREFIX)) {
+		if (!addr.StartsWithOrdinal(CarrierGradeNatPrefix)) {
 			return false;
 		}
-		int nextCompPos = addr.IndexOfOrdinal('.', CARRIER_GRADE_NAT_PREFIX.Length);
-		if (nextCompPos <= CARRIER_GRADE_NAT_PREFIX.Length) {
+		int nextCompPos = addr.IndexOfOrdinal('.', CarrierGradeNatPrefix.Length);
+		if (nextCompPos <= CarrierGradeNatPrefix.Length) {
 			return false;
 		}
-		string value = addr.SubstringTo(CARRIER_GRADE_NAT_PREFIX.Length, nextCompPos);
+		string value = addr.SubstringTo(CarrierGradeNatPrefix.Length, nextCompPos);
 		if (!IsValidIPv4AddressComponent(Strings.Chars(value))) {
 			return false;
 		}
@@ -521,7 +521,7 @@ public class SshdSocketAddress : SocketAddress {
 		if (GenericUtils.IsEmpty(Strings.Chars(address))) {
 			return false;
 		}
-		if (WELL_KNOWN_IPV6_ADDRESSES.Contains(address)) {
+		if (WellKnownIpv6Addresses.Contains(address)) {
 			return true;
 		}
 		bool containsCompressedZeroes = address.Contains("::");
@@ -543,7 +543,7 @@ public class SshdSocketAddress : SocketAddress {
 			}
 		}
 		int numOctests = octetList.Size();
-		if (numOctests > IPV6_MAX_HEX_GROUPS) {
+		if (numOctests > Ipv6MaxHexGroups) {
 			return false;
 		}
 		int validOctets = 0;
@@ -578,7 +578,7 @@ public class SshdSocketAddress : SocketAddress {
 				validOctets += 2;
 				continue;
 			}
-			if (octetLength > IPV6_MAX_HEX_DIGITS_PER_GROUP) {
+			if (octetLength > Ipv6MaxHexDigitsPerGroup) {
 				return false;
 			}
 			int octetInt = 0;
@@ -593,7 +593,7 @@ public class SshdSocketAddress : SocketAddress {
 			}
 			validOctets++;
 		}
-		if ((validOctets > IPV6_MAX_HEX_GROUPS) || ((validOctets < IPV6_MAX_HEX_GROUPS) && (!containsCompressedZeroes))) {
+		if ((validOctets > Ipv6MaxHexGroups) || ((validOctets < Ipv6MaxHexGroups) && (!containsCompressedZeroes))) {
 			return false;
 		}
 		return true;

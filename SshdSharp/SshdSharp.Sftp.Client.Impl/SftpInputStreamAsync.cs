@@ -32,7 +32,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using SubsystemClient = SshdSharp.Client.Subsystem.SubsystemClient;
 
 public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
-	private const int MIN_BUFFER_SIZE = 8 * 1024;
+	[Sharpen.JavaName("MIN_BUFFER_SIZE")] private const int MinBufferSize = 8 * 1024;
 
 	protected internal readonly Logger log;
 
@@ -224,13 +224,13 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 			requestOffset = clientOffset + (buffer != null ? buffer.Available() : 0);
 		}
 		while (pendingReads.Size() < JavaMath.Max(1, windowSize / bufferSize)) {
-			Buffer buf = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_DATA, 23 + 16 + id.Length);
+			Buffer buf = session.CreateBuffer(SshConstants.SshMsgChannelData, 23 + 16 + id.Length);
 			buf.Rpos(23);
 			buf.Wpos(23);
 			buf.PutBytes(id);
 			buf.PutLong(requestOffset);
 			buf.PutUInt(bufferSize);
-			int reqId = client.Send(SftpConstants.SSH_FXP_READ, buf);
+			int reqId = client.Send(SftpConstants.SshFxpRead, buf);
 			SftpAckData ack = new SftpAckData(reqId, requestOffset, bufferSize);
 			if (debugEnabled) {
 				log.Debug("sendRequests({}) enqueue pending ack: {}", this, ack);
@@ -325,8 +325,8 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 	/// <param name="gap">the size of the gap just filled</param>
 	/// <returns>a new buffer size in the range [1..currentBufferSize].</returns>
 	protected internal virtual int AdjustBufferIfNeeded(int currentBufferSize, long nOfShortReads, int maxBufferReceived, long gap) {
-		if (currentBufferSize > MIN_BUFFER_SIZE && nOfShortReads > 4) {
-			return JavaMath.Max(MIN_BUFFER_SIZE, maxBufferReceived);
+		if (currentBufferSize > MinBufferSize && nOfShortReads > 4) {
+			return JavaMath.Max(MinBufferSize, maxBufferReceived);
 		}
 		return currentBufferSize;
 	}
@@ -336,7 +336,7 @@ public class SftpInputStreamAsync : InputStreamWithChannel, SftpClientHolder {
 			log.Trace("pollBuffer({}) polling ack={}", this, ack);
 		}
 		AbstractSftpClient client = Client;
-		SftpResponse response = client.Response(SftpConstants.SSH_FXP_READ, ack.id);
+		SftpResponse response = client.Response(SftpConstants.SshFxpRead, ack.id);
 		if (log.IsDebugEnabled()) {
 			log.Debug("pollBuffer({}) response={} for ack={} - len={}", this, response.Type, ack, response.Length);
 		}

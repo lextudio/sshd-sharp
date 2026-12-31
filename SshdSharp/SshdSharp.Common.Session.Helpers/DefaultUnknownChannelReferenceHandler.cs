@@ -30,7 +30,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 using UnknownChannelReferenceHandler = SshdSharp.Common.Session.UnknownChannelReferenceHandler;
 
 public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, UnknownChannelReferenceHandler {
-	public static readonly DefaultUnknownChannelReferenceHandler INSTANCE = new DefaultUnknownChannelReferenceHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultUnknownChannelReferenceHandler Instance = new DefaultUnknownChannelReferenceHandler();
 
 	public DefaultUnknownChannelReferenceHandler() {
 	}
@@ -44,7 +44,7 @@ public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, Unknow
 		}
 		bool wantReply = false;
 		switch (cmd) {
-		case SshConstants.SSH_MSG_CHANNEL_REQUEST:
+		case SshConstants.SshMsgChannelRequest:
 			{
 				/*
 				 * From RFC 4252 - section 5.4:
@@ -60,9 +60,9 @@ public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, Unknow
 				}
 				break;
 			}
-		case SshConstants.SSH_MSG_CHANNEL_DATA:
-		case SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA:
-			wantReply = CoreModuleProperties.SEND_REPLY_FOR_CHANNEL_DATA.GetRequired(session).Value;
+		case SshConstants.SshMsgChannelData:
+		case SshConstants.SshMsgChannelExtendedData:
+			wantReply = CoreModuleProperties.SendReplyForChannelData.GetRequired(session).Value;
 			// Use TRACE level to avoid log overflow due to invalid messages flood
 			if (log.IsTraceEnabled()) {
 				log.Trace("handleUnknownChannelCommand({}) received msg channel data (opcode={}) reply={}", session, cmd, wantReply);
@@ -84,7 +84,7 @@ public class DefaultUnknownChannelReferenceHandler : AbstractLoggingBean, Unknow
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendFailureResponse({}) send SSH_MSG_CHANNEL_FAILURE for {} command on unknown channel: {}", session, SshConstants.GetCommandMessageName((sbyte)cmd), channelId);
 		}
-		Buffer rsp = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_FAILURE, Integer.BYTES);
+		Buffer rsp = session.CreateBuffer(SshConstants.SshMsgChannelFailure, Integer.BYTES);
 		rsp.PutUInt(channelId);
 		return session.WritePacket(rsp);
 	}

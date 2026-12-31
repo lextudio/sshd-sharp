@@ -26,7 +26,7 @@ public class CompressionNone : BaseCompression {
 
 	private int level;
 
-	public CompressionNone() : base(BuiltinCompressions.Constants.NONE) {
+	public CompressionNone() : base(BuiltinCompressions.Constants.None) {
 	}
 
 	public override void Init(Compression.Type type, int level) {

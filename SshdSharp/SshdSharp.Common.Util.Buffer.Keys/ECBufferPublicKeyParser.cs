@@ -25,9 +25,9 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class ECBufferPublicKeyParser : AbstractBufferPublicKeyParser<ECPublicKey> {
-	public static readonly ECBufferPublicKeyParser INSTANCE = new ECBufferPublicKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ECBufferPublicKeyParser Instance = new ECBufferPublicKeyParser();
 
-	public ECBufferPublicKeyParser() : base(typeof(ECPublicKey), ECCurves.KEY_TYPES) {
+	public ECBufferPublicKeyParser() : base(typeof(ECPublicKey), ECCurves.KeyTypes) {
 	}
 
 	public override ECPublicKey GetRawPublicKey(string keyType, Buffer buffer) {
@@ -57,6 +57,6 @@ public class ECBufferPublicKeyParser : AbstractBufferPublicKeyParser<ECPublicKey
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			throw new InvalidKeySpecException("getRawECKey(" + expectedCurve + ")" + " cannot (" + e.GetType().GetSimpleName() + ")" + " retrieve W value: " + e.Message, e);
 		}
-		return GeneratePublicKey<ECPublicKeySpec>(KeyUtils.EC_ALGORITHM, new ECPublicKeySpec(w, spec));
+		return GeneratePublicKey<ECPublicKeySpec>(KeyUtils.EcAlgorithm, new ECPublicKeySpec(w, spec));
 	}
 }

@@ -41,19 +41,19 @@ using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 /// <seealso href="http://www.freebsd.org/cgi/man.cgi?query=sshd_config&amp;sektion=5"/>
 public sealed class SshServerConfigFileReader {
 	// Some well known configuration properties names and values
-	public static readonly global::SshdSharp.Common.Property<string> ALLOW_TCP_FORWARDING_CONFIG_PROP = global::SshdSharp.Common.Property.String("AllowTcpForwarding", "yes");
+	[Sharpen.JavaName("ALLOW_TCP_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> AllowTcpForwardingConfigProp = global::SshdSharp.Common.Property.String("AllowTcpForwarding", "yes");
 
-	public static readonly global::SshdSharp.Common.Property<string> ALLOW_AGENT_FORWARDING_CONFIG_PROP = global::SshdSharp.Common.Property.String("AllowAgentForwarding", "yes");
+	[Sharpen.JavaName("ALLOW_AGENT_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> AllowAgentForwardingConfigProp = global::SshdSharp.Common.Property.String("AllowAgentForwarding", "yes");
 
-	public static readonly global::SshdSharp.Common.Property<string> ALLOW_X11_FORWARDING_CONFIG_PROP = global::SshdSharp.Common.Property.String("X11Forwarding", "no");
+	[Sharpen.JavaName("ALLOW_X11_FORWARDING_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> AllowX11ForwardingConfigProp = global::SshdSharp.Common.Property.String("X11Forwarding", "no");
 
-	public static readonly global::SshdSharp.Common.Property<string> BANNER_CONFIG_PROP = global::SshdSharp.Common.Property.String("Banner");
+	[Sharpen.JavaName("BANNER_CONFIG_PROP")] public static readonly global::SshdSharp.Common.Property<string> BannerConfigProp = global::SshdSharp.Common.Property.String("Banner");
 
-	public static readonly global::SshdSharp.Common.Property<string> VISUAL_HOST_KEY = global::SshdSharp.Common.Property.String("VisualHostKey", "no");
+	[Sharpen.JavaName("VISUAL_HOST_KEY")] public static readonly global::SshdSharp.Common.Property<string> VisualHostKey = global::SshdSharp.Common.Property.String("VisualHostKey", "no");
 
-	public static readonly global::SshdSharp.Common.Property<Duration> SERVER_ALIVE_INTERVAL_PROP = global::SshdSharp.Common.Property.Duration("ServerAliveInterval");
+	[Sharpen.JavaName("SERVER_ALIVE_INTERVAL_PROP")] public static readonly global::SshdSharp.Common.Property<Duration> ServerAliveIntervalProp = global::SshdSharp.Common.Property.Duration("ServerAliveInterval");
 
-	public static readonly global::SshdSharp.Common.Property<int?> SFTP_FORCED_VERSION_PROP = global::SshdSharp.Common.Property.Integer("sftp-version");
+	[Sharpen.JavaName("SFTP_FORCED_VERSION_PROP")] public static readonly global::SshdSharp.Common.Property<int?> SftpForcedVersionProp = global::SshdSharp.Common.Property.Integer("sftp-version");
 
 	private SshServerConfigFileReader() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -63,11 +63,11 @@ public sealed class SshServerConfigFileReader {
 		if ((server == null) || (props == null)) {
 			return server;
 		}
-		Duration interval = SERVER_ALIVE_INTERVAL_PROP.GetOrNull(props);
+		Duration interval = ServerAliveIntervalProp.GetOrNull(props);
 		if (interval == null || GenericUtils.IsNegativeOrNull(interval)) {
 			return server;
 		}
-		server.SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.IGNORE, interval);
+		server.SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.Ignore, interval);
 		return server;
 	}
 
@@ -82,23 +82,23 @@ public sealed class SshServerConfigFileReader {
 		if ((server == null) || (props == null)) {
 			return server;
 		}
-		int? version = SFTP_FORCED_VERSION_PROP.GetOrNull(props);
+		int? version = SftpForcedVersionProp.GetOrNull(props);
 		if (version != null && version.Value >= 0) {
-			SFTP_FORCED_VERSION_PROP.Set(server, version);
+			SftpForcedVersionProp.Set(server, version);
 		}
 		return server;
 	}
 
 	public static S Configure<S>(S server, PropertyResolver props, bool lenient, bool ignoreUnsupported) where S : SshServer {
 		SshConfigFileReader.Configure<S>(server, props, lenient, ignoreUnsupported);
-		SshConfigFileReader.ConfigureKeyExchanges<S>(server, props, lenient, ServerBuilder.DH2KEX, ignoreUnsupported);
+		SshConfigFileReader.ConfigureKeyExchanges<S>(server, props, lenient, ServerBuilder.Dh2kex, ignoreUnsupported);
 		SetupServerHeartbeat<S>(server, props);
 		return server;
 	}
 
 	public static ForwardingFilter ResolveServerForwarding(PropertyResolver options) {
 		if (PropertyResolver.IsEmpty(options)) {
-			return AcceptAllForwardingFilter.INSTANCE;
+			return AcceptAllForwardingFilter.Instance;
 		}
 		AgentForwardingFilter agentFilter = ResolveAgentForwardingFilter(options);
 		TcpForwardingFilter tcpFilter = ResolveTcpForwardingFilter(options);
@@ -107,28 +107,28 @@ public sealed class SshServerConfigFileReader {
 	}
 
 	public static AgentForwardingFilter ResolveAgentForwardingFilter(PropertyResolver options) {
-		string value = ALLOW_AGENT_FORWARDING_CONFIG_PROP.GetRequired(options);
+		string value = AllowAgentForwardingConfigProp.GetRequired(options);
 		return AgentForwardingFilter.Of(ConfigFileReaderSupport.ParseBooleanValue(value));
 	}
 
 	public static TcpForwardingFilter ResolveTcpForwardingFilter(PropertyResolver options) {
-		string value = ALLOW_TCP_FORWARDING_CONFIG_PROP.GetRequired(options);
+		string value = AllowTcpForwardingConfigProp.GetRequired(options);
 		TcpForwardingFilter filter = AllowTcpForwardingValue.FromString(value);
-		ValidateUtils.CheckNotNull<TcpForwardingFilter>(filter, "Unknown %s value: %s", ALLOW_TCP_FORWARDING_CONFIG_PROP, value);
+		ValidateUtils.CheckNotNull<TcpForwardingFilter>(filter, "Unknown %s value: %s", AllowTcpForwardingConfigProp, value);
 		return filter;
 	}
 
 	public static X11ForwardingFilter ResolveX11ForwardingFilter(PropertyResolver options) {
-		string value = ALLOW_X11_FORWARDING_CONFIG_PROP.GetRequired(options);
+		string value = AllowX11ForwardingConfigProp.GetRequired(options);
 		return X11ForwardingFilter.Of(ConfigFileReaderSupport.ParseBooleanValue(value));
 	}
 
 	public static object ResolveBanner(PropertyResolver options) {
-		string bannerOption = BANNER_CONFIG_PROP.GetOrNull(options);
+		string bannerOption = BannerConfigProp.GetOrNull(options);
 		if (GenericUtils.IsEmpty(Strings.Chars(bannerOption))) {
-			bannerOption = VISUAL_HOST_KEY.GetRequired(options);
+			bannerOption = VisualHostKey.GetRequired(options);
 			if (ConfigFileReaderSupport.ParseBooleanValue(bannerOption)) {
-				bannerOption = CoreModuleProperties.AUTO_WELCOME_BANNER_VALUE;
+				bannerOption = CoreModuleProperties.AutoWelcomeBannerValue;
 			}
 			else {
 				bannerOption = null;
@@ -140,7 +140,7 @@ public sealed class SshServerConfigFileReader {
 		else if (PropertyResolverUtils.IsNoneValue(bannerOption)) {
 			return null;
 		}
-		else if (CoreModuleProperties.AUTO_WELCOME_BANNER_VALUE.EqualsIgnoreCase(bannerOption)) {
+		else if (CoreModuleProperties.AutoWelcomeBannerValue.EqualsIgnoreCase(bannerOption)) {
 			return bannerOption;
 		}
 		else if (bannerOption != null) {

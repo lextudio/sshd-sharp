@@ -29,21 +29,21 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>General utilities for working with byte-encoded data.</summary>
 public sealed class BufferUtils {
-	public const char DEFAULT_HEX_SEPARATOR = ' ';
+	[Sharpen.JavaName("DEFAULT_HEX_SEPARATOR")] public const char DefaultHexSeparator = ' ';
 
-	public const char EMPTY_HEX_SEPARATOR = '\u0000';
+	[Sharpen.JavaName("EMPTY_HEX_SEPARATOR")] public const char EmptyHexSeparator = '\u0000';
 
-	public const string HEX_DIGITS = "0123456789abcdef";
+	[Sharpen.JavaName("HEX_DIGITS")] public const string HexDigits = "0123456789abcdef";
 
-	public static readonly Level DEFAULT_HEXDUMP_LEVEL = Level.FINEST;
+	[Sharpen.JavaName("DEFAULT_HEXDUMP_LEVEL")] public static readonly Level DefaultHexdumpLevel = Level.FINEST;
 
-	public static readonly IntUnaryOperator DEFAULT_BUFFER_GROWTH_FACTOR = new IntUnaryOperatorLambda((a0_) => GetNextPowerOf2(a0_));
+	[Sharpen.JavaName("DEFAULT_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator DefaultBufferGrowthFactor = new IntUnaryOperatorLambda((a0_) => GetNextPowerOf2(a0_));
 
 	/// <summary>Maximum value of a <c>uint32</c> field</summary>
-	public const long MAX_UINT32_VALUE = 0x0FFFFFFFFL;
+	[Sharpen.JavaName("MAX_UINT32_VALUE")] public const long MaxUint32Value = 0x0FFFFFFFFL;
 
 	/// <summary>Maximum value of a <c>uint8</c> field</summary>
-	public const int MAX_UINT8_VALUE = 0x0FF;
+	[Sharpen.JavaName("MAX_UINT8_VALUE")] public const int MaxUint8Value = 0x0FF;
 
 	/// <summary>Private Constructor</summary>
 	private BufferUtils() {
@@ -88,7 +88,7 @@ public sealed class BufferUtils {
 	}
 
 	public static void DumpHex(SimplifiedLog logger, Level level, string prefix, PropertyResolver resolver, char sep, byte[] data, int offset, int len) {
-		DumpHex(logger, level, prefix, sep, CommonModuleProperties.HEXDUMP_CHUNK_SIZE.GetRequired(resolver).Value, data, offset, len);
+		DumpHex(logger, level, prefix, sep, CommonModuleProperties.HexdumpChunkSize.GetRequired(resolver).Value, data, offset, len);
 	}
 
 	public static void DumpHex(SimplifiedLog logger, Level level, string prefix, char sep, int chunkSize, params byte[] data) {
@@ -117,7 +117,7 @@ public sealed class BufferUtils {
 			}
 			// Pad the last (incomplete) line to align its data view
 			for (int index = dumpSize; index < chunkSize; index++) {
-				if (sep != EMPTY_HEX_SEPARATOR) {
+				if (sep != EmptyHexSeparator) {
 					sb.Append(' ');
 				}
 				sb.Append("  ");
@@ -147,7 +147,7 @@ public sealed class BufferUtils {
 	}
 
 	public static string ToHex(byte[] array, int offset, int len) {
-		return ToHex(array, offset, len, DEFAULT_HEX_SEPARATOR);
+		return ToHex(array, offset, len, DefaultHexSeparator);
 	}
 
 	public static string ToHex(byte[] array, int offset, int len, char sep) {
@@ -173,16 +173,16 @@ public sealed class BufferUtils {
 		}
 		for (int curOffset = offset, maxOffset = offset + len; curOffset < maxOffset; curOffset++) {
 			byte b = array[curOffset];
-			if ((curOffset > offset) && (sep != EMPTY_HEX_SEPARATOR)) {
+			if ((curOffset > offset) && (sep != EmptyHexSeparator)) {
 				sb.Append(sep);
 			}
-			sb.Append(HEX_DIGITS[((sbyte)b >> 4) & 0x0F]);
-			sb.Append(HEX_DIGITS[b & 0x0F]);
+			sb.Append(HexDigits[((sbyte)b >> 4) & 0x0F]);
+			sb.Append(HexDigits[b & 0x0F]);
 		}
 		return sb;
 	}
 
-	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EmptyHexSeparator"/></param>
 	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
 	/// <returns>The decoded bytes</returns>
 	/// <exception cref="System.ArgumentException">If invalid HEX sequence length</exception>
@@ -192,7 +192,7 @@ public sealed class BufferUtils {
 		return DecodeHex(separator, csq, 0, GenericUtils.Length(csq));
 	}
 
-	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EmptyHexSeparator"/></param>
 	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
 	/// <param name="start">Start offset of the HEX sequence (inclusive)</param>
 	/// <param name="end">End offset of the HEX sequence (exclusive)</param>
@@ -203,11 +203,11 @@ public sealed class BufferUtils {
 		int len = end - start;
 		ValidateUtils.CheckTrue(len >= 0, "Bad HEX sequence length: %d", len);
 		if (len == 0) {
-			return GenericUtils.EMPTY_BYTE_ARRAY;
+			return GenericUtils.EmptyByteArray;
 		}
 		int delta = 2;
 		byte[] bytes;
-		if (separator != EMPTY_HEX_SEPARATOR) {
+		if (separator != EmptyHexSeparator) {
 			// last character cannot be the separator
 			ValidateUtils.CheckTrue((len % 3) == 2, "Invalid separated HEX sequence length: %d", len);
 			bytes = new byte[(len + 1) / 3];
@@ -227,7 +227,7 @@ public sealed class BufferUtils {
 
 	/// <typeparam name="S">The <c>OutputStream</c> generic type</typeparam>
 	/// <param name="stream">The target <c>OutputStream</c></param>
-	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EmptyHexSeparator"/></param>
 	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
 	/// <returns>The number of bytes written to the stream</returns>
 	/// <exception cref="System.IO.IOException">If failed to write</exception>
@@ -240,7 +240,7 @@ public sealed class BufferUtils {
 
 	/// <typeparam name="S">The <c>OutputStream</c> generic type</typeparam>
 	/// <param name="stream">The target <c>OutputStream</c></param>
-	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EMPTY_HEX_SEPARATOR"/></param>
+	/// <param name="separator">The separator between the HEX values - may be <see cref="BufferUtils.EmptyHexSeparator"/></param>
 	/// <param name="csq">The <c>CharSequence</c> containing the HEX encoded bytes</param>
 	/// <param name="start">Start offset of the HEX sequence (inclusive)</param>
 	/// <param name="end">End offset of the HEX sequence (exclusive)</param>
@@ -252,7 +252,7 @@ public sealed class BufferUtils {
 		int len = end - start;
 		ValidateUtils.CheckTrue(len >= 0, "Bad HEX sequence length: %d", len);
 		int delta = 2;
-		if (separator != EMPTY_HEX_SEPARATOR) {
+		if (separator != EmptyHexSeparator) {
 			// last character cannot be the separator
 			ValidateUtils.CheckTrue((len % 3) == 2, "Invalid separated HEX sequence length: %d", len);
 			delta++;
@@ -268,8 +268,8 @@ public sealed class BufferUtils {
 	}
 
 	public static byte FromHex(char hi, char lo) {
-		int hiValue = HEX_DIGITS.IndexOfOrdinal(((hi >= 'A') && (hi <= 'F')) ? ('a' + (hi - 'A')) : hi);
-		int loValue = HEX_DIGITS.IndexOfOrdinal(((lo >= 'A') && (lo <= 'F')) ? ('a' + (lo - 'A')) : lo);
+		int hiValue = HexDigits.IndexOfOrdinal(((hi >= 'A') && (hi <= 'F')) ? ('a' + (hi - 'A')) : hi);
+		int loValue = HexDigits.IndexOfOrdinal(((lo >= 'A') && (lo <= 'F')) ? ('a' + (lo - 'A')) : lo);
 		if ((hiValue < 0) || (loValue < 0)) {
 			throw new NumberFormatException("fromHex(" + Strings.New(new char[] { hi, lo }) + ") non-HEX characters");
 		}
@@ -631,6 +631,6 @@ public sealed class BufferUtils {
 	}
 
 	public static bool IsValidUint32Value(long value) {
-		return (value >= 0L) && (value <= MAX_UINT32_VALUE);
+		return (value >= 0L) && (value <= MaxUint32Value);
 	}
 }

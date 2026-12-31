@@ -25,32 +25,32 @@ public class ClientChannelEvent : Sharpen.Enum {
 	/// <summary>
 	/// Timeout while waiting for other events - Note: meaningful only as a member of the returned events
 	/// </summary>
-	public static readonly ClientChannelEvent TIMEOUT = (ClientChannelEvent)new ClientChannelEvent().Init("TIMEOUT", 0);
+	[Sharpen.JavaName("TIMEOUT")] public static readonly ClientChannelEvent Timeout = (ClientChannelEvent)new ClientChannelEvent().Init("TIMEOUT", 0);
 
 	/// <summary>Channel has been marked as closed *</summary>
-	public static readonly ClientChannelEvent CLOSED = (ClientChannelEvent)new ClientChannelEvent().Init("CLOSED", 1);
+	[Sharpen.JavaName("CLOSED")] public static readonly ClientChannelEvent Closed = (ClientChannelEvent)new ClientChannelEvent().Init("CLOSED", 1);
 
 	/// <summary>Received STDOUT (a.k.a. channel) data *</summary>
-	public static readonly ClientChannelEvent STDOUT_DATA = (ClientChannelEvent)new ClientChannelEvent().Init("STDOUT_DATA", 2);
+	[Sharpen.JavaName("STDOUT_DATA")] public static readonly ClientChannelEvent StdoutData = (ClientChannelEvent)new ClientChannelEvent().Init("STDOUT_DATA", 2);
 
 	/// <summary>Received STDERR (a.k.a. extended) data *</summary>
-	public static readonly ClientChannelEvent STDERR_DATA = (ClientChannelEvent)new ClientChannelEvent().Init("STDERR_DATA", 3);
+	[Sharpen.JavaName("STDERR_DATA")] public static readonly ClientChannelEvent StderrData = (ClientChannelEvent)new ClientChannelEvent().Init("STDERR_DATA", 3);
 
 	/// <summary>Received EOF signal from remote peer *</summary>
-	public static readonly ClientChannelEvent EOF = (ClientChannelEvent)new ClientChannelEvent().Init("EOF", 4);
+	[Sharpen.JavaName("EOF")] public static readonly ClientChannelEvent Eof = (ClientChannelEvent)new ClientChannelEvent().Init("EOF", 4);
 
 	/// <summary>Received exit status from remote peer</summary>
 	/// <seealso cref="ClientChannel.ExitStatus"/>
-	public static readonly ClientChannelEvent EXIT_STATUS = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_STATUS", 5);
+	[Sharpen.JavaName("EXIT_STATUS")] public static readonly ClientChannelEvent ExitStatus = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_STATUS", 5);
 
 	/// <summary>Received exit signal from remote peer</summary>
 	/// <seealso cref="ClientChannel.ExitSignal"/>
-	public static readonly ClientChannelEvent EXIT_SIGNAL = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_SIGNAL", 6);
+	[Sharpen.JavaName("EXIT_SIGNAL")] public static readonly ClientChannelEvent ExitSignal = (ClientChannelEvent)new ClientChannelEvent().Init("EXIT_SIGNAL", 6);
 
 	/// <summary>Channel has been successfully opened</summary>
-	public static readonly ClientChannelEvent OPENED = (ClientChannelEvent)new ClientChannelEvent().Init("OPENED", 7);
+	[Sharpen.JavaName("OPENED")] public static readonly ClientChannelEvent Opened = (ClientChannelEvent)new ClientChannelEvent().Init("OPENED", 7);
 
-	private static readonly ClientChannelEvent[] values_ = { TIMEOUT, CLOSED, STDOUT_DATA, STDERR_DATA, EOF, EXIT_STATUS, EXIT_SIGNAL, OPENED };
+	private static readonly ClientChannelEvent[] values_ = { Timeout, Closed, StdoutData, StderrData, Eof, ExitStatus, ExitSignal, Opened };
 
 	public static ClientChannelEvent[] Values() {
 		return (ClientChannelEvent[])values_.Clone();

@@ -32,19 +32,19 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <seealso href="https://tools.ietf.org/html/rfc5915"/>
 public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
-	public const string BEGIN_MARKER = "BEGIN EC PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN EC PRIVATE KEY";
 
-	public static readonly List<string> BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BEGIN_MARKER));
+	public static readonly List<string> BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BeginMarker));
 
-	public const string END_MARKER = "END EC PRIVATE KEY";
+	[Sharpen.JavaName("END_MARKER")] public const string EndMarker = "END EC PRIVATE KEY";
 
-	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(END_MARKER));
+	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(EndMarker));
 
-	public const string ECDSA_OID = "1.2.840.10045.2.1";
+	[Sharpen.JavaName("ECDSA_OID")] public const string EcdsaOid = "1.2.840.10045.2.1";
 
-	public static readonly ECDSAPEMResourceKeyPairParser INSTANCE = new ECDSAPEMResourceKeyPairParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ECDSAPEMResourceKeyPairParser Instance = new ECDSAPEMResourceKeyPairParser();
 
-	public ECDSAPEMResourceKeyPairParser() : base(KeyUtils.EC_ALGORITHM, ECDSA_OID, BEGINNERS, ENDERS) {
+	public ECDSAPEMResourceKeyPairParser() : base(KeyUtils.EcAlgorithm, EcdsaOid, BEGINNERS, ENDERS) {
 	}
 
 	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
@@ -74,7 +74,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		if (!SecurityUtils.IsECCSupported()) {
 			throw new NoSuchProviderException("ECC not supported");
 		}
-		KeyFactory kf = SecurityUtils.GetKeyFactory(KeyUtils.EC_ALGORITHM);
+		KeyFactory kf = SecurityUtils.GetKeyFactory(KeyUtils.EcAlgorithm);
 		ECPublicKey pubKey = (ECPublicKey)kf.GeneratePublic(spec.GetKey());
 		ECPrivateKey prvKey = (ECPrivateKey)kf.GeneratePrivate(spec.GetValue());
 		return new KeyPair(pubKey, prvKey);
@@ -114,7 +114,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	/// </remarks>
 	public static Map.Entry<ECPublicKeySpec, ECPrivateKeySpec> DecodeECPrivateKeySpec(ECCurves curve, ASN1Object sequence) {
 		ASN1Type objType = (sequence == null) ? null : sequence.ObjType;
-		if (!ASN1Type.SEQUENCE.Equals(objType)) {
+		if (!ASN1Type.Sequence.Equals(objType)) {
 			throw new System.IO.IOException("Invalid DER: not a sequence: " + objType);
 		}
 		using (DERParser parser = sequence.CreateParser())
@@ -159,7 +159,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 			throw new StreamCorruptedException("No private key value");
 		}
 		ASN1Type objType = keyObject.ObjType;
-		if (!ASN1Type.OCTET_STRING.Equals(objType)) {
+		if (!ASN1Type.OctetString.Equals(objType)) {
 			throw new StreamCorruptedException("Non-matching private key object type: " + objType);
 		}
 		/*
@@ -198,7 +198,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 			return null;
 		}
 		ASN1Type objType = paramsObject.ObjType;
-		if (objType == ASN1Type.NULL) {
+		if (objType == ASN1Type.Null) {
 			return null;
 		}
 		List<int?> curveOID;
@@ -213,7 +213,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 			 * public key data replaces it
 			 */
 			objType = namedCurve.ObjType;
-			if (objType == ASN1Type.BIT_STRING) {
+			if (objType == ASN1Type.BitString) {
 				return new AbstractMap.SimpleImmutableEntry<ECCurves, ASN1Object>(null, namedCurve);
 			}
 			curveOID = namedCurve.AsOID();
@@ -260,7 +260,7 @@ public class ECDSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 			throw new StreamCorruptedException("Missing public key data parameter");
 		}
 		ASN1Type objType = pointData.ObjType;
-		if (!ASN1Type.BIT_STRING.Equals(objType)) {
+		if (!ASN1Type.BitString.Equals(objType)) {
 			throw new StreamCorruptedException("Non-matching public key object type: " + objType);
 		}
 		// see https://tools.ietf.org/html/rfc5480#section-2.2

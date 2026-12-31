@@ -25,19 +25,19 @@ using SshException = SshdSharp.Common.SshException;
 
 /// <summary>ZLib based Compression.</summary>
 public class CompressionZlib : BaseCompression {
-	private const int MAX_UNCOMPRESSED_SIZE = 8 * SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT;
+	[Sharpen.JavaName("MAX_UNCOMPRESSED_SIZE")] private const int MaxUncompressedSize = 8 * SshConstants.SshRequiredPayloadPacketLengthSupport;
 
 	// 256kB
-	private const int BUF_SIZE = 4096;
+	[Sharpen.JavaName("BUF_SIZE")] private const int BufSize = 4096;
 
-	private byte[] tmpbuf = new byte[BUF_SIZE];
+	private byte[] tmpbuf = new byte[BufSize];
 
 	private Deflater compressor;
 
 	private Inflater decompressor;
 
 	/// <summary>Create a new instance of a ZLib base compression</summary>
-	public CompressionZlib() : this(BuiltinCompressions.Constants.ZLIB) {
+	public CompressionZlib() : this(BuiltinCompressions.Constants.Zlib) {
 	}
 
 	protected internal CompressionZlib(string name) : base(name) {
@@ -63,8 +63,8 @@ public class CompressionZlib : BaseCompression {
 		int start = to.Wpos();
 		try {
 			for (int len = decompressor.Inflate(tmpbuf); len > 0; len = decompressor.Inflate(tmpbuf)) {
-				if (to.Wpos() + len - start > MAX_UNCOMPRESSED_SIZE) {
-					throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Compressed SSH packet inflated to more than 256kB");
+				if (to.Wpos() + len - start > MaxUncompressedSize) {
+					throw new SshException(SshConstants.Ssh2DisconnectProtocolError, "Compressed SSH packet inflated to more than 256kB");
 				}
 				to.PutRawBytes(tmpbuf, 0, len);
 			}

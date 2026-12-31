@@ -39,7 +39,7 @@ public interface KeyIdentityProvider {
 	/// <summary>
 	/// An &quot;empty&quot; implementation of <see cref="KeyIdentityProvider"/> that returns an empty group of key pairs
 	/// </summary>
-	public static readonly KeyIdentityProvider EMPTY_KEYS_PROVIDER = new KeyIdentityProvider_1();
+	[Sharpen.JavaName("EMPTY_KEYS_PROVIDER")] public static readonly KeyIdentityProvider EmptyKeysProvider = new KeyIdentityProvider_1();
 
 	/// <summary>Load available keys.</summary>
 	/// <param name="session">
@@ -53,10 +53,10 @@ public interface KeyIdentityProvider {
 
 	/// <param name="provider">The <see cref="KeyIdentityProvider"/> instance to verify</param>
 	/// <returns>
-	/// <c>true</c> if instance is <c>null</c> or the <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>
+	/// <c>true</c> if instance is <c>null</c> or the <see cref="KeyIdentityProvider.EmptyKeysProvider"/>
 	/// </returns>
 	public static bool IsEmpty(KeyIdentityProvider provider) {
-		return (provider == null) || global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<KeyIdentityProvider>(provider, KeyIdentityProvider.EMPTY_KEYS_PROVIDER);
+		return (provider == null) || global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<KeyIdentityProvider>(provider, KeyIdentityProvider.EmptyKeysProvider);
 	}
 
 	/// <summary>
@@ -69,7 +69,7 @@ public interface KeyIdentityProvider {
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item><description>If both are <c>null</c> then return <c>null</c>.</description></item>
-	/// <item><description>If either one is <c>null</c>/<see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER">empty</see> then use the non-<c>null</c> one.</description></item>
+	/// <item><description>If either one is <c>null</c>/<see cref="KeyIdentityProvider.EmptyKeysProvider">empty</see> then use the non-<c>null</c> one.</description></item>
 	/// <item><description>If both are the same instance then use the instance.
 	/// </description></item><item><description>Otherwise, returns a wrapper that groups both providers.</description></item>
 	/// </list>
@@ -89,7 +89,7 @@ public interface KeyIdentityProvider {
 
 	/// <summary>Wraps a group of <see cref="KeyIdentityProvider"/> into a single one</summary>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>)
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EmptyKeysProvider"/>)
 	/// </param>
 	/// <returns>The wrapping provider</returns>
 	/// <seealso cref="KeyIdentityProvider.MultiProvider"/>
@@ -99,14 +99,14 @@ public interface KeyIdentityProvider {
 
 	/// <summary>Wraps a group of <see cref="KeyIdentityProvider"/> into a single one</summary>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>)
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EmptyKeysProvider"/>)
 	/// </param>
 	/// <returns>The wrapping provider</returns>
 	/// <seealso cref="MultiKeyIdentityProvider"/>
 	public static KeyIdentityProvider MultiProvider(Collection<KeyIdentityProvider> providers) {
 		int numProviders = GenericUtils.Size(providers);
 		if (numProviders <= 0) {
-			return KeyIdentityProvider.EMPTY_KEYS_PROVIDER;
+			return KeyIdentityProvider.EmptyKeysProvider;
 		}
 		else if (numProviders == 1) {
 			return GenericUtils.Head<KeyIdentityProvider>(providers);
@@ -171,7 +171,7 @@ public interface KeyIdentityProvider {
 
 	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="KeyIdentityProvider"/></summary>
 	/// <param name="pairs">
-	/// The key pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>).
+	/// The key pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyIdentityProvider.EmptyKeysProvider"/>).
 	/// </param>
 	/// <returns>The provider wrapper</returns>
 	public static KeyIdentityProvider WrapKeyPairs(params KeyPair[] pairs) {
@@ -181,11 +181,11 @@ public interface KeyIdentityProvider {
 	/// <summary>Wraps a group of <c>KeyPair</c>s into a <see cref="KeyIdentityProvider"/></summary>
 	/// <param name="pairs">
 	/// The key pairs <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
-	///               <see cref="KeyIdentityProvider.EMPTY_KEYS_PROVIDER"/>).
+	///               <see cref="KeyIdentityProvider.EmptyKeysProvider"/>).
 	/// </param>
 	/// <returns>The provider wrapper</returns>
 	public static KeyIdentityProvider WrapKeyPairs(Iterable<KeyPair> pairs) {
-		return (pairs == null) ? KeyIdentityProvider.EMPTY_KEYS_PROVIDER : new KeyIdentityProviderLambda((session) => pairs);
+		return (pairs == null) ? KeyIdentityProvider.EmptyKeysProvider : new KeyIdentityProviderLambda((session) => pairs);
 	}
 
 	/// <summary>Attempts to find the first non-<c>null</c> <c>KeyPair</c></summary>

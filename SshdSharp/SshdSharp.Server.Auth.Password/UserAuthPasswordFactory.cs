@@ -25,7 +25,7 @@ using ServerSession = SshdSharp.Server.Session.ServerSession;
 public class UserAuthPasswordFactory : AbstractUserAuthFactory {
 	public const string NAME = "password";
 
-	public static readonly UserAuthPasswordFactory INSTANCE = new UserAuthPasswordFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthPasswordFactory Instance = new UserAuthPasswordFactory();
 
 	public UserAuthPasswordFactory() : base(NAME) {
 	}

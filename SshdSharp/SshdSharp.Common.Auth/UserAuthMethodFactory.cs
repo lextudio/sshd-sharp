@@ -35,16 +35,16 @@ public interface UserAuthMethodFactory<S, out M> : NamedResource where S : Sessi
 
 public static class UserAuthMethodFactory {
 	/// <summary>Password authentication method name</summary>
-	public const string PASSWORD = "password";
+	[Sharpen.JavaName("PASSWORD")] public const string Password = "password";
 
 	/// <summary>Public key authentication method name</summary>
-	public const string PUBLIC_KEY = "publickey";
+	[Sharpen.JavaName("PUBLIC_KEY")] public const string PublicKey = "publickey";
 
 	/// <summary>Keyboard interactive authentication method</summary>
-	public const string KB_INTERACTIVE = "keyboard-interactive";
+	[Sharpen.JavaName("KB_INTERACTIVE")] public const string KbInteractive = "keyboard-interactive";
 
 	/// <summary>Host-based authentication method</summary>
-	public const string HOST_BASED = "hostbased";
+	[Sharpen.JavaName("HOST_BASED")] public const string HostBased = "hostbased";
 
 	/// <typeparam name="S">The type of <see cref="SessionContext"/> being provided to the instance creator</typeparam>
 	/// <typeparam name="M">The authentication method factory type</typeparam>
@@ -69,7 +69,7 @@ public static class UserAuthMethodFactory {
 	/// <c>true</c> if the context is not <c>null</c> and the ciphers have been established to anything
 	///                 other than &quot;none&quot;.
 	/// </returns>
-	/// <seealso cref="CommonModuleProperties.ALLOW_INSECURE_AUTH"/>
+	/// <seealso cref="CommonModuleProperties.AllowInsecureAuth"/>
 	/// <seealso cref="SessionContext.IsSecureSessionTransport"/>
 	/// <remarks>
 	/// <code>
@@ -84,7 +84,7 @@ public static class UserAuthMethodFactory {
 		if (session == null) {
 			return false;
 		}
-		bool allowInsecure = CommonModuleProperties.ALLOW_INSECURE_AUTH.GetRequired(session).Value;
+		bool allowInsecure = CommonModuleProperties.AllowInsecureAuth.GetRequired(session).Value;
 		if (allowInsecure) {
 			return true;
 		}
@@ -96,13 +96,13 @@ public static class UserAuthMethodFactory {
 	/// <c>true</c> if the context is not <c>null</c> and the MAC(s) used to verify packet integrity
 	///                 have been established.
 	/// </returns>
-	/// <seealso cref="CommonModuleProperties.ALLOW_NON_INTEGRITY_AUTH"/>
+	/// <seealso cref="CommonModuleProperties.AllowNonIntegrityAuth"/>
 	/// <seealso cref="SessionContext.IsDataIntegrityTransport"/>
 	public static bool IsDataIntegrityAuthenticationTransport(SessionContext session) {
 		if (session == null) {
 			return false;
 		}
-		bool allowNonValidated = CommonModuleProperties.ALLOW_NON_INTEGRITY_AUTH.GetRequired(session).Value;
+		bool allowNonValidated = CommonModuleProperties.AllowNonIntegrityAuth.GetRequired(session).Value;
 		if (allowNonValidated) {
 			return true;
 		}

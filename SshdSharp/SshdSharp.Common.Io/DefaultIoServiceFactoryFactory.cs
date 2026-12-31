@@ -25,7 +25,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
 public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
-	private static readonly Logger LOGGER = LoggerFactory.GetLogger(typeof(DefaultIoServiceFactoryFactory));
+	[Sharpen.JavaName("LOGGER")] private static readonly global::Sharpen.Logger Logger = LoggerFactory.GetLogger(typeof(DefaultIoServiceFactoryFactory));
 
 	private IoServiceFactoryFactory factory;
 
@@ -50,7 +50,7 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 				}
 				factory = NewInstance<IoServiceFactoryFactory>(typeof(IoServiceFactoryFactory));
 				if (factory == null) {
-					factory = BuiltinIoServiceFactoryFactories.NIO2.Create();
+					factory = BuiltinIoServiceFactoryFactories.Nio2.Create();
 					log.Info("No detected/configured IoServiceFactoryFactory; using {}", factory.GetType().GetSimpleName());
 				}
 				else {
@@ -99,21 +99,21 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 					services.Add(instance);
 				}
 				catch (System.Exception t) {
-					LOGGER.Warn("Exception while instantiating factory from ServiceLoader", t);
+					Logger.Warn("Exception while instantiating factory from ServiceLoader", t);
 				}
 			}
 		}
 		catch (System.Exception t) {
-			LOGGER.Warn("Exception while loading factory from ServiceLoader", t);
+			Logger.Warn("Exception while loading factory from ServiceLoader", t);
 		}
 		int numDetected = services.Size();
 		if (numDetected <= 0) {
 			return default;
 		}
 		if (numDetected != 1) {
-			LOGGER.Error("Multiple ({}) registered instances detected:", numDetected);
+			Logger.Error("Multiple ({}) registered instances detected:", numDetected);
 			foreach (T s in services) {
-				LOGGER.Error("===> {}", s.GetType().GetName());
+				Logger.Error("===> {}", s.GetType().GetName());
 			}
 			throw new System.InvalidOperationException("Multiple (" + numDetected + ")" + " registered " + (typeof(IoServiceFactoryFactory)).GetSimpleName() + " instances detected." + " Please use -D" + propName + "=...factory class.. to select one" + " or remove the extra providers from the classpath");
 		}
@@ -134,7 +134,7 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 				return ReflectionUtils.NewInstance<T>(loaded, clazz);
 			}
 			catch (System.Exception t) {
-				LOGGER.Trace("Exception while loading factory " + factory, t);
+				Logger.Trace("Exception while loading factory " + factory, t);
 			}
 		}
 		ClassLoader clDefault = (typeof(DefaultIoServiceFactoryFactory)).GetClassLoader();
@@ -144,14 +144,14 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 				return ReflectionUtils.NewInstance<T>(loaded, clazz);
 			}
 			catch (System.Exception t) {
-				LOGGER.Trace("Exception while loading factory " + factory, t);
+				Logger.Trace("Exception while loading factory " + factory, t);
 			}
 		}
 		throw new System.InvalidOperationException("Unable to create instance of class " + factory);
 	}
 
 	internal sealed class LazyDefaultIoServiceFactoryFactoryHolder {
-		internal static readonly DefaultIoServiceFactoryFactory INSTANCE = new DefaultIoServiceFactoryFactory();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly DefaultIoServiceFactoryFactory Instance = new DefaultIoServiceFactoryFactory();
 
 		internal LazyDefaultIoServiceFactoryFactoryHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -159,6 +159,6 @@ public class DefaultIoServiceFactoryFactory : AbstractIoServiceFactoryFactory {
 	}
 
 	public static DefaultIoServiceFactoryFactory GetDefaultIoServiceFactoryFactoryInstance() {
-		return DefaultIoServiceFactoryFactory.LazyDefaultIoServiceFactoryFactoryHolder.INSTANCE;
+		return DefaultIoServiceFactoryFactory.LazyDefaultIoServiceFactoryFactoryHolder.Instance;
 	}
 }

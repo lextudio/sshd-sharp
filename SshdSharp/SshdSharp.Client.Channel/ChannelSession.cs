@@ -81,7 +81,7 @@ public class ChannelSession : AsyncCapableClientChannel {
 				string key = entry.GetKey();
 				object value = entry.GetValue();
 				string str = Objects.ToString(value);
-				Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, key.Length + GenericUtils.Length(Strings.Chars(str)) + Integer.SIZE);
+				Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, key.Length + GenericUtils.Length(Strings.Chars(str)) + Integer.SIZE);
 				buffer.PutInt(Recipient);
 				buffer.PutString("env");
 				buffer.PutBoolean(false);

@@ -54,10 +54,10 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Base implementation of ConnectionService.</summary>
 public abstract class AbstractConnectionService : AbstractInnerCloseable, ConnectionService {
 	/// <summary>Default growth factor function used to resize response buffers</summary>
-	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
+	[Sharpen.JavaName("RESPONSE_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator ResponseBufferGrowthFactor = Int2IntFunction.Add(Byte.SIZE);
 
 	/// <summary>Used in <c>SSH_MSH_IGNORE</c> messages for the keep-alive mechanism</summary>
-	public const string DEFAULT_SESSION_IGNORE_HEARTBEAT_STRING = "ignore@sshd.apache.org";
+	[Sharpen.JavaName("DEFAULT_SESSION_IGNORE_HEARTBEAT_STRING")] public const string DefaultSessionIgnoreHeartbeatString = "ignore@sshd.apache.org";
 
 	/// <summary>Map of channels keyed by the identifier</summary>
 	protected internal readonly Map<long?, Channel> channels = new ConcurrentHashMap<long?, Channel>();
@@ -150,7 +150,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 			if (debugEnabled) {
 				log.Debug("startHeartbeat({}) heartbeat type={}, interval={}", session, heartbeatType, interval);
 			}
-			if ((heartbeatType == null) || (heartbeatType == SessionHeartbeatController.HeartbeatType.NONE) || (GenericUtils.IsNegativeOrNull(interval))) {
+			if ((heartbeatType == null) || (heartbeatType == SessionHeartbeatController.HeartbeatType.None) || (GenericUtils.IsNegativeOrNull(interval))) {
 				return null;
 			}
 			FactoryManager manager = session.FactoryManager;
@@ -174,7 +174,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 		// SSHD-1059
 		KexState kexState = session.KexState;
-		if ((heartbeatType != SessionHeartbeatController.HeartbeatType.NONE) && (kexState != KexState.DONE)) {
+		if ((heartbeatType != SessionHeartbeatController.HeartbeatType.None) && (kexState != KexState.Done)) {
 			if (traceEnabled) {
 				log.Trace("sendHeartbeat({}) heartbeat type={}, interval={} - skip due to KEX state={}", session, heartbeatType, interval, kexState);
 			}
@@ -186,8 +186,8 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 				return false;
 			case 1 /* IGNORE */:
 				{
-					Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_IGNORE, DEFAULT_SESSION_IGNORE_HEARTBEAT_STRING.Length + Byte.SIZE);
-					buffer.PutString(DEFAULT_SESSION_IGNORE_HEARTBEAT_STRING);
+					Buffer buffer = session.CreateBuffer(SshConstants.SshMsgIgnore, DefaultSessionIgnoreHeartbeatString.Length + Byte.SIZE);
+					buffer.PutString(DefaultSessionIgnoreHeartbeatString);
 					IoWriteFuture future = session.WritePacket(buffer);
 					future.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((a0_) => this.FutureDone(a0_)));
 					return true;
@@ -331,7 +331,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 
 	public virtual long RegisterChannel(Channel channel) {
 		global::SshdSharp.Common.Session.Session session = Session;
-		int maxChannels = CoreModuleProperties.MAX_CONCURRENT_CHANNELS.GetRequired(this).Value;
+		int maxChannels = CoreModuleProperties.MaxConcurrentChannels.GetRequired(this).Value;
 		int curSize = channels.Size();
 		if (curSize > maxChannels) {
 			throw new System.InvalidOperationException("Currently active channels (" + curSize + ") at max.: " + maxChannels);
@@ -369,53 +369,53 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	}
 
 	public virtual void Process(int cmd, Buffer buffer) {
-		if (cmd < (sbyte)SshConstants.SSH_MSG_GLOBAL_REQUEST) {
+		if (cmd < (sbyte)SshConstants.SshMsgGlobalRequest) {
 			// Oops. Something went wrong; we're not supposed to get such a message here at all. A user auth message
 			// came in after the user was already authenticated?
 			log.Error("process({}) received non-connection command {}", Session, SshConstants.GetCommandMessageName(cmd));
-			throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Illegal command received in connection service");
+			throw new SshException(SshConstants.Ssh2DisconnectProtocolError, "Illegal command received in connection service");
 		}
 		switch (cmd) {
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_OPEN:
+		case (sbyte)SshConstants.SshMsgChannelOpen:
 			ChannelOpen(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_OPEN_CONFIRMATION:
+		case (sbyte)SshConstants.SshMsgChannelOpenConfirmation:
 			ChannelOpenConfirmation(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_OPEN_FAILURE:
+		case (sbyte)SshConstants.SshMsgChannelOpenFailure:
 			ChannelOpenFailure(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_REQUEST:
+		case (sbyte)SshConstants.SshMsgChannelRequest:
 			ChannelRequest(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_DATA:
+		case (sbyte)SshConstants.SshMsgChannelData:
 			ChannelData(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA:
+		case (sbyte)SshConstants.SshMsgChannelExtendedData:
 			ChannelExtendedData(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_FAILURE:
+		case (sbyte)SshConstants.SshMsgChannelFailure:
 			ChannelFailure(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_SUCCESS:
+		case (sbyte)SshConstants.SshMsgChannelSuccess:
 			ChannelSuccess(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_WINDOW_ADJUST:
+		case (sbyte)SshConstants.SshMsgChannelWindowAdjust:
 			ChannelWindowAdjust(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_EOF:
+		case (sbyte)SshConstants.SshMsgChannelEof:
 			ChannelEof(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_CHANNEL_CLOSE:
+		case (sbyte)SshConstants.SshMsgChannelClose:
 			ChannelClose(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_GLOBAL_REQUEST:
+		case (sbyte)SshConstants.SshMsgGlobalRequest:
 			GlobalRequest(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_REQUEST_SUCCESS:
+		case (sbyte)SshConstants.SshMsgRequestSuccess:
 			RequestSuccess(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_REQUEST_FAILURE:
+		case (sbyte)SshConstants.SshMsgRequestFailure:
 			RequestFailure(buffer);
 			break;
 		default:
@@ -449,7 +449,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	}
 
 	public virtual void ChannelOpenConfirmation(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_OPEN_CONFIRMATION, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelOpenConfirmation, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -472,7 +472,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	}
 
 	public virtual void ChannelOpenFailure(Buffer buffer) {
-		AbstractClientChannel channel = (AbstractClientChannel)GetChannel(SshConstants.SSH_MSG_CHANNEL_OPEN_FAILURE, buffer);
+		AbstractClientChannel channel = (AbstractClientChannel)GetChannel(SshConstants.SshMsgChannelOpenFailure, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -496,7 +496,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the data</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelData(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_DATA, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelData, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -508,7 +508,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the data</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelExtendedData(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelExtendedData, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -520,7 +520,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the window adjustment parameters</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelWindowAdjust(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_WINDOW_ADJUST, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelWindowAdjust, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -532,7 +532,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelEof(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_EOF, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelEof, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -544,7 +544,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelClose(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_CLOSE, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelClose, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -556,7 +556,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the request</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelRequest(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_REQUEST, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelRequest, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -568,7 +568,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelFailure(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_FAILURE, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelFailure, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -580,7 +580,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 	/// <param name="buffer">the buffer containing the packet</param>
 	/// <exception cref="System.IO.IOException">if an error occurs</exception>
 	public virtual void ChannelSuccess(Buffer buffer) {
-		Channel channel = GetChannel(SshConstants.SSH_MSG_CHANNEL_SUCCESS, buffer);
+		Channel channel = GetChannel(SshConstants.SshMsgChannelSuccess, buffer);
 		if (channel == null) {
 			return;
 			// debug breakpoint
@@ -637,7 +637,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 				if (val_debugEnabled) {
 					outer_.log.Debug("channelOpenSuccess({}) send SSH_MSG_CHANNEL_OPEN_CONFIRMATION recipient={}, sender={}, window-size={}, packet-size={}", channel, val_sender, val_channelId, window.Size, window.PacketSize);
 				}
-				Buffer buf = val_session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN_CONFIRMATION, Integer.SIZE);
+				Buffer buf = val_session.CreateBuffer(SshConstants.SshMsgChannelOpenConfirmation, Integer.SIZE);
 				buf.PutUInt(val_sender);
 				// remote (server side) identifier
 				buf.PutUInt(val_channelId);
@@ -677,12 +677,12 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		}
 		if (IsClosing) {
 			// TODO add language tag configurable control
-			SendChannelOpenFailure(buffer, sender, SshConstants.SSH_OPEN_CONNECT_FAILED, "Server is shutting down while attempting to open channel type=" + type, "");
+			SendChannelOpenFailure(buffer, sender, SshConstants.SshOpenConnectFailed, "Server is shutting down while attempting to open channel type=" + type, "");
 			return;
 		}
 		if (!AllowMoreSessions) {
 			// TODO add language tag configurable control
-			SendChannelOpenFailure(buffer, sender, SshConstants.SSH_OPEN_CONNECT_FAILED, "additional sessions disabled", "");
+			SendChannelOpenFailure(buffer, sender, SshConstants.SshOpenConnectFailed, "additional sessions disabled", "");
 			return;
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
@@ -690,7 +690,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		Channel channel = ChannelFactory.CreateChannel(session, manager.ChannelFactories, type);
 		if (channel == null) {
 			// TODO add language tag configurable control
-			SendChannelOpenFailure(buffer, sender, SshConstants.SSH_OPEN_UNKNOWN_CHANNEL_TYPE, "Unsupported channel type: " + type, "");
+			SendChannelOpenFailure(buffer, sender, SshConstants.SshOpenUnknownChannelType, "Unsupported channel type: " + type, "");
 			return;
 		}
 		long channelId = RegisterChannel(channel);
@@ -713,7 +713,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 					else {
 						log.Warn("operationComplete({}) no exception on closed future={}", this, future);
 					}
-					Buffer buf = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN_FAILURE, message.Length + Long.SIZE);
+					Buffer buf = session.CreateBuffer(SshConstants.SshMsgChannelOpenFailure, message.Length + Long.SIZE);
 					SendChannelOpenFailure(buf, sender, reasonCode, message, "");
 				}
 			}
@@ -729,7 +729,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 			log.Debug("sendChannelOpenFailure({}) sender={}, reason={}, lang={}, message='{}'", this, sender, SshConstants.GetOpenErrorCodeName(reasonCode), lang, message);
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
-		Buffer buf = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN_FAILURE, Long.SIZE + GenericUtils.Length(Strings.Chars(message)) + GenericUtils.Length(Strings.Chars(lang)));
+		Buffer buf = session.CreateBuffer(SshConstants.SshMsgChannelOpenFailure, Long.SIZE + GenericUtils.Length(Strings.Chars(message)) + GenericUtils.Length(Strings.Chars(lang)));
 		buf.PutUInt(sender);
 		buf.PutUInt(reasonCode);
 		buf.PutString(message);
@@ -792,7 +792,7 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, Connec
 		if (global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(result) || (!wantReply)) {
 			return AbstractIoWriteFuture.Fulfilled(req, Boolean.TRUE);
 		}
-		byte cmd = global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SSH_MSG_REQUEST_SUCCESS : SshConstants.SSH_MSG_REQUEST_FAILURE;
+		byte cmd = global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SshMsgRequestSuccess : SshConstants.SshMsgRequestFailure;
 		global::SshdSharp.Common.Session.Session session = Session;
 		Buffer rsp = session.CreateBuffer(cmd, 2);
 		return session.WritePacket(rsp);

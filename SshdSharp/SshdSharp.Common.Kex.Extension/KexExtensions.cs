@@ -31,15 +31,15 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Provides some helpers for RFC 8308</summary>
 public sealed class KexExtensions {
-	public const byte SSH_MSG_EXT_INFO = 7;
+	[Sharpen.JavaName("SSH_MSG_EXT_INFO")] public const byte SshMsgExtInfo = 7;
 
-	public const byte SSH_MSG_NEWCOMPRESS = 8;
+	[Sharpen.JavaName("SSH_MSG_NEWCOMPRESS")] public const byte SshMsgNewcompress = 8;
 
-	public const string CLIENT_KEX_EXTENSION = "ext-info-c";
+	[Sharpen.JavaName("CLIENT_KEX_EXTENSION")] public const string ClientKexExtension = "ext-info-c";
 
-	public const string SERVER_KEX_EXTENSION = "ext-info-s";
+	[Sharpen.JavaName("SERVER_KEX_EXTENSION")] public const string ServerKexExtension = "ext-info-s";
 
-	public static readonly Predicate<string> IS_KEX_EXTENSION_SIGNAL = new PredicateLambda<string>((n) => CLIENT_KEX_EXTENSION.EqualsIgnoreCase(n) || SERVER_KEX_EXTENSION.EqualsIgnoreCase(n));
+	[Sharpen.JavaName("IS_KEX_EXTENSION_SIGNAL")] public static readonly Predicate<string> IsKexExtensionSignal = new PredicateLambda<string>((n) => ClientKexExtension.EqualsIgnoreCase(n) || ServerKexExtension.EqualsIgnoreCase(n));
 
 	/// <summary>
 	/// Reminder:
@@ -50,14 +50,14 @@ public sealed class KexExtensions {
 	/// Note: these values are appended to the initial proposals and removed if received before proceeding
 	/// with the standard KEX proposals negotiation.
 	/// </summary>
-	public const string STRICT_KEX_CLIENT_EXTENSION = "kex-strict-c-v00@openssh.com";
+	[Sharpen.JavaName("STRICT_KEX_CLIENT_EXTENSION")] public const string StrictKexClientExtension = "kex-strict-c-v00@openssh.com";
 
-	public const string STRICT_KEX_SERVER_EXTENSION = "kex-strict-s-v00@openssh.com";
+	[Sharpen.JavaName("STRICT_KEX_SERVER_EXTENSION")] public const string StrictKexServerExtension = "kex-strict-s-v00@openssh.com";
 
 	/// <summary>
 	/// A case insensitive map of all the default known <see cref="KexExtensionParser{T}"/> where key=the extension name
 	/// </summary>
-	private static readonly NavigableMap<string, KexExtensionParser<object>> EXTENSION_PARSERS = Stream.Of<KexExtensionParser<object>>(ServerSignatureAlgorithms.INSTANCE, NoFlowControl.INSTANCE, Elevation.INSTANCE, DelayCompression.INSTANCE).Collect<TreeMap<string, KexExtensionParser<object>>, object>(Collectors.ToMap<KexExtensionParser<object>, string, KexExtensionParser<object>, TreeMap<string, KexExtensionParser<object>>>(new FunctionLambda<KexExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<KexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<KexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, KexExtensionParser<object>>>(() => new TreeMap<string, KexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
+	[Sharpen.JavaName("EXTENSION_PARSERS")] private static readonly NavigableMap<string, KexExtensionParser<object>> ExtensionParsers = Stream.Of<KexExtensionParser<object>>(ServerSignatureAlgorithms.Instance, NoFlowControl.Instance, Elevation.Instance, DelayCompression.Instance).Collect<TreeMap<string, KexExtensionParser<object>>, object>(Collectors.ToMap<KexExtensionParser<object>, string, KexExtensionParser<object>, TreeMap<string, KexExtensionParser<object>>>(new FunctionLambda<KexExtensionParser<object>, string>((a0_) => a0_.Name), Function.Identity<KexExtensionParser<object>>(), MapEntryUtils.ThrowingMerger<KexExtensionParser<object>>(), new SupplierLambda<TreeMap<string, KexExtensionParser<object>>>(() => new TreeMap<string, KexExtensionParser<object>>(Strings.CASE_INSENSITIVE_ORDER))));
 
 	private KexExtensions() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -67,8 +67,8 @@ public sealed class KexExtensions {
 	/// A case insensitive copy of the currently registered <see cref="KexExtensionParser{T}"/>s names
 	/// </returns>
 	public static NavigableSet<string> GetRegisteredExtensionParserNames() {
-		lock (EXTENSION_PARSERS) {
-			return EXTENSION_PARSERS.IsEmpty() ? Collections.EmptyNavigableSet<string>() : GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, EXTENSION_PARSERS.KeySet());
+		lock (ExtensionParsers) {
+			return ExtensionParsers.IsEmpty() ? Collections.EmptyNavigableSet<string>() : GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, ExtensionParsers.KeySet());
 		}
 	}
 
@@ -79,8 +79,8 @@ public sealed class KexExtensions {
 	/// </returns>
 	public static KexExtensionParser<object> GetRegisteredExtensionParser(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name provided");
-		lock (EXTENSION_PARSERS) {
-			return EXTENSION_PARSERS.Get(name);
+		lock (ExtensionParsers) {
+			return ExtensionParsers.Get(name);
 		}
 	}
 
@@ -93,8 +93,8 @@ public sealed class KexExtensions {
 	public static KexExtensionParser<object> RegisterExtensionParser(KexExtensionParser<object> parser) {
 		Objects.RequireNonNull<KexExtensionParser<object>>(parser, "No parser provided");
 		string name = ValidateUtils.CheckNotNullAndNotEmpty(parser.Name, "No extension name provided");
-		lock (EXTENSION_PARSERS) {
-			return EXTENSION_PARSERS.Put(name, parser);
+		lock (ExtensionParsers) {
+			return ExtensionParsers.Put(name, parser);
 		}
 	}
 
@@ -106,8 +106,8 @@ public sealed class KexExtensions {
 	/// </returns>
 	public static KexExtensionParser<object> UnregisterExtensionParser(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No extension name provided");
-		lock (EXTENSION_PARSERS) {
-			return EXTENSION_PARSERS.Remove(name);
+		lock (ExtensionParsers) {
+			return ExtensionParsers.Remove(name);
 		}
 	}
 

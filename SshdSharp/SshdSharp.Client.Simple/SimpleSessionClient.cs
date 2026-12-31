@@ -31,7 +31,7 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <returns>Created <see cref="ClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
 	ClientSession SessionLogin(string host, string username, string password) {
-		return SessionLogin(host, SimpleClientConfigurator.DEFAULT_PORT, username, password);
+		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, password);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -52,7 +52,7 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <returns>Created <see cref="ClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
 	ClientSession SessionLogin(string host, string username, KeyPair identity) {
-		return SessionLogin(host, SimpleClientConfigurator.DEFAULT_PORT, username, identity);
+		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, identity);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -73,7 +73,7 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <returns>Created <see cref="ClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
 	ClientSession SessionLogin(InetAddress host, string username, string password) {
-		return SessionLogin(host, SimpleClientConfigurator.DEFAULT_PORT, username, password);
+		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, password);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>
@@ -94,7 +94,7 @@ public interface SimpleSessionClient : SimpleClientConfigurator, Channel {
 	/// <returns>Created <see cref="ClientSession"/></returns>
 	/// <exception cref="System.IO.IOException">If failed to login or authenticate</exception>
 	ClientSession SessionLogin(InetAddress host, string username, KeyPair identity) {
-		return SessionLogin(host, SimpleClientConfigurator.DEFAULT_PORT, username, identity);
+		return SessionLogin(host, SimpleClientConfigurator.DefaultPort, username, identity);
 	}
 
 	/// <summary>Creates a session and logs in using the provided credentials</summary>

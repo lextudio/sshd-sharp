@@ -26,12 +26,12 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Provides easy access to the currently implemented macs</summary>
 public class BuiltinMacs : Sharpen.Enum, MacFactory {
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinMacs hmacmd5 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_MD5, "HmacMD5", 16, 16).Init("hmacmd5", 0);
+	public static readonly BuiltinMacs hmacmd5 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HmacMd5, "HmacMD5", 16, 16).Init("hmacmd5", 0);
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinMacs hmacmd596 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_MD5_96, "HmacMD5", 12, 16).Init("hmacmd596", 1);
+	public static readonly BuiltinMacs hmacmd596 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HmacMd5_96, "HmacMD5", 12, 16).Init("hmacmd596", 1);
 
-	public static readonly BuiltinMacs hmacsha1 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA1, "HmacSHA1", 20, 20).Init("hmacsha1", 2);
+	public static readonly BuiltinMacs hmacsha1 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HmacSha1, "HmacSHA1", 20, 20).Init("hmacsha1", 2);
 
 	internal sealed class BuiltinMacs_1 : BuiltinMacs, MacInformation {
 		internal BuiltinMacs_1(string base0_, string base1_, int base2_, int base3_) : base(base0_, base1_, base2_, base3_) {
@@ -40,13 +40,13 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		public bool IsEncryptThenMac => true;
 	}
 
-	public static readonly BuiltinMacs hmacsha1etm = (BuiltinMacs)new BuiltinMacs_1(BuiltinMacs.Constants.ETM_HMAC_SHA1, "HmacSHA1", 20, 20).Init("hmacsha1etm", 3);
+	public static readonly BuiltinMacs hmacsha1etm = (BuiltinMacs)new BuiltinMacs_1(BuiltinMacs.Constants.EtmHmacSha1, "HmacSHA1", 20, 20).Init("hmacsha1etm", 3);
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinMacs hmacsha196 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA1_96, "HmacSHA1", 12, 20).Init("hmacsha196", 4);
+	public static readonly BuiltinMacs hmacsha196 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HmacSha1_96, "HmacSHA1", 12, 20).Init("hmacsha196", 4);
 
 	/// <summary>See RFC 6668</summary>
-	public static readonly BuiltinMacs hmacsha256 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA2_256, "HmacSHA256", 32, 32).Init("hmacsha256", 5);
+	public static readonly BuiltinMacs hmacsha256 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HmacSha2_256, "HmacSHA256", 32, 32).Init("hmacsha256", 5);
 
 	internal sealed class BuiltinMacs_2 : BuiltinMacs, MacInformation {
 		internal BuiltinMacs_2(string base0_, string base1_, int base2_, int base3_) : base(base0_, base1_, base2_, base3_) {
@@ -55,10 +55,10 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		public bool IsEncryptThenMac => true;
 	}
 
-	public static readonly BuiltinMacs hmacsha256etm = (BuiltinMacs)new BuiltinMacs_2(BuiltinMacs.Constants.ETM_HMAC_SHA2_256, "HmacSHA256", 32, 32).Init("hmacsha256etm", 6);
+	public static readonly BuiltinMacs hmacsha256etm = (BuiltinMacs)new BuiltinMacs_2(BuiltinMacs.Constants.EtmHmacSha2_256, "HmacSHA256", 32, 32).Init("hmacsha256etm", 6);
 
 	/// <summary>See RFC 6668</summary>
-	public static readonly BuiltinMacs hmacsha512 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HMAC_SHA2_512, "HmacSHA512", 64, 64).Init("hmacsha512", 7);
+	public static readonly BuiltinMacs hmacsha512 = (BuiltinMacs)new BuiltinMacs(BuiltinMacs.Constants.HmacSha2_512, "HmacSHA512", 64, 64).Init("hmacsha512", 7);
 
 	internal sealed class BuiltinMacs_3 : BuiltinMacs, MacInformation {
 		internal BuiltinMacs_3(string base0_, string base1_, int base2_, int base3_) : base(base0_, base1_, base2_, base3_) {
@@ -67,7 +67,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		public bool IsEncryptThenMac => true;
 	}
 
-	public static readonly BuiltinMacs hmacsha512etm = (BuiltinMacs)new BuiltinMacs_3(BuiltinMacs.Constants.ETM_HMAC_SHA2_512, "HmacSHA512", 64, 64).Init("hmacsha512etm", 8);
+	public static readonly BuiltinMacs hmacsha512etm = (BuiltinMacs)new BuiltinMacs_3(BuiltinMacs.Constants.EtmHmacSha2_512, "HmacSHA512", 64, 64).Init("hmacsha512etm", 8);
 
 	private static readonly BuiltinMacs[] values_ = { hmacmd5, hmacmd596, hmacsha1, hmacsha1etm, hmacsha196, hmacsha256, hmacsha256etm, hmacsha512, hmacsha512etm };
 
@@ -81,7 +81,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 
 	public static readonly Set<BuiltinMacs> VALUES = Collections.UnmodifiableSet<BuiltinMacs>(EnumSet.AllOf<BuiltinMacs>(typeof(BuiltinMacs)));
 
-	private static readonly Map<string, MacFactory> EXTENSIONS = new TreeMap<string, MacFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, MacFactory> Extensions = new TreeMap<string, MacFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string factoryName;
 
@@ -127,9 +127,9 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 	public static void RegisterExtension(MacFactory extension) {
 		string name = Objects.RequireNonNull<MacFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
-		lock (EXTENSIONS) {
-			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
-			EXTENSIONS.Put(name, extension);
+		lock (Extensions) {
+			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
+			Extensions.Put(name, extension);
 		}
 	}
 
@@ -138,8 +138,8 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 	///         insensitive)
 	/// </returns>
 	public static NavigableSet<MacFactory> GetRegisteredExtensions() {
-		lock (EXTENSIONS) {
-			return GenericUtils.AsSortedSet<MacFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
+		lock (Extensions) {
+			return GenericUtils.AsSortedSet<MacFactory>(NamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
@@ -150,8 +150,8 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Remove(name);
+		lock (Extensions) {
+			return Extensions.Remove(name);
 		}
 	}
 
@@ -213,7 +213,7 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 
 	public static BuiltinMacs.ParseResult ParseMacsList(Collection<string> macs) {
 		if (GenericUtils.IsEmpty(macs)) {
-			return BuiltinMacs.ParseResult.EMPTY;
+			return BuiltinMacs.ParseResult.Empty;
 		}
 		List<MacFactory> factories = new ArrayList<MacFactory>(macs.Size());
 		List<string> unknown = Collections.EmptyList<string>();
@@ -243,36 +243,36 @@ public class BuiltinMacs : Sharpen.Enum, MacFactory {
 		if (m != null) {
 			return m;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Get(name);
+		lock (Extensions) {
+			return Extensions.Get(name);
 		}
 	}
 
 	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Mac, MacFactory> {
-		public static readonly BuiltinMacs.ParseResult EMPTY = new BuiltinMacs.ParseResult(Collections.EmptyList<MacFactory>(), Collections.EmptyList<string>());
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinMacs.ParseResult Empty = new BuiltinMacs.ParseResult(Collections.EmptyList<MacFactory>(), Collections.EmptyList<string>());
 
 		public ParseResult(List<MacFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 	}
 
 	public sealed class Constants {
-		public const string HMAC_MD5 = "hmac-md5";
+		[Sharpen.JavaName("HMAC_MD5")] public const string HmacMd5 = "hmac-md5";
 
-		public const string HMAC_MD5_96 = "hmac-md5-96";
+		[Sharpen.JavaName("HMAC_MD5_96")] public const string HmacMd5_96 = "hmac-md5-96";
 
-		public const string HMAC_SHA1 = "hmac-sha1";
+		[Sharpen.JavaName("HMAC_SHA1")] public const string HmacSha1 = "hmac-sha1";
 
-		public const string HMAC_SHA1_96 = "hmac-sha1-96";
+		[Sharpen.JavaName("HMAC_SHA1_96")] public const string HmacSha1_96 = "hmac-sha1-96";
 
-		public const string HMAC_SHA2_256 = "hmac-sha2-256";
+		[Sharpen.JavaName("HMAC_SHA2_256")] public const string HmacSha2_256 = "hmac-sha2-256";
 
-		public const string HMAC_SHA2_512 = "hmac-sha2-512";
+		[Sharpen.JavaName("HMAC_SHA2_512")] public const string HmacSha2_512 = "hmac-sha2-512";
 
-		public const string ETM_HMAC_SHA1 = "hmac-sha1-etm@openssh.com";
+		[Sharpen.JavaName("ETM_HMAC_SHA1")] public const string EtmHmacSha1 = "hmac-sha1-etm@openssh.com";
 
-		public const string ETM_HMAC_SHA2_256 = "hmac-sha2-256-etm@openssh.com";
+		[Sharpen.JavaName("ETM_HMAC_SHA2_256")] public const string EtmHmacSha2_256 = "hmac-sha2-256-etm@openssh.com";
 
-		public const string ETM_HMAC_SHA2_512 = "hmac-sha2-512-etm@openssh.com";
+		[Sharpen.JavaName("ETM_HMAC_SHA2_512")] public const string EtmHmacSha2_512 = "hmac-sha2-512-etm@openssh.com";
 
 		internal Constants() {
 			throw new System.NotSupportedException("No instance allowed");

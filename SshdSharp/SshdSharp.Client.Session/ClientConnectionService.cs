@@ -44,19 +44,19 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 	protected internal ScheduledFuture<object> clientHeartbeat;
 
 	public ClientConnectionService(AbstractClientSession s) : base(s) {
-		heartbeatRequest = CoreModuleProperties.HEARTBEAT_REQUEST.GetRequired(this);
-		heartbeatInterval = CoreModuleProperties.HEARTBEAT_INTERVAL.GetRequired(this);
+		heartbeatRequest = CoreModuleProperties.HeartbeatRequest.GetRequired(this);
+		heartbeatInterval = CoreModuleProperties.HeartbeatInterval.GetRequired(this);
 		heartbeatMaxNoReply = ConfigureMaxNoReply();
 	}
 
 	protected internal virtual int ConfigureMaxNoReply() {
-		Duration timeout = CoreModuleProperties.HEARTBEAT_REPLY_WAIT.GetOrNull(this);
+		Duration timeout = CoreModuleProperties.HeartbeatReplyWait.GetOrNull(this);
 		if (timeout == null || GenericUtils.IsNegativeOrNull(heartbeatInterval) || GenericUtils.IsEmpty(Strings.Chars(heartbeatRequest))) {
-			return CoreModuleProperties.HEARTBEAT_NO_REPLY_MAX.GetRequired(this).IntValue();
+			return CoreModuleProperties.HeartbeatNoReplyMax.GetRequired(this).IntValue();
 		}
 		// The deprecated timeout is configured explicitly. If the new no-reply-max is _not_ explicitly configured,
 		// set it from the timeout.
-		int? noReplyValue = CoreModuleProperties.HEARTBEAT_NO_REPLY_MAX.GetOrNull(this);
+		int? noReplyValue = CoreModuleProperties.HeartbeatNoReplyMax.GetOrNull(this);
 		if (noReplyValue != null) {
 			return noReplyValue.IntValue();
 		}
@@ -101,8 +101,8 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 
 	protected internal override ScheduledFuture<object> StartHeartBeat() {
 		lock (this) {
-			heartbeatRequest = CoreModuleProperties.HEARTBEAT_REQUEST.GetRequired(this);
-			heartbeatInterval = CoreModuleProperties.HEARTBEAT_INTERVAL.GetRequired(this);
+			heartbeatRequest = CoreModuleProperties.HeartbeatRequest.GetRequired(this);
+			heartbeatInterval = CoreModuleProperties.HeartbeatInterval.GetRequired(this);
 			heartbeatMaxNoReply = ConfigureMaxNoReply();
 			if (!GenericUtils.IsNegativeOrNull(heartbeatInterval) && GenericUtils.IsNotEmpty(Strings.Chars(heartbeatRequest))) {
 				StopHeartBeat();
@@ -141,7 +141,7 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 			return base.SendHeartBeat();
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
-		if (session.KexState != KexState.DONE) {
+		if (session.KexState != KexState.Done) {
 			// During KEX, global requests are delayed until after the key exchange is over. Don't count during KEX,
 			// otherwise a slow KEX might cause us to kill the session prematurely.
 			return false;
@@ -153,7 +153,7 @@ public class ClientConnectionService : AbstractConnectionService, ClientSessionH
 			if (withReply && heartbeatMaxNoReply < outstanding) {
 				throw new SshException("Got " + (outstanding - 1) + " heartbeat requests without reply");
 			}
-			Buffer buf = session.CreateBuffer(SshConstants.SSH_MSG_GLOBAL_REQUEST, heartbeatRequest.Length + Byte.SIZE);
+			Buffer buf = session.CreateBuffer(SshConstants.SshMsgGlobalRequest, heartbeatRequest.Length + Byte.SIZE);
 			buf.PutString(heartbeatRequest);
 			buf.PutBoolean(withReply);
 			// Even if we want a reply, we don't wait.

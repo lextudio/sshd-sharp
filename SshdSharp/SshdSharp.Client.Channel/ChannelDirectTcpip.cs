@@ -63,7 +63,7 @@ public class ChannelDirectTcpip : AsyncCapableClientChannel {
 			string localName = local.HostName;
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			string type = ChannelType;
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, type.Length + remoteName.Length + localName.Length + Long.SIZE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelOpen, type.Length + remoteName.Length + localName.Length + Long.SIZE);
 			buffer.PutString(type);
 			buffer.PutUInt(ChannelId);
 			buffer.PutUInt(wLocal.Size);

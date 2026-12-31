@@ -25,7 +25,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 public class ASN1Object {
 	// Constructed Flag
-	public const byte CONSTRUCTED = 0x20;
+	[Sharpen.JavaName("CONSTRUCTED")] public const byte Constructed = 0x20;
 
 	private ASN1Class objClass;
 
@@ -46,7 +46,7 @@ public class ASN1Object {
 	 * ------------------------------------------------- | Class | CF | Type |
 	 * ------------------------------------------------- </pre>
 	 */
-	public ASN1Object(byte tag, int len, params byte[] data) : this(ASN1Class.FromDERValue((sbyte)tag), ASN1Type.FromDERValue((sbyte)tag), (tag & (sbyte)CONSTRUCTED) == (sbyte)CONSTRUCTED, len, data) {
+	public ASN1Object(byte tag, int len, params byte[] data) : this(ASN1Class.FromDERValue((sbyte)tag), ASN1Type.FromDERValue((sbyte)tag), (tag & (sbyte)Constructed) == (sbyte)Constructed, len, data) {
 	}
 
 	public ASN1Object(ASN1Class c, ASN1Type t, bool ctored, int len, params byte[] data) {
@@ -105,7 +105,7 @@ public class ASN1Object {
 				return bytes;
 			}
 			if (available == 0) {
-				return GenericUtils.EMPTY_BYTE_ARRAY;
+				return GenericUtils.EmptyByteArray;
 			}
 			byte[] pure = new byte[available];
 			JavaSystem.Arraycopy(bytes, 0, pure, 0, available);
@@ -150,10 +150,10 @@ public class ASN1Object {
 
 	/// <summary>Get the value as <c>BigInteger</c></summary>
 	/// <returns>BigInteger</returns>
-	/// <exception cref="System.IO.IOException">if type not an <see cref="ASN1Type.INTEGER"/></exception>
+	/// <exception cref="System.IO.IOException">if type not an <see cref="ASN1Type.Integer"/></exception>
 	public virtual BigInteger AsInteger() {
 		ASN1Type typeValue = ObjType;
-		if (ASN1Type.INTEGER.Equals(typeValue)) {
+		if (ASN1Type.Integer.Equals(typeValue)) {
 			return ToInteger();
 		}
 		else {
@@ -202,7 +202,7 @@ public class ASN1Object {
 
 	public virtual List<int?> AsOID() {
 		ASN1Type typeValue = ObjType;
-		if (ASN1Type.OBJECT_IDENTIFIER.Equals(typeValue)) {
+		if (ASN1Type.ObjectIdentifier.Equals(typeValue)) {
 			return ToOID();
 		}
 		else {

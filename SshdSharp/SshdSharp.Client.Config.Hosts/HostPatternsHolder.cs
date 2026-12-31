@@ -25,27 +25,27 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public abstract class HostPatternsHolder {
 	/// <summary>Used in a host pattern to denote zero or more consecutive characters</summary>
-	public const char WILDCARD_PATTERN = '*';
+	[Sharpen.JavaName("WILDCARD_PATTERN")] public const char WildcardPattern = '*';
 
-	public static readonly string ALL_HOSTS_PATTERN = Strings.ValueOf(WILDCARD_PATTERN);
+	[Sharpen.JavaName("ALL_HOSTS_PATTERN")] public static readonly string AllHostsPattern = Strings.ValueOf(WildcardPattern);
 
 	/// <summary>Used in a host pattern to denote any one character</summary>
-	public const char SINGLE_CHAR_PATTERN = '?';
+	[Sharpen.JavaName("SINGLE_CHAR_PATTERN")] public const char SingleCharPattern = '?';
 
 	/// <summary>Used to negate a host pattern</summary>
-	public const char NEGATION_CHAR_PATTERN = '!';
+	[Sharpen.JavaName("NEGATION_CHAR_PATTERN")] public const char NegationCharPattern = '!';
 
 	/// <summary>The available pattern characters</summary>
-	public static readonly string PATTERN_CHARS = Strings.New(new char[] { WILDCARD_PATTERN, SINGLE_CHAR_PATTERN, NEGATION_CHAR_PATTERN });
+	[Sharpen.JavaName("PATTERN_CHARS")] public static readonly string PatternChars = Strings.New(new char[] { WildcardPattern, SingleCharPattern, NegationCharPattern });
 
 	/// <summary>Port value separator if non-standard port pattern used</summary>
-	public const char PORT_VALUE_DELIMITER = ':';
+	[Sharpen.JavaName("PORT_VALUE_DELIMITER")] public const char PortValueDelimiter = ':';
 
 	/// <summary>Non-standard port specification host pattern enclosure start delimiter</summary>
-	public const char NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM = '[';
+	[Sharpen.JavaName("NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM")] public const char NonStandardPortPatternEnclosureStartDelim = '[';
 
 	/// <summary>Non-standard port specification host pattern enclosure end delimiter</summary>
-	public const char NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM = ']';
+	[Sharpen.JavaName("NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM")] public const char NonStandardPortPatternEnclosureEndDelim = ']';
 
 	private Collection<HostPatternValue> patterns = new LinkedList<HostPatternValue>();
 
@@ -72,15 +72,15 @@ public abstract class HostPatternsHolder {
 
 	/// <param name="pattern">The pattern to check - ignored if <c>null</c>/empty</param>
 	/// <returns><c>true</c> if the pattern is not empty and contains no wildcard characters</returns>
-	/// <seealso cref="HostPatternsHolder.WILDCARD_PATTERN"/>
-	/// <seealso cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/>
-	/// <seealso cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/>
+	/// <seealso cref="HostPatternsHolder.WildcardPattern"/>
+	/// <seealso cref="HostPatternsHolder.SingleCharPattern"/>
+	/// <seealso cref="HostPatternsHolder.SingleCharPattern"/>
 	public static bool IsSpecificHostPattern(string pattern) {
 		if (GenericUtils.IsEmpty(Strings.Chars(pattern))) {
 			return false;
 		}
-		for (int index = 0; index < PATTERN_CHARS.Length; index++) {
-			char ch = PATTERN_CHARS[index];
+		for (int index = 0; index < PatternChars.Length; index++) {
+			char ch = PatternChars[index];
 			if (pattern.IndexOfOrdinal(ch) >= 0) {
 				return false;
 			}
@@ -122,14 +122,14 @@ public abstract class HostPatternsHolder {
 	}
 
 	/// <param name="port1">
-	/// 1st port value - if non-positive then assumed to be <see cref="SshConstants.DEFAULT_PORT">DEFAULT_PORT</see>
+	/// 1st port value - if non-positive then assumed to be <see cref="SshConstants.DefaultPort">DEFAULT_PORT</see>
 	/// </param>
 	/// <param name="port2">
-	/// 2nd port value - if non-positive then assumed to be <see cref="SshConstants.DEFAULT_PORT">DEFAULT_PORT</see>
+	/// 2nd port value - if non-positive then assumed to be <see cref="SshConstants.DefaultPort">DEFAULT_PORT</see>
 	/// </param>
 	/// <returns><c>true</c> if ports are effectively equal</returns>
 	public static bool IsPortMatch(int port1, int port2) {
-		return SshConstants.TO_EFFECTIVE_PORT.ApplyAsInt(port1) == SshConstants.TO_EFFECTIVE_PORT.ApplyAsInt(port2);
+		return SshConstants.ToEffectivePort.ApplyAsInt(port1) == SshConstants.ToEffectivePort.ApplyAsInt(port2);
 	}
 
 	/// <summary>Checks if a given host name / address matches a host pattern</summary>
@@ -168,11 +168,11 @@ public abstract class HostPatternsHolder {
 	/// The regular expression matcher <c>Pattern</c> and the indication whether it is a negating
 	///                       pattern or not - <c>null</c> if no original string
 	/// </returns>
-	/// <seealso cref="HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM"/>
-	/// <seealso cref="HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM"/>
-	/// <seealso cref="HostPatternsHolder.WILDCARD_PATTERN"/>
-	/// <seealso cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/>
-	/// <seealso cref="HostPatternsHolder.NEGATION_CHAR_PATTERN"/>
+	/// <seealso cref="HostPatternsHolder.NonStandardPortPatternEnclosureStartDelim"/>
+	/// <seealso cref="HostPatternsHolder.NonStandardPortPatternEnclosureEndDelim"/>
+	/// <seealso cref="HostPatternsHolder.WildcardPattern"/>
+	/// <seealso cref="HostPatternsHolder.SingleCharPattern"/>
+	/// <seealso cref="HostPatternsHolder.NegationCharPattern"/>
 	public static HostPatternValue ToPattern(CharSequence patternString) {
 		string pattern = GenericUtils.ReplaceWhitespaceAndTrim(Objects.ToString(patternString, null));
 		if (GenericUtils.IsEmpty(Strings.Chars(pattern))) {
@@ -182,11 +182,11 @@ public abstract class HostPatternsHolder {
 		int port = 0;
 		// Check if non-standard port value used
 		StringBuilder sb = new StringBuilder(patternLen);
-		if (pattern[0] == NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM) {
-			int pos = GenericUtils.LastIndexOf(Strings.Chars(pattern), PORT_VALUE_DELIMITER);
+		if (pattern[0] == NonStandardPortPatternEnclosureStartDelim) {
+			int pos = GenericUtils.LastIndexOf(Strings.Chars(pattern), PortValueDelimiter);
 			ValidateUtils.CheckTrue(pos > 0, "Missing non-standard port value delimiter in %s", pattern);
 			ValidateUtils.CheckTrue(pos < (patternLen - 1), "Missing non-standard port value number in %s", pattern);
-			ValidateUtils.CheckTrue(pattern[pos - 1] == NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM, "Invalid non-standard port value host pattern enclosure delimiters in %s", pattern);
+			ValidateUtils.CheckTrue(pattern[pos - 1] == NonStandardPortPatternEnclosureEndDelim, "Invalid non-standard port value host pattern enclosure delimiters in %s", pattern);
 			string csPort = pattern.SubstringTo(pos + 1, patternLen);
 			port = Integer.ParseInt(csPort);
 			ValidateUtils.CheckTrue((port > 0) && (port <= 0xFFFF), "Invalid non-start port value (%d) in %s", port, pattern);
@@ -202,13 +202,13 @@ public abstract class HostPatternsHolder {
 				// need to escape it
 				sb.Append('\\').Append(ch);
 				break;
-			case SINGLE_CHAR_PATTERN:
+			case SingleCharPattern:
 				sb.Append('.');
 				break;
-			case WILDCARD_PATTERN:
+			case WildcardPattern:
 				sb.Append(".*");
 				break;
-			case NEGATION_CHAR_PATTERN:
+			case NegationCharPattern:
 				ValidateUtils.CheckTrue(!negated, "Double negation in %s", pattern);
 				ValidateUtils.CheckTrue(curPos == 0, "Negation must be 1st char: %s", pattern);
 				negated = true;
@@ -234,8 +234,8 @@ public abstract class HostPatternsHolder {
 	/// <item><description>Dot (.)</description></item>
 	/// <item><description>Colon (:)</description></item>
 	/// <item><description>Percent (%) for scoped ipv6</description></item>
-	/// <item><description>The <see cref="HostPatternsHolder.WILDCARD_PATTERN"/></description></item>
-	/// <item><description>The <see cref="HostPatternsHolder.SINGLE_CHAR_PATTERN"/></description></item>
+	/// <item><description>The <see cref="HostPatternsHolder.WildcardPattern"/></description></item>
+	/// <item><description>The <see cref="HostPatternsHolder.SingleCharPattern"/></description></item>
 	/// </list>
 	/// </remarks>
 	public static bool IsValidPatternChar(char ch) {
@@ -254,6 +254,6 @@ public abstract class HostPatternsHolder {
 		if ("-_.:%".IndexOfOrdinal(ch) >= 0) {
 			return true;
 		}
-		return PATTERN_CHARS.IndexOfOrdinal(ch) >= 0;
+		return PatternChars.IndexOfOrdinal(ch) >= 0;
 	}
 }

@@ -25,15 +25,15 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class RSABufferPublicKeyParser : AbstractBufferPublicKeyParser<RSAPublicKey> {
-	public static readonly RSABufferPublicKeyParser INSTANCE = new RSABufferPublicKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RSABufferPublicKeyParser Instance = new RSABufferPublicKeyParser();
 
-	public RSABufferPublicKeyParser() : base(typeof(RSAPublicKey), KeyPairProvider.SSH_RSA) {
+	public RSABufferPublicKeyParser() : base(typeof(RSAPublicKey), KeyPairProvider.SshRsa) {
 	}
 
 	public override RSAPublicKey GetRawPublicKey(string keyType, Buffer buffer) {
 		ValidateUtils.CheckTrue(IsKeyTypeSupported(keyType), "Unsupported key type: %s", keyType);
 		BigInteger e = buffer.GetMPInt();
 		BigInteger n = buffer.GetMPInt();
-		return GeneratePublicKey<RSAPublicKeySpec>(KeyUtils.RSA_ALGORITHM, new RSAPublicKeySpec(n, e));
+		return GeneratePublicKey<RSAPublicKeySpec>(KeyUtils.RsaAlgorithm, new RSAPublicKeySpec(n, e));
 	}
 }

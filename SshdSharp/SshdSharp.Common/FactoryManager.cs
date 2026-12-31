@@ -39,7 +39,7 @@ public interface FactoryManager : KexFactoryManager, SessionListenerManager, Res
 	/// The default <c>REPORTED_VERSION</c> of <see cref="FactoryManager.Version"/> if the built-in version information
 	/// cannot be accessed
 	/// </summary>
-	public const string DEFAULT_VERSION = "SSHD-UNKNOWN";
+	[Sharpen.JavaName("DEFAULT_VERSION")] public const string DefaultVersion = "SSHD-UNKNOWN";
 
 	/// <summary>
 	/// An upper case string identifying the version of the software used on client or server side. This version includes

@@ -23,7 +23,7 @@ using Session = SshdSharp.Common.Session.Session;
 
 public interface X11ForwardingFilter {
 	// According to https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
-	public static readonly X11ForwardingFilter DEFAULT = new X11ForwardingFilterLambda((session, request) => false);
+	[Sharpen.JavaName("DEFAULT")] public static readonly X11ForwardingFilter Default = new X11ForwardingFilterLambda((session, request) => false);
 
 	/// <summary>Determine if the session may arrange for X11 forwarding.</summary>
 	/// <param name="session">The <see cref="Session"/> requesting permission to forward X11 connections.</param>

@@ -22,12 +22,12 @@ using Sharpen;
 
 public interface LineDataConsumer {
 	/// <summary>Ignores anything provided to it</summary>
-	public static readonly LineDataConsumer IGNORE = new LineDataConsumerLambda((lineData) => {
+	[Sharpen.JavaName("IGNORE")] public static readonly LineDataConsumer Ignore = new LineDataConsumerLambda((lineData) => {
 		// do nothing
 	});
 
 	/// <summary>Throws <c>StreamCorruptedException</c> with the invoked line data</summary>
-	public static readonly LineDataConsumer FAIL = new LineDataConsumerLambda((lineData) => {
+	[Sharpen.JavaName("FAIL")] public static readonly LineDataConsumer Fail = new LineDataConsumerLambda((lineData) => {
 		throw new StreamCorruptedException(Objects.ToString(lineData));
 	});
 

@@ -93,8 +93,8 @@ public class ProcessShellFactory : AbstractLoggingBean, ShellFactory {
 	protected internal virtual List<string> ResolveEffectiveCommand(ChannelSession channel, string rawCommand, List<string> parsedElements) {
 		ValidateUtils.CheckNotNullAndNotEmpty(rawCommand, "No command");
 		if (OsUtils.IsWin32()) {
-			return Arrays.AsList<string>(OsUtils.WINDOWS_SHELL_COMMAND_NAME, "/C", rawCommand);
+			return Arrays.AsList<string>(OsUtils.WindowsShellCommandName, "/C", rawCommand);
 		}
-		return Arrays.AsList<string>(OsUtils.LINUX_SHELL_COMMAND_NAME, "-c", rawCommand);
+		return Arrays.AsList<string>(OsUtils.LinuxShellCommandName, "-c", rawCommand);
 	}
 }

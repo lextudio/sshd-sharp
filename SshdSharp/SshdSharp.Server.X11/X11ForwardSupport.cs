@@ -24,10 +24,10 @@ using IoHandler = SshdSharp.Common.Io.IoHandler;
 
 public interface X11ForwardSupport : Closeable, IoHandler {
 	/// <summary>Key for the user DISPLAY variable</summary>
-	public const string ENV_DISPLAY = "DISPLAY";
+	[Sharpen.JavaName("ENV_DISPLAY")] public const string EnvDisplay = "DISPLAY";
 
 	/// <summary>&quot;xauth&quot; command name</summary>
-	public static readonly string XAUTH_COMMAND = JavaSystem.GetProperty("sshd.XAUTH_COMMAND", "xauth");
+	[Sharpen.JavaName("XAUTH_COMMAND")] public static readonly string XauthCommand = JavaSystem.GetProperty("sshd.XAUTH_COMMAND", "xauth");
 
 	string CreateDisplay(bool singleConnection, string authenticationProtocol, string authenticationCookie, int screen);
 }

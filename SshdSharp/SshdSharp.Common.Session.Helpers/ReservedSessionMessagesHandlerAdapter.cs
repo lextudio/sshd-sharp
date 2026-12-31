@@ -32,7 +32,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 /// Delegates the main interface methods to specific ones after having decoded each message buffer
 /// </summary>
 public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, ReservedSessionMessagesHandler {
-	public static readonly ReservedSessionMessagesHandlerAdapter DEFAULT = new ReservedSessionMessagesHandlerAdapter();
+	[Sharpen.JavaName("DEFAULT")] public static readonly ReservedSessionMessagesHandlerAdapter Default = new ReservedSessionMessagesHandlerAdapter();
 
 	public ReservedSessionMessagesHandlerAdapter() {
 	}
@@ -75,7 +75,7 @@ public class ReservedSessionMessagesHandlerAdapter : AbstractLoggingBean, Reserv
 	public virtual bool HandleUnimplementedMessage(Session session, int cmd, Buffer buffer) {
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
-			if (cmd == (sbyte)SshConstants.SSH_MSG_UNIMPLEMENTED) {
+			if (cmd == (sbyte)SshConstants.SshMsgUnimplemented) {
 				long seqNo = buffer.GetUInt();
 				log.Debug("handleUnimplementedMessage({}) SSH_MSG_UNIMPLEMENTED - seqNo={}", session, seqNo);
 			}

@@ -21,23 +21,23 @@ namespace SshdSharp.Common.Util;
 using Sharpen;
 
 public sealed class GenericUtils {
-	public static readonly byte[] EMPTY_BYTE_ARRAY = new byte[] {  };
+	[Sharpen.JavaName("EMPTY_BYTE_ARRAY")] public static readonly byte[] EmptyByteArray = new byte[] {  };
 
-	public static readonly char[] EMPTY_CHAR_ARRAY = new char[] {  };
+	[Sharpen.JavaName("EMPTY_CHAR_ARRAY")] public static readonly char[] EmptyCharArray = new char[] {  };
 
-	public static readonly string[] EMPTY_STRING_ARRAY = new string[] {  };
+	[Sharpen.JavaName("EMPTY_STRING_ARRAY")] public static readonly string[] EmptyStringArray = new string[] {  };
 
-	public static readonly object[] EMPTY_OBJECT_ARRAY = new object[] {  };
+	[Sharpen.JavaName("EMPTY_OBJECT_ARRAY")] public static readonly object[] EmptyObjectArray = new object[] {  };
 
-	public static readonly bool[] EMPTY_BOOLEAN_ARRAY = new bool[] {  };
+	[Sharpen.JavaName("EMPTY_BOOLEAN_ARRAY")] public static readonly bool[] EmptyBooleanArray = new bool[] {  };
 
 	/// <summary>
 	/// A value indicating a <c>null</c> value - to be used as a placeholder where <c>null</c>s are not allowed
 	/// </summary>
-	public static readonly object NULL = new object();
+	[Sharpen.JavaName("NULL")] public static readonly object Null = new object();
 
 	/// <summary>The complement of <c>String.CASE_INSENSITIVE_ORDER</c></summary>
-	public static readonly Comparator<string> CASE_SENSITIVE_ORDER = new ComparatorLambda<string>((s1, s2) => {
+	[Sharpen.JavaName("CASE_SENSITIVE_ORDER")] public static readonly Comparator<string> CaseSensitiveOrder = new ComparatorLambda<string>((s1, s2) => {
 		if (ReferenceEquals(s1, s2)) {
 			return 0;
 		}
@@ -46,7 +46,7 @@ public sealed class GenericUtils {
 		}
 	});
 
-	public const string QUOTES = "\"'";
+	[Sharpen.JavaName("QUOTES")] public const string Quotes = "\"'";
 
 	private GenericUtils() {
 		throw new System.NotSupportedException("No instance");
@@ -227,7 +227,7 @@ public sealed class GenericUtils {
 	// a List would be better, but we want to be compatible with String.split(...)
 	public static string[] Split(string s, char ch) {
 		if (IsEmpty(Strings.Chars(s))) {
-			return EMPTY_STRING_ARRAY;
+			return EmptyStringArray;
 		}
 		int lastPos = 0;
 		int curPos = s.IndexOfOrdinal(ch);
@@ -618,7 +618,7 @@ public sealed class GenericUtils {
 
 	/// <param name="s">The <c>CharSequence</c> to be checked</param>
 	/// <returns>
-	/// If the sequence contains any of the <see cref="GenericUtils.QUOTES"/> on both ends, then they are stripped,
+	/// If the sequence contains any of the <see cref="GenericUtils.Quotes"/> on both ends, then they are stripped,
 	///           otherwise nothing is done
 	/// </returns>
 	/// <seealso cref="GenericUtils.StripDelimiters"/>
@@ -626,8 +626,8 @@ public sealed class GenericUtils {
 		if (IsEmpty(s)) {
 			return s;
 		}
-		for (int index = 0; index < QUOTES.Length; index++) {
-			char delim = QUOTES[index];
+		for (int index = 0; index < Quotes.Length; index++) {
+			char delim = Quotes[index];
 			CharSequence v = StripDelimiters(s, delim);
 			if (v != s) {
 				// if stripped one don't continue

@@ -26,92 +26,92 @@ using PropertyResolverUtils = SshdSharp.Common.PropertyResolverUtils;
 
 /// <seealso href="https://www.freebsd.org/cgi/man.cgi?query=ssh_config&amp;sektion=5"/>
 public sealed class ConfigFileReaderSupport {
-	public const char COMMENT_CHAR = '#';
+	[Sharpen.JavaName("COMMENT_CHAR")] public const char CommentChar = '#';
 
-	public const string COMPRESSION_PROP = "Compression";
+	[Sharpen.JavaName("COMPRESSION_PROP")] public const string CompressionProp = "Compression";
 
-	public static readonly string DEFAULT_COMPRESSION = CompressionConfigValue.NO.Name;
+	[Sharpen.JavaName("DEFAULT_COMPRESSION")] public static readonly string DefaultCompression = CompressionConfigValue.No.Name;
 
-	public const string MAX_SESSIONS_CONFIG_PROP = "MaxSessions";
+	[Sharpen.JavaName("MAX_SESSIONS_CONFIG_PROP")] public const string MaxSessionsConfigProp = "MaxSessions";
 
-	public const int DEFAULT_MAX_SESSIONS = 10;
+	[Sharpen.JavaName("DEFAULT_MAX_SESSIONS")] public const int DefaultMaxSessions = 10;
 
-	public const string PUBKEY_AUTH_CONFIG_PROP = "PubkeyAuthentication";
+	[Sharpen.JavaName("PUBKEY_AUTH_CONFIG_PROP")] public const string PubkeyAuthConfigProp = "PubkeyAuthentication";
 
-	public const string DEFAULT_PUBKEY_AUTH = "yes";
+	[Sharpen.JavaName("DEFAULT_PUBKEY_AUTH")] public const string DefaultPubkeyAuth = "yes";
 
-	public static readonly bool DEFAULT_PUBKEY_AUTH_VALUE = ParseBooleanValue(DEFAULT_PUBKEY_AUTH);
+	[Sharpen.JavaName("DEFAULT_PUBKEY_AUTH_VALUE")] public static readonly bool DefaultPubkeyAuthValue = ParseBooleanValue(DefaultPubkeyAuth);
 
-	public const string PASSWORD_AUTH_CONFIG_PROP = "PasswordAuthentication";
+	[Sharpen.JavaName("PASSWORD_AUTH_CONFIG_PROP")] public const string PasswordAuthConfigProp = "PasswordAuthentication";
 
-	public const string DEFAULT_PASSWORD_AUTH = "yes";
+	[Sharpen.JavaName("DEFAULT_PASSWORD_AUTH")] public const string DefaultPasswordAuth = "yes";
 
-	public static readonly bool DEFAULT_PASSWORD_AUTH_VALUE = ParseBooleanValue(DEFAULT_PASSWORD_AUTH);
+	[Sharpen.JavaName("DEFAULT_PASSWORD_AUTH_VALUE")] public static readonly bool DefaultPasswordAuthValue = ParseBooleanValue(DefaultPasswordAuth);
 
-	public const string KBD_INTERACTIVE_CONFIG_PROP = "KbdInteractiveAuthentication";
+	[Sharpen.JavaName("KBD_INTERACTIVE_CONFIG_PROP")] public const string KbdInteractiveConfigProp = "KbdInteractiveAuthentication";
 
-	public const string DEFAULT_KBD_INTERACTIVE_AUTH = "yes";
+	[Sharpen.JavaName("DEFAULT_KBD_INTERACTIVE_AUTH")] public const string DefaultKbdInteractiveAuth = "yes";
 
-	public static readonly bool DEFAULT_KBD_INTERACTIVE_AUTH_VALUE = ParseBooleanValue(DEFAULT_KBD_INTERACTIVE_AUTH);
+	[Sharpen.JavaName("DEFAULT_KBD_INTERACTIVE_AUTH_VALUE")] public static readonly bool DefaultKbdInteractiveAuthValue = ParseBooleanValue(DefaultKbdInteractiveAuth);
 
-	public const string PREFERRED_AUTHS_CONFIG_PROP = "PreferredAuthentications";
+	[Sharpen.JavaName("PREFERRED_AUTHS_CONFIG_PROP")] public const string PreferredAuthsConfigProp = "PreferredAuthentications";
 
-	public const string LISTEN_ADDRESS_CONFIG_PROP = "ListenAddress";
+	[Sharpen.JavaName("LISTEN_ADDRESS_CONFIG_PROP")] public const string ListenAddressConfigProp = "ListenAddress";
 
-	public const string DEFAULT_BIND_ADDRESS = "0.0.0.0";
+	[Sharpen.JavaName("DEFAULT_BIND_ADDRESS")] public const string DefaultBindAddress = "0.0.0.0";
 
-	public const string PORT_CONFIG_PROP = "Port";
+	[Sharpen.JavaName("PORT_CONFIG_PROP")] public const string PortConfigProp = "Port";
 
-	public const string KEEP_ALIVE_CONFIG_PROP = "TCPKeepAlive";
+	[Sharpen.JavaName("KEEP_ALIVE_CONFIG_PROP")] public const string KeepAliveConfigProp = "TCPKeepAlive";
 
-	public const bool DEFAULT_KEEP_ALIVE = true;
+	[Sharpen.JavaName("DEFAULT_KEEP_ALIVE")] public const bool DefaultKeepAlive = true;
 
-	public const string USE_DNS_CONFIG_PROP = "UseDNS";
+	[Sharpen.JavaName("USE_DNS_CONFIG_PROP")] public const string UseDnsConfigProp = "UseDNS";
 
 	// NOTE: the usual default is TRUE
-	public const bool DEFAULT_USE_DNS = true;
+	[Sharpen.JavaName("DEFAULT_USE_DNS")] public const bool DefaultUseDns = true;
 
-	public const string AUTH_KEYS_FILE_CONFIG_PROP = "AuthorizedKeysFile";
+	[Sharpen.JavaName("AUTH_KEYS_FILE_CONFIG_PROP")] public const string AuthKeysFileConfigProp = "AuthorizedKeysFile";
 
-	public const string MAX_AUTH_TRIES_CONFIG_PROP = "MaxAuthTries";
+	[Sharpen.JavaName("MAX_AUTH_TRIES_CONFIG_PROP")] public const string MaxAuthTriesConfigProp = "MaxAuthTries";
 
-	public const int DEFAULT_MAX_AUTH_TRIES = 6;
+	[Sharpen.JavaName("DEFAULT_MAX_AUTH_TRIES")] public const int DefaultMaxAuthTries = 6;
 
-	public const string MAX_STARTUPS_CONFIG_PROP = "MaxStartups";
+	[Sharpen.JavaName("MAX_STARTUPS_CONFIG_PROP")] public const string MaxStartupsConfigProp = "MaxStartups";
 
-	public const int DEFAULT_MAX_STARTUPS = 10;
+	[Sharpen.JavaName("DEFAULT_MAX_STARTUPS")] public const int DefaultMaxStartups = 10;
 
-	public const string LOGIN_GRACE_TIME_CONFIG_PROP = "LoginGraceTime";
+	[Sharpen.JavaName("LOGIN_GRACE_TIME_CONFIG_PROP")] public const string LoginGraceTimeConfigProp = "LoginGraceTime";
 
-	public static readonly long DEFAULT_LOGIN_GRACE_TIME = TimeUnit.SECONDS.ToMillis(120);
+	[Sharpen.JavaName("DEFAULT_LOGIN_GRACE_TIME")] public static readonly long DefaultLoginGraceTime = TimeUnit.SECONDS.ToMillis(120);
 
-	public const string KEY_REGENERATE_INTERVAL_CONFIG_PROP = "KeyRegenerationInterval";
+	[Sharpen.JavaName("KEY_REGENERATE_INTERVAL_CONFIG_PROP")] public const string KeyRegenerateIntervalConfigProp = "KeyRegenerationInterval";
 
-	public static readonly long DEFAULT_REKEY_TIME_LIMIT = TimeUnit.HOURS.ToMillis(1L);
-
-	// see http://manpages.ubuntu.com/manpages/precise/en/man5/sshd_config.5.html
-	public const string CIPHERS_CONFIG_PROP = "Ciphers";
+	[Sharpen.JavaName("DEFAULT_REKEY_TIME_LIMIT")] public static readonly long DefaultRekeyTimeLimit = TimeUnit.HOURS.ToMillis(1L);
 
 	// see http://manpages.ubuntu.com/manpages/precise/en/man5/sshd_config.5.html
-	public const string MACS_CONFIG_PROP = "MACs";
+	[Sharpen.JavaName("CIPHERS_CONFIG_PROP")] public const string CiphersConfigProp = "Ciphers";
 
 	// see http://manpages.ubuntu.com/manpages/precise/en/man5/sshd_config.5.html
-	public const string KEX_ALGORITHMS_CONFIG_PROP = "KexAlgorithms";
+	[Sharpen.JavaName("MACS_CONFIG_PROP")] public const string MacsConfigProp = "MACs";
+
+	// see http://manpages.ubuntu.com/manpages/precise/en/man5/sshd_config.5.html
+	[Sharpen.JavaName("KEX_ALGORITHMS_CONFIG_PROP")] public const string KexAlgorithmsConfigProp = "KexAlgorithms";
 
 	// see http://linux.die.net/man/5/ssh_config
-	public const string HOST_KEY_ALGORITHMS_CONFIG_PROP = "HostKeyAlgorithms";
+	[Sharpen.JavaName("HOST_KEY_ALGORITHMS_CONFIG_PROP")] public const string HostKeyAlgorithmsConfigProp = "HostKeyAlgorithms";
 
 	// see http://manpages.ubuntu.com/manpages/precise/en/man5/sshd_config.5.html
-	public const string LOG_LEVEL_CONFIG_PROP = "LogLevel";
+	[Sharpen.JavaName("LOG_LEVEL_CONFIG_PROP")] public const string LogLevelConfigProp = "LogLevel";
 
-	public static readonly LogLevelValue DEFAULT_LOG_LEVEL = LogLevelValue.INFO;
+	[Sharpen.JavaName("DEFAULT_LOG_LEVEL")] public static readonly LogLevelValue DefaultLogLevel = LogLevelValue.Info;
 
 	// see https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
-	public const string SYSLOG_FACILITY_CONFIG_PROP = "SyslogFacility";
+	[Sharpen.JavaName("SYSLOG_FACILITY_CONFIG_PROP")] public const string SyslogFacilityConfigProp = "SyslogFacility";
 
-	public static readonly SyslogFacilityValue DEFAULT_SYSLOG_FACILITY = SyslogFacilityValue.AUTH;
+	[Sharpen.JavaName("DEFAULT_SYSLOG_FACILITY")] public static readonly SyslogFacilityValue DefaultSyslogFacility = SyslogFacilityValue.Auth;
 
-	public const string SUBSYSTEM_CONFIG_PROP = "Subsystem";
+	[Sharpen.JavaName("SUBSYSTEM_CONFIG_PROP")] public const string SubsystemConfigProp = "Subsystem";
 
 	private ConfigFileReaderSupport() {
 		throw new System.NotSupportedException("No instance");
@@ -161,7 +161,7 @@ public sealed class ConfigFileReaderSupport {
 			if (GenericUtils.IsEmpty(Strings.Chars(line))) {
 				continue;
 			}
-			int pos = line.IndexOfOrdinal(COMMENT_CHAR);
+			int pos = line.IndexOfOrdinal(CommentChar);
 			if (pos == 0) {
 				continue;
 			}
@@ -197,12 +197,12 @@ public sealed class ConfigFileReaderSupport {
 	///           &quot;true&quot;.
 	/// </param>
 	/// <returns>The result - Note: <c>null</c>/empty values are interpreted as <c>false</c></returns>
-	/// <seealso cref="PropertyResolverUtils.TRUE_VALUES"/>
+	/// <seealso cref="PropertyResolverUtils.TrueValues"/>
 	public static bool ParseBooleanValue(string v) {
 		if (GenericUtils.IsEmpty(Strings.Chars(v))) {
 			return false;
 		}
-		return PropertyResolverUtils.TRUE_VALUES.Contains(v);
+		return PropertyResolverUtils.TrueValues.Contains(v);
 	}
 
 	/// <summary>Returns a &quot;yes&quot; or &quot;no&quot; value based on the input parameter</summary>

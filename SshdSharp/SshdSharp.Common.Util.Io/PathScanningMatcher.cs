@@ -129,7 +129,7 @@ public abstract class PathScanningMatcher {
 	/// <returns>The normalized pattern, never <c>null</c>.</returns>
 	public static string NormalizePattern(string pattern) {
 		pattern = pattern.TrimAscii();
-		if (pattern.StartsWithOrdinal(SelectorUtils.REGEX_HANDLER_PREFIX)) {
+		if (pattern.StartsWithOrdinal(SelectorUtils.RegexHandlerPrefix)) {
 			if (File.separatorChar == '\\') {
 				pattern = GenericUtils.Replace(pattern, "/", "\\\\", -1);
 			}

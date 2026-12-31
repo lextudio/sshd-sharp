@@ -22,21 +22,21 @@ using Sharpen;
 
 /// <summary>Describes a range of IP addresses specified in CIDR notation.</summary>
 public sealed class InetAddressRange {
-	private const string IP4_BYTE = "(\\d{1,3})";
+	[Sharpen.JavaName("IP4_BYTE")] private const string Ip4Byte = "(\\d{1,3})";
 
-	private const string IP4_DOT_BYTE = "(?:\\.(\\d{1,3}))";
+	[Sharpen.JavaName("IP4_DOT_BYTE")] private const string Ip4DotByte = "(?:\\.(\\d{1,3}))";
 
-	private const string IP4_PREFIX = "(\\d{1,3})(?:(?:\\.(\\d{1,3}))(?:(?:\\.(\\d{1,3}))(?:(?:\\.(\\d{1,3})))?)?)?";
+	[Sharpen.JavaName("IP4_PREFIX")] private const string Ip4Prefix = "(\\d{1,3})(?:(?:\\.(\\d{1,3}))(?:(?:\\.(\\d{1,3}))(?:(?:\\.(\\d{1,3})))?)?)?";
 
-	private const string BITS = "(\\d{1,3})";
+	[Sharpen.JavaName("BITS")] private const string Bits = "(\\d{1,3})";
 
-	private static readonly Pattern IP4_CIDR = Pattern.Compile('^' + IP4_PREFIX + "/" + BITS + '$');
+	[Sharpen.JavaName("IP4_CIDR")] private static readonly Pattern Ip4Cidr = Pattern.Compile('^' + Ip4Prefix + "/" + Bits + '$');
 
-	private const string IP6_WORD = "(?:[0-9a-fA-F]{1,4})";
+	[Sharpen.JavaName("IP6_WORD")] private const string Ip6Word = "(?:[0-9a-fA-F]{1,4})";
 
-	private const string IP6_PART = "((?:[0-9a-fA-F]{1,4})(?::(?:[0-9a-fA-F]{1,4}))*+)";
+	[Sharpen.JavaName("IP6_PART")] private const string Ip6Part = "((?:[0-9a-fA-F]{1,4})(?::(?:[0-9a-fA-F]{1,4}))*+)";
 
-	private static readonly Pattern IP6_CIDR = Pattern.Compile('^' + IP6_PART + "?(?:::" + IP6_PART + "?)?" + '/' + BITS + '$');
+	[Sharpen.JavaName("IP6_CIDR")] private static readonly Pattern Ip6Cidr = Pattern.Compile('^' + Ip6Part + "?(?:::" + Ip6Part + "?)?" + '/' + Bits + '$');
 
 	private readonly byte[] @base;
 
@@ -280,11 +280,11 @@ public sealed class InetAddressRange {
 					if ("/0".Equals(cidr)) {
 						return new InetAddressRange(new byte[4], 0);
 					}
-					Matcher m = IP4_CIDR.Matcher(Strings.Chars(cidr));
+					Matcher m = Ip4Cidr.Matcher(Strings.Chars(cidr));
 					if (m.Matches()) {
 						return FromIp4(m);
 					}
-					m = IP6_CIDR.Matcher(Strings.Chars(cidr));
+					m = Ip6Cidr.Matcher(Strings.Chars(cidr));
 					if (m.Matches() && cidr[0] != '/') {
 						return FromIp6(m);
 					}

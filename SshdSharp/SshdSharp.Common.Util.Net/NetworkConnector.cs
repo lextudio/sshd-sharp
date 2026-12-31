@@ -22,21 +22,21 @@ using Sharpen;
 using AbstractLoggingBean = SshdSharp.Common.Util.Logging.AbstractLoggingBean;
 
 public class NetworkConnector : AbstractLoggingBean {
-	public const string DEFAULT_HOST = "127.0.0.1";
+	[Sharpen.JavaName("DEFAULT_HOST")] public const string DefaultHost = "127.0.0.1";
 
-	public static readonly long DEFAULT_CONNECT_TIMEOUT = TimeUnit.SECONDS.ToMillis(5L);
+	[Sharpen.JavaName("DEFAULT_CONNECT_TIMEOUT")] public static readonly long DefaultConnectTimeout = TimeUnit.SECONDS.ToMillis(5L);
 
-	public static readonly long DEFAULT_READ_TIMEOUT = TimeUnit.SECONDS.ToMillis(15L);
+	[Sharpen.JavaName("DEFAULT_READ_TIMEOUT")] public static readonly long DefaultReadTimeout = TimeUnit.SECONDS.ToMillis(15L);
 
 	private string protocol;
 
-	private string host = DEFAULT_HOST;
+	private string host = DefaultHost;
 
 	private int port;
 
-	private long connectTimeout = DEFAULT_CONNECT_TIMEOUT;
+	private long connectTimeout = DefaultConnectTimeout;
 
-	private long readTimeout = DEFAULT_READ_TIMEOUT;
+	private long readTimeout = DefaultReadTimeout;
 
 	public NetworkConnector() {
 	}

@@ -24,7 +24,7 @@ using Sharpen;
 /// <seealso cref="CompressionInformation.IsDelayed"/>
 public class CompressionDelayedZlib : CompressionZlib {
 	/// <summary>Create a new instance of a delayed ZLib compression</summary>
-	public CompressionDelayedZlib() : base(BuiltinCompressions.Constants.DELAYED_ZLIB) {
+	public CompressionDelayedZlib() : base(BuiltinCompressions.Constants.DelayedZlib) {
 	}
 
 	public override bool IsDelayed => true;

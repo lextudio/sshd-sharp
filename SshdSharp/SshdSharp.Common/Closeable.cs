@@ -74,7 +74,7 @@ public interface Closeable : global::Sharpen.Channel {
 	}
 
 	public static Duration GetMaxCloseWaitTime(PropertyResolver resolver) {
-		return CommonModuleProperties.CLOSE_WAIT_TIMEOUT.GetRequired(resolver);
+		return CommonModuleProperties.CloseWaitTimeout.GetRequired(resolver);
 	}
 
 	public static void Close(Closeable closeable) {
@@ -83,7 +83,7 @@ public interface Closeable : global::Sharpen.Channel {
 		}
 		if ((!closeable.IsClosed) && (!closeable.IsClosing)) {
 			CloseFuture future = closeable.Close(true);
-			Duration maxWait = (closeable is PropertyResolver) ? Closeable.GetMaxCloseWaitTime((PropertyResolver)closeable) : CommonModuleProperties.CLOSE_WAIT_TIMEOUT.RequiredDefault;
+			Duration maxWait = (closeable is PropertyResolver) ? Closeable.GetMaxCloseWaitTime((PropertyResolver)closeable) : CommonModuleProperties.CloseWaitTimeout.RequiredDefault;
 			bool successful = future.Await(maxWait);
 			if (!successful) {
 				throw new SocketTimeoutException("Failed to receive closure confirmation within " + maxWait + " millis");

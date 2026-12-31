@@ -24,7 +24,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 public interface ConnectionServiceRequestHandler : global::SshdSharp.Common.Channel.RequestHandler<ConnectionService> {
 	// required because of generics issues
-	public static readonly Function<ConnectionServiceRequestHandler, global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> SVC2HNDLR = GenericUtils.Downcast<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>, ConnectionServiceRequestHandler>();
+	[Sharpen.JavaName("SVC2HNDLR")] public static readonly Function<ConnectionServiceRequestHandler, global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> Svc2hndlr = GenericUtils.Downcast<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>, ConnectionServiceRequestHandler>();
 }
 
 public sealed class ConnectionServiceRequestHandlerLambda(System.Func<ConnectionService, string, bool, Buffer, global::SshdSharp.Common.Channel.RequestHandler.Result> body) : ConnectionServiceRequestHandler {

@@ -24,26 +24,26 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
 /// <summary>
 /// A wrapper that exposes a read-only <c>Map</c> access to the system properties. Any attempt to modify it will throw
-/// <see cref="System.NotSupportedException"/>. The mapper uses the <see cref="SyspropsMapWrapper.SYSPROPS_MAPPED_PREFIX"/> to filter and access' only
+/// <see cref="System.NotSupportedException"/>. The mapper uses the <see cref="SyspropsMapWrapper.SyspropsMappedPrefix"/> to filter and access' only
 /// these properties, ignoring all others
 /// </summary>
 public sealed class SyspropsMapWrapper : Map<string, object> {
 	/// <summary>Prefix of properties used by the mapper to identify SSHD related settings</summary>
-	public const string SYSPROPS_MAPPED_PREFIX = "org.apache.sshd.config";
+	[Sharpen.JavaName("SYSPROPS_MAPPED_PREFIX")] public const string SyspropsMappedPrefix = "org.apache.sshd.config";
 
 	/// <summary>
 	/// Exposes the &quot;raw&quot; system properties as a <see cref="PropertyResolver"/> without any further filtering
 	/// </summary>
-	public static readonly PropertyResolver RAW_PROPS_RESOLVER = PropertyResolverUtils.ToPropertyResolver(JavaSystem.GetProperties());
+	[Sharpen.JavaName("RAW_PROPS_RESOLVER")] public static readonly PropertyResolver RawPropsResolver = PropertyResolverUtils.ToPropertyResolver(JavaSystem.GetProperties());
 
 	/// <summary>The one and only wrapper instance</summary>
-	public static readonly SyspropsMapWrapper INSTANCE = new SyspropsMapWrapper();
+	[Sharpen.JavaName("INSTANCE")] public static readonly SyspropsMapWrapper Instance = new SyspropsMapWrapper();
 
 	internal sealed class PropertyResolver_1 : PropertyResolver {
 		internal PropertyResolver_1() {
 		}
 
-		public Map<string, object> Properties => INSTANCE;
+		public Map<string, object> Properties => Instance;
 
 		public PropertyResolver ParentPropertyResolver => null;
 
@@ -53,7 +53,7 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 	}
 
 	/// <summary>A <see cref="PropertyResolver"/> with no parent that exposes the system properties</summary>
-	public static readonly PropertyResolver SYSPROPS_RESOLVER = new PropertyResolver_1();
+	[Sharpen.JavaName("SYSPROPS_RESOLVER")] public static readonly PropertyResolver SyspropsResolver = new PropertyResolver_1();
 
 	private SyspropsMapWrapper() {
 	}
@@ -139,11 +139,11 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 
 	/// <param name="key">Key to be tested</param>
 	/// <returns>
-	/// <c>true</c> if key starts with <see cref="SyspropsMapWrapper.SYSPROPS_MAPPED_PREFIX"/> and continues with a dot followed by
+	/// <c>true</c> if key starts with <see cref="SyspropsMapWrapper.SyspropsMappedPrefix"/> and continues with a dot followed by
 	///             some characters
 	/// </returns>
 	public static bool IsMappedSyspropKey(string key) {
-		return (GenericUtils.Length(Strings.Chars(key)) > (SYSPROPS_MAPPED_PREFIX.Length + 1)) && key.StartsWithOrdinal(SYSPROPS_MAPPED_PREFIX) && (key[SYSPROPS_MAPPED_PREFIX.Length] == '.');
+		return (GenericUtils.Length(Strings.Chars(key)) > (SyspropsMappedPrefix.Length + 1)) && key.StartsWithOrdinal(SyspropsMappedPrefix) && (key[SyspropsMappedPrefix.Length] == '.');
 	}
 
 	/// <param name="key">Key to be transformed</param>
@@ -151,13 +151,13 @@ public sealed class SyspropsMapWrapper : Map<string, object> {
 	/// <seealso cref="SyspropsMapWrapper.IsMappedSyspropKey"/>
 	public static string GetUnmappedSyspropKey(object key) {
 		string s = Objects.ToString(key);
-		return IsMappedSyspropKey(s) ? s.Substring(SYSPROPS_MAPPED_PREFIX.Length + 1) : s;
+		return IsMappedSyspropKey(s) ? s.Substring(SyspropsMappedPrefix.Length + 1) : s;
 	}
 
 	/// <param name="key">The original key</param>
-	/// <returns>A key prefixed by <see cref="SyspropsMapWrapper.SYSPROPS_MAPPED_PREFIX"/></returns>
+	/// <returns>A key prefixed by <see cref="SyspropsMapWrapper.SyspropsMappedPrefix"/></returns>
 	/// <seealso cref="SyspropsMapWrapper.IsMappedSyspropKey"/>
 	public static string GetMappedSyspropKey(object key) {
-		return SYSPROPS_MAPPED_PREFIX + "." + key;
+		return SyspropsMappedPrefix + "." + key;
 	}
 }

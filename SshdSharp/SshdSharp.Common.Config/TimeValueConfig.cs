@@ -23,17 +23,17 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
 public class TimeValueConfig : Sharpen.Enum {
-	public static readonly TimeValueConfig SECONDS = (TimeValueConfig)new TimeValueConfig('s', 'S', TimeUnit.SECONDS.ToMillis(1L)).Init("SECONDS", 0);
+	[Sharpen.JavaName("SECONDS")] public static readonly TimeValueConfig Seconds = (TimeValueConfig)new TimeValueConfig('s', 'S', TimeUnit.SECONDS.ToMillis(1L)).Init("SECONDS", 0);
 
-	public static readonly TimeValueConfig MINUTES = (TimeValueConfig)new TimeValueConfig('m', 'M', TimeUnit.MINUTES.ToMillis(1L)).Init("MINUTES", 1);
+	[Sharpen.JavaName("MINUTES")] public static readonly TimeValueConfig Minutes = (TimeValueConfig)new TimeValueConfig('m', 'M', TimeUnit.MINUTES.ToMillis(1L)).Init("MINUTES", 1);
 
-	public static readonly TimeValueConfig HOURS = (TimeValueConfig)new TimeValueConfig('h', 'H', TimeUnit.HOURS.ToMillis(1L)).Init("HOURS", 2);
+	[Sharpen.JavaName("HOURS")] public static readonly TimeValueConfig Hours = (TimeValueConfig)new TimeValueConfig('h', 'H', TimeUnit.HOURS.ToMillis(1L)).Init("HOURS", 2);
 
-	public static readonly TimeValueConfig DAYS = (TimeValueConfig)new TimeValueConfig('d', 'D', TimeUnit.DAYS.ToMillis(1L)).Init("DAYS", 3);
+	[Sharpen.JavaName("DAYS")] public static readonly TimeValueConfig Days = (TimeValueConfig)new TimeValueConfig('d', 'D', TimeUnit.DAYS.ToMillis(1L)).Init("DAYS", 3);
 
-	public static readonly TimeValueConfig WEEKS = (TimeValueConfig)new TimeValueConfig('w', 'W', TimeUnit.DAYS.ToMillis(7L)).Init("WEEKS", 4);
+	[Sharpen.JavaName("WEEKS")] public static readonly TimeValueConfig Weeks = (TimeValueConfig)new TimeValueConfig('w', 'W', TimeUnit.DAYS.ToMillis(7L)).Init("WEEKS", 4);
 
-	private static readonly TimeValueConfig[] values_ = { SECONDS, MINUTES, HOURS, DAYS, WEEKS };
+	private static readonly TimeValueConfig[] values_ = { Seconds, Minutes, Hours, Days, Weeks };
 
 	public static TimeValueConfig[] Values() {
 		return (TimeValueConfig[])values_.Clone();
@@ -129,9 +129,9 @@ public class TimeValueConfig : Sharpen.Enum {
 			if (count < 0L) {
 				throw new System.ArgumentException("parse(" + s + ") negative count (" + v + ") for last component");
 			}
-			long? prev = spec.Put(SECONDS, count);
+			long? prev = spec.Put(Seconds, count);
 			if (prev != null) {
-				throw new System.ArgumentException("parse(" + s + ") last component (" + SECONDS.Name() + ") value re-specified: current=" + count + ", previous=" + Strings.Of(prev));
+				throw new System.ArgumentException("parse(" + s + ") last component (" + Seconds.Name() + ") value re-specified: current=" + count + ", previous=" + Strings.Of(prev));
 			}
 		}
 		return spec;

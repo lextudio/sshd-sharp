@@ -103,25 +103,25 @@ public class ChaCha20Cipher : Cipher {
 	}
 
 	protected internal class ChaChaEngine {
-		internal const int BLOCK_BYTES = 64;
+		[Sharpen.JavaName("BLOCK_BYTES")] internal const int BlockBytes = 64;
 
-		internal const int BLOCK_INTS = BLOCK_BYTES / Integer.BYTES;
+		[Sharpen.JavaName("BLOCK_INTS")] internal const int BlockInts = BlockBytes / Integer.BYTES;
 
-		internal const int KEY_OFFSET = 4;
+		[Sharpen.JavaName("KEY_OFFSET")] internal const int KeyOffset = 4;
 
-		internal const int KEY_BYTES = 32;
+		[Sharpen.JavaName("KEY_BYTES")] internal const int KeyBytes = 32;
 
-		internal const int KEY_INTS = KEY_BYTES / Integer.BYTES;
+		[Sharpen.JavaName("KEY_INTS")] internal const int KeyInts = KeyBytes / Integer.BYTES;
 
-		internal const int COUNTER_OFFSET = 12;
+		[Sharpen.JavaName("COUNTER_OFFSET")] internal const int CounterOffset = 12;
 
-		internal const int NONCE_OFFSET = 14;
+		[Sharpen.JavaName("NONCE_OFFSET")] internal const int NonceOffset = 14;
 
-		internal static readonly int[] ENGINE_STATE_HEADER = UnpackSigmaString("expand 32-byte k".GetBytes(StandardCharsets.US_ASCII));
+		[Sharpen.JavaName("ENGINE_STATE_HEADER")] internal static readonly int[] EngineStateHeader = UnpackSigmaString("expand 32-byte k".GetBytes(StandardCharsets.US_ASCII));
 
-		protected internal readonly int[] engineState = new int[BLOCK_INTS];
+		protected internal readonly int[] engineState = new int[BlockInts];
 
-		protected internal readonly byte[] keyStream = new byte[BLOCK_BYTES];
+		protected internal readonly byte[] keyStream = new byte[BlockBytes];
 
 		protected internal readonly byte[] nonce = new byte[Integer.BYTES];
 
@@ -139,11 +139,11 @@ public class ChaCha20Cipher : Cipher {
 		// Therefore, engineState[13] and engineState[14] are always zero. engineState[12] is the counter, and
 		// engineState[15] is the packet sequence number in inverse byte order.
 		protected internal ChaChaEngine() {
-			JavaSystem.Arraycopy(ENGINE_STATE_HEADER, 0, engineState, 0, 4);
+			JavaSystem.Arraycopy(EngineStateHeader, 0, engineState, 0, 4);
 		}
 
 		protected internal virtual void InitKey(byte[] key) {
-			UnpackIntsLE(key, 0, KEY_INTS, engineState, KEY_OFFSET);
+			UnpackIntsLE(key, 0, KeyInts, engineState, KeyOffset);
 		}
 
 		protected internal virtual void InitNonce(byte[] nonce) {
@@ -151,8 +151,8 @@ public class ChaCha20Cipher : Cipher {
 			ValidateUtils.CheckState(hiBits == 0, "ChaCha20 nonce is not a valid SSH packet sequence number");
 			initialNonce = BufferUtils.GetUInt(nonce, Integer.BYTES, Integer.BYTES);
 			nonceVal = initialNonce;
-			engineState[NONCE_OFFSET] = 0;
-			engineState[NONCE_OFFSET + 1] = Poly1305Mac.UnpackIntLE(nonce, Integer.BYTES);
+			engineState[NonceOffset] = 0;
+			engineState[NonceOffset + 1] = Poly1305Mac.UnpackIntLE(nonce, Integer.BYTES);
 		}
 
 		protected internal virtual void AdvanceNonce() {
@@ -160,12 +160,12 @@ public class ChaCha20Cipher : Cipher {
 			nonceVal = (nonceVal + 1) & 0xFFFF_FFFFL;
 			ValidateUtils.CheckState(nonceVal != initialNonce, "Packet sequence number cannot be reused with the same key");
 			BufferUtils.PutUInt(nonceVal, nonce, 0, Integer.BYTES);
-			engineState[NONCE_OFFSET + 1] = Poly1305Mac.UnpackIntLE(nonce, 0);
+			engineState[NonceOffset + 1] = Poly1305Mac.UnpackIntLE(nonce, 0);
 		}
 
 		protected internal virtual void InitCounter(long counter) {
-			engineState[COUNTER_OFFSET] = (int)counter;
-			engineState[COUNTER_OFFSET + 1] = 0;
+			engineState[CounterOffset] = (int)counter;
+			engineState[CounterOffset + 1] = 0;
 			// Always zero; and counter never overflows in SSH.
 		}
 
@@ -173,18 +173,18 @@ public class ChaCha20Cipher : Cipher {
 		protected internal virtual void Crypt(byte[] @in, int offset, int length, byte[] @out, int outOffset) {
 			while (length > 0) {
 				SetKeyStream(engineState);
-				int want = JavaMath.Min(BLOCK_BYTES, length);
+				int want = JavaMath.Min(BlockBytes, length);
 				for (int i = 0; i < want; i++) {
 					@out[outOffset++] = (byte)((sbyte)@in[offset++] ^ (sbyte)keyStream[i]);
 				}
 				length -= want;
-				++engineState[COUNTER_OFFSET];
+				++engineState[CounterOffset];
 				// Never overflows in SSH
 			}
 		}
 
 		protected internal virtual byte[] PolyKey() {
-			byte[] block = new byte[Poly1305Mac.KEY_BYTES];
+			byte[] block = new byte[Poly1305Mac.KeyBytes];
 			InitCounter(0);
 			Crypt(block, 0, block.Length, block, 0);
 			InitCounter(1);

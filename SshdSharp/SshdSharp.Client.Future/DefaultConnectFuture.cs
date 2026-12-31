@@ -30,13 +30,13 @@ public class DefaultConnectFuture : global::SshdSharp.Common.Future.DefaultCance
 	}
 
 	/// <summary>
-	/// If no <see cref="CancelOption"/>s are given, this behaves as if <see cref="CancelOption.CANCEL_ON_TIMEOUT"/> and
-	/// <see cref="CancelOption.CANCEL_ON_INTERRUPT"/> were set.
+	/// If no <see cref="CancelOption"/>s are given, this behaves as if <see cref="CancelOption.CancelOnTimeout"/> and
+	/// <see cref="CancelOption.CancelOnInterrupt"/> were set.
 	/// </summary>
 	public override ConnectFuture Verify(long timeout, params CancelOption[] options) {
 		CancelOption[] cancellation = options;
 		if (GenericUtils.IsEmpty<CancelOption>(cancellation)) {
-			cancellation = new CancelOption[] { CancelOption.CANCEL_ON_TIMEOUT, CancelOption.CANCEL_ON_INTERRUPT };
+			cancellation = new CancelOption[] { CancelOption.CancelOnTimeout, CancelOption.CancelOnInterrupt };
 		}
 		long startTime = JavaSystem.NanoTime();
 		global::SshdSharp.Client.Session.ClientSession session = VerifyResult<global::SshdSharp.Client.Session.ClientSession>(typeof(global::SshdSharp.Client.Session.ClientSession), timeout, cancellation);

@@ -41,7 +41,7 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 
 		public AclCapabilities(int capabilities) {
 			// Protect against malicious or malformed packets
-			ValidateUtils.CheckTrue((capabilities >= 0) && (capabilities < SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT), "Illogical ACL capabilities count: %d", capabilities);
+			ValidateUtils.CheckTrue((capabilities >= 0) && (capabilities < SshConstants.SshRequiredPayloadPacketLengthSupport), "Illogical ACL capabilities count: %d", capabilities);
 			this.capabilities = capabilities;
 		}
 
@@ -85,11 +85,11 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 		}
 
 		internal sealed class LazyAclCapabilityNameHolder {
-			internal const string ACL_CAP_NAME_PREFIX = "SSH_ACL_CAP_";
+			[Sharpen.JavaName("ACL_CAP_NAME_PREFIX")] internal const string AclCapNamePrefix = "SSH_ACL_CAP_";
 
-			internal static readonly NavigableMap<int?, string> ACL_VALUES_MAP = LoggingUtils.GenerateMnemonicMap(typeof(SftpConstants), ACL_CAP_NAME_PREFIX);
+			[Sharpen.JavaName("ACL_VALUES_MAP")] internal static readonly NavigableMap<int?, string> AclValuesMap = LoggingUtils.GenerateMnemonicMap(typeof(SftpConstants), AclCapNamePrefix);
 
-			internal static readonly NavigableMap<string, int?> ACL_NAMES_MAP = Collections.UnmodifiableNavigableMap<string, int?>(MapEntryUtils.FlipMap<int?, string, NavigableMap<string, int?>>(ACL_VALUES_MAP, MapEntryUtils.CaseInsensitiveMap<int?>(), false));
+			[Sharpen.JavaName("ACL_NAMES_MAP")] internal static readonly NavigableMap<string, int?> AclNamesMap = Collections.UnmodifiableNavigableMap<string, int?>(MapEntryUtils.FlipMap<int?, string, NavigableMap<string, int?>>(AclValuesMap, MapEntryUtils.CaseInsensitiveMap<int?>(), false));
 
 			internal LazyAclCapabilityNameHolder() {
 				throw new System.NotSupportedException("No instance allowed");
@@ -97,7 +97,7 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 		}
 
 		public static NavigableMap<string, int?> GetAclCapabilityNamesMap() {
-			return AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.ACL_NAMES_MAP;
+			return AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.AclNamesMap;
 		}
 
 		/// <param name="name">
@@ -110,15 +110,15 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 				return null;
 			}
 			name = name.ToUpperCase();
-			if (!name.StartsWithOrdinal(AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.ACL_CAP_NAME_PREFIX)) {
-				name += AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.ACL_CAP_NAME_PREFIX;
+			if (!name.StartsWithOrdinal(AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.AclCapNamePrefix)) {
+				name += AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.AclCapNamePrefix;
 			}
 			Map<string, int?> map = GetAclCapabilityNamesMap();
 			return map.Get(name);
 		}
 
 		public static NavigableMap<int?, string> GetAclCapabilityValuesMap() {
-			return AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.ACL_VALUES_MAP;
+			return AclSupportedParser.AclCapabilities.LazyAclCapabilityNameHolder.AclValuesMap;
 		}
 
 		public static string GetAclCapabilityName(int aclCapValue) {
@@ -172,9 +172,9 @@ public class AclSupportedParser : AbstractParser<AclSupportedParser.AclCapabilit
 		}
 	}
 
-	public static readonly AclSupportedParser INSTANCE = new AclSupportedParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly AclSupportedParser Instance = new AclSupportedParser();
 
-	public AclSupportedParser() : base(SftpConstants.EXT_ACL_SUPPORTED) {
+	public AclSupportedParser() : base(SftpConstants.ExtAclSupported) {
 	}
 
 	public override AclSupportedParser.AclCapabilities Parse(byte[] input, int offset, int len) {

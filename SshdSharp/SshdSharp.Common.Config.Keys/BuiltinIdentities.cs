@@ -27,9 +27,9 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class BuiltinIdentities : Sharpen.Enum, Identity {
-	public static readonly BuiltinIdentities RSA = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.RSA, typeof(RSAPublicKey), typeof(RSAPrivateKey), KeyPairProvider.SSH_RSA).Init("RSA", 0);
+	[Sharpen.JavaName("RSA")] public static readonly BuiltinIdentities Rsa = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.Rsa, typeof(RSAPublicKey), typeof(RSAPrivateKey), KeyPairProvider.SshRsa).Init("RSA", 0);
 
-	public static readonly BuiltinIdentities DSA = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.DSA, typeof(DSAPublicKey), typeof(DSAPrivateKey), KeyPairProvider.SSH_DSS).Init("DSA", 1);
+	[Sharpen.JavaName("DSA")] public static readonly BuiltinIdentities Dsa = (BuiltinIdentities)new BuiltinIdentities(BuiltinIdentities.Constants.Dsa, typeof(DSAPublicKey), typeof(DSAPrivateKey), KeyPairProvider.SshDss).Init("DSA", 1);
 
 	internal sealed class BuiltinIdentities_1 : BuiltinIdentities {
 		internal BuiltinIdentities_1(string base0_, string base1_, System.Type base2_, System.Type base3_, Collection<string> base4_) : base(base0_, base1_, base2_, base3_, base4_) {
@@ -38,7 +38,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinIdentities ECDSA = (BuiltinIdentities)new BuiltinIdentities_1(BuiltinIdentities.Constants.ECDSA, KeyUtils.EC_ALGORITHM, typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.VALUES.Stream().Map<string>(new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType)).Collect<List<string>, object>(Collectors.ToList<string>())).Init("ECDSA", 2);
+	[Sharpen.JavaName("ECDSA")] public static readonly BuiltinIdentities Ecdsa = (BuiltinIdentities)new BuiltinIdentities_1(BuiltinIdentities.Constants.Ecdsa, KeyUtils.EcAlgorithm, typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.VALUES.Stream().Map<string>(new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType)).Collect<List<string>, object>(Collectors.ToList<string>())).Init("ECDSA", 2);
 
 	internal sealed class BuiltinIdentities_2 : BuiltinIdentities {
 		internal BuiltinIdentities_2(string base0_, string base1_, System.Type base2_, System.Type base3_, string base4_) : base(base0_, base1_, base2_, base3_, base4_) {
@@ -47,9 +47,9 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
-	public static readonly BuiltinIdentities ED25119 = (BuiltinIdentities)new BuiltinIdentities_2(BuiltinIdentities.Constants.ED25519, SecurityUtils.EDDSA, SecurityUtils.GetEDDSAPublicKeyType(), SecurityUtils.GetEDDSAPrivateKeyType(), KeyPairProvider.SSH_ED25519).Init("ED25119", 3);
+	[Sharpen.JavaName("ED25119")] public static readonly BuiltinIdentities Ed25119 = (BuiltinIdentities)new BuiltinIdentities_2(BuiltinIdentities.Constants.Ed25519, SecurityUtils.Eddsa, SecurityUtils.GetEDDSAPublicKeyType(), SecurityUtils.GetEDDSAPrivateKeyType(), KeyPairProvider.SshEd25519).Init("ED25119", 3);
 
-	private static readonly BuiltinIdentities[] values_ = { RSA, DSA, ECDSA, ED25119 };
+	private static readonly BuiltinIdentities[] values_ = { Rsa, Dsa, Ecdsa, Ed25119 };
 
 	public static BuiltinIdentities[] Values() {
 		return (BuiltinIdentities[])values_.Clone();
@@ -62,7 +62,7 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 	public static readonly Set<BuiltinIdentities> VALUES = Collections.UnmodifiableSet<BuiltinIdentities>(EnumSet.AllOf<BuiltinIdentities>(typeof(BuiltinIdentities)));
 
 	/// <summary>A case insensitive <c>NavigableSet</c> of all built-in identities names</summary>
-	public static readonly NavigableSet<string> NAMES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, NamedResource.GetNameList<BuiltinIdentities>(VALUES)));
+	[Sharpen.JavaName("NAMES")] public static readonly NavigableSet<string> Names = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, NamedResource.GetNameList<BuiltinIdentities>(VALUES)));
 
 	private readonly string name;
 
@@ -200,13 +200,13 @@ public class BuiltinIdentities : Sharpen.Enum, Identity {
 
 	/// <summary>Contains the names of the identities</summary>
 	public sealed class Constants {
-		public const string RSA = "RSA";
+		[Sharpen.JavaName("RSA")] public const string Rsa = "RSA";
 
-		public const string DSA = "DSA";
+		[Sharpen.JavaName("DSA")] public const string Dsa = "DSA";
 
-		public const string ECDSA = "ECDSA";
+		[Sharpen.JavaName("ECDSA")] public const string Ecdsa = "ECDSA";
 
-		public const string ED25519 = "ED25519";
+		[Sharpen.JavaName("ED25519")] public const string Ed25519 = "ED25519";
 
 		internal Constants() {
 			throw new System.NotSupportedException("No instance allowed");

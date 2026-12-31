@@ -31,7 +31,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	/// <summary>
 	/// The <c>Set</c> of <c>PosixFilePermission</c> not allowed if strict permissions are enforced on key files
 	/// </summary>
-	public static readonly Set<PosixFilePermission> STRICTLY_PROHIBITED_FILE_PERMISSION = Collections.UnmodifiableSet<PosixFilePermission>(EnumSet.Of<PosixFilePermission>(PosixFilePermission.GROUP_WRITE, PosixFilePermission.OTHERS_WRITE));
+	[Sharpen.JavaName("STRICTLY_PROHIBITED_FILE_PERMISSION")] public static readonly Set<PosixFilePermission> StrictlyProhibitedFilePermission = Collections.UnmodifiableSet<PosixFilePermission>(EnumSet.Of<PosixFilePermission>(PosixFilePermission.GROUP_WRITE, PosixFilePermission.OTHERS_WRITE));
 
 	protected internal readonly LinkOption[] options;
 
@@ -45,7 +45,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	public ModifiableFileWatcher(global::Sharpen.Path file, params LinkOption[] options) {
 		this.file = Objects.RequireNonNull<global::Sharpen.Path>(file, "No path to watch");
 		// use a clone to avoid being sensitive to changes in the passed array
-		this.options = (options == null) ? IoUtils.EMPTY_LINK_OPTIONS : ((LinkOption[])options.Clone());
+		this.options = (options == null) ? IoUtils.EmptyLinkOptions : ((LinkOption[])options.Clone());
 	}
 
 	/// <summary>The watched <c>Path</c></summary>
@@ -93,7 +93,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	/// exist and no known size of modify time
 	/// </summary>
 	public virtual void ResetReloadAttributes() {
-		metadata.Set(FileSnapshot.NO_FILE);
+		metadata.Set(FileSnapshot.NoFile);
 	}
 
 	/// <summary>
@@ -113,7 +113,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	}
 
 	public virtual PathResource ToPathResource() {
-		return ToPathResource(IoUtils.EMPTY_OPEN_OPTIONS);
+		return ToPathResource(IoUtils.EmptyOpenOptions);
 	}
 
 	public virtual PathResource ToPathResource(params OpenOption[] options) {
@@ -133,7 +133,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 	///                     owner. Return value is <c>null</c> if no violations detected
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to retrieve the permissions</exception>
-	/// <seealso cref="ModifiableFileWatcher.STRICTLY_PROHIBITED_FILE_PERMISSION"/>
+	/// <seealso cref="ModifiableFileWatcher.StrictlyProhibitedFilePermission"/>
 	/// <remarks>
 	/// <list type="bullet">
 	///
@@ -166,7 +166,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 			return null;
 		}
 		if (OsUtils.IsUNIX()) {
-			PosixFilePermission p = IoUtils.ValidateExcludedPermissions(perms, STRICTLY_PROHIBITED_FILE_PERMISSION);
+			PosixFilePermission p = IoUtils.ValidateExcludedPermissions(perms, StrictlyProhibitedFilePermission);
 			if (p != null) {
 				return new AbstractMap.SimpleImmutableEntry<string, object>(Strings.Format("Permissions violation (%s)", p), p);
 			}
@@ -183,7 +183,7 @@ public class ModifiableFileWatcher : AbstractLoggingBean {
 		expected.Add(current);
 		if (OsUtils.IsUNIX()) {
 			// Windows "Administrator" was considered however in Windows most likely a group is used.
-			expected.Add(OsUtils.ROOT_USER);
+			expected.Add(OsUtils.RootUser);
 		}
 		if (!expected.Contains(owner)) {
 			return new AbstractMap.SimpleImmutableEntry<string, object>(Strings.Format("Owner violation (%s)", owner), owner);

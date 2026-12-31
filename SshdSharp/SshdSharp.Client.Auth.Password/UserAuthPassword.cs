@@ -47,7 +47,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
 		base.Init(session, service);
 		passwords = global::SshdSharp.Client.Session.ClientSession.PasswordIteratorOf(session);
-		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PASSWORD_PROMPTS.GetRequired(session).Value);
+		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PasswordPrompts.GetRequired(session).Value);
 	}
 
 	protected internal override bool SendAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service) {
@@ -70,7 +70,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 		}
 		string username = session.Username;
 		int length = username.Length + service.Length + GenericUtils.Length(Strings.Chars(Name)) + current.Length + Integer.SIZE;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, length);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest, length);
 		SendPassword(buffer, session, current, current);
 		return true;
 	}
@@ -95,7 +95,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 
 	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		int cmd = buffer.GetUByte();
-		if (cmd != (sbyte)SshConstants.SSH_MSG_USERAUTH_PASSWD_CHANGEREQ) {
+		if (cmd != (sbyte)SshConstants.SshMsgUserauthPasswdChangereq) {
 			throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
 		}
 		bool debugEnabled = log.IsDebugEnabled();
@@ -165,7 +165,7 @@ public class UserAuthPassword : AbstractUserAuth, UserAuth {
 			log.Debug("sendPassword({})[{}] send SSH_MSG_USERAUTH_REQUEST for {} - modified={}", session, service, name, modified);
 		}
 		int length = GenericUtils.Length(Strings.Chars(username)) + GenericUtils.Length(Strings.Chars(service)) + GenericUtils.Length(Strings.Chars(name)) + GenericUtils.Length(Strings.Chars(oldPassword)) + (modified ? GenericUtils.Length(Strings.Chars(newPassword)) : 0) + Long.SIZE;
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, length);
+		buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest, length);
 		buffer.PutString(username);
 		buffer.PutString(service);
 		buffer.PutString(name);

@@ -36,7 +36,7 @@ public interface PublicKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that ignores all input</summary>
-	public static readonly PublicKeyEntryResolver IGNORING = new PublicKeyEntryResolver_1();
+	[Sharpen.JavaName("IGNORING")] public static readonly PublicKeyEntryResolver Ignoring = new PublicKeyEntryResolver_1();
 
 	internal sealed class PublicKeyEntryResolver_2 : PublicKeyEntryResolver {
 		internal PublicKeyEntryResolver_2() {
@@ -52,7 +52,7 @@ public interface PublicKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that fails on all input</summary>
-	public static readonly PublicKeyEntryResolver FAILING = new PublicKeyEntryResolver_2();
+	[Sharpen.JavaName("FAILING")] public static readonly PublicKeyEntryResolver Failing = new PublicKeyEntryResolver_2();
 
 	internal sealed class PublicKeyEntryResolver_3 : PublicKeyEntryResolver {
 		internal PublicKeyEntryResolver_3() {
@@ -68,7 +68,7 @@ public interface PublicKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that returns an <see cref="UnsupportedSshPublicKey"/> for any input.</summary>
-	public static readonly PublicKeyEntryResolver UNSUPPORTED = new PublicKeyEntryResolver_3();
+	[Sharpen.JavaName("UNSUPPORTED")] public static readonly PublicKeyEntryResolver Unsupported = new PublicKeyEntryResolver_3();
 
 	/// <param name="session">
 	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>

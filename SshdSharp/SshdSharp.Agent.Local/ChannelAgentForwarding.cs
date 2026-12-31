@@ -51,7 +51,7 @@ public class ChannelAgentForwarding : AbstractServerChannel {
 		OpenFuture f = new DefaultOpenFuture(this, this);
 		string changeEvent = "auth-agent";
 		try {
-			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
 			global::SshdSharp.Common.Session.Session session = Session;
 			FactoryManager manager = Objects.RequireNonNull<FactoryManager>(session.FactoryManager, "No factory manager");
 			SshAgentFactory factory = Objects.RequireNonNull<SshAgentFactory>(manager.AgentFactory, "No agent factory");

@@ -28,7 +28,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 public class DERWriter : FilterOutputStream {
 	private readonly byte[] lenBytes = new byte[Integer.BYTES];
 
-	public DERWriter() : this(ByteArrayBuffer.DEFAULT_SIZE) {
+	public DERWriter() : this(ByteArrayBuffer.DefaultSize) {
 	}
 
 	public DERWriter(int initialSize) : this(new ByteArrayOutputStream(initialSize)) {
@@ -49,7 +49,7 @@ public class DERWriter : FilterOutputStream {
 			val_baos.Close();
 			if (!val_dataWritten.GetAndSet(true)) {
 				// detect repeated calls and write this only once
-				val_encloser.WriteObject(new ASN1Object(ASN1Class.UNIVERSAL, ASN1Type.SEQUENCE, false, val_baos.Size(), val_baos.ToByteArray()));
+				val_encloser.WriteObject(new ASN1Object(ASN1Class.Universal, ASN1Type.Sequence, false, val_baos.Size(), val_baos.ToByteArray()));
 			}
 		}
 

@@ -28,18 +28,18 @@ using URLResource = SshdSharp.Common.Util.Io.Resource.URLResource;
 
 /// <summary>Loads <c>KeyPair</c>s from text resources</summary>
 public interface KeyPairResourceLoader {
-	public const int MAX_CIPHER_NAME_LENGTH = 256;
+	[Sharpen.JavaName("MAX_CIPHER_NAME_LENGTH")] public const int MaxCipherNameLength = 256;
 
-	public const int MAX_KEY_TYPE_NAME_LENGTH = 256;
+	[Sharpen.JavaName("MAX_KEY_TYPE_NAME_LENGTH")] public const int MaxKeyTypeNameLength = 256;
 
-	public const int MAX_KEY_COMMENT_LENGTH = 1024;
+	[Sharpen.JavaName("MAX_KEY_COMMENT_LENGTH")] public const int MaxKeyCommentLength = 1024;
 
-	public const int MAX_PUBLIC_KEY_DATA_SIZE = 2 * Short.MAX_VALUE;
+	[Sharpen.JavaName("MAX_PUBLIC_KEY_DATA_SIZE")] public const int MaxPublicKeyDataSize = 2 * Short.MAX_VALUE;
 
-	public const int MAX_PRIVATE_KEY_DATA_SIZE = 4 * KeyPairResourceLoader.MAX_PUBLIC_KEY_DATA_SIZE;
+	[Sharpen.JavaName("MAX_PRIVATE_KEY_DATA_SIZE")] public const int MaxPrivateKeyDataSize = 4 * KeyPairResourceLoader.MaxPublicKeyDataSize;
 
 	/// <summary>An empty loader that never fails but always returns an empty list</summary>
-	public static readonly KeyPairResourceLoader EMPTY = new KeyPairResourceLoaderLambda((session, resourceKey, passwordProvider, lines) => Collections.EmptyList<KeyPair>());
+	[Sharpen.JavaName("EMPTY")] public static readonly KeyPairResourceLoader Empty = new KeyPairResourceLoaderLambda((session, resourceKey, passwordProvider, lines) => Collections.EmptyList<KeyPair>());
 
 	/// <summary>Loads private key data - Note: any non-ASCII characters are assumed to be UTF-8 encoded</summary>
 	/// <param name="session">
@@ -105,7 +105,7 @@ public interface KeyPairResourceLoader {
 	}
 
 	Collection<KeyPair> LoadKeyPairs(SessionContext session, NamedResource resourceKey, FilePasswordProvider passwordProvider, Reader r) {
-		using (BufferedReader br = new BufferedReader(Objects.RequireNonNull<Reader>(r, "No reader instance"), IoUtils.DEFAULT_COPY_SIZE))
+		using (BufferedReader br = new BufferedReader(Objects.RequireNonNull<Reader>(r, "No reader instance"), IoUtils.DefaultCopySize))
 		{
 			return LoadKeyPairs(session, resourceKey, passwordProvider, br);
 		}

@@ -98,7 +98,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		if (GenericUtils.IsNotEmpty(Strings.Chars(ptyType))) {
 			return ptyType;
 		}
-		return PtyChannelConfigurationHolder.DUMMY_PTY_TYPE;
+		return PtyChannelConfigurationHolder.DummyPtyType;
 	}
 
 	public virtual void SetupSensibleDefaultPty() {
@@ -177,7 +177,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 		SetPtyHeight(height);
 		SetPtyWidth(width);
 		global::SshdSharp.Common.Session.Session session = Session;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Long.SIZE);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Long.SIZE);
 		buffer.PutUInt(Recipient);
 		buffer.PutString("window-change");
 		buffer.PutBoolean(false);
@@ -196,8 +196,8 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 			if (debugEnabled) {
 				log.Debug("doOpenPty({}) Send agent forwarding request", this);
 			}
-			string channelType = CoreModuleProperties.PROXY_AUTH_CHANNEL_TYPE.GetRequired(session);
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Long.SIZE);
+			string channelType = CoreModuleProperties.ProxyAuthChannelType.GetRequired(session);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Long.SIZE);
 			buffer.PutInt(Recipient);
 			buffer.PutString(channelType);
 			buffer.PutBoolean(false);
@@ -208,7 +208,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 			if (debugEnabled) {
 				log.Debug("doOpenPty({}) Send SSH_MSG_CHANNEL_REQUEST pty-req: {}", this, config);
 			}
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, (sbyte)Byte.MAX_VALUE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, (sbyte)Byte.MAX_VALUE);
 			buffer.PutInt(Recipient);
 			buffer.PutString("pty-req");
 			buffer.PutBoolean(false);
@@ -227,7 +227,7 @@ public class PtyCapableChannelSession : ChannelSession, PtyChannelConfigurationM
 					modes.PutUInt(value.LongValue());
 				}));
 			}
-			modes.PutByte(PtyMode.TTY_OP_END);
+			modes.PutByte(PtyMode.TtyOpEnd);
 			buffer.PutBytes(modes.CompactData);
 			WritePacket(buffer);
 		}

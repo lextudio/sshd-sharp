@@ -41,7 +41,7 @@ public class TimeoutIndicator {
 		}
 	}
 
-	public static readonly TimeoutIndicator NONE = new TimeoutIndicator(TimeoutIndicator.TimeoutStatus.NoTimeout, Duration.ZERO, Duration.ZERO);
+	[Sharpen.JavaName("NONE")] public static readonly TimeoutIndicator None = new TimeoutIndicator(TimeoutIndicator.TimeoutStatus.NoTimeout, Duration.ZERO, Duration.ZERO);
 
 	private readonly TimeoutIndicator.TimeoutStatus status;
 

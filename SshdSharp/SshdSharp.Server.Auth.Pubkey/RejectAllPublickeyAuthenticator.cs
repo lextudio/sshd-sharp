@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <summary>Rejects all authentication attempts</summary>
 public sealed class RejectAllPublickeyAuthenticator : StaticPublickeyAuthenticator {
-	public static readonly RejectAllPublickeyAuthenticator INSTANCE = new RejectAllPublickeyAuthenticator();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RejectAllPublickeyAuthenticator Instance = new RejectAllPublickeyAuthenticator();
 
 	private RejectAllPublickeyAuthenticator() : base(false) {
 	}

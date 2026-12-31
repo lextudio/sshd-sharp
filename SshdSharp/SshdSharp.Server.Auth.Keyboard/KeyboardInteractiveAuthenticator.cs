@@ -44,7 +44,7 @@ public interface KeyboardInteractiveAuthenticator {
 	}
 
 	/// <summary>An authenticator that rejects any attempt to use it</summary>
-	public static readonly KeyboardInteractiveAuthenticator NONE = new KeyboardInteractiveAuthenticator_1();
+	[Sharpen.JavaName("NONE")] public static readonly KeyboardInteractiveAuthenticator None = new KeyboardInteractiveAuthenticator_1();
 
 	/// <summary>Generates the interactive &quot;challenge&quot; to send to the client</summary>
 	/// <param name="session">The <see cref="ServerSession"/> through which the request was received</param>

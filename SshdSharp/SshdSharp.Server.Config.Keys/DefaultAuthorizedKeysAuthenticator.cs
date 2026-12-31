@@ -34,7 +34,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 public class DefaultAuthorizedKeysAuthenticator : AuthorizedKeysAuthenticator, UsernameHolder {
 	/// <summary>The default instance that enforces the same permissions regime as <c>OpenSSH</c></summary>
-	public static readonly DefaultAuthorizedKeysAuthenticator INSTANCE = new DefaultAuthorizedKeysAuthenticator(true);
+	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultAuthorizedKeysAuthenticator Instance = new DefaultAuthorizedKeysAuthenticator(true);
 
 	private readonly bool strict;
 

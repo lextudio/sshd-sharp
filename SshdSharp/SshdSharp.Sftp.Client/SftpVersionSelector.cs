@@ -27,13 +27,13 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public interface SftpVersionSelector {
 	/// <summary>An <see cref="SftpVersionSelector"/> that returns the current version</summary>
-	public static readonly SftpVersionSelector.NamedVersionSelector CURRENT = new SftpVersionSelector.NamedVersionSelector("CURRENT", new SftpVersionSelectorLambda((session, initial, current, available) => current));
+	[Sharpen.JavaName("CURRENT")] public static readonly SftpVersionSelector.NamedVersionSelector Current = new SftpVersionSelector.NamedVersionSelector("CURRENT", new SftpVersionSelectorLambda((session, initial, current, available) => current));
 
 	/// <summary>An <see cref="SftpVersionSelector"/> that returns the maximum available version</summary>
-	public static readonly SftpVersionSelector.NamedVersionSelector MAXIMUM = new SftpVersionSelector.NamedVersionSelector("MAXIMUM", new SftpVersionSelectorLambda((session, initial, current, available) => GenericUtils.Stream<int?>(available).MapToInt(new ToIntFunctionLambda<int?>((a0_) => a0_.IntValue())).Max().OrElse(current)));
+	[Sharpen.JavaName("MAXIMUM")] public static readonly SftpVersionSelector.NamedVersionSelector Maximum = new SftpVersionSelector.NamedVersionSelector("MAXIMUM", new SftpVersionSelectorLambda((session, initial, current, available) => GenericUtils.Stream<int?>(available).MapToInt(new ToIntFunctionLambda<int?>((a0_) => a0_.IntValue())).Max().OrElse(current)));
 
 	/// <summary>An <see cref="SftpVersionSelector"/> that returns the minimum available version</summary>
-	public static readonly SftpVersionSelector.NamedVersionSelector MINIMUM = new SftpVersionSelector.NamedVersionSelector("MINIMUM", new SftpVersionSelectorLambda((session, initial, current, available) => GenericUtils.Stream<int?>(available).MapToInt(new ToIntFunctionLambda<int?>((a0_) => a0_.IntValue())).Min().OrElse(current)));
+	[Sharpen.JavaName("MINIMUM")] public static readonly SftpVersionSelector.NamedVersionSelector Minimum = new SftpVersionSelector.NamedVersionSelector("MINIMUM", new SftpVersionSelectorLambda((session, initial, current, available) => GenericUtils.Stream<int?>(available).MapToInt(new ToIntFunctionLambda<int?>((a0_) => a0_.IntValue())).Min().OrElse(current)));
 
 	/// <param name="session">The <see cref="ClientSession"/> through which the SFTP connection is made</param>
 	/// <param name="initial">
@@ -94,21 +94,21 @@ public interface SftpVersionSelector {
 	/// Otherwise, assumes a comma separated list of versions in preferred order.
 	/// </summary>
 	/// <param name="selector">
-	/// The selector value - if <c>null</c>/empty then returns <see cref="SftpVersionSelector.CURRENT"/>
+	/// The selector value - if <c>null</c>/empty then returns <see cref="SftpVersionSelector.Current"/>
 	/// </param>
 	/// <returns>Parsed <see cref="SftpVersionSelector.NamedVersionSelector"/></returns>
 	public static SftpVersionSelector.NamedVersionSelector ResolveVersionSelector(string selector) {
 		if (GenericUtils.IsEmpty(Strings.Chars(selector))) {
-			return SftpVersionSelector.CURRENT;
+			return SftpVersionSelector.Current;
 		}
-		else if (selector.EqualsIgnoreCase(SftpVersionSelector.CURRENT.Name)) {
-			return SftpVersionSelector.CURRENT;
+		else if (selector.EqualsIgnoreCase(SftpVersionSelector.Current.Name)) {
+			return SftpVersionSelector.Current;
 		}
-		else if (selector.EqualsIgnoreCase(SftpVersionSelector.MINIMUM.Name)) {
-			return SftpVersionSelector.MINIMUM;
+		else if (selector.EqualsIgnoreCase(SftpVersionSelector.Minimum.Name)) {
+			return SftpVersionSelector.Minimum;
 		}
-		else if (selector.EqualsIgnoreCase(SftpVersionSelector.MAXIMUM.Name)) {
-			return SftpVersionSelector.MAXIMUM;
+		else if (selector.EqualsIgnoreCase(SftpVersionSelector.Maximum.Name)) {
+			return SftpVersionSelector.Maximum;
 		}
 		else if (NumberUtils.IsIntegerNumber(Strings.Chars(selector))) {
 			return SftpVersionSelector.FixedVersionSelector(Integer.ParseInt(selector));

@@ -81,8 +81,8 @@ public class DHGServer : AbstractDHServerKeyExchange {
 		if (log.IsDebugEnabled()) {
 			log.Debug("next({})[{}] process command={}", this, session, KeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
-		if (cmd != (sbyte)SshConstants.SSH_MSG_KEXDH_INIT) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: expected packet SSH_MSG_KEXDH_INIT, got " + KeyExchange.GetSimpleKexOpcodeName(cmd));
+		if (cmd != (sbyte)SshConstants.SshMsgKexdhInit) {
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet SSH_MSG_KEXDH_INIT, got " + KeyExchange.GetSimpleKexOpcodeName(cmd));
 		}
 		byte[] e = UpdateE(buffer);
 		KeyEncapsulationMethod kem = dh.KeyEncapsulation;
@@ -96,13 +96,13 @@ public class DHGServer : AbstractDHServerKeyExchange {
 				if (dh is CurveSizeIndicator) {
 					int expectedLength = kemServer.PublicKeyLength + ((CurveSizeIndicator)dh).ByteLength;
 					if (e.Length != expectedLength) {
-						throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Wrong E length (should be " + expectedLength + " bytes): " + e.Length);
+						throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Wrong E length (should be " + expectedLength + " bytes): " + e.Length);
 					}
 				}
 				else {
 					int minLength = kemServer.PublicKeyLength;
 					if (e.Length <= minLength) {
-						throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Strange E length: " + e.Length + "  <= " + minLength);
+						throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Strange E length: " + e.Length + "  <= " + minLength);
 					}
 				}
 				dh.SetF(kemServer.Init(e));
@@ -120,11 +120,11 @@ public class DHGServer : AbstractDHServerKeyExchange {
 			}
 			catch (System.ArgumentException ex) {
 				log.Error("Key encapsulation error", ex);
-				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Key encapsulation error: " + ex.Message);
+				throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Key encapsulation error: " + ex.Message);
 			}
 		}
 		KeyPair kp = Objects.RequireNonNull<KeyPair>(session.HostKey, "No server key pair available");
-		string algo = session.GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
+		string algo = session.GetNegotiatedKexParameter(KexProposalOption.Serverkeys);
 		Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, algo), "Unknown negotiated server keys: %s", algo);
 		sig.InitSigner(session, kp.GetPrivate());
 		buffer = new ByteArrayBuffer();
@@ -157,7 +157,7 @@ public class DHGServer : AbstractDHServerKeyExchange {
 		if (log.IsDebugEnabled()) {
 			log.Debug("next({})[{}] Send SSH_MSG_KEXDH_REPLY", this, session);
 		}
-		buffer = session.PrepareBuffer(SshConstants.SSH_MSG_KEXDH_REPLY, BufferUtils.Clear<Buffer>(buffer));
+		buffer = session.PrepareBuffer(SshConstants.SshMsgKexdhReply, BufferUtils.Clear<Buffer>(buffer));
 		buffer.PutBytes(k_s);
 		dh.PutF(buffer, f);
 		buffer.PutBytes(sigH);

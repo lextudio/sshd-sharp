@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <summary>A <see cref="ForwardingFilter"/> that rejects all requests</summary>
 public class RejectAllForwardingFilter : StaticDecisionForwardingFilter {
-	public static readonly RejectAllForwardingFilter INSTANCE = new RejectAllForwardingFilter();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RejectAllForwardingFilter Instance = new RejectAllForwardingFilter();
 
 	public RejectAllForwardingFilter() : base(false) {
 	}

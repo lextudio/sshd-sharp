@@ -21,7 +21,7 @@ namespace SshdSharp.Server.Auth.Hostbased;
 using Sharpen;
 
 public sealed class AcceptAllHostBasedAuthenticator : StaticHostBasedAuthenticator {
-	public static readonly AcceptAllHostBasedAuthenticator INSTANCE = new AcceptAllHostBasedAuthenticator();
+	[Sharpen.JavaName("INSTANCE")] public static readonly AcceptAllHostBasedAuthenticator Instance = new AcceptAllHostBasedAuthenticator();
 
 	private AcceptAllHostBasedAuthenticator() : base(true) {
 	}

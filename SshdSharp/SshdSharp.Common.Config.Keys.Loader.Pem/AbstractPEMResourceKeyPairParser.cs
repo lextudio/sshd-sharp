@@ -90,7 +90,7 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 				}
 				algInfo = hdrValue.SubstringTo(0, infoPos).TrimAscii();
 				string algInitVector = hdrValue.Substring(infoPos + 1).TrimAscii();
-				initVector = BufferUtils.DecodeHex(BufferUtils.EMPTY_HEX_SEPARATOR, Strings.Chars(algInitVector));
+				initVector = BufferUtils.DecodeHex(BufferUtils.EmptyHexSeparator, Strings.Chars(algInitVector));
 			}
 		}
 		if (dataStartIndex < 0) {
@@ -108,7 +108,7 @@ public abstract class AbstractPEMResourceKeyPairParser : AbstractKeyPairResource
 				PrivateKeyEncryptionContext encContext = new PrivateKeyEncryptionContext(algorithm);
 				encContext.SetPassword(password);
 				encContext.SetInitVector(iv);
-				byte[] decodedData = GenericUtils.EMPTY_BYTE_ARRAY;
+				byte[] decodedData = GenericUtils.EmptyByteArray;
 				try {
 					decodedData = ApplyPrivateKeyCipher(encryptedData, encContext, false);
 					using (InputStream bais = new ByteArrayInputStream(decodedData))

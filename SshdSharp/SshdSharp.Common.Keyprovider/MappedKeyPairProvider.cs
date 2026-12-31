@@ -33,7 +33,7 @@ public class MappedKeyPairProvider : KeyPairProvider {
 	/// Transforms a <c>Map</c> of <c>String</c>-&gt;<c>KeyPair</c> to a <see cref="KeyPairProvider"/> where map key is the
 	/// type and value is the associated <c>KeyPair</c>
 	/// </summary>
-	public static readonly Function<Map<string, KeyPair>, KeyPairProvider> MAP_TO_KEY_PAIR_PROVIDER = new FunctionLambda<Map<string, KeyPair>, KeyPairProvider>((a0_) => new MappedKeyPairProvider(a0_));
+	[Sharpen.JavaName("MAP_TO_KEY_PAIR_PROVIDER")] public static readonly Function<Map<string, KeyPair>, KeyPairProvider> MapToKeyPairProvider = new FunctionLambda<Map<string, KeyPair>, KeyPairProvider>((a0_) => new MappedKeyPairProvider(a0_));
 
 	private readonly Map<string, KeyPair> pairsMap;
 

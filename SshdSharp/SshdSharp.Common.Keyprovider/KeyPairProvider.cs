@@ -31,35 +31,35 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 public interface KeyPairProvider : KeyIdentityProvider {
 	/// <summary>SSH identifier for RSA keys</summary>
-	public const string SSH_RSA = "ssh-rsa";
+	[Sharpen.JavaName("SSH_RSA")] public const string SshRsa = "ssh-rsa";
 
 	/// <summary>SSH identifier for DSA keys</summary>
-	public const string SSH_DSS = "ssh-dss";
+	[Sharpen.JavaName("SSH_DSS")] public const string SshDss = "ssh-dss";
 
 	/// <summary>SSH identifier for ED25519 elliptic curve keys</summary>
-	public const string SSH_ED25519 = "ssh-ed25519";
+	[Sharpen.JavaName("SSH_ED25519")] public const string SshEd25519 = "ssh-ed25519";
 
 	/// <summary>SSH identifier for EC keys in NIST curve P-256</summary>
-	public static readonly string ECDSA_SHA2_NISTP256 = ECCurves.nistp256.KeyType;
+	[Sharpen.JavaName("ECDSA_SHA2_NISTP256")] public static readonly string EcdsaSha2Nistp256 = ECCurves.nistp256.KeyType;
 
 	/// <summary>SSH identifier for EC keys in NIST curve P-384</summary>
-	public static readonly string ECDSA_SHA2_NISTP384 = ECCurves.nistp384.KeyType;
+	[Sharpen.JavaName("ECDSA_SHA2_NISTP384")] public static readonly string EcdsaSha2Nistp384 = ECCurves.nistp384.KeyType;
 
 	/// <summary>SSH identifier for EC keys in NIST curve P-521</summary>
-	public static readonly string ECDSA_SHA2_NISTP521 = ECCurves.nistp521.KeyType;
+	[Sharpen.JavaName("ECDSA_SHA2_NISTP521")] public static readonly string EcdsaSha2Nistp521 = ECCurves.nistp521.KeyType;
 
 	/// <summary>SSH identifier for openssh cert keys</summary>
-	public const string SSH_RSA_CERT = "ssh-rsa-cert-v01@openssh.com";
+	[Sharpen.JavaName("SSH_RSA_CERT")] public const string SshRsaCert = "ssh-rsa-cert-v01@openssh.com";
 
-	public const string SSH_DSS_CERT = "ssh-dss-cert-v01@openssh.com";
+	[Sharpen.JavaName("SSH_DSS_CERT")] public const string SshDssCert = "ssh-dss-cert-v01@openssh.com";
 
-	public const string SSH_ED25519_CERT = "ssh-ed25519-cert-v01@openssh.com";
+	[Sharpen.JavaName("SSH_ED25519_CERT")] public const string SshEd25519Cert = "ssh-ed25519-cert-v01@openssh.com";
 
-	public const string SSH_ECDSA_SHA2_NISTP256_CERT = "ecdsa-sha2-nistp256-cert-v01@openssh.com";
+	[Sharpen.JavaName("SSH_ECDSA_SHA2_NISTP256_CERT")] public const string SshEcdsaSha2Nistp256Cert = "ecdsa-sha2-nistp256-cert-v01@openssh.com";
 
-	public const string SSH_ECDSA_SHA2_NISTP384_CERT = "ecdsa-sha2-nistp384-cert-v01@openssh.com";
+	[Sharpen.JavaName("SSH_ECDSA_SHA2_NISTP384_CERT")] public const string SshEcdsaSha2Nistp384Cert = "ecdsa-sha2-nistp384-cert-v01@openssh.com";
 
-	public const string SSH_ECDSA_SHA2_NISTP521_CERT = "ecdsa-sha2-nistp521-cert-v01@openssh.com";
+	[Sharpen.JavaName("SSH_ECDSA_SHA2_NISTP521_CERT")] public const string SshEcdsaSha2Nistp521Cert = "ecdsa-sha2-nistp521-cert-v01@openssh.com";
 
 	internal sealed class KeyPairProvider_1 : KeyPairProvider {
 		internal KeyPairProvider_1() {
@@ -83,7 +83,7 @@ public interface KeyPairProvider : KeyIdentityProvider {
 	}
 
 	/// <summary>A <see cref="KeyPairProvider"/> that has no keys</summary>
-	public static readonly KeyPairProvider EMPTY_KEYPAIR_PROVIDER = new KeyPairProvider_1();
+	[Sharpen.JavaName("EMPTY_KEYPAIR_PROVIDER")] public static readonly KeyPairProvider EmptyKeypairProvider = new KeyPairProvider_1();
 
 	/// <summary>
 	/// Load a key of the specified type which can be &quot;ssh-rsa&quot;, &quot;ssh-dss&quot;, or
@@ -115,12 +115,12 @@ public interface KeyPairProvider : KeyIdentityProvider {
 
 	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="KeyPairProvider"/></summary>
 	/// <param name="pairs">
-	/// The available pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyPairProvider.EMPTY_KEYPAIR_PROVIDER"/>)
+	/// The available pairs - ignored if <c>null</c>/empty (i.e., returns <see cref="KeyPairProvider.EmptyKeypairProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
 	/// <seealso cref="KeyPairProvider.Wrap"/>
 	public static KeyPairProvider Wrap(params KeyPair[] pairs) {
-		return GenericUtils.IsEmpty<KeyPair>(pairs) ? KeyPairProvider.EMPTY_KEYPAIR_PROVIDER : KeyPairProvider.Wrap(Arrays.AsList<KeyPair>(pairs));
+		return GenericUtils.IsEmpty<KeyPair>(pairs) ? KeyPairProvider.EmptyKeypairProvider : KeyPairProvider.Wrap(Arrays.AsList<KeyPair>(pairs));
 	}
 
 	internal sealed class KeyPairProvider_2 : KeyPairProvider {
@@ -165,11 +165,11 @@ public interface KeyPairProvider : KeyIdentityProvider {
 	/// <summary>Wrap the provided <c>KeyPair</c>s into a <see cref="KeyPairProvider"/></summary>
 	/// <param name="pairs">
 	/// The available pairs <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
-	///               <see cref="KeyPairProvider.EMPTY_KEYPAIR_PROVIDER"/>)
+	///               <see cref="KeyPairProvider.EmptyKeypairProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
 	public static KeyPairProvider Wrap(Iterable<KeyPair> pairs) {
-		return (pairs == null) ? KeyPairProvider.EMPTY_KEYPAIR_PROVIDER : new KeyPairProvider_2(pairs);
+		return (pairs == null) ? KeyPairProvider.EmptyKeypairProvider : new KeyPairProvider_2(pairs);
 	}
 }
 

@@ -45,10 +45,10 @@ public class AgentServerProxy : AbstractLoggingBean, SshAgentServer {
 	public virtual SshAgent CreateClient() {
 		try {
 			Session session = this.service.Session;
-			string channelType = CoreModuleProperties.PROXY_CHANNEL_TYPE.GetRequired(session);
+			string channelType = CoreModuleProperties.ProxyChannelType.GetRequired(session);
 			AgentForwardedChannel channel = new AgentForwardedChannel(channelType);
 			this.service.RegisterChannel(channel);
-			channel.Open().Verify(CoreModuleProperties.CHANNEL_OPEN_TIMEOUT.GetRequired(channel));
+			channel.Open().Verify(CoreModuleProperties.ChannelOpenTimeout.GetRequired(channel));
 			return channel.GetAgent();
 		}
 		catch (System.Exception t) {

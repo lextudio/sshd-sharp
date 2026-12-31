@@ -74,7 +74,7 @@ public class UserAuthHostBasedFactory : AbstractUserAuthFactory, SignatureFactor
 		}
 	}
 
-	public static readonly UserAuthHostBasedFactory INSTANCE = new UserAuthHostBasedFactory_1();
+	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthHostBasedFactory Instance = new UserAuthHostBasedFactory_1();
 
 	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
 

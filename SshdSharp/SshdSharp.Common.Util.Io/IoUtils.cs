@@ -25,65 +25,65 @@ using OsUtils = SshdSharp.Common.Util.OsUtils;
 
 /// <summary>TODO Add javadoc</summary>
 public sealed class IoUtils {
-	public static readonly OpenOption[] EMPTY_OPEN_OPTIONS = new OpenOption[0];
+	[Sharpen.JavaName("EMPTY_OPEN_OPTIONS")] public static readonly OpenOption[] EmptyOpenOptions = new OpenOption[0];
 
-	public static readonly CopyOption[] EMPTY_COPY_OPTIONS = new CopyOption[0];
+	[Sharpen.JavaName("EMPTY_COPY_OPTIONS")] public static readonly CopyOption[] EmptyCopyOptions = new CopyOption[0];
 
-	public static readonly LinkOption[] EMPTY_LINK_OPTIONS = new LinkOption[0];
+	[Sharpen.JavaName("EMPTY_LINK_OPTIONS")] public static readonly LinkOption[] EmptyLinkOptions = new LinkOption[0];
 
-	public static readonly FileAttribute<object>[] EMPTY_FILE_ATTRIBUTES = new FileAttribute<object>[0];
+	[Sharpen.JavaName("EMPTY_FILE_ATTRIBUTES")] public static readonly FileAttribute<object>[] EmptyFileAttributes = new FileAttribute<object>[0];
 
-	public static readonly List<string> WINDOWS_EXECUTABLE_EXTENSIONS = Collections.UnmodifiableList<string>(Arrays.AsList<string>(".bat", ".exe", ".cmd"));
+	[Sharpen.JavaName("WINDOWS_EXECUTABLE_EXTENSIONS")] public static readonly List<string> WindowsExecutableExtensions = Collections.UnmodifiableList<string>(Arrays.AsList<string>(".bat", ".exe", ".cmd"));
 
 	/* File view attributes names */
-	public const string REGFILE_VIEW_ATTR = "isRegularFile";
+	[Sharpen.JavaName("REGFILE_VIEW_ATTR")] public const string RegfileViewAttr = "isRegularFile";
 
-	public const string DIRECTORY_VIEW_ATTR = "isDirectory";
+	[Sharpen.JavaName("DIRECTORY_VIEW_ATTR")] public const string DirectoryViewAttr = "isDirectory";
 
-	public const string SYMLINK_VIEW_ATTR = "isSymbolicLink";
+	[Sharpen.JavaName("SYMLINK_VIEW_ATTR")] public const string SymlinkViewAttr = "isSymbolicLink";
 
-	public const string NUMLINKS_VIEW_ATTR = "nlink";
+	[Sharpen.JavaName("NUMLINKS_VIEW_ATTR")] public const string NumlinksViewAttr = "nlink";
 
-	public const string OTHERFILE_VIEW_ATTR = "isOther";
+	[Sharpen.JavaName("OTHERFILE_VIEW_ATTR")] public const string OtherfileViewAttr = "isOther";
 
-	public const string EXECUTABLE_VIEW_ATTR = "isExecutable";
+	[Sharpen.JavaName("EXECUTABLE_VIEW_ATTR")] public const string ExecutableViewAttr = "isExecutable";
 
-	public const string SIZE_VIEW_ATTR = "size";
+	[Sharpen.JavaName("SIZE_VIEW_ATTR")] public const string SizeViewAttr = "size";
 
-	public const string OWNER_VIEW_ATTR = "owner";
+	[Sharpen.JavaName("OWNER_VIEW_ATTR")] public const string OwnerViewAttr = "owner";
 
-	public const string GROUP_VIEW_ATTR = "group";
+	[Sharpen.JavaName("GROUP_VIEW_ATTR")] public const string GroupViewAttr = "group";
 
-	public const string USERID_VIEW_ATTR = "uid";
+	[Sharpen.JavaName("USERID_VIEW_ATTR")] public const string UseridViewAttr = "uid";
 
-	public const string GROUPID_VIEW_ATTR = "gid";
+	[Sharpen.JavaName("GROUPID_VIEW_ATTR")] public const string GroupidViewAttr = "gid";
 
-	public const string PERMISSIONS_VIEW_ATTR = "permissions";
+	[Sharpen.JavaName("PERMISSIONS_VIEW_ATTR")] public const string PermissionsViewAttr = "permissions";
 
-	public const string ACL_VIEW_ATTR = "acl";
+	[Sharpen.JavaName("ACL_VIEW_ATTR")] public const string AclViewAttr = "acl";
 
-	public const string FILEKEY_VIEW_ATTR = "fileKey";
+	[Sharpen.JavaName("FILEKEY_VIEW_ATTR")] public const string FilekeyViewAttr = "fileKey";
 
-	public const string CREATE_TIME_VIEW_ATTR = "creationTime";
+	[Sharpen.JavaName("CREATE_TIME_VIEW_ATTR")] public const string CreateTimeViewAttr = "creationTime";
 
-	public const string LASTMOD_TIME_VIEW_ATTR = "lastModifiedTime";
+	[Sharpen.JavaName("LASTMOD_TIME_VIEW_ATTR")] public const string LastmodTimeViewAttr = "lastModifiedTime";
 
-	public const string LASTACC_TIME_VIEW_ATTR = "lastAccessTime";
+	[Sharpen.JavaName("LASTACC_TIME_VIEW_ATTR")] public const string LastaccTimeViewAttr = "lastAccessTime";
 
-	public const string EXTENDED_VIEW_ATTR = "extended";
+	[Sharpen.JavaName("EXTENDED_VIEW_ATTR")] public const string ExtendedViewAttr = "extended";
 
 	/// <summary>Size of preferred work buffer when reading / writing data to / from streams</summary>
-	public const int DEFAULT_COPY_SIZE = 8192;
+	[Sharpen.JavaName("DEFAULT_COPY_SIZE")] public const int DefaultCopySize = 8192;
 
 	/// <summary>The local O/S line separator</summary>
-	public static readonly string EOL = JavaSystem.LineSeparator();
+	[Sharpen.JavaName("EOL")] public static readonly string Eol = JavaSystem.LineSeparator();
 
 	/// <summary>A <c>Set</c> of <c>StandardOpenOption</c>-s that indicate an intent to create/modify a file</summary>
-	public static readonly Set<StandardOpenOption> WRITEABLE_OPEN_OPTIONS = Collections.UnmodifiableSet<StandardOpenOption>(EnumSet.Of<StandardOpenOption>(StandardOpenOption.APPEND, StandardOpenOption.CREATE, StandardOpenOption.CREATE_NEW, StandardOpenOption.DELETE_ON_CLOSE, StandardOpenOption.DSYNC, StandardOpenOption.SYNC, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE));
+	[Sharpen.JavaName("WRITEABLE_OPEN_OPTIONS")] public static readonly Set<StandardOpenOption> WriteableOpenOptions = Collections.UnmodifiableSet<StandardOpenOption>(EnumSet.Of<StandardOpenOption>(StandardOpenOption.APPEND, StandardOpenOption.CREATE, StandardOpenOption.CREATE_NEW, StandardOpenOption.DELETE_ON_CLOSE, StandardOpenOption.DSYNC, StandardOpenOption.SYNC, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE));
 
-	private static readonly byte[] EOL_BYTES = EOL.GetBytes(StandardCharsets.UTF_8);
+	[Sharpen.JavaName("EOL_BYTES")] private static readonly byte[] EolBytes = Eol.GetBytes(StandardCharsets.UTF_8);
 
-	private static readonly LinkOption[] NO_FOLLOW_OPTIONS = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
+	[Sharpen.JavaName("NO_FOLLOW_OPTIONS")] private static readonly LinkOption[] NoFollowOptions = new LinkOption[] { LinkOption.NOFOLLOW_LINKS };
 
 	/// <summary>Private Constructor</summary>
 	private IoUtils() {
@@ -94,23 +94,23 @@ public sealed class IoUtils {
 	/// The local platform line separator bytes as UTF-8. Note: each call returns a new instance in
 	///         order to avoid inadvertent changes in shared objects
 	/// </returns>
-	/// <seealso cref="IoUtils.EOL"/>
+	/// <seealso cref="IoUtils.Eol"/>
 	public static byte[] GetEOLBytes() {
-		return ((byte[])EOL_BYTES.Clone());
+		return ((byte[])EolBytes.Clone());
 	}
 
 	public static LinkOption[] GetLinkOptions(bool followLinks) {
 		if (followLinks) {
-			return EMPTY_LINK_OPTIONS;
+			return EmptyLinkOptions;
 		}
 		else {
 			// return a clone that modifications to the array will not affect others
-			return ((LinkOption[])NO_FOLLOW_OPTIONS.Clone());
+			return ((LinkOption[])NoFollowOptions.Clone());
 		}
 	}
 
 	public static long Copy(InputStream source, OutputStream sink) {
-		return Copy(source, sink, DEFAULT_COPY_SIZE);
+		return Copy(source, sink, DefaultCopySize);
 	}
 
 	public static long Copy(InputStream source, OutputStream sink, int bufferSize) {
@@ -184,14 +184,12 @@ public sealed class IoUtils {
 	}
 
 	/// <param name="fileName">The file name to be evaluated - ignored if <c>null</c>/empty</param>
-	/// <returns>
-	/// <c>true</c> if the file ends in one of the <see cref="IoUtils.WINDOWS_EXECUTABLE_EXTENSIONS"/>
-	/// </returns>
+	/// <returns><c>true</c> if the file ends in one of the <see cref="IoUtils.WindowsExecutableExtensions"/></returns>
 	public static bool IsWindowsExecutable(string fileName) {
 		if ((fileName == null) || (fileName.Length <= 0)) {
 			return false;
 		}
-		foreach (string suffix in WINDOWS_EXECUTABLE_EXTENSIONS) {
+		foreach (string suffix in WindowsExecutableExtensions) {
 			if (fileName.EndsWithOrdinal(suffix)) {
 				return true;
 			}
@@ -537,7 +535,7 @@ public sealed class IoUtils {
 	}
 
 	public static byte[] ToByteArray(InputStream inStream) {
-		using (ByteArrayOutputStream baos = new ByteArrayOutputStream(DEFAULT_COPY_SIZE))
+		using (ByteArrayOutputStream baos = new ByteArrayOutputStream(DefaultCopySize))
 		{
 			Copy(inStream, baos);
 			return baos.ToByteArray();
@@ -569,7 +567,7 @@ public sealed class IoUtils {
 	}
 
 	public static List<string> ReadAllLines(Reader reader) {
-		using (BufferedReader br = new BufferedReader(Objects.RequireNonNull<Reader>(reader, "No reader instance"), DEFAULT_COPY_SIZE))
+		using (BufferedReader br = new BufferedReader(Objects.RequireNonNull<Reader>(reader, "No reader instance"), DefaultCopySize))
 		{
 			return ReadAllLines(br);
 		}

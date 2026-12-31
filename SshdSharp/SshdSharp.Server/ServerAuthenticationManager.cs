@@ -32,11 +32,11 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Holds providers and helpers related to the server side authentication process</summary>
 public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.UserAuthFactoriesManager<ServerSession, UserAuth, UserAuthFactory>, KeyPairProviderHolder {
-	public static readonly UserAuthPublicKeyFactory DEFAULT_USER_AUTH_PUBLIC_KEY_FACTORY = UserAuthPublicKeyFactory.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_USER_AUTH_PUBLIC_KEY_FACTORY")] public static readonly UserAuthPublicKeyFactory DefaultUserAuthPublicKeyFactory = UserAuthPublicKeyFactory.Instance;
 
-	public static readonly UserAuthPasswordFactory DEFAULT_USER_AUTH_PASSWORD_FACTORY = UserAuthPasswordFactory.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_USER_AUTH_PASSWORD_FACTORY")] public static readonly UserAuthPasswordFactory DefaultUserAuthPasswordFactory = UserAuthPasswordFactory.Instance;
 
-	public static readonly UserAuthKeyboardInteractiveFactory DEFAULT_USER_AUTH_KB_INTERACTIVE_FACTORY = UserAuthKeyboardInteractiveFactory.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_USER_AUTH_KB_INTERACTIVE_FACTORY")] public static readonly UserAuthKeyboardInteractiveFactory DefaultUserAuthKbInteractiveFactory = UserAuthKeyboardInteractiveFactory.Instance;
 
 	void SetUserAuthFactoriesNames(Collection<string> names) {
 		BuiltinUserAuthFactories.ParseResult result = BuiltinUserAuthFactories.ParseFactoriesList(names);
@@ -130,14 +130,14 @@ public interface ServerAuthenticationManager : global::SshdSharp.Common.Auth.Use
 		}
 		List<UserAuthFactory> factories = new ArrayList<UserAuthFactory>();
 		if (manager.PasswordAuthenticator != null) {
-			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_PASSWORD_FACTORY);
-			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_KB_INTERACTIVE_FACTORY);
+			factories.Add(ServerAuthenticationManager.DefaultUserAuthPasswordFactory);
+			factories.Add(ServerAuthenticationManager.DefaultUserAuthKbInteractiveFactory);
 		}
 		else if (manager.KeyboardInteractiveAuthenticator != null) {
-			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_KB_INTERACTIVE_FACTORY);
+			factories.Add(ServerAuthenticationManager.DefaultUserAuthKbInteractiveFactory);
 		}
 		if (manager.PublickeyAuthenticator != null) {
-			factories.Add(ServerAuthenticationManager.DEFAULT_USER_AUTH_PUBLIC_KEY_FACTORY);
+			factories.Add(ServerAuthenticationManager.DefaultUserAuthPublicKeyFactory);
 		}
 		return factories;
 	}

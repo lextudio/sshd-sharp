@@ -33,7 +33,7 @@ public interface PortForwardingEventListener : SshdEventListener {
 		}
 	}
 
-	public static readonly PortForwardingEventListener EMPTY = new PortForwardingEventListener_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly PortForwardingEventListener Empty = new PortForwardingEventListener_1();
 
 	/// <summary>Signals the attempt to establish a local/remote port forwarding</summary>
 	/// <param name="session">The <see cref="Session"/> through which the attempt is made</param>

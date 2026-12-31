@@ -188,17 +188,17 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 	}
 
 	internal class Socks5State : Sharpen.Enum {
-		public static readonly Socks5State GREETING = (Socks5State)new Socks5State().Init("GREETING", 0);
+		[Sharpen.JavaName("GREETING")] public static readonly Socks5State Greeting = (Socks5State)new Socks5State().Init("GREETING", 0);
 
-		public static readonly Socks5State CONNECT_REQUEST = (Socks5State)new Socks5State().Init("CONNECT_REQUEST", 1);
+		[Sharpen.JavaName("CONNECT_REQUEST")] public static readonly Socks5State ConnectRequest = (Socks5State)new Socks5State().Init("CONNECT_REQUEST", 1);
 
-		public static readonly Socks5State OPENING_CHANNEL = (Socks5State)new Socks5State().Init("OPENING_CHANNEL", 2);
+		[Sharpen.JavaName("OPENING_CHANNEL")] public static readonly Socks5State OpeningChannel = (Socks5State)new Socks5State().Init("OPENING_CHANNEL", 2);
 
-		public static readonly Socks5State FORWARDING = (Socks5State)new Socks5State().Init("FORWARDING", 3);
+		[Sharpen.JavaName("FORWARDING")] public static readonly Socks5State Forwarding = (Socks5State)new Socks5State().Init("FORWARDING", 3);
 
-		public static readonly Socks5State CLOSED = (Socks5State)new Socks5State().Init("CLOSED", 4);
+		[Sharpen.JavaName("CLOSED")] public static readonly Socks5State Closed = (Socks5State)new Socks5State().Init("CLOSED", 4);
 
-		private static readonly Socks5State[] values_ = { GREETING, CONNECT_REQUEST, OPENING_CHANNEL, FORWARDING, CLOSED };
+		private static readonly Socks5State[] values_ = { Greeting, ConnectRequest, OpeningChannel, Forwarding, Closed };
 
 		public static Socks5State[] Values() {
 			return (Socks5State[])values_.Clone();
@@ -210,7 +210,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 	}
 
 	public class Socks5 : SocksProxy.Proxy {
-		internal SocksProxy.Socks5State state = SocksProxy.Socks5State.GREETING;
+		internal SocksProxy.Socks5State state = SocksProxy.Socks5State.Greeting;
 
 		internal Buffer pending = new ByteArrayBuffer();
 
@@ -220,7 +220,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 
 		protected internal override void OnMessage(Buffer buffer) {
 			lock (this) {
-				if (state == SocksProxy.Socks5State.FORWARDING && pending.Available() == 0) {
+				if (state == SocksProxy.Socks5State.Forwarding && pending.Available() == 0) {
 					base.OnMessage(buffer);
 					return;
 				}
@@ -230,14 +230,14 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 		}
 
 		protected internal virtual void ProcessPending() {
-			if (state == SocksProxy.Socks5State.OPENING_CHANNEL || state == SocksProxy.Socks5State.CLOSED) {
+			if (state == SocksProxy.Socks5State.OpeningChannel || state == SocksProxy.Socks5State.Closed) {
 				return;
 			}
-			if (state == SocksProxy.Socks5State.FORWARDING) {
+			if (state == SocksProxy.Socks5State.Forwarding) {
 				ForwardPending();
 				return;
 			}
-			if (state == SocksProxy.Socks5State.GREETING) {
+			if (state == SocksProxy.Socks5State.Greeting) {
 				if (pending.Available() < 1) {
 					return;
 				}
@@ -261,9 +261,9 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 				else if (outer_.log.IsDebugEnabled()) {
 					outer_.log.Debug("Received socks5 greeting");
 				}
-				state = SocksProxy.Socks5State.CONNECT_REQUEST;
+				state = SocksProxy.Socks5State.ConnectRequest;
 			}
-			if (state == SocksProxy.Socks5State.CONNECT_REQUEST) {
+			if (state == SocksProxy.Socks5State.ConnectRequest) {
 				if (pending.Available() < 4) {
 					return;
 				}
@@ -339,7 +339,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 				channel.SetStreaming(StreamingChannel.Streaming.Async);
 				session.SuspendRead();
 				outer_.service.RegisterChannel(channel);
-				state = SocksProxy.Socks5State.OPENING_CHANNEL;
+				state = SocksProxy.Socks5State.OpeningChannel;
 				channel.Open().AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<OpenFuture>((a0_) => this.OnChannelOpened(a0_)));
 			}
 		}
@@ -351,11 +351,11 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 					outer_.service.UnregisterChannel(channel);
 					channel.Close(true);
 					pending.Clear(true);
-					state = SocksProxy.Socks5State.CLOSED;
+					state = SocksProxy.Socks5State.Closed;
 					SendReply(unchecked((byte)(0x01)), new RunnableLambda(() => session.Close(false)));
 					return;
 				}
-				state = SocksProxy.Socks5State.FORWARDING;
+				state = SocksProxy.Socks5State.Forwarding;
 				SendReply(unchecked((byte)(0x00)), new RunnableLambda(() => this.ForwardPending()));
 			}
 		}
@@ -382,7 +382,7 @@ public class SocksProxy : AbstractCloseable, IoHandler {
 
 		protected internal virtual void ForwardPending() {
 			lock (this) {
-				if (state != SocksProxy.Socks5State.FORWARDING) {
+				if (state != SocksProxy.Socks5State.Forwarding) {
 					return;
 				}
 				Buffer payload = pending;

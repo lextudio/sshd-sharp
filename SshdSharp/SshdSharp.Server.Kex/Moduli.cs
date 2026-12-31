@@ -24,11 +24,11 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 /// <summary>Helper class to load DH group primes from a file.</summary>
 public sealed class Moduli {
 	/// <summary>Resource path of internal moduli file</summary>
-	public const string INTERNAL_MODULI_RESPATH = "/org/apache/sshd/moduli";
+	[Sharpen.JavaName("INTERNAL_MODULI_RESPATH")] public const string InternalModuliRespath = "/org/apache/sshd/moduli";
 
-	public const int MODULI_TYPE_SAFE = 2;
+	[Sharpen.JavaName("MODULI_TYPE_SAFE")] public const int ModuliTypeSafe = 2;
 
-	public const int MODULI_TESTS_COMPOSITE = 0x01;
+	[Sharpen.JavaName("MODULI_TESTS_COMPOSITE")] public const int ModuliTestsComposite = 0x01;
 
 	public class DhGroup {
 		internal readonly int size;
@@ -54,7 +54,7 @@ public sealed class Moduli {
 		}
 	}
 
-	private static readonly AtomicReference<Map.Entry<string, List<Moduli.DhGroup>>> INTERNAL_MODULI_HOLDER = new AtomicReference<Map.Entry<string, List<Moduli.DhGroup>>>();
+	[Sharpen.JavaName("INTERNAL_MODULI_HOLDER")] private static readonly AtomicReference<Map.Entry<string, List<Moduli.DhGroup>>> InternalModuliHolder = new AtomicReference<Map.Entry<string, List<Moduli.DhGroup>>>();
 
 	// Private constructor
 	private Moduli() {
@@ -62,7 +62,7 @@ public sealed class Moduli {
 	}
 
 	public static Map.Entry<string, List<Moduli.DhGroup>> ClearInternalModuliCache() {
-		return INTERNAL_MODULI_HOLDER.GetAndSet(null);
+		return InternalModuliHolder.GetAndSet(null);
 	}
 
 	public static List<Moduli.DhGroup> LoadInternalModuli(URL url) {
@@ -70,7 +70,7 @@ public sealed class Moduli {
 			throw new System.IO.FileNotFoundException("No internal moduli resource specified");
 		}
 		string moduliStr = url.ToExternalForm();
-		Map.Entry<string, List<Moduli.DhGroup>> lastModuli = INTERNAL_MODULI_HOLDER.Get();
+		Map.Entry<string, List<Moduli.DhGroup>> lastModuli = InternalModuliHolder.Get();
 		string lastResource = (lastModuli == null) ? null : lastModuli.GetKey();
 		if (Objects.Equals(lastResource, moduliStr)) {
 			return lastModuli.GetValue();
@@ -82,7 +82,7 @@ public sealed class Moduli {
 		else {
 			groups = Collections.UnmodifiableList<Moduli.DhGroup>(groups);
 		}
-		INTERNAL_MODULI_HOLDER.Set(new AbstractMap.SimpleImmutableEntry<string, List<Moduli.DhGroup>>(moduliStr, groups));
+		InternalModuliHolder.Set(new AbstractMap.SimpleImmutableEntry<string, List<Moduli.DhGroup>>(moduliStr, groups));
 		return groups;
 	}
 
@@ -129,12 +129,12 @@ public sealed class Moduli {
 			}
 			// Discard moduli types which are not safe
 			int type = Integer.ParseInt(parts[1]);
-			if (type != MODULI_TYPE_SAFE) {
+			if (type != ModuliTypeSafe) {
 				continue;
 			}
 			// Discard untested moduli
 			int tests = Integer.ParseInt(parts[2]);
-			if (((tests & MODULI_TESTS_COMPOSITE) != 0) || ((tests & ~MODULI_TESTS_COMPOSITE) == 0)) {
+			if (((tests & ModuliTestsComposite) != 0) || ((tests & ~ModuliTestsComposite) == 0)) {
 				continue;
 			}
 			// Discard untried

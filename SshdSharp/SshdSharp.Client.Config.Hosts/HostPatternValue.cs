@@ -73,7 +73,7 @@ public class HostPatternValue {
 		string purePattern = (p == null) ? null : p.Pattern();
 		StringBuilder sb = new StringBuilder(GenericUtils.Length(Strings.Chars(purePattern)) + Short.SIZE);
 		if (IsNegated) {
-			sb.Append(HostPatternsHolder.NEGATION_CHAR_PATTERN);
+			sb.Append(HostPatternsHolder.NegationCharPattern);
 		}
 		int portValue = Port;
 		try {

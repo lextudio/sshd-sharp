@@ -48,19 +48,19 @@ using TcpipForwardHandler = SshdSharp.Server.Global.TcpipForwardHandler;
 
 /// <summary>SshServer builder</summary>
 public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, ServerBuilder> {
-	public static readonly Function<DHFactory, KeyExchangeFactory> DH2KEX = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXServer.NewFactory(factory) : DHGServer.NewFactory(factory));
+	[Sharpen.JavaName("DH2KEX")] public static readonly Function<DHFactory, KeyExchangeFactory> Dh2kex = new FunctionLambda<DHFactory, KeyExchangeFactory>((factory) => factory == null ? null : factory.IsGroupExchange ? DHGEXServer.NewFactory(factory) : DHGServer.NewFactory(factory));
 
-	public static readonly List<ChannelFactory> DEFAULT_CHANNEL_FACTORIES = Collections.UnmodifiableList<ChannelFactory>(Arrays.AsList<ChannelFactory>(ChannelSessionFactory.INSTANCE, DirectTcpipFactory.INSTANCE));
+	[Sharpen.JavaName("DEFAULT_CHANNEL_FACTORIES")] public static readonly List<ChannelFactory> DefaultChannelFactories = Collections.UnmodifiableList<ChannelFactory>(Arrays.AsList<ChannelFactory>(ChannelSessionFactory.Instance, DirectTcpipFactory.Instance));
 
-	public static readonly List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> DEFAULT_GLOBAL_REQUEST_HANDLERS = Collections.UnmodifiableList<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>>(Arrays.AsList<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>>(KeepAliveHandler.INSTANCE, NoMoreSessionsHandler.INSTANCE, TcpipForwardHandler.INSTANCE, CancelTcpipForwardHandler.INSTANCE, OpenSshHostKeysHandler.INSTANCE));
+	[Sharpen.JavaName("DEFAULT_GLOBAL_REQUEST_HANDLERS")] public static readonly List<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>> DefaultGlobalRequestHandlers = Collections.UnmodifiableList<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>>(Arrays.AsList<global::SshdSharp.Common.Channel.RequestHandler<ConnectionService>>(KeepAliveHandler.Instance, NoMoreSessionsHandler.Instance, TcpipForwardHandler.Instance, CancelTcpipForwardHandler.Instance, OpenSshHostKeysHandler.Instance));
 
-	public static readonly global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator DEFAULT_PUBLIC_KEY_AUTHENTICATOR = DefaultAuthorizedKeysAuthenticator.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_PUBLIC_KEY_AUTHENTICATOR")] public static readonly global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator DefaultPublicKeyAuthenticator = DefaultAuthorizedKeysAuthenticator.Instance;
 
-	public static readonly KeyboardInteractiveAuthenticator DEFAULT_INTERACTIVE_AUTHENTICATOR = DefaultKeyboardInteractiveAuthenticator.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_INTERACTIVE_AUTHENTICATOR")] public static readonly KeyboardInteractiveAuthenticator DefaultInteractiveAuthenticator = DefaultKeyboardInteractiveAuthenticator.Instance;
 
-	public static readonly List<CompressionFactory> DEFAULT_COMPRESSION_FACTORIES = Collections.UnmodifiableList<CompressionFactory>(Arrays.AsList<CompressionFactory>(BuiltinCompressions.none, BuiltinCompressions.zlib, BuiltinCompressions.delayedZlib));
+	[Sharpen.JavaName("DEFAULT_COMPRESSION_FACTORIES")] public static readonly List<CompressionFactory> DefaultCompressionFactories = Collections.UnmodifiableList<CompressionFactory>(Arrays.AsList<CompressionFactory>(BuiltinCompressions.none, BuiltinCompressions.zlib, BuiltinCompressions.delayedZlib));
 
-	public static readonly global::SshdSharp.Common.Kex.Extension.KexExtensionHandler DEFAULT_KEX_EXTENSION_HANDLER = DefaultServerKexExtensionHandler.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_KEX_EXTENSION_HANDLER")] public static readonly global::SshdSharp.Common.Kex.Extension.KexExtensionHandler DefaultKexExtensionHandler = DefaultServerKexExtensionHandler.Instance;
 
 	/// <summary>
 	/// Default list of ciphers for a server. This excludes the AES-CBC ciphers -- OpenSSH has stopped proposing them by
@@ -70,7 +70,7 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 	/// <remarks>
 	/// For clients, we do still include the CBC modes to better support connecting with legacy servers.
 	/// </remarks>
-	public static readonly List<BuiltinCiphers> DEFAULT_SERVER_CIPHERS_PREFERENCE = Collections.UnmodifiableList<BuiltinCiphers>(Arrays.AsList<BuiltinCiphers>(BuiltinCiphers.cc20p1305_openssh, BuiltinCiphers.aes128ctr, BuiltinCiphers.aes192ctr, BuiltinCiphers.aes256ctr, BuiltinCiphers.aes128gcm, BuiltinCiphers.aes256gcm));
+	[Sharpen.JavaName("DEFAULT_SERVER_CIPHERS_PREFERENCE")] public static readonly List<BuiltinCiphers> DefaultServerCiphersPreference = Collections.UnmodifiableList<BuiltinCiphers>(Arrays.AsList<BuiltinCiphers>(BuiltinCiphers.cc20p1305_openssh, BuiltinCiphers.aes128ctr, BuiltinCiphers.aes192ctr, BuiltinCiphers.aes256ctr, BuiltinCiphers.aes128gcm, BuiltinCiphers.aes256gcm));
 
 	protected internal global::SshdSharp.Server.Auth.Pubkey.PublickeyAuthenticator pubkeyAuthenticator;
 
@@ -91,7 +91,7 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 
 	protected internal override ServerBuilder FillWithDefaultValues() {
 		if (cipherFactories == null) {
-			CipherFactories(global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Cipher, BuiltinCiphers>(false, DEFAULT_SERVER_CIPHERS_PREFERENCE));
+			CipherFactories(global::SshdSharp.Common.BuiltinFactory.SetUpFactories<Cipher, BuiltinCiphers>(false, DefaultServerCiphersPreference));
 		}
 		base.FillWithDefaultValues();
 		if (compressionFactories == null) {
@@ -104,22 +104,22 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 			keyExchangeFactories = SetUpDefaultKeyExchanges(true);
 		}
 		if (kexExtensionHandler == null) {
-			kexExtensionHandler = DEFAULT_KEX_EXTENSION_HANDLER;
+			kexExtensionHandler = DefaultKexExtensionHandler;
 		}
 		if (channelFactories == null) {
-			channelFactories = DEFAULT_CHANNEL_FACTORIES;
+			channelFactories = DefaultChannelFactories;
 		}
 		if (globalRequestHandlers == null) {
-			globalRequestHandlers = DEFAULT_GLOBAL_REQUEST_HANDLERS;
+			globalRequestHandlers = DefaultGlobalRequestHandlers;
 		}
 		if (pubkeyAuthenticator == null) {
-			pubkeyAuthenticator = DEFAULT_PUBLIC_KEY_AUTHENTICATOR;
+			pubkeyAuthenticator = DefaultPublicKeyAuthenticator;
 		}
 		if (interactiveAuthenticator == null) {
-			interactiveAuthenticator = DEFAULT_INTERACTIVE_AUTHENTICATOR;
+			interactiveAuthenticator = DefaultInteractiveAuthenticator;
 		}
 		if (factory == null) {
-			factory = SshServer.DEFAULT_SSH_SERVER_FACTORY;
+			factory = SshServer.DefaultSshServerFactory;
 		}
 		return Me();
 	}
@@ -133,12 +133,12 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 
 	// safe due to the hierarchy
 	public static List<global::SshdSharp.Common.NamedFactory<Signature>> SetUpDefaultSignatureFactories(bool ignoreUnsupported) {
-		return new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Signature>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<BuiltinSignatures>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DEFAULT_SIGNATURE_PREFERENCE)));
+		return new ArrayList<global::SshdSharp.Common.NamedFactory<Signature>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Signature>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<BuiltinSignatures>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DefaultSignaturePreference)));
 	}
 
 	// safe due to the hierarchy
 	public static List<global::SshdSharp.Common.NamedFactory<Compression>> SetUpDefaultCompressionFactories(bool ignoreUnsupported) {
-		return new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<CompressionFactory>(ignoreUnsupported, DEFAULT_COMPRESSION_FACTORIES)));
+		return new ArrayList<global::SshdSharp.Common.NamedFactory<Compression>>(Collections.ListOf<global::SshdSharp.Common.NamedFactory<Compression>>(global::SshdSharp.Common.NamedFactory.SetUpBuiltinFactories<CompressionFactory>(ignoreUnsupported, DefaultCompressionFactories)));
 	}
 
 	/// <param name="ignoreUnsupported">
@@ -149,12 +149,12 @@ public class ServerBuilder : global::SshdSharp.Common.BaseBuilder<SshServer, Ser
 	/// <returns>
 	/// A <c>List</c> of the default <see cref="global::SshdSharp.Common.NamedFactory{T}"/> instances of the
 	///                           <see cref="KeyExchange"/>s according to the preference order defined by
-	///                           <see cref="global::SshdSharp.Common.BaseBuilder.DEFAULT_KEX_PREFERENCE"/>. Note: the list may be filtered to exclude
+	///                           <see cref="global::SshdSharp.Common.BaseBuilder.DefaultKexPreference"/>. Note: the list may be filtered to exclude
 	///                           unsupported JCE key exchanges according to the <c>ignoreUnsupported</c> parameter
 	/// </returns>
 	/// <seealso cref="BuiltinDHFactories.IsSupported"/>
 	public static List<KeyExchangeFactory> SetUpDefaultKeyExchanges(bool ignoreUnsupported) {
-		return global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<BuiltinDHFactories, KeyExchangeFactory>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DEFAULT_KEX_PREFERENCE, DH2KEX);
+		return global::SshdSharp.Common.NamedFactory.SetUpTransformedFactories<BuiltinDHFactories, KeyExchangeFactory>(ignoreUnsupported, global::SshdSharp.Common.BaseBuilder.DefaultKexPreference, Dh2kex);
 	}
 
 	public static ServerBuilder Builder() {

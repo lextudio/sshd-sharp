@@ -70,7 +70,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 								exc.InitCause(e);
 								return exc;
 							}), "Interrupted after %d msec.", curTime - startTime);
-							if (result == null && Arrays.AsList<CancelOption>(options).Contains(CancelOption.CANCEL_ON_INTERRUPT)) {
+							if (result == null && Arrays.AsList<CancelOption>(options).Contains(CancelOption.CancelOnInterrupt)) {
 								CancelFuture future = CreateCancellation();
 								if (future != null) {
 									CancellationException cancellation = new CancellationException("Canceled on interrupt");
@@ -104,7 +104,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 	}
 
 	internal CancelFuture CancelOnTimeout(long timeoutMillis, params CancelOption[] options) {
-		if (Arrays.AsList<CancelOption>(options).Contains(CancelOption.CANCEL_ON_TIMEOUT)) {
+		if (Arrays.AsList<CancelOption>(options).Contains(CancelOption.CancelOnTimeout)) {
 			CancelFuture future = CreateCancellation();
 			if (future != null) {
 				TimeoutException cause = new TimeoutException("Timed out after " + timeoutMillis + "msec");
@@ -130,7 +130,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 	public virtual object Value {
 		get {
 			lock (@lock) {
-				return (result == GenericUtils.NULL) ? null : result;
+				return (result == GenericUtils.Null) ? null : result;
 			}
 		}
 		set {
@@ -139,7 +139,7 @@ public class DefaultSshFuture<T> : AbstractSshFuture<T> where T : SshFuture<T> {
 				if (result != null) {
 					return;
 				}
-				result = (value != null) ? value : GenericUtils.NULL;
+				result = (value != null) ? value : GenericUtils.Null;
 				OnValueSet(value);
 				Sharpen.Monitors.NotifyAll(@lock);
 			}

@@ -31,7 +31,7 @@ using SshException = SshdSharp.Common.SshException;
 /// Provides a default implementation for <see cref="KeyboardInteractiveAuthenticator"/> where it prompts for the password.
 /// </summary>
 public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, KeyboardInteractiveAuthenticator {
-	public static readonly DefaultKeyboardInteractiveAuthenticator INSTANCE = new DefaultKeyboardInteractiveAuthenticator();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultKeyboardInteractiveAuthenticator Instance = new DefaultKeyboardInteractiveAuthenticator();
 
 	public DefaultKeyboardInteractiveAuthenticator() {
 	}
@@ -74,22 +74,22 @@ public class DefaultKeyboardInteractiveAuthenticator : AbstractLoggingBean, Keyb
 	}
 
 	protected internal virtual string GetInteractionName(ServerSession session) {
-		return CoreModuleProperties.KB_SERVER_INTERACTIVE_NAME.GetRequired(session);
+		return CoreModuleProperties.KbServerInteractiveName.GetRequired(session);
 	}
 
 	protected internal virtual string GetInteractionInstruction(ServerSession session) {
-		return CoreModuleProperties.KB_SERVER_INTERACTIVE_INSTRUCTION.GetRequired(session);
+		return CoreModuleProperties.KbServerInteractiveInstruction.GetRequired(session);
 	}
 
 	protected internal virtual string GetInteractionLanguage(ServerSession session) {
-		return CoreModuleProperties.KB_SERVER_INTERACTIVE_LANG.GetRequired(session);
+		return CoreModuleProperties.KbServerInteractiveLang.GetRequired(session);
 	}
 
 	protected internal virtual string GetInteractionPrompt(ServerSession session) {
-		return CoreModuleProperties.KB_SERVER_INTERACTIVE_PROMPT.GetRequired(session);
+		return CoreModuleProperties.KbServerInteractivePrompt.GetRequired(session);
 	}
 
 	protected internal virtual bool IsInteractionPromptEchoEnabled(ServerSession session) {
-		return CoreModuleProperties.KB_SERVER_INTERACTIVE_ECHO_PROMPT.GetRequired(session).Value;
+		return CoreModuleProperties.KbServerInteractiveEchoPrompt.GetRequired(session).Value;
 	}
 }

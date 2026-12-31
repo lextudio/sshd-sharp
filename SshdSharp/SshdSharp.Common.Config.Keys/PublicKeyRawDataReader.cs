@@ -66,7 +66,7 @@ public interface PublicKeyRawDataReader<out PUB> where PUB : PublicKey {
 	}
 
 	PUB ReadPublicKey(SessionContext session, NamedResource resourceKey, Reader rdr) {
-		using (BufferedReader br = new BufferedReader(Objects.RequireNonNull<Reader>(rdr, "No reader instance"), IoUtils.DEFAULT_COPY_SIZE))
+		using (BufferedReader br = new BufferedReader(Objects.RequireNonNull<Reader>(rdr, "No reader instance"), IoUtils.DefaultCopySize))
 		{
 			return ReadPublicKey(session, resourceKey, br);
 		}

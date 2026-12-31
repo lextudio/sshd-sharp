@@ -22,9 +22,9 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 public class OpenSSHParserContext {
-	public const string NONE_CIPHER = "none";
+	[Sharpen.JavaName("NONE_CIPHER")] public const string NoneCipher = "none";
 
-	public static readonly Predicate<string> IS_NONE_CIPHER = new PredicateLambda<string>((c) => GenericUtils.IsEmpty(Strings.Chars(c)) || NONE_CIPHER.EqualsIgnoreCase(c));
+	[Sharpen.JavaName("IS_NONE_CIPHER")] public static readonly Predicate<string> IsNoneCipher = new PredicateLambda<string>((c) => GenericUtils.IsEmpty(Strings.Chars(c)) || NoneCipher.EqualsIgnoreCase(c));
 
 	private string cipherName;
 
@@ -40,7 +40,7 @@ public class OpenSSHParserContext {
 
 	public virtual bool IsEncrypted {
 		get {
-			if (!IS_NONE_CIPHER.Test(CipherName)) {
+			if (!IsNoneCipher.Test(CipherName)) {
 				return true;
 			}
 			OpenSSHKdfOptions options = KdfOptions;

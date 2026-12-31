@@ -37,11 +37,11 @@ public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFil
 	public bool IsAccepted => acceptance;
 
 	public virtual bool CanForwardAgent(Session session, string requestType) {
-		return CheckAcceptance(requestType, session, SshdSocketAddress.LOCALHOST_ADDRESS);
+		return CheckAcceptance(requestType, session, SshdSocketAddress.LocalhostAddress);
 	}
 
 	public virtual bool CanForwardX11(Session session, string requestType) {
-		return CheckAcceptance(requestType, session, SshdSocketAddress.LOCALHOST_ADDRESS);
+		return CheckAcceptance(requestType, session, SshdSocketAddress.LocalhostAddress);
 	}
 
 	public virtual bool CanListen(SshdSocketAddress address, Session session) {
@@ -54,9 +54,7 @@ public class StaticDecisionForwardingFilter : AbstractLoggingBean, ForwardingFil
 
 	/// <param name="request">The SSH request that ultimately led to this filter being consulted</param>
 	/// <param name="session">The requesting <see cref="Session"/></param>
-	/// <param name="target">
-	/// The request target - may be <see cref="SshdSocketAddress.LOCALHOST_ADDRESS"/> if no real target
-	/// </param>
+	/// <param name="target">The request target - may be <see cref="SshdSocketAddress.LocalhostAddress"/> if no real target</param>
 	/// <returns>The (static) <see cref="StaticDecisionForwardingFilter.IsAccepted"/> flag</returns>
 	protected internal virtual bool CheckAcceptance(string request, Session session, SshdSocketAddress target) {
 		bool accepted = IsAccepted;

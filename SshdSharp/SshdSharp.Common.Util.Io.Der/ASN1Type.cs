@@ -22,57 +22,57 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 public class ASN1Type : Sharpen.Enum {
-	public static readonly ASN1Type ANY = (ASN1Type)new ASN1Type(unchecked((byte)(0x00))).Init("ANY", 0);
+	[Sharpen.JavaName("ANY")] public static readonly ASN1Type Any = (ASN1Type)new ASN1Type(unchecked((byte)(0x00))).Init("ANY", 0);
 
-	public static readonly ASN1Type BOOLEAN = (ASN1Type)new ASN1Type(unchecked((byte)(0x01))).Init("BOOLEAN", 1);
+	[Sharpen.JavaName("BOOLEAN")] public static readonly ASN1Type Boolean = (ASN1Type)new ASN1Type(unchecked((byte)(0x01))).Init("BOOLEAN", 1);
 
-	public static readonly ASN1Type INTEGER = (ASN1Type)new ASN1Type(unchecked((byte)(0x02))).Init("INTEGER", 2);
+	[Sharpen.JavaName("INTEGER")] public static readonly ASN1Type Integer = (ASN1Type)new ASN1Type(unchecked((byte)(0x02))).Init("INTEGER", 2);
 
-	public static readonly ASN1Type BIT_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x03))).Init("BIT_STRING", 3);
+	[Sharpen.JavaName("BIT_STRING")] public static readonly ASN1Type BitString = (ASN1Type)new ASN1Type(unchecked((byte)(0x03))).Init("BIT_STRING", 3);
 
-	public static readonly ASN1Type OCTET_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x04))).Init("OCTET_STRING", 4);
+	[Sharpen.JavaName("OCTET_STRING")] public static readonly ASN1Type OctetString = (ASN1Type)new ASN1Type(unchecked((byte)(0x04))).Init("OCTET_STRING", 4);
 
-	public static readonly ASN1Type NULL = (ASN1Type)new ASN1Type(unchecked((byte)(0x05))).Init("NULL", 5);
+	[Sharpen.JavaName("NULL")] public static readonly ASN1Type Null = (ASN1Type)new ASN1Type(unchecked((byte)(0x05))).Init("NULL", 5);
 
-	public static readonly ASN1Type OBJECT_IDENTIFIER = (ASN1Type)new ASN1Type(unchecked((byte)(0x06))).Init("OBJECT_IDENTIFIER", 6);
+	[Sharpen.JavaName("OBJECT_IDENTIFIER")] public static readonly ASN1Type ObjectIdentifier = (ASN1Type)new ASN1Type(unchecked((byte)(0x06))).Init("OBJECT_IDENTIFIER", 6);
 
-	public static readonly ASN1Type REAL = (ASN1Type)new ASN1Type(unchecked((byte)(0x09))).Init("REAL", 7);
+	[Sharpen.JavaName("REAL")] public static readonly ASN1Type Real = (ASN1Type)new ASN1Type(unchecked((byte)(0x09))).Init("REAL", 7);
 
-	public static readonly ASN1Type ENUMERATED = (ASN1Type)new ASN1Type(unchecked((byte)(0x0a))).Init("ENUMERATED", 8);
+	[Sharpen.JavaName("ENUMERATED")] public static readonly ASN1Type Enumerated = (ASN1Type)new ASN1Type(unchecked((byte)(0x0a))).Init("ENUMERATED", 8);
 
-	public static readonly ASN1Type RELATIVE_OID = (ASN1Type)new ASN1Type(unchecked((byte)(0x0d))).Init("RELATIVE_OID", 9);
+	[Sharpen.JavaName("RELATIVE_OID")] public static readonly ASN1Type RelativeOid = (ASN1Type)new ASN1Type(unchecked((byte)(0x0d))).Init("RELATIVE_OID", 9);
 
-	public static readonly ASN1Type SEQUENCE = (ASN1Type)new ASN1Type(unchecked((byte)(0x10))).Init("SEQUENCE", 10);
+	[Sharpen.JavaName("SEQUENCE")] public static readonly ASN1Type Sequence = (ASN1Type)new ASN1Type(unchecked((byte)(0x10))).Init("SEQUENCE", 10);
 
-	public static readonly ASN1Type SET = (ASN1Type)new ASN1Type(unchecked((byte)(0x11))).Init("SET", 11);
+	[Sharpen.JavaName("SET")] public static readonly ASN1Type Set = (ASN1Type)new ASN1Type(unchecked((byte)(0x11))).Init("SET", 11);
 
-	public static readonly ASN1Type NUMERIC_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x12))).Init("NUMERIC_STRING", 12);
+	[Sharpen.JavaName("NUMERIC_STRING")] public static readonly ASN1Type NumericString = (ASN1Type)new ASN1Type(unchecked((byte)(0x12))).Init("NUMERIC_STRING", 12);
 
-	public static readonly ASN1Type PRINTABLE_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x13))).Init("PRINTABLE_STRING", 13);
+	[Sharpen.JavaName("PRINTABLE_STRING")] public static readonly ASN1Type PrintableString = (ASN1Type)new ASN1Type(unchecked((byte)(0x13))).Init("PRINTABLE_STRING", 13);
 
-	public static readonly ASN1Type T61_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x14))).Init("T61_STRING", 14);
+	[Sharpen.JavaName("T61_STRING")] public static readonly ASN1Type T61String = (ASN1Type)new ASN1Type(unchecked((byte)(0x14))).Init("T61_STRING", 14);
 
-	public static readonly ASN1Type VIDEOTEX_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x15))).Init("VIDEOTEX_STRING", 15);
+	[Sharpen.JavaName("VIDEOTEX_STRING")] public static readonly ASN1Type VideotexString = (ASN1Type)new ASN1Type(unchecked((byte)(0x15))).Init("VIDEOTEX_STRING", 15);
 
-	public static readonly ASN1Type IA5_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x16))).Init("IA5_STRING", 16);
+	[Sharpen.JavaName("IA5_STRING")] public static readonly ASN1Type Ia5String = (ASN1Type)new ASN1Type(unchecked((byte)(0x16))).Init("IA5_STRING", 16);
 
-	public static readonly ASN1Type GRAPHIC_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x19))).Init("GRAPHIC_STRING", 17);
+	[Sharpen.JavaName("GRAPHIC_STRING")] public static readonly ASN1Type GraphicString = (ASN1Type)new ASN1Type(unchecked((byte)(0x19))).Init("GRAPHIC_STRING", 17);
 
-	public static readonly ASN1Type ISO646_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x1A))).Init("ISO646_STRING", 18);
+	[Sharpen.JavaName("ISO646_STRING")] public static readonly ASN1Type Iso646String = (ASN1Type)new ASN1Type(unchecked((byte)(0x1A))).Init("ISO646_STRING", 18);
 
-	public static readonly ASN1Type GENERAL_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x1B))).Init("GENERAL_STRING", 19);
+	[Sharpen.JavaName("GENERAL_STRING")] public static readonly ASN1Type GeneralString = (ASN1Type)new ASN1Type(unchecked((byte)(0x1B))).Init("GENERAL_STRING", 19);
 
-	public static readonly ASN1Type UTF8_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x0C))).Init("UTF8_STRING", 20);
+	[Sharpen.JavaName("UTF8_STRING")] public static readonly ASN1Type Utf8String = (ASN1Type)new ASN1Type(unchecked((byte)(0x0C))).Init("UTF8_STRING", 20);
 
-	public static readonly ASN1Type UNIVERSAL_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x1C))).Init("UNIVERSAL_STRING", 21);
+	[Sharpen.JavaName("UNIVERSAL_STRING")] public static readonly ASN1Type UniversalString = (ASN1Type)new ASN1Type(unchecked((byte)(0x1C))).Init("UNIVERSAL_STRING", 21);
 
-	public static readonly ASN1Type BMP_STRING = (ASN1Type)new ASN1Type(unchecked((byte)(0x1E))).Init("BMP_STRING", 22);
+	[Sharpen.JavaName("BMP_STRING")] public static readonly ASN1Type BmpString = (ASN1Type)new ASN1Type(unchecked((byte)(0x1E))).Init("BMP_STRING", 22);
 
-	public static readonly ASN1Type UTC_TIME = (ASN1Type)new ASN1Type(unchecked((byte)(0x17))).Init("UTC_TIME", 23);
+	[Sharpen.JavaName("UTC_TIME")] public static readonly ASN1Type UtcTime = (ASN1Type)new ASN1Type(unchecked((byte)(0x17))).Init("UTC_TIME", 23);
 
-	public static readonly ASN1Type GENERALIZED_TIME = (ASN1Type)new ASN1Type(unchecked((byte)(0x18))).Init("GENERALIZED_TIME", 24);
+	[Sharpen.JavaName("GENERALIZED_TIME")] public static readonly ASN1Type GeneralizedTime = (ASN1Type)new ASN1Type(unchecked((byte)(0x18))).Init("GENERALIZED_TIME", 24);
 
-	private static readonly ASN1Type[] values_ = { ANY, BOOLEAN, INTEGER, BIT_STRING, OCTET_STRING, NULL, OBJECT_IDENTIFIER, REAL, ENUMERATED, RELATIVE_OID, SEQUENCE, SET, NUMERIC_STRING, PRINTABLE_STRING, T61_STRING, VIDEOTEX_STRING, IA5_STRING, GRAPHIC_STRING, ISO646_STRING, GENERAL_STRING, UTF8_STRING, UNIVERSAL_STRING, BMP_STRING, UTC_TIME, GENERALIZED_TIME };
+	private static readonly ASN1Type[] values_ = { Any, Boolean, Integer, BitString, OctetString, Null, ObjectIdentifier, Real, Enumerated, RelativeOid, Sequence, Set, NumericString, PrintableString, T61String, VideotexString, Ia5String, GraphicString, Iso646String, GeneralString, Utf8String, UniversalString, BmpString, UtcTime, GeneralizedTime };
 
 	public static ASN1Type[] Values() {
 		return (ASN1Type[])values_.Clone();
@@ -82,7 +82,7 @@ public class ASN1Type : Sharpen.Enum {
 		return (ASN1Type)Sharpen.Enum.ValueOf(typeof(ASN1Type), name);
 	}
 
-	public static readonly Set<ASN1Type> VALUES = Collections.UnmodifiableSet<ASN1Type>(EnumSet.AllOf<ASN1Type>(typeof(ASN1Type)));
+	public static readonly global::Sharpen.Set<ASN1Type> VALUES = Collections.UnmodifiableSet<ASN1Type>(EnumSet.AllOf<ASN1Type>(typeof(ASN1Type)));
 
 	private readonly byte typeValue;
 

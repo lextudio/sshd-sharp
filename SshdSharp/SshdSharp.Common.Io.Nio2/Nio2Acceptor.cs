@@ -36,7 +36,7 @@ public class Nio2Acceptor : Nio2Service, IoAcceptor {
 
 	public Nio2Acceptor(Nio2ServiceFactory nio2ServiceFactory, PropertyResolver propertyResolver, global::SshdSharp.Common.Io.IoHandler handler, AsynchronousChannelGroup group, global::Sharpen.ExecutorService resumeTasks) : base(propertyResolver, handler, group, resumeTasks) {
 		this.nio2ServiceFactory = nio2ServiceFactory;
-		backlog = CoreModuleProperties.SOCKET_BACKLOG.GetRequired(propertyResolver).Value;
+		backlog = CoreModuleProperties.SocketBacklog.GetRequired(propertyResolver).Value;
 	}
 
 	public virtual void Bind<T0_>(Collection<T0_> addresses) where T0_ : SocketAddress {

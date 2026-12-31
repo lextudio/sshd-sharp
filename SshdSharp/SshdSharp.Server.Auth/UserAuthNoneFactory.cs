@@ -24,7 +24,7 @@ using ServerSession = SshdSharp.Server.Session.ServerSession;
 public class UserAuthNoneFactory : AbstractUserAuthFactory {
 	public const string NAME = "none";
 
-	public static readonly UserAuthNoneFactory INSTANCE = new UserAuthNoneFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthNoneFactory Instance = new UserAuthNoneFactory();
 
 	public UserAuthNoneFactory() : base(NAME) {
 	}

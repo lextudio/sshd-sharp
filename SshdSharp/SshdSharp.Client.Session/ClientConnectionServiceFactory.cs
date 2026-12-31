@@ -39,10 +39,10 @@ public class ClientConnectionServiceFactory : AbstractConnectionServiceFactory, 
 			throw new System.NotSupportedException("removePortForwardingEventListener(" + listener + ") N/A on default instance");
 		}
 
-		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.EMPTY;
+		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.Empty;
 	}
 
-	public static readonly ClientConnectionServiceFactory INSTANCE = new ClientConnectionServiceFactory_1();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ClientConnectionServiceFactory Instance = new ClientConnectionServiceFactory_1();
 
 	public ClientConnectionServiceFactory() {
 	}

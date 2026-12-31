@@ -48,13 +48,13 @@ using Sharpen;
 /// </remarks>
 public class FileSnapshot {
 	/// <summary>A value indicating an unknown file size.</summary>
-	public const long UNKNOWN_SIZE = -1L;
+	[Sharpen.JavaName("UNKNOWN_SIZE")] public const long UnknownSize = -1L;
 
 	/// <summary>A <see cref="FileSnapshot"/> describing a non-existing file.</summary>
-	public static readonly FileSnapshot NO_FILE = new FileSnapshot(Instant.Now(), null, UNKNOWN_SIZE, null);
+	[Sharpen.JavaName("NO_FILE")] public static readonly FileSnapshot NoFile = new FileSnapshot(Instant.Now(), null, UnknownSize, null);
 
 	// FAT has a truly crude timestamp resolution.
-	private static readonly Duration WORST_CASE_TIMESTAMP_RESOLUTION = Duration.OfMillis(2000);
+	[Sharpen.JavaName("WORST_CASE_TIMESTAMP_RESOLUTION")] private static readonly Duration WorstCaseTimestampResolution = Duration.OfMillis(2000);
 
 	// File metadata
 	private readonly FileTime lastModified;
@@ -83,7 +83,7 @@ public class FileSnapshot {
 	protected internal virtual FileTime LastModified => lastModified;
 
 	/// <summary>Retrieves the file size as recorded in this <see cref="FileSnapshot"/>.</summary>
-	/// <value>the size, <see cref="FileSnapshot.UNKNOWN_SIZE"/> for a snapshot of a non-existing file</value>
+	/// <value>the size, <see cref="FileSnapshot.UnknownSize"/> for a snapshot of a non-existing file</value>
 	protected internal virtual long Size => size;
 
 	/// <summary>Retrieves the file key as recorded in this <see cref="FileSnapshot"/>.</summary>
@@ -106,10 +106,10 @@ public class FileSnapshot {
 			attributes = Files.ReadAttributes<BasicFileAttributes>(file, typeof(BasicFileAttributes), options);
 		}
 		catch (NoSuchFileException e) {
-			return NO_FILE;
+			return NoFile;
 		}
 		if (attributes == null) {
-			return NO_FILE;
+			return NoFile;
 		}
 		return new FileSnapshot(now, attributes.LastModifiedTime(), attributes.Size(), attributes.FileKey());
 	}
@@ -137,7 +137,7 @@ public class FileSnapshot {
 	/// <returns><c>true</c> if so, <c>false</c> otherwise</returns>
 	protected internal virtual bool MayBeRacilyClean() {
 		FileTime fTime = LastModified;
-		return fTime != null && Duration.Between(fTime.ToInstant(), Time).CompareTo(WORST_CASE_TIMESTAMP_RESOLUTION) <= 0;
+		return fTime != null && Duration.Between(fTime.ToInstant(), Time).CompareTo(WorstCaseTimestampResolution) <= 0;
 	}
 
 	/// <summary>Compares the snapshots' file metadata.</summary>

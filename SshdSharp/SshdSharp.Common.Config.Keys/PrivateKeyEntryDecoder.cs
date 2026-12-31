@@ -33,7 +33,7 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		Collection<string> supported = SupportedKeyTypes;
 		if ((GenericUtils.Size(supported) > 0) && supported.Contains(keyType)) {
-			return DecodePrivateKey(session, FilePasswordProvider.EMPTY, keyData);
+			return DecodePrivateKey(session, FilePasswordProvider.Empty, keyData);
 		}
 		throw new InvalidKeySpecException("resolve(" + keyType + ") not in listed supported types: " + supported);
 	}
@@ -69,7 +69,7 @@ public interface PrivateKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB
 
 	PRV DecodePrivateKey(SessionContext session, FilePasswordProvider passwordProvider, InputStream keyData) {
 		// the actual data is preceded by a string that repeats the key type
-		string type = KeyEntryResolver.DecodeString(keyData, KeyPairResourceLoader.MAX_KEY_TYPE_NAME_LENGTH);
+		string type = KeyEntryResolver.DecodeString(keyData, KeyPairResourceLoader.MaxKeyTypeNameLength);
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			throw new StreamCorruptedException("Missing key type string");
 		}

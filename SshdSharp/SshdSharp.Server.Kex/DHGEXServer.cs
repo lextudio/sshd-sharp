@@ -84,7 +84,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 
 	public override void Init(byte[] v_s, byte[] v_c, byte[] i_s, byte[] i_c) {
 		base.Init(v_s, v_c, i_s, i_c);
-		expected = SshConstants.SSH_MSG_KEX_DH_GEX_REQUEST;
+		expected = SshConstants.SshMsgKexDhGexRequest;
 	}
 
 	public override bool Next(int cmd, Buffer buffer) {
@@ -93,13 +93,13 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 		if (debugEnabled) {
 			log.Debug("next({})[{}] process command={} (expected={})", this, session, KeyExchange.GetGroupKexOpcodeName(cmd), KeyExchange.GetGroupKexOpcodeName((sbyte)expected));
 		}
-		if ((cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_REQUEST_OLD) && (expected == SshConstants.SSH_MSG_KEX_DH_GEX_REQUEST)) {
+		if ((cmd == (sbyte)SshConstants.SshMsgKexDhGexRequestOld) && (expected == SshConstants.SshMsgKexDhGexRequest)) {
 			oldRequest = true;
-			min = CoreModuleProperties.PROP_DHGEX_SERVER_MIN_KEY.Get(session).OrElse(SecurityUtils.GetMinDHGroupExchangeKeySize()).Value;
+			min = CoreModuleProperties.PropDhgexServerMinKey.Get(session).OrElse(SecurityUtils.GetMinDHGroupExchangeKeySize()).Value;
 			prf = buffer.GetInt();
-			max = CoreModuleProperties.PROP_DHGEX_SERVER_MAX_KEY.Get(session).OrElse(SecurityUtils.GetMaxDHGroupExchangeKeySize()).Value;
+			max = CoreModuleProperties.PropDhgexServerMaxKey.Get(session).OrElse(SecurityUtils.GetMaxDHGroupExchangeKeySize()).Value;
 			if ((max < min) || (prf < min) || (max < prf)) {
-				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
+				throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
 			}
 			dh = ChooseDH(min, prf, max);
 			F = dh.E;
@@ -110,19 +110,19 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 			if (debugEnabled) {
 				log.Debug("next({})[{}] send (old request) SSH_MSG_KEX_DH_GEX_GROUP - min={}, prf={}, max={}", this, session, min, prf, max);
 			}
-			buffer = session.CreateBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_GROUP);
+			buffer = session.CreateBuffer(SshConstants.SshMsgKexDhGexGroup);
 			buffer.PutMPInt(pValue);
 			buffer.PutMPInt(dh.G);
 			session.WritePacket(buffer);
-			expected = SshConstants.SSH_MSG_KEX_DH_GEX_INIT;
+			expected = SshConstants.SshMsgKexDhGexInit;
 			return false;
 		}
-		if ((cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_REQUEST) && (expected == SshConstants.SSH_MSG_KEX_DH_GEX_REQUEST)) {
+		if ((cmd == (sbyte)SshConstants.SshMsgKexDhGexRequest) && (expected == SshConstants.SshMsgKexDhGexRequest)) {
 			min = buffer.GetInt();
 			prf = buffer.GetInt();
 			max = buffer.GetInt();
 			if ((prf < min) || (max < prf)) {
-				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
+				throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
 			}
 			dh = ChooseDH(min, prf, max);
 			F = dh.E;
@@ -133,24 +133,24 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 			if (debugEnabled) {
 				log.Debug("next({})[{}] Send SSH_MSG_KEX_DH_GEX_GROUP - min={}, prf={}, max={}", this, session, min, prf, max);
 			}
-			buffer = session.CreateBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_GROUP);
+			buffer = session.CreateBuffer(SshConstants.SshMsgKexDhGexGroup);
 			buffer.PutMPInt(pValue);
 			buffer.PutMPInt(dh.G);
 			session.WritePacket(buffer);
-			expected = SshConstants.SSH_MSG_KEX_DH_GEX_INIT;
+			expected = SshConstants.SshMsgKexDhGexInit;
 			return false;
 		}
 		if (cmd != (sbyte)expected) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: expected packet " + KeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + KeyExchange.GetGroupKexOpcodeName(cmd));
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet " + KeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + KeyExchange.GetGroupKexOpcodeName(cmd));
 		}
-		if (cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_INIT) {
+		if (cmd == (sbyte)SshConstants.SshMsgKexDhGexInit) {
 			byte[] e = UpdateE(buffer.GetMPIntAsBytes());
 			BigInteger pValue = dh.P;
 			ValidateEValue(pValue);
 			dh.SetF(e);
 			k = Normalize(dh.K);
 			KeyPair kp = Objects.RequireNonNull<KeyPair>(session.HostKey, "No server key pair available");
-			string algo = session.GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
+			string algo = session.GetNegotiatedKexParameter(KexProposalOption.Serverkeys);
 			Signature sig = ValidateUtils.CheckNotNull<Signature>(global::SshdSharp.Common.NamedFactory.Create<Signature>(session.SignatureFactories, algo), "Unknown negotiated server keys: %s", algo);
 			sig.InitSigner(session, kp.GetPrivate());
 			buffer = new ByteArrayBuffer();
@@ -193,7 +193,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 			if (debugEnabled) {
 				log.Debug("next({})[{}] Send SSH_MSG_KEX_DH_GEX_REPLY - old={}, min={}, prf={}, max={}", this, session, oldRequest, min, prf, max);
 			}
-			buffer = session.PrepareBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_REPLY, BufferUtils.Clear<Buffer>(buffer));
+			buffer = session.PrepareBuffer(SshConstants.SshMsgKexDhGexReply, BufferUtils.Clear<Buffer>(buffer));
 			buffer.PutBytes(k_s);
 			buffer.PutBytes(f);
 			buffer.PutBytes(sigH);
@@ -208,9 +208,9 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 		List<Moduli.DhGroup> groups = LoadModuliGroups(session);
 		List<Moduli.DhGroup> selected = SelectModuliGroups(session, min, prf, max, groups);
 		if (GenericUtils.IsEmpty(selected)) {
-			if (!CoreModuleProperties.ALLOW_DHG1_KEX_FALLBACK.GetRequired(session).Value) {
+			if (!CoreModuleProperties.AllowDhg1KexFallback.GetRequired(session).Value) {
 				log.Error("chooseDH({})[{}][prf={}, min={}, max={}] No suitable primes found - failing", this, session, prf, min, max);
-				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "No suitable primes found for DH group exchange");
+				throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "No suitable primes found for DH group exchange");
 			}
 			log.Warn("chooseDH({})[{}][prf={}, min={}, max={}] No suitable primes found - defaulting to DHG1", this, session, prf, min, max);
 			return GetDH(new BigInteger(DHGroupData.GetP1()), new BigInteger(DHGroupData.GetG()));
@@ -262,7 +262,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 	}
 
 	protected internal virtual List<Moduli.DhGroup> LoadModuliGroups(global::SshdSharp.Server.Session.ServerSession session) {
-		string moduliStr = CoreModuleProperties.MODULI_URL.GetOrNull(session);
+		string moduliStr = CoreModuleProperties.ModuliUrl.GetOrNull(session);
 		List<Moduli.DhGroup> groups = null;
 		if (!GenericUtils.IsEmpty(Strings.Chars(moduliStr))) {
 			try {
@@ -275,7 +275,7 @@ public class DHGEXServer : AbstractDHServerKeyExchange {
 			}
 		}
 		if (groups == null) {
-			moduliStr = Moduli.INTERNAL_MODULI_RESPATH;
+			moduliStr = Moduli.InternalModuliRespath;
 			try {
 				URL moduli = this.GetType().GetResource(moduliStr);
 				if (moduli == null) {

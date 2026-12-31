@@ -51,7 +51,7 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 		byte[] initVector = encContext.InitVector;
 		Objects.RequireNonNull<byte[]>(initVector, "No encryption init vector");
 		ValidateUtils.CheckTrue(initVector.Length > 0, "Empty encryption init vector");
-		BufferUtils.AppendHex<Appendable>(sb.Append(','), BufferUtils.EMPTY_HEX_SEPARATOR, initVector);
+		BufferUtils.AppendHex<Appendable>(sb.Append(','), BufferUtils.EmptyHexSeparator, initVector);
 		sb.Append(Strings.Chars(JavaSystem.LineSeparator()));
 		return sb;
 	}
@@ -72,10 +72,10 @@ public abstract class AbstractPrivateKeyObfuscator : PrivateKeyObfuscator {
 		ValidateUtils.CheckTrue(initVector.Length > 0, "Empty encryption init vector");
 		string password = ValidateUtils.HasContent(encContext.Password, "No encryption password");
 		byte[] passBytes = password.GetBytes(StandardCharsets.UTF_8);
-		byte[] prevHash = GenericUtils.EMPTY_BYTE_ARRAY;
+		byte[] prevHash = GenericUtils.EmptyByteArray;
 		try {
 			byte[] keyValue = new byte[outputKeyLength];
-			MessageDigest hash = SecurityUtils.GetMessageDigest(BuiltinDigests.Constants.MD5);
+			MessageDigest hash = SecurityUtils.GetMessageDigest(BuiltinDigests.Constants.Md5);
 			for (int index = 0, remLen = keyValue.Length; index < keyValue.Length; ) {
 				hash.Reset();
 				// just making sure

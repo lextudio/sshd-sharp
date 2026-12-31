@@ -25,15 +25,15 @@ using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 
 /// <summary>Executes commands by invoking the underlying shell</summary>
 public class ProcessShellCommandFactory : CommandFactory {
-	public const string FACTORY_NAME = "shell-command";
+	[Sharpen.JavaName("FACTORY_NAME")] public const string FactoryName = "shell-command";
 
-	public static readonly ProcessShellCommandFactory INSTANCE = new ProcessShellCommandFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ProcessShellCommandFactory Instance = new ProcessShellCommandFactory();
 
 	public ProcessShellCommandFactory() {
 	}
 
 	public override string ToString() {
-		return FACTORY_NAME;
+		return FactoryName;
 	}
 
 	public virtual Command CreateCommand(ChannelSession channel, string command) {

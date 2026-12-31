@@ -23,13 +23,13 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 public interface SftpSubsystemEnvironment {
-	public const int LOWER_SFTP_IMPL = SftpConstants.SFTP_V3;
+	[Sharpen.JavaName("LOWER_SFTP_IMPL")] public const int LowerSftpImpl = SftpConstants.SftpV3;
 
 	// Working implementation from v3
-	public const int HIGHER_SFTP_IMPL = SftpConstants.SFTP_V6;
+	[Sharpen.JavaName("HIGHER_SFTP_IMPL")] public const int HigherSftpImpl = SftpConstants.SftpV6;
 
 	// .. up to and including
-	public static readonly List<int?> SUPPORTED_SFTP_VERSIONS = Collections.UnmodifiableList<int?>(IntStream.RangeClosed(SftpSubsystemEnvironment.LOWER_SFTP_IMPL, SftpSubsystemEnvironment.HIGHER_SFTP_IMPL).Boxed().Collect<List<int?>, object>(Collectors.ToList<int?>()));
+	[Sharpen.JavaName("SUPPORTED_SFTP_VERSIONS")] public static readonly List<int?> SupportedSftpVersions = Collections.UnmodifiableList<int?>(IntStream.RangeClosed(SftpSubsystemEnvironment.LowerSftpImpl, SftpSubsystemEnvironment.HigherSftpImpl).Boxed().Collect<List<int?>, object>(Collectors.ToList<int?>()));
 
-	public static readonly string ALL_SFTP_IMPL = GenericUtils.Join<int?>(SftpSubsystemEnvironment.SUPPORTED_SFTP_VERSIONS, ',');
+	[Sharpen.JavaName("ALL_SFTP_IMPL")] public static readonly string AllSftpImpl = GenericUtils.Join<int?>(SftpSubsystemEnvironment.SupportedSftpVersions, ',');
 }

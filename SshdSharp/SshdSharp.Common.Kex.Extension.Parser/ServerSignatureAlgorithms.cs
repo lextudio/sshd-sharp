@@ -25,14 +25,14 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 public class ServerSignatureAlgorithms : AbstractKexExtensionParser<List<string>>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<List<string>> {
 	public const string NAME = "server-sig-algs";
 
-	public static readonly ServerSignatureAlgorithms INSTANCE = new ServerSignatureAlgorithms();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ServerSignatureAlgorithms Instance = new ServerSignatureAlgorithms();
 
 	public ServerSignatureAlgorithms() : base(NAME) {
 	}
 
 	public virtual List<string> ParseExtension(byte[] data, int off, int len) {
 		string s = (len <= 0) ? "" : Strings.New(data, off, len, StandardCharsets.UTF_8);
-		string[] vals = GenericUtils.IsEmpty(Strings.Chars(s)) ? GenericUtils.EMPTY_STRING_ARRAY : GenericUtils.Split(s, ',');
+		string[] vals = GenericUtils.IsEmpty(Strings.Chars(s)) ? GenericUtils.EmptyStringArray : GenericUtils.Split(s, ',');
 		return GenericUtils.IsEmpty<string>(vals) ? Collections.EmptyList<string>() : Arrays.AsList<string>(vals);
 	}
 

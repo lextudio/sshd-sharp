@@ -43,7 +43,7 @@ public interface TcpForwardingFilter {
 	}
 
 	// According to http://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
-	public static readonly TcpForwardingFilter DEFAULT = new TcpForwardingFilter_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly TcpForwardingFilter Default = new TcpForwardingFilter_1();
 
 	/// <summary>Determine if the session may listen for inbound connections.</summary>
 	/// <param name="address">

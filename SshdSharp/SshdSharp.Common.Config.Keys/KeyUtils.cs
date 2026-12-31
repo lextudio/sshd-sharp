@@ -45,54 +45,54 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Utility class for keys</summary>
 public sealed class KeyUtils {
 	/// <summary>Name of algorithm for RSA keys to be used when calling security provider</summary>
-	public const string RSA_ALGORITHM = "RSA";
+	[Sharpen.JavaName("RSA_ALGORITHM")] public const string RsaAlgorithm = "RSA";
 
 	/// <summary>The most commonly used RSA public key exponent</summary>
-	public static readonly BigInteger DEFAULT_RSA_PUBLIC_EXPONENT;
+	[Sharpen.JavaName("DEFAULT_RSA_PUBLIC_EXPONENT")] public static readonly BigInteger DefaultRsaPublicExponent;
 
 	/// <summary>Name of algorithm for DSS keys to be used when calling security provider</summary>
-	public const string DSS_ALGORITHM = "DSA";
+	[Sharpen.JavaName("DSS_ALGORITHM")] public const string DssAlgorithm = "DSA";
 
 	/// <summary>Name of algorithm for EC keys to be used when calling security provider</summary>
-	public const string EC_ALGORITHM = "EC";
+	[Sharpen.JavaName("EC_ALGORITHM")] public const string EcAlgorithm = "EC";
 
 	/// <summary>
 	/// The <c>Set</c> of <c>PosixFilePermission</c> not allowed if strict permissions are enforced on key files
 	/// </summary>
-	public static readonly Set<PosixFilePermission> STRICTLY_PROHIBITED_FILE_PERMISSION;
+	[Sharpen.JavaName("STRICTLY_PROHIBITED_FILE_PERMISSION")] public static readonly Set<PosixFilePermission> StrictlyProhibitedFilePermission;
 
 	/// <summary>
 	/// System property that can be used to control the default fingerprint factory used for keys. If not set the
-	/// <see cref="KeyUtils.DEFAULT_FINGERPRINT_DIGEST_FACTORY"/> is used
+	/// <see cref="KeyUtils.DefaultFingerprintDigestFactory"/> is used
 	/// </summary>
-	public const string KEY_FINGERPRINT_FACTORY_PROP = "org.apache.sshd.keyFingerprintFactory";
+	[Sharpen.JavaName("KEY_FINGERPRINT_FACTORY_PROP")] public const string KeyFingerprintFactoryProp = "org.apache.sshd.keyFingerprintFactory";
 
 	/// <summary>
 	/// The default <see cref="global::SshdSharp.Common.Factory{T}"/> of <see cref="Digest"/>s initialized as the value of
-	/// <see cref="KeyUtils.GetDefaultFingerPrintFactory"/> if not overridden by <see cref="KeyUtils.KEY_FINGERPRINT_FACTORY_PROP"/> or
+	/// <see cref="KeyUtils.GetDefaultFingerPrintFactory"/> if not overridden by <see cref="KeyUtils.KeyFingerprintFactoryProp"/> or
 	/// <see cref="KeyUtils.SetDefaultFingerPrintFactory"/>
 	/// </summary>
-	public static readonly DigestFactory DEFAULT_FINGERPRINT_DIGEST_FACTORY;
+	[Sharpen.JavaName("DEFAULT_FINGERPRINT_DIGEST_FACTORY")] public static readonly DigestFactory DefaultFingerprintDigestFactory;
 
-	public const string RSA_SHA256_KEY_TYPE_ALIAS = "rsa-sha2-256";
+	[Sharpen.JavaName("RSA_SHA256_KEY_TYPE_ALIAS")] public const string RsaSha256KeyTypeAlias = "rsa-sha2-256";
 
-	public const string RSA_SHA512_KEY_TYPE_ALIAS = "rsa-sha2-512";
+	[Sharpen.JavaName("RSA_SHA512_KEY_TYPE_ALIAS")] public const string RsaSha512KeyTypeAlias = "rsa-sha2-512";
 
-	public const string RSA_SHA256_CERT_TYPE_ALIAS = "rsa-sha2-256-cert-v01@openssh.com";
+	[Sharpen.JavaName("RSA_SHA256_CERT_TYPE_ALIAS")] public const string RsaSha256CertTypeAlias = "rsa-sha2-256-cert-v01@openssh.com";
 
-	public const string RSA_SHA512_CERT_TYPE_ALIAS = "rsa-sha2-512-cert-v01@openssh.com";
+	[Sharpen.JavaName("RSA_SHA512_CERT_TYPE_ALIAS")] public const string RsaSha512CertTypeAlias = "rsa-sha2-512-cert-v01@openssh.com";
 
-	private static readonly AtomicReference<DigestFactory> DEFAULT_DIGEST_HOLDER;
+	[Sharpen.JavaName("DEFAULT_DIGEST_HOLDER")] private static readonly AtomicReference<DigestFactory> DefaultDigestHolder;
 
-	private static readonly Map<string, PublicKeyEntryDecoder<PublicKey, PrivateKey>> BY_KEY_TYPE_DECODERS_MAP;
+	[Sharpen.JavaName("BY_KEY_TYPE_DECODERS_MAP")] private static readonly Map<string, PublicKeyEntryDecoder<PublicKey, PrivateKey>> ByKeyTypeDecodersMap;
 
 	// order matters here, when, for example, SkED25519PublicKeyEntryDecoder is used, it registers the PrivateKey
 	// type as java.security.PrivateKey, and all PrivateKey types are assignable to this, so it must be consulted last
-	private static readonly Map<System.Type, PublicKeyEntryDecoder<PublicKey, PrivateKey>> BY_KEY_CLASS_DECODERS_MAP;
+	[Sharpen.JavaName("BY_KEY_CLASS_DECODERS_MAP")] private static readonly Map<System.Type, PublicKeyEntryDecoder<PublicKey, PrivateKey>> ByKeyClassDecodersMap;
 
-	private static readonly Map<string, string> KEY_TYPE_ALIASES;
+	[Sharpen.JavaName("KEY_TYPE_ALIASES")] private static readonly Map<string, string> KeyTypeAliases;
 
-	private static readonly Map<string, string> SIGNATURE_ALGORITHM_MAP;
+	[Sharpen.JavaName("SIGNATURE_ALGORITHM_MAP")] private static readonly Map<string, string> SignatureAlgorithmMap;
 
 	private KeyUtils() {
 		throw new System.NotSupportedException("No instance");
@@ -107,7 +107,7 @@ public sealed class KeyUtils {
 	///                     if no violations detected
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to retrieve the permissions</exception>
-	/// <seealso cref="KeyUtils.STRICTLY_PROHIBITED_FILE_PERMISSION"/>
+	/// <seealso cref="KeyUtils.StrictlyProhibitedFilePermission"/>
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item><description>
@@ -172,13 +172,13 @@ public sealed class KeyUtils {
 			return new AbstractMap.SimpleImmutableEntry<string, object>(Strings.Format("Permissions violation (%s)", p), p);
 		}
 		if (OsUtils.IsUNIX()) {
-			PosixFilePermission p = IoUtils.ValidateExcludedPermissions(perms, STRICTLY_PROHIBITED_FILE_PERMISSION);
+			PosixFilePermission p = IoUtils.ValidateExcludedPermissions(perms, StrictlyProhibitedFilePermission);
 			if (p != null) {
 				return new AbstractMap.SimpleImmutableEntry<string, object>(Strings.Format("Permissions violation (%s)", p), p);
 			}
 			if (Files.IsRegularFile(path, options)) {
 				Path parent = path.GetParent();
-				p = IoUtils.ValidateExcludedPermissions(IoUtils.GetPermissions(parent, options), STRICTLY_PROHIBITED_FILE_PERMISSION);
+				p = IoUtils.ValidateExcludedPermissions(IoUtils.GetPermissions(parent, options), StrictlyProhibitedFilePermission);
 				if (p != null) {
 					return new AbstractMap.SimpleImmutableEntry<string, object>(Strings.Format("Parent permissions violation (%s)", p), p);
 				}
@@ -196,7 +196,7 @@ public sealed class KeyUtils {
 		expected.Add(current);
 		if (OsUtils.IsUNIX()) {
 			// Windows "Administrator" was considered however in Windows most likely a group is used.
-			expected.Add(OsUtils.ROOT_USER);
+			expected.Add(OsUtils.RootUser);
 		}
 		if (!expected.Contains(owner)) {
 			return new AbstractMap.SimpleImmutableEntry<string, object>(Strings.Format("Owner violation (%s)", owner), owner);
@@ -227,7 +227,7 @@ public sealed class KeyUtils {
 		if (keys.Size() > 1) {
 			throw new InvalidKeySpecException("Public key file contains multiple entries: " + path);
 		}
-		return keys.Get(0).ResolvePublicKey(null, PublicKeyEntryResolver.IGNORING);
+		return keys.Get(0).ResolvePublicKey(null, PublicKeyEntryResolver.Ignoring);
 	}
 
 	/// <param name="keyType">The key type - <c>OpenSSH</c> name - e.g., <c>ssh-rsa, ssh-dss</c></param>
@@ -268,9 +268,9 @@ public sealed class KeyUtils {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
 		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
-		lock (BY_KEY_CLASS_DECODERS_MAP) {
-			BY_KEY_CLASS_DECODERS_MAP.Put(pubType, decoder);
-			BY_KEY_CLASS_DECODERS_MAP.Put(prvType, decoder);
+		lock (ByKeyClassDecodersMap) {
+			ByKeyClassDecodersMap.Put(pubType, decoder);
+			ByKeyClassDecodersMap.Put(prvType, decoder);
 		}
 		RegisterPublicKeyEntryDecoderKeyTypes(decoder);
 	}
@@ -299,8 +299,8 @@ public sealed class KeyUtils {
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> RegisterPublicKeyEntryDecoderForKeyType(string keyType, PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type specified");
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
-		lock (BY_KEY_TYPE_DECODERS_MAP) {
-			return BY_KEY_TYPE_DECODERS_MAP.Put(keyType, decoder);
+		lock (ByKeyTypeDecodersMap) {
+			return ByKeyTypeDecodersMap.Put(keyType, decoder);
 		}
 	}
 
@@ -314,9 +314,9 @@ public sealed class KeyUtils {
 		Objects.RequireNonNull<PublicKeyEntryDecoder<PublicKey, PrivateKey>>(decoder, "No decoder specified");
 		System.Type pubType = Objects.RequireNonNull<System.Type>(decoder.PublicKeyType, "No public key type declared");
 		System.Type prvType = Objects.RequireNonNull<System.Type>(decoder.PrivateKeyType, "No private key type declared");
-		lock (BY_KEY_CLASS_DECODERS_MAP) {
-			BY_KEY_CLASS_DECODERS_MAP.Remove(pubType);
-			BY_KEY_CLASS_DECODERS_MAP.Remove(prvType);
+		lock (ByKeyClassDecodersMap) {
+			ByKeyClassDecodersMap.Remove(pubType);
+			ByKeyClassDecodersMap.Remove(prvType);
 		}
 		return UnregisterPublicKeyEntryDecoderKeyTypes(decoder);
 	}
@@ -357,8 +357,8 @@ public sealed class KeyUtils {
 	/// </returns>
 	public static PublicKeyEntryDecoder<PublicKey, PrivateKey> UnregisterPublicKeyEntryDecoderForKeyType(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type specified");
-		lock (BY_KEY_TYPE_DECODERS_MAP) {
-			return BY_KEY_TYPE_DECODERS_MAP.Remove(keyType);
+		lock (ByKeyTypeDecodersMap) {
+			return ByKeyTypeDecodersMap.Remove(keyType);
 		}
 	}
 
@@ -371,8 +371,8 @@ public sealed class KeyUtils {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return null;
 		}
-		lock (BY_KEY_TYPE_DECODERS_MAP) {
-			return BY_KEY_TYPE_DECODERS_MAP.Get(keyType);
+		lock (ByKeyTypeDecodersMap) {
+			return ByKeyTypeDecodersMap.Get(keyType);
 		}
 	}
 
@@ -417,13 +417,13 @@ public sealed class KeyUtils {
 		if ((keyType == null) || (!(typeof(Key)).IsAssignableFrom(keyType))) {
 			return null;
 		}
-		lock (BY_KEY_TYPE_DECODERS_MAP) {
-			PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = BY_KEY_CLASS_DECODERS_MAP.Get(keyType);
+		lock (ByKeyTypeDecodersMap) {
+			PublicKeyEntryDecoder<PublicKey, PrivateKey> decoder = ByKeyClassDecodersMap.Get(keyType);
 			if (decoder != null) {
 				return decoder;
 			}
 			// in case it is a derived class
-			foreach (var dec in BY_KEY_CLASS_DECODERS_MAP.Values()) {
+			foreach (var dec in ByKeyClassDecodersMap.Values()) {
 				System.Type pubType = dec.PublicKeyType;
 				System.Type prvType = dec.PrivateKeyType;
 				if (pubType.IsAssignableFrom(keyType) || prvType.IsAssignableFrom(keyType)) {
@@ -438,32 +438,32 @@ public sealed class KeyUtils {
 	/// The default <see cref="DigestFactory"/> by the <see cref="KeyUtils.GetFingerPrint"/> and
 	///         <see cref="KeyUtils.GetFingerPrint"/> methods
 	/// </returns>
-	/// <seealso cref="KeyUtils.KEY_FINGERPRINT_FACTORY_PROP"/>
+	/// <seealso cref="KeyUtils.KeyFingerprintFactoryProp"/>
 	/// <seealso cref="KeyUtils.SetDefaultFingerPrintFactory"/>
 	public static DigestFactory GetDefaultFingerPrintFactory() {
 		DigestFactory factory = null;
-		lock (DEFAULT_DIGEST_HOLDER) {
-			factory = DEFAULT_DIGEST_HOLDER.Get();
+		lock (DefaultDigestHolder) {
+			factory = DefaultDigestHolder.Get();
 			if (factory != null) {
 				return factory;
 			}
-			string propVal = JavaSystem.GetProperty(KEY_FINGERPRINT_FACTORY_PROP);
+			string propVal = JavaSystem.GetProperty(KeyFingerprintFactoryProp);
 			if (GenericUtils.IsEmpty(Strings.Chars(propVal))) {
-				factory = DEFAULT_FINGERPRINT_DIGEST_FACTORY;
+				factory = DefaultFingerprintDigestFactory;
 			}
 			else {
 				factory = ValidateUtils.CheckNotNull<BuiltinDigests>(BuiltinDigests.FromFactoryName(propVal), "Unknown digest factory: %s", propVal);
 			}
 			ValidateUtils.CheckTrue(factory.IsSupported, "Selected fingerprint digest not supported: %s", factory.Name);
-			DEFAULT_DIGEST_HOLDER.Set(factory);
+			DefaultDigestHolder.Set(factory);
 		}
 		return factory;
 	}
 
 	/// <param name="f">The <see cref="DigestFactory"/> of <see cref="Digest"/>s to be used - may not be <c>null</c></param>
 	public static void SetDefaultFingerPrintFactory(DigestFactory f) {
-		lock (DEFAULT_DIGEST_HOLDER) {
-			DEFAULT_DIGEST_HOLDER.Set(Objects.RequireNonNull<DigestFactory>(f, "No digest factory"));
+		lock (DefaultDigestHolder) {
+			DefaultDigestHolder.Set(Objects.RequireNonNull<DigestFactory>(f, "No digest factory"));
 		}
 	}
 
@@ -728,10 +728,10 @@ public sealed class KeyUtils {
 			return ((SshPublicKey)key).KeyType;
 		}
 		else if (key is DSAKey) {
-			return KeyPairProvider.SSH_DSS;
+			return KeyPairProvider.SshDss;
 		}
 		else if (key is RSAKey) {
-			return KeyPairProvider.SSH_RSA;
+			return KeyPairProvider.SshRsa;
 		}
 		else if (key is ECKey) {
 			ECKey ecKey = (ECKey)key;
@@ -745,8 +745,8 @@ public sealed class KeyUtils {
 				return curve.KeyType;
 			}
 		}
-		else if (SecurityUtils.EDDSA.EqualsIgnoreCase(key.GetAlgorithm()) || SecurityUtils.ED25519.EqualsIgnoreCase(key.GetAlgorithm())) {
-			return KeyPairProvider.SSH_ED25519;
+		else if (SecurityUtils.Eddsa.EqualsIgnoreCase(key.GetAlgorithm()) || SecurityUtils.Ed25519.EqualsIgnoreCase(key.GetAlgorithm())) {
+			return KeyPairProvider.SshEd25519;
 		}
 		return null;
 	}
@@ -761,8 +761,8 @@ public sealed class KeyUtils {
 		string canonicalName = GetCanonicalKeyType(keyType);
 		List<string> equivalents = new ArrayList<string>();
 		equivalents.Add(canonicalName);
-		lock (KEY_TYPE_ALIASES) {
-			foreach (Map.Entry<string, string> ae in KEY_TYPE_ALIASES.EntrySet()) {
+		lock (KeyTypeAliases) {
+			foreach (Map.Entry<string, string> ae in KeyTypeAliases.EntrySet()) {
 				string alias = ae.GetKey();
 				string name = ae.GetValue();
 				if (canonicalName.EqualsIgnoreCase(name)) {
@@ -775,15 +775,15 @@ public sealed class KeyUtils {
 
 	/// <param name="keyType">The available key-type - ignored if <c>null</c>/empty</param>
 	/// <returns>The canonical key type - same as input if no alias registered for the provided key type</returns>
-	/// <seealso cref="KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS"/>
-	/// <seealso cref="KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS"/>
+	/// <seealso cref="KeyUtils.RsaSha256KeyTypeAlias"/>
+	/// <seealso cref="KeyUtils.RsaSha512KeyTypeAlias"/>
 	public static string GetCanonicalKeyType(string keyType) {
 		if (GenericUtils.IsEmpty(Strings.Chars(keyType))) {
 			return keyType;
 		}
 		string canonicalName;
-		lock (KEY_TYPE_ALIASES) {
-			canonicalName = KEY_TYPE_ALIASES.Get(keyType);
+		lock (KeyTypeAliases) {
+			canonicalName = KeyTypeAliases.Get(keyType);
 		}
 		if (GenericUtils.IsEmpty(Strings.Chars(canonicalName))) {
 			return keyType;
@@ -796,8 +796,8 @@ public sealed class KeyUtils {
 	/// </returns>
 	/// <seealso cref="KeyUtils.GetCanonicalKeyType"/>
 	public static NavigableSet<string> GetRegisteredKeyTypeAliases() {
-		lock (KEY_TYPE_ALIASES) {
-			return KEY_TYPE_ALIASES.IsEmpty() ? Collections.EmptyNavigableSet<string>() : GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, KEY_TYPE_ALIASES.KeySet());
+		lock (KeyTypeAliases) {
+			return KeyTypeAliases.IsEmpty() ? Collections.EmptyNavigableSet<string>() : GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, KeyTypeAliases.KeySet());
 		}
 	}
 
@@ -809,10 +809,10 @@ public sealed class KeyUtils {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type value");
 		ValidateUtils.CheckNotNullAndNotEmpty<string, Collection<string>>(aliases, "No aliases provided");
 		List<string> replaced = Collections.EmptyList<string>();
-		lock (KEY_TYPE_ALIASES) {
+		lock (KeyTypeAliases) {
 			foreach (string a in aliases) {
 				ValidateUtils.CheckNotNullAndNotEmpty(a, "Null/empty alias registration for %s", keyType);
-				string prev = KEY_TYPE_ALIASES.Put(a, keyType);
+				string prev = KeyTypeAliases.Put(a, keyType);
 				if (GenericUtils.IsEmpty(Strings.Chars(prev))) {
 					continue;
 				}
@@ -831,8 +831,8 @@ public sealed class KeyUtils {
 		if (GenericUtils.IsEmpty(Strings.Chars(alias))) {
 			return alias;
 		}
-		lock (KEY_TYPE_ALIASES) {
-			return KEY_TYPE_ALIASES.Remove(alias);
+		lock (KeyTypeAliases) {
+			return KeyTypeAliases.Remove(alias);
 		}
 	}
 
@@ -859,7 +859,7 @@ public sealed class KeyUtils {
 				return curve.KeySize;
 			}
 		}
-		else if (SecurityUtils.EDDSA.EqualsIgnoreCase(key.GetAlgorithm())) {
+		else if (SecurityUtils.Eddsa.EqualsIgnoreCase(key.GetAlgorithm())) {
 			return SecurityUtils.GetEDDSAKeySize(key);
 		}
 		return -1;
@@ -923,10 +923,10 @@ public sealed class KeyUtils {
 		else if ((k1 is SkEcdsaPublicKey) && (k2 is SkEcdsaPublicKey)) {
 			return CompareSkEcdsaKeys(((SkEcdsaPublicKey)(typeof(SkEcdsaPublicKey)).Cast(k1)), ((SkEcdsaPublicKey)(typeof(SkEcdsaPublicKey)).Cast(k2)));
 		}
-		else if ((k1 != null) && SecurityUtils.EDDSA.EqualsIgnoreCase(k1.GetAlgorithm()) && (k2 != null) && SecurityUtils.EDDSA.EqualsIgnoreCase(k2.GetAlgorithm())) {
+		else if ((k1 != null) && SecurityUtils.Eddsa.EqualsIgnoreCase(k1.GetAlgorithm()) && (k2 != null) && SecurityUtils.Eddsa.EqualsIgnoreCase(k2.GetAlgorithm())) {
 			return SecurityUtils.CompareEDDSAPPublicKeys(k1, k2);
 		}
-		else if ((k1 != null) && SecurityUtils.ED25519.EqualsIgnoreCase(k1.GetAlgorithm()) && (k2 != null) && SecurityUtils.ED25519.EqualsIgnoreCase(k2.GetAlgorithm())) {
+		else if ((k1 != null) && SecurityUtils.Ed25519.EqualsIgnoreCase(k1.GetAlgorithm()) && (k2 != null) && SecurityUtils.Ed25519.EqualsIgnoreCase(k2.GetAlgorithm())) {
 			return SecurityUtils.CompareEDDSAPPublicKeys(k1, k2);
 		}
 		else if ((k1 is SkED25519PublicKey) && (k2 is SkED25519PublicKey)) {
@@ -948,7 +948,7 @@ public sealed class KeyUtils {
 		else if (key is DSAPrivateKey) {
 			return RecoverDSAPublicKey((DSAPrivateKey)key);
 		}
-		else if ((key != null) && SecurityUtils.EDDSA.EqualsIgnoreCase(key.GetAlgorithm())) {
+		else if ((key != null) && SecurityUtils.Eddsa.EqualsIgnoreCase(key.GetAlgorithm())) {
 			return SecurityUtils.RecoverEDDSAPublicKey(key);
 		}
 		else {
@@ -966,7 +966,7 @@ public sealed class KeyUtils {
 		else if ((k1 is ECPrivateKey) && (k2 is ECPrivateKey)) {
 			return CompareECKeys(((ECPrivateKey)(typeof(ECPrivateKey)).Cast(k1)), ((ECPrivateKey)(typeof(ECPrivateKey)).Cast(k2)));
 		}
-		else if ((k1 != null) && SecurityUtils.EDDSA.EqualsIgnoreCase(k1.GetAlgorithm()) && (k2 != null) && SecurityUtils.EDDSA.EqualsIgnoreCase(k2.GetAlgorithm())) {
+		else if ((k1 != null) && SecurityUtils.Eddsa.EqualsIgnoreCase(k1.GetAlgorithm()) && (k2 != null) && SecurityUtils.Eddsa.EqualsIgnoreCase(k2.GetAlgorithm())) {
 			return SecurityUtils.CompareEDDSAPrivateKeys(k1, k2);
 		}
 		else {
@@ -1020,7 +1020,7 @@ public sealed class KeyUtils {
 		}
 		else {
 			// Not ideal, but best we can do under the circumstances
-			return RecoverRSAPublicKey(privateKey.GetModulus(), DEFAULT_RSA_PUBLIC_EXPONENT);
+			return RecoverRSAPublicKey(privateKey.GetModulus(), DefaultRsaPublicExponent);
 		}
 	}
 
@@ -1033,7 +1033,7 @@ public sealed class KeyUtils {
 	}
 
 	public static RSAPublicKey RecoverRSAPublicKey(BigInteger modulus, BigInteger publicExponent) {
-		KeyFactory kf = SecurityUtils.GetKeyFactory(RSA_ALGORITHM);
+		KeyFactory kf = SecurityUtils.GetKeyFactory(RsaAlgorithm);
 		return (RSAPublicKey)kf.GeneratePublic(new RSAPublicKeySpec(modulus, publicExponent));
 	}
 
@@ -1085,7 +1085,7 @@ public sealed class KeyUtils {
 		BigInteger q = keyParams.GetQ();
 		BigInteger g = keyParams.GetG();
 		BigInteger y = g.ModPow(x, p);
-		KeyFactory kf = SecurityUtils.GetKeyFactory(DSS_ALGORITHM);
+		KeyFactory kf = SecurityUtils.GetKeyFactory(DssAlgorithm);
 		return (DSAPublicKey)kf.GeneratePublic(new DSAPublicKeySpec(y, p, q, g));
 	}
 
@@ -1139,8 +1139,8 @@ public sealed class KeyUtils {
 	public static string GetSignatureAlgorithm(string chosenAlgorithm, PublicKey key) {
 		// check key as we know only certificates require a mapped signature algorithm currently
 		if (key is OpenSshCertificate) {
-			lock (SIGNATURE_ALGORITHM_MAP) {
-				return SIGNATURE_ALGORITHM_MAP.Get(chosenAlgorithm);
+			lock (SignatureAlgorithmMap) {
+				return SignatureAlgorithmMap.Get(chosenAlgorithm);
 			}
 		}
 		else {
@@ -1149,28 +1149,28 @@ public sealed class KeyUtils {
 	}
 
 	public static bool IsCertificateAlgorithm(string algorithm) {
-		lock (SIGNATURE_ALGORITHM_MAP) {
-			return SIGNATURE_ALGORITHM_MAP.ContainsKey(algorithm);
+		lock (SignatureAlgorithmMap) {
+			return SignatureAlgorithmMap.ContainsKey(algorithm);
 		}
 	}
 
 	static KeyUtils() {
-		DEFAULT_RSA_PUBLIC_EXPONENT = BigInteger.ValueOf(65537);
-		STRICTLY_PROHIBITED_FILE_PERMISSION = Collections.UnmodifiableSet<PosixFilePermission>(EnumSet.Of<PosixFilePermission>(PosixFilePermission.GROUP_READ, PosixFilePermission.GROUP_WRITE, PosixFilePermission.GROUP_EXECUTE, PosixFilePermission.OTHERS_READ, PosixFilePermission.OTHERS_WRITE, PosixFilePermission.OTHERS_EXECUTE));
-		DEFAULT_FINGERPRINT_DIGEST_FACTORY = BuiltinDigests.sha256;
-		DEFAULT_DIGEST_HOLDER = new AtomicReference<DigestFactory>();
-		BY_KEY_TYPE_DECODERS_MAP = new TreeMap<string, PublicKeyEntryDecoder<PublicKey, PrivateKey>>(Strings.CASE_INSENSITIVE_ORDER);
-		BY_KEY_CLASS_DECODERS_MAP = new LinkedHashMap<System.Type, PublicKeyEntryDecoder<PublicKey, PrivateKey>>();
-		KEY_TYPE_ALIASES = MapEntryUtils.NavigableMapBuilder.Builder<string, string>(Strings.CASE_INSENSITIVE_ORDER).Put(RSA_SHA256_KEY_TYPE_ALIAS, KeyPairProvider.SSH_RSA).Put(RSA_SHA512_KEY_TYPE_ALIAS, KeyPairProvider.SSH_RSA).Put(RSA_SHA256_CERT_TYPE_ALIAS, KeyPairProvider.SSH_RSA_CERT).Put(RSA_SHA512_CERT_TYPE_ALIAS, KeyPairProvider.SSH_RSA_CERT).Build();
-		SIGNATURE_ALGORITHM_MAP = MapEntryUtils.MapBuilder.Builder<string, string>().Put(RSA_SHA256_CERT_TYPE_ALIAS, RSA_SHA256_KEY_TYPE_ALIAS).Put(RSA_SHA512_CERT_TYPE_ALIAS, RSA_SHA512_KEY_TYPE_ALIAS).Put(KeyPairProvider.SSH_RSA_CERT, KeyPairProvider.SSH_RSA).Put(KeyPairProvider.SSH_DSS_CERT, KeyPairProvider.SSH_DSS).Put(KeyPairProvider.SSH_ED25519_CERT, KeyPairProvider.SSH_ED25519).Put(KeyPairProvider.SSH_ECDSA_SHA2_NISTP256_CERT, KeyPairProvider.ECDSA_SHA2_NISTP256).Put(KeyPairProvider.SSH_ECDSA_SHA2_NISTP384_CERT, KeyPairProvider.ECDSA_SHA2_NISTP384).Put(KeyPairProvider.SSH_ECDSA_SHA2_NISTP521_CERT, KeyPairProvider.ECDSA_SHA2_NISTP521).Build();
+		DefaultRsaPublicExponent = BigInteger.ValueOf(65537);
+		StrictlyProhibitedFilePermission = Collections.UnmodifiableSet<PosixFilePermission>(EnumSet.Of<PosixFilePermission>(PosixFilePermission.GROUP_READ, PosixFilePermission.GROUP_WRITE, PosixFilePermission.GROUP_EXECUTE, PosixFilePermission.OTHERS_READ, PosixFilePermission.OTHERS_WRITE, PosixFilePermission.OTHERS_EXECUTE));
+		DefaultFingerprintDigestFactory = BuiltinDigests.sha256;
+		DefaultDigestHolder = new AtomicReference<DigestFactory>();
+		ByKeyTypeDecodersMap = new TreeMap<string, PublicKeyEntryDecoder<PublicKey, PrivateKey>>(Strings.CASE_INSENSITIVE_ORDER);
+		ByKeyClassDecodersMap = new LinkedHashMap<System.Type, PublicKeyEntryDecoder<PublicKey, PrivateKey>>();
+		KeyTypeAliases = MapEntryUtils.NavigableMapBuilder.Builder<string, string>(Strings.CASE_INSENSITIVE_ORDER).Put(RsaSha256KeyTypeAlias, KeyPairProvider.SshRsa).Put(RsaSha512KeyTypeAlias, KeyPairProvider.SshRsa).Put(RsaSha256CertTypeAlias, KeyPairProvider.SshRsaCert).Put(RsaSha512CertTypeAlias, KeyPairProvider.SshRsaCert).Build();
+		SignatureAlgorithmMap = MapEntryUtils.MapBuilder.Builder<string, string>().Put(RsaSha256CertTypeAlias, RsaSha256KeyTypeAlias).Put(RsaSha512CertTypeAlias, RsaSha512KeyTypeAlias).Put(KeyPairProvider.SshRsaCert, KeyPairProvider.SshRsa).Put(KeyPairProvider.SshDssCert, KeyPairProvider.SshDss).Put(KeyPairProvider.SshEd25519Cert, KeyPairProvider.SshEd25519).Put(KeyPairProvider.SshEcdsaSha2Nistp256Cert, KeyPairProvider.EcdsaSha2Nistp256).Put(KeyPairProvider.SshEcdsaSha2Nistp384Cert, KeyPairProvider.EcdsaSha2Nistp384).Put(KeyPairProvider.SshEcdsaSha2Nistp521Cert, KeyPairProvider.EcdsaSha2Nistp521).Build();
 		{
 			// order matters here, when, for example, SkED25519PublicKeyEntryDecoder is used, it registers the PrivateKey
 			// type as java.security.PrivateKey, and all PrivateKey types are assignable to this, so it must be consulted last
-			RegisterPublicKeyEntryDecoder(OpenSSHCertificateDecoder.INSTANCE);
-			RegisterPublicKeyEntryDecoder(RSAPublicKeyDecoder.INSTANCE);
-			RegisterPublicKeyEntryDecoder(DSSPublicKeyEntryDecoder.INSTANCE);
+			RegisterPublicKeyEntryDecoder(OpenSSHCertificateDecoder.Instance);
+			RegisterPublicKeyEntryDecoder(RSAPublicKeyDecoder.Instance);
+			RegisterPublicKeyEntryDecoder(DSSPublicKeyEntryDecoder.Instance);
 			if (SecurityUtils.IsECCSupported()) {
-				RegisterPublicKeyEntryDecoder(ECDSAPublicKeyEntryDecoder.INSTANCE);
+				RegisterPublicKeyEntryDecoder(ECDSAPublicKeyEntryDecoder.Instance);
 			}
 			if (SecurityUtils.IsEDDSACurveSupported()) {
 				RegisterPublicKeyEntryDecoder(SecurityUtils.GetEDDSAPublicKeyEntryDecoder());
@@ -1178,10 +1178,10 @@ public sealed class KeyUtils {
 			// order matters, these must be last since they register their PrivateKey type as java.security.PrivateKey
 			// there is logical code which discovers a decoder type by instance assignability to this registered type
 			if (SecurityUtils.IsECCSupported()) {
-				RegisterPublicKeyEntryDecoder(SkECDSAPublicKeyEntryDecoder.INSTANCE);
+				RegisterPublicKeyEntryDecoder(SkECDSAPublicKeyEntryDecoder.Instance);
 			}
 			if (SecurityUtils.IsEDDSACurveSupported()) {
-				RegisterPublicKeyEntryDecoder(SkED25519PublicKeyEntryDecoder.INSTANCE);
+				RegisterPublicKeyEntryDecoder(SkED25519PublicKeyEntryDecoder.Instance);
 			}
 		}
 	}

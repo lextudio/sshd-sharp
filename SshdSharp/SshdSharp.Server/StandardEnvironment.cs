@@ -32,9 +32,9 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 	private readonly Map<PtyMode, int?> ptyModes;
 
 	public StandardEnvironment() {
-		listeners = new ConcurrentHashMap<global::SshdSharp.Server.Signal, Collection<SignalListener>>(global::SshdSharp.Server.Signal.SIGNALS.Size());
+		listeners = new ConcurrentHashMap<global::SshdSharp.Server.Signal, Collection<SignalListener>>(global::SshdSharp.Server.Signal.Signals.Size());
 		env = new ConcurrentHashMap<string, string>();
-		ptyModes = new ConcurrentHashMap<PtyMode, int?>(PtyMode.MODES.Size());
+		ptyModes = new ConcurrentHashMap<PtyMode, int?>(PtyMode.Modes.Size());
 	}
 
 	/*
@@ -59,7 +59,7 @@ public class StandardEnvironment : AbstractLoggingBean, Environment {
 			return;
 		}
 		SignalListener.ValidateListener<SignalListener>(listener);
-		foreach (global::SshdSharp.Server.Signal s in global::SshdSharp.Server.Signal.SIGNALS) {
+		foreach (global::SshdSharp.Server.Signal s in global::SshdSharp.Server.Signal.Signals) {
 			Collection<SignalListener> ls = GetSignalListeners(s, false);
 			if (ls != null) {
 				ls.Remove(listener);

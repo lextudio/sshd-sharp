@@ -35,7 +35,7 @@ public class CachingPublicKeyAuthenticator : AbstractLoggingBean, PublickeyAuthe
 	/// The <see cref="AttributeRepository.AttributeKey{T}">AttributeKey</see> used to store the cached
 	/// authentication results on the session instance
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<Map<PublicKey, bool?>> CACHE_ATTRIBUTE = new AttributeRepository.AttributeKey<Map<PublicKey, bool?>>();
+	[Sharpen.JavaName("CACHE_ATTRIBUTE")] public static readonly AttributeRepository.AttributeKey<Map<PublicKey, bool?>> CacheAttribute = new AttributeRepository.AttributeKey<Map<PublicKey, bool?>>();
 
 	protected internal readonly PublickeyAuthenticator authenticator;
 
@@ -74,7 +74,7 @@ public class CachingPublicKeyAuthenticator : AbstractLoggingBean, PublickeyAuthe
 	}
 
 	protected internal virtual Map<PublicKey, bool?> ResolveCachedResults(string username, PublicKey key, ServerSession session) {
-		return session.ComputeAttributeIfAbsent<Map<PublicKey, bool?>>(CACHE_ATTRIBUTE, new FunctionLambda<AttributeRepository.AttributeKey<Map<PublicKey, bool?>>, Map<PublicKey, bool?>>((attr) => new ConcurrentHashMap<PublicKey, bool?>()));
+		return session.ComputeAttributeIfAbsent<Map<PublicKey, bool?>>(CacheAttribute, new FunctionLambda<AttributeRepository.AttributeKey<Map<PublicKey, bool?>>, Map<PublicKey, bool?>>((attr) => new ConcurrentHashMap<PublicKey, bool?>()));
 	}
 
 	internal class PublicKeyWithUser : PublicKey {

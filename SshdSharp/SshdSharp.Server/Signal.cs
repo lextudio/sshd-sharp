@@ -24,67 +24,67 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
 /// <summary>System signals definition that the shell can receive.</summary>
 public class Signal : Sharpen.Enum {
-	public static readonly Signal HUP = (Signal)new Signal(1).Init("HUP", 0);
+	[Sharpen.JavaName("HUP")] public static readonly Signal Hup = (Signal)new Signal(1).Init("HUP", 0);
 
-	public static readonly Signal INT = (Signal)new Signal(2).Init("INT", 1);
+	[Sharpen.JavaName("INT")] public static readonly Signal Int = (Signal)new Signal(2).Init("INT", 1);
 
-	public static readonly Signal QUIT = (Signal)new Signal(3).Init("QUIT", 2);
+	[Sharpen.JavaName("QUIT")] public static readonly Signal Quit = (Signal)new Signal(3).Init("QUIT", 2);
 
-	public static readonly Signal ILL = (Signal)new Signal(4).Init("ILL", 3);
+	[Sharpen.JavaName("ILL")] public static readonly Signal Ill = (Signal)new Signal(4).Init("ILL", 3);
 
-	public static readonly Signal TRAP = (Signal)new Signal(5).Init("TRAP", 4);
+	[Sharpen.JavaName("TRAP")] public static readonly Signal Trap = (Signal)new Signal(5).Init("TRAP", 4);
 
-	public static readonly Signal IOT = (Signal)new Signal(6).Init("IOT", 5);
+	[Sharpen.JavaName("IOT")] public static readonly Signal Iot = (Signal)new Signal(6).Init("IOT", 5);
 
-	public static readonly Signal BUS = (Signal)new Signal(7).Init("BUS", 6);
+	[Sharpen.JavaName("BUS")] public static readonly Signal Bus = (Signal)new Signal(7).Init("BUS", 6);
 
-	public static readonly Signal FPE = (Signal)new Signal(8).Init("FPE", 7);
+	[Sharpen.JavaName("FPE")] public static readonly Signal Fpe = (Signal)new Signal(8).Init("FPE", 7);
 
-	public static readonly Signal KILL = (Signal)new Signal(9).Init("KILL", 8);
+	[Sharpen.JavaName("KILL")] public static readonly Signal Kill = (Signal)new Signal(9).Init("KILL", 8);
 
-	public static readonly Signal USR1 = (Signal)new Signal(10).Init("USR1", 9);
+	[Sharpen.JavaName("USR1")] public static readonly Signal Usr1 = (Signal)new Signal(10).Init("USR1", 9);
 
-	public static readonly Signal SEGV = (Signal)new Signal(11).Init("SEGV", 10);
+	[Sharpen.JavaName("SEGV")] public static readonly Signal Segv = (Signal)new Signal(11).Init("SEGV", 10);
 
-	public static readonly Signal USR2 = (Signal)new Signal(12).Init("USR2", 11);
+	[Sharpen.JavaName("USR2")] public static readonly Signal Usr2 = (Signal)new Signal(12).Init("USR2", 11);
 
-	public static readonly Signal PIPE = (Signal)new Signal(13).Init("PIPE", 12);
+	[Sharpen.JavaName("PIPE")] public static readonly Signal Pipe = (Signal)new Signal(13).Init("PIPE", 12);
 
-	public static readonly Signal ALRM = (Signal)new Signal(14).Init("ALRM", 13);
+	[Sharpen.JavaName("ALRM")] public static readonly Signal Alrm = (Signal)new Signal(14).Init("ALRM", 13);
 
-	public static readonly Signal TERM = (Signal)new Signal(15).Init("TERM", 14);
+	[Sharpen.JavaName("TERM")] public static readonly Signal Term = (Signal)new Signal(15).Init("TERM", 14);
 
-	public static readonly Signal STKFLT = (Signal)new Signal(16).Init("STKFLT", 15);
+	[Sharpen.JavaName("STKFLT")] public static readonly Signal Stkflt = (Signal)new Signal(16).Init("STKFLT", 15);
 
-	public static readonly Signal CHLD = (Signal)new Signal(17).Init("CHLD", 16);
+	[Sharpen.JavaName("CHLD")] public static readonly Signal Chld = (Signal)new Signal(17).Init("CHLD", 16);
 
-	public static readonly Signal CONT = (Signal)new Signal(18).Init("CONT", 17);
+	[Sharpen.JavaName("CONT")] public static readonly Signal Cont = (Signal)new Signal(18).Init("CONT", 17);
 
-	public static readonly Signal STOP = (Signal)new Signal(19).Init("STOP", 18);
+	[Sharpen.JavaName("STOP")] public static readonly Signal Stop = (Signal)new Signal(19).Init("STOP", 18);
 
-	public static readonly Signal TSTP = (Signal)new Signal(20).Init("TSTP", 19);
+	[Sharpen.JavaName("TSTP")] public static readonly Signal Tstp = (Signal)new Signal(20).Init("TSTP", 19);
 
-	public static readonly Signal TTIN = (Signal)new Signal(21).Init("TTIN", 20);
+	[Sharpen.JavaName("TTIN")] public static readonly Signal Ttin = (Signal)new Signal(21).Init("TTIN", 20);
 
-	public static readonly Signal TTOU = (Signal)new Signal(22).Init("TTOU", 21);
+	[Sharpen.JavaName("TTOU")] public static readonly Signal Ttou = (Signal)new Signal(22).Init("TTOU", 21);
 
-	public static readonly Signal URG = (Signal)new Signal(23).Init("URG", 22);
+	[Sharpen.JavaName("URG")] public static readonly Signal Urg = (Signal)new Signal(23).Init("URG", 22);
 
-	public static readonly Signal XCPU = (Signal)new Signal(24).Init("XCPU", 23);
+	[Sharpen.JavaName("XCPU")] public static readonly Signal Xcpu = (Signal)new Signal(24).Init("XCPU", 23);
 
-	public static readonly Signal XFSZ = (Signal)new Signal(25).Init("XFSZ", 24);
+	[Sharpen.JavaName("XFSZ")] public static readonly Signal Xfsz = (Signal)new Signal(25).Init("XFSZ", 24);
 
-	public static readonly Signal VTALRM = (Signal)new Signal(26).Init("VTALRM", 25);
+	[Sharpen.JavaName("VTALRM")] public static readonly Signal Vtalrm = (Signal)new Signal(26).Init("VTALRM", 25);
 
-	public static readonly Signal PROF = (Signal)new Signal(27).Init("PROF", 26);
+	[Sharpen.JavaName("PROF")] public static readonly Signal Prof = (Signal)new Signal(27).Init("PROF", 26);
 
-	public static readonly Signal WINCH = (Signal)new Signal(28).Init("WINCH", 27);
+	[Sharpen.JavaName("WINCH")] public static readonly Signal Winch = (Signal)new Signal(28).Init("WINCH", 27);
 
-	public static readonly Signal IO = (Signal)new Signal(29).Init("IO", 28);
+	[Sharpen.JavaName("IO")] public static readonly Signal Io = (Signal)new Signal(29).Init("IO", 28);
 
-	public static readonly Signal PWR = (Signal)new Signal(30).Init("PWR", 29);
+	[Sharpen.JavaName("PWR")] public static readonly Signal Pwr = (Signal)new Signal(30).Init("PWR", 29);
 
-	private static readonly Signal[] values_ = { HUP, INT, QUIT, ILL, TRAP, IOT, BUS, FPE, KILL, USR1, SEGV, USR2, PIPE, ALRM, TERM, STKFLT, CHLD, CONT, STOP, TSTP, TTIN, TTOU, URG, XCPU, XFSZ, VTALRM, PROF, WINCH, IO, PWR };
+	private static readonly Signal[] values_ = { Hup, Int, Quit, Ill, Trap, Iot, Bus, Fpe, Kill, Usr1, Segv, Usr2, Pipe, Alrm, Term, Stkflt, Chld, Cont, Stop, Tstp, Ttin, Ttou, Urg, Xcpu, Xfsz, Vtalrm, Prof, Winch, Io, Pwr };
 
 	public static Signal[] Values() {
 		return (Signal[])values_.Clone();
@@ -95,20 +95,20 @@ public class Signal : Sharpen.Enum {
 	}
 
 	/// <summary>An un-modifiable <c>Set</c> of all the available <see cref="Signal"/>s</summary>
-	public static readonly Set<Signal> SIGNALS = Collections.UnmodifiableSet<Signal>(EnumSet.AllOf<Signal>(typeof(Signal)));
+	[Sharpen.JavaName("SIGNALS")] public static readonly Set<Signal> Signals = Collections.UnmodifiableSet<Signal>(EnumSet.AllOf<Signal>(typeof(Signal)));
 
 	/// <summary>
 	/// An un-modifiable case-insensitive <c>NavigableMap</c> of the names of all available <see cref="Signal"/>s
 	/// </summary>
-	/// <seealso cref="Signal.SIGNALS"/>
-	public static readonly NavigableMap<string, Signal> NAME_LOOKUP_TABLE = Collections.UnmodifiableNavigableMap<string, Signal>(MapEntryUtils.ToSortedMap<Signal, string, Signal>(SIGNALS, new FunctionLambda<Signal, string>((a0_) => a0_.Name()), Function.Identity<Signal>(), Strings.CASE_INSENSITIVE_ORDER));
+	/// <seealso cref="Signal.Signals"/>
+	[Sharpen.JavaName("NAME_LOOKUP_TABLE")] public static readonly NavigableMap<string, Signal> NameLookupTable = Collections.UnmodifiableNavigableMap<string, Signal>(MapEntryUtils.ToSortedMap<Signal, string, Signal>(Signals, new FunctionLambda<Signal, string>((a0_) => a0_.Name()), Function.Identity<Signal>(), Strings.CASE_INSENSITIVE_ORDER));
 
 	/// <summary>
 	/// An un-modifiable <c>NavigableMap</c> of the numeric values of all available <see cref="Signal"/>s
 	/// </summary>
-	/// <seealso cref="Signal.SIGNALS"/>
+	/// <seealso cref="Signal.Signals"/>
 	/// <seealso cref="Signal.Numeric"/>
-	public static readonly NavigableMap<int?, Signal> NUMERIC_LOOKUP_TABLE = Collections.UnmodifiableNavigableMap<int?, Signal>(MapEntryUtils.ToSortedMap<Signal, int?, Signal>(SIGNALS, new FunctionLambda<Signal, int?>((a0_) => a0_.Numeric), Function.Identity<Signal>(), Comparator.NaturalOrder<int?>()));
+	[Sharpen.JavaName("NUMERIC_LOOKUP_TABLE")] public static readonly NavigableMap<int?, Signal> NumericLookupTable = Collections.UnmodifiableNavigableMap<int?, Signal>(MapEntryUtils.ToSortedMap<Signal, int?, Signal>(Signals, new FunctionLambda<Signal, int?>((a0_) => a0_.Numeric), Function.Identity<Signal>(), Comparator.NaturalOrder<int?>()));
 
 	private readonly int numeric;
 
@@ -124,7 +124,7 @@ public class Signal : Sharpen.Enum {
 	/// <param name="name">The signal's name (case insensitive) - ignored if <c>null</c>/empty</param>
 	/// <returns>The matching <see cref="Signal"/> or <c>null</c> if no match found</returns>
 	public static Signal Get(string name) {
-		return GenericUtils.IsEmpty(Strings.Chars(name)) ? null : NAME_LOOKUP_TABLE.Get(name);
+		return GenericUtils.IsEmpty(Strings.Chars(name)) ? null : NameLookupTable.Get(name);
 	}
 
 	/// <summary>Retrieves a signal value given its numeric value</summary>
@@ -132,6 +132,6 @@ public class Signal : Sharpen.Enum {
 	/// <returns>The matching <see cref="Signal"/> or <c>null</c> if no match found</returns>
 	/// <seealso cref="Signal.Numeric"/>
 	public static Signal Get(int num) {
-		return NUMERIC_LOOKUP_TABLE.Get(num);
+		return NumericLookupTable.Get(num);
 	}
 }

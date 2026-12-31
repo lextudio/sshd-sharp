@@ -26,15 +26,15 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 public interface FilePasswordProvider {
 	public class ResourceDecodeResult : Sharpen.Enum {
 		/// <summary>Re-throw the decoding exception</summary>
-		public static readonly ResourceDecodeResult TERMINATE = (ResourceDecodeResult)new ResourceDecodeResult().Init("TERMINATE", 0);
+		[Sharpen.JavaName("TERMINATE")] public static readonly ResourceDecodeResult Terminate = (ResourceDecodeResult)new ResourceDecodeResult().Init("TERMINATE", 0);
 
 		/// <summary>Try again the decoding process - including password prompt</summary>
-		public static readonly ResourceDecodeResult RETRY = (ResourceDecodeResult)new ResourceDecodeResult().Init("RETRY", 1);
+		[Sharpen.JavaName("RETRY")] public static readonly ResourceDecodeResult Retry = (ResourceDecodeResult)new ResourceDecodeResult().Init("RETRY", 1);
 
 		/// <summary>Skip attempt and see if can proceed without the key</summary>
-		public static readonly ResourceDecodeResult IGNORE = (ResourceDecodeResult)new ResourceDecodeResult().Init("IGNORE", 2);
+		[Sharpen.JavaName("IGNORE")] public static readonly ResourceDecodeResult Ignore = (ResourceDecodeResult)new ResourceDecodeResult().Init("IGNORE", 2);
 
-		private static readonly ResourceDecodeResult[] values_ = { TERMINATE, RETRY, IGNORE };
+		private static readonly ResourceDecodeResult[] values_ = { Terminate, Retry, Ignore };
 
 		public static ResourceDecodeResult[] Values() {
 			return (ResourceDecodeResult[])values_.Clone();
@@ -48,7 +48,7 @@ public interface FilePasswordProvider {
 	}
 
 	/// <summary>An &quot;empty&quot; provider that returns <c>null</c> - i.e., unprotected key file</summary>
-	public static readonly FilePasswordProvider EMPTY = new FilePasswordProviderLambda((session, resourceKey, retryIndex) => null);
+	[Sharpen.JavaName("EMPTY")] public static readonly FilePasswordProvider Empty = new FilePasswordProviderLambda((session, resourceKey, retryIndex) => null);
 
 	/// <param name="session">
 	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c> if not
@@ -84,12 +84,12 @@ public interface FilePasswordProvider {
 	/// <returns>
 	/// How to proceed in case of error - ignored if invoked in order to report
 	///                                  success. Note: <c>null</c> is same as
-	///                                  <see cref="FilePasswordProvider.ResourceDecodeResult.TERMINATE"/>.
+	///                                  <see cref="FilePasswordProvider.ResourceDecodeResult.Terminate"/>.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If cannot resolve a new password</exception>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If not attempting to resolve a new password</remarks>
 	FilePasswordProvider.ResourceDecodeResult HandleDecodeAttemptResult(SessionContext session, NamedResource resourceKey, int retryIndex, string password, System.Exception err) {
-		return FilePasswordProvider.ResourceDecodeResult.TERMINATE;
+		return FilePasswordProvider.ResourceDecodeResult.Terminate;
 	}
 
 	/// <summary>Something that can produce a result given a password.</summary>
@@ -108,7 +108,7 @@ public interface FilePasswordProvider {
 	/// Obtains the password through <see cref="FilePasswordProvider.GetPassword"/>, invokes the
 	/// <see cref="FilePasswordProvider.Decoder{T}"/> and then
 	/// <see cref="FilePasswordProvider.HandleDecodeAttemptResult"/> and then returns the
-	/// decoded result. If the decoder fails and the <see cref="FilePasswordProvider.ResourceDecodeResult"/> is <see cref="FilePasswordProvider.ResourceDecodeResult.RETRY"/>,
+	/// decoded result. If the decoder fails and the <see cref="FilePasswordProvider.ResourceDecodeResult"/> is <see cref="FilePasswordProvider.ResourceDecodeResult.Retry"/>,
 	/// the whole process is re-tried.
 	/// </summary>
 	/// <typeparam name="T">Result type of the decoder</typeparam>

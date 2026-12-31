@@ -24,7 +24,7 @@ using Sharpen;
 public class JceRandomFactory : AbstractRandomFactory {
 	public const string NAME = "default";
 
-	public static readonly JceRandomFactory INSTANCE = new JceRandomFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly JceRandomFactory Instance = new JceRandomFactory();
 
 	public JceRandomFactory() : base(NAME) {
 	}

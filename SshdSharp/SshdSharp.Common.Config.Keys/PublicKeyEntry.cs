@@ -37,21 +37,21 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </remarks>
 public class PublicKeyEntry : KeyTypeIndicator {
 	/// <summary>Character used to denote a comment line in the keys file</summary>
-	public const char COMMENT_CHAR = '#';
+	[Sharpen.JavaName("COMMENT_CHAR")] public const char CommentChar = '#';
 
 	/// <summary>Standard folder name used by OpenSSH to hold key files</summary>
-	public const string STD_KEYFILE_FOLDER_NAME = ".ssh";
+	[Sharpen.JavaName("STD_KEYFILE_FOLDER_NAME")] public const string StdKeyfileFolderName = ".ssh";
 
 	/// <summary>Standard suffix for SSH public key files</summary>
-	public const string PUBKEY_FILE_SUFFIX = ".pub";
+	[Sharpen.JavaName("PUBKEY_FILE_SUFFIX")] public const string PubkeyFileSuffix = ".pub";
 
-	private static readonly NavigableMap<string, PublicKeyEntryDataResolver> KEY_DATA_RESOLVERS = new TreeMap<string, PublicKeyEntryDataResolver>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("KEY_DATA_RESOLVERS")] private static readonly NavigableMap<string, PublicKeyEntryDataResolver> KeyDataResolvers = new TreeMap<string, PublicKeyEntryDataResolver>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private string keyType;
 
 	private byte[] keyData;
 
-	private PublicKeyEntryDataResolver keyDataResolver = PublicKeyEntryDataResolver.DEFAULT;
+	private PublicKeyEntryDataResolver keyDataResolver = PublicKeyEntryDataResolver.Default;
 
 	public PublicKeyEntry() {
 	}
@@ -87,12 +87,12 @@ public class PublicKeyEntry : KeyTypeIndicator {
 
 	/// <summary>
 	/// If a <see cref="PublicKeyEntryDataResolver"/> has been set, then uses it - otherwise uses the
-	/// <see cref="PublicKeyEntryDataResolver.DEFAULT">default one</see>.
+	/// <see cref="PublicKeyEntryDataResolver.Default">default one</see>.
 	/// </summary>
 	/// <returns>The resolved instance</returns>
 	public virtual PublicKeyEntryDataResolver ResolvePublicKeyEntryDataResolver() {
 		PublicKeyEntryDataResolver resolver = KeyDataResolver;
-		return (resolver == null) ? PublicKeyEntryDataResolver.DEFAULT : resolver;
+		return (resolver == null) ? PublicKeyEntryDataResolver.Default : resolver;
 	}
 
 	/// <param name="session">
@@ -213,7 +213,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 
 	/// <summary>
 	/// Registers a specialized decoder for the public key entry data bytes instead of the
-	/// <see cref="PublicKeyEntryDataResolver.DEFAULT">default</see> one.
+	/// <see cref="PublicKeyEntryDataResolver.Default">default</see> one.
 	/// </summary>
 	/// <param name="keyType">
 	/// The key-type value (case insensitive) that will trigger the usage of this decoder - e.g.,
@@ -223,8 +223,8 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	public static void RegisterKeyDataEntryResolver(string keyType, PublicKeyEntryDataResolver resolver) {
 		ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
 		Objects.RequireNonNull<PublicKeyEntryDataResolver>(resolver, "No resolver provided");
-		lock (KEY_DATA_RESOLVERS) {
-			KEY_DATA_RESOLVERS.Put(keyType, resolver);
+		lock (KeyDataResolvers) {
+			KeyDataResolvers.Put(keyType, resolver);
 		}
 	}
 
@@ -236,8 +236,8 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <returns>The registered resolver instance - <c>null</c> if none was registered</returns>
 	public static PublicKeyEntryDataResolver GetKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		lock (KEY_DATA_RESOLVERS) {
-			return KEY_DATA_RESOLVERS.Get(keyType);
+		lock (KeyDataResolvers) {
+			return KeyDataResolvers.Get(keyType);
 		}
 	}
 
@@ -249,8 +249,8 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <returns>The un-registered resolver instance - <c>null</c> if none was registered</returns>
 	public static PublicKeyEntryDataResolver UnregisterKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
-		lock (KEY_DATA_RESOLVERS) {
-			return KEY_DATA_RESOLVERS.Remove(keyType);
+		lock (KeyDataResolvers) {
+			return KeyDataResolvers.Remove(keyType);
 		}
 	}
 
@@ -261,7 +261,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// <returns>
 	/// If a specific resolver has been previously
 	///                 <see cref="PublicKeyEntry.RegisterKeyDataEntryResolver">registered</see> then uses
-	///                 it, otherwise the <see cref="PublicKeyEntryDataResolver.DEFAULT">default</see> one.
+	///                 it, otherwise the <see cref="PublicKeyEntryDataResolver.Default">default</see> one.
 	/// </returns>
 	public static PublicKeyEntryDataResolver ResolveKeyDataEntryResolver(string keyType) {
 		keyType = ValidateUtils.CheckNotNullAndNotEmpty(keyType, "No key type provided");
@@ -270,7 +270,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 			return resolver;
 			// debug breakpoint
 		}
-		return PublicKeyEntryDataResolver.DEFAULT;
+		return PublicKeyEntryDataResolver.Default;
 	}
 
 	/// <returns>
@@ -280,12 +280,12 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	/// </returns>
 	public static NavigableMap<string, PublicKeyEntryDataResolver> GetRegisteredKeyDataEntryResolvers() {
 		NavigableMap<string, PublicKeyEntryDataResolver> decoders;
-		lock (KEY_DATA_RESOLVERS) {
-			if (KEY_DATA_RESOLVERS.IsEmpty()) {
+		lock (KeyDataResolvers) {
+			if (KeyDataResolvers.IsEmpty()) {
 				return Collections.EmptyNavigableMap<string, PublicKeyEntryDataResolver>();
 			}
-			decoders = new TreeMap<string, PublicKeyEntryDataResolver>(KEY_DATA_RESOLVERS.Comparator());
-			decoders.PutAll(KEY_DATA_RESOLVERS);
+			decoders = new TreeMap<string, PublicKeyEntryDataResolver>(KeyDataResolvers.Comparator());
+			decoders.PutAll(KeyDataResolvers);
 		}
 		return decoders;
 	}
@@ -464,7 +464,7 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	}
 
 	internal sealed class LazyDefaultKeysFolderHolder {
-		internal static readonly Path PATH = PathUtils.GetUserHomeFolder().Resolve(STD_KEYFILE_FOLDER_NAME);
+		[Sharpen.JavaName("PATH")] internal static readonly global::Sharpen.Path Path = PathUtils.GetUserHomeFolder().Resolve(StdKeyfileFolderName);
 
 		internal LazyDefaultKeysFolderHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -476,6 +476,6 @@ public class PublicKeyEntry : KeyTypeIndicator {
 	///         etc.
 	/// </returns>
 	public static Path GetDefaultKeysFolderPath() {
-		return PublicKeyEntry.LazyDefaultKeysFolderHolder.PATH;
+		return PublicKeyEntry.LazyDefaultKeysFolderHolder.Path;
 	}
 }

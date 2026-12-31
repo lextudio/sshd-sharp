@@ -38,7 +38,7 @@ public interface ClientProxyConnector {
 	///                   line is not set yet.
 	/// </param>
 	/// <exception cref="System.Exception">If failed to initialize the proxy - which will also terminate the session</exception>
-	/// <seealso cref="CoreModuleProperties.SEND_IMMEDIATE_IDENTIFICATION"/>
+	/// <seealso cref="CoreModuleProperties.SendImmediateIdentification"/>
 	void SendClientProxyMetadata(ClientSession session);
 }
 

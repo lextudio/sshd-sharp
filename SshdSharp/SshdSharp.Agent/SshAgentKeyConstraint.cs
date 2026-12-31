@@ -46,7 +46,7 @@ public abstract class SshAgentKeyConstraint {
 	/// defines. These prompts don't go through the prompting callback mechanisms of Apache MINA sshd.
 	/// </para>
 	/// </remarks>
-	public static readonly SshAgentKeyConstraint CONFIRM = new SshAgentKeyConstraint_1(SshAgentConstants.SSH_AGENT_CONSTRAIN_CONFIRM);
+	[Sharpen.JavaName("CONFIRM")] public static readonly SshAgentKeyConstraint Confirm = new SshAgentKeyConstraint_1(SshAgentConstants.SshAgentConstrainConfirm);
 
 	private readonly byte id;
 
@@ -77,7 +77,7 @@ public abstract class SshAgentKeyConstraint {
 		/// number of seconds after which the agent shall automatically remove the key again; must
 		///                      be strictly positive
 		/// </param>
-		public LifeTime(int secondsToLive) : base(SshAgentConstants.SSH_AGENT_CONSTRAIN_LIFETIME) {
+		public LifeTime(int secondsToLive) : base(SshAgentConstants.SshAgentConstrainLifetime) {
 			if (secondsToLive <= 0) {
 				throw new System.ArgumentException("Key lifetime must be > 0, was " + secondsToLive);
 			}
@@ -96,7 +96,7 @@ public abstract class SshAgentKeyConstraint {
 
 		/// <summary>Creates a new <see cref="SshAgentKeyConstraint.Extension"/>.</summary>
 		/// <param name="name">of the extension, must not be <c>null</c> or empty</param>
-		protected internal Extension(string name) : base(SshAgentConstants.SSH_AGENT_CONSTRAIN_EXTENSION) {
+		protected internal Extension(string name) : base(SshAgentConstants.SshAgentConstrainExtension) {
 			if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 				throw new System.ArgumentException("Key constraint extension name must be non-empty");
 			}

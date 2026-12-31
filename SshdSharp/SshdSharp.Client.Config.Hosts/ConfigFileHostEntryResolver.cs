@@ -26,9 +26,9 @@ using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 
 /// <summary>Watches for changes in a configuration file and automatically reloads any changes</summary>
 public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntryResolver {
-	private readonly AtomicReference<HostConfigEntryResolver> delegateHolder = new AtomicReference<HostConfigEntryResolver>(HostConfigEntryResolver.EMPTY);
+	private readonly AtomicReference<HostConfigEntryResolver> delegateHolder = new AtomicReference<HostConfigEntryResolver>(HostConfigEntryResolver.Empty);
 
-	public ConfigFileHostEntryResolver(global::Sharpen.Path file) : this(file, IoUtils.EMPTY_LINK_OPTIONS) {
+	public ConfigFileHostEntryResolver(global::Sharpen.Path file) : this(file, IoUtils.EmptyLinkOptions) {
 	}
 
 	public ConfigFileHostEntryResolver(global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
@@ -56,7 +56,7 @@ public class ConfigFileHostEntryResolver : ModifiableFileWatcher, HostConfigEntr
 
 	protected internal virtual HostConfigEntryResolver ResolveEffectiveResolver(string host, int port, string username, string proxyJump) {
 		if (CheckReloadRequired()) {
-			delegateHolder.Set(HostConfigEntryResolver.EMPTY);
+			delegateHolder.Set(HostConfigEntryResolver.Empty);
 			// start fresh
 			global::Sharpen.Path path = Path;
 			if (Exists()) {

@@ -24,17 +24,17 @@ using NamedResource = SshdSharp.Common.NamedResource;
 
 /// <summary>Provides easy access to the currently implemented digests</summary>
 public class BuiltinDigests : Sharpen.Enum, DigestFactory {
-	public static readonly BuiltinDigests md5 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.MD5, "MD5", 16).Init("md5", 0);
+	public static readonly BuiltinDigests md5 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Md5, "MD5", 16).Init("md5", 0);
 
-	public static readonly BuiltinDigests sha1 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.SHA1, "SHA-1", 20).Init("sha1", 1);
+	public static readonly BuiltinDigests sha1 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Sha1, "SHA-1", 20).Init("sha1", 1);
 
-	public static readonly BuiltinDigests sha224 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.SHA224, "SHA-224", 28).Init("sha224", 2);
+	public static readonly BuiltinDigests sha224 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Sha224, "SHA-224", 28).Init("sha224", 2);
 
-	public static readonly BuiltinDigests sha256 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.SHA256, "SHA-256", 32).Init("sha256", 3);
+	public static readonly BuiltinDigests sha256 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Sha256, "SHA-256", 32).Init("sha256", 3);
 
-	public static readonly BuiltinDigests sha384 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.SHA384, "SHA-384", 48).Init("sha384", 4);
+	public static readonly BuiltinDigests sha384 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Sha384, "SHA-384", 48).Init("sha384", 4);
 
-	public static readonly BuiltinDigests sha512 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.SHA512, "SHA-512", 64).Init("sha512", 5);
+	public static readonly BuiltinDigests sha512 = (BuiltinDigests)new BuiltinDigests(BuiltinDigests.Constants.Sha512, "SHA-512", 64).Init("sha512", 5);
 
 	private static readonly BuiltinDigests[] values_ = { md5, sha1, sha224, sha256, sha384, sha512 };
 
@@ -146,17 +146,17 @@ public class BuiltinDigests : Sharpen.Enum, DigestFactory {
 	}
 
 	public sealed class Constants {
-		public const string MD5 = "md5";
+		[Sharpen.JavaName("MD5")] public const string Md5 = "md5";
 
-		public const string SHA1 = "sha1";
+		[Sharpen.JavaName("SHA1")] public const string Sha1 = "sha1";
 
-		public const string SHA224 = "sha224";
+		[Sharpen.JavaName("SHA224")] public const string Sha224 = "sha224";
 
-		public const string SHA256 = "sha256";
+		[Sharpen.JavaName("SHA256")] public const string Sha256 = "sha256";
 
-		public const string SHA384 = "sha384";
+		[Sharpen.JavaName("SHA384")] public const string Sha384 = "sha384";
 
-		public const string SHA512 = "sha512";
+		[Sharpen.JavaName("SHA512")] public const string Sha512 = "sha512";
 
 		internal Constants() {
 			throw new System.NotSupportedException("No instance allowed");

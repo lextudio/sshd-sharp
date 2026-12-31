@@ -49,7 +49,7 @@ public class LocalWindow : Window {
 	/// </summary>
 	/// <param name="resolver">to access properties</param>
 	public virtual void Init(PropertyResolver resolver) {
-		Init(CoreModuleProperties.WINDOW_SIZE.GetRequired(resolver).Value, CoreModuleProperties.MAX_PACKET_SIZE.GetRequired(resolver).Value, resolver);
+		Init(CoreModuleProperties.WindowSize.GetRequired(resolver).Value, CoreModuleProperties.MaxPacketSize.GetRequired(resolver).Value, resolver);
 		released = 0;
 	}
 

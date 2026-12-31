@@ -24,9 +24,9 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public abstract class AbstractSecurityKeySignature : Signature {
-	private const int FLAG_USER_PRESENCE = 1 << 0;
+	[Sharpen.JavaName("FLAG_USER_PRESENCE")] private const int FlagUserPresence = 1 << 0;
 
-	private const int FLAG_VERIFIED = 1 << 2;
+	[Sharpen.JavaName("FLAG_VERIFIED")] private const int FlagVerified = 1 << 2;
 
 	protected internal MessageDigest challengeDigest;
 
@@ -70,10 +70,10 @@ public abstract class AbstractSecurityKeySignature : Signature {
 		byte flags = data.GetByte();
 		long counter = data.GetUInt();
 		// Check user-presence flag is present if required by the public key
-		if ((flags & FLAG_USER_PRESENCE) != FLAG_USER_PRESENCE && !publicKey.IsNoTouchRequired) {
+		if ((flags & FlagUserPresence) != FlagUserPresence && !publicKey.IsNoTouchRequired) {
 			return false;
 		}
-		if ((flags & FLAG_VERIFIED) != FLAG_VERIFIED && publicKey.IsVerifyRequired) {
+		if ((flags & FlagVerified) != FlagVerified && publicKey.IsVerifyRequired) {
 			return false;
 		}
 		if (data.Available() > 0) {

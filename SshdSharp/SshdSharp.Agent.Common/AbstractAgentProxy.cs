@@ -38,7 +38,7 @@ using SshException = SshdSharp.Common.SshException;
 public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, ExecutorServiceCarrier {
 	private CloseableExecutorService executor;
 
-	private string channelType = CoreModuleProperties.AGENT_FORWARDING_TYPE_OPENSSH;
+	private string channelType = CoreModuleProperties.AgentForwardingTypeOpenssh;
 
 	protected internal AbstractAgentProxy(CloseableExecutorService executorService) {
 		executor = executorService;
@@ -56,11 +56,11 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	public virtual CloseableExecutorService ExecutorService => executor;
 
 	public virtual Iterable<Map.Entry<PublicKey, string>> GetIdentities() {
-		int cmd = (sbyte)SshAgentConstants.SSH2_AGENTC_REQUEST_IDENTITIES;
-		int okcmd = (sbyte)SshAgentConstants.SSH2_AGENT_IDENTITIES_ANSWER;
-		if (CoreModuleProperties.AGENT_FORWARDING_TYPE_IETF.Equals(channelType)) {
-			cmd = SshAgentConstants.SSH_AGENT_LIST_KEYS;
-			okcmd = (sbyte)SshAgentConstants.SSH_AGENT_KEY_LIST;
+		int cmd = (sbyte)SshAgentConstants.Ssh2AgentcRequestIdentities;
+		int okcmd = (sbyte)SshAgentConstants.Ssh2AgentIdentitiesAnswer;
+		if (CoreModuleProperties.AgentForwardingTypeIetf.Equals(channelType)) {
+			cmd = SshAgentConstants.SshAgentListKeys;
+			okcmd = (sbyte)SshAgentConstants.SshAgentKeyList;
 		}
 		Buffer buffer = CreateBuffer((byte)cmd, 1);
 		buffer = Request(Prepare(buffer));
@@ -101,16 +101,16 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	}
 
 	public virtual Map.Entry<string, byte[]> Sign(SessionContext session, PublicKey key, string algo, byte[] data) {
-		int cmd = (sbyte)SshAgentConstants.SSH2_AGENTC_SIGN_REQUEST;
-		int okcmd = (sbyte)SshAgentConstants.SSH2_AGENT_SIGN_RESPONSE;
-		if (CoreModuleProperties.AGENT_FORWARDING_TYPE_IETF.Equals(channelType)) {
-			cmd = SshAgentConstants.SSH_AGENT_PRIVATE_KEY_OP;
-			okcmd = (sbyte)SshAgentConstants.SSH_AGENT_OPERATION_COMPLETE;
+		int cmd = (sbyte)SshAgentConstants.Ssh2AgentcSignRequest;
+		int okcmd = (sbyte)SshAgentConstants.Ssh2AgentSignResponse;
+		if (CoreModuleProperties.AgentForwardingTypeIetf.Equals(channelType)) {
+			cmd = SshAgentConstants.SshAgentPrivateKeyOp;
+			okcmd = (sbyte)SshAgentConstants.SshAgentOperationComplete;
 		}
 		Buffer buffer = CreateBuffer((byte)cmd);
 		string keyType = KeyUtils.GetKeyType(key);
 		int flags = 0;
-		if (CoreModuleProperties.AGENT_FORWARDING_TYPE_IETF.Equals(channelType)) {
+		if (CoreModuleProperties.AgentForwardingTypeIetf.Equals(channelType)) {
 			buffer.PutString("sign");
 		}
 		else {
@@ -125,12 +125,12 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 				signatureAlgorithm = keyType;
 			}
 			switch (signatureAlgorithm) {
-			case KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS:
-			case KeyUtils.RSA_SHA512_CERT_TYPE_ALIAS:
+			case KeyUtils.RsaSha512KeyTypeAlias:
+			case KeyUtils.RsaSha512CertTypeAlias:
 				flags = 4;
 				break;
-			case KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS:
-			case KeyUtils.RSA_SHA256_CERT_TYPE_ALIAS:
+			case KeyUtils.RsaSha256KeyTypeAlias:
+			case KeyUtils.RsaSha256CertTypeAlias:
 				flags = 2;
 				break;
 			default:
@@ -147,7 +147,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		}
 		byte[] signature = buffer.GetBytes();
 		bool debugEnabled = log.IsDebugEnabled();
-		if (CoreModuleProperties.AGENT_FORWARDING_TYPE_IETF.Equals(channelType)) {
+		if (CoreModuleProperties.AgentForwardingTypeIetf.Equals(channelType)) {
 			if (debugEnabled) {
 				log.Debug("sign({}/{})[{}] : {}", algo, keyType, KeyUtils.GetFingerPrint(key), BufferUtils.ToHex(':', signature));
 			}
@@ -190,9 +190,9 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	}
 
 	public virtual void AddIdentity(KeyPair kp, string comment, params SshAgentKeyConstraint[] constraints) {
-		byte cmd = SshAgentConstants.SSH2_AGENTC_ADD_IDENTITY;
+		byte cmd = SshAgentConstants.Ssh2AgentcAddIdentity;
 		if (!GenericUtils.IsEmpty<SshAgentKeyConstraint>(constraints)) {
-			cmd = SshAgentConstants.SSH2_AGENTC_ADD_ID_CONSTRAINED;
+			cmd = SshAgentConstants.Ssh2AgentcAddIdConstrained;
 		}
 		Buffer buffer = CreateBuffer(cmd);
 		buffer.PutKeyPair(kp);
@@ -208,13 +208,13 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		buffer = Request(Prepare(buffer));
 		int available = buffer.Available();
 		int response = (available >= 1) ? buffer.GetUByte() : -1;
-		if ((available != 1) || (response != (sbyte)SshAgentConstants.SSH_AGENT_SUCCESS)) {
+		if ((available != 1) || (response != (sbyte)SshAgentConstants.SshAgentSuccess)) {
 			throw new SshException("Bad addIdentity response (" + SshAgentConstants.GetCommandMessageName(response) + ") - available=" + available);
 		}
 	}
 
 	public virtual void RemoveIdentity(PublicKey key) {
-		Buffer buffer = CreateBuffer(SshAgentConstants.SSH2_AGENTC_REMOVE_IDENTITY);
+		Buffer buffer = CreateBuffer(SshAgentConstants.Ssh2AgentcRemoveIdentity);
 		buffer.PutPublicKey(key);
 		if (log.IsDebugEnabled()) {
 			log.Debug("removeIdentity({}) {}", KeyUtils.GetKeyType(key), KeyUtils.GetFingerPrint(key));
@@ -222,20 +222,20 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 		buffer = Request(Prepare(buffer));
 		int available = buffer.Available();
 		int response = (available >= 1) ? buffer.GetUByte() : -1;
-		if ((available != 1) || (response != (sbyte)SshAgentConstants.SSH_AGENT_SUCCESS)) {
+		if ((available != 1) || (response != (sbyte)SshAgentConstants.SshAgentSuccess)) {
 			throw new SshException("Bad removeIdentity response (" + SshAgentConstants.GetCommandMessageName(response) + ") - available=" + available);
 		}
 	}
 
 	public virtual void RemoveAllIdentities() {
-		Buffer buffer = CreateBuffer(SshAgentConstants.SSH2_AGENTC_REMOVE_ALL_IDENTITIES, 1);
+		Buffer buffer = CreateBuffer(SshAgentConstants.Ssh2AgentcRemoveAllIdentities, 1);
 		if (log.IsDebugEnabled()) {
 			log.Debug("removeAllIdentities");
 		}
 		buffer = Request(Prepare(buffer));
 		int available = buffer.Available();
 		int response = (available >= 1) ? buffer.GetUByte() : -1;
-		if ((available != 1) || (response != (sbyte)SshAgentConstants.SSH_AGENT_SUCCESS)) {
+		if ((available != 1) || (response != (sbyte)SshAgentConstants.SshAgentSuccess)) {
 			throw new SshException("Bad removeAllIdentities response (" + SshAgentConstants.GetCommandMessageName(response) + ") - available=" + available);
 		}
 	}
@@ -255,7 +255,7 @@ public abstract class AbstractAgentProxy : AbstractLoggingBean, SshAgent, Execut
 	}
 
 	protected internal virtual Buffer CreateBuffer(byte cmd, int extraLen) {
-		Buffer buffer = new ByteArrayBuffer((extraLen <= 0) ? ByteArrayBuffer.DEFAULT_SIZE : extraLen + Byte.SIZE, false);
+		Buffer buffer = new ByteArrayBuffer((extraLen <= 0) ? ByteArrayBuffer.DefaultSize : extraLen + Byte.SIZE, false);
 		buffer.PutUInt(0L);
 		buffer.PutByte(cmd);
 		return buffer;

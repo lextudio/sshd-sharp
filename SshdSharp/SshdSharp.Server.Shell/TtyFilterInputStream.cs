@@ -26,7 +26,7 @@ using PtyMode = SshdSharp.Common.Channel.PtyMode;
 
 /// <summary>Handles the input while taking into account the <see cref="PtyMode"/>s for handling CR / LF</summary>
 public class TtyFilterInputStream : FilterInputStream {
-	public static readonly Set<PtyMode> INPUT_OPTIONS = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.ONLCR, PtyMode.OCRNL, PtyMode.ONLRET, PtyMode.ONOCR));
+	[Sharpen.JavaName("INPUT_OPTIONS")] public static readonly Set<PtyMode> InputOptions = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.Onlcr, PtyMode.Ocrnl, PtyMode.Onlret, PtyMode.Onocr));
 
 	private readonly Set<PtyMode> ttyOptions;
 
@@ -34,7 +34,7 @@ public class TtyFilterInputStream : FilterInputStream {
 
 	private int lastChar = -1;
 
-	public TtyFilterInputStream(InputStream @in, Map<PtyMode, int?> modes) : this(@in, PtyMode.ResolveEnabledOptions(modes, INPUT_OPTIONS)) {
+	public TtyFilterInputStream(InputStream @in, Map<PtyMode, int?> modes) : this(@in, PtyMode.ResolveEnabledOptions(modes, InputOptions)) {
 	}
 
 	public TtyFilterInputStream(InputStream @in, Collection<PtyMode> ttyOptions) : base(Objects.RequireNonNull<InputStream>(@in, "No input stream provided")) {
@@ -84,7 +84,7 @@ public class TtyFilterInputStream : FilterInputStream {
 	}
 
 	protected internal virtual int HandleCR() {
-		if (ttyOptions.Contains(PtyMode.OCRNL)) {
+		if (ttyOptions.Contains(PtyMode.Ocrnl)) {
 			return '\n';
 			// Translate carriage return to newline
 		}
@@ -95,11 +95,11 @@ public class TtyFilterInputStream : FilterInputStream {
 
 	protected internal virtual int HandleLF() {
 		// Map NL to CR-NL.
-		if ((ttyOptions.Contains(PtyMode.ONLCR) || ttyOptions.Contains(PtyMode.ONOCR)) && (lastChar != '\r')) {
+		if ((ttyOptions.Contains(PtyMode.Onlcr) || ttyOptions.Contains(PtyMode.Onocr)) && (lastChar != '\r')) {
 			buffer = InsertCharacter(buffer, '\n');
 			return '\r';
 		}
-		else if (ttyOptions.Contains(PtyMode.ONLRET)) {
+		else if (ttyOptions.Contains(PtyMode.Onlret)) {
 			// Newline performs a carriage return
 			return '\r';
 		}

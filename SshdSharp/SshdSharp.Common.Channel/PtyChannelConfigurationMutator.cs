@@ -63,7 +63,7 @@ public interface PtyChannelConfigurationMutator : PtyChannelConfigurationHolder 
 			mutator.SetPtyLines(SttySupport.GetTerminalHeight());
 		}
 		else {
-			mutator.SetPtyType(PtyChannelConfigurationHolder.WINDOWS_PTY_TYPE);
+			mutator.SetPtyType(PtyChannelConfigurationHolder.WindowsPtyType);
 		}
 		return mutator;
 	}

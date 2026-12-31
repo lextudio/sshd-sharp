@@ -69,7 +69,7 @@ public class FileHostKeyCertificateProvider : AbstractLoggingBean, HostKeyCertif
 				if (!(publicKey is OpenSshCertificate)) {
 					throw new InvalidKeyException("Got unexpected key type in " + file + "; line " + lineNumber + ". Expected OpenSSHCertificate.");
 				}
-				if (!OpenSshCertificate.Type.HOST.Equals(((OpenSshCertificate)publicKey).GetType())) {
+				if (!OpenSshCertificate.Type.Host.Equals(((OpenSshCertificate)publicKey).GetType())) {
 					throw new InvalidKeyException("OpenSSHCertificate in " + file + ", line " + lineNumber + ", is not a host certificate.");
 				}
 				certificates.Add((OpenSshCertificate)publicKey);

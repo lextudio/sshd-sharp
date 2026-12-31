@@ -22,24 +22,24 @@ using Sharpen;
 
 /// <summary>Used to track the key-exchange (KEX) protocol progression.</summary>
 public class KexState : Sharpen.Enum {
-	public static readonly KexState UNKNOWN = (KexState)new KexState().Init("UNKNOWN", 0);
+	[Sharpen.JavaName("UNKNOWN")] public static readonly KexState Unknown = (KexState)new KexState().Init("UNKNOWN", 0);
 
 	/// <summary>A key exchange has been initiated by this party.</summary>
 	public static readonly KexState INIT = (KexState)new KexState().Init("INIT", 1);
 
 	/// <summary>A key exchange is running. Both sides have received the peer's SSH_MSG_KEX_INIT.</summary>
-	public static readonly KexState RUN = (KexState)new KexState().Init("RUN", 2);
+	[Sharpen.JavaName("RUN")] public static readonly KexState Run = (KexState)new KexState().Init("RUN", 2);
 
 	/// <summary>Keys have been exchanged; this party has sent its SSH_MSG_NEW_KEYS.</summary>
-	public static readonly KexState KEYS = (KexState)new KexState().Init("KEYS", 3);
+	[Sharpen.JavaName("KEYS")] public static readonly KexState Keys = (KexState)new KexState().Init("KEYS", 3);
 
 	/// <summary>
 	/// The key exchange is done; both parties have received the peer's SSH:MSG_NEW_KEYS, and there is no ongoing key
 	/// exchange.
 	/// </summary>
-	public static readonly KexState DONE = (KexState)new KexState().Init("DONE", 4);
+	[Sharpen.JavaName("DONE")] public static readonly KexState Done = (KexState)new KexState().Init("DONE", 4);
 
-	private static readonly KexState[] values_ = { UNKNOWN, INIT, RUN, KEYS, DONE };
+	private static readonly KexState[] values_ = { Unknown, INIT, Run, Keys, Done };
 
 	public static KexState[] Values() {
 		return (KexState[])values_.Clone();

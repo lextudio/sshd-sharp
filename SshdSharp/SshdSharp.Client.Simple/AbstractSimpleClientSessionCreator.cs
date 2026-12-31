@@ -33,7 +33,7 @@ public abstract class AbstractSimpleClientSessionCreator : AbstractSimpleClient,
 
 	private long authenticateTimeout;
 
-	protected internal AbstractSimpleClientSessionCreator() : this(SimpleClientConfigurator.DEFAULT_CONNECT_TIMEOUT, SimpleClientConfigurator.DEFAULT_AUTHENTICATION_TIMEOUT) {
+	protected internal AbstractSimpleClientSessionCreator() : this(SimpleClientConfigurator.DefaultConnectTimeout, SimpleClientConfigurator.DefaultAuthenticationTimeout) {
 	}
 
 	protected internal AbstractSimpleClientSessionCreator(long connTimeout, long authTimeout) {

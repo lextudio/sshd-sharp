@@ -29,8 +29,8 @@ public class ServerSessionImpl : AbstractServerSession {
 	}
 
 	public override void Start() {
-		string headerConfig = CoreModuleProperties.SERVER_EXTRA_IDENTIFICATION_LINES.GetOrNull(this);
-		string[] headers = GenericUtils.Split(headerConfig, CoreModuleProperties.SERVER_EXTRA_IDENT_LINES_SEPARATOR);
+		string headerConfig = CoreModuleProperties.ServerExtraIdentificationLines.GetOrNull(this);
+		string[] headers = GenericUtils.Split(headerConfig, CoreModuleProperties.ServerExtraIdentLinesSeparator);
 		// We intentionally create a modifiable array so as to allow users to
 		// modify it via SessionListener or ReservedSessionMessagesHandler
 		List<string> extraLines = GenericUtils.IsEmpty<string>(headers) ? new ArrayList<string>() : new ArrayList<string>(Arrays.AsList<string>(headers));

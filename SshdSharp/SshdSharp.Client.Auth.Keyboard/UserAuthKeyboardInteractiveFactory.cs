@@ -25,7 +25,7 @@ using ClientSession = SshdSharp.Client.Session.ClientSession;
 public class UserAuthKeyboardInteractiveFactory : AbstractUserAuthFactory {
 	public const string NAME = "keyboard-interactive";
 
-	public static readonly UserAuthKeyboardInteractiveFactory INSTANCE = new UserAuthKeyboardInteractiveFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthKeyboardInteractiveFactory Instance = new UserAuthKeyboardInteractiveFactory();
 
 	public UserAuthKeyboardInteractiveFactory() : base(NAME) {
 	}

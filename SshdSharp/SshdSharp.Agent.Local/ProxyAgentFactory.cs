@@ -37,13 +37,13 @@ public class ProxyAgentFactory : SshAgentFactory {
 	}
 
 	public virtual List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager) {
-		return LocalAgentFactory.DEFAULT_FORWARDING_CHANNELS;
+		return LocalAgentFactory.DefaultForwardingChannels;
 	}
 
 	public virtual SshAgent CreateClient(Session session, FactoryManager manager) {
-		string proxyId = manager.GetString(SshAgent.SSH_AUTHSOCKET_ENV_NAME);
+		string proxyId = manager.GetString(SshAgent.SshAuthsocketEnvName);
 		if (GenericUtils.IsEmpty(Strings.Chars(proxyId))) {
-			throw new System.InvalidOperationException("No " + SshAgent.SSH_AUTHSOCKET_ENV_NAME + " environment variable set");
+			throw new System.InvalidOperationException("No " + SshAgent.SshAuthsocketEnvName + " environment variable set");
 		}
 		AgentServerProxy proxy = proxies.Get(proxyId);
 		if (proxy == null) {

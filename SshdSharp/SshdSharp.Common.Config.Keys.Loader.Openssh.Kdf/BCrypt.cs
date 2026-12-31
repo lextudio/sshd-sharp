@@ -62,12 +62,12 @@ using Sharpen;
 /// </remarks>
 public class BCrypt {
 	// BCrypt parameters
-	private const int GENSALT_DEFAULT_LOG2_ROUNDS = 10;
+	[Sharpen.JavaName("GENSALT_DEFAULT_LOG2_ROUNDS")] private const int GensaltDefaultLog2Rounds = 10;
 
-	private const int BCRYPT_SALT_LEN = 16;
+	[Sharpen.JavaName("BCRYPT_SALT_LEN")] private const int BcryptSaltLen = 16;
 
 	// Blowfish parameters
-	private const int BLOWFISH_NUM_ROUNDS = 16;
+	[Sharpen.JavaName("BLOWFISH_NUM_ROUNDS")] private const int BlowfishNumRounds = 16;
 
 	// Initial contents of key schedule
 	private static readonly int[] P_orig = new int[] { 0x243f6a88, unchecked((int)0x85a308d3), 0x13198a2e, 0x03707344, unchecked((int)0xa4093822), 0x299f31d0, 0x082efa98, unchecked((int)0xec4e6c89), 0x452821e6, 0x38d01377, unchecked((int)0xbe5466cf), 0x34e90c6c, unchecked((int)0xc0ac29b7), unchecked((int)0xc97c50dd), 0x3f84d5b5, unchecked((int)0xb5470917), unchecked((int)0x9216d5d9), unchecked((int)0x8979fb1b) };
@@ -217,7 +217,7 @@ public class BCrypt {
 		int l = lr[off];
 		int r = lr[off + 1];
 		l ^= P[0];
-		for (i = 0; i <= BLOWFISH_NUM_ROUNDS - 2; ) {
+		for (i = 0; i <= BlowfishNumRounds - 2; ) {
 			// Feistel substitution on left word
 			n = S[(l >> 24) & 0xff];
 			n += S[0x100 | ((l >> 16) & 0xff)];
@@ -231,7 +231,7 @@ public class BCrypt {
 			n += S[0x300 | (r & 0xff)];
 			l ^= n ^ P[++i];
 		}
-		lr[off] = r ^ P[BLOWFISH_NUM_ROUNDS + 1];
+		lr[off] = r ^ P[BlowfishNumRounds + 1];
 		lr[off + 1] = l;
 	}
 
@@ -416,7 +416,7 @@ public class BCrypt {
 			throw new System.ArgumentException("Bad number of rounds");
 		}
 		rounds = 1 << log_rounds;
-		if (salt.Length != BCRYPT_SALT_LEN) {
+		if (salt.Length != BcryptSaltLen) {
 			throw new System.ArgumentException("Bad salt length");
 		}
 		Init_key();
@@ -482,7 +482,7 @@ public class BCrypt {
 		catch (UnsupportedEncodingException uee) {
 			throw new AssertionError("UTF-8 is not supported");
 		}
-		saltb = Decode_base64(real_salt, BCRYPT_SALT_LEN);
+		saltb = Decode_base64(real_salt, BcryptSaltLen);
 		B = new BCrypt();
 		hashed = B.Crypt_raw(passwordb, saltb, rounds, ((int[])bf_crypt_ciphertext.Clone()));
 		rs.Append("$2");
@@ -513,7 +513,7 @@ public class BCrypt {
 	/// <returns>an encoded salt value</returns>
 	public static string Gensalt(int log_rounds, SecureRandom random) {
 		StringBuilder rs = new StringBuilder();
-		byte[] rnd = new byte[BCRYPT_SALT_LEN];
+		byte[] rnd = new byte[BcryptSaltLen];
 		random.NextBytes(rnd);
 		rs.Append("$2a$");
 		if (log_rounds < 10) {
@@ -546,7 +546,7 @@ public class BCrypt {
 	/// </summary>
 	/// <returns>an encoded salt value</returns>
 	public static string Gensalt() {
-		return Gensalt(GENSALT_DEFAULT_LOG2_ROUNDS);
+		return Gensalt(GensaltDefaultLog2Rounds);
 	}
 
 	/// <summary>

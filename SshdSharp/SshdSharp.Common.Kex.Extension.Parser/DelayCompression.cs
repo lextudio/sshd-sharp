@@ -25,7 +25,7 @@ using BufferUtils = SshdSharp.Common.Util.Buffer.BufferUtils;
 public class DelayCompression : AbstractKexExtensionParser<DelayedCompressionAlgorithms> {
 	public const string NAME = "delay-compression";
 
-	public static readonly DelayCompression INSTANCE = new DelayCompression();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DelayCompression Instance = new DelayCompression();
 
 	public DelayCompression() : base(NAME) {
 	}

@@ -25,15 +25,15 @@ using MutablePassword = SshdSharp.Common.Auth.MutablePassword;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class PrivateKeyEncryptionContext : MutablePassword {
-	public const string DEFAULT_CIPHER_MODE = "CBC";
+	[Sharpen.JavaName("DEFAULT_CIPHER_MODE")] public const string DefaultCipherMode = "CBC";
 
-	private static readonly Map<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator> OBFUSCATORS = Stream.Of<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(AESPrivateKeyObfuscator.INSTANCE, DESPrivateKeyObfuscator.INSTANCE).Collect<TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>, object>(Collectors.ToMap<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator, string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator, TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>>(new FunctionLambda<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator, string>((a0_) => a0_.CipherName), Function.Identity<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(), MapEntryUtils.ThrowingMerger<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(), new SupplierLambda<TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>>(() => new TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(Strings.CASE_INSENSITIVE_ORDER))));
+	[Sharpen.JavaName("OBFUSCATORS")] private static readonly Map<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator> Obfuscators = Stream.Of<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(AESPrivateKeyObfuscator.Instance, DESPrivateKeyObfuscator.Instance).Collect<TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>, object>(Collectors.ToMap<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator, string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator, TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>>(new FunctionLambda<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator, string>((a0_) => a0_.CipherName), Function.Identity<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(), MapEntryUtils.ThrowingMerger<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(), new SupplierLambda<TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>>(() => new TreeMap<string, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(Strings.CASE_INSENSITIVE_ORDER))));
 
 	private string cipherName;
 
 	private string cipherType;
 
-	private string cipherMode = DEFAULT_CIPHER_MODE;
+	private string cipherMode = DefaultCipherMode;
 
 	private string password;
 
@@ -111,8 +111,8 @@ public class PrivateKeyEncryptionContext : MutablePassword {
 	public static global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator RegisterPrivateKeyObfuscator(string cipherName, global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator o) {
 		ValidateUtils.CheckNotNullAndNotEmpty(cipherName, "No cipher name");
 		Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(o, "No instance provided");
-		lock (OBFUSCATORS) {
-			return OBFUSCATORS.Put(cipherName, o);
+		lock (Obfuscators) {
+			return Obfuscators.Put(cipherName, o);
 		}
 	}
 
@@ -120,20 +120,20 @@ public class PrivateKeyEncryptionContext : MutablePassword {
 		Objects.RequireNonNull<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>(o, "No instance provided");
 		string cipherName = o.CipherName;
 		ValidateUtils.CheckNotNullAndNotEmpty(cipherName, "No cipher name");
-		lock (OBFUSCATORS) {
-			global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator prev = OBFUSCATORS.Get(cipherName);
+		lock (Obfuscators) {
+			global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator prev = Obfuscators.Get(cipherName);
 			if (prev != o) {
 				return false;
 			}
-			OBFUSCATORS.Remove(cipherName);
+			Obfuscators.Remove(cipherName);
 		}
 		return true;
 	}
 
 	public static global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator UnregisterPrivateKeyObfuscator(string cipherName) {
 		ValidateUtils.CheckNotNullAndNotEmpty(cipherName, "No cipher name");
-		lock (OBFUSCATORS) {
-			return OBFUSCATORS.Remove(cipherName);
+		lock (Obfuscators) {
+			return Obfuscators.Remove(cipherName);
 		}
 	}
 
@@ -141,21 +141,21 @@ public class PrivateKeyEncryptionContext : MutablePassword {
 		if (GenericUtils.IsEmpty(Strings.Chars(cipherName))) {
 			return null;
 		}
-		lock (OBFUSCATORS) {
-			return OBFUSCATORS.Get(cipherName);
+		lock (Obfuscators) {
+			return Obfuscators.Get(cipherName);
 		}
 	}
 
 	public static NavigableSet<string> GetRegisteredPrivateKeyObfuscatorCiphers() {
-		lock (OBFUSCATORS) {
-			Collection<string> names = OBFUSCATORS.KeySet();
+		lock (Obfuscators) {
+			Collection<string> names = Obfuscators.KeySet();
 			return GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, names);
 		}
 	}
 
 	public static List<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator> GetRegisteredPrivateKeyObfuscators() {
-		lock (OBFUSCATORS) {
-			Collection<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator> l = OBFUSCATORS.Values();
+		lock (Obfuscators) {
+			Collection<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator> l = Obfuscators.Values();
 			if (GenericUtils.IsEmpty(l)) {
 				return Collections.EmptyList<global::SshdSharp.Common.Config.Keys.Loader.PrivateKeyObfuscator>();
 			}

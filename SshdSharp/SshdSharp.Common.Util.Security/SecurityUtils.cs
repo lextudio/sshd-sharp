@@ -39,30 +39,30 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Specific security providers related code</summary>
 public sealed class SecurityUtils {
 	/// <summary>Bouncy Castle <see cref="SecurityProviderRegistrar"/> name.</summary>
-	public const string BOUNCY_CASTLE = "BC";
+	[Sharpen.JavaName("BOUNCY_CASTLE")] public const string BouncyCastle = "BC";
 
 	/// <summary>EDDSA support - should match <c>EdDSAKey.KEY_ALGORITHM</c></summary>
-	public const string EDDSA = "EdDSA";
+	[Sharpen.JavaName("EDDSA")] public const string Eddsa = "EdDSA";
 
 	// A copy-paste from the original, but we don't want to drag the classes into the classpath
 	// See EdDSAEngine.SIGNATURE_ALGORITHM
-	public const string CURVE_ED25519_SHA512 = "NONEwithEdDSA";
+	[Sharpen.JavaName("CURVE_ED25519_SHA512")] public const string CurveEd25519Sha512 = "NONEwithEdDSA";
 
-	public const string ED25519 = "Ed25519";
+	[Sharpen.JavaName("ED25519")] public const string Ed25519 = "Ed25519";
 
 	/// <summary>
 	/// System property used to configure the value for the minimum supported Diffie-Hellman Group Exchange key size. If
 	/// not set, then an internal auto-discovery mechanism is employed. If set to negative value then Diffie-Hellman
 	/// Group Exchange is disabled. If set to a negative value then Diffie-Hellman Group Exchange is disabled
 	/// </summary>
-	public const string MIN_DHGEX_KEY_SIZE_PROP = "org.apache.sshd.minDHGexKeySize";
+	[Sharpen.JavaName("MIN_DHGEX_KEY_SIZE_PROP")] public const string MinDhgexKeySizeProp = "org.apache.sshd.minDHGexKeySize";
 
 	/// <summary>
 	/// System property used to configure the value for the maximum supported Diffie-Hellman Group Exchange key size. If
 	/// not set, then an internal auto-discovery mechanism is employed. If set to negative value then Diffie-Hellman
 	/// Group Exchange is disabled. If set to a negative value then Diffie-Hellman Group Exchange is disabled
 	/// </summary>
-	public const string MAX_DHGEX_KEY_SIZE_PROP = "org.apache.sshd.maxDHGexKeySize";
+	[Sharpen.JavaName("MAX_DHGEX_KEY_SIZE_PROP")] public const string MaxDhgexKeySizeProp = "org.apache.sshd.maxDHGexKeySize";
 
 	/// <summary>
 	/// The min. key size value used for testing whether Diffie-Hellman Group Exchange is supported or not. According to
@@ -71,31 +71,31 @@ public sealed class SecurityUtils {
 	///
 	/// Note: this has been amended by RFC 8270
 	/// </summary>
-	public const int MIN_DHGEX_KEY_SIZE = 2048;
+	[Sharpen.JavaName("MIN_DHGEX_KEY_SIZE")] public const int MinDhgexKeySize = 2048;
 
-	public const int PREFERRED_DHGEX_KEY_SIZE = 4096;
+	[Sharpen.JavaName("PREFERRED_DHGEX_KEY_SIZE")] public const int PreferredDhgexKeySize = 4096;
 
-	public const int MAX_DHGEX_KEY_SIZE = 8192;
+	[Sharpen.JavaName("MAX_DHGEX_KEY_SIZE")] public const int MaxDhgexKeySize = 8192;
 
 	/// <summary>
 	/// Comma separated list of fully qualified <see cref="SecurityProviderRegistrar"/>s to automatically register
 	/// </summary>
-	public const string SECURITY_PROVIDER_REGISTRARS = "org.apache.sshd.security.registrars";
+	[Sharpen.JavaName("SECURITY_PROVIDER_REGISTRARS")] public const string SecurityProviderRegistrars = "org.apache.sshd.security.registrars";
 
-	public static readonly List<string> DEFAULT_SECURITY_PROVIDER_REGISTRARS = Collections.UnmodifiableList<string>(Arrays.AsList<string>("org.apache.sshd.common.util.security.SunJCESecurityProviderRegistrar", "org.apache.sshd.common.util.security.bouncycastle.BouncyCastleSecurityProviderRegistrar", "org.apache.sshd.common.util.security.eddsa.EdDSASecurityProviderRegistrar"));
+	[Sharpen.JavaName("DEFAULT_SECURITY_PROVIDER_REGISTRARS")] public static readonly List<string> DefaultSecurityProviderRegistrars = Collections.UnmodifiableList<string>(Arrays.AsList<string>("org.apache.sshd.common.util.security.SunJCESecurityProviderRegistrar", "org.apache.sshd.common.util.security.bouncycastle.BouncyCastleSecurityProviderRegistrar", "org.apache.sshd.common.util.security.eddsa.EdDSASecurityProviderRegistrar"));
 
 	/// <summary>
 	/// System property used to control whether to automatically register the <c>Bouncyastle</c> JCE provider
 	/// </summary>
 	/// <remarks>Deprecated. Please use &quot;org.apache.sshd.security.provider.BC.enabled&quot;</remarks>
-	public const string REGISTER_BOUNCY_CASTLE_PROP = "org.apache.sshd.registerBouncyCastle";
+	[Sharpen.JavaName("REGISTER_BOUNCY_CASTLE_PROP")] public const string RegisterBouncyCastleProp = "org.apache.sshd.registerBouncyCastle";
 
 	/// <summary>
 	/// System property used to control whether Elliptic Curves are supported or not. If not set then the support is
 	/// auto-detected. Note: if set to <c>true</c> it is up to the user to make sure that indeed there is a
 	/// provider for them
 	/// </summary>
-	public const string ECC_SUPPORTED_PROP = "org.apache.sshd.eccSupport";
+	[Sharpen.JavaName("ECC_SUPPORTED_PROP")] public const string EccSupportedProp = "org.apache.sshd.eccSupport";
 
 	/// <summary>
 	/// System property used to decide whether EDDSA curves are supported or not (in addition or even in spite of
@@ -103,9 +103,9 @@ public sealed class SecurityUtils {
 	/// classes determines the support.
 	/// </summary>
 	/// <remarks>Deprecated. Please use &quot;org.apache.sshd.security.provider.EdDSA.enabled&amp;qupt;</remarks>
-	public const string EDDSA_SUPPORTED_PROP = "org.apache.sshd.eddsaSupport";
+	[Sharpen.JavaName("EDDSA_SUPPORTED_PROP")] public const string EddsaSupportedProp = "org.apache.sshd.eddsaSupport";
 
-	public const string PROP_DEFAULT_SECURITY_PROVIDER = "org.apache.sshd.security.defaultProvider";
+	[Sharpen.JavaName("PROP_DEFAULT_SECURITY_PROVIDER")] public const string PropDefaultSecurityProvider = "org.apache.sshd.security.defaultProvider";
 
 	/// <summary>
 	/// A boolean system property that can be set to <c>"true"</c> to enable FIPS mode. In FIPS mode, crypto-algorithms
@@ -114,28 +114,28 @@ public sealed class SecurityUtils {
 	/// <remarks>
 	/// Note: if this system property is not <c>"true"</c>, it can be overridden via <see cref="SecurityUtils.SetFipsMode"/>.
 	/// </remarks>
-	public const string FIPS_ENABLED = "org.apache.sshd.security.fipsEnabled";
+	[Sharpen.JavaName("FIPS_ENABLED")] public const string FipsEnabled = "org.apache.sshd.security.fipsEnabled";
 
-	private static readonly AtomicInteger MIN_DHG_KEY_SIZE_HOLDER = new AtomicInteger(0);
+	[Sharpen.JavaName("MIN_DHG_KEY_SIZE_HOLDER")] private static readonly AtomicInteger MinDhgKeySizeHolder = new AtomicInteger(0);
 
-	private static readonly AtomicInteger MAX_DHG_KEY_SIZE_HOLDER = new AtomicInteger(0);
+	[Sharpen.JavaName("MAX_DHG_KEY_SIZE_HOLDER")] private static readonly AtomicInteger MaxDhgKeySizeHolder = new AtomicInteger(0);
 
 	/*
 	 * NOTE: we use a LinkedHashMap in order to preserve registration order in case several providers support the same
 	 * security entity
 	 */
-	private static readonly Map<string, SecurityProviderRegistrar> REGISTERED_PROVIDERS = new LinkedHashMap<string, SecurityProviderRegistrar>();
+	[Sharpen.JavaName("REGISTERED_PROVIDERS")] private static readonly Map<string, SecurityProviderRegistrar> RegisteredProviders = new LinkedHashMap<string, SecurityProviderRegistrar>();
 
-	private static readonly AtomicReference<KeyPairResourceParser> KEYPAIRS_PARSER_HODLER = new AtomicReference<KeyPairResourceParser>();
+	[Sharpen.JavaName("KEYPAIRS_PARSER_HODLER")] private static readonly AtomicReference<KeyPairResourceParser> KeypairsParserHodler = new AtomicReference<KeyPairResourceParser>();
 
 	// If an entry already exists for the named provider, then it overrides its SecurityProviderRegistrar#isEnabled()
-	private static readonly Set<string> APRIORI_DISABLED_PROVIDERS = new TreeSet<string>();
+	[Sharpen.JavaName("APRIORI_DISABLED_PROVIDERS")] private static readonly Set<string> AprioriDisabledProviders = new TreeSet<string>();
 
-	private static readonly AtomicBoolean REGISTRATION_STATE_HOLDER = new AtomicBoolean(false);
+	[Sharpen.JavaName("REGISTRATION_STATE_HOLDER")] private static readonly AtomicBoolean RegistrationStateHolder = new AtomicBoolean(false);
 
-	private static readonly AtomicReference<SecurityProviderChoice> DEFAULT_PROVIDER_HOLDER = new AtomicReference<SecurityProviderChoice>();
+	[Sharpen.JavaName("DEFAULT_PROVIDER_HOLDER")] private static readonly AtomicReference<SecurityProviderChoice> DefaultProviderHolder = new AtomicReference<SecurityProviderChoice>();
 
-	private static readonly AtomicReference<bool?> FIPS_MODE = new AtomicReference<bool?>();
+	[Sharpen.JavaName("FIPS_MODE")] private static readonly AtomicReference<bool?> FipsMode = new AtomicReference<bool?>();
 
 	private static bool? hasEcc;
 
@@ -144,30 +144,30 @@ public sealed class SecurityUtils {
 	}
 
 	/// <summary>
-	/// Unconditionally set FIPS mode, overriding the <see cref="SecurityUtils.FIPS_ENABLED"/> system property.
+	/// Unconditionally set FIPS mode, overriding the <see cref="SecurityUtils.FipsEnabled"/> system property.
 	/// </summary>
 	/// <exception cref="System.InvalidOperationException">
 	/// if a call to <see cref="SecurityUtils.IsFipsMode"/> had already occurred and returned <c>false</c>.
 	/// </exception>
 	public static void SetFipsMode() {
-		if (!FIPS_MODE.CompareAndSet(null, Boolean.TRUE)) {
-			if (!Boolean.TRUE.Equals(FIPS_MODE.Get())) {
+		if (!FipsMode.CompareAndSet(null, Boolean.TRUE)) {
+			if (!Boolean.TRUE.Equals(FipsMode.Get())) {
 				throw new System.InvalidOperationException("FIPS mode was already set to FALSE");
 			}
 		}
 	}
 
 	/// <summary>
-	/// Tells whether FIPS mode is enabled, either through the system property <see cref="SecurityUtils.FIPS_ENABLED"/> or via
+	/// Tells whether FIPS mode is enabled, either through the system property <see cref="SecurityUtils.FipsEnabled"/> or via
 	/// <see cref="SecurityUtils.SetFipsMode"/>.
 	/// </summary>
 	/// <returns><c>true</c> if FIPS mode is enabled, <c>false</c> otherwise.</returns>
 	public static bool IsFipsMode() {
-		bool? value = FIPS_MODE.Get();
-		if (FIPS_MODE.Get() == null) {
-			value = Boolean.GetBoolean(FIPS_ENABLED);
-			if (!FIPS_MODE.CompareAndSet(null, value)) {
-				value = FIPS_MODE.Get();
+		bool? value = FipsMode.Get();
+		if (FipsMode.Get() == null) {
+			value = Boolean.GetBoolean(FipsEnabled);
+			if (!FipsMode.CompareAndSet(null, value)) {
+				value = FipsMode.Get();
 			}
 		}
 		return value.Value;
@@ -178,8 +178,8 @@ public sealed class SecurityUtils {
 	/// <seealso cref="SecurityUtils.SetAPrioriDisabledProvider"/>
 	public static bool IsAPrioriDisabledProvider(string name) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No provider name specified");
-		lock (APRIORI_DISABLED_PROVIDERS) {
-			return APRIORI_DISABLED_PROVIDERS.Contains(name);
+		lock (AprioriDisabledProviders) {
+			return AprioriDisabledProviders.Contains(name);
 		}
 	}
 
@@ -194,31 +194,31 @@ public sealed class SecurityUtils {
 	/// <seealso cref="SecurityUtils.IsAPrioriDisabledProvider"/>
 	public static void SetAPrioriDisabledProvider(string name, bool disabled) {
 		ValidateUtils.CheckNotNullAndNotEmpty(name, "No provider name specified");
-		lock (APRIORI_DISABLED_PROVIDERS) {
+		lock (AprioriDisabledProviders) {
 			if (disabled) {
-				APRIORI_DISABLED_PROVIDERS.Add(name);
+				AprioriDisabledProviders.Add(name);
 			}
 			else {
-				APRIORI_DISABLED_PROVIDERS.Remove(name);
+				AprioriDisabledProviders.Remove(name);
 			}
 		}
 	}
 
 	/// <returns>A copy if the current a-priori disabled providers names</returns>
 	public static Set<string> GetAPrioriDisabledProviders() {
-		lock (APRIORI_DISABLED_PROVIDERS) {
-			return new TreeSet<string>(APRIORI_DISABLED_PROVIDERS);
+		lock (AprioriDisabledProviders) {
+			return new TreeSet<string>(AprioriDisabledProviders);
 		}
 	}
 
 	/// <returns><c>true</c> if Elliptic Curve Cryptography is supported</returns>
-	/// <seealso cref="SecurityUtils.ECC_SUPPORTED_PROP"/>
+	/// <seealso cref="SecurityUtils.EccSupportedProp"/>
 	public static bool IsECCSupported() {
 		if (hasEcc == null) {
-			string propValue = JavaSystem.GetProperty(ECC_SUPPORTED_PROP);
+			string propValue = JavaSystem.GetProperty(EccSupportedProp);
 			if (GenericUtils.IsEmpty(Strings.Chars(propValue))) {
 				try {
-					GetKeyPairGenerator(KeyUtils.EC_ALGORITHM);
+					GetKeyPairGenerator(KeyUtils.EcAlgorithm);
 					hasEcc = Boolean.TRUE;
 				}
 				catch (System.Exception t) {
@@ -255,7 +255,7 @@ public sealed class SecurityUtils {
 	/// The minimum supported Diffie-Hellman Group Exchange key size, or non-positive if not supported
 	/// </returns>
 	public static int GetMinDHGroupExchangeKeySize() {
-		return ResolveDHGEXKeySizeValue(MIN_DHG_KEY_SIZE_HOLDER, MIN_DHGEX_KEY_SIZE_PROP, MIN_DHGEX_KEY_SIZE);
+		return ResolveDHGEXKeySizeValue(MinDhgKeySizeHolder, MinDhgexKeySizeProp, MinDhgexKeySize);
 	}
 
 	/// <summary>
@@ -266,8 +266,8 @@ public sealed class SecurityUtils {
 	///                will be disabled
 	/// </param>
 	public static void SetMinDHGroupExchangeKeySize(int keySize) {
-		lock (MIN_DHG_KEY_SIZE_HOLDER) {
-			MIN_DHG_KEY_SIZE_HOLDER.Set(keySize);
+		lock (MinDhgKeySizeHolder) {
+			MinDhgKeySizeHolder.Set(keySize);
 		}
 	}
 
@@ -275,7 +275,7 @@ public sealed class SecurityUtils {
 	/// The maximum supported Diffie-Hellman Group Exchange key size, or non-positive if not supported
 	/// </returns>
 	public static int GetMaxDHGroupExchangeKeySize() {
-		return ResolveDHGEXKeySizeValue(MAX_DHG_KEY_SIZE_HOLDER, MAX_DHGEX_KEY_SIZE_PROP, MAX_DHGEX_KEY_SIZE);
+		return ResolveDHGEXKeySizeValue(MaxDhgKeySizeHolder, MaxDhgexKeySizeProp, MaxDhgexKeySize);
 	}
 
 	/// <summary>
@@ -286,8 +286,8 @@ public sealed class SecurityUtils {
 	///                will be disabled
 	/// </param>
 	public static void SetMaxDHGroupExchangeKeySize(int keySize) {
-		lock (MAX_DHG_KEY_SIZE_HOLDER) {
-			MAX_DHG_KEY_SIZE_HOLDER.Set(keySize);
+		lock (MaxDhgKeySizeHolder) {
+			MaxDhgKeySizeHolder.Set(keySize);
 		}
 	}
 
@@ -303,7 +303,7 @@ public sealed class SecurityUtils {
 			if (GenericUtils.IsEmpty(Strings.Chars(propValue))) {
 				maxSupportedKeySize = -1;
 				// Go down from max. to min. to ensure we stop at 1st maximum value success
-				for (int testKeySize = maxKeySize; testKeySize >= MIN_DHGEX_KEY_SIZE; testKeySize -= 1024) {
+				for (int testKeySize = maxKeySize; testKeySize >= MinDhgexKeySize; testKeySize -= 1024) {
 					if (IsDHGroupExchangeSupported(testKeySize)) {
 						maxSupportedKeySize = testKeySize;
 						break;
@@ -338,33 +338,33 @@ public sealed class SecurityUtils {
 
 	public static SecurityProviderChoice GetDefaultProviderChoice() {
 		SecurityProviderChoice choice;
-		lock (DEFAULT_PROVIDER_HOLDER) {
-			choice = DEFAULT_PROVIDER_HOLDER.Get();
+		lock (DefaultProviderHolder) {
+			choice = DefaultProviderHolder.Get();
 			if (choice != null) {
 				return choice;
 			}
-			string name = JavaSystem.GetProperty(PROP_DEFAULT_SECURITY_PROVIDER);
-			choice = (GenericUtils.IsEmpty(Strings.Chars(name)) || PropertyResolverUtils.IsNoneValue(name)) ? SecurityProviderChoice.EMPTY : SecurityProviderChoice.ToSecurityProviderChoice(name);
-			DEFAULT_PROVIDER_HOLDER.Set(choice);
+			string name = JavaSystem.GetProperty(PropDefaultSecurityProvider);
+			choice = (GenericUtils.IsEmpty(Strings.Chars(name)) || PropertyResolverUtils.IsNoneValue(name)) ? SecurityProviderChoice.Empty : SecurityProviderChoice.ToSecurityProviderChoice(name);
+			DefaultProviderHolder.Set(choice);
 		}
 		return choice;
 	}
 
 	public static void SetDefaultProviderChoice(SecurityProviderChoice choice) {
-		DEFAULT_PROVIDER_HOLDER.Set(choice);
+		DefaultProviderHolder.Set(choice);
 	}
 
 	/// <returns>A copy of the currently registered security providers</returns>
 	public static Set<string> GetRegisteredProviders() {
 		// returns a COPY of the providers in order to avoid modifications
-		lock (REGISTERED_PROVIDERS) {
-			return new TreeSet<string>(REGISTERED_PROVIDERS.KeySet());
+		lock (RegisteredProviders) {
+			return new TreeSet<string>(RegisteredProviders.KeySet());
 		}
 	}
 
 	public static bool IsBouncyCastleRegistered() {
 		Register();
-		return IsProviderRegistered(BOUNCY_CASTLE);
+		return IsProviderRegistered(BouncyCastle);
 	}
 
 	public static bool IsProviderRegistered(string provider) {
@@ -373,26 +373,26 @@ public sealed class SecurityUtils {
 
 	public static SecurityProviderRegistrar GetRegisteredProvider(string provider) {
 		ValidateUtils.CheckNotNullAndNotEmpty(provider, "No provider name specified");
-		lock (REGISTERED_PROVIDERS) {
-			return REGISTERED_PROVIDERS.Get(provider);
+		lock (RegisteredProviders) {
+			return RegisteredProviders.Get(provider);
 		}
 	}
 
 	public static bool IsRegistrationCompleted() {
-		return REGISTRATION_STATE_HOLDER.Get();
+		return RegistrationStateHolder.Get();
 	}
 
 	private static void Register() {
-		lock (REGISTRATION_STATE_HOLDER) {
-			if (REGISTRATION_STATE_HOLDER.Get()) {
+		lock (RegistrationStateHolder) {
+			if (RegistrationStateHolder.Get()) {
 				return;
 			}
 			bool bouncyCastleRegistered = RegisterSecurityProvider(new BouncyCastleSecurityProviderRegistrar()) != null;
 			SecurityProviderChoice choice = GetDefaultProviderChoice();
-			if (((choice == null) || (choice == SecurityProviderChoice.EMPTY)) && bouncyCastleRegistered) {
-				SetDefaultProviderChoice(SecurityProviderChoice.ToSecurityProviderChoice(BOUNCY_CASTLE));
+			if (((choice == null) || (choice == SecurityProviderChoice.Empty)) && bouncyCastleRegistered) {
+				SetDefaultProviderChoice(SecurityProviderChoice.ToSecurityProviderChoice(BouncyCastle));
 			}
-			REGISTRATION_STATE_HOLDER.Set(true);
+			RegistrationStateHolder.Set(true);
 		}
 	}
 
@@ -408,8 +408,8 @@ public sealed class SecurityUtils {
 		if ((registeredInstance == null) && registrar.IsEnabled && registrar.IsSupported) {
 			try {
 				SecurityProviderRegistrar.RegisterSecurityProvider(registrar);
-				lock (REGISTERED_PROVIDERS) {
-					REGISTERED_PROVIDERS.Put(name, registrar);
+				lock (RegisteredProviders) {
+					RegisteredProviders.Put(name, registrar);
 				}
 				return registrar;
 			}
@@ -455,11 +455,11 @@ public sealed class SecurityUtils {
 
 	/* -------------------------------------------------------------------- */
 	public static Decryptor GetBouncycastleEncryptedPrivateKeyInfoDecryptor() {
-		return EncryptedPrivateKeyInfoDecryptor.INSTANCE;
+		return EncryptedPrivateKeyInfoDecryptor.Instance;
 	}
 
 	public static RandomFactory GetRandomFactory() {
-		return JceRandomFactory.INSTANCE;
+		return JceRandomFactory.Instance;
 	}
 
 	///////////////////////////// ED25519 support ///////////////////////////////
@@ -470,21 +470,21 @@ public sealed class SecurityUtils {
 
 	public static bool IsNetI2pCryptoEdDSARegistered() {
 		Register();
-		return IsProviderRegistered(EDDSA);
+		return IsProviderRegistered(Eddsa);
 	}
 
 	public static Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> GetEdDSASupport() {
 		Register();
-		lock (REGISTERED_PROVIDERS) {
+		lock (RegisteredProviders) {
 			// Prefer the net.i2p.crypto provider if it's available for backwards compatibility
-			SecurityProviderRegistrar netI2pCryptoProvider = REGISTERED_PROVIDERS.Get(EDDSA);
+			SecurityProviderRegistrar netI2pCryptoProvider = RegisteredProviders.Get(Eddsa);
 			if (netI2pCryptoProvider != null) {
 				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = netI2pCryptoProvider.EdDSASupport;
 				if (support.IsPresent()) {
 					return support;
 				}
 			}
-			foreach (Map.Entry<string, SecurityProviderRegistrar> entry in REGISTERED_PROVIDERS.EntrySet()) {
+			foreach (Map.Entry<string, SecurityProviderRegistrar> entry in RegisteredProviders.EntrySet()) {
 				Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = entry.GetValue().EdDSASupport;
 				if (support.IsPresent()) {
 					return support;
@@ -498,7 +498,7 @@ public sealed class SecurityUtils {
 	public static global::SshdSharp.Common.Config.Keys.PublicKeyEntryDecoder<PublicKey, PrivateKey> GetEDDSAPublicKeyEntryDecoder() {
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new System.NotSupportedException(EDDSA + " provider N/A");
+			throw new System.NotSupportedException(Eddsa + " provider N/A");
 		}
 		return support.Get().EDDSAPublicKeyEntryDecoder;
 	}
@@ -506,7 +506,7 @@ public sealed class SecurityUtils {
 	public static global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PublicKey, PrivateKey> GetOpenSSHEDDSAPrivateKeyEntryDecoder() {
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new System.NotSupportedException(EDDSA + " provider N/A");
+			throw new System.NotSupportedException(Eddsa + " provider N/A");
 		}
 		return support.Get().OpenSSHEDDSAPrivateKeyEntryDecoder;
 	}
@@ -516,7 +516,7 @@ public sealed class SecurityUtils {
 		if (support.IsPresent()) {
 			return support.Get().EDDSASigner;
 		}
-		throw new System.NotSupportedException(EDDSA + " Signer not available");
+		throw new System.NotSupportedException(Eddsa + " Signer not available");
 	}
 
 	public static int GetEDDSAKeySize(Key key) {
@@ -553,29 +553,29 @@ public sealed class SecurityUtils {
 	public static PublicKey RecoverEDDSAPublicKey(PrivateKey key) {
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new NoSuchAlgorithmException(EDDSA + " provider not supported");
+			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
 		return support.Get().RecoverEDDSAPublicKey(key);
 	}
 
 	public static PublicKey GenerateEDDSAPublicKey(string keyType, byte[] seed) {
-		if (!KeyPairProvider.SSH_ED25519.Equals(keyType)) {
+		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new NoSuchAlgorithmException(EDDSA + " provider not supported");
+			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
 		return support.Get().GenerateEDDSAPublicKey(seed);
 	}
 
 	public static PrivateKey GenerateEDDSAPrivateKey(string keyType, byte[] seed) {
-		if (!KeyPairProvider.SSH_ED25519.Equals(keyType)) {
+		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new NoSuchAlgorithmException(EDDSA + " provider not supported");
+			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
 		return support.Get().GenerateEDDSAPrivateKey(seed);
 	}
@@ -583,7 +583,7 @@ public sealed class SecurityUtils {
 	public static B PutRawEDDSAPublicKey<B>(B buffer, PublicKey key) where B : Buffer {
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new System.NotSupportedException(EDDSA + " provider not supported");
+			throw new System.NotSupportedException(Eddsa + " provider not supported");
 		}
 		return support.Get().PutRawEDDSAPublicKey<B>(buffer, key);
 	}
@@ -595,17 +595,17 @@ public sealed class SecurityUtils {
 	public static B PutEDDSAKeyPair<B>(B buffer, PublicKey pubKey, PrivateKey prvKey) where B : Buffer {
 		Optional<global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport<PublicKey, PrivateKey>> support = GetEdDSASupport();
 		if (!support.IsPresent()) {
-			throw new System.NotSupportedException(EDDSA + " provider not supported");
+			throw new System.NotSupportedException(Eddsa + " provider not supported");
 		}
 		return support.Get().PutEDDSAKeyPair<B>(buffer, pubKey, prvKey);
 	}
 
 	public static KeyPair ExtractEDDSAKeyPair(Buffer buffer, string keyType) {
-		if (!KeyPairProvider.SSH_ED25519.Equals(keyType)) {
+		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
 		if (!IsEDDSACurveSupported()) {
-			throw new NoSuchAlgorithmException(EDDSA + " provider not supported");
+			throw new NoSuchAlgorithmException(Eddsa + " provider not supported");
 		}
 		throw new GeneralSecurityException("Full SSHD-440 implementation N/A");
 	}
@@ -613,13 +613,13 @@ public sealed class SecurityUtils {
 	/// <summary>//////////////////////////////////////////////////////////////////////</summary>
 	public static KeyPairResourceParser GetKeyPairResourceParser() {
 		KeyPairResourceParser parser;
-		lock (KEYPAIRS_PARSER_HODLER) {
-			parser = KEYPAIRS_PARSER_HODLER.Get();
+		lock (KeypairsParserHodler) {
+			parser = KeypairsParserHodler.Get();
 			if (parser != null) {
 				return parser;
 			}
-			parser = KeyPairResourceParser.Aggregate(PEMResourceParserUtils.PROXY, OpenSSHKeyPairResourceParser.INSTANCE);
-			KEYPAIRS_PARSER_HODLER.Set(parser);
+			parser = KeyPairResourceParser.Aggregate(PEMResourceParserUtils.Proxy, OpenSSHKeyPairResourceParser.Instance);
+			KeypairsParserHodler.Set(parser);
 		}
 		return parser;
 	}
@@ -629,8 +629,8 @@ public sealed class SecurityUtils {
 	///               parser will be re-constructed on next call to <see cref="SecurityUtils.GetKeyPairResourceParser"/>
 	/// </param>
 	public static void SetKeyPairResourceParser(KeyPairResourceParser parser) {
-		lock (KEYPAIRS_PARSER_HODLER) {
-			KEYPAIRS_PARSER_HODLER.Set(parser);
+		lock (KeypairsParserHodler) {
+			KeypairsParserHodler.Set(parser);
 		}
 	}
 

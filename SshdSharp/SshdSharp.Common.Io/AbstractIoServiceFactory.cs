@@ -82,7 +82,7 @@ public abstract class AbstractIoServiceFactory : AbstractCloseable, IoServiceFac
 	}
 
 	public static int GetNioWorkers(global::SshdSharp.Common.FactoryManager manager) {
-		return CoreModuleProperties.NIO_WORKERS.GetRequired(manager).Value;
+		return CoreModuleProperties.NioWorkers.GetRequired(manager).Value;
 	}
 
 	public abstract IoAcceptor CreateAcceptor(IoHandler a0);

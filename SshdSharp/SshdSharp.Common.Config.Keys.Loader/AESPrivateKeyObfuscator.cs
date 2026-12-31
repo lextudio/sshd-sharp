@@ -26,7 +26,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	public const string CIPHER_NAME = "AES";
 
-	public static readonly AESPrivateKeyObfuscator INSTANCE = new AESPrivateKeyObfuscator();
+	[Sharpen.JavaName("INSTANCE")] public static readonly AESPrivateKeyObfuscator Instance = new AESPrivateKeyObfuscator();
 
 	public AESPrivateKeyObfuscator() : base(CIPHER_NAME) {
 	}
@@ -77,7 +77,7 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	///         link)
 	/// </returns>
 	public static List<int?> GetAvailableKeyLengths() {
-		return AESPrivateKeyObfuscator.LazyKeyLengthsHolder.KEY_LENGTHS;
+		return AESPrivateKeyObfuscator.LazyKeyLengthsHolder.KeyLengths;
 	}
 
 	public static Predicate<CipherInformation> CreateCipherSelector(int keyLength, string cipherMode) {
@@ -86,7 +86,7 @@ public class AESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
 	}
 
 	internal sealed class LazyKeyLengthsHolder {
-		internal static readonly List<int?> KEY_LENGTHS = Collections.UnmodifiableList<int?>(DetectSupportedKeySizes());
+		[Sharpen.JavaName("KEY_LENGTHS")] internal static readonly List<int?> KeyLengths = Collections.UnmodifiableList<int?>(DetectSupportedKeySizes());
 
 		internal LazyKeyLengthsHolder() {
 			throw new System.NotSupportedException("No instance allowed");

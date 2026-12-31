@@ -36,7 +36,7 @@ public interface ClientIdentityLoader {
 
 		public bool IsValidLocation(NamedResource location) {
 			Path path = ToPath(location);
-			return Files.Exists(path, IoUtils.EMPTY_LINK_OPTIONS);
+			return Files.Exists(path, IoUtils.EmptyLinkOptions);
 		}
 
 		public Iterable<KeyPair> LoadClientIdentities(SessionContext session, NamedResource location, FilePasswordProvider provider) {
@@ -66,7 +66,7 @@ public interface ClientIdentityLoader {
 	/// Note: It calls
 	/// <see cref="SecurityUtils.LoadKeyPairIdentities"/>
 	/// </remarks>
-	public static readonly ClientIdentityLoader DEFAULT = new ClientIdentityLoader_1();
+	[Sharpen.JavaName("DEFAULT")] public static readonly ClientIdentityLoader Default = new ClientIdentityLoader_1();
 
 	/// <param name="location">
 	/// The identity key-pair location - the actual meaning (file, URL, etc.) depends on the
@@ -111,6 +111,6 @@ public interface ClientIdentityLoader {
 	/// </param>
 	/// <returns>The <see cref="KeyIdentityProvider"/> wrapper</returns>
 	public static KeyIdentityProvider AsKeyIdentityProvider<T0_>(ClientIdentityLoader loader, Collection<T0_> locations, FilePasswordProvider passwordProvider, bool ignoreNonExisting) where T0_ : class, NamedResource {
-		return GenericUtils.IsEmpty(locations) ? KeyIdentityProvider.EMPTY_KEYS_PROVIDER : new LazyClientKeyIdentityProvider(loader, Collections.ListOf<NamedResource>(locations), passwordProvider, ignoreNonExisting);
+		return GenericUtils.IsEmpty(locations) ? KeyIdentityProvider.EmptyKeysProvider : new LazyClientKeyIdentityProvider(loader, Collections.ListOf<NamedResource>(locations), passwordProvider, ignoreNonExisting);
 	}
 }

@@ -82,7 +82,7 @@ public abstract class Window : AbstractLoggingBean, ChannelHolder, Closeable {
 		BufferUtils.ValidateUint32Value(size, "Illegal initial size: %d");
 		BufferUtils.ValidateUint32Value(packetSize, "Illegal packet size: %d");
 		ValidateUtils.CheckTrue(packetSize > 0L, "Packet size must be positive: %d", packetSize);
-		long limitPacketSize = CoreModuleProperties.LIMIT_PACKET_SIZE.GetRequired(resolver).Value;
+		long limitPacketSize = CoreModuleProperties.LimitPacketSize.GetRequired(resolver).Value;
 		if (packetSize > limitPacketSize) {
 			throw new System.ArgumentException("Requested packet size (" + packetSize + ") exceeds max. allowed: " + limitPacketSize);
 		}

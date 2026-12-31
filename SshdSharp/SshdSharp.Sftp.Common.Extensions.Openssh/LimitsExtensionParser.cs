@@ -23,7 +23,7 @@ using Sharpen;
 public class LimitsExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "limits@openssh.com";
 
-	public static readonly LimitsExtensionParser INSTANCE = new LimitsExtensionParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly LimitsExtensionParser Instance = new LimitsExtensionParser();
 
 	public LimitsExtensionParser() : base(NAME) {
 	}

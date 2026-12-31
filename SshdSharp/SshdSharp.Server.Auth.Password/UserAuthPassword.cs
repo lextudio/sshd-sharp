@@ -156,7 +156,7 @@ public class UserAuthPassword : AbstractUserAuth {
 		if (log.IsDebugEnabled()) {
 			log.Debug("handlePasswordChangeRequest({}) password change required - prompt={}, lang={}", session, prompt, lang);
 		}
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_PASSWD_CHANGEREQ, GenericUtils.Length(Strings.Chars(prompt)) + GenericUtils.Length(Strings.Chars(lang)) + Integer.SIZE);
+		buffer = session.CreateBuffer(SshConstants.SshMsgUserauthPasswdChangereq, GenericUtils.Length(Strings.Chars(prompt)) + GenericUtils.Length(Strings.Chars(lang)) + Integer.SIZE);
 		buffer.PutString(prompt);
 		buffer.PutString(lang);
 		session.WritePacket(buffer);

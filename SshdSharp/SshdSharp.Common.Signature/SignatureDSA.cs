@@ -29,17 +29,17 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>DSA <c>Signature</c></summary>
 public class SignatureDSA : AbstractSignature {
-	public const string DEFAULT_ALGORITHM = "SHA1withDSA";
+	[Sharpen.JavaName("DEFAULT_ALGORITHM")] public const string DefaultAlgorithm = "SHA1withDSA";
 
-	public const int DSA_SIGNATURE_LENGTH = 40;
+	[Sharpen.JavaName("DSA_SIGNATURE_LENGTH")] public const int DsaSignatureLength = 40;
 
 	// result must be 40 bytes, but length of r and s may not exceed 20 bytes
-	public const int MAX_SIGNATURE_VALUE_LENGTH = DSA_SIGNATURE_LENGTH / 2;
+	[Sharpen.JavaName("MAX_SIGNATURE_VALUE_LENGTH")] public const int MaxSignatureValueLength = DsaSignatureLength / 2;
 
-	public SignatureDSA() : this(DEFAULT_ALGORITHM) {
+	public SignatureDSA() : this(DefaultAlgorithm) {
 	}
 
-	protected internal SignatureDSA(string algorithm) : base(algorithm, KeyPairProvider.SSH_DSS) {
+	protected internal SignatureDSA(string algorithm) : base(algorithm, KeyPairProvider.SshDss) {
 	}
 
 	public override byte[] Sign(SessionContext session) {
@@ -63,48 +63,48 @@ public class SignatureDSA : AbstractSignature {
 			}
 			BigInteger r = parser.ReadBigInteger();
 			BigInteger s = parser.ReadBigInteger();
-			byte[] result = new byte[DSA_SIGNATURE_LENGTH];
+			byte[] result = new byte[DsaSignatureLength];
 			PutBigInteger(r, result, 0);
-			PutBigInteger(s, result, MAX_SIGNATURE_VALUE_LENGTH);
+			PutBigInteger(s, result, MaxSignatureValueLength);
 			return result;
 		}
 	}
 
 	public static void PutBigInteger(BigInteger value, byte[] result, int offset) {
 		byte[] data = value.ToByteArray();
-		bool maxExceeded = data.Length > MAX_SIGNATURE_VALUE_LENGTH;
-		int dstOffset = maxExceeded ? 0 : (MAX_SIGNATURE_VALUE_LENGTH - data.Length);
-		JavaSystem.Arraycopy(data, maxExceeded ? 1 : 0, result, offset + dstOffset, JavaMath.Min(MAX_SIGNATURE_VALUE_LENGTH, data.Length));
+		bool maxExceeded = data.Length > MaxSignatureValueLength;
+		int dstOffset = maxExceeded ? 0 : (MaxSignatureValueLength - data.Length);
+		JavaSystem.Arraycopy(data, maxExceeded ? 1 : 0, result, offset + dstOffset, JavaMath.Min(MaxSignatureValueLength, data.Length));
 	}
 
 	public override bool Verify(SessionContext session, byte[] sig) {
 		int sigLen = NumberUtils.Length(sig);
 		byte[] data = sig;
-		if (sigLen != DSA_SIGNATURE_LENGTH) {
+		if (sigLen != DsaSignatureLength) {
 			// probably some encoded data
-			Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(sig, new PredicateLambda<string>((arg0) => KeyPairProvider.SSH_DSS.EqualsIgnoreCase(arg0)));
+			Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(sig, new PredicateLambda<string>((arg0) => KeyPairProvider.SshDss.EqualsIgnoreCase(arg0)));
 			if (encoding != null) {
 				string keyType = encoding.GetKey();
-				ValidateUtils.CheckTrue(KeyPairProvider.SSH_DSS.Equals(keyType), "Mismatched key type: %s", keyType);
+				ValidateUtils.CheckTrue(KeyPairProvider.SshDss.Equals(keyType), "Mismatched key type: %s", keyType);
 				data = encoding.GetValue();
 				sigLen = NumberUtils.Length(data);
 			}
 		}
-		if (sigLen != DSA_SIGNATURE_LENGTH) {
-			throw new SignatureException("Bad signature length (" + sigLen + " instead of " + DSA_SIGNATURE_LENGTH + ")" + " for " + BufferUtils.ToHex(':', data));
+		if (sigLen != DsaSignatureLength) {
+			throw new SignatureException("Bad signature length (" + sigLen + " instead of " + DsaSignatureLength + ")" + " for " + BufferUtils.ToHex(':', data));
 		}
 		byte[] rEncoding;
-		using (DERWriter w = new DERWriter(MAX_SIGNATURE_VALUE_LENGTH + 4))
+		using (DERWriter w = new DERWriter(MaxSignatureValueLength + 4))
 		{
 			// in case length > 0x7F
-			w.WriteBigInteger(data, 0, MAX_SIGNATURE_VALUE_LENGTH);
+			w.WriteBigInteger(data, 0, MaxSignatureValueLength);
 			rEncoding = w.ToByteArray();
 		}
 		byte[] sEncoding;
-		using (DERWriter w = new DERWriter(MAX_SIGNATURE_VALUE_LENGTH + 4))
+		using (DERWriter w = new DERWriter(MaxSignatureValueLength + 4))
 		{
 			// in case length > 0x7F
-			w.WriteBigInteger(data, MAX_SIGNATURE_VALUE_LENGTH, MAX_SIGNATURE_VALUE_LENGTH);
+			w.WriteBigInteger(data, MaxSignatureValueLength, MaxSignatureValueLength);
 			sEncoding = w.ToByteArray();
 		}
 		int length = rEncoding.Length + sEncoding.Length;

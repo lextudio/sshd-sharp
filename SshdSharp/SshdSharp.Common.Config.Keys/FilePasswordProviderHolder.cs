@@ -27,7 +27,7 @@ public interface FilePasswordProviderHolder {
 	/// <value>
 	/// The <see cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider"/> to use if need to load encrypted identities keys - never <c>null</c>
 	/// </value>
-	/// <seealso cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider.EMPTY"/>
+	/// <seealso cref="global::SshdSharp.Common.Config.Keys.FilePasswordProvider.Empty"/>
 	global::SshdSharp.Common.Config.Keys.FilePasswordProvider FilePasswordProvider { get; }
 
 	public static FilePasswordProviderHolder ProviderHolderOf(global::SshdSharp.Common.Config.Keys.FilePasswordProvider provider) {

@@ -36,13 +36,13 @@ using UnixDateFormat = SshdSharp.Sftp.Server.UnixDateFormat;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public sealed class SftpHelper {
-	public static readonly Map<int?, string> DEFAULT_SUBSTATUS_MESSAGE;
+	[Sharpen.JavaName("DEFAULT_SUBSTATUS_MESSAGE")] public static readonly Map<int?, string> DefaultSubstatusMessage;
 
 	// Regular expression for a plausibility check in isUnixPermissions. It requires at least two "rwx" triples,
 	// but the "x" position may actually be any character (could be s, S, t, T, or any vendor-specific extension.
 	//
 	// Moreover, Win32-OpenSSH uses '*' for permissions not applicable on Windows.
-	private static readonly Pattern UNIX_PERMISSIONS_START;
+	[Sharpen.JavaName("UNIX_PERMISSIONS_START")] private static readonly Pattern UnixPermissionsStart;
 
 	private SftpHelper() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -56,7 +56,7 @@ public sealed class SftpHelper {
 	/// <param name="version">The SFTP version being used</param>
 	/// <returns>The indicator value - <c>null</c> if none retrieved</returns>
 	public static bool? GetEndOfFileIndicatorValue(Buffer buffer, int version) {
-		return (version < SftpConstants.SFTP_V6) || (buffer.Available() < 1) ? null : buffer.GetBoolean();
+		return (version < SftpConstants.SftpV6) || (buffer.Available() < 1) ? null : buffer.GetBoolean();
 	}
 
 	/// <summary>
@@ -68,7 +68,7 @@ public sealed class SftpHelper {
 	/// <returns>The indicator value - <c>null</c> if none retrieved</returns>
 	/// <seealso cref="SftpHelper.IndicateEndOfNamesList"/>
 	public static bool? GetEndOfListIndicatorValue(Buffer buffer, int version) {
-		return (version < SftpConstants.SFTP_V6) || (buffer.Available() < 1) ? null : buffer.GetBoolean();
+		return (version < SftpConstants.SftpV6) || (buffer.Available() < 1) ? null : buffer.GetBoolean();
 	}
 
 	/// <summary>
@@ -93,12 +93,12 @@ public sealed class SftpHelper {
 	/// <param name="resolver">The <see cref="PropertyResolver"/> to query whether to enable the feature</param>
 	/// <param name="indicatorValue">The indicator value - <c>null</c> means don't append the indicator</param>
 	/// <returns>The actual indicator value used - <c>null</c> if none appended</returns>
-	/// <seealso cref="SftpModuleProperties.APPEND_END_OF_LIST_INDICATOR"/>
+	/// <seealso cref="SftpModuleProperties.AppendEndOfListIndicator"/>
 	public static bool? IndicateEndOfNamesList(Buffer buffer, int version, PropertyResolver resolver, bool indicatorValue) {
-		if (version < SftpConstants.SFTP_V6) {
+		if (version < SftpConstants.SftpV6) {
 			return null;
 		}
-		if (!SftpModuleProperties.APPEND_END_OF_LIST_INDICATOR.GetRequired(resolver).Value) {
+		if (!SftpModuleProperties.AppendEndOfListIndicator.GetRequired(resolver).Value) {
 			return null;
 		}
 		buffer.PutBoolean(indicatorValue);
@@ -114,10 +114,10 @@ public sealed class SftpHelper {
 	/// <seealso cref="SftpHelper.WriteAttrsV3"/>
 	/// <seealso cref="SftpHelper.WriteAttrsV4"/>
 	public static B WriteAttrs<B>(B buffer, int version, Map<string, object> attributes) where B : Buffer {
-		if (version == SftpConstants.SFTP_V3) {
+		if (version == SftpConstants.SftpV3) {
 			return WriteAttrsV3<B>(buffer, version, attributes);
 		}
-		else if (version >= SftpConstants.SFTP_V4) {
+		else if (version >= SftpConstants.SftpV4) {
 			return WriteAttrsV4<B>(buffer, version, attributes);
 		}
 		else {
@@ -128,36 +128,36 @@ public sealed class SftpHelper {
 	/// <summary>Writes the retrieved file / directory attributes in V3 format</summary>
 	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
 	/// <param name="buffer">The target buffer instance</param>
-	/// <param name="version">The actual version - must be <see cref="SftpConstants.SFTP_V3"/></param>
+	/// <param name="version">The actual version - must be <see cref="SftpConstants.SftpV3"/></param>
 	/// <param name="attributes">The <c>Map</c> of attributes</param>
 	/// <returns>The updated buffer</returns>
 	public static B WriteAttrsV3<B>(B buffer, int version, Map<string, object> attributes) where B : Buffer {
-		ValidateUtils.CheckTrue(version == SftpConstants.SFTP_V3, "Illegal version: %d", version);
-		bool isReg = GetBool((bool?)attributes.Get(IoUtils.REGFILE_VIEW_ATTR));
-		bool isDir = GetBool((bool?)attributes.Get(IoUtils.DIRECTORY_VIEW_ATTR));
-		bool isLnk = GetBool((bool?)attributes.Get(IoUtils.SYMLINK_VIEW_ATTR));
-		Collection<PosixFilePermission> perms = (Collection<PosixFilePermission>)(object)attributes.Get(IoUtils.PERMISSIONS_VIEW_ATTR);
-		object size = (object)attributes.Get(IoUtils.SIZE_VIEW_ATTR);
-		FileTime lastModifiedTime = (FileTime)attributes.Get(IoUtils.LASTMOD_TIME_VIEW_ATTR);
-		FileTime lastAccessTime = (FileTime)attributes.Get(IoUtils.LASTACC_TIME_VIEW_ATTR);
-		Map<string, byte[]> extensions = (Map<string, byte[]>)(object)attributes.Get(IoUtils.EXTENDED_VIEW_ATTR);
-		int flags = (size != null ? SftpConstants.SSH_FILEXFER_ATTR_SIZE : 0) | (attributes.ContainsKey(IoUtils.USERID_VIEW_ATTR) && attributes.ContainsKey(IoUtils.GROUPID_VIEW_ATTR) ? SftpConstants.SSH_FILEXFER_ATTR_UIDGID : 0) | ((perms != null) ? SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS : 0) | (((lastModifiedTime != null) && (lastAccessTime != null)) ? SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME : 0) | ((extensions != null) ? SftpConstants.SSH_FILEXFER_ATTR_EXTENDED : 0);
+		ValidateUtils.CheckTrue(version == SftpConstants.SftpV3, "Illegal version: %d", version);
+		bool isReg = GetBool((bool?)attributes.Get(IoUtils.RegfileViewAttr));
+		bool isDir = GetBool((bool?)attributes.Get(IoUtils.DirectoryViewAttr));
+		bool isLnk = GetBool((bool?)attributes.Get(IoUtils.SymlinkViewAttr));
+		Collection<PosixFilePermission> perms = (Collection<PosixFilePermission>)(object)attributes.Get(IoUtils.PermissionsViewAttr);
+		object size = (object)attributes.Get(IoUtils.SizeViewAttr);
+		FileTime lastModifiedTime = (FileTime)attributes.Get(IoUtils.LastmodTimeViewAttr);
+		FileTime lastAccessTime = (FileTime)attributes.Get(IoUtils.LastaccTimeViewAttr);
+		Map<string, byte[]> extensions = (Map<string, byte[]>)(object)attributes.Get(IoUtils.ExtendedViewAttr);
+		int flags = (size != null ? SftpConstants.SshFilexferAttrSize : 0) | (attributes.ContainsKey(IoUtils.UseridViewAttr) && attributes.ContainsKey(IoUtils.GroupidViewAttr) ? SftpConstants.SshFilexferAttrUidgid : 0) | ((perms != null) ? SftpConstants.SshFilexferAttrPermissions : 0) | (((lastModifiedTime != null) && (lastAccessTime != null)) ? SftpConstants.SshFilexferAttrAcmodtime : 0) | ((extensions != null) ? SftpConstants.SshFilexferAttrExtended : 0);
 		buffer.PutInt(flags);
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrSize) != 0) {
 			buffer.PutLong(Number.LongValue(size));
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_UIDGID) != 0) {
-			buffer.PutInt(Number.IntValue(((object)attributes.Get(IoUtils.USERID_VIEW_ATTR))));
-			buffer.PutInt(Number.IntValue(((object)attributes.Get(IoUtils.GROUPID_VIEW_ATTR))));
+		if ((flags & SftpConstants.SshFilexferAttrUidgid) != 0) {
+			buffer.PutInt(Number.IntValue(((object)attributes.Get(IoUtils.UseridViewAttr))));
+			buffer.PutInt(Number.IntValue(((object)attributes.Get(IoUtils.GroupidViewAttr))));
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrPermissions) != 0) {
 			buffer.PutInt(AttributesToPermissions(isReg, isDir, isLnk, perms));
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrAcmodtime) != 0) {
 			buffer = WriteTime<B>(buffer, version, flags, lastAccessTime);
 			buffer = WriteTime<B>(buffer, version, flags, lastModifiedTime);
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_EXTENDED) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrExtended) != 0) {
 			buffer = WriteExtensions(buffer, extensions);
 		}
 		return buffer;
@@ -166,49 +166,49 @@ public sealed class SftpHelper {
 	/// <summary>Writes the retrieved file / directory attributes in V4+ format</summary>
 	/// <typeparam name="B">Type of <see cref="Buffer"/> being updated</typeparam>
 	/// <param name="buffer">The target buffer instance</param>
-	/// <param name="version">The actual version - must be at least <see cref="SftpConstants.SFTP_V4"/></param>
+	/// <param name="version">The actual version - must be at least <see cref="SftpConstants.SftpV4"/></param>
 	/// <param name="attributes">The <c>Map</c> of attributes</param>
 	/// <returns>The updated buffer</returns>
 	public static B WriteAttrsV4<B>(B buffer, int version, Map<string, object> attributes) where B : Buffer {
-		ValidateUtils.CheckTrue(version >= SftpConstants.SFTP_V4, "Illegal version: %d", version);
-		bool isReg = GetBool((bool?)attributes.Get(IoUtils.REGFILE_VIEW_ATTR));
-		bool isDir = GetBool((bool?)attributes.Get(IoUtils.DIRECTORY_VIEW_ATTR));
-		bool isLnk = GetBool((bool?)attributes.Get(IoUtils.SYMLINK_VIEW_ATTR));
-		Collection<PosixFilePermission> perms = (Collection<PosixFilePermission>)(object)attributes.Get(IoUtils.PERMISSIONS_VIEW_ATTR);
-		object size = (object)attributes.Get(IoUtils.SIZE_VIEW_ATTR);
-		FileTime lastModifiedTime = (FileTime)attributes.Get(IoUtils.LASTMOD_TIME_VIEW_ATTR);
-		FileTime lastAccessTime = (FileTime)attributes.Get(IoUtils.LASTACC_TIME_VIEW_ATTR);
-		FileTime creationTime = (FileTime)attributes.Get(IoUtils.CREATE_TIME_VIEW_ATTR);
-		Collection<AclEntry> acl = (Collection<AclEntry>)(object)attributes.Get(IoUtils.ACL_VIEW_ATTR);
-		Map<string, byte[]> extensions = (Map<string, byte[]>)(object)attributes.Get(IoUtils.EXTENDED_VIEW_ATTR);
-		int flags = (((isReg || isLnk) && (size != null)) ? SftpConstants.SSH_FILEXFER_ATTR_SIZE : 0) | ((attributes.ContainsKey(IoUtils.OWNER_VIEW_ATTR) && attributes.ContainsKey(IoUtils.GROUP_VIEW_ATTR)) ? SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP : 0) | ((perms != null) ? SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS : 0) | ((lastModifiedTime != null) ? SftpConstants.SSH_FILEXFER_ATTR_MODIFYTIME : 0) | ((creationTime != null) ? SftpConstants.SSH_FILEXFER_ATTR_CREATETIME : 0) | ((lastAccessTime != null) ? SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME : 0) | ((acl != null) ? SftpConstants.SSH_FILEXFER_ATTR_ACL : 0) | ((extensions != null) ? SftpConstants.SSH_FILEXFER_ATTR_EXTENDED : 0);
+		ValidateUtils.CheckTrue(version >= SftpConstants.SftpV4, "Illegal version: %d", version);
+		bool isReg = GetBool((bool?)attributes.Get(IoUtils.RegfileViewAttr));
+		bool isDir = GetBool((bool?)attributes.Get(IoUtils.DirectoryViewAttr));
+		bool isLnk = GetBool((bool?)attributes.Get(IoUtils.SymlinkViewAttr));
+		Collection<PosixFilePermission> perms = (Collection<PosixFilePermission>)(object)attributes.Get(IoUtils.PermissionsViewAttr);
+		object size = (object)attributes.Get(IoUtils.SizeViewAttr);
+		FileTime lastModifiedTime = (FileTime)attributes.Get(IoUtils.LastmodTimeViewAttr);
+		FileTime lastAccessTime = (FileTime)attributes.Get(IoUtils.LastaccTimeViewAttr);
+		FileTime creationTime = (FileTime)attributes.Get(IoUtils.CreateTimeViewAttr);
+		Collection<AclEntry> acl = (Collection<AclEntry>)(object)attributes.Get(IoUtils.AclViewAttr);
+		Map<string, byte[]> extensions = (Map<string, byte[]>)(object)attributes.Get(IoUtils.ExtendedViewAttr);
+		int flags = (((isReg || isLnk) && (size != null)) ? SftpConstants.SshFilexferAttrSize : 0) | ((attributes.ContainsKey(IoUtils.OwnerViewAttr) && attributes.ContainsKey(IoUtils.GroupViewAttr)) ? SftpConstants.SshFilexferAttrOwnergroup : 0) | ((perms != null) ? SftpConstants.SshFilexferAttrPermissions : 0) | ((lastModifiedTime != null) ? SftpConstants.SshFilexferAttrModifytime : 0) | ((creationTime != null) ? SftpConstants.SshFilexferAttrCreatetime : 0) | ((lastAccessTime != null) ? SftpConstants.SshFilexferAttrAccesstime : 0) | ((acl != null) ? SftpConstants.SshFilexferAttrAcl : 0) | ((extensions != null) ? SftpConstants.SshFilexferAttrExtended : 0);
 		buffer.PutInt(flags);
-		buffer.PutByte((byte)(isReg ? SftpConstants.SSH_FILEXFER_TYPE_REGULAR : isDir ? SftpConstants.SSH_FILEXFER_TYPE_DIRECTORY : isLnk ? SftpConstants.SSH_FILEXFER_TYPE_SYMLINK : SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN));
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
+		buffer.PutByte((byte)(isReg ? SftpConstants.SshFilexferTypeRegular : isDir ? SftpConstants.SshFilexferTypeDirectory : isLnk ? SftpConstants.SshFilexferTypeSymlink : SftpConstants.SshFilexferTypeUnknown));
+		if ((flags & SftpConstants.SshFilexferAttrSize) != 0) {
 			buffer.PutLong(Number.LongValue(size));
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP) != 0) {
-			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.OWNER_VIEW_ATTR), SftpUniversalOwnerAndGroup.Owner.Name));
-			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.GROUP_VIEW_ATTR), SftpUniversalOwnerAndGroup.Group.Name));
+		if ((flags & SftpConstants.SshFilexferAttrOwnergroup) != 0) {
+			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.OwnerViewAttr), SftpUniversalOwnerAndGroup.Owner.Name));
+			buffer.PutString(Objects.ToString(attributes.Get(IoUtils.GroupViewAttr), SftpUniversalOwnerAndGroup.Group.Name));
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrPermissions) != 0) {
 			buffer.PutInt(AttributesToPermissions(isReg, isDir, isLnk, perms));
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrAccesstime) != 0) {
 			buffer = WriteTime<B>(buffer, version, flags, lastAccessTime);
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_CREATETIME) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrCreatetime) != 0) {
 			buffer = WriteTime<B>(buffer, version, flags, creationTime);
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_MODIFYTIME) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrModifytime) != 0) {
 			buffer = WriteTime<B>(buffer, version, flags, lastModifiedTime);
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_ACL) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrAcl) != 0) {
 			buffer = WriteACLs<B>(buffer, version, acl);
 		}
 		// TODO: ctime
 		// TODO: bits
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_EXTENDED) != 0) {
+		if ((flags & SftpConstants.SshFilexferAttrExtended) != 0) {
 			buffer = WriteExtensions(buffer, extensions);
 		}
 		return buffer;
@@ -217,30 +217,30 @@ public sealed class SftpHelper {
 	public static B WriteAttributes<B>(B buffer, SftpClient.Attributes attributes, int sftpVersion) where B : Buffer {
 		int flagsMask = 0;
 		Collection<SftpClient.Attribute> flags = Objects.RequireNonNull<SftpClient.Attributes>(attributes, "No attributes").Flags;
-		if (sftpVersion == SftpConstants.SFTP_V3) {
+		if (sftpVersion == SftpConstants.SftpV3) {
 			foreach (SftpClient.Attribute a in flags) {
 				switch (a.Ordinal()) {
 				case 0 /* Size */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_SIZE;
+					flagsMask |= SftpConstants.SshFilexferAttrSize;
 					break;
 				case 1 /* UidGid */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_UIDGID;
+					flagsMask |= SftpConstants.SshFilexferAttrUidgid;
 					break;
 				case 2 /* Perms */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS;
+					flagsMask |= SftpConstants.SshFilexferAttrPermissions;
 					break;
 				case 4 /* AccessTime */:
 					if (flags.Contains(SftpClient.Attribute.ModifyTime)) {
-						flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME;
+						flagsMask |= SftpConstants.SshFilexferAttrAcmodtime;
 					}
 					break;
 				case 5 /* ModifyTime */:
 					if (flags.Contains(SftpClient.Attribute.AccessTime)) {
-						flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME;
+						flagsMask |= SftpConstants.SshFilexferAttrAcmodtime;
 					}
 					break;
 				case 8 /* Extensions */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_EXTENDED;
+					flagsMask |= SftpConstants.SshFilexferAttrExtended;
 					break;
 				default:
 					break;
@@ -248,26 +248,26 @@ public sealed class SftpHelper {
 				}
 			}
 			buffer.PutInt(flagsMask);
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrSize) != 0) {
 				buffer.PutLong(attributes.GetSize());
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_UIDGID) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrUidgid) != 0) {
 				buffer.PutInt(attributes.UserId);
 				buffer.PutInt(attributes.GroupId);
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrPermissions) != 0) {
 				buffer.PutInt(attributes.Permissions);
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrAcmodtime) != 0) {
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetAccessTime());
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetModifyTime());
 			}
 		}
-		else if (sftpVersion >= SftpConstants.SFTP_V4) {
+		else if (sftpVersion >= SftpConstants.SftpV4) {
 			foreach (SftpClient.Attribute a in flags) {
 				switch (a.Ordinal()) {
 				case 0 /* Size */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_SIZE;
+					flagsMask |= SftpConstants.SshFilexferAttrSize;
 					break;
 				case 3 /* OwnerGroup */:
 					{
@@ -282,27 +282,27 @@ public sealed class SftpHelper {
 						string owner = attributes.GetOwner();
 						string group = attributes.GetGroup();
 						if (GenericUtils.IsNotEmpty(Strings.Chars(owner)) && GenericUtils.IsNotEmpty(Strings.Chars(group))) {
-							flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP;
+							flagsMask |= SftpConstants.SshFilexferAttrOwnergroup;
 						}
 						break;
 					}
 				case 2 /* Perms */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS;
+					flagsMask |= SftpConstants.SshFilexferAttrPermissions;
 					break;
 				case 4 /* AccessTime */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME;
+					flagsMask |= SftpConstants.SshFilexferAttrAccesstime;
 					break;
 				case 5 /* ModifyTime */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_MODIFYTIME;
+					flagsMask |= SftpConstants.SshFilexferAttrModifytime;
 					break;
 				case 6 /* CreateTime */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_CREATETIME;
+					flagsMask |= SftpConstants.SshFilexferAttrCreatetime;
 					break;
 				case 7 /* Acl */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_ACL;
+					flagsMask |= SftpConstants.SshFilexferAttrAcl;
 					break;
 				case 8 /* Extensions */:
-					flagsMask |= SftpConstants.SSH_FILEXFER_ATTR_EXTENDED;
+					flagsMask |= SftpConstants.SshFilexferAttrExtended;
 					break;
 				default:
 					break;
@@ -311,28 +311,28 @@ public sealed class SftpHelper {
 			}
 			buffer.PutInt(flagsMask);
 			buffer.PutByte((byte)attributes.Type);
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrSize) != 0) {
 				buffer.PutLong(attributes.GetSize());
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrOwnergroup) != 0) {
 				string owner = attributes.GetOwner();
 				buffer.PutString(owner);
 				string group = attributes.GetGroup();
 				buffer.PutString(group);
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrPermissions) != 0) {
 				buffer.PutInt(attributes.Permissions);
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrAccesstime) != 0) {
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetAccessTime());
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_CREATETIME) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrCreatetime) != 0) {
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetCreateTime());
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_MODIFYTIME) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrModifytime) != 0) {
 				buffer = WriteTime<B>(buffer, sftpVersion, flagsMask, attributes.GetModifyTime());
 			}
-			if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_ACL) != 0) {
+			if ((flagsMask & SftpConstants.SshFilexferAttrAcl) != 0) {
 				buffer = WriteACLs<B>(buffer, sftpVersion, attributes.GetAcl());
 			}
 			// TODO: for v5 ? 6? add CTIME (see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16 - v6)
@@ -340,7 +340,7 @@ public sealed class SftpHelper {
 		else {
 			throw new System.NotSupportedException("writeAttributes(" + attributes + ") unsupported version: " + sftpVersion);
 		}
-		if ((flagsMask & SftpConstants.SSH_FILEXFER_ATTR_EXTENDED) != 0) {
+		if ((flagsMask & SftpConstants.SshFilexferAttrExtended) != 0) {
 			buffer = WriteExtensions(buffer, attributes.GetExtensions());
 		}
 		return buffer;
@@ -367,31 +367,31 @@ public sealed class SftpHelper {
 			foreach (PosixFilePermission p in perms) {
 				switch (p.Ordinal()) {
 				case 0 /* OWNER_READ */:
-					pf |= SftpConstants.S_IRUSR;
+					pf |= SftpConstants.SIrusr;
 					break;
 				case 1 /* OWNER_WRITE */:
-					pf |= SftpConstants.S_IWUSR;
+					pf |= SftpConstants.SIwusr;
 					break;
 				case 2 /* OWNER_EXECUTE */:
-					pf |= SftpConstants.S_IXUSR;
+					pf |= SftpConstants.SIxusr;
 					break;
 				case 3 /* GROUP_READ */:
-					pf |= SftpConstants.S_IRGRP;
+					pf |= SftpConstants.SIrgrp;
 					break;
 				case 4 /* GROUP_WRITE */:
-					pf |= SftpConstants.S_IWGRP;
+					pf |= SftpConstants.SIwgrp;
 					break;
 				case 5 /* GROUP_EXECUTE */:
-					pf |= SftpConstants.S_IXGRP;
+					pf |= SftpConstants.SIxgrp;
 					break;
 				case 6 /* OTHERS_READ */:
-					pf |= SftpConstants.S_IROTH;
+					pf |= SftpConstants.SIroth;
 					break;
 				case 7 /* OTHERS_WRITE */:
-					pf |= SftpConstants.S_IWOTH;
+					pf |= SftpConstants.SIwoth;
 					break;
 				case 8 /* OTHERS_EXECUTE */:
-					pf |= SftpConstants.S_IXOTH;
+					pf |= SftpConstants.SIxoth;
 					break;
 				default:
 					break;
@@ -399,9 +399,9 @@ public sealed class SftpHelper {
 				}
 			}
 		}
-		pf |= isReg ? SftpConstants.S_IFREG : 0;
-		pf |= isDir ? SftpConstants.S_IFDIR : 0;
-		pf |= isLnk ? SftpConstants.S_IFLNK : 0;
+		pf |= isReg ? SftpConstants.SIfreg : 0;
+		pf |= isDir ? SftpConstants.SIfdir : 0;
+		pf |= isLnk ? SftpConstants.SIflnk : 0;
 		return pf;
 	}
 
@@ -409,23 +409,23 @@ public sealed class SftpHelper {
 	/// <param name="perms">The POSIX permissions mask</param>
 	/// <returns>The file type - see <c>SSH_FILEXFER_TYPE_xxx</c> values</returns>
 	public static int PermissionsToFileType(int perms) {
-		switch (perms & SftpConstants.S_IFMT) {
-		case SftpConstants.S_IFLNK:
-			return SftpConstants.SSH_FILEXFER_TYPE_SYMLINK;
-		case SftpConstants.S_IFREG:
-			return SftpConstants.SSH_FILEXFER_TYPE_REGULAR;
-		case SftpConstants.S_IFDIR:
-			return SftpConstants.SSH_FILEXFER_TYPE_DIRECTORY;
-		case SftpConstants.S_IFSOCK:
-			return SftpConstants.SSH_FILEXFER_TYPE_SOCKET;
-		case SftpConstants.S_IFBLK:
-			return SftpConstants.SSH_FILEXFER_TYPE_BLOCK_DEVICE;
-		case SftpConstants.S_IFCHR:
-			return SftpConstants.SSH_FILEXFER_TYPE_CHAR_DEVICE;
-		case SftpConstants.S_IFIFO:
-			return SftpConstants.SSH_FILEXFER_TYPE_FIFO;
+		switch (perms & SftpConstants.SIfmt) {
+		case SftpConstants.SIflnk:
+			return SftpConstants.SshFilexferTypeSymlink;
+		case SftpConstants.SIfreg:
+			return SftpConstants.SshFilexferTypeRegular;
+		case SftpConstants.SIfdir:
+			return SftpConstants.SshFilexferTypeDirectory;
+		case SftpConstants.SIfsock:
+			return SftpConstants.SshFilexferTypeSocket;
+		case SftpConstants.SIfblk:
+			return SftpConstants.SshFilexferTypeBlockDevice;
+		case SftpConstants.SIfchr:
+			return SftpConstants.SshFilexferTypeCharDevice;
+		case SftpConstants.SIfifo:
+			return SftpConstants.SshFilexferTypeFifo;
 		default:
-			return SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN;
+			return SftpConstants.SshFilexferTypeUnknown;
 		}
 	}
 
@@ -434,20 +434,20 @@ public sealed class SftpHelper {
 	/// <returns>The matching POSIX permission mask value</returns>
 	public static int FileTypeToPermission(int type) {
 		switch (type) {
-		case SftpConstants.SSH_FILEXFER_TYPE_REGULAR:
-			return SftpConstants.S_IFREG;
-		case SftpConstants.SSH_FILEXFER_TYPE_DIRECTORY:
-			return SftpConstants.S_IFDIR;
-		case SftpConstants.SSH_FILEXFER_TYPE_SYMLINK:
-			return SftpConstants.S_IFLNK;
-		case SftpConstants.SSH_FILEXFER_TYPE_SOCKET:
-			return SftpConstants.S_IFSOCK;
-		case SftpConstants.SSH_FILEXFER_TYPE_BLOCK_DEVICE:
-			return SftpConstants.S_IFBLK;
-		case SftpConstants.SSH_FILEXFER_TYPE_CHAR_DEVICE:
-			return SftpConstants.S_IFCHR;
-		case SftpConstants.SSH_FILEXFER_TYPE_FIFO:
-			return SftpConstants.S_IFIFO;
+		case SftpConstants.SshFilexferTypeRegular:
+			return SftpConstants.SIfreg;
+		case SftpConstants.SshFilexferTypeDirectory:
+			return SftpConstants.SIfdir;
+		case SftpConstants.SshFilexferTypeSymlink:
+			return SftpConstants.SIflnk;
+		case SftpConstants.SshFilexferTypeSocket:
+			return SftpConstants.SIfsock;
+		case SftpConstants.SshFilexferTypeBlockDevice:
+			return SftpConstants.SIfblk;
+		case SftpConstants.SshFilexferTypeCharDevice:
+			return SftpConstants.SIfchr;
+		case SftpConstants.SshFilexferTypeFifo:
+			return SftpConstants.SIfifo;
 		default:
 			return 0;
 		}
@@ -459,21 +459,21 @@ public sealed class SftpHelper {
 	public static int FileTypeFromChar(char ch) {
 		switch (ch) {
 		case '-':
-			return SftpConstants.SSH_FILEXFER_TYPE_REGULAR;
+			return SftpConstants.SshFilexferTypeRegular;
 		case 'd':
-			return SftpConstants.SSH_FILEXFER_TYPE_DIRECTORY;
+			return SftpConstants.SshFilexferTypeDirectory;
 		case 'l':
-			return SftpConstants.SSH_FILEXFER_TYPE_SYMLINK;
+			return SftpConstants.SshFilexferTypeSymlink;
 		case 's':
-			return SftpConstants.SSH_FILEXFER_TYPE_SOCKET;
+			return SftpConstants.SshFilexferTypeSocket;
 		case 'b':
-			return SftpConstants.SSH_FILEXFER_TYPE_BLOCK_DEVICE;
+			return SftpConstants.SshFilexferTypeBlockDevice;
 		case 'c':
-			return SftpConstants.SSH_FILEXFER_TYPE_CHAR_DEVICE;
+			return SftpConstants.SshFilexferTypeCharDevice;
 		case 'p':
-			return SftpConstants.SSH_FILEXFER_TYPE_FIFO;
+			return SftpConstants.SshFilexferTypeFifo;
 		default:
-			return SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN;
+			return SftpConstants.SshFilexferTypeUnknown;
 		}
 	}
 
@@ -492,11 +492,11 @@ public sealed class SftpHelper {
 	/// </remarks>
 	public static SftpClient.Attributes Complete(SftpClient.Attributes attrs, string longName) {
 		if (!GenericUtils.IsEmpty(Strings.Chars(longName))) {
-			if (attrs.Type == SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN && (attrs.Permissions & SftpConstants.S_IFMT) == 0 && IsUnixPermissions(longName)) {
+			if (attrs.Type == SftpConstants.SshFilexferTypeUnknown && (attrs.Permissions & SftpConstants.SIfmt) == 0 && IsUnixPermissions(longName)) {
 				// Some SFTP v3 servers do not send the file type flags in the permissions. The draft RFC does not
 				// explicitly say they should be included... The first character determines the file type.
 				int type = FileTypeFromChar(longName[0]);
-				if (type != SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN) {
+				if (type != SftpConstants.SshFilexferTypeUnknown) {
 					attrs.Type = type;
 					attrs.Permissions = attrs.Permissions | FileTypeToPermission(type);
 				}
@@ -518,7 +518,7 @@ public sealed class SftpHelper {
 			// and at least two triplets).
 			return false;
 		}
-		return UNIX_PERMISSIONS_START.Matcher(Strings.Chars(longName.SubstringTo(0, i))).Matches();
+		return UnixPermissionsStart.Matcher(Strings.Chars(longName.SubstringTo(0, i))).Matches();
 	}
 
 	/// <summary>Translates a mask of permissions into its enumeration values equivalents</summary>
@@ -526,31 +526,31 @@ public sealed class SftpHelper {
 	/// <returns>A <c>Set</c> of the equivalent <c>PosixFilePermission</c>s</returns>
 	public static Set<PosixFilePermission> PermissionsToAttributes(int perms) {
 		Set<PosixFilePermission> p = EnumSet.NoneOf<PosixFilePermission>(typeof(PosixFilePermission));
-		if ((perms & SftpConstants.S_IRUSR) != 0) {
+		if ((perms & SftpConstants.SIrusr) != 0) {
 			p.Add(PosixFilePermission.OWNER_READ);
 		}
-		if ((perms & SftpConstants.S_IWUSR) != 0) {
+		if ((perms & SftpConstants.SIwusr) != 0) {
 			p.Add(PosixFilePermission.OWNER_WRITE);
 		}
-		if ((perms & SftpConstants.S_IXUSR) != 0) {
+		if ((perms & SftpConstants.SIxusr) != 0) {
 			p.Add(PosixFilePermission.OWNER_EXECUTE);
 		}
-		if ((perms & SftpConstants.S_IRGRP) != 0) {
+		if ((perms & SftpConstants.SIrgrp) != 0) {
 			p.Add(PosixFilePermission.GROUP_READ);
 		}
-		if ((perms & SftpConstants.S_IWGRP) != 0) {
+		if ((perms & SftpConstants.SIwgrp) != 0) {
 			p.Add(PosixFilePermission.GROUP_WRITE);
 		}
-		if ((perms & SftpConstants.S_IXGRP) != 0) {
+		if ((perms & SftpConstants.SIxgrp) != 0) {
 			p.Add(PosixFilePermission.GROUP_EXECUTE);
 		}
-		if ((perms & SftpConstants.S_IROTH) != 0) {
+		if ((perms & SftpConstants.SIroth) != 0) {
 			p.Add(PosixFilePermission.OTHERS_READ);
 		}
-		if ((perms & SftpConstants.S_IWOTH) != 0) {
+		if ((perms & SftpConstants.SIwoth) != 0) {
 			p.Add(PosixFilePermission.OTHERS_WRITE);
 		}
-		if ((perms & SftpConstants.S_IXOTH) != 0) {
+		if ((perms & SftpConstants.SIxoth) != 0) {
 			p.Add(PosixFilePermission.OTHERS_EXECUTE);
 		}
 		return p;
@@ -561,157 +561,157 @@ public sealed class SftpHelper {
 	/// <returns>The matching sub-status</returns>
 	public static int ResolveSubstatus(System.Exception t) {
 		if ((t is NoSuchFileException) || (t is System.IO.FileNotFoundException)) {
-			return SftpConstants.SSH_FX_NO_SUCH_FILE;
+			return SftpConstants.SshFxNoSuchFile;
 		}
 		else if (t is InvalidHandleException) {
-			return SftpConstants.SSH_FX_INVALID_HANDLE;
+			return SftpConstants.SshFxInvalidHandle;
 		}
 		else if (t is FileAlreadyExistsException) {
-			return SftpConstants.SSH_FX_FILE_ALREADY_EXISTS;
+			return SftpConstants.SshFxFileAlreadyExists;
 		}
 		else if (t is DirectoryNotEmptyException) {
-			return SftpConstants.SSH_FX_DIR_NOT_EMPTY;
+			return SftpConstants.SshFxDirNotEmpty;
 		}
 		else if (t is NotDirectoryException) {
-			return SftpConstants.SSH_FX_NOT_A_DIRECTORY;
+			return SftpConstants.SshFxNotADirectory;
 		}
 		else if (t is AccessDeniedException) {
-			return SftpConstants.SSH_FX_PERMISSION_DENIED;
+			return SftpConstants.SshFxPermissionDenied;
 		}
 		else if (t is System.IO.EndOfStreamException) {
-			return SftpConstants.SSH_FX_EOF;
+			return SftpConstants.SshFxEof;
 		}
 		else if (t is OverlappingFileLockException) {
-			return SftpConstants.SSH_FX_LOCK_CONFLICT;
+			return SftpConstants.SshFxLockConflict;
 		}
 		else if ((t is System.NotSupportedException) || (t is UnknownServiceException)) {
-			return SftpConstants.SSH_FX_OP_UNSUPPORTED;
+			return SftpConstants.SshFxOpUnsupported;
 		}
 		else if (t is InvalidPathException) {
-			return SftpConstants.SSH_FX_INVALID_FILENAME;
+			return SftpConstants.SshFxInvalidFilename;
 		}
 		else if (t is System.ArgumentException) {
-			return SftpConstants.SSH_FX_INVALID_PARAMETER;
+			return SftpConstants.SshFxInvalidParameter;
 		}
 		else if (t is UserPrincipalNotFoundException) {
-			return SftpConstants.SSH_FX_UNKNOWN_PRINCIPAL;
+			return SftpConstants.SshFxUnknownPrincipal;
 		}
 		else if (t is FileSystemLoopException) {
-			return SftpConstants.SSH_FX_LINK_LOOP;
+			return SftpConstants.SshFxLinkLoop;
 		}
 		else if (t is SftpException) {
 			return ((SftpException)t).Status;
 		}
 		else {
-			return SftpConstants.SSH_FX_FAILURE;
+			return SftpConstants.SshFxFailure;
 		}
 	}
 
 	public static string ResolveStatusMessage(int subStatus) {
-		string message = DEFAULT_SUBSTATUS_MESSAGE.Get(subStatus);
+		string message = DefaultSubstatusMessage.Get(subStatus);
 		return GenericUtils.IsEmpty(Strings.Chars(message)) ? ("Unknown error: " + subStatus) : message;
 	}
 
 	public static NavigableMap<string, object> ReadAttrs(Buffer buffer, int version) {
 		NavigableMap<string, object> attrs = new TreeMap<string, object>(Strings.CASE_INSENSITIVE_ORDER);
 		int flags = buffer.GetInt();
-		if (version >= SftpConstants.SFTP_V4) {
+		if (version >= SftpConstants.SftpV4) {
 			int type = buffer.GetUByte();
 			switch (type) {
-			case SftpConstants.SSH_FILEXFER_TYPE_REGULAR:
-				attrs.Put(IoUtils.REGFILE_VIEW_ATTR, Boolean.TRUE);
+			case SftpConstants.SshFilexferTypeRegular:
+				attrs.Put(IoUtils.RegfileViewAttr, Boolean.TRUE);
 				break;
-			case SftpConstants.SSH_FILEXFER_TYPE_DIRECTORY:
-				attrs.Put(IoUtils.DIRECTORY_VIEW_ATTR, Boolean.TRUE);
+			case SftpConstants.SshFilexferTypeDirectory:
+				attrs.Put(IoUtils.DirectoryViewAttr, Boolean.TRUE);
 				break;
-			case SftpConstants.SSH_FILEXFER_TYPE_SYMLINK:
-				attrs.Put(IoUtils.SYMLINK_VIEW_ATTR, Boolean.TRUE);
+			case SftpConstants.SshFilexferTypeSymlink:
+				attrs.Put(IoUtils.SymlinkViewAttr, Boolean.TRUE);
 				break;
-			case SftpConstants.SSH_FILEXFER_TYPE_SOCKET:
-			case SftpConstants.SSH_FILEXFER_TYPE_CHAR_DEVICE:
-			case SftpConstants.SSH_FILEXFER_TYPE_BLOCK_DEVICE:
-			case SftpConstants.SSH_FILEXFER_TYPE_FIFO:
-				attrs.Put(IoUtils.OTHERFILE_VIEW_ATTR, Boolean.TRUE);
+			case SftpConstants.SshFilexferTypeSocket:
+			case SftpConstants.SshFilexferTypeCharDevice:
+			case SftpConstants.SshFilexferTypeBlockDevice:
+			case SftpConstants.SshFilexferTypeFifo:
+				attrs.Put(IoUtils.OtherfileViewAttr, Boolean.TRUE);
 				break;
 			default:
 				break;
 				// ignored
 			}
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_SIZE) != 0) {
-			attrs.Put(IoUtils.SIZE_VIEW_ATTR, buffer.GetLong());
+		if ((flags & SftpConstants.SshFilexferAttrSize) != 0) {
+			attrs.Put(IoUtils.SizeViewAttr, buffer.GetLong());
 		}
-		if (version == SftpConstants.SFTP_V3) {
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_UIDGID) != 0) {
-				attrs.Put(IoUtils.USERID_VIEW_ATTR, buffer.GetInt());
-				attrs.Put(IoUtils.GROUPID_VIEW_ATTR, buffer.GetInt());
+		if (version == SftpConstants.SftpV3) {
+			if ((flags & SftpConstants.SshFilexferAttrUidgid) != 0) {
+				attrs.Put(IoUtils.UseridViewAttr, buffer.GetInt());
+				attrs.Put(IoUtils.GroupidViewAttr, buffer.GetInt());
 			}
 		}
 		else {
-			if ((version >= SftpConstants.SFTP_V6) && ((flags & SftpConstants.SSH_FILEXFER_ATTR_ALLOCATION_SIZE) != 0)) {
+			if ((version >= SftpConstants.SftpV6) && ((flags & SftpConstants.SshFilexferAttrAllocationSize) != 0)) {
 				long allocSize = buffer.GetLong();
 				// TODO handle allocation size
 			}
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_OWNERGROUP) != 0) {
-				attrs.Put(IoUtils.OWNER_VIEW_ATTR, new DefaultGroupPrincipal(buffer.GetString()));
-				attrs.Put(IoUtils.GROUP_VIEW_ATTR, new DefaultGroupPrincipal(buffer.GetString()));
+			if ((flags & SftpConstants.SshFilexferAttrOwnergroup) != 0) {
+				attrs.Put(IoUtils.OwnerViewAttr, new DefaultGroupPrincipal(buffer.GetString()));
+				attrs.Put(IoUtils.GroupViewAttr, new DefaultGroupPrincipal(buffer.GetString()));
 			}
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_PERMISSIONS) != 0) {
-			attrs.Put(IoUtils.PERMISSIONS_VIEW_ATTR, PermissionsToAttributes(buffer.GetInt()));
+		if ((flags & SftpConstants.SshFilexferAttrPermissions) != 0) {
+			attrs.Put(IoUtils.PermissionsViewAttr, PermissionsToAttributes(buffer.GetInt()));
 		}
-		if (version == SftpConstants.SFTP_V3) {
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_ACMODTIME) != 0) {
-				attrs.Put(IoUtils.LASTACC_TIME_VIEW_ATTR, ReadTime(buffer, version, flags));
-				attrs.Put(IoUtils.LASTMOD_TIME_VIEW_ATTR, ReadTime(buffer, version, flags));
+		if (version == SftpConstants.SftpV3) {
+			if ((flags & SftpConstants.SshFilexferAttrAcmodtime) != 0) {
+				attrs.Put(IoUtils.LastaccTimeViewAttr, ReadTime(buffer, version, flags));
+				attrs.Put(IoUtils.LastmodTimeViewAttr, ReadTime(buffer, version, flags));
 			}
 		}
-		else if (version >= SftpConstants.SFTP_V4) {
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_ACCESSTIME) != 0) {
-				attrs.Put(IoUtils.LASTACC_TIME_VIEW_ATTR, ReadTime(buffer, version, flags));
+		else if (version >= SftpConstants.SftpV4) {
+			if ((flags & SftpConstants.SshFilexferAttrAccesstime) != 0) {
+				attrs.Put(IoUtils.LastaccTimeViewAttr, ReadTime(buffer, version, flags));
 			}
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_CREATETIME) != 0) {
-				attrs.Put(IoUtils.CREATE_TIME_VIEW_ATTR, ReadTime(buffer, version, flags));
+			if ((flags & SftpConstants.SshFilexferAttrCreatetime) != 0) {
+				attrs.Put(IoUtils.CreateTimeViewAttr, ReadTime(buffer, version, flags));
 			}
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_MODIFYTIME) != 0) {
-				attrs.Put(IoUtils.LASTMOD_TIME_VIEW_ATTR, ReadTime(buffer, version, flags));
+			if ((flags & SftpConstants.SshFilexferAttrModifytime) != 0) {
+				attrs.Put(IoUtils.LastmodTimeViewAttr, ReadTime(buffer, version, flags));
 			}
 			// modification time sub-seconds
-			if ((version >= SftpConstants.SFTP_V6) && (flags & SftpConstants.SSH_FILEXFER_ATTR_CTIME) != 0) {
+			if ((version >= SftpConstants.SftpV6) && (flags & SftpConstants.SshFilexferAttrCtime) != 0) {
 				attrs.Put("ctime", ReadTime(buffer, version, flags));
 			}
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_ACL) != 0) {
-				attrs.Put(IoUtils.ACL_VIEW_ATTR, ReadACLs(buffer, version));
+			if ((flags & SftpConstants.SshFilexferAttrAcl) != 0) {
+				attrs.Put(IoUtils.AclViewAttr, ReadACLs(buffer, version));
 			}
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_BITS) != 0) {
+			if ((flags & SftpConstants.SshFilexferAttrBits) != 0) {
 				int bits = buffer.GetInt();
 				int valid = unchecked((int)0xffffffff);
-				if (version >= SftpConstants.SFTP_V6) {
+				if (version >= SftpConstants.SftpV6) {
 					valid = buffer.GetInt();
 				}
 				// TODO: handle attrib bits
 			}
-			if (version >= SftpConstants.SFTP_V6) {
-				if ((flags & SftpConstants.SSH_FILEXFER_ATTR_TEXT_HINT) != 0) {
+			if (version >= SftpConstants.SftpV6) {
+				if ((flags & SftpConstants.SshFilexferAttrTextHint) != 0) {
 					bool text = buffer.GetBoolean();
 					// TODO: handle text
 				}
-				if ((flags & SftpConstants.SSH_FILEXFER_ATTR_MIME_TYPE) != 0) {
+				if ((flags & SftpConstants.SshFilexferAttrMimeType) != 0) {
 					string mimeType = buffer.GetString();
 					// TODO: handle mime-type
 				}
-				if ((flags & SftpConstants.SSH_FILEXFER_ATTR_LINK_COUNT) != 0) {
+				if ((flags & SftpConstants.SshFilexferAttrLinkCount) != 0) {
 					int nlink = buffer.GetInt();
 					// TODO: handle link-count
 				}
-				if ((flags & SftpConstants.SSH_FILEXFER_ATTR_UNTRANSLATED_NAME) != 0) {
+				if ((flags & SftpConstants.SshFilexferAttrUntranslatedName) != 0) {
 					string untranslated = buffer.GetString();
 					// TODO: handle untranslated-name
 				}
 			}
 		}
-		if ((flags & SftpConstants.SSH_FILEXFER_ATTR_EXTENDED) != 0) {
-			attrs.Put(IoUtils.EXTENDED_VIEW_ATTR, ReadExtensions(buffer));
+		if ((flags & SftpConstants.SshFilexferAttrExtended) != 0) {
+			attrs.Put(IoUtils.ExtendedViewAttr, ReadExtensions(buffer));
 		}
 		return attrs;
 	}
@@ -719,7 +719,7 @@ public sealed class SftpHelper {
 	public static NavigableMap<string, byte[]> ReadExtensions(Buffer buffer) {
 		int count = buffer.GetInt();
 		// Protect against malicious or malformed packets
-		if ((count < 0) || (count > SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT)) {
+		if ((count < 0) || (count > SshConstants.SshRequiredPayloadPacketLengthSupport)) {
 			throw new System.IndexOutOfRangeException("Illogical extensions count: " + count);
 		}
 		// NOTE
@@ -789,7 +789,7 @@ public sealed class SftpHelper {
 	public static List<AclEntry> ReadACLs(Buffer buffer, int version) {
 		int aclSize = buffer.GetInt();
 		// Protect against malicious or malformed packets
-		if ((aclSize < 0) || (aclSize > (2 * SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT))) {
+		if ((aclSize < 0) || (aclSize > (2 * SshConstants.SshRequiredPayloadPacketLengthSupport))) {
 			throw new System.IndexOutOfRangeException("Illogical ACL entries size: " + aclSize);
 		}
 		int startPos = buffer.Rpos();
@@ -802,7 +802,7 @@ public sealed class SftpHelper {
 	public static List<AclEntry> DecodeACLs(Buffer buffer, int version) {
 		int aclFlags = 0;
 		// TODO handle ACL flags
-		if (version >= SftpConstants.SFTP_V6) {
+		if (version >= SftpConstants.SftpV6) {
 			aclFlags = buffer.GetInt();
 		}
 		int count = buffer.GetInt();
@@ -810,7 +810,7 @@ public sealed class SftpHelper {
 		 * NOTE: although the value is defined as UINT32 we do not expected a count greater than several hundreds +
 		 * protect against malicious or corrupted packets
 		 */
-		if ((count < 0) || (count > SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT)) {
+		if ((count < 0) || (count > SshConstants.SshRequiredPayloadPacketLengthSupport)) {
 			throw new System.IndexOutOfRangeException("Illogical ACL entries count: " + count);
 		}
 		ValidateUtils.CheckTrue(count >= 0, "Invalid ACL entries count: %d", count);
@@ -837,13 +837,13 @@ public sealed class SftpHelper {
 	/// <returns>The matching <c>AclEntryType</c> or <c>null</c> if unknown value</returns>
 	public static AclEntryType DecodeAclEntryType(int aclType) {
 		switch (aclType) {
-		case SftpConstants.ACE4_ACCESS_ALLOWED_ACE_TYPE:
+		case SftpConstants.Ace4AccessAllowedAceType:
 			return AclEntryType.ALLOW;
-		case SftpConstants.ACE4_ACCESS_DENIED_ACE_TYPE:
+		case SftpConstants.Ace4AccessDeniedAceType:
 			return AclEntryType.DENY;
-		case SftpConstants.ACE4_SYSTEM_AUDIT_ACE_TYPE:
+		case SftpConstants.Ace4SystemAuditAceType:
 			return AclEntryType.AUDIT;
-		case SftpConstants.ACE4_SYSTEM_ALARM_ACE_TYPE:
+		case SftpConstants.Ace4SystemAlarmAceType:
 			return AclEntryType.ALARM;
 		default:
 			return null;
@@ -852,16 +852,16 @@ public sealed class SftpHelper {
 
 	public static Set<AclEntryFlag> DecodeAclFlags(int aclFlag) {
 		Set<AclEntryFlag> flags = EnumSet.NoneOf<AclEntryFlag>(typeof(AclEntryFlag));
-		if ((aclFlag & SftpConstants.ACE4_FILE_INHERIT_ACE) != 0) {
+		if ((aclFlag & SftpConstants.Ace4FileInheritAce) != 0) {
 			flags.Add(AclEntryFlag.FILE_INHERIT);
 		}
-		if ((aclFlag & SftpConstants.ACE4_DIRECTORY_INHERIT_ACE) != 0) {
+		if ((aclFlag & SftpConstants.Ace4DirectoryInheritAce) != 0) {
 			flags.Add(AclEntryFlag.DIRECTORY_INHERIT);
 		}
-		if ((aclFlag & SftpConstants.ACE4_NO_PROPAGATE_INHERIT_ACE) != 0) {
+		if ((aclFlag & SftpConstants.Ace4NoPropagateInheritAce) != 0) {
 			flags.Add(AclEntryFlag.NO_PROPAGATE_INHERIT);
 		}
-		if ((aclFlag & SftpConstants.ACE4_INHERIT_ONLY_ACE) != 0) {
+		if ((aclFlag & SftpConstants.Ace4InheritOnlyAce) != 0) {
 			flags.Add(AclEntryFlag.INHERIT_ONLY);
 		}
 		return flags;
@@ -869,55 +869,55 @@ public sealed class SftpHelper {
 
 	public static Set<AclEntryPermission> DecodeAclMask(int aclMask) {
 		Set<AclEntryPermission> mask = EnumSet.NoneOf<AclEntryPermission>(typeof(AclEntryPermission));
-		if ((aclMask & SftpConstants.ACE4_READ_DATA) != 0) {
+		if ((aclMask & SftpConstants.Ace4ReadData) != 0) {
 			mask.Add(AclEntryPermission.READ_DATA);
 		}
-		if ((aclMask & SftpConstants.ACE4_LIST_DIRECTORY) != 0) {
+		if ((aclMask & SftpConstants.Ace4ListDirectory) != 0) {
 			mask.Add(AclEntryPermission.LIST_DIRECTORY);
 		}
-		if ((aclMask & SftpConstants.ACE4_WRITE_DATA) != 0) {
+		if ((aclMask & SftpConstants.Ace4WriteData) != 0) {
 			mask.Add(AclEntryPermission.WRITE_DATA);
 		}
-		if ((aclMask & SftpConstants.ACE4_ADD_FILE) != 0) {
+		if ((aclMask & SftpConstants.Ace4AddFile) != 0) {
 			mask.Add(AclEntryPermission.ADD_FILE);
 		}
-		if ((aclMask & SftpConstants.ACE4_APPEND_DATA) != 0) {
+		if ((aclMask & SftpConstants.Ace4AppendData) != 0) {
 			mask.Add(AclEntryPermission.APPEND_DATA);
 		}
-		if ((aclMask & SftpConstants.ACE4_ADD_SUBDIRECTORY) != 0) {
+		if ((aclMask & SftpConstants.Ace4AddSubdirectory) != 0) {
 			mask.Add(AclEntryPermission.ADD_SUBDIRECTORY);
 		}
-		if ((aclMask & SftpConstants.ACE4_READ_NAMED_ATTRS) != 0) {
+		if ((aclMask & SftpConstants.Ace4ReadNamedAttrs) != 0) {
 			mask.Add(AclEntryPermission.READ_NAMED_ATTRS);
 		}
-		if ((aclMask & SftpConstants.ACE4_WRITE_NAMED_ATTRS) != 0) {
+		if ((aclMask & SftpConstants.Ace4WriteNamedAttrs) != 0) {
 			mask.Add(AclEntryPermission.WRITE_NAMED_ATTRS);
 		}
-		if ((aclMask & SftpConstants.ACE4_EXECUTE) != 0) {
+		if ((aclMask & SftpConstants.Ace4Execute) != 0) {
 			mask.Add(AclEntryPermission.EXECUTE);
 		}
-		if ((aclMask & SftpConstants.ACE4_DELETE_CHILD) != 0) {
+		if ((aclMask & SftpConstants.Ace4DeleteChild) != 0) {
 			mask.Add(AclEntryPermission.DELETE_CHILD);
 		}
-		if ((aclMask & SftpConstants.ACE4_READ_ATTRIBUTES) != 0) {
+		if ((aclMask & SftpConstants.Ace4ReadAttributes) != 0) {
 			mask.Add(AclEntryPermission.READ_ATTRIBUTES);
 		}
-		if ((aclMask & SftpConstants.ACE4_WRITE_ATTRIBUTES) != 0) {
+		if ((aclMask & SftpConstants.Ace4WriteAttributes) != 0) {
 			mask.Add(AclEntryPermission.WRITE_ATTRIBUTES);
 		}
-		if ((aclMask & SftpConstants.ACE4_DELETE) != 0) {
+		if ((aclMask & SftpConstants.Ace4Delete) != 0) {
 			mask.Add(AclEntryPermission.DELETE);
 		}
-		if ((aclMask & SftpConstants.ACE4_READ_ACL) != 0) {
+		if ((aclMask & SftpConstants.Ace4ReadAcl) != 0) {
 			mask.Add(AclEntryPermission.READ_ACL);
 		}
-		if ((aclMask & SftpConstants.ACE4_WRITE_ACL) != 0) {
+		if ((aclMask & SftpConstants.Ace4WriteAcl) != 0) {
 			mask.Add(AclEntryPermission.WRITE_ACL);
 		}
-		if ((aclMask & SftpConstants.ACE4_WRITE_OWNER) != 0) {
+		if ((aclMask & SftpConstants.Ace4WriteOwner) != 0) {
 			mask.Add(AclEntryPermission.WRITE_OWNER);
 		}
-		if ((aclMask & SftpConstants.ACE4_SYNCHRONIZE) != 0) {
+		if ((aclMask & SftpConstants.Ace4Synchronize) != 0) {
 			mask.Add(AclEntryPermission.SYNCHRONIZE);
 		}
 		return mask;
@@ -934,7 +934,7 @@ public sealed class SftpHelper {
 
 	public static B EncodeACLs<B>(B buffer, int version, Collection<AclEntry> acl) where B : Buffer {
 		Objects.RequireNonNull<Collection<AclEntry>>(acl, "No ACL");
-		if (version >= SftpConstants.SFTP_V6) {
+		if (version >= SftpConstants.SftpV6) {
 			buffer.PutUInt(0L);
 			// TODO handle ACL flags
 		}
@@ -970,13 +970,13 @@ public sealed class SftpHelper {
 		}
 		switch (type.Ordinal()) {
 		case 3 /* ALARM */:
-			return SftpConstants.ACE4_SYSTEM_ALARM_ACE_TYPE;
+			return SftpConstants.Ace4SystemAlarmAceType;
 		case 0 /* ALLOW */:
-			return SftpConstants.ACE4_ACCESS_ALLOWED_ACE_TYPE;
+			return SftpConstants.Ace4AccessAllowedAceType;
 		case 2 /* AUDIT */:
-			return SftpConstants.ACE4_SYSTEM_AUDIT_ACE_TYPE;
+			return SftpConstants.Ace4SystemAuditAceType;
 		case 1 /* DENY */:
-			return SftpConstants.ACE4_ACCESS_DENIED_ACE_TYPE;
+			return SftpConstants.Ace4AccessDeniedAceType;
 		default:
 			return -1;
 		}
@@ -988,16 +988,16 @@ public sealed class SftpHelper {
 		}
 		long aclFlag = 0L;
 		if (flags.Contains(AclEntryFlag.FILE_INHERIT)) {
-			aclFlag |= SftpConstants.ACE4_FILE_INHERIT_ACE;
+			aclFlag |= SftpConstants.Ace4FileInheritAce;
 		}
 		if (flags.Contains(AclEntryFlag.DIRECTORY_INHERIT)) {
-			aclFlag |= SftpConstants.ACE4_DIRECTORY_INHERIT_ACE;
+			aclFlag |= SftpConstants.Ace4DirectoryInheritAce;
 		}
 		if (flags.Contains(AclEntryFlag.NO_PROPAGATE_INHERIT)) {
-			aclFlag |= SftpConstants.ACE4_NO_PROPAGATE_INHERIT_ACE;
+			aclFlag |= SftpConstants.Ace4NoPropagateInheritAce;
 		}
 		if (flags.Contains(AclEntryFlag.INHERIT_ONLY)) {
-			aclFlag |= SftpConstants.ACE4_INHERIT_ONLY_ACE;
+			aclFlag |= SftpConstants.Ace4InheritOnlyAce;
 		}
 		return aclFlag;
 	}
@@ -1008,55 +1008,55 @@ public sealed class SftpHelper {
 		}
 		long aclMask = 0L;
 		if (mask.Contains(AclEntryPermission.READ_DATA)) {
-			aclMask |= SftpConstants.ACE4_READ_DATA;
+			aclMask |= SftpConstants.Ace4ReadData;
 		}
 		if (mask.Contains(AclEntryPermission.LIST_DIRECTORY)) {
-			aclMask |= SftpConstants.ACE4_LIST_DIRECTORY;
+			aclMask |= SftpConstants.Ace4ListDirectory;
 		}
 		if (mask.Contains(AclEntryPermission.WRITE_DATA)) {
-			aclMask |= SftpConstants.ACE4_WRITE_DATA;
+			aclMask |= SftpConstants.Ace4WriteData;
 		}
 		if (mask.Contains(AclEntryPermission.ADD_FILE)) {
-			aclMask |= SftpConstants.ACE4_ADD_FILE;
+			aclMask |= SftpConstants.Ace4AddFile;
 		}
 		if (mask.Contains(AclEntryPermission.APPEND_DATA)) {
-			aclMask |= SftpConstants.ACE4_APPEND_DATA;
+			aclMask |= SftpConstants.Ace4AppendData;
 		}
 		if (mask.Contains(AclEntryPermission.ADD_SUBDIRECTORY)) {
-			aclMask |= SftpConstants.ACE4_ADD_SUBDIRECTORY;
+			aclMask |= SftpConstants.Ace4AddSubdirectory;
 		}
 		if (mask.Contains(AclEntryPermission.READ_NAMED_ATTRS)) {
-			aclMask |= SftpConstants.ACE4_READ_NAMED_ATTRS;
+			aclMask |= SftpConstants.Ace4ReadNamedAttrs;
 		}
 		if (mask.Contains(AclEntryPermission.WRITE_NAMED_ATTRS)) {
-			aclMask |= SftpConstants.ACE4_WRITE_NAMED_ATTRS;
+			aclMask |= SftpConstants.Ace4WriteNamedAttrs;
 		}
 		if (mask.Contains(AclEntryPermission.EXECUTE)) {
-			aclMask |= SftpConstants.ACE4_EXECUTE;
+			aclMask |= SftpConstants.Ace4Execute;
 		}
 		if (mask.Contains(AclEntryPermission.DELETE_CHILD)) {
-			aclMask |= SftpConstants.ACE4_DELETE_CHILD;
+			aclMask |= SftpConstants.Ace4DeleteChild;
 		}
 		if (mask.Contains(AclEntryPermission.READ_ATTRIBUTES)) {
-			aclMask |= SftpConstants.ACE4_READ_ATTRIBUTES;
+			aclMask |= SftpConstants.Ace4ReadAttributes;
 		}
 		if (mask.Contains(AclEntryPermission.WRITE_ATTRIBUTES)) {
-			aclMask |= SftpConstants.ACE4_WRITE_ATTRIBUTES;
+			aclMask |= SftpConstants.Ace4WriteAttributes;
 		}
 		if (mask.Contains(AclEntryPermission.DELETE)) {
-			aclMask |= SftpConstants.ACE4_DELETE;
+			aclMask |= SftpConstants.Ace4Delete;
 		}
 		if (mask.Contains(AclEntryPermission.READ_ACL)) {
-			aclMask |= SftpConstants.ACE4_READ_ACL;
+			aclMask |= SftpConstants.Ace4ReadAcl;
 		}
 		if (mask.Contains(AclEntryPermission.WRITE_ACL)) {
-			aclMask |= SftpConstants.ACE4_WRITE_ACL;
+			aclMask |= SftpConstants.Ace4WriteAcl;
 		}
 		if (mask.Contains(AclEntryPermission.WRITE_OWNER)) {
-			aclMask |= SftpConstants.ACE4_WRITE_OWNER;
+			aclMask |= SftpConstants.Ace4WriteOwner;
 		}
 		if (mask.Contains(AclEntryPermission.SYNCHRONIZE)) {
-			aclMask |= SftpConstants.ACE4_SYNCHRONIZE;
+			aclMask |= SftpConstants.Ace4Synchronize;
 		}
 		return aclMask;
 	}
@@ -1071,9 +1071,9 @@ public sealed class SftpHelper {
 	public static B WriteTime<B>(B buffer, int version, int flags, FileTime time) where B : Buffer {
 		// for v3 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-02#page-8
 		// for v6 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16
-		if (version >= SftpConstants.SFTP_V4) {
+		if (version >= SftpConstants.SftpV4) {
 			buffer.PutLong(time.To(TimeUnit.SECONDS));
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_SUBSECOND_TIMES) != 0) {
+			if ((flags & SftpConstants.SshFilexferAttrSubsecondTimes) != 0) {
 				buffer.PutInt(time.ToInstant().GetNano());
 			}
 		}
@@ -1092,9 +1092,9 @@ public sealed class SftpHelper {
 		// for v3 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-02#page-8
 		// for v6 see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-13#page-16
 		long secs;
-		if (version >= SftpConstants.SFTP_V4) {
+		if (version >= SftpConstants.SftpV4) {
 			secs = buffer.GetLong();
-			if ((flags & SftpConstants.SSH_FILEXFER_ATTR_SUBSECOND_TIMES) != 0) {
+			if ((flags & SftpConstants.SshFilexferAttrSubsecondTimes) != 0) {
 				long nanos = buffer.GetUInt();
 				if (nanos != 0) {
 					try {
@@ -1124,33 +1124,33 @@ public sealed class SftpHelper {
 	///                    7
 	/// </returns>
 	public static string GetLongName(string shortName, Map<string, object> attributes) {
-		string owner = Objects.ToString(attributes.Get(IoUtils.OWNER_VIEW_ATTR), null);
+		string owner = Objects.ToString(attributes.Get(IoUtils.OwnerViewAttr), null);
 		string username = OsUtils.GetCanonicalUser(owner);
 		if (GenericUtils.IsEmpty(Strings.Chars(username))) {
 			username = SftpUniversalOwnerAndGroup.Owner.Name;
 		}
-		string group = Objects.ToString(attributes.Get(IoUtils.GROUP_VIEW_ATTR), null);
+		string group = Objects.ToString(attributes.Get(IoUtils.GroupViewAttr), null);
 		group = OsUtils.ResolveCanonicalGroup(group, owner);
 		if (GenericUtils.IsEmpty(Strings.Chars(group))) {
 			group = SftpUniversalOwnerAndGroup.Group.Name;
 		}
-		object length = (object)attributes.Get(IoUtils.SIZE_VIEW_ATTR);
+		object length = (object)attributes.Get(IoUtils.SizeViewAttr);
 		if (length == null) {
 			length = 0L;
 		}
 		string lengthString = Strings.Format("%1$8s", length);
-		string linkCount = Objects.ToString(attributes.Get(IoUtils.NUMLINKS_VIEW_ATTR), null);
+		string linkCount = Objects.ToString(attributes.Get(IoUtils.NumlinksViewAttr), null);
 		if (GenericUtils.IsEmpty(Strings.Chars(linkCount))) {
 			linkCount = "1";
 		}
-		bool? isDirectory = (bool?)attributes.Get(IoUtils.DIRECTORY_VIEW_ATTR);
-		bool? isLink = (bool?)attributes.Get(IoUtils.SYMLINK_VIEW_ATTR);
-		Set<PosixFilePermission> perms = (Set<PosixFilePermission>)(object)attributes.Get(IoUtils.PERMISSIONS_VIEW_ATTR);
+		bool? isDirectory = (bool?)attributes.Get(IoUtils.DirectoryViewAttr);
+		bool? isLink = (bool?)attributes.Get(IoUtils.SymlinkViewAttr);
+		Set<PosixFilePermission> perms = (Set<PosixFilePermission>)(object)attributes.Get(IoUtils.PermissionsViewAttr);
 		if (perms == null) {
 			perms = EnumSet.NoneOf<PosixFilePermission>(typeof(PosixFilePermission));
 		}
 		string permsString = PosixFilePermissions.ToString(perms);
-		string timeStamp = UnixDateFormat.GetUnixDate((FileTime)attributes.Get(IoUtils.LASTMOD_TIME_VIEW_ATTR));
+		string timeStamp = UnixDateFormat.GetUnixDate((FileTime)attributes.Get(IoUtils.LastmodTimeViewAttr));
 		StringBuilder sb = new StringBuilder(GenericUtils.Length(Strings.Chars(linkCount)) + GenericUtils.Length(Strings.Chars(username)) + GenericUtils.Length(Strings.Chars(group)) + GenericUtils.Length(Strings.Chars(timeStamp)) + GenericUtils.Length(Strings.Chars(lengthString)) + GenericUtils.Length(Strings.Chars(permsString)) + GenericUtils.Length(Strings.Chars(shortName)) + Integer.SIZE);
 		sb.Append(GetBool(isDirectory) ? 'd' : (GetBool(isLink) ? 'l' : '-')).Append(permsString);
 		sb.Append(' ');
@@ -1173,40 +1173,40 @@ public sealed class SftpHelper {
 	static SftpHelper() {
 		{
 			Map<int?, string> map = new TreeMap<int?, string>(Comparator.NaturalOrder<int?>());
-			map.Put(SftpConstants.SSH_FX_OK, "Success");
-			map.Put(SftpConstants.SSH_FX_EOF, "End of file");
-			map.Put(SftpConstants.SSH_FX_NO_SUCH_FILE, "No such file or directory");
-			map.Put(SftpConstants.SSH_FX_PERMISSION_DENIED, "Permission denied");
-			map.Put(SftpConstants.SSH_FX_FAILURE, "General failure");
-			map.Put(SftpConstants.SSH_FX_BAD_MESSAGE, "Bad message data");
-			map.Put(SftpConstants.SSH_FX_NO_CONNECTION, "No connection to server");
-			map.Put(SftpConstants.SSH_FX_CONNECTION_LOST, "Connection lost");
-			map.Put(SftpConstants.SSH_FX_OP_UNSUPPORTED, "Unsupported operation requested");
-			map.Put(SftpConstants.SSH_FX_INVALID_HANDLE, "Invalid handle value");
-			map.Put(SftpConstants.SSH_FX_NO_SUCH_PATH, "No such path");
-			map.Put(SftpConstants.SSH_FX_FILE_ALREADY_EXISTS, "File/Directory already exists");
-			map.Put(SftpConstants.SSH_FX_WRITE_PROTECT, "File/Directory is write-protected");
-			map.Put(SftpConstants.SSH_FX_NO_MEDIA, "No such meadia");
-			map.Put(SftpConstants.SSH_FX_NO_SPACE_ON_FILESYSTEM, "No space left on device");
-			map.Put(SftpConstants.SSH_FX_QUOTA_EXCEEDED, "Quota exceeded");
-			map.Put(SftpConstants.SSH_FX_UNKNOWN_PRINCIPAL, "Unknown user/group");
-			map.Put(SftpConstants.SSH_FX_LOCK_CONFLICT, "Lock conflict");
-			map.Put(SftpConstants.SSH_FX_DIR_NOT_EMPTY, "Directory not empty");
-			map.Put(SftpConstants.SSH_FX_NOT_A_DIRECTORY, "Accessed location is not a directory");
-			map.Put(SftpConstants.SSH_FX_INVALID_FILENAME, "Invalid filename");
-			map.Put(SftpConstants.SSH_FX_LINK_LOOP, "Link loop");
-			map.Put(SftpConstants.SSH_FX_CANNOT_DELETE, "Cannot remove");
-			map.Put(SftpConstants.SSH_FX_INVALID_PARAMETER, "Invalid parameter");
-			map.Put(SftpConstants.SSH_FX_FILE_IS_A_DIRECTORY, "Accessed location is a directory");
-			map.Put(SftpConstants.SSH_FX_BYTE_RANGE_LOCK_CONFLICT, "Range lock conflict");
-			map.Put(SftpConstants.SSH_FX_BYTE_RANGE_LOCK_REFUSED, "Range lock refused");
-			map.Put(SftpConstants.SSH_FX_DELETE_PENDING, "Delete pending");
-			map.Put(SftpConstants.SSH_FX_FILE_CORRUPT, "Corrupted file/directory");
-			map.Put(SftpConstants.SSH_FX_OWNER_INVALID, "Invalid file/directory owner");
-			map.Put(SftpConstants.SSH_FX_GROUP_INVALID, "Invalid file/directory group");
-			map.Put(SftpConstants.SSH_FX_NO_MATCHING_BYTE_RANGE_LOCK, "No matching byte range lock");
-			DEFAULT_SUBSTATUS_MESSAGE = Collections.UnmodifiableMap<int?, string>(map);
+			map.Put(SftpConstants.SshFxOk, "Success");
+			map.Put(SftpConstants.SshFxEof, "End of file");
+			map.Put(SftpConstants.SshFxNoSuchFile, "No such file or directory");
+			map.Put(SftpConstants.SshFxPermissionDenied, "Permission denied");
+			map.Put(SftpConstants.SshFxFailure, "General failure");
+			map.Put(SftpConstants.SshFxBadMessage, "Bad message data");
+			map.Put(SftpConstants.SshFxNoConnection, "No connection to server");
+			map.Put(SftpConstants.SshFxConnectionLost, "Connection lost");
+			map.Put(SftpConstants.SshFxOpUnsupported, "Unsupported operation requested");
+			map.Put(SftpConstants.SshFxInvalidHandle, "Invalid handle value");
+			map.Put(SftpConstants.SshFxNoSuchPath, "No such path");
+			map.Put(SftpConstants.SshFxFileAlreadyExists, "File/Directory already exists");
+			map.Put(SftpConstants.SshFxWriteProtect, "File/Directory is write-protected");
+			map.Put(SftpConstants.SshFxNoMedia, "No such meadia");
+			map.Put(SftpConstants.SshFxNoSpaceOnFilesystem, "No space left on device");
+			map.Put(SftpConstants.SshFxQuotaExceeded, "Quota exceeded");
+			map.Put(SftpConstants.SshFxUnknownPrincipal, "Unknown user/group");
+			map.Put(SftpConstants.SshFxLockConflict, "Lock conflict");
+			map.Put(SftpConstants.SshFxDirNotEmpty, "Directory not empty");
+			map.Put(SftpConstants.SshFxNotADirectory, "Accessed location is not a directory");
+			map.Put(SftpConstants.SshFxInvalidFilename, "Invalid filename");
+			map.Put(SftpConstants.SshFxLinkLoop, "Link loop");
+			map.Put(SftpConstants.SshFxCannotDelete, "Cannot remove");
+			map.Put(SftpConstants.SshFxInvalidParameter, "Invalid parameter");
+			map.Put(SftpConstants.SshFxFileIsADirectory, "Accessed location is a directory");
+			map.Put(SftpConstants.SshFxByteRangeLockConflict, "Range lock conflict");
+			map.Put(SftpConstants.SshFxByteRangeLockRefused, "Range lock refused");
+			map.Put(SftpConstants.SshFxDeletePending, "Delete pending");
+			map.Put(SftpConstants.SshFxFileCorrupt, "Corrupted file/directory");
+			map.Put(SftpConstants.SshFxOwnerInvalid, "Invalid file/directory owner");
+			map.Put(SftpConstants.SshFxGroupInvalid, "Invalid file/directory group");
+			map.Put(SftpConstants.SshFxNoMatchingByteRangeLock, "No matching byte range lock");
+			DefaultSubstatusMessage = Collections.UnmodifiableMap<int?, string>(map);
 		}
-		UNIX_PERMISSIONS_START = Pattern.Compile("[-dlcbps][-r][-w][-a-zA-Z*][-r*][-w*][-a-zA-Z*].*");
+		UnixPermissionsStart = Pattern.Compile("[-dlcbps][-r][-w][-a-zA-Z*][-r*][-w*][-a-zA-Z*].*");
 	}
 }

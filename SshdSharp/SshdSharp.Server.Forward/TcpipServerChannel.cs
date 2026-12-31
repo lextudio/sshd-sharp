@@ -180,7 +180,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 					log.Debug("doInit({})[{}][haveFilter={}] filtered out {}", this, type, filter != null, address);
 				}
 				try {
-					f.SetException(new SshChannelOpenException(ChannelId, SshConstants.SSH_OPEN_ADMINISTRATIVELY_PROHIBITED, "Connection denied"));
+					f.SetException(new SshChannelOpenException(ChannelId, SshConstants.SshOpenAdministrativelyProhibited, "Connection denied"));
 				}
 				finally {
 					base.Close(true);
@@ -192,7 +192,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 			Warn("doInit({})[{}] failed ({}) to consult forwarding filter: {}", session, channelType, e.GetType().GetSimpleName(), e.Message, e);
 			throw new RuntimeSshException(e);
 		}
-		@out = new ChannelAsyncOutputStream_1(this, this, SshConstants.SSH_MSG_CHANNEL_DATA);
+		@out = new ChannelAsyncOutputStream_1(this, this, SshConstants.SshMsgChannelData);
 		IoServiceFactory ioServiceFactory = manager.IoServiceFactory;
 		connector = ioServiceFactory.CreateConnector(new TcpipServerChannel.PortIoHandler(this));
 		IoConnectFuture future = connector.Connect(address.ToInetSocketAddress(), null, LocalAddress);
@@ -266,7 +266,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 		NotifyStateChanged(problem.GetType().GetSimpleName());
 		try {
 			if (problem is ConnectException) {
-				f.SetException(new SshChannelOpenException(ChannelId, SshConstants.SSH_OPEN_CONNECT_FAILED, problem.Message, problem));
+				f.SetException(new SshChannelOpenException(ChannelId, SshConstants.SshOpenConnectFailed, problem.Message, problem));
 			}
 			else {
 				f.SetException(problem);
@@ -315,7 +315,7 @@ public class TcpipServerChannel : AbstractServerChannel, ForwardingTunnelEndpoin
 	}
 
 	protected internal override void DoWriteData(byte[] data, int off, long len) {
-		port.SendToPort(SshConstants.SSH_MSG_CHANNEL_DATA, data, off, len);
+		port.SendToPort(SshConstants.SshMsgChannelData, data, off, len);
 	}
 
 	protected internal override void DoWriteExtendedData(byte[] data, int off, long len) {

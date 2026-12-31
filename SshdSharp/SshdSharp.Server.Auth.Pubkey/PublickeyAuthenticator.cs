@@ -60,7 +60,7 @@ public interface PublickeyAuthenticator {
 	/// </remarks>
 	public static PublickeyAuthenticator FromAuthorizedEntries<T0_>(object id, ServerSession session, Collection<T0_> entries, PublicKeyEntryResolver fallbackResolver) where T0_ : AuthorizedKeyEntry {
 		if (GenericUtils.IsEmpty(entries)) {
-			return RejectAllPublickeyAuthenticator.INSTANCE;
+			return RejectAllPublickeyAuthenticator.Instance;
 		}
 		else {
 			return new AuthorizedKeyEntriesPublickeyAuthenticator(id, session, Collections.ListOf<AuthorizedKeyEntry>(entries), fallbackResolver);

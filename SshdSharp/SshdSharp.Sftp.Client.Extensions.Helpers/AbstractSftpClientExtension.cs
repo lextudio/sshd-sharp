@@ -70,7 +70,7 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 	}
 
 	protected internal virtual int SendExtendedCommand(Buffer buffer) {
-		return Send(SftpConstants.SSH_FXP_EXTENDED, buffer);
+		return Send(SftpConstants.SshFxpExtended, buffer);
 	}
 
 	public virtual int Send(int cmd, Buffer buffer) {
@@ -165,20 +165,20 @@ public abstract class AbstractSftpClientExtension : AbstractLoggingBean, SftpCli
 
 	/// <param name="buffer">The <see cref="Buffer"/> to check</param>
 	/// <returns>
-	/// The <see cref="Buffer"/> if this is an <see cref="SftpConstants.SSH_FXP_EXTENDED_REPLY"/>, or
-	///                     <c>null</c> if this is a <see cref="SftpConstants.SSH_FXP_STATUS"/> carrying an
-	///                     <see cref="SftpConstants.SSH_FX_OK"/> result
+	/// The <see cref="Buffer"/> if this is an <see cref="SftpConstants.SshFxpExtendedReply"/>, or
+	///                     <c>null</c> if this is a <see cref="SftpConstants.SshFxpStatus"/> carrying an
+	///                     <see cref="SftpConstants.SshFxOk"/> result
 	/// </returns>
 	/// <exception cref="System.IO.IOException">
-	/// If a non-<see cref="SftpConstants.SSH_FX_OK"/> result or not a
-	///                     <see cref="SftpConstants.SSH_FXP_EXTENDED_REPLY"/> buffer
+	/// If a non-<see cref="SftpConstants.SshFxOk"/> result or not a
+	///                     <see cref="SftpConstants.SshFxpExtendedReply"/> buffer
 	/// </exception>
 	protected internal virtual Buffer CheckExtendedReplyBuffer(Buffer buffer) {
-		SftpResponse response = SftpResponse.Parse(SftpConstants.SSH_FXP_EXTENDED, buffer);
+		SftpResponse response = SftpResponse.Parse(SftpConstants.SshFxpExtended, buffer);
 		switch (response.Type) {
-		case SftpConstants.SSH_FXP_EXTENDED_REPLY:
+		case SftpConstants.SshFxpExtendedReply:
 			return response.Buffer;
-		case SftpConstants.SSH_FXP_STATUS:
+		case SftpConstants.SshFxpStatus:
 			SftpStatus status = SftpStatus.Parse(response);
 			if (log.IsDebugEnabled()) {
 				log.Debug("checkExtendedReplyBuffer({})[id={}] - status: {}", Name, response.Id, status);

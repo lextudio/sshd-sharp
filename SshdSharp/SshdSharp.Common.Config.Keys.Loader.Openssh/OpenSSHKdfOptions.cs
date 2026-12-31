@@ -23,13 +23,13 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 using NamedResource = SshdSharp.Common.NamedResource;
 
 public interface OpenSSHKdfOptions : NamedResource, OpenSSHKeyDecryptor {
-	public const int MAX_KDF_NAME_LENGTH = 1024;
+	[Sharpen.JavaName("MAX_KDF_NAME_LENGTH")] public const int MaxKdfNameLength = 1024;
 
-	public const int MAX_KDF_OPTIONS_SIZE = Short.MAX_VALUE;
+	[Sharpen.JavaName("MAX_KDF_OPTIONS_SIZE")] public const int MaxKdfOptionsSize = Short.MAX_VALUE;
 
-	public const string NONE_KDF = "none";
+	[Sharpen.JavaName("NONE_KDF")] public const string NoneKdf = "none";
 
-	public static readonly Predicate<string> IS_NONE_KDF = new PredicateLambda<string>((c) => GenericUtils.IsEmpty(Strings.Chars(c)) || OpenSSHKdfOptions.NONE_KDF.EqualsIgnoreCase(c));
+	[Sharpen.JavaName("IS_NONE_KDF")] public static readonly Predicate<string> IsNoneKdf = new PredicateLambda<string>((c) => GenericUtils.IsEmpty(Strings.Chars(c)) || OpenSSHKdfOptions.NoneKdf.EqualsIgnoreCase(c));
 
 	void Initialize(string name, byte[] kdfOptions);
 }

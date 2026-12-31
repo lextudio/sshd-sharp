@@ -26,11 +26,11 @@ using PtyMode = SshdSharp.Common.Channel.PtyMode;
 /// Handles the output stream while taking care of the <see cref="PtyMode"/> for CR / LF settings
 /// </summary>
 public class TtyFilterOutputStream : FilterOutputStream {
-	public static readonly Set<PtyMode> OUTPUT_OPTIONS = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.INLCR, PtyMode.ICRNL, PtyMode.IGNCR));
+	[Sharpen.JavaName("OUTPUT_OPTIONS")] public static readonly Set<PtyMode> OutputOptions = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.Inlcr, PtyMode.Icrnl, PtyMode.Igncr));
 
 	private readonly Set<PtyMode> ttyOptions;
 
-	public TtyFilterOutputStream(OutputStream @out, Map<PtyMode, int?> modes) : this(@out, PtyMode.ResolveEnabledOptions(modes, OUTPUT_OPTIONS)) {
+	public TtyFilterOutputStream(OutputStream @out, Map<PtyMode, int?> modes) : this(@out, PtyMode.ResolveEnabledOptions(modes, OutputOptions)) {
 	}
 
 	public TtyFilterOutputStream(OutputStream @out, Collection<PtyMode> ttyOptions) : base(@out) {
@@ -52,11 +52,11 @@ public class TtyFilterOutputStream : FilterOutputStream {
 	}
 
 	protected internal virtual void HandleCR() {
-		if (ttyOptions.Contains(PtyMode.ICRNL)) {
+		if (ttyOptions.Contains(PtyMode.Icrnl)) {
 			WriteRawOutput('\n');
 			// Map CR to NL on input
 		}
-		else if (ttyOptions.Contains(PtyMode.IGNCR)) {
+		else if (ttyOptions.Contains(PtyMode.Igncr)) {
 			// Ignore CR on input
 			return;
 		}
@@ -66,7 +66,7 @@ public class TtyFilterOutputStream : FilterOutputStream {
 	}
 
 	protected internal virtual void HandleLF() {
-		if (ttyOptions.Contains(PtyMode.INLCR)) {
+		if (ttyOptions.Contains(PtyMode.Inlcr)) {
 			WriteRawOutput('\r');
 			// Map NL into CR on input
 		}

@@ -39,7 +39,7 @@ public interface PasswordIdentityProvider {
 	/// <summary>
 	/// An empty implementation of <see cref="PasswordIdentityProvider"/> that returns an empty group of passwords.
 	/// </summary>
-	public static readonly PasswordIdentityProvider EMPTY_PASSWORDS_PROVIDER = new PasswordIdentityProvider_1();
+	[Sharpen.JavaName("EMPTY_PASSWORDS_PROVIDER")] public static readonly PasswordIdentityProvider EmptyPasswordsProvider = new PasswordIdentityProvider_1();
 
 	/// <param name="session">
 	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>
@@ -119,7 +119,7 @@ public interface PasswordIdentityProvider {
 	///                   within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EMPTY_PASSWORDS_PROVIDER"/>
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>
 	/// </param>
 	/// <returns>The wrapping provider</returns>
 	/// <seealso cref="PasswordIdentityProvider.MultiProvider"/>
@@ -133,11 +133,11 @@ public interface PasswordIdentityProvider {
 	///                   within a session context (e.g., offline tool).
 	/// </param>
 	/// <param name="providers">
-	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EMPTY_PASSWORDS_PROVIDER"/>
+	/// The providers - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>
 	/// </param>
 	/// <returns>The wrapping provider</returns>
 	public static PasswordIdentityProvider MultiProvider<T0_>(SessionContext session, Collection<T0_> providers) where T0_ : class, PasswordIdentityProvider {
-		return GenericUtils.IsEmpty(providers) ? PasswordIdentityProvider.EMPTY_PASSWORDS_PROVIDER : PasswordIdentityProvider.WrapPasswords(PasswordIdentityProvider.IterableOf(session, providers));
+		return GenericUtils.IsEmpty(providers) ? PasswordIdentityProvider.EmptyPasswordsProvider : PasswordIdentityProvider.WrapPasswords(PasswordIdentityProvider.IterableOf(session, providers));
 	}
 
 	/// <summary>
@@ -166,7 +166,7 @@ public interface PasswordIdentityProvider {
 
 	/// <summary>Wraps a group of passwords into a <see cref="PasswordIdentityProvider"/></summary>
 	/// <param name="passwords">
-	/// The passwords - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EMPTY_PASSWORDS_PROVIDER"/>)
+	/// The passwords - ignored if <c>null</c>/empty (i.e., returns <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
 	public static PasswordIdentityProvider WrapPasswords(params string[] passwords) {
@@ -176,11 +176,11 @@ public interface PasswordIdentityProvider {
 	/// <summary>Wraps a group of passwords into a <see cref="PasswordIdentityProvider"/></summary>
 	/// <param name="passwords">
 	/// The passwords <c>Iterable</c> - ignored if <c>null</c> (i.e., returns
-	///                   <see cref="PasswordIdentityProvider.EMPTY_PASSWORDS_PROVIDER"/>)
+	///                   <see cref="PasswordIdentityProvider.EmptyPasswordsProvider"/>)
 	/// </param>
 	/// <returns>The provider wrapper</returns>
 	public static PasswordIdentityProvider WrapPasswords(Iterable<string> passwords) {
-		return (passwords == null) ? PasswordIdentityProvider.EMPTY_PASSWORDS_PROVIDER : new PasswordIdentityProviderLambda((session) => passwords);
+		return (passwords == null) ? PasswordIdentityProvider.EmptyPasswordsProvider : new PasswordIdentityProviderLambda((session) => passwords);
 	}
 }
 

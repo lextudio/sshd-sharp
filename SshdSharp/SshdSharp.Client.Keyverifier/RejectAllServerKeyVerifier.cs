@@ -21,7 +21,7 @@ namespace SshdSharp.Client.Keyverifier;
 using Sharpen;
 
 public sealed class RejectAllServerKeyVerifier : StaticServerKeyVerifier {
-	public static readonly RejectAllServerKeyVerifier INSTANCE = new RejectAllServerKeyVerifier();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RejectAllServerKeyVerifier Instance = new RejectAllServerKeyVerifier();
 
 	private RejectAllServerKeyVerifier() : base(false) {
 	}

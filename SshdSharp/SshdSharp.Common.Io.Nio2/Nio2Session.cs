@@ -33,11 +33,11 @@ using Readable = SshdSharp.Common.Util.Readable;
 using RuntimeSshException = SshdSharp.Common.RuntimeSshException;
 
 public class Nio2Session : AbstractCloseable, IoSession {
-	public const int DEFAULT_READBUF_SIZE = 32 * 1024;
+	[Sharpen.JavaName("DEFAULT_READBUF_SIZE")] public const int DefaultReadbufSize = 32 * 1024;
 
-	private static readonly AtomicLong SESSION_ID_GENERATOR = new AtomicLong(100L);
+	[Sharpen.JavaName("SESSION_ID_GENERATOR")] private static readonly AtomicLong SessionIdGenerator = new AtomicLong(100L);
 
-	private readonly long id = SESSION_ID_GENERATOR.IncrementAndGet();
+	private readonly long id = SessionIdGenerator.IncrementAndGet();
 
 	private readonly Nio2Service service;
 
@@ -300,7 +300,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 	}
 
 	public virtual void StartReading() {
-		StartReading(CoreModuleProperties.NIO2_READ_BUFFER_SIZE.GetRequired(propertyResolver).Value);
+		StartReading(CoreModuleProperties.Nio2ReadBufferSize.GetRequired(propertyResolver).Value);
 	}
 
 	public virtual void StartReading(int bufSize) {
@@ -443,7 +443,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 			}
 		}
 		AsynchronousSocketChannel socket = Socket;
-		Duration readTimeout = CoreModuleProperties.NIO2_READ_TIMEOUT.GetRequired(propertyResolver);
+		Duration readTimeout = CoreModuleProperties.Nio2ReadTimeout.GetRequired(propertyResolver);
 		readCyclesCounter.IncrementAndGet();
 		lastReadCycleStart.Set(JavaSystem.NanoTime());
 		buffer.Clear();
@@ -484,7 +484,7 @@ public class Nio2Session : AbstractCloseable, IoSession {
 
 	protected internal virtual void DoWriteCycle(ByteBuffer buffer, Nio2CompletionHandler<int?, object> completion) {
 		AsynchronousSocketChannel socket = Socket;
-		Duration writeTimeout = CoreModuleProperties.NIO2_MIN_WRITE_TIMEOUT.GetRequired(propertyResolver);
+		Duration writeTimeout = CoreModuleProperties.Nio2MinWriteTimeout.GetRequired(propertyResolver);
 		writeCyclesCounter.IncrementAndGet();
 		lastWriteCycleStart.Set(JavaSystem.NanoTime());
 		socket.Write<object>(buffer, writeTimeout.ToMillis(), TimeUnit.MILLISECONDS, null, completion);

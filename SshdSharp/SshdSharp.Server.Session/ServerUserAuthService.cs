@@ -76,13 +76,13 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		if (s.IsAuthenticated) {
 			throw new SshException("Session already authenticated");
 		}
-		welcomePhase = CoreModuleProperties.WELCOME_BANNER_PHASE.GetRequired(this);
-		maxAuthRequests = CoreModuleProperties.MAX_AUTH_REQUESTS.GetRequired(this).Value;
+		welcomePhase = CoreModuleProperties.WelcomeBannerPhase.GetRequired(this);
+		maxAuthRequests = CoreModuleProperties.MaxAuthRequests.GetRequired(this).Value;
 		List<UserAuthFactory> factories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(serverSession.UserAuthFactories, "No user auth factories for %s", s);
 		userAuthFactories = new ArrayList<UserAuthFactory>(factories);
 		// Get authentication methods
 		authMethods = new ArrayList<List<string>>();
-		string mths = CoreModuleProperties.AUTH_METHODS.GetOrNull(this);
+		string mths = CoreModuleProperties.AuthMethods.GetOrNull(this);
 		if (GenericUtils.IsEmpty(Strings.Chars(mths))) {
 			foreach (UserAuthFactory uaf in factories) {
 				authMethods.Add(new ArrayList<string>(Collections.SingletonList<string>(uaf.Name)));
@@ -126,15 +126,15 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	public virtual void Process(int cmd, Buffer buffer) {
 		lock (this) {
 			global::SshdSharp.Server.Session.ServerSession session = ServerSession;
-			if (cmd < (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST || cmd >= (sbyte)SshConstants.SSH_MSG_GLOBAL_REQUEST) {
+			if (cmd < (sbyte)SshConstants.SshMsgUserauthRequest || cmd >= (sbyte)SshConstants.SshMsgGlobalRequest) {
 				log.Error("process({}) received non-authentication command {}", session, SshConstants.GetCommandMessageName(cmd));
-				throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Received non-authentication message in authentication service");
+				throw new SshException(SshConstants.Ssh2DisconnectProtocolError, "Received non-authentication message in authentication service");
 			}
 			// A new request or continuation supersedes any pending result, even on the same authenticator.
 			pendingAuth = null;
 			bool? authed = Boolean.FALSE;
 			bool debugEnabled = log.IsDebugEnabled();
-			if (cmd == (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST) {
+			if (cmd == (sbyte)SshConstants.SshMsgUserauthRequest) {
 				AtomicReference<bool?> authHolder = new AtomicReference<bool?>(authed);
 				if (!HandleUserAuthRequestMessage(session, buffer, authHolder)) {
 					return;
@@ -142,7 +142,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 				authed = authHolder.Get();
 			}
 			else {
-				if (WelcomeBannerPhase.FIRST_AUTHCMD.Equals(WelcomePhase)) {
+				if (WelcomeBannerPhase.FirstAuthcmd.Equals(WelcomePhase)) {
 					SendWelcomeBanner(session);
 				}
 				if (this.currentAuth == null) {
@@ -199,7 +199,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			}
 			return false;
 		}
-		if (WelcomeBannerPhase.FIRST_REQUEST.Equals(WelcomePhase)) {
+		if (WelcomeBannerPhase.FirstRequest.Equals(WelcomePhase)) {
 			SendWelcomeBanner(session);
 		}
 		if (currentAuth != null) {
@@ -231,7 +231,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 				wrongService = serviceFactory == null;
 			}
 			if (wrongService) {
-				bool disconnected = Disconnect(session, SshConstants.SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE, "Service " + service_1 + " unknown", username_1, service_1, method_1);
+				bool disconnected = Disconnect(session, SshConstants.Ssh2DisconnectServiceNotAvailable, "Service " + service_1 + " unknown", username_1, service_1, method_1);
 				if (debugEnabled && !disconnected) {
 					log.Debug("handleUserAuthRequestMessage({}) ignore invalid service name: user={}, service={}", session, username_1, service_1);
 				}
@@ -243,7 +243,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		else if (this.authUserName.Equals(username_1) && this.authService.Equals(service_1)) {
 			nbAuthRequests++;
 			if (nbAuthRequests > maxAuthRequests) {
-				if (Disconnect(session, SshConstants.SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE, "Too many authentication failures: " + nbAuthRequests, username_1, service_1, method_1)) {
+				if (Disconnect(session, SshConstants.Ssh2DisconnectNoMoreAuthMethodsAvailable, "Too many authentication failures: " + nbAuthRequests, username_1, service_1, method_1)) {
 					return false;
 				}
 				if (debugEnabled) {
@@ -252,7 +252,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			}
 		}
 		else {
-			bool disconnected = Disconnect(session, SshConstants.SSH2_DISCONNECT_ILLEGAL_USER_NAME, "Change of username or service is not allowed (" + this.authUserName + ", " + this.authService + ")" + " -> (" + username_1 + ", " + service_1 + ")", username_1, service_1, method_1);
+			bool disconnected = Disconnect(session, SshConstants.Ssh2DisconnectIllegalUserName, "Change of username or service is not allowed (" + this.authUserName + ", " + this.authService + ")" + " -> (" + username_1 + ", " + service_1 + ")", username_1, service_1, method_1);
 			if (debugEnabled && !disconnected) {
 				log.Debug("handleUserAuthRequestMessage({}) ignore mismatched authentication parameters: user={}/{}, service={}/{}", session, this.authUserName, username_1, this.authService, service_1);
 			}
@@ -283,7 +283,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		catch (AsyncAuthException async) {
 			string authName = currentAuth.Name;
 			if (UserAuthPassword.NAME.Equals(authName) || UserAuthKeyboardInteractive.NAME.Equals(authName)) {
-				AddAsyncAuthListener(async, (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST, buffer);
+				AddAsyncAuthListener(async, (sbyte)SshConstants.SshMsgUserauthRequest, buffer);
 				return false;
 			}
 			throw new System.InvalidOperationException("Async authentication only allowed for password or keyboard-interactive authentication", async);
@@ -299,7 +299,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		try {
 			SessionDisconnectHandler handler = session.SessionDisconnectHandler;
 			if (handler != null) {
-				if (reason == SshConstants.SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE) {
+				if (reason == SshConstants.Ssh2DisconnectNoMoreAuthMethodsAvailable) {
 					disconnectSession = !handler.HandleAuthCountDisconnectReason(session, this, service, method, username, nbAuthRequests, maxAuthRequests);
 				}
 				else {
@@ -376,7 +376,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			}
 		}
 		if (success) {
-			int? maxSessionCount = CoreModuleProperties.MAX_CONCURRENT_SESSIONS.GetOrNull(session);
+			int? maxSessionCount = CoreModuleProperties.MaxConcurrentSessions.GetOrNull(session);
 			if (maxSessionCount != null) {
 				int currentSessionCount = session.GetActiveSessionCountForUser(username);
 				if (currentSessionCount >= maxSessionCount.Value) {
@@ -392,7 +392,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 						Warn("handleAuthenticationSuccess({}@{}) failed ({}) to invoke disconnect handler due to {}/{} sessions count: {}", username, session, e.GetType().GetSimpleName(), currentSessionCount, maxSessionCount, e.Message, e);
 					}
 					if (disconnectSession) {
-						session.Disconnect(SshConstants.SSH2_DISCONNECT_TOO_MANY_CONNECTIONS, "Too many concurrent connections (" + currentSessionCount + ") - max. allowed: " + Strings.Of(maxSessionCount));
+						session.Disconnect(SshConstants.Ssh2DisconnectTooManyConnections, "Too many concurrent connections (" + currentSessionCount + ") - max. allowed: " + Strings.Of(maxSessionCount));
 						return;
 					}
 					if (debugEnabled) {
@@ -400,7 +400,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 					}
 				}
 			}
-			if (WelcomeBannerPhase.POST_SUCCESS.Equals(WelcomePhase)) {
+			if (WelcomeBannerPhase.PostSuccess.Equals(WelcomePhase)) {
 				SendWelcomeBanner(session);
 			}
 			session.SignalAuthenticationSuccess(username, authService, buffer);
@@ -410,7 +410,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			if (debugEnabled) {
 				log.Debug("handleAuthenticationSuccess({}@{}) remaining methods={}", username, session, remaining);
 			}
-			Buffer response = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_FAILURE, remaining.Length + Byte.SIZE);
+			Buffer response = session.CreateBuffer(SshConstants.SshMsgUserauthFailure, remaining.Length + Byte.SIZE);
 			response.PutString(remaining);
 			response.PutBoolean(true);
 			// partial success ...
@@ -427,7 +427,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	protected internal virtual void HandleAuthenticationFailure(int cmd, Buffer buffer) {
 		global::SshdSharp.Server.Session.ServerSession session = ServerSession;
 		bool debugEnabled = log.IsDebugEnabled();
-		if (WelcomeBannerPhase.FIRST_FAILURE.Equals(WelcomePhase)) {
+		if (WelcomeBannerPhase.FirstFailure.Equals(WelcomePhase)) {
 			SendWelcomeBanner(session);
 		}
 		string username = (currentAuth == null) ? null : currentAuth.Username;
@@ -450,7 +450,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		if (debugEnabled) {
 			log.Debug("handleAuthenticationFailure({}@{}) remaining methods: {}", username, session, remaining);
 		}
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_FAILURE, remaining.Length + Byte.SIZE);
+		buffer = session.CreateBuffer(SshConstants.SshMsgUserauthFailure, remaining.Length + Byte.SIZE);
 		buffer.PutString(remaining);
 		buffer.PutBoolean(false);
 		// no partial success ...
@@ -480,8 +480,8 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 		if (GenericUtils.IsEmpty(Strings.Chars(welcomeBanner))) {
 			return null;
 		}
-		string lang = CoreModuleProperties.WELCOME_BANNER_LANGUAGE.GetRequired(this);
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_BANNER, welcomeBanner.Length + GenericUtils.Length(Strings.Chars(lang)) + Long.SIZE);
+		string lang = CoreModuleProperties.WelcomeBannerLanguage.GetRequired(this);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgUserauthBanner, welcomeBanner.Length + GenericUtils.Length(Strings.Chars(lang)) + Long.SIZE);
 		buffer.PutString(welcomeBanner);
 		buffer.PutString(lang);
 		if (log.IsDebugEnabled()) {
@@ -491,7 +491,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 	}
 
 	protected internal virtual string ResolveWelcomeBanner(global::SshdSharp.Server.Session.ServerSession session) {
-		object bannerValue = CoreModuleProperties.WELCOME_BANNER.GetOrNull(this);
+		object bannerValue = CoreModuleProperties.WelcomeBanner.GetOrNull(this);
 		if (bannerValue == null) {
 			return null;
 		}
@@ -500,7 +500,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			if (GenericUtils.IsEmpty(Strings.Chars(message))) {
 				return null;
 			}
-			if (CoreModuleProperties.AUTO_WELCOME_BANNER_VALUE.EqualsIgnoreCase(message)) {
+			if (CoreModuleProperties.AutoWelcomeBannerValue.EqualsIgnoreCase(message)) {
 				try {
 					return KeyRandomArt.Combine(session, ' ', session.KeyPairProvider);
 				}
@@ -542,7 +542,7 @@ public class ServerUserAuthService : AbstractCloseable, Service, ServerSessionHo
 			bannerValue = ((URI)bannerValue).ToURL();
 		}
 		if (bannerValue is URL) {
-			Charset cs = CoreModuleProperties.WELCOME_BANNER_CHARSET.GetRequired(this);
+			Charset cs = CoreModuleProperties.WelcomeBannerCharset.GetRequired(this);
 			return LoadWelcomeBanner(session, (URL)bannerValue, cs);
 		}
 		return bannerValue.ToString();

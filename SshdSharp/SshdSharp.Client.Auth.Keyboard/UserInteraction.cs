@@ -26,30 +26,30 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 /// <seealso href="https://tools.ietf.org/html/rfc4256"/>
 public interface UserInteraction {
 	/// <summary>Whether to auto-detect password challenge prompt</summary>
-	/// <seealso cref="UserInteraction.INTERACTIVE_PASSWORD_PROMPT"/>
-	/// <seealso cref="UserInteraction.CHECK_INTERACTIVE_PASSWORD_DELIM"/>
-	public const string AUTO_DETECT_PASSWORD_PROMPT = "user-interaction-auto-detect-password-prompt";
+	/// <seealso cref="UserInteraction.InteractivePasswordPrompt"/>
+	/// <seealso cref="UserInteraction.CheckInteractivePasswordDelim"/>
+	[Sharpen.JavaName("AUTO_DETECT_PASSWORD_PROMPT")] public const string AutoDetectPasswordPrompt = "user-interaction-auto-detect-password-prompt";
 
 	/// <summary>Default value for <c>#AUTO_DETECT_PASSWORD_PROMPT</c></summary>
-	public const bool DEFAULT_AUTO_DETECT_PASSWORD_PROMPT = true;
+	[Sharpen.JavaName("DEFAULT_AUTO_DETECT_PASSWORD_PROMPT")] public const bool DefaultAutoDetectPasswordPrompt = true;
 
 	/// <summary>
 	/// Comma separated list of values used to detect request for a password in interactive mode. Note: the
 	/// matched prompt is assumed to be lowercase.
 	/// </summary>
-	public const string INTERACTIVE_PASSWORD_PROMPT = "user-interaction-password-prompt";
+	[Sharpen.JavaName("INTERACTIVE_PASSWORD_PROMPT")] public const string InteractivePasswordPrompt = "user-interaction-password-prompt";
 
 	/// <summary>Default value for <c>#INTERACTIVE_PASSWORD_PROMPT</c></summary>
-	public const string DEFAULT_INTERACTIVE_PASSWORD_PROMPT = "password";
+	[Sharpen.JavaName("DEFAULT_INTERACTIVE_PASSWORD_PROMPT")] public const string DefaultInteractivePasswordPrompt = "password";
 
 	/// <summary>
 	/// If password prompt detected then check it ends with any of the comma separated list of these values. Use
 	/// &quot;none&quot; to disable this extra check. Note: the matched prompt is assumed to be lowercase.
 	/// </summary>
-	public const string CHECK_INTERACTIVE_PASSWORD_DELIM = "user-interaction-check-password-delimiter";
+	[Sharpen.JavaName("CHECK_INTERACTIVE_PASSWORD_DELIM")] public const string CheckInteractivePasswordDelim = "user-interaction-check-password-delimiter";
 
 	/// <summary>Default value of <c>#CHECK_INTERACTIVE_PASSWORD_DELIM</c></summary>
-	public const string DEFAULT_CHECK_INTERACTIVE_PASSWORD_DELIM = ":";
+	[Sharpen.JavaName("DEFAULT_CHECK_INTERACTIVE_PASSWORD_DELIM")] public const string DefaultCheckInteractivePasswordDelim = ":";
 
 	internal sealed class UserInteraction_1 : UserInteraction {
 		internal UserInteraction_1() {
@@ -76,7 +76,7 @@ public interface UserInteraction {
 	/// A useful &quot;placeholder&quot; that indicates that no interaction is expected. Note: throws
 	/// <see cref="System.InvalidOperationException"/> is any of the interaction methods is called
 	/// </summary>
-	public static readonly UserInteraction NONE = new UserInteraction_1();
+	[Sharpen.JavaName("NONE")] public static readonly UserInteraction None = new UserInteraction_1();
 
 	/// <param name="session">The <see cref="ClientSession"/></param>
 	/// <returns><c>true</c> if user interaction allowed for this session (default)</returns>

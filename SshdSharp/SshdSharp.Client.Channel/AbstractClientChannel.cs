@@ -55,7 +55,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 		}
 	}
 
-	private static readonly InputStream NULL_INPUT_STREAM = new InputStream_1();
+	[Sharpen.JavaName("NULL_INPUT_STREAM")] private static readonly InputStream NullInputStream = new InputStream_1();
 
 	protected internal readonly AtomicBoolean opened = new AtomicBoolean();
 
@@ -131,7 +131,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 	public virtual IoInputStream AsyncErr {
 		get {
 			if (asyncErr == asyncOut) {
-				return AbstractClientChannel.NullIoInputStream.INSTANCE;
+				return AbstractClientChannel.NullIoInputStream.Instance;
 			}
 			return asyncErr;
 		}
@@ -156,7 +156,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 	public virtual InputStream InvertedErr {
 		get {
 			if (invertedErr == invertedOut) {
-				return NULL_INPUT_STREAM;
+				return NullInputStream;
 			}
 			return invertedErr;
 		}
@@ -201,10 +201,10 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			for (Set<ClientChannelEvent> cond = EnumSet.NoneOf<ClientChannelEvent>(typeof(ClientChannelEvent)); ; cond.Clear()) {
 				UpdateCurrentChannelState<Set<ClientChannelEvent>>(cond);
 				if (debugEnabled) {
-					if (cond.Contains(ClientChannelEvent.EXIT_STATUS)) {
+					if (cond.Contains(ClientChannelEvent.ExitStatus)) {
 						log.Debug("waitFor({}) mask={} - exit status={}", this, mask, exitStatusHolder);
 					}
-					if (cond.Contains(ClientChannelEvent.EXIT_SIGNAL)) {
+					if (cond.Contains(ClientChannelEvent.ExitSignal)) {
 						log.Debug("waitFor({}) mask={} - exit signal={}", this, mask, exitSignalHolder);
 					}
 				}
@@ -223,7 +223,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 						if (traceEnabled) {
 							log.Trace("waitFor({}) call timeout {}/{} for mask={}: {}", this, usedTime, timeout, mask, cond);
 						}
-						cond.Add(ClientChannelEvent.TIMEOUT);
+						cond.Add(ClientChannelEvent.Timeout);
 						return cond;
 					}
 				}
@@ -267,19 +267,19 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 	// NOTE: assumed to be called under lock
 	protected internal virtual C UpdateCurrentChannelState<C>(C state) where C : Collection<ClientChannelEvent> {
 		if ((openFuture != null) && openFuture.IsOpened) {
-			state.Add(ClientChannelEvent.OPENED);
+			state.Add(ClientChannelEvent.Opened);
 		}
 		if (closeFuture.IsClosed || unregisterSignaled.Get() || IsClosed) {
-			state.Add(ClientChannelEvent.CLOSED);
+			state.Add(ClientChannelEvent.Closed);
 		}
 		if (IsEofSignalled) {
-			state.Add(ClientChannelEvent.EOF);
+			state.Add(ClientChannelEvent.Eof);
 		}
 		if (exitStatusHolder.Get() != null) {
-			state.Add(ClientChannelEvent.EXIT_STATUS);
+			state.Add(ClientChannelEvent.ExitStatus);
 		}
 		if (exitSignalHolder.Get() != null) {
-			state.Add(ClientChannelEvent.EXIT_SIGNAL);
+			state.Add(ClientChannelEvent.ExitSignal);
 		}
 		return state;
 	}
@@ -296,7 +296,7 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 			}
 			global::SshdSharp.Common.Session.Session session = Session;
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, type.Length + Integer.SIZE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelOpen, type.Length + Integer.SIZE);
 			buffer.PutString(type);
 			buffer.PutUInt(ChannelId);
 			buffer.PutUInt(wLocal.Size);
@@ -435,9 +435,9 @@ public abstract class AbstractClientChannel : AbstractChannel, ClientChannel {
 	public virtual string ExitSignal => exitSignalHolder.Get();
 
 	internal class NullIoInputStream : Sharpen.Enum, IoInputStream {
-		public static readonly NullIoInputStream INSTANCE = (NullIoInputStream)new NullIoInputStream().Init("INSTANCE", 0);
+		[Sharpen.JavaName("INSTANCE")] public static readonly NullIoInputStream Instance = (NullIoInputStream)new NullIoInputStream().Init("INSTANCE", 0);
 
-		private static readonly NullIoInputStream[] values_ = { INSTANCE };
+		private static readonly NullIoInputStream[] values_ = { Instance };
 
 		public static NullIoInputStream[] Values() {
 			return (NullIoInputStream[])values_.Clone();

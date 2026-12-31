@@ -127,7 +127,7 @@ public abstract class AbstractSession : SessionHelper {
 	protected internal bool initialKexDone;
 
 	/// <summary>Holds the current key exchange state.</summary>
-	protected internal readonly AtomicReference<global::SshdSharp.Common.Kex.KexState> kexState = new AtomicReference<global::SshdSharp.Common.Kex.KexState>(global::SshdSharp.Common.Kex.KexState.UNKNOWN);
+	protected internal readonly AtomicReference<global::SshdSharp.Common.Kex.KexState> kexState = new AtomicReference<global::SshdSharp.Common.Kex.KexState>(global::SshdSharp.Common.Kex.KexState.Unknown);
 
 	protected internal readonly AtomicReference<DefaultKeyExchangeFuture> kexFutureHolder = new AtomicReference<DefaultKeyExchangeFuture>(null);
 
@@ -250,9 +250,9 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal int ignorePacketsVariance;
 
-	protected internal readonly AtomicLong maxRekeyBlocks = new AtomicLong(CoreModuleProperties.REKEY_BYTES_LIMIT.RequiredDefault.Value / 16);
+	protected internal readonly AtomicLong maxRekeyBlocks = new AtomicLong(CoreModuleProperties.RekeyBytesLimit.RequiredDefault.Value / 16);
 
-	protected internal readonly AtomicLong ignorePacketsCount = new AtomicLong(CoreModuleProperties.IGNORE_MESSAGE_FREQUENCY.RequiredDefault.Value);
+	protected internal readonly AtomicLong ignorePacketsCount = new AtomicLong(CoreModuleProperties.IgnoreMessageFrequency.RequiredDefault.Value);
 
 	/// <summary>
 	/// Used to wait for results of global requests sent with <c>want-reply = true</c>. Note that per RFC 4254, global
@@ -466,13 +466,13 @@ public abstract class AbstractSession : SessionHelper {
 	protected internal virtual void RefreshConfiguration() {
 		lock (random) {
 			// re-keying configuration
-			maxRekeyBytes = CoreModuleProperties.REKEY_BYTES_LIMIT.GetRequired(this).Value;
-			maxRekeyInterval = CoreModuleProperties.REKEY_TIME_LIMIT.GetRequired(this);
-			maxRekyPackets = CoreModuleProperties.REKEY_PACKETS_LIMIT.GetRequired(this).Value;
+			maxRekeyBytes = CoreModuleProperties.RekeyBytesLimit.GetRequired(this).Value;
+			maxRekeyInterval = CoreModuleProperties.RekeyTimeLimit.GetRequired(this);
+			maxRekyPackets = CoreModuleProperties.RekeyPacketsLimit.GetRequired(this).Value;
 			// intermittent SSH_MSG_IGNORE stream padding
-			ignorePacketDataLength = CoreModuleProperties.IGNORE_MESSAGE_SIZE.GetRequired(this).Value;
-			ignorePacketsFrequency = CoreModuleProperties.IGNORE_MESSAGE_FREQUENCY.GetRequired(this).Value;
-			ignorePacketsVariance = CoreModuleProperties.IGNORE_MESSAGE_VARIANCE.GetRequired(this).Value;
+			ignorePacketDataLength = CoreModuleProperties.IgnoreMessageSize.GetRequired(this).Value;
+			ignorePacketsFrequency = CoreModuleProperties.IgnoreMessageFrequency.GetRequired(this).Value;
+			ignorePacketsVariance = CoreModuleProperties.IgnoreMessageVariance.GetRequired(this).Value;
 			if (ignorePacketsVariance >= ignorePacketsFrequency) {
 				ignorePacketsVariance = 0;
 			}
@@ -519,46 +519,46 @@ public abstract class AbstractSession : SessionHelper {
 			log.Debug("doHandleMessage({}) process #{} {}", this, seqi - 1, SshConstants.GetCommandMessageName(cmd));
 		}
 		switch (cmd) {
-		case (sbyte)SshConstants.SSH_MSG_DISCONNECT:
+		case (sbyte)SshConstants.SshMsgDisconnect:
 			HandleDisconnect(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_IGNORE:
+		case (sbyte)SshConstants.SshMsgIgnore:
 			FailStrictKex(cmd);
 			HandleIgnore(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_UNIMPLEMENTED:
+		case (sbyte)SshConstants.SshMsgUnimplemented:
 			FailStrictKex(cmd);
 			HandleUnimplemented(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_DEBUG:
+		case (sbyte)SshConstants.SshMsgDebug:
 			// Fail after handling -- by default a message will be logged, which might be helpful.
 			HandleDebug(buffer);
 			FailStrictKex(cmd);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST:
+		case (sbyte)SshConstants.SshMsgServiceRequest:
 			FailPreKex(cmd);
 			HandleServiceRequest(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_SERVICE_ACCEPT:
+		case (sbyte)SshConstants.SshMsgServiceAccept:
 			FailPreKex(cmd);
 			HandleServiceAccept(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_KEXINIT:
+		case (sbyte)SshConstants.SshMsgKexinit:
 			HandleKexInit(buffer);
 			break;
-		case (sbyte)SshConstants.SSH_MSG_NEWKEYS:
+		case (sbyte)SshConstants.SshMsgNewkeys:
 			HandleNewKeys(cmd, buffer);
 			break;
-		case (sbyte)KexExtensions.SSH_MSG_EXT_INFO:
+		case (sbyte)KexExtensions.SshMsgExtInfo:
 			FailPreKex(cmd);
 			HandleKexExtension(cmd, buffer);
 			break;
-		case (sbyte)KexExtensions.SSH_MSG_NEWCOMPRESS:
+		case (sbyte)KexExtensions.SshMsgNewcompress:
 			FailPreKex(cmd);
 			HandleNewCompression(cmd, buffer);
 			break;
 		default:
-			if ((cmd >= (sbyte)SshConstants.SSH_MSG_KEX_FIRST) && (cmd <= (sbyte)SshConstants.SSH_MSG_KEX_LAST)) {
+			if ((cmd >= (sbyte)SshConstants.SshMsgKexFirst) && (cmd <= (sbyte)SshConstants.SshMsgKexLast)) {
 				if (firstKexPacketFollows != null) {
 					try {
 						if (!HandleFirstKexPacketFollows(cmd, buffer, firstKexPacketFollows.Value)) {
@@ -597,13 +597,13 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal virtual void FailStrictKex(int cmd) {
 		if (!initialKexDone && strictKex) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, SshConstants.GetCommandMessageName(cmd) + " not allowed during initial key exchange in strict KEX");
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, SshConstants.GetCommandMessageName(cmd) + " not allowed during initial key exchange in strict KEX");
 		}
 	}
 
 	protected internal virtual void FailPreKex(int cmd) {
 		if (!initialKexDone) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, SshConstants.GetCommandMessageName(cmd) + " not allowed before initial key exchange is done");
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, SshConstants.GetCommandMessageName(cmd) + " not allowed before initial key exchange is done");
 		}
 	}
 
@@ -618,7 +618,7 @@ public abstract class AbstractSession : SessionHelper {
 		 * If the other party's guess was wrong, and this field was TRUE, the next packet MUST be silently ignored
 		 */
 		bool debugEnabled = log.IsDebugEnabled();
-		foreach (KexProposalOption option in KexProposalOption.FIRST_KEX_PACKET_GUESS_MATCHES) {
+		foreach (KexProposalOption option in KexProposalOption.FirstKexPacketGuessMatches) {
 			Map.Entry<string, string> result = ComparePreferredKexProposalOption(option);
 			if (result != null) {
 				if (debugEnabled) {
@@ -657,7 +657,7 @@ public abstract class AbstractSession : SessionHelper {
 			log.Debug("sendNewKeys({}) Send SSH_MSG_NEWKEYS", this);
 		}
 		PrepareNewKeys();
-		Buffer buffer = CreateBuffer(SshConstants.SSH_MSG_NEWKEYS, Byte.SIZE);
+		Buffer buffer = CreateBuffer(SshConstants.SshMsgNewkeys, Byte.SIZE);
 		IoWriteFuture future;
 		encodeLock.Lock();
 		try {
@@ -671,7 +671,7 @@ public abstract class AbstractSession : SessionHelper {
 		finally {
 			encodeLock.Unlock();
 		}
-		kexHandler.UpdateState(new RunnableLambda(() => kexState.Set(global::SshdSharp.Common.Kex.KexState.KEYS)));
+		kexHandler.UpdateState(new RunnableLambda(() => kexState.Set(global::SshdSharp.Common.Kex.KexState.Keys)));
 		ResetIdleTimeout();
 		/*
 		 * According to https://tools.ietf.org/html/rfc8308#section-2.4:
@@ -685,8 +685,8 @@ public abstract class AbstractSession : SessionHelper {
 		 * + As the next packet following the server's first SSH_MSG_NEWKEYS.
 		 */
 		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.NEWKEYS)) {
-			extHandler.SendKexExtensions(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.KexPhase.NEWKEYS);
+		if ((extHandler != null) && extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Newkeys)) {
+			extHandler.SendKexExtensions(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.KexPhase.Newkeys);
 		}
 		AbstractMap.SimpleImmutableEntry<int?, DefaultKeyExchangeFuture> flushDone = kexHandler.TerminateKeyExchange();
 		// Flush the queue asynchronously.
@@ -707,7 +707,7 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	protected internal virtual void HandleKexMessage(int cmd, Buffer buffer) {
-		ValidateKexState(cmd, global::SshdSharp.Common.Kex.KexState.RUN);
+		ValidateKexState(cmd, global::SshdSharp.Common.Kex.KexState.Run);
 		bool debugEnabled = log.IsDebugEnabled();
 		if (kex.Next(cmd, buffer)) {
 			if (debugEnabled) {
@@ -757,27 +757,27 @@ public abstract class AbstractSession : SessionHelper {
 		}
 		global::SshdSharp.Common.Kex.KexState state = kexState.Get();
 		if (!ValidateServiceKexState(state)) {
-			throw new System.InvalidOperationException("Received " + SshConstants.GetCommandMessageName((sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST) + " while in KEX state=" + state);
+			throw new System.InvalidOperationException("Received " + SshConstants.GetCommandMessageName((sbyte)SshConstants.SshMsgServiceRequest) + " while in KEX state=" + state);
 		}
 		try {
 			StartService(serviceName, buffer);
 		}
 		catch (System.Exception e) {
 			Debug("handleServiceRequest({}) Service {} rejected: {} = {}", this, serviceName, e.GetType().GetSimpleName(), e.Message, e);
-			Disconnect(SshConstants.SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE, "Bad service request: " + serviceName);
+			Disconnect(SshConstants.Ssh2DisconnectServiceNotAvailable, "Bad service request: " + serviceName);
 			return false;
 		}
 		if (debugEnabled) {
 			log.Debug("handleServiceRequest({}) Accepted service {}", this, serviceName);
 		}
-		Buffer response = CreateBuffer(SshConstants.SSH_MSG_SERVICE_ACCEPT, Byte.SIZE + GenericUtils.Length(Strings.Chars(serviceName)));
+		Buffer response = CreateBuffer(SshConstants.SshMsgServiceAccept, Byte.SIZE + GenericUtils.Length(Strings.Chars(serviceName)));
 		response.PutString(serviceName);
 		WritePacket(response);
 		return true;
 	}
 
 	protected internal virtual bool ValidateServiceKexState(global::SshdSharp.Common.Kex.KexState state) {
-		if (global::SshdSharp.Common.Kex.KexState.DONE.Equals(state)) {
+		if (global::SshdSharp.Common.Kex.KexState.Done.Equals(state)) {
 			return true;
 		}
 		else if (global::SshdSharp.Common.Kex.KexState.INIT.Equals(state)) {
@@ -798,7 +798,7 @@ public abstract class AbstractSession : SessionHelper {
 		}
 		global::SshdSharp.Common.Kex.KexState state = kexState.Get();
 		if (!ValidateServiceKexState(state)) {
-			throw new System.InvalidOperationException("Received " + SshConstants.GetCommandMessageName((sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST) + " while in KEX state=" + state);
+			throw new System.InvalidOperationException("Received " + SshConstants.GetCommandMessageName((sbyte)SshConstants.SshMsgServiceRequest) + " while in KEX state=" + state);
 		}
 	}
 
@@ -811,13 +811,13 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	internal class KexStart : Sharpen.Enum {
-		public static readonly KexStart PEER = (KexStart)new KexStart().Init("PEER", 0);
+		[Sharpen.JavaName("PEER")] public static readonly KexStart Peer = (KexStart)new KexStart().Init("PEER", 0);
 
-		public static readonly KexStart BOTH = (KexStart)new KexStart().Init("BOTH", 1);
+		[Sharpen.JavaName("BOTH")] public static readonly KexStart Both = (KexStart)new KexStart().Init("BOTH", 1);
 
-		public static readonly KexStart ONGOING = (KexStart)new KexStart().Init("ONGOING", 2);
+		[Sharpen.JavaName("ONGOING")] public static readonly KexStart Ongoing = (KexStart)new KexStart().Init("ONGOING", 2);
 
-		private static readonly KexStart[] values_ = { PEER, BOTH, ONGOING };
+		private static readonly KexStart[] values_ = { Peer, Both, Ongoing };
 
 		public static KexStart[] Values() {
 			return (KexStart[])values_.Clone();
@@ -830,19 +830,19 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal virtual void DoKexNegotiation() {
 		AbstractSession.KexStart starting = kexHandler.UpdateState<AbstractSession.KexStart>(new SupplierLambda<AbstractSession.KexStart>(() => {
-			if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.DONE, global::SshdSharp.Common.Kex.KexState.RUN)) {
+			if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.Done, global::SshdSharp.Common.Kex.KexState.Run)) {
 				kexHandler.InitNewKeyExchange();
-				return AbstractSession.KexStart.PEER;
+				return AbstractSession.KexStart.Peer;
 			}
-			else if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.INIT, global::SshdSharp.Common.Kex.KexState.RUN)) {
-				return AbstractSession.KexStart.BOTH;
+			else if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.INIT, global::SshdSharp.Common.Kex.KexState.Run)) {
+				return AbstractSession.KexStart.Both;
 			}
-			return AbstractSession.KexStart.ONGOING;
+			return AbstractSession.KexStart.Ongoing;
 		}));
-		if (starting == AbstractSession.KexStart.ONGOING) {
+		if (starting == AbstractSession.KexStart.Ongoing) {
 			throw new System.InvalidOperationException("Received SSH_MSG_KEXINIT while key exchange is running");
 		}
-		if (starting == AbstractSession.KexStart.PEER) {
+		if (starting == AbstractSession.KexStart.Peer) {
 			SendKexInit();
 			PerformKexNegotiation();
 		}
@@ -890,7 +890,7 @@ public abstract class AbstractSession : SessionHelper {
 
 	protected internal virtual void PerformKexNegotiation() {
 		Map<KexProposalOption, string> result = Negotiate();
-		string kexAlgorithm = result.Get(KexProposalOption.ALGORITHMS);
+		string kexAlgorithm = result.Get(KexProposalOption.Algorithms);
 		Collection<KeyExchangeFactory> kexFactories = KeyExchangeFactories;
 		KeyExchangeFactory kexFactory = NamedResource.FindByName<KeyExchangeFactory>(kexAlgorithm, Strings.CASE_INSENSITIVE_ORDER, kexFactories);
 		ValidateUtils.CheckNotNull<KeyExchangeFactory>(kexFactory, "Unknown negotiated KEX algorithm: %s", kexAlgorithm);
@@ -915,7 +915,7 @@ public abstract class AbstractSession : SessionHelper {
 		if (debugEnabled) {
 			log.Debug("handleNewKeys({}) SSH_MSG_NEWKEYS command={}", this, SshConstants.GetCommandMessageName(cmd));
 		}
-		ValidateKexState(cmd, global::SshdSharp.Common.Kex.KexState.KEYS);
+		ValidateKexState(cmd, global::SshdSharp.Common.Kex.KexState.Keys);
 		// It is guaranteed that we handle the peer's SSH_MSG_NEWKEYS after having sent our own.
 		// prepareNewKeys() was already called in sendNewKeys().
 		//
@@ -933,7 +933,7 @@ public abstract class AbstractSession : SessionHelper {
 		kexHandler.UpdateState(new RunnableLambda(() => {
 			kex = null;
 			// discard and GC since KEX is completed
-			kexState.Set(global::SshdSharp.Common.Kex.KexState.DONE);
+			kexState.Set(global::SshdSharp.Common.Kex.KexState.Done);
 		}));
 		lock (futureLock) {
 			Sharpen.Monitors.NotifyAll(futureLock);
@@ -1071,7 +1071,7 @@ public abstract class AbstractSession : SessionHelper {
 		Buffer ignoreBuf = null;
 		int ignoreDataLen = ResolveIgnoreBufferDataLength();
 		if (ignoreDataLen > 0) {
-			ignoreBuf = CreateBuffer(SshConstants.SSH_MSG_IGNORE, ignoreDataLen + Byte.SIZE);
+			ignoreBuf = CreateBuffer(SshConstants.SshMsgIgnore, ignoreDataLen + Byte.SIZE);
 			ignoreBuf.PutUInt(ignoreDataLen);
 			int wpos = ignoreBuf.Wpos();
 			lock (random) {
@@ -1197,7 +1197,7 @@ public abstract class AbstractSession : SessionHelper {
 				Value = new ByteArrayBuffer(new byte[0]);
 				GlobalRequestFuture.ReplyHandler handler = Handler;
 				if (handler != null) {
-					handler.Accept((sbyte)SshConstants.SSH_MSG_REQUEST_SUCCESS, Buffer);
+					handler.Accept((sbyte)SshConstants.SshMsgRequestSuccess, Buffer);
 				}
 			}
 			base.OperationComplete(future);
@@ -1276,7 +1276,7 @@ public abstract class AbstractSession : SessionHelper {
 		 * SSHD-968 Some servers respond to global requests with SSH_MSG_UNIMPLEMENTED instead of
 		 * SSH_MSG_REQUEST_FAILURE (as mandated by https://tools.ietf.org/html/rfc4254#section-4) so deal with it.
 		 */
-		if (!pendingGlobalRequests.IsEmpty() && cmd == (sbyte)SshConstants.SSH_MSG_UNIMPLEMENTED) {
+		if (!pendingGlobalRequests.IsEmpty() && cmd == (sbyte)SshConstants.SshMsgUnimplemented) {
 			// We do have ongoing global requests.
 			long msgSeqNo = buffer.RawUInt(buffer.Rpos());
 			// Find the global request this applies to
@@ -1320,7 +1320,7 @@ public abstract class AbstractSession : SessionHelper {
 		int authLen = outCipher != null ? outCipher.AuthenticationTagSize : 0;
 		bool authMode = authLen > 0;
 		int pad = CalculatePadLength(len, outCipherSize, etmMode || authMode);
-		len += SshConstants.SSH_PACKET_HEADER_LEN + pad + authLen;
+		len += SshConstants.SshPacketHeaderLen + pad + authLen;
 		if (outMac != null) {
 			len += outMacSize;
 		}
@@ -1329,8 +1329,8 @@ public abstract class AbstractSession : SessionHelper {
 
 	public override Buffer PrepareBuffer(byte cmd, Buffer buffer) {
 		buffer = ValidateTargetBuffer<Buffer>(cmd & 0xFF, buffer);
-		buffer.Rpos(SshConstants.SSH_PACKET_HEADER_LEN);
-		buffer.Wpos(SshConstants.SSH_PACKET_HEADER_LEN);
+		buffer.Rpos(SshConstants.SshPacketHeaderLen);
+		buffer.Wpos(SshConstants.SshPacketHeaderLen);
 		buffer.PutByte(cmd);
 		return buffer;
 	}
@@ -1358,7 +1358,7 @@ public abstract class AbstractSession : SessionHelper {
 	/// <param name="buffer">the buffer to encode</param>
 	/// <returns>
 	/// The encoded buffer - may be different than original if input buffer does not have enough room
-	///                     for <see cref="SshConstants.SSH_PACKET_HEADER_LEN"/>, in which case a substitute buffer will be
+	///                     for <see cref="SshConstants.SshPacketHeaderLen"/>, in which case a substitute buffer will be
 	///                     created and used.
 	/// </returns>
 	/// <exception cref="System.IO.IOException">if an exception occurs during the encoding process</exception>
@@ -1383,7 +1383,7 @@ public abstract class AbstractSession : SessionHelper {
 			if (log.IsDebugEnabled()) {
 				log.Debug("encode({}) packet #{} sending command={}[{}] len={}", this, seqo, cmd, SshConstants.GetCommandMessageName(cmd), len);
 			}
-			int off = curPos - SshConstants.SSH_PACKET_HEADER_LEN;
+			int off = curPos - SshConstants.SshPacketHeaderLen;
 			// Debug log the packet
 			bool traceEnabled = log.IsTraceEnabled();
 			if (traceEnabled) {
@@ -1413,7 +1413,7 @@ public abstract class AbstractSession : SessionHelper {
 			buffer.PutUInt(len);
 			buffer.PutByte((byte)pad);
 			// Make sure enough room for padding and then fill it
-			buffer.Wpos(off + oldLen_1 + SshConstants.SSH_PACKET_HEADER_LEN + pad);
+			buffer.Wpos(off + oldLen_1 + SshConstants.SshPacketHeaderLen + pad);
 			lock (random) {
 				random.Fill(buffer.Array(), buffer.Wpos() - pad, pad);
 			}
@@ -1523,7 +1523,7 @@ public abstract class AbstractSession : SessionHelper {
 					 * order to be aligned with some OpenSSH versions that allow up to 256k
 					 */
 					bool lengthOK = true;
-					if ((decoderLength < SshConstants.SSH_PACKET_HEADER_LEN) || (decoderLength > (8 * SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT))) {
+					if ((decoderLength < SshConstants.SshPacketHeaderLen) || (decoderLength > (8 * SshConstants.SshRequiredPayloadPacketLengthSupport))) {
 						log.Warn("decode({}) Error decoding packet(invalid length): {}", this, decoderLength);
 						lengthOK = false;
 					}
@@ -1542,7 +1542,7 @@ public abstract class AbstractSession : SessionHelper {
 						//
 						// Remember the exception, continue requiring an arbitrary number of bytes, and throw the
 						// exception later.
-						discarding = new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Invalid packet length: " + decoderLength);
+						discarding = new SshException(SshConstants.Ssh2DisconnectProtocolError, "Invalid packet length: " + decoderLength);
 						decoderLength = decoderBuffer.Available() + (2 + random.DoRandom(20)) * inCipherSize;
 						// Next larger multiple of the block size
 						decoderLength = ((decoderLength + (inCipherSize - 1)) / inCipherSize) * inCipherSize;
@@ -1594,7 +1594,7 @@ public abstract class AbstractSession : SessionHelper {
 					}
 					// Mitigation against CVE-2008-5161 AKA CPNI-957037. But is is highly unlikely that we pass the AAD or MAC checks above.
 					if (discarding != null) {
-						throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, discarding);
+						throw new SshException(SshConstants.Ssh2DisconnectProtocolError, discarding);
 					}
 					// Increment incoming packet sequence number
 					seqi = (seqi + 1L) & 0x0ffffffffL;
@@ -1652,7 +1652,7 @@ public abstract class AbstractSession : SessionHelper {
 		inMac.DoFinal(inMacResult, 0);
 		// Check the computed result with the received mac (just after the packet data)
 		if (!Mac.Equals(inMacResult, 0, data, offset + len, inMacSize)) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_MAC_ERROR, "MAC Error");
+			throw new SshException(SshConstants.Ssh2DisconnectMacError, "MAC Error");
 		}
 	}
 
@@ -1679,15 +1679,15 @@ public abstract class AbstractSession : SessionHelper {
 		if (debugEnabled) {
 			log.Debug("sendKexInit({}) Send SSH_MSG_KEXINIT", this);
 		}
-		Buffer buffer = ((Session)this).CreateBuffer(SshConstants.SSH_MSG_KEXINIT);
+		Buffer buffer = ((Session)this).CreateBuffer(SshConstants.SshMsgKexinit);
 		int p = buffer.Wpos();
-		buffer.Wpos(p + SshConstants.MSG_KEX_COOKIE_SIZE);
+		buffer.Wpos(p + SshConstants.MsgKexCookieSize);
 		lock (random) {
-			random.Fill(buffer.Array(), p, SshConstants.MSG_KEX_COOKIE_SIZE);
+			random.Fill(buffer.Array(), p, SshConstants.MsgKexCookieSize);
 		}
 		bool traceEnabled = log.IsTraceEnabled();
 		if (traceEnabled) {
-			log.Trace("sendKexInit({}) cookie={}", this, BufferUtils.ToHex(buffer.Array(), p, SshConstants.MSG_KEX_COOKIE_SIZE, ':'));
+			log.Trace("sendKexInit({}) cookie={}", this, BufferUtils.ToHex(buffer.Array(), p, SshConstants.MsgKexCookieSize, ':'));
 		}
 		foreach (KexProposalOption paramType in KexProposalOption.VALUES) {
 			string s = proposal.Get(paramType);
@@ -1723,16 +1723,16 @@ public abstract class AbstractSession : SessionHelper {
 		// Recreate the packet payload which will be needed at a later time
 		byte[] d = buffer.Array();
 		byte[] data = new byte[buffer.Available() + 1];
-		data[0] = SshConstants.SSH_MSG_KEXINIT;
+		data[0] = SshConstants.SshMsgKexinit;
 		int size = 6;
 		int cookieStartPos = buffer.Rpos();
 		JavaSystem.Arraycopy(d, cookieStartPos, data, 1, data.Length - 1);
 		// Skip random cookie data
-		buffer.Rpos(cookieStartPos + SshConstants.MSG_KEX_COOKIE_SIZE);
-		size += SshConstants.MSG_KEX_COOKIE_SIZE;
+		buffer.Rpos(cookieStartPos + SshConstants.MsgKexCookieSize);
+		size += SshConstants.MsgKexCookieSize;
 		bool traceEnabled = log.IsTraceEnabled();
 		if (traceEnabled) {
-			log.Trace("receiveKexInit({}) cookie={}", this, BufferUtils.ToHex(d, cookieStartPos, SshConstants.MSG_KEX_COOKIE_SIZE, ':'));
+			log.Trace("receiveKexInit({}) cookie={}", this, BufferUtils.ToHex(d, cookieStartPos, SshConstants.MsgKexCookieSize, ':'));
 		}
 		// Read proposal
 		foreach (KexProposalOption paramType in KexProposalOption.VALUES) {
@@ -1815,15 +1815,15 @@ public abstract class AbstractSession : SessionHelper {
 		hash.Update(buf, 0, pos);
 		byte[] mac_s2c = hash.DoDigest();
 		bool serverSession = IsServerSession;
-		string value = GetNegotiatedKexParameter(KexProposalOption.S2CENC);
+		string value = GetNegotiatedKexParameter(KexProposalOption.S2cenc);
 		Cipher s2ccipher = ValidateUtils.CheckNotNull<Cipher>(global::SshdSharp.Common.NamedFactory.Create<Cipher>(CipherFactories, value), "Unknown s2c cipher: %s", value);
 		e_s2c = ResizeKey(e_s2c, s2ccipher.KdfSize, hash, k, h);
 		Mac s2cmac;
 		if (s2ccipher.AuthenticationTagSize == 0) {
-			value = GetNegotiatedKexParameter(KexProposalOption.S2CMAC);
+			value = GetNegotiatedKexParameter(KexProposalOption.S2cmac);
 			s2cmac = global::SshdSharp.Common.NamedFactory.Create<Mac>(MacFactories, value);
 			if (s2cmac == null) {
-				throw new SshException(SshConstants.SSH2_DISCONNECT_MAC_ERROR, "Unknown s2c MAC: " + value);
+				throw new SshException(SshConstants.Ssh2DisconnectMacError, "Unknown s2c MAC: " + value);
 			}
 			mac_s2c = ResizeKey(mac_s2c, s2cmac.BlockSize, hash, k, h);
 			s2cmac.Init(mac_s2c);
@@ -1831,20 +1831,20 @@ public abstract class AbstractSession : SessionHelper {
 		else {
 			s2cmac = null;
 		}
-		value = GetNegotiatedKexParameter(KexProposalOption.S2CCOMP);
+		value = GetNegotiatedKexParameter(KexProposalOption.S2ccomp);
 		Compression s2ccomp = global::SshdSharp.Common.NamedFactory.Create<Compression>(CompressionFactories, value);
 		if (s2ccomp == null) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_COMPRESSION_ERROR, "Unknown s2c compression: " + value);
+			throw new SshException(SshConstants.Ssh2DisconnectCompressionError, "Unknown s2c compression: " + value);
 		}
-		value = GetNegotiatedKexParameter(KexProposalOption.C2SENC);
+		value = GetNegotiatedKexParameter(KexProposalOption.C2senc);
 		Cipher c2scipher = ValidateUtils.CheckNotNull<Cipher>(global::SshdSharp.Common.NamedFactory.Create<Cipher>(CipherFactories, value), "Unknown c2s cipher: %s", value);
 		e_c2s = ResizeKey(e_c2s, c2scipher.KdfSize, hash, k, h);
 		Mac c2smac;
 		if (c2scipher.AuthenticationTagSize == 0) {
-			value = GetNegotiatedKexParameter(KexProposalOption.C2SMAC);
+			value = GetNegotiatedKexParameter(KexProposalOption.C2smac);
 			c2smac = global::SshdSharp.Common.NamedFactory.Create<Mac>(MacFactories, value);
 			if (c2smac == null) {
-				throw new SshException(SshConstants.SSH2_DISCONNECT_MAC_ERROR, "Unknown c2s MAC: " + value);
+				throw new SshException(SshConstants.Ssh2DisconnectMacError, "Unknown c2s MAC: " + value);
 			}
 			mac_c2s = ResizeKey(mac_c2s, c2smac.BlockSize, hash, k, h);
 			c2smac.Init(mac_c2s);
@@ -1852,10 +1852,10 @@ public abstract class AbstractSession : SessionHelper {
 		else {
 			c2smac = null;
 		}
-		value = GetNegotiatedKexParameter(KexProposalOption.C2SCOMP);
+		value = GetNegotiatedKexParameter(KexProposalOption.C2scomp);
 		Compression c2scomp = global::SshdSharp.Common.NamedFactory.Create<Compression>(CompressionFactories, value);
 		if (c2scomp == null) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_COMPRESSION_ERROR, "Unknown c2s compression: " + value);
+			throw new SshException(SshConstants.Ssh2DisconnectCompressionError, "Unknown c2s compression: " + value);
 		}
 		if (serverSession) {
 			outSettings = new AbstractSession.MessageCodingSettings(s2ccipher, s2cmac, s2ccomp, Cipher.Mode.Encrypt, e_s2c, iv_s2c);
@@ -1938,7 +1938,7 @@ public abstract class AbstractSession : SessionHelper {
 	protected internal virtual long DetermineRekeyBlockLimit(int inCipherBlockSize, int outCipherBlockSize) {
 		// see https://tools.ietf.org/html/rfc4344#section-3.2
 		// select the lowest cipher size
-		long rekeyBlocksLimit = CoreModuleProperties.REKEY_BLOCKS_LIMIT.GetRequired(this).Value;
+		long rekeyBlocksLimit = CoreModuleProperties.RekeyBlocksLimit.GetRequired(this).Value;
 		if (rekeyBlocksLimit <= 0) {
 			// Default per RFC 4344
 			int minCipherBlockBytes = JavaMath.Min(inCipherSize, outCipherSize);
@@ -2019,13 +2019,13 @@ public abstract class AbstractSession : SessionHelper {
 		// Make modifiable. Strict KEX flags are to be heeded only in initial KEX, and to be ignored afterwards.
 		c2sOptions = new EnumMap<KexProposalOption, string>(c2sOptions);
 		s2cOptions = new EnumMap<KexProposalOption, string>(s2cOptions);
-		bool strictKexClient = RemoveValue(c2sOptions, KexProposalOption.ALGORITHMS, KexExtensions.STRICT_KEX_CLIENT_EXTENSION);
-		bool strictKexServer = RemoveValue(s2cOptions, KexProposalOption.ALGORITHMS, KexExtensions.STRICT_KEX_SERVER_EXTENSION);
-		if (RemoveValue(c2sOptions, KexProposalOption.ALGORITHMS, KexExtensions.STRICT_KEX_SERVER_EXTENSION) && !initialKexDone) {
-			log.Warn("negotiate({}) client proposal contains server flag {}; will be ignored", this, KexExtensions.STRICT_KEX_SERVER_EXTENSION);
+		bool strictKexClient = RemoveValue(c2sOptions, KexProposalOption.Algorithms, KexExtensions.StrictKexClientExtension);
+		bool strictKexServer = RemoveValue(s2cOptions, KexProposalOption.Algorithms, KexExtensions.StrictKexServerExtension);
+		if (RemoveValue(c2sOptions, KexProposalOption.Algorithms, KexExtensions.StrictKexServerExtension) && !initialKexDone) {
+			log.Warn("negotiate({}) client proposal contains server flag {}; will be ignored", this, KexExtensions.StrictKexServerExtension);
 		}
-		if (RemoveValue(s2cOptions, KexProposalOption.ALGORITHMS, KexExtensions.STRICT_KEX_CLIENT_EXTENSION) && !initialKexDone) {
-			log.Warn("negotiate({}) server proposal contains client flag {}; will be ignored", this, KexExtensions.STRICT_KEX_CLIENT_EXTENSION);
+		if (RemoveValue(s2cOptions, KexProposalOption.Algorithms, KexExtensions.StrictKexClientExtension) && !initialKexDone) {
+			log.Warn("negotiate({}) server proposal contains client flag {}; will be ignored", this, KexExtensions.StrictKexClientExtension);
 		}
 		// Make unmodifiable again
 		c2sOptions = Collections.UnmodifiableMap<KexProposalOption, string>(c2sOptions);
@@ -2041,7 +2041,7 @@ public abstract class AbstractSession : SessionHelper {
 					log.Debug("negotiate({}) strict KEX={} client={} server={}", this, strictKex, strictKexClient, strictKexServer);
 				}
 				if (strictKex && initialKexInitSequenceNumber != 1) {
-					throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Strict KEX negotiated but sequence number of first KEX_INIT received is not 1: " + initialKexInitSequenceNumber);
+					throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Strict KEX negotiated but sequence number of first KEX_INIT received is not 1: " + initialKexInitSequenceNumber);
 				}
 			}
 			global::SshdSharp.Common.Session.SessionDisconnectHandler discHandler = SessionDisconnectHandler;
@@ -2051,7 +2051,7 @@ public abstract class AbstractSession : SessionHelper {
 				string serverParamValue = s2cOptions.Get(paramType);
 				string[] c = GenericUtils.Split(clientParamValue, ',');
 				string[] s = GenericUtils.Split(serverParamValue, ',');
-				if (paramType == KexProposalOption.C2SMAC && IsAead(guess.Get(KexProposalOption.C2SENC)) || paramType == KexProposalOption.S2CMAC && IsAead(guess.Get(KexProposalOption.S2CENC))) {
+				if (paramType == KexProposalOption.C2smac && IsAead(guess.Get(KexProposalOption.C2senc)) || paramType == KexProposalOption.S2cmac && IsAead(guess.Get(KexProposalOption.S2cenc))) {
 					// No MAC needed, so no need to negotiate. Set a value all the same, otherwise
 					// SessionContext.isDataIntegrityTransport() would be complicated quite a bit.
 					guess.Put(paramType, "aead");
@@ -2105,13 +2105,13 @@ public abstract class AbstractSession : SessionHelper {
 				}
 				string message = "Unable to negotiate key exchange for " + paramType.Description + " (client: " + clientParamValue + " / server: " + serverParamValue + ")";
 				// OK if could not negotiate languages
-				if (KexProposalOption.S2CLANG.Equals(paramType) || KexProposalOption.C2SLANG.Equals(paramType)) {
+				if (KexProposalOption.S2clang.Equals(paramType) || KexProposalOption.C2slang.Equals(paramType)) {
 					if (traceEnabled) {
 						log.Trace("negotiate({}) {}", this, message);
 					}
 				}
 				else {
-					throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, message);
+					throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, message);
 				}
 			}
 			/*
@@ -2120,15 +2120,15 @@ public abstract class AbstractSession : SessionHelper {
 			 * If "ext-info-c" or "ext-info-s" ends up being negotiated as a key exchange method, the parties MUST
 			 * disconnect.
 			 */
-			string kexOption = guess.Get(KexProposalOption.ALGORITHMS);
-			if (KexExtensions.IS_KEX_EXTENSION_SIGNAL.Test(kexOption)) {
-				if ((discHandler != null) && discHandler.HandleKexDisconnectReason(this, c2sOptions, s2cOptions, negotiatedGuess, KexProposalOption.ALGORITHMS)) {
+			string kexOption = guess.Get(KexProposalOption.Algorithms);
+			if (KexExtensions.IsKexExtensionSignal.Test(kexOption)) {
+				if ((discHandler != null) && discHandler.HandleKexDisconnectReason(this, c2sOptions, s2cOptions, negotiatedGuess, KexProposalOption.Algorithms)) {
 					if (debugEnabled) {
-						log.Debug("negotiate({}) ignore violating {} KEX option={}", this, KexProposalOption.ALGORITHMS, kexOption);
+						log.Debug("negotiate({}) ignore violating {} KEX option={}", this, KexProposalOption.Algorithms, kexOption);
 					}
 				}
 				else {
-					throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Illegal KEX option negotiated: " + kexOption);
+					throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Illegal KEX option negotiated: " + kexOption);
 				}
 			}
 		}
@@ -2186,7 +2186,7 @@ public abstract class AbstractSession : SessionHelper {
 			Buffer resultBuf = ByteArrayBuffer.GetCompactClone(buffer.Array(), buffer.Rpos(), buffer.Available());
 			GlobalRequestFuture.ReplyHandler handler = request.Handler;
 			if (handler != null) {
-				handler.Accept((sbyte)SshConstants.SSH_MSG_REQUEST_SUCCESS, resultBuf);
+				handler.Accept((sbyte)SshConstants.SshMsgRequestSuccess, resultBuf);
 			}
 			else {
 				request.Value = resultBuf;
@@ -2205,10 +2205,10 @@ public abstract class AbstractSession : SessionHelper {
 			GlobalRequestFuture.ReplyHandler handler = request.Handler;
 			if (handler != null) {
 				Buffer resultBuf = ByteArrayBuffer.GetCompactClone(buffer.Array(), buffer.Rpos(), buffer.Available());
-				handler.Accept((sbyte)SshConstants.SSH_MSG_REQUEST_FAILURE, resultBuf);
+				handler.Accept((sbyte)SshConstants.SshMsgRequestFailure, resultBuf);
 			}
 			else {
-				request.Value = new GlobalRequestException((sbyte)SshConstants.SSH_MSG_REQUEST_FAILURE);
+				request.Value = new GlobalRequestException((sbyte)SshConstants.SshMsgRequestFailure);
 			}
 		}
 	}
@@ -2363,7 +2363,7 @@ public abstract class AbstractSession : SessionHelper {
 	/// <exception cref="System.Exception">If failed to load/generate the keys or send the request</exception>
 	protected internal virtual KeyExchangeFuture RequestNewKeysExchange() {
 		bool kexRunning = kexHandler.UpdateState<bool?>(new SupplierLambda<bool?>(() => {
-			bool isRunning = !kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.DONE, global::SshdSharp.Common.Kex.KexState.INIT);
+			bool isRunning = !kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.Done, global::SshdSharp.Common.Kex.KexState.INIT);
 			if (!isRunning) {
 				kexHandler.InitNewKeyExchange();
 			}
@@ -2393,7 +2393,7 @@ public abstract class AbstractSession : SessionHelper {
 				return false;
 			}
 			global::SshdSharp.Common.Kex.KexState curState = kexState.Get();
-			if (!global::SshdSharp.Common.Kex.KexState.DONE.Equals(curState)) {
+			if (!global::SshdSharp.Common.Kex.KexState.Done.Equals(curState)) {
 				return false;
 			}
 			return IsRekeyTimeIntervalExceeded || IsRekeyPacketCountsExceeded || IsRekeyBlocksCountExceeded || IsRekeyDataSizeExceeded;
@@ -2469,10 +2469,10 @@ public abstract class AbstractSession : SessionHelper {
 		string proposal = base.ResolveSessionKexProposal(hostKeyTypes);
 		// see https://tools.ietf.org/html/rfc8308
 		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.PROPOSAL))) {
+		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Proposal))) {
 			return proposal;
 		}
-		string extType = IsServerSession ? KexExtensions.SERVER_KEX_EXTENSION : KexExtensions.CLIENT_KEX_EXTENSION;
+		string extType = IsServerSession ? KexExtensions.ServerKexExtension : KexExtensions.ClientKexExtension;
 		if (GenericUtils.IsEmpty(Strings.Chars(proposal))) {
 			return extType;
 		}
@@ -2482,8 +2482,8 @@ public abstract class AbstractSession : SessionHelper {
 	}
 
 	protected internal virtual Map<KexProposalOption, string> DoStrictKexProposal(Map<KexProposalOption, string> proposal) {
-		string value = proposal.Get(KexProposalOption.ALGORITHMS);
-		string askForStrictKex = IsServerSession ? KexExtensions.STRICT_KEX_SERVER_EXTENSION : KexExtensions.STRICT_KEX_CLIENT_EXTENSION;
+		string value = proposal.Get(KexProposalOption.Algorithms);
+		string askForStrictKex = IsServerSession ? KexExtensions.StrictKexServerExtension : KexExtensions.StrictKexClientExtension;
 		if (!initialKexDone) {
 			// On the initial KEX, include the strict KEX flag
 			if (GenericUtils.IsEmpty(Strings.Chars(value))) {
@@ -2496,14 +2496,14 @@ public abstract class AbstractSession : SessionHelper {
 		else if (!GenericUtils.IsEmpty(Strings.Chars(value))) {
 			// On subsequent KEXes, do not include ext-info-c/ext-info-s or the strict KEX flag in the proposal.
 			List<string> algorithms = new ArrayList<string>(Arrays.AsList<string>(value.SplitRegex(",")));
-			string extType = IsServerSession ? KexExtensions.SERVER_KEX_EXTENSION : KexExtensions.CLIENT_KEX_EXTENSION;
+			string extType = IsServerSession ? KexExtensions.ServerKexExtension : KexExtensions.ClientKexExtension;
 			bool changed = algorithms.Remove(extType);
 			changed |= algorithms.Remove(askForStrictKex);
 			if (changed) {
 				value = algorithms.Stream().Collect<string, object>(Collectors.Joining(Strings.Chars(",")));
 			}
 		}
-		proposal.Put(KexProposalOption.ALGORITHMS, value);
+		proposal.Put(KexProposalOption.Algorithms, value);
 		return proposal;
 	}
 

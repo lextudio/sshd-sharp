@@ -21,25 +21,25 @@ namespace SshdSharp.Common.Config.Keys.Loader;
 using Sharpen;
 
 public class DESPrivateKeyObfuscator : AbstractPrivateKeyObfuscator {
-	public const int DEFAULT_KEY_LENGTH = 24;
+	[Sharpen.JavaName("DEFAULT_KEY_LENGTH")] public const int DefaultKeyLength = 24;
 
-	public static readonly List<int?> AVAILABLE_KEY_LENGTHS = Collections.UnmodifiableList<int?>(Collections.SingletonList<int?>(Integer.ValueOf(DEFAULT_KEY_LENGTH)));
+	[Sharpen.JavaName("AVAILABLE_KEY_LENGTHS")] public static readonly List<int?> AvailableKeyLengths = Collections.UnmodifiableList<int?>(Collections.SingletonList<int?>(Integer.ValueOf(DefaultKeyLength)));
 
-	public static readonly DESPrivateKeyObfuscator INSTANCE = new DESPrivateKeyObfuscator();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DESPrivateKeyObfuscator Instance = new DESPrivateKeyObfuscator();
 
 	public DESPrivateKeyObfuscator() : base("DES") {
 	}
 
 	public override byte[] ApplyPrivateKeyCipher(byte[] bytes, PrivateKeyEncryptionContext encContext, bool encryptIt) {
 		PrivateKeyEncryptionContext effContext = ResolveEffectiveContext(encContext);
-		byte[] keyValue = DeriveEncryptionKey(effContext, DEFAULT_KEY_LENGTH);
+		byte[] keyValue = DeriveEncryptionKey(effContext, DefaultKeyLength);
 		return ApplyPrivateKeyCipher(bytes, effContext, keyValue.Length * Byte.SIZE, keyValue, encryptIt);
 	}
 
-	public override List<int?> SupportedKeySizes => AVAILABLE_KEY_LENGTHS;
+	public override List<int?> SupportedKeySizes => AvailableKeyLengths;
 
 	protected internal override int ResolveKeyLength(PrivateKeyEncryptionContext encContext) {
-		return DEFAULT_KEY_LENGTH;
+		return DefaultKeyLength;
 	}
 
 	protected internal override int ResolveInitializationVectorLength(PrivateKeyEncryptionContext encContext) {

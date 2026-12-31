@@ -25,15 +25,15 @@ using SkECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkECDSAPu
 using SkEcdsaPublicKey = SshdSharp.Common.Config.Keys.U2f.SkEcdsaPublicKey;
 
 public class SkECBufferPublicKeyParser : AbstractBufferPublicKeyParser<SkEcdsaPublicKey> {
-	public static readonly SkECBufferPublicKeyParser INSTANCE = new SkECBufferPublicKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly SkECBufferPublicKeyParser Instance = new SkECBufferPublicKeyParser();
 
-	public SkECBufferPublicKeyParser() : base(typeof(SkEcdsaPublicKey), SkECDSAPublicKeyEntryDecoder.KEY_TYPE) {
+	public SkECBufferPublicKeyParser() : base(typeof(SkEcdsaPublicKey), SkECDSAPublicKeyEntryDecoder.KeyType) {
 	}
 
 	public override SkEcdsaPublicKey GetRawPublicKey(string keyType, Buffer buffer) {
 		// The "sk-ecdsa-sha2-nistp256@openssh.com" keytype has the same format as the "ecdsa-sha2-nistp256" keytype
 		// with an appname on the end
-		ECPublicKey ecPublicKey = ECBufferPublicKeyParser.INSTANCE.GetRawPublicKey(ECCurves.nistp256.KeyType, buffer);
+		ECPublicKey ecPublicKey = ECBufferPublicKeyParser.Instance.GetRawPublicKey(ECCurves.nistp256.KeyType, buffer);
 		string appName = buffer.GetString();
 		return new SkEcdsaPublicKey(appName, false, false, ecPublicKey);
 	}

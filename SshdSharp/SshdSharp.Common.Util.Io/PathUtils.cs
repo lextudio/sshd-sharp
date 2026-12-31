@@ -25,21 +25,21 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public sealed class PathUtils {
 	/// <summary>Compares 2 <c>Path</c>-s by their case insensitive <c>filename</c></summary>
-	public static readonly Comparator<Path> BY_CASE_INSENSITIVE_FILENAME = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, false));
+	[Sharpen.JavaName("BY_CASE_INSENSITIVE_FILENAME")] public static readonly Comparator<Path> ByCaseInsensitiveFilename = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, false));
 
-	public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EQ_CASE_INSENSITIVE_FILENAME = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => BY_CASE_INSENSITIVE_FILENAME.Compare(p1, p2) == 0);
+	[Sharpen.JavaName("EQ_CASE_INSENSITIVE_FILENAME")] public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EqCaseInsensitiveFilename = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => ByCaseInsensitiveFilename.Compare(p1, p2) == 0);
 
 	/// <summary>Compares 2 <c>Path</c>-s by their case sensitive <c>filename</c></summary>
-	public static readonly Comparator<Path> BY_CASE_SENSITIVE_FILENAME = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, true));
+	[Sharpen.JavaName("BY_CASE_SENSITIVE_FILENAME")] public static readonly Comparator<Path> ByCaseSensitiveFilename = new ComparatorLambda<Path>((p1, p2) => SafeCompareFilename(p1, p2, true));
 
-	public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EQ_CASE_SENSITIVE_FILENAME = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => BY_CASE_SENSITIVE_FILENAME.Compare(p1, p2) == 0);
+	[Sharpen.JavaName("EQ_CASE_SENSITIVE_FILENAME")] public static readonly global::SshdSharp.Common.Util.Functors.UnaryEquator<Path> EqCaseSensitiveFilename = new global::SshdSharp.Common.Util.Functors.UnaryEquatorLambda<Path>((p1, p2) => ByCaseSensitiveFilename.Compare(p1, p2) == 0);
 
-	public const char HOME_TILDE_CHAR = '~';
+	[Sharpen.JavaName("HOME_TILDE_CHAR")] public const char HomeTildeChar = '~';
 
-	private static readonly AtomicReference<Supplier<Path>> USER_HOME_RESOLVER_HOLDER = new AtomicReference<Supplier<Path>>();
+	[Sharpen.JavaName("USER_HOME_RESOLVER_HOLDER")] private static readonly AtomicReference<Supplier<Path>> UserHomeResolverHolder = new AtomicReference<Supplier<Path>>();
 
 	internal sealed class LazyDefaultUserHomeFolderHolder {
-		internal static readonly Path PATH;
+		[Sharpen.JavaName("PATH")] internal static readonly global::Sharpen.Path Path;
 
 		internal LazyDefaultUserHomeFolderHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -48,7 +48,7 @@ public sealed class PathUtils {
 		static LazyDefaultUserHomeFolderHolder() {
 			{
 				string exceptionMessage = OsUtils.IsAndroid() ? "No user home folder available. You should call " + "org.apache.sshd.common.util.io.PathUtils.setUserHomeFolderResolver() " + "method to set user home folder as there is no home folder on Android" : "No user home folder available";
-				PATH = Paths.Get(ValidateUtils.CheckNotNullAndNotEmpty(JavaSystem.GetProperty("user.home"), exceptionMessage)).ToAbsolutePath().Normalize();
+				Path = Paths.Get(ValidateUtils.CheckNotNullAndNotEmpty(JavaSystem.GetProperty("user.home"), exceptionMessage)).ToAbsolutePath().Normalize();
 			}
 		}
 	}
@@ -96,7 +96,7 @@ public sealed class PathUtils {
 		if (GenericUtils.IsBlank(Strings.Chars(path))) {
 			return path;
 		}
-		if (path[0] == HOME_TILDE_CHAR) {
+		if (path[0] == HomeTildeChar) {
 			Path homeDir = Objects.RequireNonNull<Path>(GetUserHomeFolder(), "No user home folder available");
 			if (path.Length > 1) {
 				path = homeDir + path.Substring(1);
@@ -112,10 +112,10 @@ public sealed class PathUtils {
 	/// <seealso cref="PathUtils.SetUserHomeFolderResolver"/>
 	public static Path GetUserHomeFolder() {
 		Supplier<Path> resolver;
-		lock (USER_HOME_RESOLVER_HOLDER) {
-			resolver = USER_HOME_RESOLVER_HOLDER.Get();
+		lock (UserHomeResolverHolder) {
+			resolver = UserHomeResolverHolder.Get();
 		}
-		return (resolver == null) ? PathUtils.LazyDefaultUserHomeFolderHolder.PATH : resolver.Get();
+		return (resolver == null) ? PathUtils.LazyDefaultUserHomeFolderHolder.Path : resolver.Get();
 	}
 
 	/// <summary>Set the reported value from <see cref="PathUtils.GetUserHomeFolder"/></summary>
@@ -124,8 +124,8 @@ public sealed class PathUtils {
 	///                 will be used
 	/// </param>
 	public static void SetUserHomeFolderResolver(Supplier<Path> resolver) {
-		lock (USER_HOME_RESOLVER_HOLDER) {
-			USER_HOME_RESOLVER_HOLDER.Set(resolver);
+		lock (UserHomeResolverHolder) {
+			UserHomeResolverHolder.Set(resolver);
 		}
 	}
 

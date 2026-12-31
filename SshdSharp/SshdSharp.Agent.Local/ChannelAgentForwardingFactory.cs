@@ -25,10 +25,10 @@ using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class ChannelAgentForwardingFactory : ChannelFactory {
-	public static readonly ChannelAgentForwardingFactory OPENSSH = new ChannelAgentForwardingFactory("auth-agent@openssh.com");
+	[Sharpen.JavaName("OPENSSH")] public static readonly ChannelAgentForwardingFactory Openssh = new ChannelAgentForwardingFactory("auth-agent@openssh.com");
 
 	// see https://tools.ietf.org/html/draft-ietf-secsh-agent-02
-	public static readonly ChannelAgentForwardingFactory IETF = new ChannelAgentForwardingFactory("auth-agent");
+	[Sharpen.JavaName("IETF")] public static readonly ChannelAgentForwardingFactory Ietf = new ChannelAgentForwardingFactory("auth-agent");
 
 	private readonly string name;
 

@@ -25,16 +25,16 @@ public interface SimpleClientConfigurator {
 	/// <summary>
 	/// Default connect timeout (msec.) unless <see cref="SimpleClientConfigurator.ConnectTimeout"/> is used
 	/// </summary>
-	public const long DEFAULT_CONNECT_TIMEOUT = Long.MAX_VALUE;
+	[Sharpen.JavaName("DEFAULT_CONNECT_TIMEOUT")] public const long DefaultConnectTimeout = Long.MAX_VALUE;
 
 	// virtually infinite
 	/// <summary>
 	/// Default authentication timeout (msec.) unless <see cref="SimpleClientConfigurator.AuthenticationTimeout"/> is used
 	/// </summary>
-	public const long DEFAULT_AUTHENTICATION_TIMEOUT = Long.MAX_VALUE;
+	[Sharpen.JavaName("DEFAULT_AUTHENTICATION_TIMEOUT")] public const long DefaultAuthenticationTimeout = Long.MAX_VALUE;
 
 	// virtually infinite
-	public const int DEFAULT_PORT = SshConstants.DEFAULT_PORT;
+	[Sharpen.JavaName("DEFAULT_PORT")] public const int DefaultPort = SshConstants.DefaultPort;
 
 	/// <summary>Current connect timeout (msec.) - always positive</summary>
 	/// <value>Current connect timeout (msec.) - always positive</value>

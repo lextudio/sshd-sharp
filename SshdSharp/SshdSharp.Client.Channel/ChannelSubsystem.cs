@@ -46,20 +46,20 @@ public class ChannelSubsystem : ChannelSession {
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
 		SendEnvVariables(session);
-		bool wantReply = CoreModuleProperties.REQUEST_SUBSYSTEM_REPLY.GetRequired(this).Value;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Channel.CHANNEL_SUBSYSTEM.Length + systemName.Length + Integer.SIZE);
+		bool wantReply = CoreModuleProperties.RequestSubsystemReply.GetRequired(this).Value;
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Channel.ChannelSubsystem.Length + systemName.Length + Integer.SIZE);
 		buffer.PutUInt(Recipient);
-		buffer.PutString(Channel.CHANNEL_SUBSYSTEM);
+		buffer.PutString(Channel.ChannelSubsystem);
 		buffer.PutBoolean(wantReply);
 		buffer.PutString(systemName);
-		AddPendingRequest(Channel.CHANNEL_SUBSYSTEM, wantReply);
+		AddPendingRequest(Channel.ChannelSubsystem, wantReply);
 		WritePacket(buffer);
 		base.DoOpen();
 	}
 
 	public override void HandleSuccess() {
 		string systemName = Subsystem;
-		Date pending = RemovePendingRequest(Channel.CHANNEL_SUBSYSTEM);
+		Date pending = RemovePendingRequest(Channel.ChannelSubsystem);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSuccess({}) subsystem={}, pending since={}", this, systemName, pending);
 		}
@@ -67,7 +67,7 @@ public class ChannelSubsystem : ChannelSession {
 
 	public override void HandleFailure() {
 		string systemName = Subsystem;
-		Date pending = RemovePendingRequest(Channel.CHANNEL_SUBSYSTEM);
+		Date pending = RemovePendingRequest(Channel.ChannelSubsystem);
 		if (pending != null) {
 			log.Warn("handleFailure({}) subsystem={}, pending since={}", this, systemName, pending);
 			Close(true);

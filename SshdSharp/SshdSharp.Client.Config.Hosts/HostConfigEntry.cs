@@ -39,30 +39,30 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	/// <summary>Standard OpenSSH config file name</summary>
-	public const string STD_CONFIG_FILENAME = "config";
+	[Sharpen.JavaName("STD_CONFIG_FILENAME")] public const string StdConfigFilename = "config";
 
-	public const string HOST_CONFIG_PROP = "Host";
+	[Sharpen.JavaName("HOST_CONFIG_PROP")] public const string HostConfigProp = "Host";
 
-	public const string MATCH_CONFIG_PROP = "Match";
+	[Sharpen.JavaName("MATCH_CONFIG_PROP")] public const string MatchConfigProp = "Match";
 
 	// currently not handled
-	public const string HOST_NAME_CONFIG_PROP = "HostName";
+	[Sharpen.JavaName("HOST_NAME_CONFIG_PROP")] public const string HostNameConfigProp = "HostName";
 
-	public const string PORT_CONFIG_PROP = "Port";
+	[Sharpen.JavaName("PORT_CONFIG_PROP")] public const string PortConfigProp = "Port";
 
-	public const string USER_CONFIG_PROP = "User";
+	[Sharpen.JavaName("USER_CONFIG_PROP")] public const string UserConfigProp = "User";
 
-	public const string PROXY_JUMP_CONFIG_PROP = "ProxyJump";
+	[Sharpen.JavaName("PROXY_JUMP_CONFIG_PROP")] public const string ProxyJumpConfigProp = "ProxyJump";
 
-	public const string IDENTITY_FILE_CONFIG_PROP = "IdentityFile";
+	[Sharpen.JavaName("IDENTITY_FILE_CONFIG_PROP")] public const string IdentityFileConfigProp = "IdentityFile";
 
-	public const string CERTIFICATE_FILE_CONFIG_PROP = "CertificateFile";
+	[Sharpen.JavaName("CERTIFICATE_FILE_CONFIG_PROP")] public const string CertificateFileConfigProp = "CertificateFile";
 
 	// currently not handled
 	/// <summary>Use only the identities specified in the host entry (if any)</summary>
-	public const string EXCLUSIVE_IDENTITIES_CONFIG_PROP = "IdentitiesOnly";
+	[Sharpen.JavaName("EXCLUSIVE_IDENTITIES_CONFIG_PROP")] public const string ExclusiveIdentitiesConfigProp = "IdentitiesOnly";
 
-	public const bool DEFAULT_EXCLUSIVE_IDENTITIES = false;
+	[Sharpen.JavaName("DEFAULT_EXCLUSIVE_IDENTITIES")] public const bool DefaultExclusiveIdentities = false;
 
 	/// <summary>
 	/// The IdentityAgent configuration. If not set in the <see cref="HostConfigEntry"/>, the value of this
@@ -82,30 +82,30 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	/// agent.
 	/// </list>
 	/// </remarks>
-	public const string IDENTITY_AGENT = "IdentityAgent";
+	[Sharpen.JavaName("IDENTITY_AGENT")] public const string IdentityAgent = "IdentityAgent";
 
 	/// <summary>A case insensitive <c>NavigableSet</c> of the properties that receive special handling</summary>
-	public static readonly NavigableSet<string> EXPLICIT_PROPERTIES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, HOST_CONFIG_PROP, HOST_NAME_CONFIG_PROP, PORT_CONFIG_PROP, USER_CONFIG_PROP, IDENTITY_FILE_CONFIG_PROP, EXCLUSIVE_IDENTITIES_CONFIG_PROP));
+	[Sharpen.JavaName("EXPLICIT_PROPERTIES")] public static readonly NavigableSet<string> ExplicitProperties = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, HostConfigProp, HostNameConfigProp, PortConfigProp, UserConfigProp, IdentityFileConfigProp, ExclusiveIdentitiesConfigProp));
 
-	public const string MULTI_VALUE_SEPARATORS = " ,";
+	[Sharpen.JavaName("MULTI_VALUE_SEPARATORS")] public const string MultiValueSeparators = " ,";
 
-	public const char PATH_MACRO_CHAR = '%';
+	[Sharpen.JavaName("PATH_MACRO_CHAR")] public const char PathMacroChar = '%';
 
-	public const char LOCAL_HOME_MACRO = 'd';
+	[Sharpen.JavaName("LOCAL_HOME_MACRO")] public const char LocalHomeMacro = 'd';
 
-	public const char LOCAL_USER_MACRO = 'u';
+	[Sharpen.JavaName("LOCAL_USER_MACRO")] public const char LocalUserMacro = 'u';
 
-	public const char LOCAL_HOST_MACRO = 'l';
+	[Sharpen.JavaName("LOCAL_HOST_MACRO")] public const char LocalHostMacro = 'l';
 
-	public const char REMOTE_HOST_MACRO = 'h';
+	[Sharpen.JavaName("REMOTE_HOST_MACRO")] public const char RemoteHostMacro = 'h';
 
-	public const char REMOTE_USER_MACRO = 'r';
+	[Sharpen.JavaName("REMOTE_USER_MACRO")] public const char RemoteUserMacro = 'r';
 
 	// Extra - not part of the standard
-	public const char REMOTE_PORT_MACRO = 'p';
+	[Sharpen.JavaName("REMOTE_PORT_MACRO")] public const char RemotePortMacro = 'p';
 
 	internal sealed class LazyDefaultConfigFileHolder {
-		internal static readonly Path CONFIG_FILE = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(STD_CONFIG_FILENAME);
+		[Sharpen.JavaName("CONFIG_FILE")] internal static readonly Path ConfigFile = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(StdConfigFilename);
 
 		internal LazyDefaultConfigFileHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -172,7 +172,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 			string key = e.GetKey();
 			string value = e.GetValue();
 			if (properties.ContainsKey(key)) {
-				if (key.EqualsIgnoreCase(IDENTITY_FILE_CONFIG_PROP) || key.EqualsIgnoreCase(CERTIFICATE_FILE_CONFIG_PROP)) {
+				if (key.EqualsIgnoreCase(IdentityFileConfigProp) || key.EqualsIgnoreCase(CertificateFileConfigProp)) {
 					properties.Put(key, properties.Get(key) + "," + value);
 				}
 				// else ignore, since our value takes precedence over that
@@ -209,7 +209,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 		set {
 			this.hostName = value;
-			SetProperty(HOST_NAME_CONFIG_PROP, value);
+			SetProperty(HostNameConfigProp, value);
 		}
 	}
 
@@ -222,10 +222,10 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		set {
 			this.port = value;
 			if (value <= 0) {
-				properties.Remove(PORT_CONFIG_PROP);
+				properties.Remove(PortConfigProp);
 			}
 			else {
-				SetProperty(PORT_CONFIG_PROP, Strings.ValueOf(value));
+				SetProperty(PortConfigProp, Strings.ValueOf(value));
 			}
 		}
 	}
@@ -236,7 +236,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 
 	public virtual void SetUsername(string username) {
 		this.username = username;
-		SetProperty(USER_CONFIG_PROP, username);
+		SetProperty(UserConfigProp, username);
 	}
 
 	/// <summary>The host to use as a proxy</summary>
@@ -247,7 +247,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 		set {
 			this.proxyJump = value;
-			SetProperty(PROXY_JUMP_CONFIG_PROP, value);
+			SetProperty(ProxyJumpConfigProp, value);
 		}
 	}
 
@@ -259,7 +259,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		}
 		set {
 			this.identities.Clear();
-			properties.Remove(IDENTITY_FILE_CONFIG_PROP);
+			properties.Remove(IdentityFileConfigProp);
 			if (value != null) {
 				value.ForEach(new ConsumerLambda<string>((a0_) => this.AddIdentity(a0_)));
 			}
@@ -276,18 +276,18 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	public virtual void AddIdentity(string id) {
 		string path = ValidateUtils.HasContent(id, "No identity provided");
 		identities.Add(path);
-		AppendPropertyValue(IDENTITY_FILE_CONFIG_PROP, id);
+		AppendPropertyValue(IdentityFileConfigProp, id);
 	}
 
 	/// <summary><c>true</c> if must use only the identities in this entry</summary>
 	/// <value><c>true</c> if must use only the identities in this entry</value>
 	public virtual bool IsIdentitiesOnly {
 		get {
-			return (exclusiveIdentites == null) ? DEFAULT_EXCLUSIVE_IDENTITIES : exclusiveIdentites.Value;
+			return (exclusiveIdentites == null) ? DefaultExclusiveIdentities : exclusiveIdentites.Value;
 		}
 		set {
 			exclusiveIdentites = value;
-			SetProperty(EXCLUSIVE_IDENTITIES_CONFIG_PROP, Boolean.ToString(value));
+			SetProperty(ExclusiveIdentitiesConfigProp, Boolean.ToString(value));
 		}
 	}
 
@@ -340,40 +340,40 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 
 	/// <param name="name">Property name - never <c>null</c>/empty</param>
 	/// <param name="valsList">The available values for the property</param>
-	/// <seealso cref="HostConfigEntry.HOST_NAME_CONFIG_PROP"/>
-	/// <seealso cref="HostConfigEntry.PORT_CONFIG_PROP"/>
-	/// <seealso cref="HostConfigEntry.USER_CONFIG_PROP"/>
-	/// <seealso cref="HostConfigEntry.IDENTITY_FILE_CONFIG_PROP"/>
+	/// <seealso cref="HostConfigEntry.HostNameConfigProp"/>
+	/// <seealso cref="HostConfigEntry.PortConfigProp"/>
+	/// <seealso cref="HostConfigEntry.UserConfigProp"/>
+	/// <seealso cref="HostConfigEntry.IdentityFileConfigProp"/>
 	public virtual void ProcessProperty(string name, Collection<string> valsList) {
 		string key = ValidateUtils.CheckNotNullAndNotEmpty(name, "No property name");
 		string joinedValue = GenericUtils.Join<string>(valsList, ',');
-		if (HOST_NAME_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		if (HostNameConfigProp.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) == 1, "Multiple target hosts N/A: %s", joinedValue);
 			HostName = joinedValue;
 		}
-		else if (PORT_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		else if (PortConfigProp.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) == 1, "Multiple target ports N/A: %s", joinedValue);
 			int newValue = Integer.ParseInt(joinedValue);
 			ValidateUtils.CheckTrue(newValue > 0, "Bad new port value: %d", newValue);
 			Port = newValue;
 		}
-		else if (USER_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		else if (UserConfigProp.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) == 1, "Multiple target users N/A: %s", joinedValue);
 			SetUsername(joinedValue);
 		}
-		else if (IDENTITY_FILE_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		else if (IdentityFileConfigProp.EqualsIgnoreCase(key)) {
 			ValidateUtils.CheckTrue(GenericUtils.Size(valsList) > 0, "No identity files specified");
 			foreach (string id in valsList) {
 				AddIdentity(id);
 			}
 		}
-		else if (EXCLUSIVE_IDENTITIES_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		else if (ExclusiveIdentitiesConfigProp.EqualsIgnoreCase(key)) {
 			IsIdentitiesOnly = ConfigFileReaderSupport.ParseBooleanValue(ValidateUtils.CheckNotNullAndNotEmpty(joinedValue, "No identities option value"));
 		}
-		else if (PROXY_JUMP_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		else if (ProxyJumpConfigProp.EqualsIgnoreCase(key)) {
 			ProxyJump = joinedValue;
 		}
-		else if (CERTIFICATE_FILE_CONFIG_PROP.EqualsIgnoreCase(key)) {
+		else if (CertificateFileConfigProp.EqualsIgnoreCase(key)) {
 			AppendPropertyValue(key, joinedValue);
 		}
 		else {
@@ -429,13 +429,13 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	}
 
 	public virtual A Append<A>(A sb) where A : Appendable {
-		sb.Append(Strings.Chars(HOST_CONFIG_PROP)).Append(' ').Append(Strings.Chars(ValidateUtils.CheckNotNullAndNotEmpty(Host, "No host pattern"))).Append(Strings.Chars(IoUtils.EOL));
-		AppendNonEmptyProperty<A>(sb, HOST_NAME_CONFIG_PROP, HostName);
-		AppendNonEmptyPort<A>(sb, PORT_CONFIG_PROP, Port);
-		AppendNonEmptyProperty<A>(sb, USER_CONFIG_PROP, Username);
-		AppendNonEmptyValues(sb, IDENTITY_FILE_CONFIG_PROP, Identities);
+		sb.Append(Strings.Chars(HostConfigProp)).Append(' ').Append(Strings.Chars(ValidateUtils.CheckNotNullAndNotEmpty(Host, "No host pattern"))).Append(Strings.Chars(IoUtils.Eol));
+		AppendNonEmptyProperty<A>(sb, HostNameConfigProp, HostName);
+		AppendNonEmptyPort<A>(sb, PortConfigProp, Port);
+		AppendNonEmptyProperty<A>(sb, UserConfigProp, Username);
+		AppendNonEmptyValues(sb, IdentityFileConfigProp, Identities);
 		if (exclusiveIdentites != null) {
-			AppendNonEmptyProperty<A>(sb, EXCLUSIVE_IDENTITIES_CONFIG_PROP, ConfigFileReaderSupport.YesNoValueOf(exclusiveIdentites.Value));
+			AppendNonEmptyProperty<A>(sb, ExclusiveIdentitiesConfigProp, ConfigFileReaderSupport.YesNoValueOf(exclusiveIdentites.Value));
 		}
 		AppendNonEmptyProperties<A>(sb, Properties);
 		return sb;
@@ -457,7 +457,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	}
 
 	/// <summary>
-	/// Appends the extra properties - while skipping the <see cref="HostConfigEntry.EXPLICIT_PROPERTIES"/> ones
+	/// Appends the extra properties - while skipping the <see cref="HostConfigEntry.ExplicitProperties"/> ones
 	/// </summary>
 	/// <typeparam name="A">The <c>Appendable</c> type</typeparam>
 	/// <param name="sb">The target appender</param>
@@ -472,7 +472,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		// Cannot use forEach because of the IOException being thrown by appendNonEmptyProperty
 		foreach (Map.Entry<string, string> pe in props.EntrySet()) {
 			string name = pe.GetKey();
-			if (EXPLICIT_PROPERTIES.Contains(name)) {
+			if (ExplicitProperties.Contains(name)) {
 				continue;
 			}
 			AppendNonEmptyProperty<A>(sb, name, pe.GetValue());
@@ -520,7 +520,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 			return sb;
 		}
 		foreach (object v in values) {
-			sb.Append(Strings.Chars("    ")).Append(Strings.Chars(k)).Append(' ').Append(Strings.Chars(Objects.ToString(v))).Append(Strings.Chars(IoUtils.EOL));
+			sb.Append(Strings.Chars("    ")).Append(Strings.Chars(k)).Append(' ').Append(Strings.Chars(Objects.ToString(v))).Append(Strings.Chars(IoUtils.Eol));
 		}
 		return sb;
 	}
@@ -572,7 +572,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 	/// <returns>A <see cref="HostConfigEntryResolver"/> wrapper using the entries</returns>
 	public static HostConfigEntryResolver ToHostConfigEntryResolver<T0_>(Collection<T0_> entries) where T0_ : HostConfigEntry {
 		if (GenericUtils.IsEmpty(entries)) {
-			return HostConfigEntryResolver.EMPTY;
+			return HostConfigEntryResolver.Empty;
 		}
 		else {
 			return new HostConfigEntryResolverLambda((host, port, lclAddress, username, proxyJump, ctx) => {
@@ -600,7 +600,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 					entry.SetUsername(OsUtils.GetCurrentUser());
 				}
 				if (entry.Port < 1) {
-					entry.Port = SshConstants.DEFAULT_PORT;
+					entry.Port = SshConstants.DefaultPort;
 				}
 				// Resolve file names
 				Collection<string> identities = entry.Identities;
@@ -612,15 +612,15 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 					}
 				}
 				// Same for CertificateFile
-				string certificateFiles = entry.GetProperty(CERTIFICATE_FILE_CONFIG_PROP);
+				string certificateFiles = entry.GetProperty(CertificateFileConfigProp);
 				if (!GenericUtils.IsEmpty(Strings.Chars(certificateFiles))) {
-					entry.RemoveProperty(CERTIFICATE_FILE_CONFIG_PROP);
+					entry.RemoveProperty(CertificateFileConfigProp);
 					string[] split = certificateFiles.SplitRegex(",");
 					List<string> resolved = new ArrayList<string>(split.Length);
 					foreach (string raw in split) {
 						resolved.Add(ResolveIdentityFilePath(raw, entry.HostName, entry.Port, entry.Username));
 					}
-					entry.ProcessProperty(CERTIFICATE_FILE_CONFIG_PROP, resolved);
+					entry.ProcessProperty(CertificateFileConfigProp, resolved);
 				}
 				return entry;
 			});
@@ -669,7 +669,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 				continue;
 			}
 			// Strip off comments
-			int pos = line.IndexOfOrdinal(ConfigFileReaderSupport.COMMENT_CHAR);
+			int pos = line.IndexOfOrdinal(ConfigFileReaderSupport.CommentChar);
 			if (pos == 0) {
 				continue;
 			}
@@ -703,7 +703,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 				valsList = GenericUtils.FilterToNotBlank(ParseConfigValue(value));
 			}
 			// Detect transition to new entry.
-			if (HOST_CONFIG_PROP.EqualsIgnoreCase(key)) {
+			if (HostConfigProp.EqualsIgnoreCase(key)) {
 				if (GenericUtils.IsEmpty(valsList)) {
 					throw new StreamCorruptedException("Missing host pattern(s) at line " + lineNumber + ": " + line);
 				}
@@ -713,13 +713,13 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 				curEntry = new HostConfigEntry();
 				curEntry.SetHost(valsList);
 			}
-			else if (MATCH_CONFIG_PROP.EqualsIgnoreCase(key)) {
+			else if (MatchConfigProp.EqualsIgnoreCase(key)) {
 				throw new StreamCorruptedException("Currently not able to process Match sections");
 			}
 			else if (curEntry == null) {
 				// Properties that occur before the first Host or Match keyword are a kind of global entry.
 				curEntry = new HostConfigEntry();
-				curEntry.SetHost(Collections.SingletonList<string>(HostPatternsHolder.ALL_HOSTS_PATTERN));
+				curEntry.SetHost(Collections.SingletonList<string>(HostPatternsHolder.AllHostsPattern));
 			}
 			string joinedValue = GenericUtils.Join<string>(valsList, ',');
 			curEntry.AppendPropertyValue(key, joinedValue);
@@ -766,8 +766,8 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		if (GenericUtils.IsEmpty(Strings.Chars(s))) {
 			return Collections.EmptyList<string>();
 		}
-		for (int index = 0; index < MULTI_VALUE_SEPARATORS.Length; index++) {
-			char sep = MULTI_VALUE_SEPARATORS[index];
+		for (int index = 0; index < MultiValueSeparators.Length; index++) {
+			char sep = MultiValueSeparators[index];
 			int pos = s.IndexOfOrdinal(sep);
 			if (pos >= 0) {
 				string[] vals = GenericUtils.Split(s, sep);
@@ -802,38 +802,38 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 			}
 			for (int curPos = 0; curPos < elem.Length; curPos++) {
 				char ch = elem[curPos];
-				if (ch == PathUtils.HOME_TILDE_CHAR) {
+				if (ch == PathUtils.HomeTildeChar) {
 					ValidateUtils.CheckTrue((curPos == 0) && (index == 0), "Home tilde must be first: %s", id);
 					PathUtils.AppendUserHome(sb);
 				}
-				else if (ch == PATH_MACRO_CHAR) {
+				else if (ch == PathMacroChar) {
 					curPos++;
 					ValidateUtils.CheckTrue(curPos < elem.Length, "Missing macro modifier in %s", id);
 					ch = elem[curPos];
 					switch (ch) {
-					case PATH_MACRO_CHAR:
+					case PathMacroChar:
 						sb.Append(ch);
 						break;
-					case LOCAL_HOME_MACRO:
+					case LocalHomeMacro:
 						ValidateUtils.CheckTrue((curPos == 1) && (index == 0), "Home macro must be first: %s", id);
 						PathUtils.AppendUserHome(sb);
 						break;
-					case LOCAL_USER_MACRO:
+					case LocalUserMacro:
 						sb.Append(OsUtils.GetCurrentUser());
 						break;
-					case LOCAL_HOST_MACRO:
+					case LocalHostMacro:
 						{
 							InetAddress address = Objects.RequireNonNull<InetAddress>(InetAddress.GetLocalHost(), "No local address");
 							sb.Append(ValidateUtils.CheckNotNullAndNotEmpty(address.GetHostName(), "No local name"));
 							break;
 						}
-					case REMOTE_HOST_MACRO:
+					case RemoteHostMacro:
 						sb.Append(ValidateUtils.CheckNotNullAndNotEmpty(host, "No remote host provided"));
 						break;
-					case REMOTE_USER_MACRO:
+					case RemoteUserMacro:
 						sb.Append(ValidateUtils.HasContent(username, "No remote user provided"));
 						break;
-					case REMOTE_PORT_MACRO:
+					case RemotePortMacro:
 						ValidateUtils.CheckTrue(port > 0, "Bad remote port value: %d", port);
 						sb.Append(port);
 						break;
@@ -852,7 +852,7 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 
 	private static string SubstituteHostName(string host, string originalHostName) {
 		int len = host.Length;
-		int j = host.IndexOfOrdinal(PATH_MACRO_CHAR);
+		int j = host.IndexOfOrdinal(PathMacroChar);
 		if (j < 0) {
 			return host;
 		}
@@ -860,15 +860,15 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 		result.Append(host.SubstringTo(0, j));
 		for (int i = j; i < len; i++) {
 			char ch = host[i];
-			if (ch == PATH_MACRO_CHAR) {
+			if (ch == PathMacroChar) {
 				i++;
 				ValidateUtils.CheckTrue(i < len, "Missing macro modifier in hostname %s", host);
 				ch = host[i];
 				switch (ch) {
-				case PATH_MACRO_CHAR:
+				case PathMacroChar:
 					result.Append(ch);
 					break;
-				case REMOTE_HOST_MACRO:
+				case RemoteHostMacro:
 					result.Append(originalHostName);
 					break;
 				default:
@@ -885,6 +885,6 @@ public class HostConfigEntry : HostPatternsHolder, MutableUserHolder {
 
 	/// <returns>The default <c>Path</c> location of the OpenSSH hosts entries configuration file</returns>
 	public static Path GetDefaultHostConfigFile() {
-		return HostConfigEntry.LazyDefaultConfigFileHolder.CONFIG_FILE;
+		return HostConfigEntry.LazyDefaultConfigFileHolder.ConfigFile;
 	}
 }

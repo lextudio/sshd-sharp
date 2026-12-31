@@ -22,19 +22,19 @@ using Sharpen;
 using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 
 public interface PtyChannelConfigurationHolder {
-	public const int DEFAULT_COLUMNS_COUNT = 80;
+	[Sharpen.JavaName("DEFAULT_COLUMNS_COUNT")] public const int DefaultColumnsCount = 80;
 
-	public const int DEFAULT_ROWS_COUNT = 24;
+	[Sharpen.JavaName("DEFAULT_ROWS_COUNT")] public const int DefaultRowsCount = 24;
 
-	public const int DEFAULT_WIDTH = 640;
+	[Sharpen.JavaName("DEFAULT_WIDTH")] public const int DefaultWidth = 640;
 
-	public const int DEFAULT_HEIGHT = 480;
+	[Sharpen.JavaName("DEFAULT_HEIGHT")] public const int DefaultHeight = 480;
 
-	public const string DUMMY_PTY_TYPE = "dummy";
+	[Sharpen.JavaName("DUMMY_PTY_TYPE")] public const string DummyPtyType = "dummy";
 
-	public const string WINDOWS_PTY_TYPE = "windows";
+	[Sharpen.JavaName("WINDOWS_PTY_TYPE")] public const string WindowsPtyType = "windows";
 
-	public static readonly Map<PtyMode, int?> DEFAULT_PTY_MODES = MapEntryUtils.EnumMapBuilder.Builder<PtyMode, int?>(typeof(PtyMode)).Put(PtyMode.ISIG, 1).Put(PtyMode.ICANON, 1).Put(PtyMode.ECHO, 1).Put(PtyMode.ECHOE, 1).Put(PtyMode.ECHOK, 1).Put(PtyMode.ECHONL, 0).Put(PtyMode.NOFLSH, 0).Immutable();
+	[Sharpen.JavaName("DEFAULT_PTY_MODES")] public static readonly Map<PtyMode, int?> DefaultPtyModes = MapEntryUtils.EnumMapBuilder.Builder<PtyMode, int?>(typeof(PtyMode)).Put(PtyMode.Isig, 1).Put(PtyMode.Icanon, 1).Put(PtyMode.Echo, 1).Put(PtyMode.Echoe, 1).Put(PtyMode.Echok, 1).Put(PtyMode.Echonl, 0).Put(PtyMode.Noflsh, 0).Immutable();
 
 	string PtyType { get; }
 

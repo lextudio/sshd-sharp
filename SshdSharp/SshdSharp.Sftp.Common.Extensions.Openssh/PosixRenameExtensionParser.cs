@@ -23,7 +23,7 @@ using Sharpen;
 public class PosixRenameExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "posix-rename@openssh.com";
 
-	public static readonly PosixRenameExtensionParser INSTANCE = new PosixRenameExtensionParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly PosixRenameExtensionParser Instance = new PosixRenameExtensionParser();
 
 	public PosixRenameExtensionParser() : base(NAME) {
 	}

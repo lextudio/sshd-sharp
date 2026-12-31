@@ -43,7 +43,7 @@ public sealed class SftpStatus {
 
 	public string Message => message;
 
-	public bool IsOk => statusCode == SftpConstants.SSH_FX_OK;
+	public bool IsOk => statusCode == SftpConstants.SshFxOk;
 
 	public override string ToString() {
 		return "SSH_FXP_STATUS[" + SftpConstants.GetStatusName(statusCode) + ", language=" + language + ", message=" + message + ']';
@@ -59,8 +59,8 @@ public sealed class SftpStatus {
 	}
 
 	public static SftpStatus Parse(SftpResponse response) {
-		if (response.Type != SftpConstants.SSH_FXP_STATUS) {
-			throw new SftpException(SftpConstants.SSH_FX_BAD_MESSAGE, "Unexpected SFTP response: expected SSH_FXP_STATUS but got " + SftpConstants.GetCommandMessageName(response.Type));
+		if (response.Type != SftpConstants.SshFxpStatus) {
+			throw new SftpException(SftpConstants.SshFxBadMessage, "Unexpected SFTP response: expected SSH_FXP_STATUS but got " + SftpConstants.GetCommandMessageName(response.Type));
 		}
 		return Parse(response.Buffer);
 	}

@@ -23,7 +23,7 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using SkECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkECDSAPublicKeyEntryDecoder;
 
 public class SkEcdsaPublicKey : SecurityKeyPublicKey<ECPublicKey> {
-	public const string ALGORITHM = "ECDSA-SK";
+	[Sharpen.JavaName("ALGORITHM")] public const string Algorithm = "ECDSA-SK";
 
 	private readonly string appName;
 
@@ -49,10 +49,10 @@ public class SkEcdsaPublicKey : SecurityKeyPublicKey<ECPublicKey> {
 	}
 
 	public virtual string GetAlgorithm() {
-		return ALGORITHM;
+		return Algorithm;
 	}
 
-	public virtual string KeyType => SkECDSAPublicKeyEntryDecoder.KEY_TYPE;
+	public virtual string KeyType => SkECDSAPublicKeyEntryDecoder.KeyType;
 
 	public virtual string GetFormat() {
 		return null;

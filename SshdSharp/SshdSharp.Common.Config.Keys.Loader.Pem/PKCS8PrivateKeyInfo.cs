@@ -132,7 +132,7 @@ public class PKCS8PrivateKeyInfo {
 		 * }
 		 */
 		ASN1Type objType = privateKeyInfo.ObjType;
-		if (objType != ASN1Type.SEQUENCE) {
+		if (objType != ASN1Type.Sequence) {
 			throw new StreamCorruptedException("Not a top level sequence: " + objType);
 		}
 		using (DERParser parser = privateKeyInfo.CreateParser())
@@ -147,7 +147,7 @@ public class PKCS8PrivateKeyInfo {
 				throw new StreamCorruptedException("No private key algorithm");
 			}
 			objType = privateKeyInfo.ObjType;
-			if (objType != ASN1Type.SEQUENCE) {
+			if (objType != ASN1Type.Sequence) {
 				throw new StreamCorruptedException("Not an algorithm parameters sequence: " + objType);
 			}
 			using (DERParser oidParser = privateKeyAlgorithm.CreateParser())
@@ -156,8 +156,8 @@ public class PKCS8PrivateKeyInfo {
 				AlgorithmIdentifier = oid.AsOID();
 				// Extra information is OPTIONAL
 				ASN1Object extraInfo = oidParser.ReadObject();
-				objType = (extraInfo == null) ? ASN1Type.NULL : extraInfo.ObjType;
-				if (objType != ASN1Type.NULL) {
+				objType = (extraInfo == null) ? ASN1Type.Null : extraInfo.ObjType;
+				if (objType != ASN1Type.Null) {
 					AlgorithmParameter = extraInfo;
 				}
 			}
@@ -166,8 +166,8 @@ public class PKCS8PrivateKeyInfo {
 				throw new StreamCorruptedException("No private key data");
 			}
 			objType = privateKeyData.ObjType;
-			if (objType != ASN1Type.OCTET_STRING) {
-				throw new StreamCorruptedException("Private key data not an " + ASN1Type.OCTET_STRING + ": " + objType);
+			if (objType != ASN1Type.OctetString) {
+				throw new StreamCorruptedException("Private key data not an " + ASN1Type.OctetString + ": " + objType);
 			}
 			PrivateKeyBytes = privateKeyData;
 			// TODO add implicit attributes parsing

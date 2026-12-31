@@ -59,13 +59,13 @@ public interface SftpClient : SubsystemClient {
 		/// <summary>
 		/// The <c>Set</c> of <c>OpenOption</c>-s supported by <see cref="SftpClient.OpenMode.FromOpenOptions"/>
 		/// </summary>
-		public static readonly Set<OpenOption> SUPPORTED_OPTIONS = Collections.UnmodifiableSet<OpenOption>(new HashSet<OpenOption>(Arrays.AsList<OpenOption>(StandardOpenOption.READ, StandardOpenOption.APPEND, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW, StandardOpenOption.SPARSE)));
+		[Sharpen.JavaName("SUPPORTED_OPTIONS")] public static readonly Set<OpenOption> SupportedOptions = Collections.UnmodifiableSet<OpenOption>(new HashSet<OpenOption>(Arrays.AsList<OpenOption>(StandardOpenOption.READ, StandardOpenOption.APPEND, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.CREATE_NEW, StandardOpenOption.SPARSE)));
 
 		/// <summary>Converts <c>StandardOpenOption</c>-s into <see cref="SftpClient.OpenMode"/>-s</summary>
 		/// <param name="options">The original options - ignored if <c>null</c>/empty</param>
 		/// <returns>A modifiable <c>Set</c> of the equivalent modes</returns>
 		/// <exception cref="System.ArgumentException">If an unsupported option is requested</exception>
-		/// <seealso cref="SftpClient.OpenMode.SUPPORTED_OPTIONS"/>
+		/// <seealso cref="SftpClient.OpenMode.SupportedOptions"/>
 		public static Set<SftpClient.OpenMode> FromOpenOptions<T0_>(Collection<T0_> options) where T0_ : class, OpenOption {
 			if (GenericUtils.IsEmpty(options)) {
 				return EnumSet.NoneOf<SftpClient.OpenMode>(typeof(SftpClient.OpenMode));
@@ -201,7 +201,7 @@ public interface SftpClient : SubsystemClient {
 		}
 
 		public override string ToString() {
-			return Path + ": " + BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, id);
+			return Path + ": " + BufferUtils.ToHex(BufferUtils.EmptyHexSeparator, id);
 		}
 	}
 
@@ -219,7 +219,7 @@ public interface SftpClient : SubsystemClient {
 	public class Attributes {
 		internal Set<SftpClient.Attribute> flags = EnumSet.NoneOf<SftpClient.Attribute>(typeof(SftpClient.Attribute));
 
-		internal int type = SftpConstants.SSH_FILEXFER_TYPE_UNKNOWN;
+		internal int type = SftpConstants.SshFilexferTypeUnknown;
 
 		internal int perms;
 
@@ -459,11 +459,11 @@ public interface SftpClient : SubsystemClient {
 			AddFlag(SftpClient.Attribute.Extensions);
 		}
 
-		public virtual bool IsRegularFile => (Permissions & SftpConstants.S_IFMT) == SftpConstants.S_IFREG;
+		public virtual bool IsRegularFile => (Permissions & SftpConstants.SIfmt) == SftpConstants.SIfreg;
 
-		public virtual bool IsDirectory => (Permissions & SftpConstants.S_IFMT) == SftpConstants.S_IFDIR;
+		public virtual bool IsDirectory => (Permissions & SftpConstants.SIfmt) == SftpConstants.SIfdir;
 
-		public virtual bool IsSymbolicLink => (Permissions & SftpConstants.S_IFMT) == SftpConstants.S_IFLNK;
+		public virtual bool IsSymbolicLink => (Permissions & SftpConstants.SIfmt) == SftpConstants.SIflnk;
 
 		public virtual bool IsOther => !IsRegularFile && !IsDirectory && !IsSymbolicLink;
 
@@ -481,7 +481,7 @@ public interface SftpClient : SubsystemClient {
 	}
 
 	public class DirEntry {
-		public static readonly Comparator<SftpClient.DirEntry> BY_CASE_SENSITIVE_FILENAME = new ComparatorLambda<SftpClient.DirEntry>((e1, e2) => {
+		[Sharpen.JavaName("BY_CASE_SENSITIVE_FILENAME")] public static readonly Comparator<SftpClient.DirEntry> ByCaseSensitiveFilename = new ComparatorLambda<SftpClient.DirEntry>((e1, e2) => {
 			if (global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<SftpClient.DirEntry>(e1, e2)) {
 				return 0;
 			}
@@ -496,7 +496,7 @@ public interface SftpClient : SubsystemClient {
 			}
 		});
 
-		public static readonly Comparator<SftpClient.DirEntry> BY_CASE_INSENSITIVE_FILENAME = new ComparatorLambda<SftpClient.DirEntry>((e1, e2) => {
+		[Sharpen.JavaName("BY_CASE_INSENSITIVE_FILENAME")] public static readonly Comparator<SftpClient.DirEntry> ByCaseInsensitiveFilename = new ComparatorLambda<SftpClient.DirEntry>((e1, e2) => {
 			if (global::SshdSharp.Common.Util.Functors.UnaryEquator.IsSameReference<SftpClient.DirEntry>(e1, e2)) {
 				return 0;
 			}
@@ -537,29 +537,29 @@ public interface SftpClient : SubsystemClient {
 		}
 	}
 
-	public static readonly SftpClient.DirEntry[] EMPTY_DIR_ENTRIES = new SftpClient.DirEntry[0];
+	[Sharpen.JavaName("EMPTY_DIR_ENTRIES")] public static readonly SftpClient.DirEntry[] EmptyDirEntries = new SftpClient.DirEntry[0];
 
 	// default values used if none specified
-	public const int MIN_BUFFER_SIZE = 256;
+	[Sharpen.JavaName("MIN_BUFFER_SIZE")] public const int MinBufferSize = 256;
 
-	public const int MIN_READ_BUFFER_SIZE = SftpClient.MIN_BUFFER_SIZE;
+	[Sharpen.JavaName("MIN_READ_BUFFER_SIZE")] public const int MinReadBufferSize = SftpClient.MinBufferSize;
 
-	public const int MIN_WRITE_BUFFER_SIZE = SftpClient.MIN_BUFFER_SIZE;
+	[Sharpen.JavaName("MIN_WRITE_BUFFER_SIZE")] public const int MinWriteBufferSize = SftpClient.MinBufferSize;
 
-	public const int IO_BUFFER_SIZE = 32 * 1024;
+	[Sharpen.JavaName("IO_BUFFER_SIZE")] public const int IoBufferSize = 32 * 1024;
 
 	/// <summary>Default modes for opening a channel if no specific modes specified</summary>
-	public static readonly Set<SftpClient.OpenMode> DEFAULT_CHANNEL_MODES = Collections.UnmodifiableSet<SftpClient.OpenMode>(EnumSet.Of<SftpClient.OpenMode>(SftpClient.OpenMode.Read, SftpClient.OpenMode.Write));
+	[Sharpen.JavaName("DEFAULT_CHANNEL_MODES")] public static readonly Set<SftpClient.OpenMode> DefaultChannelModes = Collections.UnmodifiableSet<SftpClient.OpenMode>(EnumSet.Of<SftpClient.OpenMode>(SftpClient.OpenMode.Read, SftpClient.OpenMode.Write));
 
 	/// <summary>The negotiated SFTP protocol version</summary>
 	/// <value>The negotiated SFTP protocol version</value>
 	int Version { get; }
 
-	string Name => SftpConstants.SFTP_SUBSYSTEM_NAME;
+	string Name => SftpConstants.SftpSubsystemName;
 
 	/// <summary>The (never <c>null</c>) <c>Charset</c> used to decode referenced files/folders names</summary>
 	/// <value>The (never <c>null</c>) <c>Charset</c> used to decode referenced files/folders names</value>
-	/// <seealso cref="SftpModuleProperties.NAME_DECODING_CHARSET"/>
+	/// <seealso cref="SftpModuleProperties.NameDecodingCharset"/>
 	Charset NameDecodingCharset { get; set; }
 
 	/// <summary>

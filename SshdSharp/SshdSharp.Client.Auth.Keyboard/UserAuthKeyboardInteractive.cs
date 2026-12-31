@@ -37,7 +37,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	// Still way too high to be practical (typical servers send maybe 1 to 3 challenges), but high enough to allow even
 	// really esoteric use cases while being low enough to be very comfortably able to allocate the arrays for the
 	// prompts and echo flags.
-	private const int MAX_PROMPTS = 100;
+	[Sharpen.JavaName("MAX_PROMPTS")] private const int MaxPrompts = 100;
 
 	private readonly AtomicBoolean requestPending = new AtomicBoolean(false);
 
@@ -57,7 +57,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	public override void Init(global::SshdSharp.Client.Session.ClientSession session, string service) {
 		base.Init(session, service);
 		passwords = global::SshdSharp.Client.Session.ClientSession.PasswordIteratorOf(session);
-		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PASSWORD_PROMPTS.GetRequired(session).Value);
+		maxAttempts = JavaMath.Max(1, CoreModuleProperties.PasswordPrompts.GetRequired(session).Value);
 		nOfAttempts = 0;
 		wasChallenged = false;
 		withUserInteraction = false;
@@ -80,7 +80,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 		wasChallenged = false;
 		withUserInteraction = false;
-		if (!VerifyTrialsCount(session, service, (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST, nOfAttempts, maxAttempts)) {
+		if (!VerifyTrialsCount(session, service, (sbyte)SshConstants.SshMsgUserauthRequest, nOfAttempts, maxAttempts)) {
 			return false;
 		}
 		string username = session.Username;
@@ -91,7 +91,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 		int length = username.Length + service.Length + name.Length + GenericUtils.Length(Strings.Chars(lang)) + GenericUtils.Length(Strings.Chars(subMethods)) + Long.SIZE;
 		// A bit extra for the length
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, length);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest, length);
 		buffer.PutString(username);
 		buffer.PutString(service);
 		buffer.PutString(name);
@@ -104,7 +104,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 
 	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		int cmd = buffer.GetUByte();
-		if (cmd != (sbyte)SshConstants.SSH_MSG_USERAUTH_INFO_REQUEST) {
+		if (cmd != (sbyte)SshConstants.SshMsgUserauthInfoRequest) {
 			throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
 		}
 		requestPending.Set(false);
@@ -117,7 +117,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		int maxPrompts = buffer.Available() / 6;
 		// Now maxPrompts can still be rather large (roughly 43690 -- we accept SSH packets up to 256kB). That many
 		// prompts make no sense.
-		maxPrompts = JavaMath.Min(maxPrompts, MAX_PROMPTS);
+		maxPrompts = JavaMath.Min(maxPrompts, MaxPrompts);
 		// Protect against malicious or corrupted packets
 		if ((num < 0) || (num > maxPrompts)) {
 			log.Warn("processAuthDataRequest({})[{}] illogical challenges count ({}) for name={}, instruction={}", session, service, num, name, instruction);
@@ -127,8 +127,8 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		if (debugEnabled) {
 			log.Debug("processAuthDataRequest({})[{}] SSH_MSG_USERAUTH_INFO_REQUEST name={}, instruction={}, language={}, num-prompts={}", session, service, name, instruction, lang, num);
 		}
-		string[] prompt = (num > 0) ? new string[num] : GenericUtils.EMPTY_STRING_ARRAY;
-		bool[] echo = (num > 0) ? new bool[num] : GenericUtils.EMPTY_BOOLEAN_ARRAY;
+		string[] prompt = (num > 0) ? new string[num] : GenericUtils.EmptyStringArray;
+		bool[] echo = (num > 0) ? new bool[num] : GenericUtils.EmptyBooleanArray;
 		bool traceEnabled = log.IsTraceEnabled();
 		for (int i = 0; i < num; i++) {
 			// TODO according to RFC4256: "The prompt field(s) MUST NOT be empty strings."
@@ -161,7 +161,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 			log.Warn("processAuthDataRequest({})[{}] Mismatched prompts ({}) vs. responses count ({})", session, service, num, rep.Length);
 		}
 		int numResponses = rep.Length;
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_INFO_RESPONSE, numResponses * Long.SIZE + Byte.SIZE);
+		buffer = session.CreateBuffer(SshConstants.SshMsgUserauthInfoResponse, numResponses * Long.SIZE + Byte.SIZE);
 		buffer.PutUInt(numResponses);
 		for (int index = 0; index < numResponses; index++) {
 			string r = rep[index];
@@ -175,11 +175,11 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	}
 
 	protected internal virtual string GetExchangeLanguageTag(global::SshdSharp.Client.Session.ClientSession session) {
-		return CoreModuleProperties.INTERACTIVE_LANGUAGE_TAG.GetRequired(session);
+		return CoreModuleProperties.InteractiveLanguageTag.GetRequired(session);
 	}
 
 	protected internal virtual string GetExchangeSubMethods(global::SshdSharp.Client.Session.ClientSession session) {
-		return CoreModuleProperties.INTERACTIVE_SUBMETHODS.GetRequired(session);
+		return CoreModuleProperties.InteractiveSubmethods.GetRequired(session);
 	}
 
 	protected internal virtual string GetCurrentPasswordCandidate() {
@@ -225,10 +225,10 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 			if (debugEnabled) {
 				log.Debug("getUserResponses({}) no prompts for interaction={}", session, name);
 			}
-			return GenericUtils.EMPTY_STRING_ARRAY;
+			return GenericUtils.EmptyStringArray;
 		}
 		wasChallenged = true;
-		if (PropertyResolverUtils.GetBooleanProperty(session, UserInteraction.AUTO_DETECT_PASSWORD_PROMPT, UserInteraction.DEFAULT_AUTO_DETECT_PASSWORD_PROMPT)) {
+		if (PropertyResolverUtils.GetBooleanProperty(session, UserInteraction.AutoDetectPasswordPrompt, UserInteraction.DefaultAutoDetectPasswordPrompt)) {
 			string candidate = GetCurrentPasswordCandidate();
 			if (UseCurrentPassword(session, candidate, name, instruction, lang, prompt, echo)) {
 				if (debugEnabled) {
@@ -268,8 +268,8 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 	/// <param name="prompt">The requested prompts</param>
 	/// <param name="echo">The matching prompts echo flags</param>
 	/// <returns>Whether to use the password candidate as reply to the prompts</returns>
-	/// <seealso cref="UserInteraction.INTERACTIVE_PASSWORD_PROMPT"/>
-	/// <seealso cref="UserInteraction.CHECK_INTERACTIVE_PASSWORD_DELIM"/>
+	/// <seealso cref="UserInteraction.InteractivePasswordPrompt"/>
+	/// <seealso cref="UserInteraction.CheckInteractivePasswordDelim"/>
 	protected internal virtual bool UseCurrentPassword(global::SshdSharp.Client.Session.ClientSession session, string password, string name, string instruction, string lang, string[] prompt, bool[] echo) {
 		int num = GenericUtils.Length<string>(prompt);
 		if ((num != 1) || (password == null) || echo[0]) {
@@ -279,13 +279,13 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		string value = GenericUtils.TrimToEmpty(prompt[0]);
 		// Don't care about the case
 		value = value.ToLowerCase();
-		string promptList = PropertyResolverUtils.GetStringProperty(session, UserInteraction.INTERACTIVE_PASSWORD_PROMPT, UserInteraction.DEFAULT_INTERACTIVE_PASSWORD_PROMPT);
+		string promptList = PropertyResolverUtils.GetStringProperty(session, UserInteraction.InteractivePasswordPrompt, UserInteraction.DefaultInteractivePasswordPrompt);
 		int passPos = UserInteraction.FindPromptComponentLastPosition(value, promptList);
 		if (passPos < 0) {
 			// no password keyword in prompt
 			return false;
 		}
-		string delimList = PropertyResolverUtils.GetStringProperty(session, UserInteraction.CHECK_INTERACTIVE_PASSWORD_DELIM, UserInteraction.DEFAULT_CHECK_INTERACTIVE_PASSWORD_DELIM);
+		string delimList = PropertyResolverUtils.GetStringProperty(session, UserInteraction.CheckInteractivePasswordDelim, UserInteraction.DefaultCheckInteractivePasswordDelim);
 		if (PropertyResolverUtils.IsNoneValue(delimList)) {
 			return true;
 		}
@@ -298,9 +298,9 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 
 	public static string GetAuthCommandName(int cmd) {
 		switch (cmd) {
-		case (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST:
+		case (sbyte)SshConstants.SshMsgUserauthRequest:
 			return "SSH_MSG_USERAUTH_REQUEST";
-		case (sbyte)SshConstants.SSH_MSG_USERAUTH_INFO_REQUEST:
+		case (sbyte)SshConstants.SshMsgUserauthInfoRequest:
 			return "SSH_MSG_USERAUTH_INFO_REQUEST";
 		default:
 			return SshConstants.GetCommandMessageName(cmd);

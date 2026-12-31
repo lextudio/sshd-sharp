@@ -30,18 +30,18 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
 /// <summary>Handler for &quot;tcpip-forward&quot; global request.</summary>
 public class TcpipForwardHandler : AbstractConnectionServiceRequestHandler {
-	public const string REQUEST = "tcpip-forward";
+	[Sharpen.JavaName("REQUEST")] public const string Request = "tcpip-forward";
 
 	/// <summary>Default growth factor function used to resize response buffers</summary>
-	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
+	[Sharpen.JavaName("RESPONSE_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator ResponseBufferGrowthFactor = Int2IntFunction.Add(Byte.SIZE);
 
-	public static readonly TcpipForwardHandler INSTANCE = new TcpipForwardHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly TcpipForwardHandler Instance = new TcpipForwardHandler();
 
 	public TcpipForwardHandler() {
 	}
 
 	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
-		if (!REQUEST.Equals(request)) {
+		if (!Request.Equals(request)) {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
 		string address = buffer.GetString();
@@ -58,7 +58,7 @@ public class TcpipForwardHandler : AbstractConnectionServiceRequestHandler {
 		port = bound.Port;
 		if (wantReply) {
 			Session session = connectionService.Session;
-			buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS, Integer.BYTES);
+			buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess, Integer.BYTES);
 			buffer.PutUInt(port);
 			session.WritePacket(buffer);
 		}

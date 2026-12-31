@@ -37,7 +37,7 @@ public class AggregateShellFactory : AbstractLoggingBean, ShellFactory, ShellFac
 	///                  <c>null</c> then the next in line is consulted. If no match found then the default
 	///                  <see cref="InteractiveProcessShellFactory"/> is used
 	/// </param>
-	public AggregateShellFactory(Collection<ShellFactorySelector> selectors) : this(selectors, InteractiveProcessShellFactory.INSTANCE) {
+	public AggregateShellFactory(Collection<ShellFactorySelector> selectors) : this(selectors, InteractiveProcessShellFactory.Instance) {
 	}
 
 	/// <param name="selectors">

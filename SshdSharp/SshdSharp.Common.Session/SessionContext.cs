@@ -35,10 +35,10 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>A &quot;succinct&quot; summary of the most important attributes of an SSH session</summary>
 public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, SessionHeartbeatController, AttributeStore, Closeable {
 	/// <summary>Default prefix expected for the client / server identification string</summary>
-	public const string DEFAULT_SSH_VERSION_PREFIX = "SSH-2.0-";
+	[Sharpen.JavaName("DEFAULT_SSH_VERSION_PREFIX")] public const string DefaultSshVersionPrefix = "SSH-2.0-";
 
 	/// <summary>Backward compatible special prefix</summary>
-	public const string FALLBACK_SSH_VERSION_PREFIX = "SSH-1.99-";
+	[Sharpen.JavaName("FALLBACK_SSH_VERSION_PREFIX")] public const string FallbackSshVersionPrefix = "SSH-1.99-";
 
 	/// <summary>
 	/// Maximum number of characters for any single line sent as part of the initial handshake - according to
@@ -50,7 +50,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	///      including the Carriage Return and Line Feed.
 	/// </c>
 	/// </remarks>
-	public const int MAX_VERSION_LINE_LENGTH = 256;
+	[Sharpen.JavaName("MAX_VERSION_LINE_LENGTH")] public const int MaxVersionLineLength = 256;
 
 	/// <summary>A clone of the established session identifier - <c>null</c> if not yet established</summary>
 	/// <value>A clone of the established session identifier - <c>null</c> if not yet established</value>
@@ -127,7 +127,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	///                 <c>#FALLBACK_SSH_VERSION_PREFIX</c>
 	/// </returns>
 	public static bool IsValidVersionPrefix(string version) {
-		return GenericUtils.IsNotEmpty(Strings.Chars(version)) && (version.StartsWithOrdinal(SessionContext.DEFAULT_SSH_VERSION_PREFIX) || version.StartsWithOrdinal(SessionContext.FALLBACK_SSH_VERSION_PREFIX));
+		return GenericUtils.IsNotEmpty(Strings.Chars(version)) && (version.StartsWithOrdinal(SessionContext.DefaultSshVersionPrefix) || version.StartsWithOrdinal(SessionContext.FallbackSshVersionPrefix));
 	}
 
 	/// <param name="session">The <see cref="SessionContext"/> to be examined</param>
@@ -136,14 +136,14 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	///                 other than &quot;none&quot;.
 	/// </returns>
 	/// <seealso cref="SessionContext.GetNegotiatedKexParameter"/>
-	/// <seealso cref="KexProposalOption.CIPHER_PROPOSALS"/>
+	/// <seealso cref="KexProposalOption.CipherProposals"/>
 	public static bool IsSecureSessionTransport(SessionContext session) {
 		if (session == null) {
 			return false;
 		}
-		foreach (KexProposalOption opt in KexProposalOption.CIPHER_PROPOSALS) {
+		foreach (KexProposalOption opt in KexProposalOption.CipherProposals) {
 			string value = session.GetNegotiatedKexParameter(opt);
-			if (GenericUtils.IsEmpty(Strings.Chars(value)) || BuiltinCiphers.Constants.NONE.EqualsIgnoreCase(value)) {
+			if (GenericUtils.IsEmpty(Strings.Chars(value)) || BuiltinCiphers.Constants.None.EqualsIgnoreCase(value)) {
 				return false;
 			}
 		}
@@ -156,12 +156,12 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	///                 have been established.
 	/// </returns>
 	/// <seealso cref="SessionContext.GetNegotiatedKexParameter"/>
-	/// <seealso cref="KexProposalOption.MAC_PROPOSALS"/>
+	/// <seealso cref="KexProposalOption.MacProposals"/>
 	public static bool IsDataIntegrityTransport(SessionContext session) {
 		if (session == null) {
 			return false;
 		}
-		foreach (KexProposalOption opt in KexProposalOption.MAC_PROPOSALS) {
+		foreach (KexProposalOption opt in KexProposalOption.MacProposals) {
 			string value = session.GetNegotiatedKexParameter(opt);
 			if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 				return false;
@@ -171,7 +171,7 @@ public interface SessionContext : ConnectionEndpointsIndicator, UsernameHolder, 
 	}
 
 	public static bool IsValidSessionPayloadSize(long value) {
-		return (value >= 0L) && (value < (Integer.MAX_VALUE - SshConstants.SSH_PACKET_HEADER_LEN - 8));
+		return (value >= 0L) && (value < (Integer.MAX_VALUE - SshConstants.SshPacketHeaderLen - 8));
 	}
 
 	public static long ValidateSessionPayloadSize(long value, string format) {

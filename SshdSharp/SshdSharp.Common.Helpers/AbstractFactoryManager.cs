@@ -92,7 +92,7 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 
 	private readonly Map<object, object> attributes = new ConcurrentHashMap<object, object>();
 
-	private PropertyResolver parentResolver = SyspropsMapWrapper.SYSPROPS_RESOLVER;
+	private PropertyResolver parentResolver = SyspropsMapWrapper.SyspropsResolver;
 
 	private global::SshdSharp.Common.Session.ReservedSessionMessagesHandler reservedSessionMessagesHandler;
 
@@ -181,7 +181,7 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 
 	public virtual string Version {
 		get {
-			string version = VersionProperties.GetVersionProperties().GetOrDefault(VersionProperties.REPORTED_VERSION, FactoryManager.DEFAULT_VERSION);
+			string version = VersionProperties.GetVersionProperties().GetOrDefault(VersionProperties.ReportedVersion, FactoryManager.DefaultVersion);
 			return version.ToUpperCase();
 		}
 	}
@@ -194,10 +194,10 @@ public abstract class AbstractFactoryManager : AbstractKexFactoryManager, Factor
 
 	public virtual int NioWorkers {
 		get {
-			return CoreModuleProperties.NIO_WORKERS.GetRequired(this).Value;
+			return CoreModuleProperties.NioWorkers.GetRequired(this).Value;
 		}
 		set {
-			CoreModuleProperties.NIO_WORKERS.Set(this, value);
+			CoreModuleProperties.NioWorkers.Set(this, value);
 		}
 	}
 

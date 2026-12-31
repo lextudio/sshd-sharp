@@ -24,17 +24,17 @@ using MapEntryUtils = SshdSharp.Common.Util.MapEntryUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public sealed class PropertyResolverUtils {
-	public const string NONE_VALUE = "none";
+	[Sharpen.JavaName("NONE_VALUE")] public const string NoneValue = "none";
 
 	/// <summary>
 	/// Case insensitive <c>NavigableSet</c> of values considered <c>true</c> by <see cref="PropertyResolverUtils.ParseBoolean"/>
 	/// </summary>
-	public static readonly NavigableSet<string> TRUE_VALUES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, "true", "t", "yes", "y", "on"));
+	[Sharpen.JavaName("TRUE_VALUES")] public static readonly NavigableSet<string> TrueValues = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, "true", "t", "yes", "y", "on"));
 
 	/// <summary>
 	/// Case insensitive <c>NavigableSet</c> of values considered <c>false</c> by <see cref="PropertyResolverUtils.ParseBoolean"/>
 	/// </summary>
-	public static readonly NavigableSet<string> FALSE_VALUES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, "false", "f", "no", "n", "off"));
+	[Sharpen.JavaName("FALSE_VALUES")] public static readonly NavigableSet<string> FalseValues = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, "false", "f", "no", "n", "off"));
 
 	private PropertyResolverUtils() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -43,7 +43,7 @@ public sealed class PropertyResolverUtils {
 	/// <param name="v">Value to examine</param>
 	/// <returns><c>true</c> if equals to <c>#NONE_VALUE</c> - case insensitive</returns>
 	public static bool IsNoneValue(string v) {
-		return NONE_VALUE.EqualsIgnoreCase(v);
+		return NoneValue.EqualsIgnoreCase(v);
 	}
 
 	/// <param name="resolver">The <see cref="PropertyResolver"/> instance - ignored if <c>null</c></param>
@@ -322,8 +322,8 @@ public sealed class PropertyResolverUtils {
 	}
 
 	/// <summary>
-	/// Converts a string to a <c>Boolean</c> value by looking for it in either the <see cref="PropertyResolverUtils.TRUE_VALUES"/> or
-	/// <see cref="PropertyResolverUtils.FALSE_VALUES"/>
+	/// Converts a string to a <c>Boolean</c> value by looking for it in either the <see cref="PropertyResolverUtils.TrueValues"/> or
+	/// <see cref="PropertyResolverUtils.FalseValues"/>
 	/// </summary>
 	/// <param name="value">The value to parse</param>
 	/// <returns>The result - <c>null</c> if value is <c>null</c>/empty</returns>
@@ -335,10 +335,10 @@ public sealed class PropertyResolverUtils {
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			return null;
 		}
-		else if (TRUE_VALUES.Contains(value)) {
+		else if (TrueValues.Contains(value)) {
 			return Boolean.TRUE;
 		}
-		else if (FALSE_VALUES.Contains(value)) {
+		else if (FalseValues.Contains(value)) {
 			return Boolean.FALSE;
 		}
 		else {
@@ -491,7 +491,7 @@ public sealed class PropertyResolverUtils {
 
 	public static PropertyResolver ToPropertyResolver(Properties props) {
 		if (MapEntryUtils.IsEmpty(props)) {
-			return PropertyResolver.EMPTY;
+			return PropertyResolver.Empty;
 		}
 		Collection<string> names = props.StringPropertyNames();
 		Map<string, object> propsMap = new ConcurrentHashMap<string, object>(GenericUtils.Size(names));

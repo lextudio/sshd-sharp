@@ -28,7 +28,7 @@ using SpaceAvailableExtensionInfo = SshdSharp.Sftp.Common.Extensions.SpaceAvaila
 
 /// <summary>Implements &quot;space-available&quot; extension</summary>
 public class SpaceAvailableExtensionImpl : AbstractSftpClientExtension, SpaceAvailableExtension {
-	public SpaceAvailableExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.EXT_SPACE_AVAILABLE, client, raw, extra) {
+	public SpaceAvailableExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtSpaceAvailable, client, raw, extra) {
 	}
 
 	public virtual SpaceAvailableExtensionInfo Available(string path) {

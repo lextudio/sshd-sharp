@@ -23,7 +23,7 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 /// <summary>SSH key agent server</summary>
 public interface SshAgent : Channel {
-	public const string SSH_AUTHSOCKET_ENV_NAME = "SSH_AUTH_SOCK";
+	[Sharpen.JavaName("SSH_AUTHSOCKET_ENV_NAME")] public const string SshAuthsocketEnvName = "SSH_AUTH_SOCK";
 
 	Iterable<Map.Entry<PublicKey, string>> GetIdentities();
 

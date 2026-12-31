@@ -22,19 +22,19 @@ using Sharpen;
 
 /// <summary>Support for stty command on unix</summary>
 public sealed class SttySupport {
-	public const int DEFAULT_TERMINAL_WIDTH = 80;
+	[Sharpen.JavaName("DEFAULT_TERMINAL_WIDTH")] public const int DefaultTerminalWidth = 80;
 
-	public const int DEFAULT_TERMINAL_HEIGHT = 24;
+	[Sharpen.JavaName("DEFAULT_TERMINAL_HEIGHT")] public const int DefaultTerminalHeight = 24;
 
-	public const string SSHD_STTY_COMMAND_PROP = "sshd.sttyCommand";
+	[Sharpen.JavaName("SSHD_STTY_COMMAND_PROP")] public const string SshdSttyCommandProp = "sshd.sttyCommand";
 
-	public const string DEFAULT_SSHD_STTY_COMMAND = "stty";
+	[Sharpen.JavaName("DEFAULT_SSHD_STTY_COMMAND")] public const string DefaultSshdSttyCommand = "stty";
 
-	private static readonly AtomicReference<string> STTY_COMMAND_HOLDER = new AtomicReference<string>(JavaSystem.GetProperty(SSHD_STTY_COMMAND_PROP, DEFAULT_SSHD_STTY_COMMAND));
+	[Sharpen.JavaName("STTY_COMMAND_HOLDER")] private static readonly AtomicReference<string> SttyCommandHolder = new AtomicReference<string>(JavaSystem.GetProperty(SshdSttyCommandProp, DefaultSshdSttyCommand));
 
-	private static readonly AtomicReference<string> TTY_PROPS_HOLDER = new AtomicReference<string>(null);
+	[Sharpen.JavaName("TTY_PROPS_HOLDER")] private static readonly AtomicReference<string> TtyPropsHolder = new AtomicReference<string>(null);
 
-	private static readonly AtomicLong TTY_PROPS_LAST_FETCHED_HOLDER = new AtomicLong(0L);
+	[Sharpen.JavaName("TTY_PROPS_LAST_FETCHED_HOLDER")] private static readonly AtomicLong TtyPropsLastFetchedHolder = new AtomicLong(0L);
 
 	private SttySupport() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -46,8 +46,8 @@ public sealed class SttySupport {
 
 	public static Map<PtyMode, int?> ParsePtyModes(string stty) {
 		Map<PtyMode, int?> modes = new EnumMap<PtyMode, int?>(typeof(PtyMode));
-		foreach (PtyMode mode in PtyMode.MODES) {
-			if ((mode == PtyMode.TTY_OP_ISPEED) || (mode == PtyMode.TTY_OP_OSPEED)) {
+		foreach (PtyMode mode in PtyMode.Modes) {
+			if ((mode == PtyMode.TtyOpIspeed) || (mode == PtyMode.TtyOpOspeed)) {
 				// TODO ...
 				continue;
 			}
@@ -135,12 +135,12 @@ public sealed class SttySupport {
 		try {
 			int val = GetTerminalProperty("columns");
 			if (val == -1) {
-				val = DEFAULT_TERMINAL_WIDTH;
+				val = DefaultTerminalWidth;
 			}
 			return val;
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			return DEFAULT_TERMINAL_WIDTH;
+			return DefaultTerminalWidth;
 			// debug breakpoint
 		}
 	}
@@ -155,12 +155,12 @@ public sealed class SttySupport {
 		try {
 			int val = GetTerminalProperty("rows");
 			if (val == -1) {
-				val = DEFAULT_TERMINAL_HEIGHT;
+				val = DefaultTerminalHeight;
 			}
 			return val;
 		}
 		catch (System.Exception e) when (!Sharpen.Throwables.IsError(e)) {
-			return DEFAULT_TERMINAL_HEIGHT;
+			return DefaultTerminalHeight;
 			// debug breakpoint
 		}
 	}
@@ -187,12 +187,12 @@ public sealed class SttySupport {
 	public static string GetTtyProps() {
 		// tty properties are cached so we don't have to worry too much about getting term width/height
 		long now = JavaSystem.CurrentTimeMillis();
-		long lastFetched = TTY_PROPS_LAST_FETCHED_HOLDER.Get();
-		if ((TTY_PROPS_HOLDER.Get() == null) || ((now - lastFetched) > 1000L)) {
-			TTY_PROPS_HOLDER.Set(Stty("-a"));
-			TTY_PROPS_LAST_FETCHED_HOLDER.Set(JavaSystem.CurrentTimeMillis());
+		long lastFetched = TtyPropsLastFetchedHolder.Get();
+		if ((TtyPropsHolder.Get() == null) || ((now - lastFetched) > 1000L)) {
+			TtyPropsHolder.Set(Stty("-a"));
+			TtyPropsLastFetchedHolder.Set(JavaSystem.CurrentTimeMillis());
 		}
-		return TTY_PROPS_HOLDER.Get();
+		return TtyPropsHolder.Get();
 	}
 
 	/// <summary>Execute the stty command with the specified arguments against the current active terminal.</summary>
@@ -246,14 +246,14 @@ public sealed class SttySupport {
 	/// <returns>The command to use to set the terminal options.</returns>
 	/// <seealso cref="SttySupport.SetSttyCommand"/>
 	public static string GetSttyCommand() {
-		return STTY_COMMAND_HOLDER.Get();
+		return SttyCommandHolder.Get();
 	}
 
 	/// <param name="cmd">
-	/// The command to use to set the terminal options. Defaults to <see cref="SttySupport.DEFAULT_SSHD_STTY_COMMAND"/>, or the
-	///            value of the <see cref="SttySupport.SSHD_STTY_COMMAND_PROP"/> system property if not set via this method
+	/// The command to use to set the terminal options. Defaults to <see cref="SttySupport.DefaultSshdSttyCommand"/>, or the
+	///            value of the <see cref="SttySupport.SshdSttyCommandProp"/> system property if not set via this method
 	/// </param>
 	public static void SetSttyCommand(string cmd) {
-		STTY_COMMAND_HOLDER.Set(cmd);
+		SttyCommandHolder.Set(cmd);
 	}
 }

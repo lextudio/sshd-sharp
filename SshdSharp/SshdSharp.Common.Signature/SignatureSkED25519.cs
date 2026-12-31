@@ -26,12 +26,12 @@ using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED255
 public class SignatureSkED25519 : AbstractSecurityKeySignature {
 	public const string ALGORITHM = "ED25519-SK";
 
-	public SignatureSkED25519() : base(SkED25519PublicKeyEntryDecoder.KEY_TYPE) {
+	public SignatureSkED25519() : base(SkED25519PublicKeyEntryDecoder.KeyType) {
 	}
 
 	public override string Algorithm => ALGORITHM;
 
-	protected internal override string SignatureKeyType => KeyPairProvider.SSH_ED25519;
+	protected internal override string SignatureKeyType => KeyPairProvider.SshEd25519;
 
 	protected internal override Signature DelegateSignature => SecurityUtils.GetEDDSASigner();
 }

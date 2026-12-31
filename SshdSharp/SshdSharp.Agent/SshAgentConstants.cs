@@ -24,83 +24,83 @@ using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 
 public sealed class SshAgentConstants {
 	// Generic replies from agent to client
-	public const byte SSH_AGENT_FAILURE = 5;
+	[Sharpen.JavaName("SSH_AGENT_FAILURE")] public const byte SshAgentFailure = 5;
 
-	public const byte SSH_AGENT_SUCCESS = 6;
+	[Sharpen.JavaName("SSH_AGENT_SUCCESS")] public const byte SshAgentSuccess = 6;
 
 	// Replies from agent to client for protocol 1 key operations
-	public const byte SSH_AGENT_RSA_IDENTITIES_ANSWER = 2;
+	[Sharpen.JavaName("SSH_AGENT_RSA_IDENTITIES_ANSWER")] public const byte SshAgentRsaIdentitiesAnswer = 2;
 
-	public const byte SSH_AGENT_RSA_RESPONSE = 4;
+	[Sharpen.JavaName("SSH_AGENT_RSA_RESPONSE")] public const byte SshAgentRsaResponse = 4;
 
 	// Requests from client to agent for protocol 1 key operations
-	public const byte SSH_AGENTC_REQUEST_RSA_IDENTITIES = 1;
+	[Sharpen.JavaName("SSH_AGENTC_REQUEST_RSA_IDENTITIES")] public const byte SshAgentcRequestRsaIdentities = 1;
 
-	public const byte SSH_AGENTC_RSA_CHALLENGE = 3;
+	[Sharpen.JavaName("SSH_AGENTC_RSA_CHALLENGE")] public const byte SshAgentcRsaChallenge = 3;
 
-	public const byte SSH_AGENTC_ADD_RSA_IDENTITY = 7;
+	[Sharpen.JavaName("SSH_AGENTC_ADD_RSA_IDENTITY")] public const byte SshAgentcAddRsaIdentity = 7;
 
-	public const byte SSH_AGENTC_REMOVE_RSA_IDENTITY = 8;
+	[Sharpen.JavaName("SSH_AGENTC_REMOVE_RSA_IDENTITY")] public const byte SshAgentcRemoveRsaIdentity = 8;
 
-	public const byte SSH_AGENTC_REMOVE_ALL_RSA_IDENTITIES = 9;
+	[Sharpen.JavaName("SSH_AGENTC_REMOVE_ALL_RSA_IDENTITIES")] public const byte SshAgentcRemoveAllRsaIdentities = 9;
 
-	public const byte SSH_AGENTC_ADD_RSA_ID_CONSTRAINED = 24;
+	[Sharpen.JavaName("SSH_AGENTC_ADD_RSA_ID_CONSTRAINED")] public const byte SshAgentcAddRsaIdConstrained = 24;
 
 	// Requests from client to agent for protocol 2 key operations
-	public const byte SSH2_AGENTC_REQUEST_IDENTITIES = 11;
+	[Sharpen.JavaName("SSH2_AGENTC_REQUEST_IDENTITIES")] public const byte Ssh2AgentcRequestIdentities = 11;
 
-	public const byte SSH2_AGENTC_SIGN_REQUEST = 13;
+	[Sharpen.JavaName("SSH2_AGENTC_SIGN_REQUEST")] public const byte Ssh2AgentcSignRequest = 13;
 
-	public const byte SSH2_AGENTC_ADD_IDENTITY = 17;
+	[Sharpen.JavaName("SSH2_AGENTC_ADD_IDENTITY")] public const byte Ssh2AgentcAddIdentity = 17;
 
-	public const byte SSH2_AGENTC_REMOVE_IDENTITY = 18;
+	[Sharpen.JavaName("SSH2_AGENTC_REMOVE_IDENTITY")] public const byte Ssh2AgentcRemoveIdentity = 18;
 
-	public const byte SSH2_AGENTC_REMOVE_ALL_IDENTITIES = 19;
+	[Sharpen.JavaName("SSH2_AGENTC_REMOVE_ALL_IDENTITIES")] public const byte Ssh2AgentcRemoveAllIdentities = 19;
 
-	public const byte SSH2_AGENTC_ADD_ID_CONSTRAINED = 25;
+	[Sharpen.JavaName("SSH2_AGENTC_ADD_ID_CONSTRAINED")] public const byte Ssh2AgentcAddIdConstrained = 25;
 
 	// Key-type independent requests from client to agent
-	public const byte SSH_AGENTC_ADD_SMARTCARD_KEY = 20;
+	[Sharpen.JavaName("SSH_AGENTC_ADD_SMARTCARD_KEY")] public const byte SshAgentcAddSmartcardKey = 20;
 
-	public const byte SSH_AGENTC_REMOVE_SMARTCARD_KEY = 21;
+	[Sharpen.JavaName("SSH_AGENTC_REMOVE_SMARTCARD_KEY")] public const byte SshAgentcRemoveSmartcardKey = 21;
 
-	public const byte SSH_AGENTC_LOCK = 22;
+	[Sharpen.JavaName("SSH_AGENTC_LOCK")] public const byte SshAgentcLock = 22;
 
-	public const byte SSH_AGENTC_UNLOCK = 23;
+	[Sharpen.JavaName("SSH_AGENTC_UNLOCK")] public const byte SshAgentcUnlock = 23;
 
-	public const byte SSH_AGENTC_ADD_SMARTCARD_KEY_CONSTRAINED = 26;
+	[Sharpen.JavaName("SSH_AGENTC_ADD_SMARTCARD_KEY_CONSTRAINED")] public const byte SshAgentcAddSmartcardKeyConstrained = 26;
 
-	public const byte SSH2_AGENT_FAILURE = 30;
+	[Sharpen.JavaName("SSH2_AGENT_FAILURE")] public const byte Ssh2AgentFailure = 30;
 
 	// Replies from agent to client for protocol 2 key operations
-	public const byte SSH2_AGENT_IDENTITIES_ANSWER = 12;
+	[Sharpen.JavaName("SSH2_AGENT_IDENTITIES_ANSWER")] public const byte Ssh2AgentIdentitiesAnswer = 12;
 
-	public const byte SSH2_AGENT_SIGN_RESPONSE = 14;
+	[Sharpen.JavaName("SSH2_AGENT_SIGN_RESPONSE")] public const byte Ssh2AgentSignResponse = 14;
 
 	// OpenSSH key constraint identifiers
-	public const byte SSH_AGENT_CONSTRAIN_LIFETIME = 1;
+	[Sharpen.JavaName("SSH_AGENT_CONSTRAIN_LIFETIME")] public const byte SshAgentConstrainLifetime = 1;
 
-	public const byte SSH_AGENT_CONSTRAIN_CONFIRM = 2;
+	[Sharpen.JavaName("SSH_AGENT_CONSTRAIN_CONFIRM")] public const byte SshAgentConstrainConfirm = 2;
 
-	public const byte SSH_AGENT_CONSTRAIN_EXTENSION = unchecked((byte)(0xFF));
+	[Sharpen.JavaName("SSH_AGENT_CONSTRAIN_EXTENSION")] public const byte SshAgentConstrainExtension = unchecked((byte)(0xFF));
 
 	// Packet types defined by IETF (https://tools.ietf.org/html/draft-ietf-secsh-agent-02)
 	// Messages sent by the client
-	public const int SSH_AGENT_LIST_KEYS = 204;
+	[Sharpen.JavaName("SSH_AGENT_LIST_KEYS")] public const int SshAgentListKeys = 204;
 
-	public const int SSH_AGENT_PRIVATE_KEY_OP = 205;
+	[Sharpen.JavaName("SSH_AGENT_PRIVATE_KEY_OP")] public const int SshAgentPrivateKeyOp = 205;
 
 	// Messages sent by the agent
-	public const byte SSH_AGENT_KEY_LIST = 104;
+	[Sharpen.JavaName("SSH_AGENT_KEY_LIST")] public const byte SshAgentKeyList = 104;
 
-	public const byte SSH_AGENT_OPERATION_COMPLETE = 105;
+	[Sharpen.JavaName("SSH_AGENT_OPERATION_COMPLETE")] public const byte SshAgentOperationComplete = 105;
 
 	private SshAgentConstants() {
 		throw new System.NotSupportedException("N/A instance");
 	}
 
 	internal sealed class LazyMessagesMapHolder {
-		internal static readonly Map<int?, string> MESSAGES_MAP = LoggingUtils.GenerateMnemonicMap(typeof(SshAgentConstants), new PredicateLambda<Field>((f) => {
+		[Sharpen.JavaName("MESSAGES_MAP")] internal static readonly Map<int?, string> MessagesMap = LoggingUtils.GenerateMnemonicMap(typeof(SshAgentConstants), new PredicateLambda<Field>((f) => {
 			string name = f.GetName();
 			return !name.StartsWithOrdinal("SSH_AGENT_CONSTRAIN") && (name.StartsWithOrdinal("SSH_AGENT") || name.StartsWithOrdinal("SSH2_AGENT"));
 		}));
@@ -117,7 +117,7 @@ public sealed class SshAgentConstants {
 	///             representation of the command's value
 	/// </returns>
 	public static string GetCommandMessageName(int cmd) {
-		string name = SshAgentConstants.LazyMessagesMapHolder.MESSAGES_MAP.Get(cmd);
+		string name = SshAgentConstants.LazyMessagesMapHolder.MessagesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return Integer.ToString(cmd);
 		}

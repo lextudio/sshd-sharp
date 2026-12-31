@@ -24,7 +24,7 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 public interface ChannelRequestHandler : RequestHandler<Channel> {
 	// required because of generics issues
-	public static readonly Function<ChannelRequestHandler, RequestHandler<Channel>> CHANN2HNDLR = GenericUtils.Downcast<RequestHandler<Channel>, ChannelRequestHandler>();
+	[Sharpen.JavaName("CHANN2HNDLR")] public static readonly Function<ChannelRequestHandler, RequestHandler<Channel>> Chann2hndlr = GenericUtils.Downcast<RequestHandler<Channel>, ChannelRequestHandler>();
 }
 
 public sealed class ChannelRequestHandlerLambda(System.Func<Channel, string, bool, Buffer, RequestHandler.Result> body) : ChannelRequestHandler {

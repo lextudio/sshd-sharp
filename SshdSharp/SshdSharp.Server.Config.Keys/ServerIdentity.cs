@@ -32,16 +32,16 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Loads server identity key files - e.g., <c>/etc/ssh/ssh_host_rsa_key</c></summary>
 /// <seealso cref="SecurityUtils.GetKeyPairResourceParser"/>
 public sealed class ServerIdentity {
-	public const string ID_FILE_PREFIX = "ssh_host_";
+	[Sharpen.JavaName("ID_FILE_PREFIX")] public const string IdFilePrefix = "ssh_host_";
 
-	public const string ID_FILE_SUFFIX = "_key";
+	[Sharpen.JavaName("ID_FILE_SUFFIX")] public const string IdFileSuffix = "_key";
 
 	/// <summary>The server's keys configuration multi-value</summary>
-	public const string HOST_KEY_CONFIG_PROP = "HostKey";
+	[Sharpen.JavaName("HOST_KEY_CONFIG_PROP")] public const string HostKeyConfigProp = "HostKey";
 
-	public const string HOST_CERT_CONFIG_PROP = "HostCertificate";
+	[Sharpen.JavaName("HOST_CERT_CONFIG_PROP")] public const string HostCertConfigProp = "HostCertificate";
 
-	public static readonly Function<string, string> ID_GENERATOR = new FunctionLambda<string, string>((a0_) => GetIdentityFileName(a0_));
+	[Sharpen.JavaName("ID_GENERATOR")] public static readonly Function<string, string> IdGenerator = new FunctionLambda<string, string>((a0_) => GetIdentityFileName(a0_));
 
 	private ServerIdentity() {
 		throw new System.NotSupportedException("No instance");
@@ -100,7 +100,7 @@ public sealed class ServerIdentity {
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static Map<string, KeyPair> LoadIdentities(Properties props, params LinkOption[] options) {
 		Map<string, Path> ids = FindIdentities(props, options);
-		return IdentityUtils.LoadIdentities(null, ids, null, IoUtils.EMPTY_OPEN_OPTIONS);
+		return IdentityUtils.LoadIdentities(null, ids, null, IoUtils.EmptyOpenOptions);
 	}
 
 	/// <param name="props">The <c>Properties</c> holding the server's configuration - ignored if <c>null</c>/empty</param>
@@ -111,9 +111,9 @@ public sealed class ServerIdentity {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	/// <seealso cref="ServerIdentity.GetIdentityType"/>
-	/// <seealso cref="ServerIdentity.HOST_KEY_CONFIG_PROP"/>
+	/// <seealso cref="ServerIdentity.HostKeyConfigProp"/>
 	public static Map<string, Path> FindIdentities(Properties props, params LinkOption[] options) {
-		return GetLocations(HOST_KEY_CONFIG_PROP, props, options);
+		return GetLocations(HostKeyConfigProp, props, options);
 	}
 
 	/// <param name="props">The <c>Properties</c> holding the server's configuration - ignored if <c>null</c>/empty</param>
@@ -124,9 +124,9 @@ public sealed class ServerIdentity {
 	/// </returns>
 	/// <exception cref="System.IO.IOException">If failed to access the file system</exception>
 	/// <seealso cref="ServerIdentity.GetIdentityType"/>
-	/// <seealso cref="ServerIdentity.HOST_CERT_CONFIG_PROP"/>
+	/// <seealso cref="ServerIdentity.HostCertConfigProp"/>
 	public static Map<string, Path> FindCertificates(Properties props, params LinkOption[] options) {
-		return GetLocations(HOST_CERT_CONFIG_PROP, props, options);
+		return GetLocations(HostCertConfigProp, props, options);
 	}
 
 	private static Map<string, Path> GetLocations(string configPropKey, Properties props, params LinkOption[] options) {
@@ -159,14 +159,14 @@ public sealed class ServerIdentity {
 	/// <param name="name">The file name - ignored if <c>null</c>/empty</param>
 	/// <returns>
 	/// The identity type - <c>null</c> if cannot determine it - e.g., does not start/end with the
-	///              <see cref="ServerIdentity.ID_FILE_PREFIX"/>/<see cref="ServerIdentity.ID_FILE_SUFFIX"/>
+	///              <see cref="ServerIdentity.IdFilePrefix"/>/<see cref="ServerIdentity.IdFileSuffix"/>
 	/// </returns>
 	public static string GetIdentityType(string name) {
-		if (GenericUtils.IsEmpty(Strings.Chars(name)) || (name.Length <= (ID_FILE_PREFIX.Length + ID_FILE_SUFFIX.Length)) || (!name.StartsWithOrdinal(ID_FILE_PREFIX)) || (!name.EndsWithOrdinal(ID_FILE_SUFFIX))) {
+		if (GenericUtils.IsEmpty(Strings.Chars(name)) || (name.Length <= (IdFilePrefix.Length + IdFileSuffix.Length)) || (!name.StartsWithOrdinal(IdFilePrefix)) || (!name.EndsWithOrdinal(IdFileSuffix))) {
 			return null;
 		}
 		else {
-			return name.SubstringTo(ID_FILE_PREFIX.Length, name.Length - ID_FILE_SUFFIX.Length);
+			return name.SubstringTo(IdFilePrefix.Length, name.Length - IdFileSuffix.Length);
 		}
 	}
 
@@ -176,10 +176,10 @@ public sealed class ServerIdentity {
 
 	/// <param name="type">The identity type - e.g., <c>rsa</c> - ignored if <c>null</c>/empty</param>
 	/// <returns>The matching file name for the identity - <c>null</c> if no name</returns>
-	/// <seealso cref="ServerIdentity.ID_FILE_PREFIX"/>
-	/// <seealso cref="ServerIdentity.ID_FILE_SUFFIX"/>
+	/// <seealso cref="ServerIdentity.IdFilePrefix"/>
+	/// <seealso cref="ServerIdentity.IdFileSuffix"/>
 	/// <seealso cref="IdentityUtils.GetIdentityFileName"/>
 	public static string GetIdentityFileName(string type) {
-		return IdentityUtils.GetIdentityFileName(ID_FILE_PREFIX, type, ID_FILE_SUFFIX);
+		return IdentityUtils.GetIdentityFileName(IdFilePrefix, type, IdFileSuffix);
 	}
 }

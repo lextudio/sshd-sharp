@@ -27,21 +27,21 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class OpenSSHRSAPrivateKeyDecoder : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<RSAPublicKey, RSAPrivateKey>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<RSAPublicKey, RSAPrivateKey> {
-	public static readonly BigInteger DEFAULT_PUBLIC_EXPONENT = KeyUtils.DEFAULT_RSA_PUBLIC_EXPONENT;
+	[Sharpen.JavaName("DEFAULT_PUBLIC_EXPONENT")] public static readonly BigInteger DefaultPublicExponent = KeyUtils.DefaultRsaPublicExponent;
 
-	public static readonly OpenSSHRSAPrivateKeyDecoder INSTANCE = new OpenSSHRSAPrivateKeyDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHRSAPrivateKeyDecoder Instance = new OpenSSHRSAPrivateKeyDecoder();
 
-	public OpenSSHRSAPrivateKeyDecoder() : base(typeof(RSAPublicKey), typeof(RSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SSH_RSA))) {
+	public OpenSSHRSAPrivateKeyDecoder() : base(typeof(RSAPublicKey), typeof(RSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SshRsa))) {
 	}
 
 	public override RSAPrivateKey DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData) {
-		if (!KeyPairProvider.SSH_RSA.Equals(keyType)) {
+		if (!KeyPairProvider.SshRsa.Equals(keyType)) {
 			// just in case we were invoked directly
 			throw new InvalidKeySpecException("Unexpected key type: " + keyType);
 		}
 		BigInteger n = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
 		BigInteger e = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
-		if (!Objects.Equals(e, DEFAULT_PUBLIC_EXPONENT)) {
+		if (!Objects.Equals(e, DefaultPublicExponent)) {
 			log.Warn("decodePrivateKey({}) non-standard RSA exponent found: {}", keyType, e);
 		}
 		BigInteger d = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
@@ -75,7 +75,7 @@ public class OpenSSHRSAPrivateKeyDecoder : global::SshdSharp.Common.Config.Keys.
 			// p
 			global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, a.GetPrimeQ());
 			// q
-			return KeyPairProvider.SSH_RSA;
+			return KeyPairProvider.SshRsa;
 		}
 		return null;
 	}
@@ -109,7 +109,7 @@ public class OpenSSHRSAPrivateKeyDecoder : global::SshdSharp.Common.Config.Keys.
 		return GeneratePrivateKey(new RSAPrivateCrtKeySpec(rsaPrv.GetModulus(), rsaPrv.GetPublicExponent(), rsaPrv.GetPrivateExponent(), rsaPrv.GetPrimeP(), rsaPrv.GetPrimeQ(), rsaPrv.GetPrimeExponentP(), rsaPrv.GetPrimeExponentQ(), rsaPrv.GetCrtCoefficient()));
 	}
 
-	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.RSA_ALGORITHM);
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.RsaAlgorithm);
 
-	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.RsaAlgorithm);
 }

@@ -28,13 +28,13 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Native file system factory. It uses the OS file system.</summary>
 public class NativeFileSystemFactory : AbstractLoggingBean, FileSystemFactory {
-	public static readonly string DEFAULT_USERS_HOME = OsUtils.IsWin32() ? "C:\\Users" : OsUtils.IsOSX() ? "/Users" : "/home";
+	[Sharpen.JavaName("DEFAULT_USERS_HOME")] public static readonly string DefaultUsersHome = OsUtils.IsWin32() ? "C:\\Users" : OsUtils.IsOSX() ? "/Users" : "/home";
 
-	public static readonly NativeFileSystemFactory INSTANCE = new NativeFileSystemFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly NativeFileSystemFactory Instance = new NativeFileSystemFactory();
 
 	private bool createHome;
 
-	private string usersHomeDir = DEFAULT_USERS_HOME;
+	private string usersHomeDir = DefaultUsersHome;
 
 	public NativeFileSystemFactory() : this(false) {
 	}

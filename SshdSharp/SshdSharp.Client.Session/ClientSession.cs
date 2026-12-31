@@ -65,15 +65,15 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 /// </remarks>
 public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuthenticationManager, PortForwardingManager {
 	public class ClientSessionEvent : Sharpen.Enum {
-		public static readonly ClientSessionEvent TIMEOUT = (ClientSessionEvent)new ClientSessionEvent().Init("TIMEOUT", 0);
+		[Sharpen.JavaName("TIMEOUT")] public static readonly ClientSessionEvent Timeout = (ClientSessionEvent)new ClientSessionEvent().Init("TIMEOUT", 0);
 
-		public static readonly ClientSessionEvent CLOSED = (ClientSessionEvent)new ClientSessionEvent().Init("CLOSED", 1);
+		[Sharpen.JavaName("CLOSED")] public static readonly ClientSessionEvent Closed = (ClientSessionEvent)new ClientSessionEvent().Init("CLOSED", 1);
 
-		public static readonly ClientSessionEvent WAIT_AUTH = (ClientSessionEvent)new ClientSessionEvent().Init("WAIT_AUTH", 2);
+		[Sharpen.JavaName("WAIT_AUTH")] public static readonly ClientSessionEvent WaitAuth = (ClientSessionEvent)new ClientSessionEvent().Init("WAIT_AUTH", 2);
 
-		public static readonly ClientSessionEvent AUTHED = (ClientSessionEvent)new ClientSessionEvent().Init("AUTHED", 3);
+		[Sharpen.JavaName("AUTHED")] public static readonly ClientSessionEvent Authed = (ClientSessionEvent)new ClientSessionEvent().Init("AUTHED", 3);
 
-		private static readonly ClientSessionEvent[] values_ = { TIMEOUT, CLOSED, WAIT_AUTH, AUTHED };
+		private static readonly ClientSessionEvent[] values_ = { Timeout, Closed, WaitAuth, Authed };
 
 		public static ClientSessionEvent[] Values() {
 			return (ClientSessionEvent[])values_.Clone();
@@ -84,7 +84,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 		}
 	}
 
-	public static readonly Set<ClientChannelEvent> REMOTE_COMMAND_WAIT_EVENTS = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.CLOSED));
+	[Sharpen.JavaName("REMOTE_COMMAND_WAIT_EVENTS")] public static readonly Set<ClientChannelEvent> RemoteCommandWaitEvents = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.Closed));
 
 	/// <summary>
 	/// Returns the original address (after having been translated through host configuration entries if any) that was
@@ -362,8 +362,8 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 				// wait indefinitely
 				waitTimeoutMillis = 0L;
 			}
-			Collection<ClientChannelEvent> waitMask = channel.WaitFor(ClientSession.REMOTE_COMMAND_WAIT_EVENTS, waitTimeoutMillis);
-			if (waitMask.Contains(ClientChannelEvent.TIMEOUT)) {
+			Collection<ClientChannelEvent> waitMask = channel.WaitFor(ClientSession.RemoteCommandWaitEvents, waitTimeoutMillis);
+			if (waitMask.Contains(ClientChannelEvent.Timeout)) {
 				throw new SocketTimeoutException(Strings.Format("Failed to retrieve command '%s' result within timeout of %s ms", command, timeout));
 			}
 			int? exitStatus = channel.ExitStatus;
@@ -449,7 +449,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <param name="timeout">Wait time in milliseconds - non-positive means forever</param>
 	/// <returns>
 	/// The actual state that was detected either due to the mask yielding one of the states or due to
-	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.TIMEOUT"/> value is set)
+	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.Timeout"/> value is set)
 	/// </returns>
 	Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> mask, long timeout);
 
@@ -458,7 +458,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <param name="timeout">Wait time - null means forever</param>
 	/// <returns>
 	/// The actual state that was detected either due to the mask yielding one of the states or due to
-	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.TIMEOUT"/> value is set)
+	///                 timeout (in which case the <see cref="ClientSession.ClientSessionEvent.Timeout"/> value is set)
 	/// </returns>
 	Set<ClientSession.ClientSessionEvent> WaitFor(Collection<ClientSession.ClientSessionEvent> mask, Duration timeout) {
 		return WaitFor(mask, timeout != null ? timeout.ToMillis() : -1);
@@ -494,7 +494,7 @@ public interface ClientSession : Session, ClientProxyConnectorHolder, ClientAuth
 	/// <seealso cref="ClientAuthenticationManager.RegisteredIdentities"/>
 	/// <seealso cref="KeyIdentityProviderHolder.KeyIdentityProvider"/>
 	public static global::SshdSharp.Common.Keyprovider.KeyIdentityProvider ProviderOf(ClientSession session) {
-		return (session == null) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EMPTY_KEYS_PROVIDER : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.ResolveKeyIdentityProvider(session.RegisteredIdentities, session.KeyIdentityProvider);
+		return (session == null) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EmptyKeysProvider : global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.ResolveKeyIdentityProvider(session.RegisteredIdentities, session.KeyIdentityProvider);
 	}
 
 	/// <summary>

@@ -25,7 +25,7 @@ using HostConfigEntry = SshdSharp.Client.Config.Hosts.HostConfigEntry;
 using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
 public interface ClientSessionCreator {
-	public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> TARGET_SERVER = new AttributeRepository.AttributeKey<SshdSocketAddress>();
+	[Sharpen.JavaName("TARGET_SERVER")] public static readonly AttributeRepository.AttributeKey<SshdSocketAddress> TargetServer = new AttributeRepository.AttributeKey<SshdSocketAddress>();
 
 	/// <summary>Resolves the effective <see cref="HostConfigEntry"/> and connects to it</summary>
 	/// <param name="uri">The server uri to connect to</param>

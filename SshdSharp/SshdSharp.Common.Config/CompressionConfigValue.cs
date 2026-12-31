@@ -29,13 +29,13 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 /// <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the <see cref="Compression"/>.
 /// </summary>
 public class CompressionConfigValue : Sharpen.Enum, CompressionFactory {
-	public static readonly CompressionConfigValue YES = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.zlib).Init("YES", 0);
+	[Sharpen.JavaName("YES")] public static readonly CompressionConfigValue Yes = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.zlib).Init("YES", 0);
 
-	public static readonly CompressionConfigValue NO = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.none).Init("NO", 1);
+	[Sharpen.JavaName("NO")] public static readonly CompressionConfigValue No = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.none).Init("NO", 1);
 
-	public static readonly CompressionConfigValue DELAYED = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.delayedZlib).Init("DELAYED", 2);
+	[Sharpen.JavaName("DELAYED")] public static readonly CompressionConfigValue Delayed = (CompressionConfigValue)new CompressionConfigValue(BuiltinCompressions.delayedZlib).Init("DELAYED", 2);
 
-	private static readonly CompressionConfigValue[] values_ = { YES, NO, DELAYED };
+	private static readonly CompressionConfigValue[] values_ = { Yes, No, Delayed };
 
 	public static CompressionConfigValue[] Values() {
 		return (CompressionConfigValue[])values_.Clone();

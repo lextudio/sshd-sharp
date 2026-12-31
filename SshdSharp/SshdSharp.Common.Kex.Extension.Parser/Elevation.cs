@@ -24,7 +24,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 public class Elevation : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<string> {
 	public const string NAME = "elevation";
 
-	public static readonly Elevation INSTANCE = new Elevation();
+	[Sharpen.JavaName("INSTANCE")] public static readonly Elevation Instance = new Elevation();
 
 	public Elevation() : base(NAME) {
 	}

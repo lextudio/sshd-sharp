@@ -26,7 +26,7 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;check-file-name&quot; extension</summary>
 public class CheckFileNameExtensionImpl : AbstractCheckFileExtension, CheckFileNameExtension {
-	public CheckFileNameExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.EXT_CHECK_FILE_NAME, client, raw, extras) {
+	public CheckFileNameExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtCheckFileName, client, raw, extras) {
 	}
 
 	public virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> CheckFileName(string name, Collection<string> algorithms, long startOffset, long length, int blockSize) {

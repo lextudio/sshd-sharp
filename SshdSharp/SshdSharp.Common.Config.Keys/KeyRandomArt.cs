@@ -38,19 +38,19 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <seealso href="http://sparrow.ece.cmu.edu/~adrian/projects/validation/validation.pdf"/>
 /// <seealso href="http://opensource.apple.com/source/OpenSSH/OpenSSH-175/openssh/key.c"/>
 public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
-	public const int FLDBASE = 8;
+	[Sharpen.JavaName("FLDBASE")] public const int Fldbase = 8;
 
-	public const int FLDSIZE_Y = FLDBASE + 1;
+	[Sharpen.JavaName("FLDSIZE_Y")] public const int FldsizeY = Fldbase + 1;
 
-	public const int FLDSIZE_X = FLDBASE * 2 + 1;
+	[Sharpen.JavaName("FLDSIZE_X")] public const int FldsizeX = Fldbase * 2 + 1;
 
-	public const string AUGMENTATION_STRING = " .o+=*BOX@%&#/^SE";
+	[Sharpen.JavaName("AUGMENTATION_STRING")] public const string AugmentationString = " .o+=*BOX@%&#/^SE";
 
 	private readonly string algorithm;
 
 	private readonly int keySize;
 
-	private readonly char[][] field = Arrays.New<char>(FLDSIZE_X, FLDSIZE_Y);
+	private readonly char[][] field = Arrays.New<char>(FldsizeX, FldsizeY);
 
 	public KeyRandomArt(PublicKey key) : this(key, KeyUtils.GetDefaultFingerPrintFactory()) {
 	}
@@ -69,9 +69,9 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 		ValidateUtils.CheckTrue(keySize > 0, "Invalid key size: %d", keySize);
 		this.keySize = keySize;
 		Objects.RequireNonNull<byte[]>(digest, "No key digest provided");
-		int x = FLDSIZE_X / 2;
-		int y = FLDSIZE_Y / 2;
-		int len = AUGMENTATION_STRING.Length - 1;
+		int x = FldsizeX / 2;
+		int y = FldsizeY / 2;
+		int len = AugmentationString.Length - 1;
 		for (int i = 0; i < digest.Length; i++) {
 			/* each byte conveys four 2-bit move commands */
 			int input = digest[i] & 0xFF;
@@ -82,8 +82,8 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 				/* assure we are still in bounds */
 				x = JavaMath.Max(x, 0);
 				y = JavaMath.Max(y, 0);
-				x = JavaMath.Min(x, FLDSIZE_X - 1);
-				y = JavaMath.Min(y, FLDSIZE_Y - 1);
+				x = JavaMath.Min(x, FldsizeX - 1);
+				y = JavaMath.Min(y, FldsizeY - 1);
 				/* augment the field */
 				if (field[x][y] < (len - 2)) {
 					field[x][y]++;
@@ -92,7 +92,7 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 			}
 		}
 		/* mark starting point and end point */
-		field[FLDSIZE_X / 2][FLDSIZE_Y / 2] = (char)(len - 1);
+		field[FldsizeX / 2][FldsizeY / 2] = (char)(len - 1);
 		field[x][y] = (char)len;
 	}
 
@@ -115,25 +115,25 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 		// Upper border
 		string s = Strings.Format("+--[%4s %4d]", Algorithm, KeySize);
 		sb.Append(Strings.Chars(s));
-		for (int index = s.Length; index <= FLDSIZE_X; index++) {
+		for (int index = s.Length; index <= FldsizeX; index++) {
 			sb.Append('-');
 		}
 		sb.Append('+');
 		sb.Append('\n');
 		// contents
-		int len = AUGMENTATION_STRING.Length - 1;
-		for (int y = 0; y < FLDSIZE_Y; y++) {
+		int len = AugmentationString.Length - 1;
+		for (int y = 0; y < FldsizeY; y++) {
 			sb.Append('|');
-			for (int x = 0; x < FLDSIZE_X; x++) {
+			for (int x = 0; x < FldsizeX; x++) {
 				char ch = field[x][y];
-				sb.Append(AUGMENTATION_STRING[JavaMath.Min(ch, len)]);
+				sb.Append(AugmentationString[JavaMath.Min(ch, len)]);
 			}
 			sb.Append('|');
 			sb.Append('\n');
 		}
 		// lower border
 		sb.Append('+');
-		for (int index = 0; index < FLDSIZE_X; index++) {
+		for (int index = 0; index < FldsizeX; index++) {
 			sb.Append('-');
 		}
 		sb.Append('+');
@@ -143,7 +143,7 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 
 	public override string ToString() {
 		try {
-			return Append<StringBuilder>(new StringBuilder((FLDSIZE_X + 4) * (FLDSIZE_Y + 3))).ToString();
+			return Append<StringBuilder>(new StringBuilder((FldsizeX + 4) * (FldsizeY + 3))).ToString();
 		}
 		catch (System.IO.IOException e) {
 			return e.GetType().GetSimpleName();
@@ -160,7 +160,7 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 			return "";
 		}
 		try {
-			return Combine(new StringBuilder(arts.Size() * (FLDSIZE_X + 4) * (FLDSIZE_Y + 3)), separator, arts).ToString();
+			return Combine(new StringBuilder(arts.Size() * (FldsizeX + 4) * (FldsizeY + 3)), separator, arts).ToString();
 		}
 		catch (System.IO.IOException e) {
 			return e.GetType().GetSimpleName();
@@ -179,7 +179,7 @@ public class KeyRandomArt : AlgorithmNameProvider, KeySizeIndicator {
 	/// <exception cref="System.Exception">If failed to extract or combine the entries</exception>
 	/// <seealso cref="KeyRandomArt.Combine"/>
 	public static string Combine(SessionContext session, char separator, KeyIdentityProvider provider) {
-		return Combine<StringBuilder>(session, new StringBuilder(4 * (FLDSIZE_X + 4) * (FLDSIZE_Y + 3)), separator, provider).ToString();
+		return Combine<StringBuilder>(session, new StringBuilder(4 * (FldsizeX + 4) * (FldsizeY + 3)), separator, provider).ToString();
 	}
 
 	/// <summary>Appends the combined random art entries for the provided keys</summary>

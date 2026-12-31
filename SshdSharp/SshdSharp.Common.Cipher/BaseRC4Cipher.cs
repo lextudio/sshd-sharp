@@ -22,7 +22,7 @@ using Sharpen;
 using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 public class BaseRC4Cipher : BaseCipher {
-	public const int SKIP_SIZE = 1536;
+	[Sharpen.JavaName("SKIP_SIZE")] public const int SkipSize = 1536;
 
 	public BaseRC4Cipher(int ivsize, int kdfSize, int keySize, int blkSize) : base(ivsize, 0, kdfSize, "ARCFOUR", keySize, "RC4", blkSize) {
 	}
@@ -36,7 +36,7 @@ public class BaseRC4Cipher : BaseCipher {
 		global::Sharpen.Cipher instance = SecurityUtils.GetCipher(Transformation);
 		instance.Init(Cipher.Mode.Encrypt.Equals(mode) ? global::Sharpen.Cipher.ENCRYPT_MODE : global::Sharpen.Cipher.DECRYPT_MODE, new SecretKeySpec(key, Algorithm));
 		byte[] foo = new byte[1];
-		for (int i = 0; i < SKIP_SIZE; i++) {
+		for (int i = 0; i < SkipSize; i++) {
 			instance.Update(foo, 0, 1, foo, 0);
 		}
 		return instance;

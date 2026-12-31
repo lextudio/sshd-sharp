@@ -26,7 +26,7 @@ using SkED25519PublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkED255
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class SkED25519PublicKey : SecurityKeyPublicKey<PublicKey> {
-	public const string ALGORITHM = "ED25519-SK";
+	[Sharpen.JavaName("ALGORITHM")] public const string Algorithm = "ED25519-SK";
 
 	private readonly string appName;
 
@@ -48,15 +48,15 @@ public class SkED25519PublicKey : SecurityKeyPublicKey<PublicKey> {
 		this.appName = appName;
 		this.noTouchRequired = noTouchRequired;
 		this.verifyRequired = verifyRequired;
-		ValidateUtils.CheckTrue(KeyPairProvider.SSH_ED25519.Equals(KeyUtils.GetKeyType(delegatePublicKey)), "Key is not an ed25519 key");
+		ValidateUtils.CheckTrue(KeyPairProvider.SshEd25519.Equals(KeyUtils.GetKeyType(delegatePublicKey)), "Key is not an ed25519 key");
 		this.delegatePublicKey = delegatePublicKey;
 	}
 
 	public virtual string GetAlgorithm() {
-		return ALGORITHM;
+		return Algorithm;
 	}
 
-	public virtual string KeyType => SkED25519PublicKeyEntryDecoder.KEY_TYPE;
+	public virtual string KeyType => SkED25519PublicKeyEntryDecoder.KeyType;
 
 	public virtual string GetFormat() {
 		return null;

@@ -36,10 +36,10 @@ public class SshChannelOpenException : SshChannelException {
 	/// <value>reason code; 0 if no standardized reason code is given.</value>
 	/// <remarks>
 	/// <list type="bullet">
-	/// <item><description><see cref="SshConstants.SSH_OPEN_ADMINISTRATIVELY_PROHIBITED"/>
-	/// </description></item><item><description><see cref="SshConstants.SSH_OPEN_CONNECT_FAILED"/>
-	/// </description></item><item><description><see cref="SshConstants.SSH_OPEN_UNKNOWN_CHANNEL_TYPE"/>
-	/// </description></item><item><description><see cref="SshConstants.SSH_OPEN_RESOURCE_SHORTAGE"/>
+	/// <item><description><see cref="SshConstants.SshOpenAdministrativelyProhibited"/>
+	/// </description></item><item><description><see cref="SshConstants.SshOpenConnectFailed"/>
+	/// </description></item><item><description><see cref="SshConstants.SshOpenUnknownChannelType"/>
+	/// </description></item><item><description><see cref="SshConstants.SshOpenResourceShortage"/>
 	/// </description></item></list>
 	/// </remarks>
 	public virtual int ReasonCode => code;

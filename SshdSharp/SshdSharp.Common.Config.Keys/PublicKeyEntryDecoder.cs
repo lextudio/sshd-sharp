@@ -39,7 +39,7 @@ public interface PublicKeyEntryDecoder<out PUB, out PRV> : KeyEntryResolver<PUB,
 
 	PUB DecodePublicKeyByType(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		// the actual data is preceded by a string that repeats the key type
-		string type = KeyEntryResolver.DecodeString(keyData, KeyPairResourceLoader.MAX_KEY_TYPE_NAME_LENGTH);
+		string type = KeyEntryResolver.DecodeString(keyData, KeyPairResourceLoader.MaxKeyTypeNameLength);
 		if (GenericUtils.IsEmpty(Strings.Chars(type))) {
 			throw new StreamCorruptedException("Missing key type string");
 		}

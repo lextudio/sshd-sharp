@@ -26,35 +26,35 @@ using DERParser = SshdSharp.Common.Util.Io.Der.DERParser;
 /// actual concrete key implementation classes.
 /// </summary>
 public sealed class EdDSAUtils {
-	private const int ED25519_LENGTH = 32;
+	[Sharpen.JavaName("ED25519_LENGTH")] private const int Ed25519Length = 32;
 
 	// bytes
-	private const int ED448_LENGTH = 57;
+	[Sharpen.JavaName("ED448_LENGTH")] private const int Ed448Length = 57;
 
 	// bytes
 	// These are the constant prefixes of X.509 encodings of ed25519 and ed448 keys. Appending the actual 32
 	// or 57 key bytes yields valid encodings.
 	// Sequence, length 42, Sequence, length 5, OID, length 3, O, I, D, Bit String, length 33, zero unused bits
-	private static readonly byte[] ED25519_X509_PREFIX = new byte[] { 0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00 };
+	[Sharpen.JavaName("ED25519_X509_PREFIX")] private static readonly byte[] Ed25519X509Prefix = new byte[] { 0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00 };
 
 	// Sequence, length 67, Sequence, length 5, OID, length 3, O, I, D, Bit String, length 58, zero unused bits
-	private static readonly byte[] ED448_X509_PREFIX = new byte[] { 0x30, 0x43, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x71, 0x03, 0x3a, 0x00 };
+	[Sharpen.JavaName("ED448_X509_PREFIX")] private static readonly byte[] Ed448X509Prefix = new byte[] { 0x30, 0x43, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x71, 0x03, 0x3a, 0x00 };
 
 	// For reconstructing private keys from raw bytes we construct a minimal PKCS#8 encoding, using RFC 5208 (version 0)
 	// without the public key and without attributes. This is allowed by RFC 5958 (Asymmetric key packages).
 	// Sequence, length 46, (3 bytes: Version 0), Sequence, length 5, OID, length 3, O, I, D, Octet String, length 34,
 	// Octet String, length 32
-	private static readonly byte[] ED25519_PKCS8_PREFIX = new byte[] { 0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20 };
+	[Sharpen.JavaName("ED25519_PKCS8_PREFIX")] private static readonly byte[] Ed25519Pkcs8Prefix = new byte[] { 0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20 };
 
 	// Sequence, length 71, (3 bytes: Version 0), Sequence, length 5, OID, length 3, O, I, D, Octet String, length 59,
 	// Octet String, length 57
-	private static readonly byte[] ED448_PKCS8_PREFIX = new byte[] { 0x30, 0x47, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x71, 0x04, 0x3b, 0x04, 0x39 };
+	[Sharpen.JavaName("ED448_PKCS8_PREFIX")] private static readonly byte[] Ed448Pkcs8Prefix = new byte[] { 0x30, 0x47, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x71, 0x04, 0x3b, 0x04, 0x39 };
 
 	// The first two numbers of the dotted notation are combined into one byte: (1 * 40 + 3) = 43 = 0x2b
-	private static readonly byte[] ED25519_OID = new byte[] { 0x2b, 0x65, 0x70 };
+	[Sharpen.JavaName("ED25519_OID")] private static readonly byte[] Ed25519Oid = new byte[] { 0x2b, 0x65, 0x70 };
 
 	// 1.3.101.112
-	private static readonly byte[] ED448_OID = new byte[] { 0x2b, 0x65, 0x71 };
+	[Sharpen.JavaName("ED448_OID")] private static readonly byte[] Ed448Oid = new byte[] { 0x2b, 0x65, 0x71 };
 
 	// 1.3.101.113
 	private EdDSAUtils() {
@@ -104,11 +104,11 @@ public sealed class EdDSAUtils {
 			throw new InvalidKeyException("Public key " + key.GetType().GetCanonicalName() + " does not support encoding");
 		}
 		int n;
-		if (encoded.Length == ED25519_LENGTH + ED25519_X509_PREFIX.Length && StartsWith(encoded, ED25519_X509_PREFIX)) {
-			n = ED25519_LENGTH;
+		if (encoded.Length == Ed25519Length + Ed25519X509Prefix.Length && StartsWith(encoded, Ed25519X509Prefix)) {
+			n = Ed25519Length;
 		}
-		else if (encoded.Length == ED448_LENGTH + ED448_X509_PREFIX.Length && StartsWith(encoded, ED448_X509_PREFIX)) {
-			n = ED448_LENGTH;
+		else if (encoded.Length == Ed448Length + Ed448X509Prefix.Length && StartsWith(encoded, Ed448X509Prefix)) {
+			n = Ed448Length;
 		}
 		else {
 			throw new InvalidKeyException("Public key is neither ed25519 nor ed448");
@@ -186,11 +186,11 @@ public sealed class EdDSAUtils {
 				using (DERParser algorithmIdentifier = oneAsymmetricKey.ReadObject().CreateParser())
 				{
 					byte[] oid = algorithmIdentifier.ReadObject().Value;
-					if (ArrayEq(ED25519_OID, oid)) {
-						n = ED25519_LENGTH;
+					if (ArrayEq(Ed25519Oid, oid)) {
+						n = Ed25519Length;
 					}
-					else if (ArrayEq(ED448_OID, oid)) {
-						n = ED448_LENGTH;
+					else if (ArrayEq(Ed448Oid, oid)) {
+						n = Ed448Length;
 					}
 					else {
 						throw new InvalidKeyException("Private key is neither ed25519 nor ed448");
@@ -222,14 +222,14 @@ public sealed class EdDSAUtils {
 	/// </remarks>
 	public static KeySpec CreatePublicKeySpec(byte[] keyData) {
 		// Create an X.509 encoding for ed25519 or ed448, depending on the length of keyData.
-		if (keyData.Length == ED25519_LENGTH) {
-			byte[] x509 = Arrays.CopyOf(ED25519_X509_PREFIX, ED25519_X509_PREFIX.Length + ED25519_LENGTH);
-			JavaSystem.Arraycopy(keyData, 0, x509, ED25519_X509_PREFIX.Length, ED25519_LENGTH);
+		if (keyData.Length == Ed25519Length) {
+			byte[] x509 = Arrays.CopyOf(Ed25519X509Prefix, Ed25519X509Prefix.Length + Ed25519Length);
+			JavaSystem.Arraycopy(keyData, 0, x509, Ed25519X509Prefix.Length, Ed25519Length);
 			return new X509EncodedKeySpec(x509);
 		}
-		else if (keyData.Length == ED448_LENGTH) {
-			byte[] x509 = Arrays.CopyOf(ED448_X509_PREFIX, ED448_X509_PREFIX.Length + ED448_LENGTH);
-			JavaSystem.Arraycopy(keyData, 0, x509, ED448_X509_PREFIX.Length, ED448_LENGTH);
+		else if (keyData.Length == Ed448Length) {
+			byte[] x509 = Arrays.CopyOf(Ed448X509Prefix, Ed448X509Prefix.Length + Ed448Length);
+			JavaSystem.Arraycopy(keyData, 0, x509, Ed448X509Prefix.Length, Ed448Length);
 			return new X509EncodedKeySpec(x509);
 		}
 		throw new InvalidKeyException("Public key data is neither ed25519 nor ed448");
@@ -245,20 +245,20 @@ public sealed class EdDSAUtils {
 	/// </remarks>
 	public static KeySpec CreatePrivateKeySpec(byte[] keyData) {
 		// Create a PKCS#8 encoding for ed25519 or ed448, depending on the length of keyData.
-		if (keyData.Length == ED25519_LENGTH) {
-			byte[] pkcs8 = Arrays.CopyOf(ED25519_PKCS8_PREFIX, ED25519_PKCS8_PREFIX.Length + ED25519_LENGTH);
+		if (keyData.Length == Ed25519Length) {
+			byte[] pkcs8 = Arrays.CopyOf(Ed25519Pkcs8Prefix, Ed25519Pkcs8Prefix.Length + Ed25519Length);
 			try {
-				JavaSystem.Arraycopy(keyData, 0, pkcs8, ED25519_PKCS8_PREFIX.Length, ED25519_LENGTH);
+				JavaSystem.Arraycopy(keyData, 0, pkcs8, Ed25519Pkcs8Prefix.Length, Ed25519Length);
 				return new PKCS8EncodedKeySpec(pkcs8);
 			}
 			finally {
 				Arrays.Fill(pkcs8, unchecked((byte)(0)));
 			}
 		}
-		else if (keyData.Length == ED448_LENGTH) {
-			byte[] pkcs8 = Arrays.CopyOf(ED448_PKCS8_PREFIX, ED448_PKCS8_PREFIX.Length + ED448_LENGTH);
+		else if (keyData.Length == Ed448Length) {
+			byte[] pkcs8 = Arrays.CopyOf(Ed448Pkcs8Prefix, Ed448Pkcs8Prefix.Length + Ed448Length);
 			try {
-				JavaSystem.Arraycopy(keyData, 0, pkcs8, ED448_PKCS8_PREFIX.Length, ED448_LENGTH);
+				JavaSystem.Arraycopy(keyData, 0, pkcs8, Ed448Pkcs8Prefix.Length, Ed448Length);
 				return new PKCS8EncodedKeySpec(pkcs8);
 			}
 			finally {

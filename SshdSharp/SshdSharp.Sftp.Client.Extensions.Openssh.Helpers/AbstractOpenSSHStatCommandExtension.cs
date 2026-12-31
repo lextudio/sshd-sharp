@@ -34,7 +34,7 @@ public abstract class AbstractOpenSSHStatCommandExtension : AbstractSftpClientEx
 		Buffer buffer = GetCommandBuffer(target);
 		PutTarget(buffer, target);
 		if (log.IsDebugEnabled()) {
-			log.Debug("doGetStat({})[{}]", Name, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, (byte[])target));
+			log.Debug("doGetStat({})[{}]", Name, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EmptyHexSeparator, (byte[])target));
 		}
 		buffer = CheckExtendedReplyBuffer(Receive(SendExtendedCommand(buffer)));
 		if (buffer == null) {

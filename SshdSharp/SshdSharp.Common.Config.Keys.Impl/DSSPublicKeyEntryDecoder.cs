@@ -25,13 +25,13 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicKey, DSAPrivateKey> {
-	public static readonly DSSPublicKeyEntryDecoder INSTANCE = new DSSPublicKeyEntryDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DSSPublicKeyEntryDecoder Instance = new DSSPublicKeyEntryDecoder();
 
-	public DSSPublicKeyEntryDecoder() : base(typeof(DSAPublicKey), typeof(DSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SSH_DSS))) {
+	public DSSPublicKeyEntryDecoder() : base(typeof(DSAPublicKey), typeof(DSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SshDss))) {
 	}
 
 	public override DSAPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
-		if (!KeyPairProvider.SSH_DSS.Equals(keyType)) {
+		if (!KeyPairProvider.SshDss.Equals(keyType)) {
 			// just in case we were invoked directly
 			throw new InvalidKeySpecException("Unexpected key type: " + keyType);
 		}
@@ -46,12 +46,12 @@ public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicK
 		DSAPublicKey key = (DSAPublicKey)key0;
 		Objects.RequireNonNull<DSAPublicKey>(key, "No public key provided");
 		DSAParams keyParams = Objects.RequireNonNull<DSAParams>(key.GetParams(), "No DSA params available");
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SSH_DSS);
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SshDss);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, keyParams.GetP());
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, keyParams.GetQ());
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, keyParams.GetG());
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, key.GetY());
-		return KeyPairProvider.SSH_DSS;
+		return KeyPairProvider.SshDss;
 	}
 
 	public override DSAPublicKey ClonePublicKey(PublicKey key0) {
@@ -78,7 +78,7 @@ public class DSSPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<DSAPublicK
 		return GeneratePrivateKey(new DSAPrivateKeySpec(key.GetX(), @params.GetP(), @params.GetQ(), @params.GetG()));
 	}
 
-	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.DSS_ALGORITHM);
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.DssAlgorithm);
 
-	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.DSS_ALGORITHM);
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.DssAlgorithm);
 }

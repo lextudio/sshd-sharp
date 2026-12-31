@@ -60,9 +60,9 @@ public class Supported2Parser : AbstractParser<Supported2Parser.Supported2> {
 		}
 	}
 
-	public static readonly Supported2Parser INSTANCE = new Supported2Parser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly Supported2Parser Instance = new Supported2Parser();
 
-	public Supported2Parser() : base(SftpConstants.EXT_SUPPORTED2) {
+	public Supported2Parser() : base(SftpConstants.ExtSupported2) {
 	}
 
 	public override Supported2Parser.Supported2 Parse(byte[] input, int offset, int len) {

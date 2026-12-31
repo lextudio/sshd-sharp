@@ -113,10 +113,10 @@ public class OpenSSHLimitsExtensionInfo {
 	}
 
 	public static I Fill<I>(PropertyResolver resolver, I info) where I : OpenSSHLimitsExtensionInfo {
-		info.maxReadLength = SftpModuleProperties.MAX_READDATA_PACKET_LENGTH.GetRequired(resolver).Value;
-		info.maxWriteLength = SftpModuleProperties.MAX_WRITEDATA_PACKET_LENGTH.GetRequired(resolver).Value;
-		info.maxPacketLength = JavaMath.Max(info.maxReadLength, info.maxWriteLength) + SshConstants.SSH_PACKET_HEADER_LEN + (3 * Integer.BYTES);
-		info.maxOpenHandles = SftpModuleProperties.MAX_OPEN_HANDLES_PER_SESSION.GetRequired(resolver).Value;
+		info.maxReadLength = SftpModuleProperties.MaxReaddataPacketLength.GetRequired(resolver).Value;
+		info.maxWriteLength = SftpModuleProperties.MaxWritedataPacketLength.GetRequired(resolver).Value;
+		info.maxPacketLength = JavaMath.Max(info.maxReadLength, info.maxWriteLength) + SshConstants.SshPacketHeaderLen + (3 * Integer.BYTES);
+		info.maxOpenHandles = SftpModuleProperties.MaxOpenHandlesPerSession.GetRequired(resolver).Value;
 		/*
 		 * Quote:
 		 *

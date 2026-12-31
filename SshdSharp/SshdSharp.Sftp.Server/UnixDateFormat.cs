@@ -22,10 +22,10 @@ using Sharpen;
 
 public sealed class UnixDateFormat {
 	/// <summary>A <c>List</c> of short months names where Jan=0, Feb=1, etc.</summary>
-	public static readonly List<string> MONTHS = Collections.UnmodifiableList<string>(Arrays.AsList<string>("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"));
+	[Sharpen.JavaName("MONTHS")] public static readonly List<string> Months = Collections.UnmodifiableList<string>(Arrays.AsList<string>("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"));
 
 	/// <summary>Six months duration in msec.</summary>
-	public const long SIX_MONTHS = 183L * 24L * 60L * 60L * 1000L;
+	[Sharpen.JavaName("SIX_MONTHS")] public const long SixMonths = 183L * 24L * 60L * 60L * 1000L;
 
 	private UnixDateFormat() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -47,7 +47,7 @@ public sealed class UnixDateFormat {
 		Calendar cal = new GregorianCalendar();
 		cal.SetTimeInMillis(millis);
 		// month
-		sb.Append(MONTHS.Get(cal.Get(Calendar.MONTH)));
+		sb.Append(Months.Get(cal.Get(Calendar.MONTH)));
 		sb.Append(' ');
 		// day
 		int day = cal.Get(Calendar.DATE);
@@ -57,7 +57,7 @@ public sealed class UnixDateFormat {
 		sb.Append(day);
 		sb.Append(' ');
 		long nowTime = JavaSystem.CurrentTimeMillis();
-		if (JavaMath.Abs(nowTime - millis) > SIX_MONTHS) {
+		if (JavaMath.Abs(nowTime - millis) > SixMonths) {
 			// year
 			int year = cal.Get(Calendar.YEAR);
 			sb.Append(' ');

@@ -29,7 +29,7 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 	/// Compares 2 password identities - returns zero ONLY if both compared objects are <c>String</c>s and equal
 	/// to each other
 	/// </summary>
-	public static readonly Comparator<object> PASSWORD_IDENTITY_COMPARATOR = new ComparatorLambda<object>((o1, o2) => {
+	[Sharpen.JavaName("PASSWORD_IDENTITY_COMPARATOR")] public static readonly Comparator<object> PasswordIdentityComparator = new ComparatorLambda<object>((o1, o2) => {
 		if (!(o1 is string) || !(o2 is string)) {
 			return -1;
 		}
@@ -42,7 +42,7 @@ public interface AuthenticationIdentitiesProvider : KeyIdentityProvider, Passwor
 	/// Compares 2 <c>KeyPair</c> identities - returns zero ONLY if both compared objects are <c>KeyPair</c>s
 	/// and equal to each other
 	/// </summary>
-	public static readonly Comparator<object> KEYPAIR_IDENTITY_COMPARATOR = new ComparatorLambda<object>((o1, o2) => {
+	[Sharpen.JavaName("KEYPAIR_IDENTITY_COMPARATOR")] public static readonly Comparator<object> KeypairIdentityComparator = new ComparatorLambda<object>((o1, o2) => {
 		if ((!(o1 is KeyPair)) || (!(o2 is KeyPair))) {
 			return -1;
 		}

@@ -30,7 +30,7 @@ public class VersionsParser : AbstractParser<VersionsParser.Versions> {
 	/// Section 4.6
 	/// </summary>
 	public class Versions {
-		public const char SEP = ',';
+		[Sharpen.JavaName("SEP")] public const char Sep = ',';
 
 		internal List<string> versions;
 
@@ -77,9 +77,9 @@ public class VersionsParser : AbstractParser<VersionsParser.Versions> {
 		}
 	}
 
-	public static readonly VersionsParser INSTANCE = new VersionsParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly VersionsParser Instance = new VersionsParser();
 
-	public VersionsParser() : base(SftpConstants.EXT_VERSIONS) {
+	public VersionsParser() : base(SftpConstants.ExtVersions) {
 	}
 
 	public override VersionsParser.Versions Parse(byte[] input, int offset, int len) {
@@ -87,7 +87,7 @@ public class VersionsParser : AbstractParser<VersionsParser.Versions> {
 	}
 
 	public virtual VersionsParser.Versions Parse(string value) {
-		string[] comps = GenericUtils.Split(value, VersionsParser.Versions.SEP);
+		string[] comps = GenericUtils.Split(value, VersionsParser.Versions.Sep);
 		return new VersionsParser.Versions(GenericUtils.IsEmpty<string>(comps) ? Collections.EmptyList<string>() : Arrays.AsList<string>(comps));
 	}
 }

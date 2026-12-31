@@ -33,7 +33,7 @@ public interface OptionalFeature {
 		}
 	}
 
-	public static readonly OptionalFeature TRUE = new OptionalFeature_1();
+	[Sharpen.JavaName("TRUE")] public static readonly OptionalFeature True = new OptionalFeature_1();
 
 	internal sealed class OptionalFeature_2 : OptionalFeature {
 		internal OptionalFeature_2() {
@@ -46,12 +46,12 @@ public interface OptionalFeature {
 		}
 	}
 
-	public static readonly OptionalFeature FALSE = new OptionalFeature_2();
+	[Sharpen.JavaName("FALSE")] public static readonly OptionalFeature False = new OptionalFeature_2();
 
 	bool IsSupported { get; }
 
 	public static OptionalFeature Of(bool supported) {
-		return supported ? OptionalFeature.TRUE : OptionalFeature.FALSE;
+		return supported ? OptionalFeature.True : OptionalFeature.False;
 	}
 
 	public static OptionalFeature All<T0_>(Collection<T0_> features) where T0_ : class, OptionalFeature {

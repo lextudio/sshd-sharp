@@ -29,7 +29,7 @@ using SshAgentFactory = SshdSharp.Agent.SshAgentFactory;
 using SshAgentServer = SshdSharp.Agent.SshAgentServer;
 
 public class LocalAgentFactory : SshAgentFactory {
-	public static readonly List<ChannelFactory> DEFAULT_FORWARDING_CHANNELS = Collections.UnmodifiableList<ChannelFactory>(Collections.ListOf<ChannelFactory>(Arrays.AsList<ChannelAgentForwardingFactory>(ChannelAgentForwardingFactory.OPENSSH, ChannelAgentForwardingFactory.IETF)));
+	[Sharpen.JavaName("DEFAULT_FORWARDING_CHANNELS")] public static readonly List<ChannelFactory> DefaultForwardingChannels = Collections.UnmodifiableList<ChannelFactory>(Collections.ListOf<ChannelFactory>(Arrays.AsList<ChannelAgentForwardingFactory>(ChannelAgentForwardingFactory.Openssh, ChannelAgentForwardingFactory.Ietf)));
 
 	private readonly SshAgent agent;
 
@@ -44,7 +44,7 @@ public class LocalAgentFactory : SshAgentFactory {
 	public virtual SshAgent Agent => agent;
 
 	public virtual List<ChannelFactory> GetChannelForwardingFactories(FactoryManager manager) {
-		return DEFAULT_FORWARDING_CHANNELS;
+		return DefaultForwardingChannels;
 	}
 
 	public virtual SshAgent CreateClient(Session session, FactoryManager manager) {

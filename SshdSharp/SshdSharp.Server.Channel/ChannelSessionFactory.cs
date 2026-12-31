@@ -24,7 +24,7 @@ using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using Session = SshdSharp.Common.Session.Session;
 
 public class ChannelSessionFactory : ChannelFactory {
-	public static readonly ChannelSessionFactory INSTANCE = new ChannelSessionFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ChannelSessionFactory Instance = new ChannelSessionFactory();
 
 	public ChannelSessionFactory() {
 	}

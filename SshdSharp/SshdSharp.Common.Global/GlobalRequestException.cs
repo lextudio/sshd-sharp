@@ -31,8 +31,8 @@ public class GlobalRequestException : System.Exception {
 
 	/// <summary>Creates a new <see cref="GlobalRequestException"/> with the given SSH message code.</summary>
 	/// <param name="code">
-	/// SSH message code to set; normally <see cref="SshConstants.SSH_MSG_UNIMPLEMENTED"/> or
-	///             <see cref="SshConstants.SSH_MSG_REQUEST_FAILURE"/>
+	/// SSH message code to set; normally <see cref="SshConstants.SshMsgUnimplemented"/> or
+	///             <see cref="SshConstants.SshMsgRequestFailure"/>
 	/// </param>
 	public GlobalRequestException(int code) : base(SshConstants.GetCommandMessageName(code)) {
 		this.code = code;
@@ -40,8 +40,8 @@ public class GlobalRequestException : System.Exception {
 
 	/// <summary>Retrieves the SSH message code.</summary>
 	/// <value>
-	/// the code, normally <see cref="SshConstants.SSH_MSG_UNIMPLEMENTED"/> or
-	///         <see cref="SshConstants.SSH_MSG_REQUEST_FAILURE"/>
+	/// the code, normally <see cref="SshConstants.SshMsgUnimplemented"/> or
+	///         <see cref="SshConstants.SshMsgRequestFailure"/>
 	/// </value>
 	public virtual int Code => code;
 }

@@ -54,10 +54,10 @@ public sealed class SshConfigFileReader {
 	///               is the same as the original order - bar the unknown ciphers. Note: it is up to caller to
 	///               ensure that the lists do not contain duplicates
 	/// </returns>
-	/// <seealso cref="ConfigFileReaderSupport.CIPHERS_CONFIG_PROP"/>
+	/// <seealso cref="ConfigFileReaderSupport.CiphersConfigProp"/>
 	/// <seealso cref="BuiltinCiphers.ParseCiphersList"/>
 	public static BuiltinCiphers.ParseResult GetCiphers(PropertyResolver props) {
-		return BuiltinCiphers.ParseCiphersList((props == null) ? null : props.GetString(ConfigFileReaderSupport.CIPHERS_CONFIG_PROP));
+		return BuiltinCiphers.ParseCiphersList((props == null) ? null : props.GetString(ConfigFileReaderSupport.CiphersConfigProp));
 	}
 
 	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
@@ -67,10 +67,10 @@ public sealed class SshConfigFileReader {
 	///               the same as the original order - bar the unknown MACs. Note: it is up to caller to ensure
 	///               that the list does not contain duplicates
 	/// </returns>
-	/// <seealso cref="ConfigFileReaderSupport.MACS_CONFIG_PROP"/>
+	/// <seealso cref="ConfigFileReaderSupport.MacsConfigProp"/>
 	/// <seealso cref="BuiltinMacs.ParseMacsList"/>
 	public static BuiltinMacs.ParseResult GetMacs(PropertyResolver props) {
-		return BuiltinMacs.ParseMacsList((props == null) ? null : props.GetString(ConfigFileReaderSupport.MACS_CONFIG_PROP));
+		return BuiltinMacs.ParseMacsList((props == null) ? null : props.GetString(ConfigFileReaderSupport.MacsConfigProp));
 	}
 
 	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
@@ -80,10 +80,10 @@ public sealed class SshConfigFileReader {
 	///               result is the same as the original order - bar the unknown signatures. Note: it is up to
 	///               caller to ensure that the list does not contain duplicates
 	/// </returns>
-	/// <seealso cref="ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP"/>
+	/// <seealso cref="ConfigFileReaderSupport.HostKeyAlgorithmsConfigProp"/>
 	/// <seealso cref="BuiltinSignatures.ParseSignatureList"/>
 	public static BuiltinSignatures.ParseResult GetSignatures(PropertyResolver props) {
-		return BuiltinSignatures.ParseSignatureList((props == null) ? null : props.GetString(ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP));
+		return BuiltinSignatures.ParseSignatureList((props == null) ? null : props.GetString(ConfigFileReaderSupport.HostKeyAlgorithmsConfigProp));
 	}
 
 	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
@@ -93,10 +93,10 @@ public sealed class SshConfigFileReader {
 	///               the same as the original order - bar the unknown ones. Note: it is up to caller to ensure
 	///               that the list does not contain duplicates
 	/// </returns>
-	/// <seealso cref="ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP"/>
+	/// <seealso cref="ConfigFileReaderSupport.KexAlgorithmsConfigProp"/>
 	/// <seealso cref="BuiltinDHFactories.ParseDHFactoriesList"/>
 	public static BuiltinDHFactories.ParseResult GetKexFactories(PropertyResolver props) {
-		return BuiltinDHFactories.ParseDHFactoriesList((props == null) ? null : props.GetString(ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP));
+		return BuiltinDHFactories.ParseDHFactoriesList((props == null) ? null : props.GetString(ConfigFileReaderSupport.KexAlgorithmsConfigProp));
 	}
 
 	/// <param name="props">The <see cref="PropertyResolver"/> - ignored if <c>null</c>/empty</param>
@@ -104,9 +104,9 @@ public sealed class SshConfigFileReader {
 	/// The matching <see cref="global::SshdSharp.Common.NamedFactory{T}"/> for the configured value. <c>null</c> if no configuration or
 	///               unknown name specified
 	/// </returns>
-	/// <seealso cref="ConfigFileReaderSupport.COMPRESSION_PROP"/>
+	/// <seealso cref="ConfigFileReaderSupport.CompressionProp"/>
 	public static CompressionFactory GetCompression(PropertyResolver props) {
-		return CompressionConfigValue.FromName((props == null) ? null : props.GetString(ConfigFileReaderSupport.COMPRESSION_PROP));
+		return CompressionConfigValue.FromName((props == null) ? null : props.GetString(ConfigFileReaderSupport.CompressionProp));
 	}
 
 	/// <summary>
@@ -132,10 +132,10 @@ public sealed class SshConfigFileReader {
 	/// <returns>The configured manager</returns>
 	/// <remarks>
 	/// <list type="bullet">
-	/// <item><description>The <see cref="Cipher"/>s - via the <see cref="ConfigFileReaderSupport.CIPHERS_CONFIG_PROP"/></description></item>
-	/// <item><description>The <see cref="Mac"/>s - via the <see cref="ConfigFileReaderSupport.MACS_CONFIG_PROP"/></description></item>
-	/// <item><description>The <see cref="Signature"/>s - via the <see cref="ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP"/></description></item>
-	/// <item><description>The <see cref="Compression"/> - via the <see cref="ConfigFileReaderSupport.COMPRESSION_PROP"/></description></item>
+	/// <item><description>The <see cref="Cipher"/>s - via the <see cref="ConfigFileReaderSupport.CiphersConfigProp"/></description></item>
+	/// <item><description>The <see cref="Mac"/>s - via the <see cref="ConfigFileReaderSupport.MacsConfigProp"/></description></item>
+	/// <item><description>The <see cref="Signature"/>s - via the <see cref="ConfigFileReaderSupport.HostKeyAlgorithmsConfigProp"/></description></item>
+	/// <item><description>The <see cref="Compression"/> - via the <see cref="ConfigFileReaderSupport.CompressionProp"/></description></item>
 	/// </list>
 	/// </remarks>
 	public static M Configure<M>(M manager, PropertyResolver props, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
@@ -148,7 +148,7 @@ public sealed class SshConfigFileReader {
 
 	public static M ConfigureCiphers<M>(M manager, PropertyResolver props, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<PropertyResolver>(props, "No properties to configure");
-		return ConfigureCiphers<M>(manager, props.GetString(ConfigFileReaderSupport.CIPHERS_CONFIG_PROP), lenient, ignoreUnsupported);
+		return ConfigureCiphers<M>(manager, props.GetString(ConfigFileReaderSupport.CiphersConfigProp), lenient, ignoreUnsupported);
 	}
 
 	public static M ConfigureCiphers<M>(M manager, string value, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
@@ -166,7 +166,7 @@ public sealed class SshConfigFileReader {
 
 	public static M ConfigureSignatures<M>(M manager, PropertyResolver props, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<PropertyResolver>(props, "No properties to configure");
-		return ConfigureSignatures<M>(manager, props.GetString(ConfigFileReaderSupport.HOST_KEY_ALGORITHMS_CONFIG_PROP), lenient, ignoreUnsupported);
+		return ConfigureSignatures<M>(manager, props.GetString(ConfigFileReaderSupport.HostKeyAlgorithmsConfigProp), lenient, ignoreUnsupported);
 	}
 
 	public static M ConfigureSignatures<M>(M manager, string value, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
@@ -184,7 +184,7 @@ public sealed class SshConfigFileReader {
 
 	public static M ConfigureMacs<M>(M manager, PropertyResolver resolver, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<PropertyResolver>(resolver, "No properties to configure");
-		return ConfigureMacs<M>(manager, resolver.GetString(ConfigFileReaderSupport.MACS_CONFIG_PROP), lenient, ignoreUnsupported);
+		return ConfigureMacs<M>(manager, resolver.GetString(ConfigFileReaderSupport.MacsConfigProp), lenient, ignoreUnsupported);
 	}
 
 	public static M ConfigureMacs<M>(M manager, string value, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
@@ -217,10 +217,10 @@ public sealed class SshConfigFileReader {
 	///                           thrown
 	/// </param>
 	/// <returns>The configured manager</returns>
-	/// <seealso cref="ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP"/>
+	/// <seealso cref="ConfigFileReaderSupport.KexAlgorithmsConfigProp"/>
 	public static M ConfigureKeyExchanges<M>(M manager, PropertyResolver props, bool lenient, Function<DHFactory, KeyExchangeFactory> xformer, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<PropertyResolver>(props, "No properties to configure");
-		return ConfigureKeyExchanges<M>(manager, props.GetString(ConfigFileReaderSupport.KEX_ALGORITHMS_CONFIG_PROP), lenient, xformer, ignoreUnsupported);
+		return ConfigureKeyExchanges<M>(manager, props.GetString(ConfigFileReaderSupport.KexAlgorithmsConfigProp), lenient, xformer, ignoreUnsupported);
 	}
 
 	public static M ConfigureKeyExchanges<M>(M manager, string value, bool lenient, Function<DHFactory, KeyExchangeFactory> xformer, bool ignoreUnsupported) where M : AbstractFactoryManager {
@@ -250,7 +250,7 @@ public sealed class SshConfigFileReader {
 	public static M ConfigureCompression<M>(M manager, PropertyResolver props, bool lenient, bool ignoreUnsupported) where M : AbstractFactoryManager {
 		Objects.RequireNonNull<M>(manager, "No manager to configure");
 		Objects.RequireNonNull<PropertyResolver>(props, "No properties to configure");
-		string value = props.GetString(ConfigFileReaderSupport.COMPRESSION_PROP);
+		string value = props.GetString(ConfigFileReaderSupport.CompressionProp);
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			return manager;
 		}

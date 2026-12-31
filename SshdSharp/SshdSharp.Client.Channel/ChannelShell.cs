@@ -36,25 +36,25 @@ public class ChannelShell : PtyCapableChannelSession {
 			log.Debug("doOpen({}) send SSH_MSG_CHANNEL_REQUEST shell", this);
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
-		bool wantReply = CoreModuleProperties.REQUEST_SHELL_REPLY.GetRequired(this).Value;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Integer.SIZE);
+		bool wantReply = CoreModuleProperties.RequestShellReply.GetRequired(this).Value;
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Integer.SIZE);
 		buffer.PutUInt(Recipient);
-		buffer.PutString(Channel.CHANNEL_SHELL);
+		buffer.PutString(Channel.ChannelShell);
 		buffer.PutBoolean(wantReply);
-		AddPendingRequest(Channel.CHANNEL_SHELL, wantReply);
+		AddPendingRequest(Channel.ChannelShell, wantReply);
 		WritePacket(buffer);
 		base.DoOpen();
 	}
 
 	public override void HandleSuccess() {
-		Date pending = RemovePendingRequest(Channel.CHANNEL_SHELL);
+		Date pending = RemovePendingRequest(Channel.ChannelShell);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSuccess({}) pending={}", this, pending);
 		}
 	}
 
 	public override void HandleFailure() {
-		Date pending = RemovePendingRequest(Channel.CHANNEL_SHELL);
+		Date pending = RemovePendingRequest(Channel.ChannelShell);
 		if (pending != null) {
 			log.Warn("handleFailure({}) pending={}", this, pending);
 			Close(true);

@@ -36,7 +36,7 @@ public interface PrivateKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that ignores all input</summary>
-	public static readonly PrivateKeyEntryResolver IGNORING = new PrivateKeyEntryResolver_1();
+	[Sharpen.JavaName("IGNORING")] public static readonly PrivateKeyEntryResolver Ignoring = new PrivateKeyEntryResolver_1();
 
 	internal sealed class PrivateKeyEntryResolver_2 : PrivateKeyEntryResolver {
 		internal PrivateKeyEntryResolver_2() {
@@ -52,7 +52,7 @@ public interface PrivateKeyEntryResolver {
 	}
 
 	/// <summary>A resolver that fails on all input</summary>
-	public static readonly PrivateKeyEntryResolver FAILING = new PrivateKeyEntryResolver_2();
+	[Sharpen.JavaName("FAILING")] public static readonly PrivateKeyEntryResolver Failing = new PrivateKeyEntryResolver_2();
 
 	/// <param name="session">
 	/// The <see cref="SessionContext"/> for invoking this load command - may be <c>null</c>

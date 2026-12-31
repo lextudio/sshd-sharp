@@ -24,483 +24,483 @@ using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 using SshConstants = SshdSharp.Common.SshConstants;
 
 public sealed class SftpConstants {
-	public const string SFTP_SUBSYSTEM_NAME = "sftp";
+	[Sharpen.JavaName("SFTP_SUBSYSTEM_NAME")] public const string SftpSubsystemName = "sftp";
 
-	public const int SSH_FXP_INIT = 1;
+	[Sharpen.JavaName("SSH_FXP_INIT")] public const int SshFxpInit = 1;
 
-	public const int SSH_FXP_VERSION = 2;
+	[Sharpen.JavaName("SSH_FXP_VERSION")] public const int SshFxpVersion = 2;
 
-	public const int SSH_FXP_OPEN = 3;
+	[Sharpen.JavaName("SSH_FXP_OPEN")] public const int SshFxpOpen = 3;
 
-	public const int SSH_FXP_CLOSE = 4;
+	[Sharpen.JavaName("SSH_FXP_CLOSE")] public const int SshFxpClose = 4;
 
-	public const int SSH_FXP_READ = 5;
+	[Sharpen.JavaName("SSH_FXP_READ")] public const int SshFxpRead = 5;
 
-	public const int SSH_FXP_WRITE = 6;
+	[Sharpen.JavaName("SSH_FXP_WRITE")] public const int SshFxpWrite = 6;
 
-	public const int SSH_FXP_LSTAT = 7;
+	[Sharpen.JavaName("SSH_FXP_LSTAT")] public const int SshFxpLstat = 7;
 
-	public const int SSH_FXP_FSTAT = 8;
+	[Sharpen.JavaName("SSH_FXP_FSTAT")] public const int SshFxpFstat = 8;
 
-	public const int SSH_FXP_SETSTAT = 9;
+	[Sharpen.JavaName("SSH_FXP_SETSTAT")] public const int SshFxpSetstat = 9;
 
-	public const int SSH_FXP_FSETSTAT = 10;
+	[Sharpen.JavaName("SSH_FXP_FSETSTAT")] public const int SshFxpFsetstat = 10;
 
-	public const int SSH_FXP_OPENDIR = 11;
+	[Sharpen.JavaName("SSH_FXP_OPENDIR")] public const int SshFxpOpendir = 11;
 
-	public const int SSH_FXP_READDIR = 12;
+	[Sharpen.JavaName("SSH_FXP_READDIR")] public const int SshFxpReaddir = 12;
 
-	public const int SSH_FXP_REMOVE = 13;
+	[Sharpen.JavaName("SSH_FXP_REMOVE")] public const int SshFxpRemove = 13;
 
-	public const int SSH_FXP_MKDIR = 14;
+	[Sharpen.JavaName("SSH_FXP_MKDIR")] public const int SshFxpMkdir = 14;
 
-	public const int SSH_FXP_RMDIR = 15;
+	[Sharpen.JavaName("SSH_FXP_RMDIR")] public const int SshFxpRmdir = 15;
 
-	public const int SSH_FXP_REALPATH = 16;
+	[Sharpen.JavaName("SSH_FXP_REALPATH")] public const int SshFxpRealpath = 16;
 
-	public const int SSH_FXP_STAT = 17;
+	[Sharpen.JavaName("SSH_FXP_STAT")] public const int SshFxpStat = 17;
 
-	public const int SSH_FXP_RENAME = 18;
+	[Sharpen.JavaName("SSH_FXP_RENAME")] public const int SshFxpRename = 18;
 
-	public const int SSH_FXP_READLINK = 19;
+	[Sharpen.JavaName("SSH_FXP_READLINK")] public const int SshFxpReadlink = 19;
 
-	public const int SSH_FXP_SYMLINK = 20;
+	[Sharpen.JavaName("SSH_FXP_SYMLINK")] public const int SshFxpSymlink = 20;
 
 	// v3 -> v5
-	public const int SSH_FXP_LINK = 21;
+	[Sharpen.JavaName("SSH_FXP_LINK")] public const int SshFxpLink = 21;
 
 	// v6
-	public const int SSH_FXP_BLOCK = 22;
+	[Sharpen.JavaName("SSH_FXP_BLOCK")] public const int SshFxpBlock = 22;
 
 	// v6
-	public const int SSH_FXP_UNBLOCK = 23;
+	[Sharpen.JavaName("SSH_FXP_UNBLOCK")] public const int SshFxpUnblock = 23;
 
 	// v6
-	public const int SSH_FXP_STATUS = 101;
+	[Sharpen.JavaName("SSH_FXP_STATUS")] public const int SshFxpStatus = 101;
 
-	public const int SSH_FXP_HANDLE = 102;
+	[Sharpen.JavaName("SSH_FXP_HANDLE")] public const int SshFxpHandle = 102;
 
-	public const int SSH_FXP_DATA = 103;
+	[Sharpen.JavaName("SSH_FXP_DATA")] public const int SshFxpData = 103;
 
-	public const int SSH_FXP_NAME = 104;
+	[Sharpen.JavaName("SSH_FXP_NAME")] public const int SshFxpName = 104;
 
-	public const int SSH_FXP_ATTRS = 105;
+	[Sharpen.JavaName("SSH_FXP_ATTRS")] public const int SshFxpAttrs = 105;
 
-	public const int SSH_FXP_EXTENDED = 200;
+	[Sharpen.JavaName("SSH_FXP_EXTENDED")] public const int SshFxpExtended = 200;
 
-	public const int SSH_FXP_EXTENDED_REPLY = 201;
+	[Sharpen.JavaName("SSH_FXP_EXTENDED_REPLY")] public const int SshFxpExtendedReply = 201;
 
-	public const int SSH_FX_OK = 0;
+	[Sharpen.JavaName("SSH_FX_OK")] public const int SshFxOk = 0;
 
-	public const int SSH_FX_EOF = 1;
+	[Sharpen.JavaName("SSH_FX_EOF")] public const int SshFxEof = 1;
 
-	public const int SSH_FX_NO_SUCH_FILE = 2;
+	[Sharpen.JavaName("SSH_FX_NO_SUCH_FILE")] public const int SshFxNoSuchFile = 2;
 
-	public const int SSH_FX_PERMISSION_DENIED = 3;
+	[Sharpen.JavaName("SSH_FX_PERMISSION_DENIED")] public const int SshFxPermissionDenied = 3;
 
-	public const int SSH_FX_FAILURE = 4;
+	[Sharpen.JavaName("SSH_FX_FAILURE")] public const int SshFxFailure = 4;
 
-	public const int SSH_FX_BAD_MESSAGE = 5;
+	[Sharpen.JavaName("SSH_FX_BAD_MESSAGE")] public const int SshFxBadMessage = 5;
 
-	public const int SSH_FX_NO_CONNECTION = 6;
+	[Sharpen.JavaName("SSH_FX_NO_CONNECTION")] public const int SshFxNoConnection = 6;
 
-	public const int SSH_FX_CONNECTION_LOST = 7;
+	[Sharpen.JavaName("SSH_FX_CONNECTION_LOST")] public const int SshFxConnectionLost = 7;
 
-	public const int SSH_FX_OP_UNSUPPORTED = 8;
+	[Sharpen.JavaName("SSH_FX_OP_UNSUPPORTED")] public const int SshFxOpUnsupported = 8;
 
-	public const int SSH_FX_INVALID_HANDLE = 9;
+	[Sharpen.JavaName("SSH_FX_INVALID_HANDLE")] public const int SshFxInvalidHandle = 9;
 
-	public const int SSH_FX_NO_SUCH_PATH = 10;
+	[Sharpen.JavaName("SSH_FX_NO_SUCH_PATH")] public const int SshFxNoSuchPath = 10;
 
-	public const int SSH_FX_FILE_ALREADY_EXISTS = 11;
+	[Sharpen.JavaName("SSH_FX_FILE_ALREADY_EXISTS")] public const int SshFxFileAlreadyExists = 11;
 
-	public const int SSH_FX_WRITE_PROTECT = 12;
+	[Sharpen.JavaName("SSH_FX_WRITE_PROTECT")] public const int SshFxWriteProtect = 12;
 
-	public const int SSH_FX_NO_MEDIA = 13;
+	[Sharpen.JavaName("SSH_FX_NO_MEDIA")] public const int SshFxNoMedia = 13;
 
-	public const int SSH_FX_NO_SPACE_ON_FILESYSTEM = 14;
+	[Sharpen.JavaName("SSH_FX_NO_SPACE_ON_FILESYSTEM")] public const int SshFxNoSpaceOnFilesystem = 14;
 
-	public const int SSH_FX_QUOTA_EXCEEDED = 15;
+	[Sharpen.JavaName("SSH_FX_QUOTA_EXCEEDED")] public const int SshFxQuotaExceeded = 15;
 
-	public const int SSH_FX_UNKNOWN_PRINCIPAL = 16;
+	[Sharpen.JavaName("SSH_FX_UNKNOWN_PRINCIPAL")] public const int SshFxUnknownPrincipal = 16;
 
-	public const int SSH_FX_LOCK_CONFLICT = 17;
+	[Sharpen.JavaName("SSH_FX_LOCK_CONFLICT")] public const int SshFxLockConflict = 17;
 
-	public const int SSH_FX_DIR_NOT_EMPTY = 18;
+	[Sharpen.JavaName("SSH_FX_DIR_NOT_EMPTY")] public const int SshFxDirNotEmpty = 18;
 
-	public const int SSH_FX_NOT_A_DIRECTORY = 19;
+	[Sharpen.JavaName("SSH_FX_NOT_A_DIRECTORY")] public const int SshFxNotADirectory = 19;
 
-	public const int SSH_FX_INVALID_FILENAME = 20;
+	[Sharpen.JavaName("SSH_FX_INVALID_FILENAME")] public const int SshFxInvalidFilename = 20;
 
-	public const int SSH_FX_LINK_LOOP = 21;
+	[Sharpen.JavaName("SSH_FX_LINK_LOOP")] public const int SshFxLinkLoop = 21;
 
-	public const int SSH_FX_CANNOT_DELETE = 22;
+	[Sharpen.JavaName("SSH_FX_CANNOT_DELETE")] public const int SshFxCannotDelete = 22;
 
-	public const int SSH_FX_INVALID_PARAMETER = 23;
+	[Sharpen.JavaName("SSH_FX_INVALID_PARAMETER")] public const int SshFxInvalidParameter = 23;
 
-	public const int SSH_FX_FILE_IS_A_DIRECTORY = 24;
+	[Sharpen.JavaName("SSH_FX_FILE_IS_A_DIRECTORY")] public const int SshFxFileIsADirectory = 24;
 
-	public const int SSH_FX_BYTE_RANGE_LOCK_CONFLICT = 25;
+	[Sharpen.JavaName("SSH_FX_BYTE_RANGE_LOCK_CONFLICT")] public const int SshFxByteRangeLockConflict = 25;
 
-	public const int SSH_FX_BYTE_RANGE_LOCK_REFUSED = 26;
+	[Sharpen.JavaName("SSH_FX_BYTE_RANGE_LOCK_REFUSED")] public const int SshFxByteRangeLockRefused = 26;
 
-	public const int SSH_FX_DELETE_PENDING = 27;
+	[Sharpen.JavaName("SSH_FX_DELETE_PENDING")] public const int SshFxDeletePending = 27;
 
-	public const int SSH_FX_FILE_CORRUPT = 28;
+	[Sharpen.JavaName("SSH_FX_FILE_CORRUPT")] public const int SshFxFileCorrupt = 28;
 
-	public const int SSH_FX_OWNER_INVALID = 29;
+	[Sharpen.JavaName("SSH_FX_OWNER_INVALID")] public const int SshFxOwnerInvalid = 29;
 
-	public const int SSH_FX_GROUP_INVALID = 30;
+	[Sharpen.JavaName("SSH_FX_GROUP_INVALID")] public const int SshFxGroupInvalid = 30;
 
-	public const int SSH_FX_NO_MATCHING_BYTE_RANGE_LOCK = 31;
+	[Sharpen.JavaName("SSH_FX_NO_MATCHING_BYTE_RANGE_LOCK")] public const int SshFxNoMatchingByteRangeLock = 31;
 
-	public const int SSH_FILEXFER_ATTR_SIZE = 0x00000001;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_SIZE")] public const int SshFilexferAttrSize = 0x00000001;
 
-	public const int SSH_FILEXFER_ATTR_UIDGID = 0x00000002;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_UIDGID")] public const int SshFilexferAttrUidgid = 0x00000002;
 
-	public const int SSH_FILEXFER_ATTR_PERMISSIONS = 0x00000004;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_PERMISSIONS")] public const int SshFilexferAttrPermissions = 0x00000004;
 
-	public const int SSH_FILEXFER_ATTR_ACMODTIME = 0x00000008;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_ACMODTIME")] public const int SshFilexferAttrAcmodtime = 0x00000008;
 
 	// v3 naming convention
-	public const int SSH_FILEXFER_ATTR_ACCESSTIME = 0x00000008;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_ACCESSTIME")] public const int SshFilexferAttrAccesstime = 0x00000008;
 
 	// v4
-	public const int SSH_FILEXFER_ATTR_CREATETIME = 0x00000010;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_CREATETIME")] public const int SshFilexferAttrCreatetime = 0x00000010;
 
 	// v4
-	public const int SSH_FILEXFER_ATTR_MODIFYTIME = 0x00000020;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_MODIFYTIME")] public const int SshFilexferAttrModifytime = 0x00000020;
 
 	// v4
-	public const int SSH_FILEXFER_ATTR_ACL = 0x00000040;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_ACL")] public const int SshFilexferAttrAcl = 0x00000040;
 
 	// v4
-	public const int SSH_FILEXFER_ATTR_OWNERGROUP = 0x00000080;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_OWNERGROUP")] public const int SshFilexferAttrOwnergroup = 0x00000080;
 
 	// v4
-	public const int SSH_FILEXFER_ATTR_SUBSECOND_TIMES = 0x00000100;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_SUBSECOND_TIMES")] public const int SshFilexferAttrSubsecondTimes = 0x00000100;
 
 	// v5
-	public const int SSH_FILEXFER_ATTR_BITS = 0x00000200;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_BITS")] public const int SshFilexferAttrBits = 0x00000200;
 
 	// v5
-	public const int SSH_FILEXFER_ATTR_ALLOCATION_SIZE = 0x00000400;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_ALLOCATION_SIZE")] public const int SshFilexferAttrAllocationSize = 0x00000400;
 
 	// v6
-	public const int SSH_FILEXFER_ATTR_TEXT_HINT = 0x00000800;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_TEXT_HINT")] public const int SshFilexferAttrTextHint = 0x00000800;
 
 	// v6
-	public const int SSH_FILEXFER_ATTR_MIME_TYPE = 0x00001000;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_MIME_TYPE")] public const int SshFilexferAttrMimeType = 0x00001000;
 
 	// v6
-	public const int SSH_FILEXFER_ATTR_LINK_COUNT = 0x00002000;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_LINK_COUNT")] public const int SshFilexferAttrLinkCount = 0x00002000;
 
 	// v6
-	public const int SSH_FILEXFER_ATTR_UNTRANSLATED_NAME = 0x00004000;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_UNTRANSLATED_NAME")] public const int SshFilexferAttrUntranslatedName = 0x00004000;
 
 	// v6
-	public const int SSH_FILEXFER_ATTR_CTIME = 0x00008000;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_CTIME")] public const int SshFilexferAttrCtime = 0x00008000;
 
 	// v6
-	public const int SSH_FILEXFER_ATTR_EXTENDED = unchecked((int)0x80000000);
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_EXTENDED")] public const int SshFilexferAttrExtended = unchecked((int)0x80000000);
 
-	public const int SSH_FILEXFER_ATTR_ALL = 0x0000FFFF;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_ALL")] public const int SshFilexferAttrAll = 0x0000FFFF;
 
 	// All attributes
-	public const int SSH_FILEXFER_ATTR_FLAGS_READONLY = 0x00000001;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_READONLY")] public const int SshFilexferAttrFlagsReadonly = 0x00000001;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_SYSTEM = 0x00000002;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_SYSTEM")] public const int SshFilexferAttrFlagsSystem = 0x00000002;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_HIDDEN = 0x00000004;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_HIDDEN")] public const int SshFilexferAttrFlagsHidden = 0x00000004;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_CASE_INSENSITIVE = 0x00000008;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_CASE_INSENSITIVE")] public const int SshFilexferAttrFlagsCaseInsensitive = 0x00000008;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_ARCHIVE = 0x00000010;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_ARCHIVE")] public const int SshFilexferAttrFlagsArchive = 0x00000010;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_ENCRYPTED = 0x00000020;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_ENCRYPTED")] public const int SshFilexferAttrFlagsEncrypted = 0x00000020;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_COMPRESSED = 0x00000040;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_COMPRESSED")] public const int SshFilexferAttrFlagsCompressed = 0x00000040;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_SPARSE = 0x00000080;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_SPARSE")] public const int SshFilexferAttrFlagsSparse = 0x00000080;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_APPEND_ONLY = 0x00000100;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_APPEND_ONLY")] public const int SshFilexferAttrFlagsAppendOnly = 0x00000100;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_IMMUTABLE = 0x00000200;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_IMMUTABLE")] public const int SshFilexferAttrFlagsImmutable = 0x00000200;
 
-	public const int SSH_FILEXFER_ATTR_FLAGS_SYNC = 0x00000400;
+	[Sharpen.JavaName("SSH_FILEXFER_ATTR_FLAGS_SYNC")] public const int SshFilexferAttrFlagsSync = 0x00000400;
 
-	public const int SSH_FILEXFER_TYPE_REGULAR = 1;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_REGULAR")] public const int SshFilexferTypeRegular = 1;
 
-	public const int SSH_FILEXFER_TYPE_DIRECTORY = 2;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_DIRECTORY")] public const int SshFilexferTypeDirectory = 2;
 
-	public const int SSH_FILEXFER_TYPE_SYMLINK = 3;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_SYMLINK")] public const int SshFilexferTypeSymlink = 3;
 
-	public const int SSH_FILEXFER_TYPE_SPECIAL = 4;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_SPECIAL")] public const int SshFilexferTypeSpecial = 4;
 
-	public const int SSH_FILEXFER_TYPE_UNKNOWN = 5;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_UNKNOWN")] public const int SshFilexferTypeUnknown = 5;
 
-	public const int SSH_FILEXFER_TYPE_SOCKET = 6;
-
-	// v5
-	public const int SSH_FILEXFER_TYPE_CHAR_DEVICE = 7;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_SOCKET")] public const int SshFilexferTypeSocket = 6;
 
 	// v5
-	public const int SSH_FILEXFER_TYPE_BLOCK_DEVICE = 8;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_CHAR_DEVICE")] public const int SshFilexferTypeCharDevice = 7;
 
 	// v5
-	public const int SSH_FILEXFER_TYPE_FIFO = 9;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_BLOCK_DEVICE")] public const int SshFilexferTypeBlockDevice = 8;
 
 	// v5
-	public const int SSH_FXF_READ = 0x00000001;
+	[Sharpen.JavaName("SSH_FILEXFER_TYPE_FIFO")] public const int SshFilexferTypeFifo = 9;
 
-	public const int SSH_FXF_WRITE = 0x00000002;
+	// v5
+	[Sharpen.JavaName("SSH_FXF_READ")] public const int SshFxfRead = 0x00000001;
 
-	public const int SSH_FXF_APPEND = 0x00000004;
+	[Sharpen.JavaName("SSH_FXF_WRITE")] public const int SshFxfWrite = 0x00000002;
 
-	public const int SSH_FXF_CREAT = 0x00000008;
+	[Sharpen.JavaName("SSH_FXF_APPEND")] public const int SshFxfAppend = 0x00000004;
 
-	public const int SSH_FXF_TRUNC = 0x00000010;
+	[Sharpen.JavaName("SSH_FXF_CREAT")] public const int SshFxfCreat = 0x00000008;
 
-	public const int SSH_FXF_EXCL = 0x00000020;
+	[Sharpen.JavaName("SSH_FXF_TRUNC")] public const int SshFxfTrunc = 0x00000010;
 
-	public const int SSH_FXF_TEXT = 0x00000040;
+	[Sharpen.JavaName("SSH_FXF_EXCL")] public const int SshFxfExcl = 0x00000020;
 
-	public const int SSH_FXF_ACCESS_DISPOSITION = 0x00000007;
+	[Sharpen.JavaName("SSH_FXF_TEXT")] public const int SshFxfText = 0x00000040;
 
-	public const int SSH_FXF_CREATE_NEW = 0x00000000;
+	[Sharpen.JavaName("SSH_FXF_ACCESS_DISPOSITION")] public const int SshFxfAccessDisposition = 0x00000007;
 
-	public const int SSH_FXF_CREATE_TRUNCATE = 0x00000001;
+	[Sharpen.JavaName("SSH_FXF_CREATE_NEW")] public const int SshFxfCreateNew = 0x00000000;
 
-	public const int SSH_FXF_OPEN_EXISTING = 0x00000002;
+	[Sharpen.JavaName("SSH_FXF_CREATE_TRUNCATE")] public const int SshFxfCreateTruncate = 0x00000001;
 
-	public const int SSH_FXF_OPEN_OR_CREATE = 0x00000003;
+	[Sharpen.JavaName("SSH_FXF_OPEN_EXISTING")] public const int SshFxfOpenExisting = 0x00000002;
 
-	public const int SSH_FXF_TRUNCATE_EXISTING = 0x00000004;
+	[Sharpen.JavaName("SSH_FXF_OPEN_OR_CREATE")] public const int SshFxfOpenOrCreate = 0x00000003;
 
-	public const int SSH_FXF_APPEND_DATA = 0x00000008;
+	[Sharpen.JavaName("SSH_FXF_TRUNCATE_EXISTING")] public const int SshFxfTruncateExisting = 0x00000004;
 
-	public const int SSH_FXF_APPEND_DATA_ATOMIC = 0x00000010;
+	[Sharpen.JavaName("SSH_FXF_APPEND_DATA")] public const int SshFxfAppendData = 0x00000008;
 
-	public const int SSH_FXF_TEXT_MODE = 0x00000020;
+	[Sharpen.JavaName("SSH_FXF_APPEND_DATA_ATOMIC")] public const int SshFxfAppendDataAtomic = 0x00000010;
 
-	public const int SSH_FXF_READ_LOCK = 0x00000040;
+	[Sharpen.JavaName("SSH_FXF_TEXT_MODE")] public const int SshFxfTextMode = 0x00000020;
 
-	public const int SSH_FXF_WRITE_LOCK = 0x00000080;
+	[Sharpen.JavaName("SSH_FXF_READ_LOCK")] public const int SshFxfReadLock = 0x00000040;
 
-	public const int SSH_FXF_DELETE_LOCK = 0x00000100;
+	[Sharpen.JavaName("SSH_FXF_WRITE_LOCK")] public const int SshFxfWriteLock = 0x00000080;
 
-	public const int SSH_FXF_BLOCK_ADVISORY = 0x00000200;
+	[Sharpen.JavaName("SSH_FXF_DELETE_LOCK")] public const int SshFxfDeleteLock = 0x00000100;
 
-	public const int SSH_FXF_NOFOLLOW = 0x00000400;
+	[Sharpen.JavaName("SSH_FXF_BLOCK_ADVISORY")] public const int SshFxfBlockAdvisory = 0x00000200;
 
-	public const int SSH_FXF_DELETE_ON_CLOSE = 0x00000800;
+	[Sharpen.JavaName("SSH_FXF_NOFOLLOW")] public const int SshFxfNofollow = 0x00000400;
 
-	public const int SSH_FXF_ACCESS_AUDIT_ALARM_INFO = 0x00001000;
+	[Sharpen.JavaName("SSH_FXF_DELETE_ON_CLOSE")] public const int SshFxfDeleteOnClose = 0x00000800;
 
-	public const int SSH_FXF_ACCESS_BACKUP = 0x00002000;
+	[Sharpen.JavaName("SSH_FXF_ACCESS_AUDIT_ALARM_INFO")] public const int SshFxfAccessAuditAlarmInfo = 0x00001000;
 
-	public const int SSH_FXF_BACKUP_STREAM = 0x00004000;
+	[Sharpen.JavaName("SSH_FXF_ACCESS_BACKUP")] public const int SshFxfAccessBackup = 0x00002000;
 
-	public const int SSH_FXF_OVERRIDE_OWNER = 0x00008000;
+	[Sharpen.JavaName("SSH_FXF_BACKUP_STREAM")] public const int SshFxfBackupStream = 0x00004000;
 
-	public const int SSH_FXP_RENAME_OVERWRITE = 0x00000001;
+	[Sharpen.JavaName("SSH_FXF_OVERRIDE_OWNER")] public const int SshFxfOverrideOwner = 0x00008000;
 
-	public const int SSH_FXP_RENAME_ATOMIC = 0x00000002;
+	[Sharpen.JavaName("SSH_FXP_RENAME_OVERWRITE")] public const int SshFxpRenameOverwrite = 0x00000001;
 
-	public const int SSH_FXP_RENAME_NATIVE = 0x00000004;
+	[Sharpen.JavaName("SSH_FXP_RENAME_ATOMIC")] public const int SshFxpRenameAtomic = 0x00000002;
 
-	public const int SSH_FXP_REALPATH_NO_CHECK = 0x00000001;
+	[Sharpen.JavaName("SSH_FXP_RENAME_NATIVE")] public const int SshFxpRenameNative = 0x00000004;
 
-	public const int SSH_FXP_REALPATH_STAT_IF = 0x00000002;
+	[Sharpen.JavaName("SSH_FXP_REALPATH_NO_CHECK")] public const int SshFxpRealpathNoCheck = 0x00000001;
 
-	public const int SSH_FXP_REALPATH_STAT_ALWAYS = 0x00000003;
+	[Sharpen.JavaName("SSH_FXP_REALPATH_STAT_IF")] public const int SshFxpRealpathStatIf = 0x00000002;
 
-	public const int SSH_FXF_RENAME_OVERWRITE = 0x00000001;
+	[Sharpen.JavaName("SSH_FXP_REALPATH_STAT_ALWAYS")] public const int SshFxpRealpathStatAlways = 0x00000003;
 
-	public const int SSH_FXF_RENAME_ATOMIC = 0x00000002;
+	[Sharpen.JavaName("SSH_FXF_RENAME_OVERWRITE")] public const int SshFxfRenameOverwrite = 0x00000001;
 
-	public const int SSH_FXF_RENAME_NATIVE = 0x00000004;
+	[Sharpen.JavaName("SSH_FXF_RENAME_ATOMIC")] public const int SshFxfRenameAtomic = 0x00000002;
 
-	public const int SFX_ACL_CONTROL_INCLUDED = 0x00000001;
+	[Sharpen.JavaName("SSH_FXF_RENAME_NATIVE")] public const int SshFxfRenameNative = 0x00000004;
 
-	public const int SFX_ACL_CONTROL_PRESENT = 0x00000002;
+	[Sharpen.JavaName("SFX_ACL_CONTROL_INCLUDED")] public const int SfxAclControlIncluded = 0x00000001;
 
-	public const int SFX_ACL_CONTROL_INHERITED = 0x00000004;
+	[Sharpen.JavaName("SFX_ACL_CONTROL_PRESENT")] public const int SfxAclControlPresent = 0x00000002;
 
-	public const int SFX_ACL_AUDIT_ALARM_INCLUDED = 0x00000010;
+	[Sharpen.JavaName("SFX_ACL_CONTROL_INHERITED")] public const int SfxAclControlInherited = 0x00000004;
 
-	public const int SFX_ACL_AUDIT_ALARM_INHERITED = 0x00000020;
+	[Sharpen.JavaName("SFX_ACL_AUDIT_ALARM_INCLUDED")] public const int SfxAclAuditAlarmIncluded = 0x00000010;
 
-	public const int ACE4_ACCESS_ALLOWED_ACE_TYPE = 0x00000000;
+	[Sharpen.JavaName("SFX_ACL_AUDIT_ALARM_INHERITED")] public const int SfxAclAuditAlarmInherited = 0x00000020;
 
-	public const int ACE4_ACCESS_DENIED_ACE_TYPE = 0x00000001;
+	[Sharpen.JavaName("ACE4_ACCESS_ALLOWED_ACE_TYPE")] public const int Ace4AccessAllowedAceType = 0x00000000;
 
-	public const int ACE4_SYSTEM_AUDIT_ACE_TYPE = 0x00000002;
+	[Sharpen.JavaName("ACE4_ACCESS_DENIED_ACE_TYPE")] public const int Ace4AccessDeniedAceType = 0x00000001;
 
-	public const int ACE4_SYSTEM_ALARM_ACE_TYPE = 0x00000003;
+	[Sharpen.JavaName("ACE4_SYSTEM_AUDIT_ACE_TYPE")] public const int Ace4SystemAuditAceType = 0x00000002;
 
-	public const int ACE4_FILE_INHERIT_ACE = 0x00000001;
+	[Sharpen.JavaName("ACE4_SYSTEM_ALARM_ACE_TYPE")] public const int Ace4SystemAlarmAceType = 0x00000003;
 
-	public const int ACE4_DIRECTORY_INHERIT_ACE = 0x00000002;
+	[Sharpen.JavaName("ACE4_FILE_INHERIT_ACE")] public const int Ace4FileInheritAce = 0x00000001;
 
-	public const int ACE4_NO_PROPAGATE_INHERIT_ACE = 0x00000004;
+	[Sharpen.JavaName("ACE4_DIRECTORY_INHERIT_ACE")] public const int Ace4DirectoryInheritAce = 0x00000002;
 
-	public const int ACE4_INHERIT_ONLY_ACE = 0x00000008;
+	[Sharpen.JavaName("ACE4_NO_PROPAGATE_INHERIT_ACE")] public const int Ace4NoPropagateInheritAce = 0x00000004;
 
-	public const int ACE4_SUCCESSFUL_ACCESS_ACE_FLAG = 0x00000010;
+	[Sharpen.JavaName("ACE4_INHERIT_ONLY_ACE")] public const int Ace4InheritOnlyAce = 0x00000008;
 
-	public const int ACE4_FAILED_ACCESS_ACE_FLAG = 0x00000020;
+	[Sharpen.JavaName("ACE4_SUCCESSFUL_ACCESS_ACE_FLAG")] public const int Ace4SuccessfulAccessAceFlag = 0x00000010;
 
-	public const int ACE4_IDENTIFIER_GROUP = 0x00000040;
+	[Sharpen.JavaName("ACE4_FAILED_ACCESS_ACE_FLAG")] public const int Ace4FailedAccessAceFlag = 0x00000020;
 
-	public const int ACE4_READ_DATA = 0x00000001;
+	[Sharpen.JavaName("ACE4_IDENTIFIER_GROUP")] public const int Ace4IdentifierGroup = 0x00000040;
 
-	public const int ACE4_LIST_DIRECTORY = 0x00000001;
+	[Sharpen.JavaName("ACE4_READ_DATA")] public const int Ace4ReadData = 0x00000001;
 
-	public const int ACE4_WRITE_DATA = 0x00000002;
+	[Sharpen.JavaName("ACE4_LIST_DIRECTORY")] public const int Ace4ListDirectory = 0x00000001;
 
-	public const int ACE4_ADD_FILE = 0x00000002;
+	[Sharpen.JavaName("ACE4_WRITE_DATA")] public const int Ace4WriteData = 0x00000002;
 
-	public const int ACE4_APPEND_DATA = 0x00000004;
+	[Sharpen.JavaName("ACE4_ADD_FILE")] public const int Ace4AddFile = 0x00000002;
 
-	public const int ACE4_ADD_SUBDIRECTORY = 0x00000004;
+	[Sharpen.JavaName("ACE4_APPEND_DATA")] public const int Ace4AppendData = 0x00000004;
 
-	public const int ACE4_READ_NAMED_ATTRS = 0x00000008;
+	[Sharpen.JavaName("ACE4_ADD_SUBDIRECTORY")] public const int Ace4AddSubdirectory = 0x00000004;
 
-	public const int ACE4_WRITE_NAMED_ATTRS = 0x00000010;
+	[Sharpen.JavaName("ACE4_READ_NAMED_ATTRS")] public const int Ace4ReadNamedAttrs = 0x00000008;
 
-	public const int ACE4_EXECUTE = 0x00000020;
+	[Sharpen.JavaName("ACE4_WRITE_NAMED_ATTRS")] public const int Ace4WriteNamedAttrs = 0x00000010;
 
-	public const int ACE4_DELETE_CHILD = 0x00000040;
+	[Sharpen.JavaName("ACE4_EXECUTE")] public const int Ace4Execute = 0x00000020;
 
-	public const int ACE4_READ_ATTRIBUTES = 0x00000080;
+	[Sharpen.JavaName("ACE4_DELETE_CHILD")] public const int Ace4DeleteChild = 0x00000040;
 
-	public const int ACE4_WRITE_ATTRIBUTES = 0x00000100;
+	[Sharpen.JavaName("ACE4_READ_ATTRIBUTES")] public const int Ace4ReadAttributes = 0x00000080;
 
-	public const int ACE4_DELETE = 0x00010000;
+	[Sharpen.JavaName("ACE4_WRITE_ATTRIBUTES")] public const int Ace4WriteAttributes = 0x00000100;
 
-	public const int ACE4_READ_ACL = 0x00020000;
+	[Sharpen.JavaName("ACE4_DELETE")] public const int Ace4Delete = 0x00010000;
 
-	public const int ACE4_WRITE_ACL = 0x00040000;
+	[Sharpen.JavaName("ACE4_READ_ACL")] public const int Ace4ReadAcl = 0x00020000;
 
-	public const int ACE4_WRITE_OWNER = 0x00080000;
+	[Sharpen.JavaName("ACE4_WRITE_ACL")] public const int Ace4WriteAcl = 0x00040000;
 
-	public const int ACE4_SYNCHRONIZE = 0x00100000;
+	[Sharpen.JavaName("ACE4_WRITE_OWNER")] public const int Ace4WriteOwner = 0x00080000;
 
-	public const int S_IFMT = 61440;
+	[Sharpen.JavaName("ACE4_SYNCHRONIZE")] public const int Ace4Synchronize = 0x00100000;
+
+	[Sharpen.JavaName("S_IFMT")] public const int SIfmt = 61440;
 
 	// bitmask for the file type bitfields
-	public const int S_IFSOCK = 49152;
+	[Sharpen.JavaName("S_IFSOCK")] public const int SIfsock = 49152;
 
 	// socket
-	public const int S_IFLNK = 40960;
+	[Sharpen.JavaName("S_IFLNK")] public const int SIflnk = 40960;
 
 	// symbolic link
-	public const int S_IFREG = 32768;
+	[Sharpen.JavaName("S_IFREG")] public const int SIfreg = 32768;
 
 	// regular file
-	public const int S_IFBLK = 24576;
+	[Sharpen.JavaName("S_IFBLK")] public const int SIfblk = 24576;
 
 	// block device
-	public const int S_IFDIR = 16384;
+	[Sharpen.JavaName("S_IFDIR")] public const int SIfdir = 16384;
 
 	// directory
-	public const int S_IFCHR = 8192;
+	[Sharpen.JavaName("S_IFCHR")] public const int SIfchr = 8192;
 
 	// character device
-	public const int S_IFIFO = 4096;
+	[Sharpen.JavaName("S_IFIFO")] public const int SIfifo = 4096;
 
 	// fifo
-	public const int S_ISUID = 2048;
+	[Sharpen.JavaName("S_ISUID")] public const int SIsuid = 2048;
 
 	// set UID bit
-	public const int S_ISGID = 1024;
+	[Sharpen.JavaName("S_ISGID")] public const int SIsgid = 1024;
 
 	// set GID bit
-	public const int S_ISVTX = 512;
+	[Sharpen.JavaName("S_ISVTX")] public const int SIsvtx = 512;
 
 	// sticky bit
-	public const int S_IRUSR = 256;
+	[Sharpen.JavaName("S_IRUSR")] public const int SIrusr = 256;
 
-	public const int S_IWUSR = 128;
+	[Sharpen.JavaName("S_IWUSR")] public const int SIwusr = 128;
 
-	public const int S_IXUSR = 64;
+	[Sharpen.JavaName("S_IXUSR")] public const int SIxusr = 64;
 
-	public const int S_IRGRP = 32;
+	[Sharpen.JavaName("S_IRGRP")] public const int SIrgrp = 32;
 
-	public const int S_IWGRP = 16;
+	[Sharpen.JavaName("S_IWGRP")] public const int SIwgrp = 16;
 
-	public const int S_IXGRP = 8;
+	[Sharpen.JavaName("S_IXGRP")] public const int SIxgrp = 8;
 
-	public const int S_IROTH = 4;
+	[Sharpen.JavaName("S_IROTH")] public const int SIroth = 4;
 
-	public const int S_IWOTH = 2;
+	[Sharpen.JavaName("S_IWOTH")] public const int SIwoth = 2;
 
-	public const int S_IXOTH = 1;
+	[Sharpen.JavaName("S_IXOTH")] public const int SIxoth = 1;
 
-	public const int SFTP_V3 = 3;
+	[Sharpen.JavaName("SFTP_V3")] public const int SftpV3 = 3;
 
-	public const int SFTP_V4 = 4;
+	[Sharpen.JavaName("SFTP_V4")] public const int SftpV4 = 4;
 
-	public const int SFTP_V5 = 5;
+	[Sharpen.JavaName("SFTP_V5")] public const int SftpV5 = 5;
 
-	public const int SFTP_V6 = 6;
+	[Sharpen.JavaName("SFTP_V6")] public const int SftpV6 = 6;
 
 	// (Some) names of known extensions
-	public const string EXT_VERSIONS = "versions";
+	[Sharpen.JavaName("EXT_VERSIONS")] public const string ExtVersions = "versions";
 
-	public const string EXT_NEWLINE = "newline";
+	[Sharpen.JavaName("EXT_NEWLINE")] public const string ExtNewline = "newline";
 
-	public const string EXT_VENDOR_ID = "vendor-id";
+	[Sharpen.JavaName("EXT_VENDOR_ID")] public const string ExtVendorId = "vendor-id";
 
-	public const string EXT_SUPPORTED = "supported";
+	[Sharpen.JavaName("EXT_SUPPORTED")] public const string ExtSupported = "supported";
 
-	public const string EXT_SUPPORTED2 = "supported2";
+	[Sharpen.JavaName("EXT_SUPPORTED2")] public const string ExtSupported2 = "supported2";
 
-	public const string EXT_TEXT_SEEK = "text-seek";
+	[Sharpen.JavaName("EXT_TEXT_SEEK")] public const string ExtTextSeek = "text-seek";
 
-	public const string EXT_VERSION_SELECT = "version-select";
+	[Sharpen.JavaName("EXT_VERSION_SELECT")] public const string ExtVersionSelect = "version-select";
 
-	public const string EXT_COPY_FILE = "copy-file";
+	[Sharpen.JavaName("EXT_COPY_FILE")] public const string ExtCopyFile = "copy-file";
 
-	public const string EXT_FILENAME_CHARSET = "filename-charset";
+	[Sharpen.JavaName("EXT_FILENAME_CHARSET")] public const string ExtFilenameCharset = "filename-charset";
 
-	public const string EXT_FILENAME_XLATE_CONTROL = "filename-translation-control";
+	[Sharpen.JavaName("EXT_FILENAME_XLATE_CONTROL")] public const string ExtFilenameXlateControl = "filename-translation-control";
 
-	public const string EXT_MD5_HASH = "md5-hash";
+	[Sharpen.JavaName("EXT_MD5_HASH")] public const string ExtMd5Hash = "md5-hash";
 
-	public const string EXT_MD5_HASH_HANDLE = "md5-hash-handle";
+	[Sharpen.JavaName("EXT_MD5_HASH_HANDLE")] public const string ExtMd5HashHandle = "md5-hash-handle";
 
-	public const int MD5_QUICK_HASH_SIZE = 2048;
+	[Sharpen.JavaName("MD5_QUICK_HASH_SIZE")] public const int Md5QuickHashSize = 2048;
 
-	public const string EXT_CHECK_FILE_HANDLE = "check-file-handle";
+	[Sharpen.JavaName("EXT_CHECK_FILE_HANDLE")] public const string ExtCheckFileHandle = "check-file-handle";
 
-	public const string EXT_CHECK_FILE_NAME = "check-file-name";
+	[Sharpen.JavaName("EXT_CHECK_FILE_NAME")] public const string ExtCheckFileName = "check-file-name";
 
-	public const int MIN_CHKFILE_BLOCKSIZE = 256;
+	[Sharpen.JavaName("MIN_CHKFILE_BLOCKSIZE")] public const int MinChkfileBlocksize = 256;
 
-	public const string EXT_CHECK_FILE = "check-file";
+	[Sharpen.JavaName("EXT_CHECK_FILE")] public const string ExtCheckFile = "check-file";
 
-	public const string EXT_COPY_DATA = "copy-data";
+	[Sharpen.JavaName("EXT_COPY_DATA")] public const string ExtCopyData = "copy-data";
 
-	public const string EXT_SPACE_AVAILABLE = "space-available";
+	[Sharpen.JavaName("EXT_SPACE_AVAILABLE")] public const string ExtSpaceAvailable = "space-available";
 
 	// see https://tools.ietf.org/html/draft-ietf-secsh-filexfer-11 section 5.4
-	public const string EXT_ACL_SUPPORTED = "acl-supported";
+	[Sharpen.JavaName("EXT_ACL_SUPPORTED")] public const string ExtAclSupported = "acl-supported";
 
-	public const int SSH_ACL_CAP_ALLOW = 0x00000001;
+	[Sharpen.JavaName("SSH_ACL_CAP_ALLOW")] public const int SshAclCapAllow = 0x00000001;
 
-	public const int SSH_ACL_CAP_DENY = 0x00000002;
+	[Sharpen.JavaName("SSH_ACL_CAP_DENY")] public const int SshAclCapDeny = 0x00000002;
 
-	public const int SSH_ACL_CAP_AUDIT = 0x00000004;
+	[Sharpen.JavaName("SSH_ACL_CAP_AUDIT")] public const int SshAclCapAudit = 0x00000004;
 
-	public const int SSH_ACL_CAP_ALARM = 0x00000008;
+	[Sharpen.JavaName("SSH_ACL_CAP_ALARM")] public const int SshAclCapAlarm = 0x00000008;
 
-	public const int SSH_ACL_CAP_INHERIT_ACCESS = 0x00000010;
+	[Sharpen.JavaName("SSH_ACL_CAP_INHERIT_ACCESS")] public const int SshAclCapInheritAccess = 0x00000010;
 
-	public const int SSH_ACL_CAP_INHERIT_AUDIT_ALARM = 0x00000020;
+	[Sharpen.JavaName("SSH_ACL_CAP_INHERIT_AUDIT_ALARM")] public const int SshAclCapInheritAuditAlarm = 0x00000020;
 
-	public const int MAX_SFTP_MESSAGE_LENGTH = 8 * SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT;
+	[Sharpen.JavaName("MAX_SFTP_MESSAGE_LENGTH")] public const int MaxSftpMessageLength = 8 * SshConstants.SshRequiredPayloadPacketLengthSupport;
 
 	// 256kB
 	private SftpConstants() {
@@ -508,7 +508,7 @@ public sealed class SftpConstants {
 	}
 
 	internal sealed class LazyCommandNameHolder {
-		internal static readonly Map<int?, string> NAMES_MAP = Collections.UnmodifiableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SftpConstants), new PredicateLambda<Field>((f) => {
+		[Sharpen.JavaName("NAMES_MAP")] internal static readonly Map<int?, string> NamesMap = Collections.UnmodifiableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SftpConstants), new PredicateLambda<Field>((f) => {
 			string name = f.GetName();
 			return name.StartsWithOrdinal("SSH_FXP_") && (!name.StartsWithOrdinal("SSH_FXP_RENAME_")) && (!name.StartsWithOrdinal("SSH_FXP_REALPATH_"));
 		})));
@@ -525,7 +525,7 @@ public sealed class SftpConstants {
 	///             representation of the command's value
 	/// </returns>
 	public static string GetCommandMessageName(int cmd) {
-		string name = SftpConstants.LazyCommandNameHolder.NAMES_MAP.Get(cmd);
+		string name = SftpConstants.LazyCommandNameHolder.NamesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return Integer.ToString(cmd);
 		}
@@ -535,7 +535,7 @@ public sealed class SftpConstants {
 	}
 
 	internal sealed class LazyStatusNameHolder {
-		internal static readonly Map<int?, string> STATUS_MAP = Collections.UnmodifiableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SftpConstants), "SSH_FX_"));
+		[Sharpen.JavaName("STATUS_MAP")] internal static readonly Map<int?, string> StatusMap = Collections.UnmodifiableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SftpConstants), "SSH_FX_"));
 
 		internal LazyStatusNameHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -549,7 +549,7 @@ public sealed class SftpConstants {
 	///                string representation of the status value
 	/// </returns>
 	public static string GetStatusName(int status) {
-		string name = SftpConstants.LazyStatusNameHolder.STATUS_MAP.Get(status);
+		string name = SftpConstants.LazyStatusNameHolder.StatusMap.Get(status);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return Integer.ToString(status);
 		}

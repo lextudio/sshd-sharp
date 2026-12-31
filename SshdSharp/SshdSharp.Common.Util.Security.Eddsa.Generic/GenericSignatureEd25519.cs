@@ -25,15 +25,15 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class GenericSignatureEd25519 : AbstractSignature {
-	public GenericSignatureEd25519(string algorithm) : base(algorithm, KeyPairProvider.SSH_ED25519) {
+	public GenericSignatureEd25519(string algorithm) : base(algorithm, KeyPairProvider.SshEd25519) {
 	}
 
 	public override bool Verify(SessionContext session, byte[] sig) {
 		byte[] data = sig;
-		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, new PredicateLambda<string>((arg0) => KeyPairProvider.SSH_ED25519.EqualsIgnoreCase(arg0)));
+		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, new PredicateLambda<string>((arg0) => KeyPairProvider.SshEd25519.EqualsIgnoreCase(arg0)));
 		if (encoding != null) {
 			string keyType = encoding.GetKey();
-			ValidateUtils.CheckTrue(KeyPairProvider.SSH_ED25519.Equals(keyType), "Mismatched key type: %s", keyType);
+			ValidateUtils.CheckTrue(KeyPairProvider.SshEd25519.Equals(keyType), "Mismatched key type: %s", keyType);
 			data = encoding.GetValue();
 		}
 		return DoVerify(data);

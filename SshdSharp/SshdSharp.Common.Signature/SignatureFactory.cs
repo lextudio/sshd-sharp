@@ -28,10 +28,10 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Signature> {
 	/// <summary>ECC signature types in ascending order of preference (i.e., most preferred 1st)</summary>
-	public static readonly List<string> ECC_SIGNATURE_TYPE_PREFERENCES = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.ECDSA_SHA2_NISTP521, KeyPairProvider.ECDSA_SHA2_NISTP384, KeyPairProvider.ECDSA_SHA2_NISTP256));
+	[Sharpen.JavaName("ECC_SIGNATURE_TYPE_PREFERENCES")] public static readonly List<string> EccSignatureTypePreferences = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.EcdsaSha2Nistp521, KeyPairProvider.EcdsaSha2Nistp384, KeyPairProvider.EcdsaSha2Nistp256));
 
 	/// <summary>RSA signature types in ascending order of preference (i.e., most preferred 1st)</summary>
-	public static readonly List<string> RSA_SIGNATURE_TYPE_PREFERENCES = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS, KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS, KeyPairProvider.SSH_RSA));
+	[Sharpen.JavaName("RSA_SIGNATURE_TYPE_PREFERENCES")] public static readonly List<string> RsaSignatureTypePreferences = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RsaSha512KeyTypeAlias, KeyUtils.RsaSha256KeyTypeAlias, KeyPairProvider.SshRsa));
 
 	/// <param name="provided">The provided signature key types</param>
 	/// <param name="factories">The available signature factories</param>
@@ -84,37 +84,37 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 			// just add it to the end
 		}
 		string name = factory.Name;
-		if (KeyPairProvider.SSH_RSA.EqualsIgnoreCase(name)) {
+		if (KeyPairProvider.SshRsa.EqualsIgnoreCase(name)) {
 			return -1;
 		}
-		int pos = SignatureFactory.RSA_SIGNATURE_TYPE_PREFERENCES.IndexOf(name);
+		int pos = SignatureFactory.RsaSignatureTypePreferences.IndexOf(name);
 		if (pos >= 0) {
 			Map<string, int?> posMap = new TreeMap<string, int?>(Strings.CASE_INSENSITIVE_ORDER);
 			for (int index = 0, count = factories.Size(); index < count; index++) {
 				global::SshdSharp.Common.NamedFactory<Signature> f = factories.Get(index);
 				string keyType = f.Name;
 				string canonicalName = KeyUtils.GetCanonicalKeyType(keyType);
-				if (!KeyPairProvider.SSH_RSA.EqualsIgnoreCase(canonicalName)) {
+				if (!KeyPairProvider.SshRsa.EqualsIgnoreCase(canonicalName)) {
 					continue;
 					// debug breakpoint
 				}
 				posMap.Put(keyType, index);
 			}
-			return SignatureFactory.ResolvePreferredSignaturePosition(SignatureFactory.RSA_SIGNATURE_TYPE_PREFERENCES, pos, posMap);
+			return SignatureFactory.ResolvePreferredSignaturePosition(SignatureFactory.RsaSignatureTypePreferences, pos, posMap);
 		}
-		pos = SignatureFactory.ECC_SIGNATURE_TYPE_PREFERENCES.IndexOf(name);
+		pos = SignatureFactory.EccSignatureTypePreferences.IndexOf(name);
 		if (pos >= 0) {
 			Map<string, int?> posMap = new TreeMap<string, int?>(Strings.CASE_INSENSITIVE_ORDER);
 			for (int index = 0, count = factories.Size(); index < count; index++) {
 				global::SshdSharp.Common.NamedFactory<Signature> f = factories.Get(index);
 				string keyType = f.Name;
-				if (!SignatureFactory.ECC_SIGNATURE_TYPE_PREFERENCES.Contains(keyType)) {
+				if (!SignatureFactory.EccSignatureTypePreferences.Contains(keyType)) {
 					continue;
 					// debug breakpoint
 				}
 				posMap.Put(keyType, index);
 			}
-			return SignatureFactory.ResolvePreferredSignaturePosition(SignatureFactory.ECC_SIGNATURE_TYPE_PREFERENCES, pos, posMap);
+			return SignatureFactory.ResolvePreferredSignaturePosition(SignatureFactory.EccSignatureTypePreferences, pos, posMap);
 		}
 		return -1;
 		// no special preference - stick it as last
@@ -197,7 +197,7 @@ public interface SignatureFactory : global::SshdSharp.Common.BuiltinFactory<Sign
 				factory = BuiltinSignatures.FromFactoryName(algo);
 			}
 		}
-		else if (SecurityUtils.EDDSA.EqualsIgnoreCase(pubKey.GetAlgorithm()) || SecurityUtils.ED25519.EqualsIgnoreCase(pubKey.GetAlgorithm())) {
+		else if (SecurityUtils.Eddsa.EqualsIgnoreCase(pubKey.GetAlgorithm()) || SecurityUtils.Ed25519.EqualsIgnoreCase(pubKey.GetAlgorithm())) {
 			factory = BuiltinSignatures.ed25519;
 		}
 		if (GenericUtils.IsEmpty(Strings.Chars(algo)) || (factory == null)) {

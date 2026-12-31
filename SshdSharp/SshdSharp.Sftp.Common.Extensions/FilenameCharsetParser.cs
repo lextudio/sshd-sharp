@@ -72,9 +72,9 @@ public class FilenameCharsetParser : AbstractParser<FilenameCharsetParser.Filena
 		}
 	}
 
-	public static readonly FilenameCharsetParser INSTANCE = new FilenameCharsetParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly FilenameCharsetParser Instance = new FilenameCharsetParser();
 
-	public FilenameCharsetParser() : base(SftpConstants.EXT_FILENAME_CHARSET) {
+	public FilenameCharsetParser() : base(SftpConstants.ExtFilenameCharset) {
 	}
 
 	public override FilenameCharsetParser.FilenameCharset Parse(byte[] input, int offset, int len) {

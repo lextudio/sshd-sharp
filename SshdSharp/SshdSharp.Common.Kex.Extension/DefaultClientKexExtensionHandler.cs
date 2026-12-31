@@ -34,31 +34,31 @@ using Signature = SshdSharp.Common.Signature.Signature;
 /// </summary>
 public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensionHandler {
 	/// <summary>Default singleton instance.</summary>
-	public static readonly DefaultClientKexExtensionHandler INSTANCE = new DefaultClientKexExtensionHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultClientKexExtensionHandler Instance = new DefaultClientKexExtensionHandler();
 
 	/// <summary>
 	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing the algorithms announced by the server as known.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<Set<string>> SERVER_ALGORITHMS = new AttributeRepository.AttributeKey<Set<string>>();
+	[Sharpen.JavaName("SERVER_ALGORITHMS")] public static readonly AttributeRepository.AttributeKey<Set<string>> ServerAlgorithms = new AttributeRepository.AttributeKey<Set<string>>();
 
 	/// <summary>
 	/// Session <see cref="AttributeRepository.AttributeKey{T}"/> storing the version if the server supports host-bound public key authentication.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<int?> HOSTBOUND_AUTHENTICATION = new AttributeRepository.AttributeKey<int?>();
+	[Sharpen.JavaName("HOSTBOUND_AUTHENTICATION")] public static readonly AttributeRepository.AttributeKey<int?> HostboundAuthentication = new AttributeRepository.AttributeKey<int?>();
 
 	public DefaultClientKexExtensionHandler() {
 	}
 
 	public virtual bool IsKexExtensionsAvailable(Session session, KexExtensionHandler.AvailabilityPhase phase) {
-		return !KexExtensionHandler.AvailabilityPhase.PREKEX.Equals(phase);
+		return !KexExtensionHandler.AvailabilityPhase.Prekex.Equals(phase);
 	}
 
 	public virtual bool HandleKexExtensionRequest(Session session, int index, int count, string name, byte[] data) {
 		if (ServerSignatureAlgorithms.NAME.Equals(name)) {
-			HandleServerSignatureAlgorithms(session, ((KexExtensionParser<List<string>>)ServerSignatureAlgorithms.INSTANCE).ParseExtension(data));
+			HandleServerSignatureAlgorithms(session, ((KexExtensionParser<List<string>>)ServerSignatureAlgorithms.Instance).ParseExtension(data));
 		}
 		else if (HostBoundPubkeyAuthentication.NAME.Equals(name)) {
-			int? version = ((KexExtensionParser<int?>)HostBoundPubkeyAuthentication.INSTANCE).ParseExtension(data);
+			int? version = ((KexExtensionParser<int?>)HostBoundPubkeyAuthentication.Instance).ParseExtension(data);
 			if (version == null) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("handleKexExtensionRequest({}) : ignoring unknown {} extension", session, HostBoundPubkeyAuthentication.NAME);
@@ -70,7 +70,7 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 				}
 			}
 			else {
-				session.SetAttribute<int?>(HOSTBOUND_AUTHENTICATION, version);
+				session.SetAttribute<int?>(HostboundAuthentication, version);
 			}
 		}
 		return true;
@@ -78,7 +78,7 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 
 	/// <summary>
 	/// Perform updates after a server-sig-algs extension has been received. The set of algorithms announced by the
-	/// server is set as attribute <see cref="DefaultClientKexExtensionHandler.SERVER_ALGORITHMS"/> of the <c>session</c>.
+	/// server is set as attribute <see cref="DefaultClientKexExtensionHandler.ServerAlgorithms"/> of the <c>session</c>.
 	/// </summary>
 	/// <param name="session">the message was received for</param>
 	/// <param name="serverAlgorithms">signature algorithm names announced by the server</param>
@@ -109,7 +109,7 @@ public class DefaultClientKexExtensionHandler : AbstractLoggingBean, KexExtensio
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleServerSignatureAlgorithms({}): PubkeyAcceptedAlgorithms after: {}", session, clientAlgorithms);
 			}
-			session.SetAttribute<Set<string>>(SERVER_ALGORITHMS, known);
+			session.SetAttribute<Set<string>>(ServerAlgorithms, known);
 			session.SetSignatureFactories(clientAlgorithms);
 		}
 	}

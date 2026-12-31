@@ -49,7 +49,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Requests a &quot;tcpip-forward&quot; action</summary>
 public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
-	public static readonly Set<ClientChannelEvent> STATIC_IO_MSG_RECEIVED_EVENTS = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.OPENED, ClientChannelEvent.CLOSED));
+	[Sharpen.JavaName("STATIC_IO_MSG_RECEIVED_EVENTS")] public static readonly Set<ClientChannelEvent> StaticIoMsgReceivedEvents = Collections.UnmodifiableSet<ClientChannelEvent>(EnumSet.Of<ClientChannelEvent>(ClientChannelEvent.Opened, ClientChannelEvent.Closed));
 
 	private readonly global::SshdSharp.Common.Session.ConnectionService service;
 
@@ -257,13 +257,13 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 			string remoteHost = remote.HostName;
 			int remotePort = remote.Port;
 			global::SshdSharp.Common.Session.Session session = Session;
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_GLOBAL_REQUEST, remoteHost.Length + Long.SIZE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgGlobalRequest, remoteHost.Length + Long.SIZE);
 			buffer.PutString("tcpip-forward");
 			buffer.PutBoolean(true);
 			// want reply
 			buffer.PutString(remoteHost);
 			buffer.PutUInt(remotePort);
-			Duration timeout = CoreModuleProperties.FORWARD_REQUEST_TIMEOUT.GetRequired(session);
+			Duration timeout = CoreModuleProperties.ForwardRequestTimeout.GetRequired(session);
 			Buffer result;
 			int port;
 			SignalEstablishingExplicitTunnel(local, remote, false);
@@ -340,7 +340,7 @@ public class DefaultForwarder : AbstractInnerCloseable, Forwarder, global::SshdS
 				}
 				string remoteHost = remote.HostName;
 				global::SshdSharp.Common.Session.Session session = Session;
-				Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_GLOBAL_REQUEST, remoteHost.Length + Long.SIZE);
+				Buffer buffer = session.CreateBuffer(SshConstants.SshMsgGlobalRequest, remoteHost.Length + Long.SIZE);
 				buffer.PutString("cancel-tcpip-forward");
 				buffer.PutBoolean(false);
 				// want reply

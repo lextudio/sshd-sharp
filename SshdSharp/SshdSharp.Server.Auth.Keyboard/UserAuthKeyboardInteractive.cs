@@ -79,7 +79,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 		}
 		numberOfPrompts = challenge.Prompts.Size();
 		// Prompt for password
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_INFO_REQUEST);
+		buffer = session.CreateBuffer(SshConstants.SshMsgUserauthInfoRequest);
 		challenge.Append<Buffer>(buffer);
 		session.WritePacket(buffer);
 		return null;
@@ -87,7 +87,7 @@ public class UserAuthKeyboardInteractive : AbstractUserAuth {
 
 	protected internal virtual bool? DoValidateAuthResponse(global::SshdSharp.Server.Session.ServerSession session, string username, KeyboardInteractiveAuthenticator auth, Buffer buffer) {
 		int cmd = buffer.GetUByte();
-		if (cmd != (sbyte)SshConstants.SSH_MSG_USERAUTH_INFO_RESPONSE) {
+		if (cmd != (sbyte)SshConstants.SshMsgUserauthInfoResponse) {
 			throw new SshException("Received unexpected message: " + SshConstants.GetCommandMessageName(cmd));
 		}
 		int num = buffer.GetInt();

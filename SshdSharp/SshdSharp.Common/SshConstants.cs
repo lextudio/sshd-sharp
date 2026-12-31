@@ -24,148 +24,148 @@ using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 
 /// <summary>This interface defines constants for the SSH protocol.</summary>
 public sealed class SshConstants {
-	public const int DEFAULT_PORT = 22;
+	[Sharpen.JavaName("DEFAULT_PORT")] public const int DefaultPort = 22;
 
 	/// <summary>Converts non-positive port value to <c>#DEFAULT_PORT</c></summary>
-	public static readonly IntUnaryOperator TO_EFFECTIVE_PORT = new IntUnaryOperatorLambda((port) => (port > 0) ? port : DEFAULT_PORT);
+	[Sharpen.JavaName("TO_EFFECTIVE_PORT")] public static readonly IntUnaryOperator ToEffectivePort = new IntUnaryOperatorLambda((port) => (port > 0) ? port : DefaultPort);
 
 	//
 	// SSH message identifiers
 	//
-	public const byte SSH_MSG_DISCONNECT = 1;
+	[Sharpen.JavaName("SSH_MSG_DISCONNECT")] public const byte SshMsgDisconnect = 1;
 
-	public const byte SSH_MSG_IGNORE = 2;
+	[Sharpen.JavaName("SSH_MSG_IGNORE")] public const byte SshMsgIgnore = 2;
 
-	public const byte SSH_MSG_UNIMPLEMENTED = 3;
+	[Sharpen.JavaName("SSH_MSG_UNIMPLEMENTED")] public const byte SshMsgUnimplemented = 3;
 
-	public const byte SSH_MSG_DEBUG = 4;
+	[Sharpen.JavaName("SSH_MSG_DEBUG")] public const byte SshMsgDebug = 4;
 
-	public const byte SSH_MSG_SERVICE_REQUEST = 5;
+	[Sharpen.JavaName("SSH_MSG_SERVICE_REQUEST")] public const byte SshMsgServiceRequest = 5;
 
-	public const byte SSH_MSG_SERVICE_ACCEPT = 6;
+	[Sharpen.JavaName("SSH_MSG_SERVICE_ACCEPT")] public const byte SshMsgServiceAccept = 6;
 
-	public const byte SSH_MSG_KEXINIT = 20;
+	[Sharpen.JavaName("SSH_MSG_KEXINIT")] public const byte SshMsgKexinit = 20;
 
-	public const int MSG_KEX_COOKIE_SIZE = 16;
+	[Sharpen.JavaName("MSG_KEX_COOKIE_SIZE")] public const int MsgKexCookieSize = 16;
 
-	public const byte SSH_MSG_NEWKEYS = 21;
+	[Sharpen.JavaName("SSH_MSG_NEWKEYS")] public const byte SshMsgNewkeys = 21;
 
-	public const byte SSH_MSG_KEX_FIRST = 30;
+	[Sharpen.JavaName("SSH_MSG_KEX_FIRST")] public const byte SshMsgKexFirst = 30;
 
-	public const byte SSH_MSG_KEX_LAST = 49;
+	[Sharpen.JavaName("SSH_MSG_KEX_LAST")] public const byte SshMsgKexLast = 49;
 
-	public const byte SSH_MSG_KEXDH_INIT = 30;
+	[Sharpen.JavaName("SSH_MSG_KEXDH_INIT")] public const byte SshMsgKexdhInit = 30;
 
-	public const byte SSH_MSG_KEXDH_REPLY = 31;
+	[Sharpen.JavaName("SSH_MSG_KEXDH_REPLY")] public const byte SshMsgKexdhReply = 31;
 
-	public const byte SSH_MSG_KEX_DH_GEX_REQUEST_OLD = 30;
+	[Sharpen.JavaName("SSH_MSG_KEX_DH_GEX_REQUEST_OLD")] public const byte SshMsgKexDhGexRequestOld = 30;
 
-	public const byte SSH_MSG_KEX_DH_GEX_GROUP = 31;
+	[Sharpen.JavaName("SSH_MSG_KEX_DH_GEX_GROUP")] public const byte SshMsgKexDhGexGroup = 31;
 
-	public const byte SSH_MSG_KEX_DH_GEX_INIT = 32;
+	[Sharpen.JavaName("SSH_MSG_KEX_DH_GEX_INIT")] public const byte SshMsgKexDhGexInit = 32;
 
-	public const byte SSH_MSG_KEX_DH_GEX_REPLY = 33;
+	[Sharpen.JavaName("SSH_MSG_KEX_DH_GEX_REPLY")] public const byte SshMsgKexDhGexReply = 33;
 
-	public const byte SSH_MSG_KEX_DH_GEX_REQUEST = 34;
+	[Sharpen.JavaName("SSH_MSG_KEX_DH_GEX_REQUEST")] public const byte SshMsgKexDhGexRequest = 34;
 
-	public const byte SSH_MSG_USERAUTH_REQUEST = 50;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_REQUEST")] public const byte SshMsgUserauthRequest = 50;
 
-	public const byte SSH_MSG_USERAUTH_FAILURE = 51;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_FAILURE")] public const byte SshMsgUserauthFailure = 51;
 
-	public const byte SSH_MSG_USERAUTH_SUCCESS = 52;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_SUCCESS")] public const byte SshMsgUserauthSuccess = 52;
 
-	public const byte SSH_MSG_USERAUTH_BANNER = 53;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_BANNER")] public const byte SshMsgUserauthBanner = 53;
 
-	public const byte SSH_MSG_USERAUTH_INFO_REQUEST = 60;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_INFO_REQUEST")] public const byte SshMsgUserauthInfoRequest = 60;
 
-	public const byte SSH_MSG_USERAUTH_INFO_RESPONSE = 61;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_INFO_RESPONSE")] public const byte SshMsgUserauthInfoResponse = 61;
 
-	public const byte SSH_MSG_USERAUTH_PK_OK = 60;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_PK_OK")] public const byte SshMsgUserauthPkOk = 60;
 
-	public const byte SSH_MSG_USERAUTH_PASSWD_CHANGEREQ = 60;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_PASSWD_CHANGEREQ")] public const byte SshMsgUserauthPasswdChangereq = 60;
 
-	public const byte SSH_MSG_USERAUTH_GSSAPI_MIC = 66;
+	[Sharpen.JavaName("SSH_MSG_USERAUTH_GSSAPI_MIC")] public const byte SshMsgUserauthGssapiMic = 66;
 
-	public const byte SSH_MSG_GLOBAL_REQUEST = 80;
+	[Sharpen.JavaName("SSH_MSG_GLOBAL_REQUEST")] public const byte SshMsgGlobalRequest = 80;
 
-	public const byte SSH_MSG_REQUEST_SUCCESS = 81;
+	[Sharpen.JavaName("SSH_MSG_REQUEST_SUCCESS")] public const byte SshMsgRequestSuccess = 81;
 
-	public const byte SSH_MSG_REQUEST_FAILURE = 82;
+	[Sharpen.JavaName("SSH_MSG_REQUEST_FAILURE")] public const byte SshMsgRequestFailure = 82;
 
-	public const byte SSH_MSG_CHANNEL_OPEN = 90;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_OPEN")] public const byte SshMsgChannelOpen = 90;
 
-	public const byte SSH_MSG_CHANNEL_OPEN_CONFIRMATION = 91;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_OPEN_CONFIRMATION")] public const byte SshMsgChannelOpenConfirmation = 91;
 
-	public const byte SSH_MSG_CHANNEL_OPEN_FAILURE = 92;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_OPEN_FAILURE")] public const byte SshMsgChannelOpenFailure = 92;
 
-	public const byte SSH_MSG_CHANNEL_WINDOW_ADJUST = 93;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_WINDOW_ADJUST")] public const byte SshMsgChannelWindowAdjust = 93;
 
-	public const byte SSH_MSG_CHANNEL_DATA = 94;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_DATA")] public const byte SshMsgChannelData = 94;
 
-	public const byte SSH_MSG_CHANNEL_EXTENDED_DATA = 95;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_EXTENDED_DATA")] public const byte SshMsgChannelExtendedData = 95;
 
-	public const byte SSH_MSG_CHANNEL_EOF = 96;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_EOF")] public const byte SshMsgChannelEof = 96;
 
-	public const byte SSH_MSG_CHANNEL_CLOSE = 97;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_CLOSE")] public const byte SshMsgChannelClose = 97;
 
-	public const byte SSH_MSG_CHANNEL_REQUEST = 98;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_REQUEST")] public const byte SshMsgChannelRequest = 98;
 
-	public const byte SSH_MSG_CHANNEL_SUCCESS = 99;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_SUCCESS")] public const byte SshMsgChannelSuccess = 99;
 
-	public const byte SSH_MSG_CHANNEL_FAILURE = 100;
+	[Sharpen.JavaName("SSH_MSG_CHANNEL_FAILURE")] public const byte SshMsgChannelFailure = 100;
 
 	//
 	// Disconnect error codes
 	//
-	public const int SSH2_DISCONNECT_HOST_NOT_ALLOWED_TO_CONNECT = 1;
+	[Sharpen.JavaName("SSH2_DISCONNECT_HOST_NOT_ALLOWED_TO_CONNECT")] public const int Ssh2DisconnectHostNotAllowedToConnect = 1;
 
-	public const int SSH2_DISCONNECT_PROTOCOL_ERROR = 2;
+	[Sharpen.JavaName("SSH2_DISCONNECT_PROTOCOL_ERROR")] public const int Ssh2DisconnectProtocolError = 2;
 
-	public const int SSH2_DISCONNECT_KEY_EXCHANGE_FAILED = 3;
+	[Sharpen.JavaName("SSH2_DISCONNECT_KEY_EXCHANGE_FAILED")] public const int Ssh2DisconnectKeyExchangeFailed = 3;
 
-	public const int SSH2_DISCONNECT_HOST_AUTHENTICATION_FAILED = 4;
+	[Sharpen.JavaName("SSH2_DISCONNECT_HOST_AUTHENTICATION_FAILED")] public const int Ssh2DisconnectHostAuthenticationFailed = 4;
 
-	public const int SSH2_DISCONNECT_RESERVED = 4;
+	[Sharpen.JavaName("SSH2_DISCONNECT_RESERVED")] public const int Ssh2DisconnectReserved = 4;
 
-	public const int SSH2_DISCONNECT_MAC_ERROR = 5;
+	[Sharpen.JavaName("SSH2_DISCONNECT_MAC_ERROR")] public const int Ssh2DisconnectMacError = 5;
 
-	public const int SSH2_DISCONNECT_COMPRESSION_ERROR = 6;
+	[Sharpen.JavaName("SSH2_DISCONNECT_COMPRESSION_ERROR")] public const int Ssh2DisconnectCompressionError = 6;
 
-	public const int SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE = 7;
+	[Sharpen.JavaName("SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE")] public const int Ssh2DisconnectServiceNotAvailable = 7;
 
-	public const int SSH2_DISCONNECT_PROTOCOL_VERSION_NOT_SUPPORTED = 8;
+	[Sharpen.JavaName("SSH2_DISCONNECT_PROTOCOL_VERSION_NOT_SUPPORTED")] public const int Ssh2DisconnectProtocolVersionNotSupported = 8;
 
-	public const int SSH2_DISCONNECT_HOST_KEY_NOT_VERIFIABLE = 9;
+	[Sharpen.JavaName("SSH2_DISCONNECT_HOST_KEY_NOT_VERIFIABLE")] public const int Ssh2DisconnectHostKeyNotVerifiable = 9;
 
-	public const int SSH2_DISCONNECT_CONNECTION_LOST = 10;
+	[Sharpen.JavaName("SSH2_DISCONNECT_CONNECTION_LOST")] public const int Ssh2DisconnectConnectionLost = 10;
 
-	public const int SSH2_DISCONNECT_BY_APPLICATION = 11;
+	[Sharpen.JavaName("SSH2_DISCONNECT_BY_APPLICATION")] public const int Ssh2DisconnectByApplication = 11;
 
-	public const int SSH2_DISCONNECT_TOO_MANY_CONNECTIONS = 12;
+	[Sharpen.JavaName("SSH2_DISCONNECT_TOO_MANY_CONNECTIONS")] public const int Ssh2DisconnectTooManyConnections = 12;
 
-	public const int SSH2_DISCONNECT_AUTH_CANCELLED_BY_USER = 13;
+	[Sharpen.JavaName("SSH2_DISCONNECT_AUTH_CANCELLED_BY_USER")] public const int Ssh2DisconnectAuthCancelledByUser = 13;
 
-	public const int SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE = 14;
+	[Sharpen.JavaName("SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE")] public const int Ssh2DisconnectNoMoreAuthMethodsAvailable = 14;
 
-	public const int SSH2_DISCONNECT_ILLEGAL_USER_NAME = 15;
+	[Sharpen.JavaName("SSH2_DISCONNECT_ILLEGAL_USER_NAME")] public const int Ssh2DisconnectIllegalUserName = 15;
 
 	//
 	// Open error codes
 	//
-	public const int SSH_OPEN_ADMINISTRATIVELY_PROHIBITED = 1;
+	[Sharpen.JavaName("SSH_OPEN_ADMINISTRATIVELY_PROHIBITED")] public const int SshOpenAdministrativelyProhibited = 1;
 
-	public const int SSH_OPEN_CONNECT_FAILED = 2;
+	[Sharpen.JavaName("SSH_OPEN_CONNECT_FAILED")] public const int SshOpenConnectFailed = 2;
 
-	public const int SSH_OPEN_UNKNOWN_CHANNEL_TYPE = 3;
+	[Sharpen.JavaName("SSH_OPEN_UNKNOWN_CHANNEL_TYPE")] public const int SshOpenUnknownChannelType = 3;
 
-	public const int SSH_OPEN_RESOURCE_SHORTAGE = 4;
+	[Sharpen.JavaName("SSH_OPEN_RESOURCE_SHORTAGE")] public const int SshOpenResourceShortage = 4;
 
 	// Some more constants
-	public const int SSH_EXTENDED_DATA_STDERR = 1;
+	[Sharpen.JavaName("SSH_EXTENDED_DATA_STDERR")] public const int SshExtendedDataStderr = 1;
 
 	// see RFC4254 section 5.2
 	// 32-bit length + 8-bit pad length
-	public const int SSH_PACKET_HEADER_LEN = Integer.BYTES + Byte.BYTES;
+	[Sharpen.JavaName("SSH_PACKET_HEADER_LEN")] public const int SshPacketHeaderLen = Integer.BYTES + Byte.BYTES;
 
 	/*
 	 * See https://tools.ietf.org/html/rfc4253#section-6.1:
@@ -173,16 +173,16 @@ public sealed class SshConstants {
 	 * All implementations MUST be able to process packets with an uncompressed payload length of 32768 bytes or less
 	 * and a total packet size of 35000 bytes or less
 	 */
-	public const int SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT = 32768;
+	[Sharpen.JavaName("SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT")] public const int SshRequiredPayloadPacketLengthSupport = 32768;
 
-	public const int SSH_REQUIRED_TOTAL_PACKET_LENGTH_SUPPORT = 35000;
+	[Sharpen.JavaName("SSH_REQUIRED_TOTAL_PACKET_LENGTH_SUPPORT")] public const int SshRequiredTotalPacketLengthSupport = 35000;
 
 	private SshConstants() {
 		throw new System.NotSupportedException("No instance allowed");
 	}
 
 	internal sealed class LazyAmbiguousOpcodesHolder {
-		internal static readonly Set<int?> AMBIGUOUS_OPCODES = Collections.UnmodifiableSet<int?>(new HashSet<int?>(LoggingUtils.GetAmbiguousMenmonics(typeof(SshConstants), "SSH_MSG_").Values()));
+		[Sharpen.JavaName("AMBIGUOUS_OPCODES")] internal static readonly Set<int?> AmbiguousOpcodes = Collections.UnmodifiableSet<int?>(new HashSet<int?>(LoggingUtils.GetAmbiguousMenmonics(typeof(SshConstants), "SSH_MSG_").Values()));
 
 		internal LazyAmbiguousOpcodesHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -199,11 +199,11 @@ public sealed class SshConstants {
 
 	/// <returns>A <c>Set</c> of opcodes that are used by several different messages</returns>
 	public static Set<int?> GetAmbiguousOpcodes() {
-		return SshConstants.LazyAmbiguousOpcodesHolder.AMBIGUOUS_OPCODES;
+		return SshConstants.LazyAmbiguousOpcodesHolder.AmbiguousOpcodes;
 	}
 
 	internal sealed class LazyMessagesMapHolder {
-		internal static readonly Map<int?, string> MESSAGES_MAP = LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), new PredicateLambda<Field>((f) => {
+		[Sharpen.JavaName("MESSAGES_MAP")] internal static readonly Map<int?, string> MessagesMap = LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), new PredicateLambda<Field>((f) => {
 			string name = f.GetName();
 			if (!name.StartsWithOrdinal("SSH_MSG_")) {
 				return false;
@@ -228,7 +228,7 @@ public sealed class SshConstants {
 	///             representation of the command's value
 	/// </returns>
 	public static string GetCommandMessageName(int cmd) {
-		string name = SshConstants.LazyMessagesMapHolder.MESSAGES_MAP.Get(cmd);
+		string name = SshConstants.LazyMessagesMapHolder.MessagesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return Integer.ToString(cmd);
 		}
@@ -238,7 +238,7 @@ public sealed class SshConstants {
 	}
 
 	internal sealed class LazyReasonsMapHolder {
-		internal static readonly Map<int?, string> REASONS_MAP = LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH2_DISCONNECT_");
+		[Sharpen.JavaName("REASONS_MAP")] internal static readonly Map<int?, string> ReasonsMap = LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH2_DISCONNECT_");
 
 		internal LazyReasonsMapHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -252,7 +252,7 @@ public sealed class SshConstants {
 	///                the string representation of the reason's value
 	/// </returns>
 	public static string GetDisconnectReasonName(int reason) {
-		string name = SshConstants.LazyReasonsMapHolder.REASONS_MAP.Get(reason);
+		string name = SshConstants.LazyReasonsMapHolder.ReasonsMap.Get(reason);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return Integer.ToString(reason);
 		}
@@ -262,7 +262,7 @@ public sealed class SshConstants {
 	}
 
 	internal sealed class LazyOpenCodesMapHolder {
-		internal static readonly Map<int?, string> OPEN_CODES_MAP = LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_OPEN_");
+		[Sharpen.JavaName("OPEN_CODES_MAP")] internal static readonly Map<int?, string> OpenCodesMap = LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_OPEN_");
 
 		internal LazyOpenCodesMapHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -276,7 +276,7 @@ public sealed class SshConstants {
 	///              representation of the reason's value
 	/// </returns>
 	public static string GetOpenErrorCodeName(int code) {
-		string name = SshConstants.LazyOpenCodesMapHolder.OPEN_CODES_MAP.Get(code);
+		string name = SshConstants.LazyOpenCodesMapHolder.OpenCodesMap.Get(code);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return Integer.ToString(code);
 		}

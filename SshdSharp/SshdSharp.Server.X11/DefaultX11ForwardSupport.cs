@@ -74,10 +74,10 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 				IoServiceFactory factory = Objects.RequireNonNull<IoServiceFactory>(manager.IoServiceFactory, "No I/O service factory");
 				acceptor = factory.CreateAcceptor(this);
 			}
-			int minDisplayNumber = CoreModuleProperties.X11_DISPLAY_OFFSET.GetRequired(session).Value;
-			int maxDisplayNumber = CoreModuleProperties.X11_MAX_DISPLAYS.GetRequired(session).Value;
-			int basePort = CoreModuleProperties.X11_BASE_PORT.GetRequired(session).Value;
-			string bindHost = CoreModuleProperties.X11_BIND_HOST.GetRequired(session);
+			int minDisplayNumber = CoreModuleProperties.X11DisplayOffset.GetRequired(session).Value;
+			int maxDisplayNumber = CoreModuleProperties.X11MaxDisplays.GetRequired(session).Value;
+			int basePort = CoreModuleProperties.X11BasePort.GetRequired(session).Value;
+			string bindHost = CoreModuleProperties.X11BindHost.GetRequired(session);
 			InetSocketAddress addr = null;
 			// try until bind successful or max is reached
 			for (int displayNumber = minDisplayNumber; displayNumber < maxDisplayNumber; displayNumber++) {
@@ -114,22 +114,22 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 			int displayNumber_1 = port_1 - basePort;
 			string authDisplay = "unix:" + displayNumber_1 + "." + screen;
 			try {
-				ProcessBuilder processBuilder = new ProcessBuilder(X11ForwardSupport.XAUTH_COMMAND, "remove", authDisplay);
+				ProcessBuilder processBuilder = new ProcessBuilder(X11ForwardSupport.XauthCommand, "remove", authDisplay);
 				Process p = processBuilder.Start();
 				int result = p.WaitFor();
 				if (debugEnabled) {
-					log.Debug("createDisplay({}) {} remove result={}", authDisplay, X11ForwardSupport.XAUTH_COMMAND, result);
+					log.Debug("createDisplay({}) {} remove result={}", authDisplay, X11ForwardSupport.XauthCommand, result);
 				}
 				if (result == 0) {
-					processBuilder = new ProcessBuilder(X11ForwardSupport.XAUTH_COMMAND, "add", authDisplay, authenticationProtocol, authenticationCookie);
+					processBuilder = new ProcessBuilder(X11ForwardSupport.XauthCommand, "add", authDisplay, authenticationProtocol, authenticationCookie);
 					p = processBuilder.Start();
 					result = p.WaitFor();
 					if (debugEnabled) {
-						log.Debug("createDisplay({}) {} add result={}", authDisplay, X11ForwardSupport.XAUTH_COMMAND, result);
+						log.Debug("createDisplay({}) {} add result={}", authDisplay, X11ForwardSupport.XauthCommand, result);
 					}
 				}
 				if (result != 0) {
-					throw new System.InvalidOperationException("Bad " + X11ForwardSupport.XAUTH_COMMAND + " invocation result: " + result);
+					throw new System.InvalidOperationException("Bad " + X11ForwardSupport.XauthCommand + " invocation result: " + result);
 				}
 				return bindHost + ":" + displayNumber_1 + "." + screen;
 			}
@@ -147,7 +147,7 @@ public class DefaultX11ForwardSupport : AbstractInnerCloseable, X11ForwardSuppor
 			log.Debug("sessionCreated({}) channel{}", session, channel);
 		}
 		this.service.RegisterChannel(channel);
-		Duration openTimeout = CoreModuleProperties.X11_OPEN_TIMEOUT.GetRequired(channel);
+		Duration openTimeout = CoreModuleProperties.X11OpenTimeout.GetRequired(channel);
 		channel.Open().Verify(openTimeout);
 	}
 

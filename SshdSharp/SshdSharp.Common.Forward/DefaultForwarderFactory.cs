@@ -36,10 +36,10 @@ public class DefaultForwarderFactory : ForwarderFactory, PortForwardingEventList
 			throw new System.NotSupportedException("removePortForwardingEventListener(" + listener + ") N/A on default instance");
 		}
 
-		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.EMPTY;
+		public override PortForwardingEventListener PortForwardingEventListenerProxy => PortForwardingEventListener.Empty;
 	}
 
-	public static readonly DefaultForwarderFactory INSTANCE = new DefaultForwarderFactory_1();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultForwarderFactory Instance = new DefaultForwarderFactory_1();
 
 	private readonly Collection<PortForwardingEventListener> listeners = new CopyOnWriteArraySet<PortForwardingEventListener>();
 

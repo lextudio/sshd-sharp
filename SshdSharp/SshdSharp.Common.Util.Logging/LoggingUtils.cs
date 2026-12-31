@@ -198,7 +198,7 @@ public sealed class LoggingUtils {
 
 	public static SimplifiedLog Wrap(Logger logger) {
 		if (logger == null) {
-			return SimplifiedLog.EMPTY;
+			return SimplifiedLog.Empty;
 		}
 		else {
 			return new SimplifiedLog_1(logger);

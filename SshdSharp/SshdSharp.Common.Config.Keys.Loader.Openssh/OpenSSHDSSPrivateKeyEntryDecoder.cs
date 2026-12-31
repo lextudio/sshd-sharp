@@ -27,13 +27,13 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class OpenSSHDSSPrivateKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<DSAPublicKey, DSAPrivateKey>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<DSAPublicKey, DSAPrivateKey> {
-	public static readonly OpenSSHDSSPrivateKeyEntryDecoder INSTANCE = new OpenSSHDSSPrivateKeyEntryDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHDSSPrivateKeyEntryDecoder Instance = new OpenSSHDSSPrivateKeyEntryDecoder();
 
-	public OpenSSHDSSPrivateKeyEntryDecoder() : base(typeof(DSAPublicKey), typeof(DSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SSH_DSS))) {
+	public OpenSSHDSSPrivateKeyEntryDecoder() : base(typeof(DSAPublicKey), typeof(DSAPrivateKey), Collections.UnmodifiableList<string>(Collections.SingletonList<string>(KeyPairProvider.SshDss))) {
 	}
 
 	public override DSAPrivateKey DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData) {
-		if (!KeyPairProvider.SSH_DSS.Equals(keyType)) {
+		if (!KeyPairProvider.SshDss.Equals(keyType)) {
 			// just in case we were invoked directly
 			throw new InvalidKeySpecException("Unexpected key type: " + keyType);
 		}
@@ -61,7 +61,7 @@ public class OpenSSHDSSPrivateKeyEntryDecoder : global::SshdSharp.Common.Config.
 		BigInteger y = pubKey != null ? pubKey.GetY() : g.ModPow(x, p);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, y);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, x);
-		return KeyPairProvider.SSH_DSS;
+		return KeyPairProvider.SshDss;
 	}
 
 	public virtual bool IsPublicKeyRecoverySupported => true;
@@ -95,7 +95,7 @@ public class OpenSSHDSSPrivateKeyEntryDecoder : global::SshdSharp.Common.Config.
 		return GeneratePrivateKey(new DSAPrivateKeySpec(key.GetX(), @params.GetP(), @params.GetQ(), @params.GetG()));
 	}
 
-	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.DSS_ALGORITHM);
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.DssAlgorithm);
 
-	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.DSS_ALGORITHM);
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.DssAlgorithm);
 }

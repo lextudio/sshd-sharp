@@ -23,7 +23,7 @@ using Closeable = SshdSharp.Common.Closeable;
 
 public interface IoService : Closeable, IoServiceEventListenerManager {
 	/// <summary>Socket reuse address. See <c>java.net.StandardSocketOptions.SO_REUSEADDR</c></summary>
-	public const bool DEFAULT_REUSE_ADDRESS = true;
+	[Sharpen.JavaName("DEFAULT_REUSE_ADDRESS")] public const bool DefaultReuseAddress = true;
 
 	/// <summary>
 	/// Returns the map of all sessions which are currently managed by this service. The key of map is the

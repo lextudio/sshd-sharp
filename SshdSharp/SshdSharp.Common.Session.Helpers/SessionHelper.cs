@@ -85,7 +85,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	private readonly Map<object, object> attributes = new ConcurrentHashMap<object, object>();
 
 	// Session timeout measurements
-	private readonly AtomicReference<TimeoutIndicator> timeoutStatus = new AtomicReference<TimeoutIndicator>(TimeoutIndicator.NONE);
+	private readonly AtomicReference<TimeoutIndicator> timeoutStatus = new AtomicReference<TimeoutIndicator>(TimeoutIndicator.None);
 
 	private global::SshdSharp.Common.Session.ReservedSessionMessagesHandler reservedSessionMessagesHandler;
 
@@ -178,7 +178,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 			if (debugEnabled) {
 				log.Debug("checkForTimeouts({}) session closing", this);
 			}
-			return TimeoutIndicator.NONE;
+			return TimeoutIndicator.None;
 		}
 		// If already detected a timeout don't check again
 		TimeoutIndicator result = timeoutStatus.Get();
@@ -196,7 +196,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		}
 		status = (result == null) ? TimeoutIndicator.TimeoutStatus.NoTimeout : result.Status;
 		if ((status == null) || TimeoutIndicator.TimeoutStatus.NoTimeout.Equals(status)) {
-			return TimeoutIndicator.NONE;
+			return TimeoutIndicator.None;
 		}
 		bool resetTimeout = false;
 		try {
@@ -226,13 +226,13 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 				break;
 				// ignored
 			}
-			return TimeoutIndicator.NONE;
+			return TimeoutIndicator.None;
 		}
 		if (debugEnabled) {
 			log.Debug("checkForTimeouts({}) disconnect - reason={}", this, result);
 		}
 		timeoutStatus.Set(result);
-		Disconnect(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Detected " + status + " after " + TimeoutIndicator.ToDisplayDurationValue(result.ExpiredValue) + "/" + TimeoutIndicator.ToDisplayDurationValue(result.ThresholdValue) + " ms.");
+		Disconnect(SshConstants.Ssh2DisconnectProtocolError, "Detected " + status + " after " + TimeoutIndicator.ToDisplayDurationValue(result.ExpiredValue) + "/" + TimeoutIndicator.ToDisplayDurationValue(result.ThresholdValue) + " ms.");
 		return result;
 	}
 
@@ -337,7 +337,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <returns>An <see cref="IoWriteFuture"/> that can be used to wait for packet write completion</returns>
 	/// <exception cref="System.IO.IOException">if an error occurred sending the packet</exception>
 	protected internal virtual IoWriteFuture SendNotImplemented(long seqNoValue) {
-		Buffer buffer = CreateBuffer(SshConstants.SSH_MSG_UNIMPLEMENTED, Byte.SIZE);
+		Buffer buffer = CreateBuffer(SshConstants.SshMsgUnimplemented, Byte.SIZE);
 		buffer.PutUInt(seqNoValue);
 		return WritePacket(buffer);
 	}
@@ -350,7 +350,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 			return;
 		}
 		ResetIdleTimeout();
-		DoInvokeUnimplementedMessageHandler((sbyte)SshConstants.SSH_MSG_UNIMPLEMENTED, buffer);
+		DoInvokeUnimplementedMessageHandler((sbyte)SshConstants.SshMsgUnimplemented, buffer);
 	}
 
 	/// <param name="cmd">The unimplemented command</param>
@@ -368,7 +368,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	public virtual IoWriteFuture SendDebugMessage(bool display, object msg, string lang) {
 		string text = Objects.ToString(msg, "");
 		lang = (lang == null) ? "" : lang;
-		Buffer buffer = CreateBuffer(SshConstants.SSH_MSG_DEBUG, text.Length + lang.Length + Integer.SIZE);
+		Buffer buffer = CreateBuffer(SshConstants.SshMsgDebug, text.Length + lang.Length + Integer.SIZE);
 		buffer.PutBoolean(display);
 		buffer.PutString(text);
 		buffer.PutString(lang);
@@ -401,7 +401,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	protected internal virtual global::SshdSharp.Common.Session.ReservedSessionMessagesHandler ResolveReservedSessionMessagesHandler() {
 		global::SshdSharp.Common.Session.ReservedSessionMessagesHandler handler = ReservedSessionMessagesHandler;
-		return (handler == null) ? ReservedSessionMessagesHandlerAdapter.DEFAULT : handler;
+		return (handler == null) ? ReservedSessionMessagesHandlerAdapter.Default : handler;
 	}
 
 	public virtual global::SshdSharp.Common.Session.UnknownChannelReferenceHandler UnknownChannelReferenceHandler {
@@ -441,8 +441,8 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	}
 
 	public virtual IoWriteFuture SendIgnoreMessage(params byte[] data) {
-		data = (data == null) ? GenericUtils.EMPTY_BYTE_ARRAY : data;
-		Buffer buffer = CreateBuffer(SshConstants.SSH_MSG_IGNORE, data.Length + Byte.SIZE);
+		data = (data == null) ? GenericUtils.EmptyByteArray : data;
+		Buffer buffer = CreateBuffer(SshConstants.SshMsgIgnore, data.Length + Byte.SIZE);
 		buffer.PutBytes(data);
 		return WritePacket(buffer);
 	}
@@ -681,7 +681,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	/// <summary>
 	/// Resolves the identification to send to the peer session by consulting the associated <see cref="global::SshdSharp.Common.FactoryManager"/>. If a
-	/// value is set, then it is appended to the standard <see cref="SessionContext.DEFAULT_SSH_VERSION_PREFIX"/>.
+	/// value is set, then it is appended to the standard <see cref="SessionContext.DefaultSshVersionPrefix"/>.
 	/// Otherwise a default value is returned consisting of the prefix and the core artifact name + version in
 	/// uppercase - e.g.,' &quot;SSH-2.0-APACHE-SSHD-1.2.3.4&quot;
 	/// </summary>
@@ -690,7 +690,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	protected internal virtual string ResolveIdentificationString(string configPropName) {
 		global::SshdSharp.Common.FactoryManager manager = FactoryManager;
 		string ident = manager.GetString(configPropName);
-		return SessionContext.DEFAULT_SSH_VERSION_PREFIX + (GenericUtils.IsEmpty(Strings.Chars(ident)) ? manager.Version : ident);
+		return SessionContext.DefaultSshVersionPrefix + (GenericUtils.IsEmpty(Strings.Chars(ident)) ? manager.Version : ident);
 	}
 
 	/// <summary>Send our identification.</summary>
@@ -745,7 +745,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		// lines. Only a client accepts preamble lines.
 		//
 		// CR-LF handling is relaxed; we accept also plain LF only. Lone CRs (CR not followed by LF) are not accepted.
-		int maxIdentSize = CoreModuleProperties.MAX_IDENTIFICATION_SIZE.GetRequired(this).Value;
+		int maxIdentSize = CoreModuleProperties.MaxIdentificationSize.GetRequired(this).Value;
 		int current = buffer.Rpos();
 		int end = current + buffer.Available();
 		if (current >= end) {
@@ -881,7 +881,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 			if (initialKexProposal == null) {
 				string resolvedAlgorithms = ResolveAvailableSignaturesProposal();
 				if (GenericUtils.IsEmpty(Strings.Chars(resolvedAlgorithms))) {
-					throw new SshException(SshConstants.SSH2_DISCONNECT_HOST_KEY_NOT_VERIFIABLE, "getKexProposal() no resolved signatures available");
+					throw new SshException(SshConstants.Ssh2DisconnectHostKeyNotVerifiable, "getKexProposal() no resolved signatures available");
 				}
 				Map<KexProposalOption, string> proposal = CreateProposal(resolvedAlgorithms);
 				global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
@@ -909,20 +909,20 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	protected internal virtual Map<KexProposalOption, string> CreateProposal(string hostKeyTypes) {
 		Map<KexProposalOption, string> proposal = new EnumMap<KexProposalOption, string>(typeof(KexProposalOption));
 		string kexProposal = ResolveSessionKexProposal(hostKeyTypes);
-		proposal.Put(KexProposalOption.ALGORITHMS, kexProposal);
-		proposal.Put(KexProposalOption.SERVERKEYS, hostKeyTypes);
+		proposal.Put(KexProposalOption.Algorithms, kexProposal);
+		proposal.Put(KexProposalOption.Serverkeys, hostKeyTypes);
 		string ciphers = NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Cipher>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Cipher>, List<global::SshdSharp.Common.NamedFactory<Cipher>>>(CipherFactories, "No cipher factories"));
-		proposal.Put(KexProposalOption.S2CENC, ciphers);
-		proposal.Put(KexProposalOption.C2SENC, ciphers);
+		proposal.Put(KexProposalOption.S2cenc, ciphers);
+		proposal.Put(KexProposalOption.C2senc, ciphers);
 		string macs = NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Mac>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Mac>, List<global::SshdSharp.Common.NamedFactory<Mac>>>(MacFactories, "No MAC factories"));
-		proposal.Put(KexProposalOption.S2CMAC, macs);
-		proposal.Put(KexProposalOption.C2SMAC, macs);
+		proposal.Put(KexProposalOption.S2cmac, macs);
+		proposal.Put(KexProposalOption.C2smac, macs);
 		string compressions = NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Compression>>(ValidateUtils.CheckNotNullAndNotEmpty<global::SshdSharp.Common.NamedFactory<Compression>, List<global::SshdSharp.Common.NamedFactory<Compression>>>(CompressionFactories, "No compression factories"));
-		proposal.Put(KexProposalOption.S2CCOMP, compressions);
-		proposal.Put(KexProposalOption.C2SCOMP, compressions);
-		proposal.Put(KexProposalOption.S2CLANG, "");
+		proposal.Put(KexProposalOption.S2ccomp, compressions);
+		proposal.Put(KexProposalOption.C2scomp, compressions);
+		proposal.Put(KexProposalOption.S2clang, "");
 		// TODO allow configuration
-		proposal.Put(KexProposalOption.C2SLANG, "");
+		proposal.Put(KexProposalOption.C2slang, "");
 		// TODO allow configuration
 		return proposal;
 	}
@@ -1034,7 +1034,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 
 	/// <summary>
 	/// Invoked by the session before encoding the buffer in order to make sure that it is at least of size
-	/// <see cref="SshConstants.SSH_PACKET_HEADER_LEN">SSH_PACKET_HEADER_LEN</see>. This is required in order to efficiently handle
+	/// <see cref="SshConstants.SshPacketHeaderLen">SSH_PACKET_HEADER_LEN</see>. This is required in order to efficiently handle
 	/// the encoding. If necessary, it re-allocates a new buffer and returns it instead.
 	/// </summary>
 	/// <param name="cmd">The command stored in the buffer</param>
@@ -1050,12 +1050,12 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 	/// <exception cref="System.IO.IOException">If failed to process the buffer</exception>
 	protected internal virtual Buffer PreProcessEncodeBuffer(int cmd, Buffer buffer) {
 		int curPos = buffer.Rpos();
-		if (curPos >= SshConstants.SSH_PACKET_HEADER_LEN) {
+		if (curPos >= SshConstants.SshPacketHeaderLen) {
 			return buffer;
 		}
-		log.Warn("preProcessEncodeBuffer({}) command={}[{}] performance cost:" + " available buffer packet header length ({}) below min. required ({})", this, cmd, SshConstants.GetCommandMessageName(cmd), curPos, SshConstants.SSH_PACKET_HEADER_LEN);
+		log.Warn("preProcessEncodeBuffer({}) command={}[{}] performance cost:" + " available buffer packet header length ({}) below min. required ({})", this, cmd, SshConstants.GetCommandMessageName(cmd), curPos, SshConstants.SshPacketHeaderLen);
 		Buffer nb = new ByteArrayBuffer(buffer.Available() + Long.SIZE, false);
-		nb.Wpos(SshConstants.SSH_PACKET_HEADER_LEN);
+		nb.Wpos(SshConstants.SshPacketHeaderLen);
 		nb.PutBuffer(buffer);
 		return nb;
 	}
@@ -1065,14 +1065,14 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		string languageTag = "";
 		// TODO configure language...
 		SignalDisconnect(reason, msg, languageTag, true);
-		Buffer buffer = CreateBuffer(SshConstants.SSH_MSG_DISCONNECT, msg.Length + Short.SIZE);
+		Buffer buffer = CreateBuffer(SshConstants.SshMsgDisconnect, msg.Length + Short.SIZE);
 		// Mitigation against CVE-2008-5161 AKA CPNI-957037: make any disconnections due to decoding errors
 		// indistinguishable from failed MAC checks.
 		switch (reason) {
-		case SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR:
-		case SshConstants.SSH2_DISCONNECT_MAC_ERROR:
+		case SshConstants.Ssh2DisconnectProtocolError:
+		case SshConstants.Ssh2DisconnectMacError:
 			// OpenSSH *always* sends back DISCONNECT_PROTOCOL_ERROR.
-			buffer.PutInt(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR);
+			buffer.PutInt(SshConstants.Ssh2DisconnectProtocolError);
 			// Yes, we don't tell the peer what exactly was wrong.
 			buffer.PutString("Protocol error or corrupt packet");
 			break;
@@ -1084,7 +1084,7 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		buffer.PutString(languageTag);
 		// Write the packet with a timeout to ensure a timely close of the session
 		// in case the consumer does not read packets anymore.
-		Duration disconnectTimeout = CoreModuleProperties.DISCONNECT_TIMEOUT.GetRequired(this);
+		Duration disconnectTimeout = CoreModuleProperties.DisconnectTimeout.GetRequired(this);
 		IoWriteFuture packetFuture = ((Session)this).WritePacket(buffer, disconnectTimeout);
 		packetFuture.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
 			System.Exception t = future.Exception;
@@ -1273,9 +1273,9 @@ public abstract class SessionHelper : AbstractKexFactoryManager, Session {
 		return (forwarder == null) ? null : forwarder.GetBoundRemotePortForward(port);
 	}
 
-	public virtual Duration AuthTimeout => CoreModuleProperties.AUTH_TIMEOUT.GetRequired(this);
+	public virtual Duration AuthTimeout => CoreModuleProperties.AuthTimeout.GetRequired(this);
 
-	public virtual Duration IdleTimeout => CoreModuleProperties.IDLE_TIMEOUT.GetRequired(this);
+	public virtual Duration IdleTimeout => CoreModuleProperties.IdleTimeout.GetRequired(this);
 
 	public override string ToString() {
 		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;

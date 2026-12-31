@@ -39,7 +39,7 @@ public interface SecurityProviderChoice : NamedResource {
 		}
 	}
 
-	public static readonly SecurityProviderChoice EMPTY = new SecurityProviderChoice_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly SecurityProviderChoice Empty = new SecurityProviderChoice_1();
 
 	/// <summary>
 	/// <c>true</c> if to use the provider's name rather than its <c>Provider</c> instance -

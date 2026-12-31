@@ -9,15 +9,15 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 /// <summary>The one provider of the converted library.</summary>
 public class BouncyCastleSecurityProviderRegistrar : AbstractSecurityProviderRegistrar, SecurityProviderRegistrar, SecurityProviderChoice {
-	public BouncyCastleSecurityProviderRegistrar() : base(SecurityUtils.BOUNCY_CASTLE) {
+	public BouncyCastleSecurityProviderRegistrar() : base(SecurityUtils.BouncyCastle) {
 	}
 
-	public virtual string ProviderName => SecurityUtils.BOUNCY_CASTLE;
+	public virtual string ProviderName => SecurityUtils.BouncyCastle;
 
-	public override Provider SecurityProvider => Security.GetProvider(SecurityUtils.BOUNCY_CASTLE);
+	public override Provider SecurityProvider => Security.GetProvider(SecurityUtils.BouncyCastle);
 
 	public virtual string GetDefaultSecurityEntitySupportValue(System.Type entityType) {
-		return SecurityProviderRegistrar.ALL_OPTIONS_VALUE;
+		return SecurityProviderRegistrar.AllOptionsValue;
 	}
 
 	public override bool IsSupported => true;

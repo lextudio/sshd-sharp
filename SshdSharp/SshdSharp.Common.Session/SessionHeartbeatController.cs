@@ -26,15 +26,15 @@ using PropertyResolver = SshdSharp.Common.PropertyResolver;
 public interface SessionHeartbeatController : PropertyResolver {
 	public class HeartbeatType : Sharpen.Enum {
 		/// <summary>No heartbeat</summary>
-		public static readonly HeartbeatType NONE = (HeartbeatType)new HeartbeatType().Init("NONE", 0);
+		[Sharpen.JavaName("NONE")] public static readonly HeartbeatType None = (HeartbeatType)new HeartbeatType().Init("NONE", 0);
 
 		/// <summary>Use <c>SSH_MSG_IGNORE</c> packets</summary>
-		public static readonly HeartbeatType IGNORE = (HeartbeatType)new HeartbeatType().Init("IGNORE", 1);
+		[Sharpen.JavaName("IGNORE")] public static readonly HeartbeatType Ignore = (HeartbeatType)new HeartbeatType().Init("IGNORE", 1);
 
 		/// <summary>Custom mechanism via <c>ReservedSessionMessagesHandler</c></summary>
-		public static readonly HeartbeatType RESERVED = (HeartbeatType)new HeartbeatType().Init("RESERVED", 2);
+		[Sharpen.JavaName("RESERVED")] public static readonly HeartbeatType Reserved = (HeartbeatType)new HeartbeatType().Init("RESERVED", 2);
 
-		private static readonly HeartbeatType[] values_ = { NONE, IGNORE, RESERVED };
+		private static readonly HeartbeatType[] values_ = { None, Ignore, Reserved };
 
 		public static HeartbeatType[] Values() {
 			return (HeartbeatType[])values_.Clone();
@@ -51,15 +51,15 @@ public interface SessionHeartbeatController : PropertyResolver {
 		}
 	}
 
-	SessionHeartbeatController.HeartbeatType SessionHeartbeatType => CommonModuleProperties.SESSION_HEARTBEAT_TYPE.GetRequired(this);
+	SessionHeartbeatController.HeartbeatType SessionHeartbeatType => CommonModuleProperties.SessionHeartbeatType.GetRequired(this);
 
-	Duration SessionHeartbeatInterval => CommonModuleProperties.SESSION_HEARTBEAT_INTERVAL.GetRequired(this);
+	Duration SessionHeartbeatInterval => CommonModuleProperties.SessionHeartbeatInterval.GetRequired(this);
 
 	/// <summary>
 	/// Disables the session heartbeat feature - Note: if heartbeat already in progress then it may be ignored.
 	/// </summary>
 	void DisableSessionHeartbeat() {
-		SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.NONE, Duration.ZERO);
+		SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType.None, Duration.ZERO);
 	}
 
 	void SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType type, TimeUnit unit, long count) {
@@ -73,7 +73,7 @@ public interface SessionHeartbeatController : PropertyResolver {
 	void SetSessionHeartbeat(SessionHeartbeatController.HeartbeatType type, Duration interval) {
 		Objects.RequireNonNull<SessionHeartbeatController.HeartbeatType>(type, "No heartbeat type specified");
 		Objects.RequireNonNull<Duration>(interval, "No heartbeat time interval provided");
-		CommonModuleProperties.SESSION_HEARTBEAT_TYPE.Set(this, type);
-		CommonModuleProperties.SESSION_HEARTBEAT_INTERVAL.Set(this, interval);
+		CommonModuleProperties.SessionHeartbeatType.Set(this, type);
+		CommonModuleProperties.SessionHeartbeatInterval.Set(this, interval);
 	}
 }

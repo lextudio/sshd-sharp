@@ -25,7 +25,7 @@ using SkECDSAPublicKeyEntryDecoder = SshdSharp.Common.Config.Keys.Impl.SkECDSAPu
 public class SignatureSkECDSA : AbstractSecurityKeySignature {
 	public const string ALGORITHM = "ECDSA-SK";
 
-	public SignatureSkECDSA() : base(SkECDSAPublicKeyEntryDecoder.KEY_TYPE) {
+	public SignatureSkECDSA() : base(SkECDSAPublicKeyEntryDecoder.KeyType) {
 	}
 
 	public override string Algorithm => ALGORITHM;

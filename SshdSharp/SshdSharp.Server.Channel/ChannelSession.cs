@@ -63,7 +63,7 @@ using X11ForwardingFilter = SshdSharp.Server.Forward.X11ForwardingFilter;
 
 /// <summary>Server side channel session</summary>
 public class ChannelSession : AbstractServerChannel {
-	public static readonly List<ChannelRequestHandler> DEFAULT_HANDLERS = Collections.SingletonList<ChannelRequestHandler>(PuttyRequestHandler.INSTANCE);
+	[Sharpen.JavaName("DEFAULT_HANDLERS")] public static readonly List<ChannelRequestHandler> DefaultHandlers = Collections.SingletonList<ChannelRequestHandler>(PuttyRequestHandler.Instance);
 
 	protected internal string type;
 
@@ -91,7 +91,7 @@ public class ChannelSession : AbstractServerChannel {
 
 	protected internal readonly CloseFuture commandExitFuture;
 
-	public ChannelSession() : this(Collections.ListOf<global::SshdSharp.Common.Channel.RequestHandler<Channel>>(DEFAULT_HANDLERS)) {
+	public ChannelSession() : this(Collections.ListOf<global::SshdSharp.Common.Channel.RequestHandler<Channel>>(DefaultHandlers)) {
 	}
 
 	public ChannelSession(Collection<global::SshdSharp.Common.Channel.RequestHandler<Channel>> handlers) : base("", handlers, null) {
@@ -162,7 +162,7 @@ public class ChannelSession : AbstractServerChannel {
 				}
 				TimerTask task = new TimerTask_1(this);
 				ChannelSession channel = this.outer_;
-				Duration timeout = CoreModuleProperties.COMMAND_EXIT_TIMEOUT.GetRequired(channel);
+				Duration timeout = CoreModuleProperties.CommandExitTimeout.GetRequired(channel);
 				if (debugEnabled) {
 					log.Debug("Wait {} ms for shell to exit cleanly on {}", timeout, channel);
 				}
@@ -234,7 +234,7 @@ public class ChannelSession : AbstractServerChannel {
 			return;
 		}
 		int reqSize = (int)len;
-		int maxBufSize = CoreModuleProperties.MAX_EXTDATA_BUFSIZE.GetRequired(this).Value;
+		int maxBufSize = CoreModuleProperties.MaxExtdataBufsize.GetRequired(this).Value;
 		int curBufSize = (extendedDataBuffer == null) ? 0 : extendedDataBuffer.Available();
 		int totalSize = curBufSize + reqSize;
 		if (totalSize > maxBufSize) {
@@ -261,7 +261,7 @@ public class ChannelSession : AbstractServerChannel {
 			return HandleSignal(buffer, wantReply);
 		case "break":
 			return HandleBreak(buffer, wantReply);
-		case Channel.CHANNEL_SHELL:
+		case Channel.ChannelShell:
 			if (this.type == null) {
 				global::SshdSharp.Common.Channel.RequestHandler.Result r = HandleShell(requestType, buffer, wantReply);
 				if (global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(r)) {
@@ -275,7 +275,7 @@ public class ChannelSession : AbstractServerChannel {
 				}
 				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 			}
-		case Channel.CHANNEL_EXEC:
+		case Channel.ChannelExec:
 			if (this.type == null) {
 				global::SshdSharp.Common.Channel.RequestHandler.Result r = HandleExec(requestType, buffer, wantReply);
 				if (global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(r)) {
@@ -289,7 +289,7 @@ public class ChannelSession : AbstractServerChannel {
 				}
 				return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 			}
-		case Channel.CHANNEL_SUBSYSTEM:
+		case Channel.ChannelSubsystem:
 			if (this.type == null) {
 				global::SshdSharp.Common.Channel.RequestHandler.Result r = HandleSubsystem(requestType, buffer, wantReply);
 				if (global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess.Equals(r) || global::SshdSharp.Common.Channel.RequestHandler.Result.Replied.Equals(r)) {
@@ -372,7 +372,7 @@ public class ChannelSession : AbstractServerChannel {
 		int tHeight = buffer.GetInt();
 		byte[] modes = buffer.GetBytes();
 		Map<PtyMode, int?> ptyModes = new HashMap<PtyMode, int?>();
-		for (int i = 0; (i < modes.Length) && (modes[i] != PtyMode.TTY_OP_END); ) {
+		for (int i = 0; (i < modes.Length) && (modes[i] != PtyMode.TtyOpEnd); ) {
 			int opcode = modes[i++] & 0x00FF;
 			/*
 			 * According to https://tools.ietf.org/html/rfc4254#section-8:
@@ -401,9 +401,9 @@ public class ChannelSession : AbstractServerChannel {
 	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandlePtyReqParsed(string term, int tColumns, int tRows, int tWidth, int tHeight, Map<PtyMode, int?> ptyModes) {
 		global::SshdSharp.Server.Environment environment = Environment;
 		environment.PtyModes.PutAll(ptyModes);
-		AddEnvVariable(global::SshdSharp.Server.Environment.ENV_TERM, term);
-		AddEnvVariable(global::SshdSharp.Server.Environment.ENV_COLUMNS, Integer.ToString(tColumns));
-		AddEnvVariable(global::SshdSharp.Server.Environment.ENV_LINES, Integer.ToString(tRows));
+		AddEnvVariable(global::SshdSharp.Server.Environment.EnvTerm, term);
+		AddEnvVariable(global::SshdSharp.Server.Environment.EnvColumns, Integer.ToString(tColumns));
+		AddEnvVariable(global::SshdSharp.Server.Environment.EnvLines, Integer.ToString(tRows));
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 
@@ -420,9 +420,9 @@ public class ChannelSession : AbstractServerChannel {
 
 	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleWindowChangeParsed(int tColumns, int tRows, int tWidth, int tHeight) {
 		StandardEnvironment e = Environment;
-		e.Set(global::SshdSharp.Server.Environment.ENV_COLUMNS, Integer.ToString(tColumns));
-		e.Set(global::SshdSharp.Server.Environment.ENV_LINES, Integer.ToString(tRows));
-		e.Signal(this, Signal.WINCH);
+		e.Set(global::SshdSharp.Server.Environment.EnvColumns, Integer.ToString(tColumns));
+		e.Set(global::SshdSharp.Server.Environment.EnvLines, Integer.ToString(tRows));
+		e.Signal(this, Signal.Winch);
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 
@@ -458,7 +458,7 @@ public class ChannelSession : AbstractServerChannel {
 
 	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleBreakParsed(long breakLength) {
 		StandardEnvironment environ = Environment;
-		environ.Signal(this, Signal.INT);
+		environ.Signal(this, Signal.Int);
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 
@@ -648,7 +648,7 @@ public class ChannelSession : AbstractServerChannel {
 		}
 		// Add the user
 		global::SshdSharp.Common.Session.Session session = Session;
-		AddEnvVariable(global::SshdSharp.Server.Environment.ENV_USER, session.Username);
+		AddEnvVariable(global::SshdSharp.Server.Environment.EnvUser, session.Username);
 		// If the shell wants to be aware of the session, let's do that
 		if (command is ServerSessionAware) {
 			((ServerSessionAware)command).SetSession((global::SshdSharp.Server.Session.ServerSession)session);
@@ -664,15 +664,15 @@ public class ChannelSession : AbstractServerChannel {
 		}
 		// If the shell wants to use non-blocking io
 		if (command is AsyncCommandStreamsAware) {
-			asyncOut = new ChannelAsyncOutputStream(this, SshConstants.SSH_MSG_CHANNEL_DATA);
-			asyncErr = new ChannelAsyncOutputStream(this, SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA);
+			asyncOut = new ChannelAsyncOutputStream(this, SshConstants.SshMsgChannelData);
+			asyncErr = new ChannelAsyncOutputStream(this, SshConstants.SshMsgChannelExtendedData);
 			((AsyncCommandStreamsAware)command).SetIoOutputStream(asyncOut);
 			((AsyncCommandStreamsAware)command).SetIoErrorStream(asyncErr);
 		}
 		else {
 			global::SshdSharp.Common.Channel.RemoteWindow wRemote = RemoteWindow;
-			@out = new ChannelOutputStream(this, wRemote, log, SshConstants.SSH_MSG_CHANNEL_DATA, false);
-			err = new ChannelOutputStream(this, wRemote, log, SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA, false);
+			@out = new ChannelOutputStream(this, wRemote, log, SshConstants.SshMsgChannelData, false);
+			err = new ChannelOutputStream(this, wRemote, log, SshConstants.SshMsgChannelExtendedData, false);
 			if (log.IsTraceEnabled()) {
 				// Wrap in logging filters
 				@out = new LoggingFilterOutputStream(@out, "OUT(" + this + ")", log, this);
@@ -733,7 +733,7 @@ public class ChannelSession : AbstractServerChannel {
 
 	protected internal virtual global::SshdSharp.Common.Channel.RequestHandler.Result HandleAgentForwardingParsed(string requestType) {
 		global::SshdSharp.Server.Session.ServerSession session = ((ServerChannel)this).ServerSession;
-		PropertyResolverUtils.UpdateProperty(session, CoreModuleProperties.AGENT_FORWARDING_TYPE, requestType);
+		PropertyResolverUtils.UpdateProperty(session, CoreModuleProperties.AgentForwardingType, requestType);
 		FactoryManager manager = Objects.RequireNonNull<ServerFactoryManager>(session.FactoryManager, "No session factory manager");
 		AgentForwardingFilter filter = manager.AgentForwardingFilter;
 		SshAgentFactory factory = manager.AgentFactory;
@@ -758,7 +758,7 @@ public class ChannelSession : AbstractServerChannel {
 			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 		}
 		string authSocket = agentForward.Initialize();
-		AddEnvVariable(SshAgent.SSH_AUTHSOCKET_ENV_NAME, authSocket);
+		AddEnvVariable(SshAgent.SshAuthsocketEnvName, authSocket);
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 
@@ -807,7 +807,7 @@ public class ChannelSession : AbstractServerChannel {
 		if (GenericUtils.IsEmpty(Strings.Chars(display))) {
 			return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplyFailure;
 		}
-		AddEnvVariable(X11ForwardSupport.ENV_DISPLAY, display);
+		AddEnvVariable(X11ForwardSupport.EnvDisplay, display);
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.ReplySuccess;
 	}
 

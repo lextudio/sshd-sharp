@@ -145,7 +145,7 @@ public sealed class ValidateUtils {
 	}
 
 	public static T CheckInstanceOf<T>(object v, System.Type expected, string message) {
-		return CheckInstanceOf<T>(v, expected, message, GenericUtils.EMPTY_OBJECT_ARRAY);
+		return CheckInstanceOf<T>(v, expected, message, GenericUtils.EmptyObjectArray);
 	}
 
 	public static T CheckInstanceOf<T>(object v, System.Type expected, string message, object arg) {
@@ -162,7 +162,7 @@ public sealed class ValidateUtils {
 
 	public static void CheckTrue(bool flag, string message) {
 		if (!flag) {
-			ThrowIllegalArgumentException(message, GenericUtils.EMPTY_OBJECT_ARRAY);
+			ThrowIllegalArgumentException(message, GenericUtils.EmptyObjectArray);
 		}
 	}
 
@@ -190,7 +190,7 @@ public sealed class ValidateUtils {
 
 	public static void CheckState(bool flag, string message) {
 		if (!flag) {
-			ThrowIllegalStateException(message, GenericUtils.EMPTY_OBJECT_ARRAY);
+			ThrowIllegalStateException(message, GenericUtils.EmptyObjectArray);
 		}
 	}
 

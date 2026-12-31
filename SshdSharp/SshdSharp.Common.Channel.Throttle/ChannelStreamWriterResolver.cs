@@ -27,7 +27,7 @@ using Channel = SshdSharp.Common.Channel.Channel;
 /// </summary>
 public interface ChannelStreamWriterResolver {
 	/// <summary>An identity resolver - i.e., no special intervention - simply use the channel itself</summary>
-	public static readonly ChannelStreamWriterResolver NONE = new ChannelStreamWriterResolverLambda((channel, cmd) => new DefaultChannelStreamWriter(channel));
+	[Sharpen.JavaName("NONE")] public static readonly ChannelStreamWriterResolver None = new ChannelStreamWriterResolverLambda((channel, cmd) => new DefaultChannelStreamWriter(channel));
 
 	/// <param name="channel">The original <see cref="Channel"/></param>
 	/// <param name="cmd">

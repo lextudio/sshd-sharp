@@ -31,7 +31,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>A local SSH agent implementation</summary>
 public class AgentImpl : SshAgent {
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(AgentImpl));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(AgentImpl));
 
 	private readonly List<Map.Entry<KeyPair, string>> keys = new ArrayList<Map.Entry<KeyPair, string>>();
 
@@ -82,8 +82,8 @@ public class AgentImpl : SshAgent {
 		if (!IsOpen()) {
 			throw new SshException("Agent closed");
 		}
-		if (!GenericUtils.IsEmpty<SshAgentKeyConstraint>(constraints) && LOG.IsDebugEnabled()) {
-			LOG.Debug("addIdentity({})[{}] {}: local agent does not implement key constraints; ignoring", KeyUtils.GetKeyType(key), comment, KeyUtils.GetFingerPrint(key.GetPublic()));
+		if (!GenericUtils.IsEmpty<SshAgentKeyConstraint>(constraints) && Log.IsDebugEnabled()) {
+			Log.Debug("addIdentity({})[{}] {}: local agent does not implement key constraints; ignoring", KeyUtils.GetKeyType(key), comment, KeyUtils.GetFingerPrint(key.GetPublic()));
 		}
 		keys.Add(new AbstractMap.SimpleImmutableEntry<KeyPair, string>(Objects.RequireNonNull<KeyPair>(key, "No key"), comment));
 	}

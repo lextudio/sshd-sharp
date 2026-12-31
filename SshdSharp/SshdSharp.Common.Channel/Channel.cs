@@ -36,11 +36,11 @@ using PropertyResolver = SshdSharp.Common.PropertyResolver;
 /// </summary>
 public interface Channel : global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session>, ChannelIdentifier, ChannelListenerManager, PropertyResolver, AttributeStore, ChannelStreamWriterResolverManager, Closeable {
 	// Known types of channels
-	public const string CHANNEL_EXEC = "exec";
+	[Sharpen.JavaName("CHANNEL_EXEC")] public const string ChannelExec = "exec";
 
-	public const string CHANNEL_SHELL = "shell";
+	[Sharpen.JavaName("CHANNEL_SHELL")] public const string ChannelShell = "shell";
 
-	public const string CHANNEL_SUBSYSTEM = "subsystem";
+	[Sharpen.JavaName("CHANNEL_SUBSYSTEM")] public const string ChannelSubsystem = "subsystem";
 
 	/// <summary>Remote channel UITN32 identifier</summary>
 	/// <value>Remote channel UITN32 identifier</value>

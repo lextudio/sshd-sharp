@@ -24,7 +24,7 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 
 /// <summary>Diffie-Hellman key generator.</summary>
 public class DHG : AbstractDH {
-	public const string KEX_TYPE = "DH";
+	[Sharpen.JavaName("KEX_TYPE")] public const string KexType = "DH";
 
 	private BigInteger p;
 
@@ -39,7 +39,7 @@ public class DHG : AbstractDH {
 	}
 
 	public DHG(global::SshdSharp.Common.Factory<Digest> digestFactory, BigInteger pValue, BigInteger gValue) {
-		myKeyAgree = SecurityUtils.GetKeyAgreement(KEX_TYPE);
+		myKeyAgree = SecurityUtils.GetKeyAgreement(KexType);
 		factory = digestFactory;
 		p = pValue;
 		// do not check for null-ity since in some cases it can be

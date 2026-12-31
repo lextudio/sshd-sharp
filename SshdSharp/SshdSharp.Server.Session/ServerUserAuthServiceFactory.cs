@@ -24,7 +24,7 @@ using Service = SshdSharp.Common.Service;
 using Session = SshdSharp.Common.Session.Session;
 
 public class ServerUserAuthServiceFactory : AbstractUserAuthServiceFactory {
-	public static readonly ServerUserAuthServiceFactory INSTANCE = new ServerUserAuthServiceFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ServerUserAuthServiceFactory Instance = new ServerUserAuthServiceFactory();
 
 	public ServerUserAuthServiceFactory() {
 	}

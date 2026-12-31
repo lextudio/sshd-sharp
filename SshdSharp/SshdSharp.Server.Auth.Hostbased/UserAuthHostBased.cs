@@ -114,7 +114,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager {
 		byte[] id = session.SessionId;
 		buf = new ByteArrayBuffer(dataLen + id.Length + Long.SIZE, false);
 		buf.PutBytes(id);
-		buf.PutByte(SshConstants.SSH_MSG_USERAUTH_REQUEST);
+		buf.PutByte(SshConstants.SshMsgUserauthRequest);
 		buf.PutString(username);
 		buf.PutString(Service);
 		buf.PutString(Name);

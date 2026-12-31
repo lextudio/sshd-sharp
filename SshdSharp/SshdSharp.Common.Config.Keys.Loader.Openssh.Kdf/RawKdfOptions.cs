@@ -56,7 +56,7 @@ public class RawKdfOptions : OpenSSHKdfOptions {
 		}
 	}
 
-	public virtual bool IsEncrypted => !OpenSSHKdfOptions.IS_NONE_KDF.Test(Name);
+	public virtual bool IsEncrypted => !OpenSSHKdfOptions.IsNoneKdf.Test(Name);
 
 	public virtual byte[] DecodePrivateKeyBytes(SessionContext session, NamedResource resourceKey, CipherFactory cipherSpec, byte[] privateDataBytes, string password) {
 		throw new NoSuchAlgorithmException("Unsupported KDF algorithm (" + Name + ")");

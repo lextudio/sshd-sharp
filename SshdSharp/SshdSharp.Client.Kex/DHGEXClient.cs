@@ -58,9 +58,9 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 	protected internal DHGEXClient(DHFactory factory, global::SshdSharp.Common.Session.Session session) : base(session) {
 		this.factory = Objects.RequireNonNull<DHFactory>(factory, "No factory");
 		// SSHD-941 give the user a chance to intervene in the choice
-		min = CoreModuleProperties.PROP_DHGEX_CLIENT_MIN_KEY.Get(session).OrElse(SecurityUtils.GetMinDHGroupExchangeKeySize()).Value;
-		max = CoreModuleProperties.PROP_DHGEX_CLIENT_MAX_KEY.Get(session).OrElse(SecurityUtils.GetMaxDHGroupExchangeKeySize()).Value;
-		prf = CoreModuleProperties.PROP_DHGEX_CLIENT_PRF_KEY.Get(session).OrElse(JavaMath.Min(SecurityUtils.PREFERRED_DHGEX_KEY_SIZE, max)).Value;
+		min = CoreModuleProperties.PropDhgexClientMinKey.Get(session).OrElse(SecurityUtils.GetMinDHGroupExchangeKeySize()).Value;
+		max = CoreModuleProperties.PropDhgexClientMaxKey.Get(session).OrElse(SecurityUtils.GetMaxDHGroupExchangeKeySize()).Value;
+		prf = CoreModuleProperties.PropDhgexClientPrfKey.Get(session).OrElse(JavaMath.Min(SecurityUtils.PreferredDhgexKeySize, max)).Value;
 	}
 
 	public sealed override string Name => factory.Name;
@@ -124,14 +124,14 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			log.Debug("init({})[{}] Send SSH_MSG_KEX_DH_GEX_REQUEST - min={}, prf={}, max={}", this, s, min, prf, max);
 		}
 		if ((max < min) || (prf < min) || (max < prf)) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: bad parameters " + min + " !< " + prf + " !< " + max);
 		}
-		Buffer buffer = s.CreateBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_REQUEST, Integer.SIZE);
+		Buffer buffer = s.CreateBuffer(SshConstants.SshMsgKexDhGexRequest, Integer.SIZE);
 		buffer.PutInt(min);
 		buffer.PutInt(prf);
 		buffer.PutInt(max);
 		s.WritePacket(buffer);
-		expected = SshConstants.SSH_MSG_KEX_DH_GEX_GROUP;
+		expected = SshConstants.SshMsgKexDhGexGroup;
 	}
 
 	public override bool Next(int cmd, Buffer buffer) {
@@ -141,9 +141,9 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			log.Debug("next({})[{}] process command={} (expected={})", this, session, KeyExchange.GetGroupKexOpcodeName(cmd), KeyExchange.GetGroupKexOpcodeName((sbyte)expected));
 		}
 		if (cmd != (sbyte)expected) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: expected packet " + KeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + KeyExchange.GetGroupKexOpcodeName(cmd));
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: expected packet " + KeyExchange.GetGroupKexOpcodeName((sbyte)expected) + ", got " + KeyExchange.GetGroupKexOpcodeName(cmd));
 		}
-		if (cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_GROUP) {
+		if (cmd == (sbyte)SshConstants.SshMsgKexDhGexGroup) {
 			P = buffer.GetMPIntAsBytes();
 			g = buffer.GetMPIntAsBytes();
 			dh = GetDH(PValue, new BigInteger(g));
@@ -154,13 +154,13 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			if (debugEnabled) {
 				log.Debug("next({})[{}] Send SSH_MSG_KEX_DH_GEX_INIT", this, session);
 			}
-			buffer = session.CreateBuffer(SshConstants.SSH_MSG_KEX_DH_GEX_INIT, e.Length + Byte.SIZE);
+			buffer = session.CreateBuffer(SshConstants.SshMsgKexDhGexInit, e.Length + Byte.SIZE);
 			buffer.PutMPInt(e);
 			session.WritePacket(buffer);
-			expected = SshConstants.SSH_MSG_KEX_DH_GEX_REPLY;
+			expected = SshConstants.SshMsgKexDhGexReply;
 			return false;
 		}
-		if (cmd == (sbyte)SshConstants.SSH_MSG_KEX_DH_GEX_REPLY) {
+		if (cmd == (sbyte)SshConstants.SshMsgKexDhGexReply) {
 			if (debugEnabled) {
 				log.Debug("next({})[{}] validate SSH_MSG_KEX_DH_GEX_REPLY - min={}, prf={}, max={}", this, session, min, prf, max);
 			}
@@ -172,7 +172,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			k = Normalize(dh.K);
 			buffer = new ByteArrayBuffer(k_s);
 			PublicKey serverKey = buffer.GetRawPublicKey();
-			string keyAlg = session.GetNegotiatedKexParameter(KexProposalOption.SERVERKEYS);
+			string keyAlg = session.GetNegotiatedKexParameter(KexProposalOption.Serverkeys);
 			if (GenericUtils.IsEmpty(Strings.Chars(keyAlg))) {
 				throw new SshException("Unsupported server key type: " + serverKey.GetAlgorithm() + " [" + serverKey.GetFormat() + "]");
 			}
@@ -196,7 +196,7 @@ public class DHGEXClient : AbstractDHClientKeyExchange {
 			verif.InitVerifier(session, serverKey);
 			verif.Update(session, h);
 			if (!verif.Verify(session, sig)) {
-				throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "KeyExchange signature verification failed for key type=" + keyAlg);
+				throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "KeyExchange signature verification failed for key type=" + keyAlg);
 			}
 			session.SetServerKey(serverKey);
 			return true;

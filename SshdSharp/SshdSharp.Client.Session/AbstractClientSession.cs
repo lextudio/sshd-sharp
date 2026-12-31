@@ -89,8 +89,8 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	private volatile bool useNoneCipher;
 
 	protected internal AbstractClientSession(ClientFactoryManager factoryManager, global::SshdSharp.Common.Io.IoSession ioSession) : base(false, factoryManager, ioSession) {
-		sendImmediateClientIdentification = CoreModuleProperties.SEND_IMMEDIATE_IDENTIFICATION.GetRequired(this).Value;
-		sendImmediateKexInit = CoreModuleProperties.SEND_IMMEDIATE_KEXINIT.GetRequired(this).Value;
+		sendImmediateClientIdentification = CoreModuleProperties.SendImmediateIdentification.GetRequired(this).Value;
+		sendImmediateKexInit = CoreModuleProperties.SendImmediateKexinit.GetRequired(this).Value;
 		identitiesProvider = AuthenticationIdentitiesProvider.WrapIdentities(identities);
 		connectionContext = (AttributeRepository)ioSession.GetAttribute(typeof(AttributeRepository));
 	}
@@ -223,7 +223,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		if (GenericUtils.IsEmpty(Strings.Chars(password))) {
 			return null;
 		}
-		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.PASSWORD_IDENTITY_COMPARATOR, password);
+		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.PasswordIdentityComparator, password);
 		if (index >= 0) {
 			return (string)identities.Remove(index);
 		}
@@ -247,7 +247,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		if (kp == null) {
 			return null;
 		}
-		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.KEYPAIR_IDENTITY_COMPARATOR, kp);
+		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.KeypairIdentityComparator, kp);
 		if (index >= 0) {
 			return (KeyPair)identities.Remove(index);
 		}
@@ -258,7 +258,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	protected internal virtual void InitializeKeyExchangePhase() {
 		global::SshdSharp.Common.Kex.Extension.KexExtensionHandler extHandler = KexExtensionHandler;
-		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.PREKEX))) {
+		if ((extHandler == null) || (!extHandler.IsKexExtensionsAvailable(this, global::SshdSharp.Common.Kex.Extension.KexExtensionHandler.AvailabilityPhase.Prekex))) {
 			kexState.Set(global::SshdSharp.Common.Kex.KexState.INIT);
 			SendKexInit();
 		}
@@ -299,7 +299,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	protected internal virtual IoWriteFuture SendClientIdentification() {
-		clientVersion = ResolveIdentificationString(CoreModuleProperties.CLIENT_IDENTIFICATION.Name);
+		clientVersion = ResolveIdentificationString(CoreModuleProperties.ClientIdentification.Name);
 		// Note: we intentionally use an unmodifiable list in order to enforce the fact that client cannot send header lines
 		SignalSendIdentification(clientVersion, Collections.EmptyList<string>());
 		return SendIdentification(clientVersion, Collections.EmptyList<string>());
@@ -310,13 +310,13 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 	}
 
 	public virtual ClientChannel CreateChannel(string type, string subType) {
-		if (Channel.CHANNEL_SHELL.Equals(type)) {
+		if (Channel.ChannelShell.Equals(type)) {
 			return ((ClientSession)this).CreateShellChannel();
 		}
-		else if (Channel.CHANNEL_EXEC.Equals(type)) {
+		else if (Channel.ChannelExec.Equals(type)) {
 			return ((ClientSession)this).CreateExecChannel(subType);
 		}
-		else if (Channel.CHANNEL_SUBSYSTEM.Equals(type)) {
+		else if (Channel.ChannelSubsystem.Equals(type)) {
 			return CreateSubsystemChannel(subType);
 		}
 		else {
@@ -413,7 +413,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 
 	public override void StartService(string name, Buffer buffer) {
 		global::SshdSharp.Common.Session.SessionDisconnectHandler handler = SessionDisconnectHandler;
-		if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST, name, buffer)) {
+		if ((handler != null) && handler.HandleUnsupportedServiceDisconnectReason(this, (sbyte)SshConstants.SshMsgServiceRequest, name, buffer)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("startService({}) ignore unknown service={} by handler", this, name);
 			}
@@ -446,7 +446,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 			log.Debug("readIdentification({}) Server version string: {}", this, serverVersion);
 		}
 		if (!SessionContext.IsValidVersionPrefix(serverVersion)) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_VERSION_NOT_SUPPORTED, "Unsupported protocol version: " + serverVersion);
+			throw new SshException(SshConstants.Ssh2DisconnectProtocolVersionNotSupported, "Unsupported protocol version: " + serverVersion);
 		}
 		SignalExtraServerVersionInfo(serverVersion, ident);
 		// Now that we have the server's identity reported see if have delayed any of our duties...
@@ -494,7 +494,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		 * Check if the session has delayed its KEX-INIT until the server's one was received in order to support KEX
 		 * extension negotiation (RFC 8308).
 		 */
-		if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.UNKNOWN, global::SshdSharp.Common.Kex.KexState.RUN)) {
+		if (kexState.CompareAndSet(global::SshdSharp.Common.Kex.KexState.Unknown, global::SshdSharp.Common.Kex.KexState.Run)) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("receiveKexInit({}) sending client proposal", this);
 			}
@@ -514,7 +514,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		global::SshdSharp.Common.Io.IoSession networkSession = IoSession;
 		SocketAddress remoteAddress = networkSession.RemoteAddress;
 		PublicKey serverKey = Objects.RequireNonNull<PublicKey>(ServerKey, "No server key to verify");
-		SshdSocketAddress targetServerAddress = GetAttribute<SshdSocketAddress>(ClientSessionCreator.TARGET_SERVER);
+		SshdSocketAddress targetServerAddress = GetAttribute<SshdSocketAddress>(ClientSessionCreator.TargetServer);
 		if (targetServerAddress != null) {
 			remoteAddress = targetServerAddress.ToInetSocketAddress();
 		}
@@ -523,7 +523,7 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 			log.Debug("checkKeys({}) key={}-{}, verified={}", this, KeyUtils.GetKeyType(serverKey), KeyUtils.GetFingerPrint(serverKey), verified);
 		}
 		if (!verified) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_HOST_KEY_NOT_VERIFIABLE, "Server key did not validate");
+			throw new SshException(SshConstants.Ssh2DisconnectHostKeyNotVerifiable, "Server key did not validate");
 		}
 	}
 
@@ -535,13 +535,13 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		Map<KexProposalOption, string> serverProposal = ServerKexProposals;
 		Map<KexProposalOption, string> clientProposal = ClientKexProposals;
 		// Figure out whether both do support the none cipher in both directions
-		bool c2sEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(serverProposal.Get(KexProposalOption.C2SENC));
-		bool s2cEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(serverProposal.Get(KexProposalOption.S2CENC));
+		bool c2sEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(serverProposal.Get(KexProposalOption.C2senc));
+		bool s2cEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(serverProposal.Get(KexProposalOption.S2cenc));
 		if (!c2sEncNone || !s2cEncNone) {
 			throw new SshException("Server does not support none cipher");
 		}
-		c2sEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(clientProposal.Get(KexProposalOption.C2SENC));
-		s2cEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(clientProposal.Get(KexProposalOption.S2CENC));
+		c2sEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(clientProposal.Get(KexProposalOption.C2senc));
+		s2cEncNone = BuiltinCiphers.Constants.IsNoneCipherIncluded(clientProposal.Get(KexProposalOption.S2cenc));
 		if (!c2sEncNone || !s2cEncNone) {
 			throw new SshException("Client does not support none cipher");
 		}
@@ -553,8 +553,8 @@ public abstract class AbstractClientSession : AbstractSession, ClientSession {
 		get {
 			Map<KexProposalOption, string> result = base.KexProposal;
 			if (useNoneCipher) {
-				result.Put(KexProposalOption.C2SENC, BuiltinCiphers.none.Name);
-				result.Put(KexProposalOption.S2CENC, BuiltinCiphers.none.Name);
+				result.Put(KexProposalOption.C2senc, BuiltinCiphers.none.Name);
+				result.Put(KexProposalOption.S2cenc, BuiltinCiphers.none.Name);
 			}
 			return result;
 		}

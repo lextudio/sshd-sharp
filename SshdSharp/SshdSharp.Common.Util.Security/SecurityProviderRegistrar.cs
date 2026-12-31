@@ -28,32 +28,32 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFeature, PropertyResolver {
 	/// <summary>Base name for configuration properties related to security providers</summary>
-	public const string CONFIG_PROP_BASE = "org.apache.sshd.security.provider";
+	[Sharpen.JavaName("CONFIG_PROP_BASE")] public const string ConfigPropBase = "org.apache.sshd.security.provider";
 
 	/// <summary>
 	/// Property used to configure whether the provider is enabled regardless of whether it is supported.
 	/// </summary>
 	/// <seealso cref="SecurityProviderRegistrar.IsEnabled"/>
-	public const string ENABLED_PROPERTY = "enabled";
+	[Sharpen.JavaName("ENABLED_PROPERTY")] public const string EnabledProperty = "enabled";
 
 	/// <summary>
 	/// Property used to configure whether to use the provider's name rather than its <c>Provider</c> instance
 	/// </summary>
 	/// <seealso cref="SecurityProviderRegistrar.IsNamedProviderUsed"/>
-	public const string NAMED_PROVIDER_PROPERTY = "useNamed";
+	[Sharpen.JavaName("NAMED_PROVIDER_PROPERTY")] public const string NamedProviderProperty = "useNamed";
 
-	public const string ALL_OPTIONS_VALUE = "all";
+	[Sharpen.JavaName("ALL_OPTIONS_VALUE")] public const string AllOptionsValue = "all";
 
-	public const string ALL_OPTIONS_WILDCARD = "*";
+	[Sharpen.JavaName("ALL_OPTIONS_WILDCARD")] public const string AllOptionsWildcard = "*";
 
-	public const string NO_OPTIONS_VALUE = "none";
+	[Sharpen.JavaName("NO_OPTIONS_VALUE")] public const string NoOptionsValue = "none";
 
 	/// <summary>
 	/// All the entities that are used in calls to <see cref="SecurityProviderRegistrar.IsSecurityEntitySupported"/>
 	/// </summary>
-	public static readonly List<System.Type> SECURITY_ENTITIES = Collections.UnmodifiableList<System.Type>(Arrays.AsList<System.Type>(typeof(Cipher), typeof(KeyFactory), typeof(MessageDigest), typeof(KeyPairGenerator), typeof(KeyAgreement), typeof(Mac), typeof(Signature), typeof(CertificateFactory)));
+	[Sharpen.JavaName("SECURITY_ENTITIES")] public static readonly List<System.Type> SecurityEntities = Collections.UnmodifiableList<System.Type>(Arrays.AsList<System.Type>(typeof(Cipher), typeof(KeyFactory), typeof(MessageDigest), typeof(KeyPairGenerator), typeof(KeyAgreement), typeof(Mac), typeof(Signature), typeof(CertificateFactory)));
 
-	string BasePropertyName => SecurityProviderRegistrar.CONFIG_PROP_BASE + "." + Name;
+	string BasePropertyName => SecurityProviderRegistrar.ConfigPropBase + "." + Name;
 
 	string GetConfigurationPropertyName(string name) {
 		return BasePropertyName + "." + name;
@@ -69,18 +69,18 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	///         Note: checks if the provider has been programmatically disabled via
 	///         <see cref="SecurityUtils.SetAPrioriDisabledProvider"/>
 	/// </value>
-	/// <seealso cref="SecurityProviderRegistrar.ENABLED_PROPERTY"/>
+	/// <seealso cref="SecurityProviderRegistrar.EnabledProperty"/>
 	bool IsEnabled {
 		get {
 			if (SecurityUtils.IsAPrioriDisabledProvider(Name)) {
 				return false;
 			}
-			string configPropName = GetConfigurationPropertyName(SecurityProviderRegistrar.ENABLED_PROPERTY);
+			string configPropName = GetConfigurationPropertyName(SecurityProviderRegistrar.EnabledProperty);
 			return this.GetBooleanProperty(configPropName, true);
 		}
 	}
 
-	PropertyResolver ParentPropertyResolver => SyspropsMapWrapper.RAW_PROPS_RESOLVER;
+	PropertyResolver ParentPropertyResolver => SyspropsMapWrapper.RawPropsResolver;
 
 	Map<string, object> Properties => global::SshdSharp.Common.Util.IgnoringEmptyMap.GetInstance<string, object>();
 
@@ -164,18 +164,18 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 	/// <c>true</c> if to use the provider's name rather than its <c>Provider</c> instance -
 	///         default=<c>true</c>
 	/// </value>
-	/// <seealso cref="SecurityProviderRegistrar.NAMED_PROVIDER_PROPERTY"/>
+	/// <seealso cref="SecurityProviderRegistrar.NamedProviderProperty"/>
 	/// <seealso cref="SecurityProviderChoice.SecurityProvider"/>
 	/// <seealso cref="SecurityProviderRegistrar.RegisterSecurityProvider"/>
-	bool IsNamedProviderUsed => PropertyResolverUtils.GetBooleanProperty(this, GetConfigurationPropertyName(SecurityProviderRegistrar.NAMED_PROVIDER_PROPERTY), true);
+	bool IsNamedProviderUsed => PropertyResolverUtils.GetBooleanProperty(this, GetConfigurationPropertyName(SecurityProviderRegistrar.NamedProviderProperty), true);
 
 	/// <param name="v">Value to be examined</param>
 	/// <returns>
-	/// <c>true</c> if the value equals (case insensitive) to either <see cref="SecurityProviderRegistrar.ALL_OPTIONS_VALUE"/> or
-	///           <see cref="SecurityProviderRegistrar.ALL_OPTIONS_WILDCARD"/>
+	/// <c>true</c> if the value equals (case insensitive) to either <see cref="SecurityProviderRegistrar.AllOptionsValue"/> or
+	///           <see cref="SecurityProviderRegistrar.AllOptionsWildcard"/>
 	/// </returns>
 	public static bool IsAllOptionsValue(string v) {
-		return SecurityProviderRegistrar.ALL_OPTIONS_VALUE.EqualsIgnoreCase(v) || SecurityProviderRegistrar.ALL_OPTIONS_WILDCARD.EqualsIgnoreCase(v);
+		return SecurityProviderRegistrar.AllOptionsValue.EqualsIgnoreCase(v) || SecurityProviderRegistrar.AllOptionsWildcard.EqualsIgnoreCase(v);
 	}
 
 	/// <summary>
@@ -207,7 +207,7 @@ public interface SecurityProviderRegistrar : SecurityProviderChoice, OptionalFea
 		if (GenericUtils.IsEmpty(Strings.Chars(propValue))) {
 			propValue = defaultValue;
 		}
-		if (SecurityProviderRegistrar.NO_OPTIONS_VALUE.EqualsIgnoreCase(propValue)) {
+		if (SecurityProviderRegistrar.NoOptionsValue.EqualsIgnoreCase(propValue)) {
 			return false;
 		}
 		string[] values = GenericUtils.Split(propValue, ',');

@@ -28,7 +28,7 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements the &quot;copy-file&quot; extension</summary>
 public class CopyFileExtensionImpl : AbstractSftpClientExtension, CopyFileExtension {
-	public CopyFileExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.EXT_COPY_FILE, client, raw, extra) {
+	public CopyFileExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtCopyFile, client, raw, extra) {
 	}
 
 	public virtual void CopyFile(string src, string dst, bool overwriteDestination) {

@@ -35,11 +35,11 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Utilities for working with elliptic curves.</summary>
 public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedResource, OptionalFeature {
 	// See RFC 5656: https://datatracker.ietf.org/doc/html/rfc5656#section-10.1
-	public static readonly ECCurves nistp256 = (ECCurves)new ECCurves(ECCurves.Constants.NISTP256, "secp256r1", new int[] { 1, 2, 840, 10045, 3, 1, 7 }, 32, BuiltinDigests.sha256).Init("nistp256", 0);
+	public static readonly ECCurves nistp256 = (ECCurves)new ECCurves(ECCurves.Constants.Nistp256, "secp256r1", new int[] { 1, 2, 840, 10045, 3, 1, 7 }, 32, BuiltinDigests.sha256).Init("nistp256", 0);
 
-	public static readonly ECCurves nistp384 = (ECCurves)new ECCurves(ECCurves.Constants.NISTP384, "secp384r1", new int[] { 1, 3, 132, 0, 34 }, 48, BuiltinDigests.sha384).Init("nistp384", 1);
+	public static readonly ECCurves nistp384 = (ECCurves)new ECCurves(ECCurves.Constants.Nistp384, "secp384r1", new int[] { 1, 3, 132, 0, 34 }, 48, BuiltinDigests.sha384).Init("nistp384", 1);
 
-	public static readonly ECCurves nistp521 = (ECCurves)new ECCurves(ECCurves.Constants.NISTP521, "secp521r1", new int[] { 1, 3, 132, 0, 35 }, 66, BuiltinDigests.sha512).Init("nistp521", 2);
+	public static readonly ECCurves nistp521 = (ECCurves)new ECCurves(ECCurves.Constants.Nistp521, "secp521r1", new int[] { 1, 3, 132, 0, 35 }, 66, BuiltinDigests.sha512).Init("nistp521", 2);
 
 	private static readonly ECCurves[] values_ = { nistp256, nistp384, nistp521 };
 
@@ -55,18 +55,18 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 	public static readonly Set<ECCurves> VALUES = Collections.UnmodifiableSet<ECCurves>(EnumSet.AllOf<ECCurves>(typeof(ECCurves)));
 
 	/// <summary>A <c>Set</c> of all the known curves names</summary>
-	public static readonly NavigableSet<string> NAMES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.Name), Strings.CASE_INSENSITIVE_ORDER));
+	[Sharpen.JavaName("NAMES")] public static readonly NavigableSet<string> Names = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.Name), Strings.CASE_INSENSITIVE_ORDER));
 
 	/// <summary>A <c>Set</c> of all the known curves key types</summary>
-	public static readonly NavigableSet<string> KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType), Strings.CASE_INSENSITIVE_ORDER));
+	[Sharpen.JavaName("KEY_TYPES")] public static readonly NavigableSet<string> KeyTypes = Collections.UnmodifiableNavigableSet<string>(GenericUtils.MapSort<ECCurves, string>(VALUES, new FunctionLambda<ECCurves, string>((a0_) => a0_.KeyType), Strings.CASE_INSENSITIVE_ORDER));
 
-	public static readonly Comparator<ECCurves> BY_KEY_SIZE = new ComparatorLambda<ECCurves>((o1, o2) => {
+	[Sharpen.JavaName("BY_KEY_SIZE")] public static readonly Comparator<ECCurves> ByKeySize = new ComparatorLambda<ECCurves>((o1, o2) => {
 		int k1 = (o1 == null) ? Integer.MAX_VALUE : o1.KeySize;
 		int k2 = (o2 == null) ? Integer.MAX_VALUE : o2.KeySize;
 		return Integer.Compare(k1, k2);
 	});
 
-	public static readonly List<ECCurves> SORTED_KEY_SIZE = Collections.UnmodifiableList<ECCurves>(VALUES.Stream().Sorted(BY_KEY_SIZE).Collect<List<ECCurves>, object>(Collectors.ToList<ECCurves>()));
+	[Sharpen.JavaName("SORTED_KEY_SIZE")] public static readonly List<ECCurves> SortedKeySize = Collections.UnmodifiableList<ECCurves>(VALUES.Stream().Sorted(ByKeySize).Collect<List<ECCurves>, object>(Collectors.ToList<ECCurves>()));
 
 	private readonly string name;
 
@@ -91,14 +91,14 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		this.secName = ValidateUtils.CheckNotNullAndNotEmpty(secName, "No SEC curve name");
 		this.oidString = NumberUtils.Join('.', ValidateUtils.CheckNotNullAndNotEmpty(oid, "No OID"));
 		this.oidValue = Collections.UnmodifiableList<int?>(NumberUtils.AsList(oid));
-		this.keyType = ECCurves.Constants.ECDSA_SHA2_PREFIX + name;
+		this.keyType = ECCurves.Constants.EcdsaSha2Prefix + name;
 		this.numOctets = numOctets;
 		this.digestFactory = Objects.RequireNonNull<DigestFactory>(digestFactory, "No digestFactory");
 	}
 
 	private ECParameterSpec GetParams(string secName) {
 		try {
-			AlgorithmParameters paramsFactory = SecurityUtils.GetAlgorithmParameters(KeyUtils.EC_ALGORITHM);
+			AlgorithmParameters paramsFactory = SecurityUtils.GetAlgorithmParameters(KeyUtils.EcAlgorithm);
 			// Although ECGenParameterSpec exists since Java 1.5 the parameter names were documented only in Java 14
 			// with JDK-8210755. But the names were available all the time and are also supported in Bouncy Castle.
 			//
@@ -336,13 +336,13 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 
 	public sealed class Constants {
 		/// <summary>Standard prefix of NISTP key types when encoded</summary>
-		public const string ECDSA_SHA2_PREFIX = "ecdsa-sha2-";
+		[Sharpen.JavaName("ECDSA_SHA2_PREFIX")] public const string EcdsaSha2Prefix = "ecdsa-sha2-";
 
-		public const string NISTP256 = "nistp256";
+		[Sharpen.JavaName("NISTP256")] public const string Nistp256 = "nistp256";
 
-		public const string NISTP384 = "nistp384";
+		[Sharpen.JavaName("NISTP384")] public const string Nistp384 = "nistp384";
 
-		public const string NISTP521 = "nistp521";
+		[Sharpen.JavaName("NISTP521")] public const string Nistp521 = "nistp521";
 
 		internal Constants() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -367,7 +367,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 		// see http://tools.ietf.org/html/draft-jivsov-ecc-compact-00
 		// see
 		// http://crypto.stackexchange.com/questions/8914/ecdsa-compressed-public-key-point-back-to-uncompressed-public-key-point
-		public static readonly ECPointCompression VARIANT2 = (ECPointCompression)new ECPointCompression_1(unchecked((byte)(0x02))).Init("VARIANT2", 0);
+		[Sharpen.JavaName("VARIANT2")] public static readonly ECPointCompression Variant2 = (ECPointCompression)new ECPointCompression_1(unchecked((byte)(0x02))).Init("VARIANT2", 0);
 
 		internal sealed class ECPointCompression_2 : ECCurves.ECPointCompression {
 			internal ECPointCompression_2(byte base0_) : base(base0_) {
@@ -382,7 +382,7 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			}
 		}
 
-		public static readonly ECPointCompression VARIANT3 = (ECPointCompression)new ECPointCompression_2(unchecked((byte)(0x03))).Init("VARIANT3", 1);
+		[Sharpen.JavaName("VARIANT3")] public static readonly ECPointCompression Variant3 = (ECPointCompression)new ECPointCompression_2(unchecked((byte)(0x03))).Init("VARIANT3", 1);
 
 		internal sealed class ECPointCompression_3 : ECCurves.ECPointCompression {
 			internal ECPointCompression_3(byte base0_) : base(base0_) {
@@ -417,9 +417,9 @@ public class ECCurves : Sharpen.Enum, KeyTypeIndicator, KeySizeIndicator, NamedR
 			}
 		}
 
-		public static readonly ECPointCompression UNCOMPRESSED = (ECPointCompression)new ECPointCompression_3(unchecked((byte)(0x04))).Init("UNCOMPRESSED", 2);
+		[Sharpen.JavaName("UNCOMPRESSED")] public static readonly ECPointCompression Uncompressed = (ECPointCompression)new ECPointCompression_3(unchecked((byte)(0x04))).Init("UNCOMPRESSED", 2);
 
-		private static readonly ECPointCompression[] values_ = { VARIANT2, VARIANT3, UNCOMPRESSED };
+		private static readonly ECPointCompression[] values_ = { Variant2, Variant3, Uncompressed };
 
 		public static ECPointCompression[] Values() {
 			return (ECPointCompression[])values_.Clone();

@@ -61,7 +61,7 @@ public interface ForwardingFilter : AgentForwardingFilter, X11ForwardingFilter, 
 	/// <returns>The combined implementation</returns>
 	public static ForwardingFilter AsForwardingFilter(AgentForwardingFilter agentFilter, X11ForwardingFilter x11Filter, TcpForwardingFilter tcpFilter) {
 		if ((agentFilter == null) && (x11Filter == null) && (tcpFilter == null)) {
-			return RejectAllForwardingFilter.INSTANCE;
+			return RejectAllForwardingFilter.Instance;
 		}
 		return new ForwardingFilter_1(agentFilter, x11Filter, tcpFilter);
 	}

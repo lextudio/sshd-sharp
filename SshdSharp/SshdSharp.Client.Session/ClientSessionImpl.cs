@@ -190,7 +190,7 @@ public class ClientSessionImpl : AbstractClientSession {
 		if (log.IsDebugEnabled()) {
 			log.Debug("sendInitialServiceRequest({}) Send SSH_MSG_SERVICE_REQUEST for {}", this, serviceName);
 		}
-		Buffer request = CreateBuffer(SshConstants.SSH_MSG_SERVICE_REQUEST, serviceName.Length + Byte.SIZE);
+		Buffer request = CreateBuffer(SshConstants.SshMsgServiceRequest, serviceName.Length + Byte.SIZE);
 		request.PutString(serviceName);
 		WritePacket(request);
 		// Assuming that MINA-SSHD only implements "explicit server authentication" it is permissible
@@ -226,7 +226,7 @@ public class ClientSessionImpl : AbstractClientSession {
 						if (traceEnabled) {
 							log.Trace("waitFor({}) call timeout {}/{} for mask={}: {}", this, usedTime, timeout, mask, cond);
 						}
-						cond.Add(ClientSession.ClientSessionEvent.TIMEOUT);
+						cond.Add(ClientSession.ClientSessionEvent.Timeout);
 						return cond;
 					}
 				}
@@ -270,16 +270,16 @@ public class ClientSessionImpl : AbstractClientSession {
 	// NOTE: assumed to be called under lock
 	protected internal virtual C UpdateCurrentSessionState<C>(C state) where C : Collection<ClientSession.ClientSessionEvent> {
 		if (IsClosed) {
-			state.Add(ClientSession.ClientSessionEvent.CLOSED);
+			state.Add(ClientSession.ClientSessionEvent.Closed);
 		}
 		if (IsAuthenticated) {
 			// authFuture.isSuccess()
-			state.Add(ClientSession.ClientSessionEvent.AUTHED);
+			state.Add(ClientSession.ClientSessionEvent.Authed);
 		}
-		if (global::SshdSharp.Common.Kex.KexState.DONE.Equals(kexState.Get())) {
+		if (global::SshdSharp.Common.Kex.KexState.Done.Equals(kexState.Get())) {
 			AuthFuture future = authFuture;
 			if (future == null || future.IsFailure) {
-				state.Add(ClientSession.ClientSessionEvent.WAIT_AUTH);
+				state.Add(ClientSession.ClientSessionEvent.WaitAuth);
 			}
 		}
 		return state;

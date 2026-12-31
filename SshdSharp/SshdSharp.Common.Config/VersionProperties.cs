@@ -24,10 +24,10 @@ using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
 public sealed class VersionProperties {
 	/// <summary>Property used to hold the reported version</summary>
-	public const string REPORTED_VERSION = "sshd-version";
+	[Sharpen.JavaName("REPORTED_VERSION")] public const string ReportedVersion = "sshd-version";
 
 	internal sealed class LazyVersionPropertiesHolder {
-		internal static readonly NavigableMap<string, string> PROPERTIES = Collections.UnmodifiableNavigableMap<string, string>(LoadVersionProperties(typeof(VersionProperties.LazyVersionPropertiesHolder)));
+		[Sharpen.JavaName("PROPERTIES")] internal static readonly NavigableMap<string, string> Properties = Collections.UnmodifiableNavigableMap<string, string>(LoadVersionProperties(typeof(VersionProperties.LazyVersionPropertiesHolder)));
 
 		internal LazyVersionPropertiesHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -40,14 +40,14 @@ public sealed class VersionProperties {
 		internal static NavigableMap<string, string> LoadVersionProperties(System.Type anchor, Iterator<ClassLoader> loaders) {
 			while ((loaders != null) && loaders.HasNext()) {
 				ClassLoader cl = loaders.Next();
-				Properties props;
+				global::Sharpen.Properties props;
 				try {
 					using (InputStream input = cl.GetResourceAsStream("org/apache/sshd/sshd-version.properties"))
 					{
 						if (input == null) {
 							continue;
 						}
-						props = new Properties();
+						props = new global::Sharpen.Properties();
 						props.Load(input);
 					}
 				}
@@ -87,6 +87,6 @@ public sealed class VersionProperties {
 	/// A case insensitive un-modifiable <c>NavigableMap</c> of the <c>sshd-version.properties</c> data
 	/// </returns>
 	public static NavigableMap<string, string> GetVersionProperties() {
-		return VersionProperties.LazyVersionPropertiesHolder.PROPERTIES;
+		return VersionProperties.LazyVersionPropertiesHolder.Properties;
 	}
 }

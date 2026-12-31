@@ -33,7 +33,7 @@ public interface SftpClientFactory {
 	/// <returns>The created <see cref="SftpClient"/></returns>
 	/// <exception cref="System.IO.IOException">if failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session) {
-		return CreateSftpClient(session, SftpVersionSelector.CURRENT);
+		return CreateSftpClient(session, SftpVersionSelector.Current);
 	}
 
 	/// <summary>Creates an SFTP client using the specified version</summary>
@@ -53,7 +53,7 @@ public interface SftpClientFactory {
 	/// <returns>The created <see cref="SftpClient"/> instance</returns>
 	/// <exception cref="System.IO.IOException">If failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session, SftpVersionSelector selector) {
-		return CreateSftpClient(session, selector, SftpErrorDataHandler.EMPTY);
+		return CreateSftpClient(session, selector, SftpErrorDataHandler.Empty);
 	}
 
 	/// <summary>Create an SFTP client from this session.</summary>
@@ -65,7 +65,7 @@ public interface SftpClientFactory {
 	/// <returns>The created <see cref="SftpClient"/></returns>
 	/// <exception cref="System.IO.IOException">if failed to create the client</exception>
 	SftpClient CreateSftpClient(ClientSession session, SftpErrorDataHandler errorDataHandler) {
-		return CreateSftpClient(session, SftpVersionSelector.CURRENT, errorDataHandler);
+		return CreateSftpClient(session, SftpVersionSelector.Current, errorDataHandler);
 	}
 
 	/// <param name="session">The <see cref="ClientSession"/> to which the SFTP client should be attached</param>

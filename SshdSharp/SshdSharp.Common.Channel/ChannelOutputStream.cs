@@ -33,13 +33,13 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, ChannelHolder {
 	protected internal class WriteState : Sharpen.Enum {
-		public static readonly WriteState BUFFERED = (WriteState)new WriteState().Init("BUFFERED", 0);
+		[Sharpen.JavaName("BUFFERED")] public static readonly WriteState Buffered = (WriteState)new WriteState().Init("BUFFERED", 0);
 
-		public static readonly WriteState NEED_FLUSH = (WriteState)new WriteState().Init("NEED_FLUSH", 1);
+		[Sharpen.JavaName("NEED_FLUSH")] public static readonly WriteState NeedFlush = (WriteState)new WriteState().Init("NEED_FLUSH", 1);
 
-		public static readonly WriteState NEED_SPACE = (WriteState)new WriteState().Init("NEED_SPACE", 2);
+		[Sharpen.JavaName("NEED_SPACE")] public static readonly WriteState NeedSpace = (WriteState)new WriteState().Init("NEED_SPACE", 2);
 
-		private static readonly WriteState[] values_ = { BUFFERED, NEED_FLUSH, NEED_SPACE };
+		private static readonly WriteState[] values_ = { Buffered, NeedFlush, NeedSpace };
 
 		public static WriteState[] Values() {
 			return (WriteState[])values_.Clone();
@@ -51,13 +51,13 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	protected internal class OpenState : Sharpen.Enum {
-		public static readonly OpenState OPEN = (OpenState)new OpenState().Init("OPEN", 0);
+		[Sharpen.JavaName("OPEN")] public static readonly OpenState Open = (OpenState)new OpenState().Init("OPEN", 0);
 
-		public static readonly OpenState CLOSING = (OpenState)new OpenState().Init("CLOSING", 1);
+		[Sharpen.JavaName("CLOSING")] public static readonly OpenState Closing = (OpenState)new OpenState().Init("CLOSING", 1);
 
-		public static readonly OpenState CLOSED = (OpenState)new OpenState().Init("CLOSED", 2);
+		[Sharpen.JavaName("CLOSED")] public static readonly OpenState Closed = (OpenState)new OpenState().Init("CLOSED", 2);
 
-		private static readonly OpenState[] values_ = { OPEN, CLOSING, CLOSED };
+		private static readonly OpenState[] values_ = { Open, Closing, Closed };
 
 		public static OpenState[] Values() {
 			return (OpenState[])values_.Clone();
@@ -68,7 +68,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		}
 	}
 
-	protected internal readonly AtomicReference<ChannelOutputStream.OpenState> openState = new AtomicReference<ChannelOutputStream.OpenState>(ChannelOutputStream.OpenState.OPEN);
+	protected internal readonly AtomicReference<ChannelOutputStream.OpenState> openState = new AtomicReference<ChannelOutputStream.OpenState>(ChannelOutputStream.OpenState.Open);
 
 	protected internal readonly Logger log;
 
@@ -96,7 +96,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 
 	private bool isFlushing;
 
-	public ChannelOutputStream(AbstractChannel channel, RemoteWindow remoteWindow, Logger log, byte cmd, bool eofOnClose) : this(channel, remoteWindow, CoreModuleProperties.WAIT_FOR_SPACE_TIMEOUT.GetRequired(channel), log, cmd, eofOnClose) {
+	public ChannelOutputStream(AbstractChannel channel, RemoteWindow remoteWindow, Logger log, byte cmd, bool eofOnClose) : this(channel, remoteWindow, CoreModuleProperties.WaitForSpaceTimeout.GetRequired(channel), log, cmd, eofOnClose) {
 	}
 
 	public ChannelOutputStream(AbstractChannel channel, RemoteWindow remoteWindow, long maxWaitTimeout, Logger log, byte cmd, bool eofOnClose) : this(channel, remoteWindow, Duration.OfMillis(maxWaitTimeout), log, cmd, eofOnClose) {
@@ -119,13 +119,13 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	public virtual AbstractChannel Channel => channelInstance;
 
 	/// <summary>
-	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
-	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SshMsgChannelExtendedData">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
 	///         stream type
 	/// </summary>
 	/// <value>
-	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
-	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SshMsgChannelExtendedData">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
 	///         stream type
 	/// </value>
 	public virtual byte CommandType => cmd;
@@ -142,7 +142,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	public virtual bool IsOpen() {
-		return ChannelOutputStream.OpenState.OPEN == openState.Get();
+		return ChannelOutputStream.OpenState.Open == openState.Get();
 	}
 
 	public override void Write(int w) {
@@ -167,7 +167,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 			nanos = unchecked((int)(nanos - (TimeUnit.MILLISECONDS.ToNanos(millisInSecond))));
 			while (l > 0) {
 				flushed = false;
-				state = ChannelOutputStream.WriteState.BUFFERED;
+				state = ChannelOutputStream.WriteState.Buffered;
 				lock (bufferLock) {
 					while (isFlushing) {
 						try {
@@ -191,10 +191,10 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 						long l2 = JavaMath.Min(l, minReqLen - bufferLength);
 						if (l2 <= 0) {
 							if (bufferLength > 0) {
-								state = ChannelOutputStream.WriteState.NEED_FLUSH;
+								state = ChannelOutputStream.WriteState.NeedFlush;
 							}
 							else {
-								state = ChannelOutputStream.WriteState.NEED_SPACE;
+								state = ChannelOutputStream.WriteState.NeedSpace;
 							}
 							session.ResetIdleTimeout();
 							break;
@@ -221,7 +221,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 					}
 					catch (System.IO.IOException e) {
 						LoggingUtils.Debug(log, "write({}) failed ({}) to wait for space of len={}: {}", this, e.GetType().GetSimpleName(), l, e.Message, e);
-						if ((e is WindowClosedException) && (ChannelOutputStream.OpenState.OPEN == openState.GetAndSet(ChannelOutputStream.OpenState.CLOSED))) {
+						if ((e is WindowClosedException) && (ChannelOutputStream.OpenState.Open == openState.GetAndSet(ChannelOutputStream.OpenState.Closed))) {
 							if (debugEnabled) {
 								log.Debug("write({})[len={}] closing due to window closed", this, l);
 							}
@@ -254,7 +254,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		// The framework may flush concurrently when it closes the stream if there is an exception at an inopportune
 		// moment, for instance during KEX.
 		global::SshdSharp.Common.Channel.Channel channel = Channel;
-		if (ChannelOutputStream.OpenState.CLOSED.Equals(openState.Get())) {
+		if (ChannelOutputStream.OpenState.Closed.Equals(openState.Get())) {
 			throw new SshChannelClosedException(channel.ChannelId, "flush(" + this + ") length=" + bufferLength + " - stream is already closed");
 		}
 		Session session = channel.Session;
@@ -294,7 +294,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 					throw new StreamCorruptedException("Accumulated " + SshConstants.GetCommandMessageName((sbyte)cmd) + " command bytes size (" + length + ") exceeds int boundaries");
 				}
 				int pos = buf.Wpos();
-				buf.Wpos((cmd == SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA) ? 14 : 10);
+				buf.Wpos((cmd == SshConstants.SshMsgChannelExtendedData) ? 14 : 10);
 				buf.PutUInt(length);
 				buf.Wpos(buf.Wpos() + (int)length);
 				Buffer freshBuffer;
@@ -323,7 +323,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 			}
 		}
 		catch (WindowClosedException e) {
-			if (ChannelOutputStream.OpenState.OPEN == openState.GetAndSet(ChannelOutputStream.OpenState.CLOSED)) {
+			if (ChannelOutputStream.OpenState.Open == openState.GetAndSet(ChannelOutputStream.OpenState.Closed)) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("flush({}) closing due to window closed", this);
 				}
@@ -348,7 +348,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 	}
 
 	public override void Close() {
-		if (!openState.CompareAndSet(ChannelOutputStream.OpenState.OPEN, ChannelOutputStream.OpenState.CLOSING)) {
+		if (!openState.CompareAndSet(ChannelOutputStream.OpenState.Open, ChannelOutputStream.OpenState.Closing)) {
 			return;
 		}
 		if (log.IsTraceEnabled()) {
@@ -368,7 +368,7 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 				}
 			}
 			finally {
-				openState.Set(ChannelOutputStream.OpenState.CLOSED);
+				openState.Set(ChannelOutputStream.OpenState.Closed);
 			}
 		}
 	}
@@ -378,8 +378,8 @@ public class ChannelOutputStream : OutputStream, global::Sharpen.Channel, Channe
 		Session session = channel.Session;
 		Buffer buf = session.CreateBuffer(cmd, size <= 0 ? 12 : 12 + size);
 		buf.PutUInt(channel.Recipient);
-		if (cmd == SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA) {
-			buf.PutUInt(SshConstants.SSH_EXTENDED_DATA_STDERR);
+		if (cmd == SshConstants.SshMsgChannelExtendedData) {
+			buf.PutUInt(SshConstants.SshExtendedDataStderr);
 		}
 		buf.PutUInt(0L);
 		return buf;

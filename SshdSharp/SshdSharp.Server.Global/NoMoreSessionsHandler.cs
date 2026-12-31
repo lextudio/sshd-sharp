@@ -25,7 +25,7 @@ using ConnectionService = SshdSharp.Common.Session.ConnectionService;
 
 /// <summary>Handler for &quot;no-more-sessions@xxx&quot; global request.</summary>
 public class NoMoreSessionsHandler : AbstractConnectionServiceRequestHandler {
-	public static readonly NoMoreSessionsHandler INSTANCE = new NoMoreSessionsHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly NoMoreSessionsHandler Instance = new NoMoreSessionsHandler();
 
 	public NoMoreSessionsHandler() {
 	}

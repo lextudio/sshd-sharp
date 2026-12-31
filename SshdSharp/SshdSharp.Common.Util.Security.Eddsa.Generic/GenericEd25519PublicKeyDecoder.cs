@@ -27,7 +27,7 @@ public class GenericEd25519PublicKeyDecoder<PUB, PRV> : global::SshdSharp.Common
 	// in reality it is much less than this
 	protected internal readonly EdDSASupport<PUB, PRV> edDSASupport;
 
-	public GenericEd25519PublicKeyDecoder(System.Type pubType, System.Type prvType, EdDSASupport<PUB, PRV> edDSASupport) : base(pubType, prvType, Collections.SingletonList<string>(KeyPairProvider.SSH_ED25519)) {
+	public GenericEd25519PublicKeyDecoder(System.Type pubType, System.Type prvType, EdDSASupport<PUB, PRV> edDSASupport) : base(pubType, prvType, Collections.SingletonList<string>(KeyPairProvider.SshEd25519)) {
 		this.edDSASupport = edDSASupport;
 	}
 
@@ -51,25 +51,25 @@ public class GenericEd25519PublicKeyDecoder<PUB, PRV> : global::SshdSharp.Common
 		}
 	}
 
-	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(SecurityUtils.EDDSA);
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(SecurityUtils.Eddsa);
 
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
 		PUB key = (PUB)(object)key0;
 		Objects.RequireNonNull<PUB>(key, "No public key provided");
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SSH_ED25519);
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SshEd25519);
 		byte[] seed = edDSASupport.GetPublicKeyData(key);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, seed);
-		return KeyPairProvider.SSH_ED25519;
+		return KeyPairProvider.SshEd25519;
 	}
 
-	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(SecurityUtils.EDDSA);
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(SecurityUtils.Eddsa);
 
 	public override PUB DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
-		byte[] seed = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericEd25519PublicKeyDecoder.MAX_ALLOWED_SEED_LEN);
+		byte[] seed = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericEd25519PublicKeyDecoder.MaxAllowedSeedLen);
 		return edDSASupport.GenerateEDDSAPublicKey(seed);
 	}
 }
 
 public static class GenericEd25519PublicKeyDecoder {
-	public const int MAX_ALLOWED_SEED_LEN = 1024;
+	[Sharpen.JavaName("MAX_ALLOWED_SEED_LEN")] public const int MaxAllowedSeedLen = 1024;
 }

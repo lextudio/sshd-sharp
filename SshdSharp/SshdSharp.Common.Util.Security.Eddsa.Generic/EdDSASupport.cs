@@ -118,9 +118,9 @@ public interface EdDSASupport<out PUB, out PRV> where PUB : PublicKey where PRV 
 }
 
 public static class EdDSASupport {
-	public const int KEY_SIZE = 256;
+	[Sharpen.JavaName("KEY_SIZE")] public const int KeySize = 256;
 
-	public const string ED25519_OID = "1.3.101.112";
+	[Sharpen.JavaName("ED25519_OID")] public const string Ed25519Oid = "1.3.101.112";
 
 	/// <param name="keyData">the raw private key bytes.</param>
 	/// <returns>a <c>KeyPair</c> from the given raw private key data.</returns>
@@ -140,10 +140,10 @@ public static class EdDSASupport {
 				throw new StreamCorruptedException("Missing key data container");
 			}
 			ASN1Type objType = obj.ObjType;
-			if (objType != ASN1Type.OCTET_STRING) {
+			if (objType != ASN1Type.OctetString) {
 				throw new StreamCorruptedException("Mismatched key data container type: " + objType);
 			}
-			return SecurityUtils.GenerateEDDSAPrivateKey(KeyPairProvider.SSH_ED25519, obj.Value);
+			return SecurityUtils.GenerateEDDSAPrivateKey(KeyPairProvider.SshEd25519, obj.Value);
 		}
 	}
 }

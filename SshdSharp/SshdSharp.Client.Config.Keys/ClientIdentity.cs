@@ -35,11 +35,11 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Provides keys loading capability from the user's keys folder - e.g., <c>id_rsa</c></summary>
 /// <seealso cref="SecurityUtils.GetKeyPairResourceParser"/>
 public sealed class ClientIdentity {
-	public const string ID_FILE_PREFIX = "id_";
+	[Sharpen.JavaName("ID_FILE_PREFIX")] public const string IdFilePrefix = "id_";
 
-	public const string ID_FILE_SUFFIX = "";
+	[Sharpen.JavaName("ID_FILE_SUFFIX")] public const string IdFileSuffix = "";
 
-	public static readonly Function<string, string> ID_GENERATOR = new FunctionLambda<string, string>((a0_) => GetIdentityFileName(a0_));
+	[Sharpen.JavaName("ID_GENERATOR")] public static readonly Function<string, string> IdGenerator = new FunctionLambda<string, string>((a0_) => GetIdentityFileName(a0_));
 
 	private ClientIdentity() {
 		throw new System.NotSupportedException("No instance");
@@ -48,14 +48,14 @@ public sealed class ClientIdentity {
 	/// <param name="name">The file name - ignored if <c>null</c>/empty</param>
 	/// <returns>
 	/// The identity type - <c>null</c> if cannot determine it - e.g., does not start with the
-	///              <see cref="ClientIdentity.ID_FILE_PREFIX"/>
+	///              <see cref="ClientIdentity.IdFilePrefix"/>
 	/// </returns>
 	public static string GetIdentityType(string name) {
-		if (GenericUtils.IsEmpty(Strings.Chars(name)) || (name.Length <= ID_FILE_PREFIX.Length) || (!name.StartsWithOrdinal(ID_FILE_PREFIX))) {
+		if (GenericUtils.IsEmpty(Strings.Chars(name)) || (name.Length <= IdFilePrefix.Length) || (!name.StartsWithOrdinal(IdFilePrefix))) {
 			return null;
 		}
 		else {
-			return name.Substring(ID_FILE_PREFIX.Length);
+			return name.Substring(IdFilePrefix.Length);
 		}
 	}
 
@@ -65,11 +65,11 @@ public sealed class ClientIdentity {
 
 	/// <param name="type">The identity type - e.g., <c>rsa</c> - ignored if <c>null</c>/empty</param>
 	/// <returns>The matching file name for the identity - <c>null</c> if no name</returns>
-	/// <seealso cref="ClientIdentity.ID_FILE_PREFIX"/>
-	/// <seealso cref="ClientIdentity.ID_FILE_SUFFIX"/>
+	/// <seealso cref="ClientIdentity.IdFilePrefix"/>
+	/// <seealso cref="ClientIdentity.IdFileSuffix"/>
 	/// <seealso cref="IdentityUtils.GetIdentityFileName"/>
 	public static string GetIdentityFileName(string type) {
-		return IdentityUtils.GetIdentityFileName(ID_FILE_PREFIX, type, ID_FILE_SUFFIX);
+		return IdentityUtils.GetIdentityFileName(IdFilePrefix, type, IdFileSuffix);
 	}
 
 	/// <param name="strict">
@@ -165,7 +165,7 @@ public sealed class ClientIdentity {
 	/// <seealso cref="BuiltinIdentities"/>
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static Map<string, KeyPair> LoadDefaultIdentities(Path dir, bool strict, FilePasswordProvider provider, params LinkOption[] options) {
-		return LoadIdentities(null, dir, strict, BuiltinIdentities.NAMES, ID_GENERATOR, provider, options);
+		return LoadIdentities(null, dir, strict, BuiltinIdentities.Names, IdGenerator, provider, options);
 	}
 
 	/// <summary>Scans a folder and loads all available identity files</summary>
@@ -195,7 +195,7 @@ public sealed class ClientIdentity {
 	/// <remarks>Throws <c>GeneralSecurityException</c> If failed to load the keys</remarks>
 	public static Map<string, KeyPair> LoadIdentities(SessionContext session, Path dir, bool strict, Collection<string> types, Function<string, string> idGenerator, FilePasswordProvider provider, params LinkOption[] options) {
 		Map<string, Path> paths = ScanIdentitiesFolder(dir, strict, types, idGenerator, options);
-		return IdentityUtils.LoadIdentities(session, paths, provider, IoUtils.EMPTY_OPEN_OPTIONS);
+		return IdentityUtils.LoadIdentities(session, paths, provider, IoUtils.EmptyOpenOptions);
 	}
 
 	/// <summary>Scans a folder for possible identity files</summary>
@@ -220,7 +220,7 @@ public sealed class ClientIdentity {
 		if (!Files.Exists(dir, options)) {
 			return Collections.EmptyMap<string, Path>();
 		}
-		ValidateUtils.CheckTrue(global::SshdSharp.Common.Util.Io.FileInfoExtractor.ISDIR.InfoOf(dir, options).Value, "Not a directory: %s", dir);
+		ValidateUtils.CheckTrue(global::SshdSharp.Common.Util.Io.FileInfoExtractor.Isdir.InfoOf(dir, options).Value, "Not a directory: %s", dir);
 		Map<string, Path> paths = new TreeMap<string, Path>(Strings.CASE_INSENSITIVE_ORDER);
 		foreach (string t in types) {
 			string fileName = idGenerator.Apply(t);

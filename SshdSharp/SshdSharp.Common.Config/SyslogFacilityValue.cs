@@ -22,29 +22,29 @@ using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 public class SyslogFacilityValue : Sharpen.Enum {
-	public static readonly SyslogFacilityValue DAEMON = (SyslogFacilityValue)new SyslogFacilityValue().Init("DAEMON", 0);
+	[Sharpen.JavaName("DAEMON")] public static readonly SyslogFacilityValue Daemon = (SyslogFacilityValue)new SyslogFacilityValue().Init("DAEMON", 0);
 
-	public static readonly SyslogFacilityValue USER = (SyslogFacilityValue)new SyslogFacilityValue().Init("USER", 1);
+	[Sharpen.JavaName("USER")] public static readonly SyslogFacilityValue User = (SyslogFacilityValue)new SyslogFacilityValue().Init("USER", 1);
 
-	public static readonly SyslogFacilityValue AUTH = (SyslogFacilityValue)new SyslogFacilityValue().Init("AUTH", 2);
+	[Sharpen.JavaName("AUTH")] public static readonly SyslogFacilityValue Auth = (SyslogFacilityValue)new SyslogFacilityValue().Init("AUTH", 2);
 
-	public static readonly SyslogFacilityValue LOCAL0 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL0", 3);
+	[Sharpen.JavaName("LOCAL0")] public static readonly SyslogFacilityValue Local0 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL0", 3);
 
-	public static readonly SyslogFacilityValue LOCAL1 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL1", 4);
+	[Sharpen.JavaName("LOCAL1")] public static readonly SyslogFacilityValue Local1 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL1", 4);
 
-	public static readonly SyslogFacilityValue LOCAL2 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL2", 5);
+	[Sharpen.JavaName("LOCAL2")] public static readonly SyslogFacilityValue Local2 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL2", 5);
 
-	public static readonly SyslogFacilityValue LOCAL3 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL3", 6);
+	[Sharpen.JavaName("LOCAL3")] public static readonly SyslogFacilityValue Local3 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL3", 6);
 
-	public static readonly SyslogFacilityValue LOCAL4 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL4", 7);
+	[Sharpen.JavaName("LOCAL4")] public static readonly SyslogFacilityValue Local4 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL4", 7);
 
-	public static readonly SyslogFacilityValue LOCAL5 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL5", 8);
+	[Sharpen.JavaName("LOCAL5")] public static readonly SyslogFacilityValue Local5 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL5", 8);
 
-	public static readonly SyslogFacilityValue LOCAL6 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL6", 9);
+	[Sharpen.JavaName("LOCAL6")] public static readonly SyslogFacilityValue Local6 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL6", 9);
 
-	public static readonly SyslogFacilityValue LOCAL7 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL7", 10);
+	[Sharpen.JavaName("LOCAL7")] public static readonly SyslogFacilityValue Local7 = (SyslogFacilityValue)new SyslogFacilityValue().Init("LOCAL7", 10);
 
-	private static readonly SyslogFacilityValue[] values_ = { DAEMON, USER, AUTH, LOCAL0, LOCAL1, LOCAL2, LOCAL3, LOCAL4, LOCAL5, LOCAL6, LOCAL7 };
+	private static readonly SyslogFacilityValue[] values_ = { Daemon, User, Auth, Local0, Local1, Local2, Local3, Local4, Local5, Local6, Local7 };
 
 	public static SyslogFacilityValue[] Values() {
 		return (SyslogFacilityValue[])values_.Clone();

@@ -23,15 +23,15 @@ using GenericUtils = SshdSharp.Common.Util.GenericUtils;
 
 public class ASN1Class : Sharpen.Enum {
 	// NOTE: order is crucial, so DON'T change it
-	public static readonly ASN1Class UNIVERSAL = (ASN1Class)new ASN1Class(unchecked((byte)(0x00))).Init("UNIVERSAL", 0);
+	[Sharpen.JavaName("UNIVERSAL")] public static readonly ASN1Class Universal = (ASN1Class)new ASN1Class(unchecked((byte)(0x00))).Init("UNIVERSAL", 0);
 
-	public static readonly ASN1Class APPLICATION = (ASN1Class)new ASN1Class(unchecked((byte)(0x01))).Init("APPLICATION", 1);
+	[Sharpen.JavaName("APPLICATION")] public static readonly ASN1Class Application = (ASN1Class)new ASN1Class(unchecked((byte)(0x01))).Init("APPLICATION", 1);
 
-	public static readonly ASN1Class CONTEXT = (ASN1Class)new ASN1Class(unchecked((byte)(0x02))).Init("CONTEXT", 2);
+	[Sharpen.JavaName("CONTEXT")] public static readonly ASN1Class Context = (ASN1Class)new ASN1Class(unchecked((byte)(0x02))).Init("CONTEXT", 2);
 
-	public static readonly ASN1Class PRIVATE = (ASN1Class)new ASN1Class(unchecked((byte)(0x03))).Init("PRIVATE", 3);
+	[Sharpen.JavaName("PRIVATE")] public static readonly ASN1Class Private = (ASN1Class)new ASN1Class(unchecked((byte)(0x03))).Init("PRIVATE", 3);
 
-	private static readonly ASN1Class[] values_ = { UNIVERSAL, APPLICATION, CONTEXT, PRIVATE };
+	private static readonly ASN1Class[] values_ = { Universal, Application, Context, Private };
 
 	public static ASN1Class[] Values() {
 		return (ASN1Class[])values_.Clone();

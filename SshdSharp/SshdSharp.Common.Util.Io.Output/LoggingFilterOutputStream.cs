@@ -35,7 +35,7 @@ public class LoggingFilterOutputStream : FilterOutputStream {
 
 	private readonly AtomicInteger writeCount = new AtomicInteger(0);
 
-	public LoggingFilterOutputStream(OutputStream @out, string msg, Logger log, PropertyResolver resolver) : this(@out, msg, log, CommonModuleProperties.HEXDUMP_CHUNK_SIZE.GetRequired(resolver).Value) {
+	public LoggingFilterOutputStream(OutputStream @out, string msg, Logger log, PropertyResolver resolver) : this(@out, msg, log, CommonModuleProperties.HexdumpChunkSize.GetRequired(resolver).Value) {
 	}
 
 	public LoggingFilterOutputStream(OutputStream @out, string msg, Logger log, int chunkSize) : base(@out) {
@@ -52,7 +52,7 @@ public class LoggingFilterOutputStream : FilterOutputStream {
 
 	public override void Write(byte[] b, int off, int len) {
 		int count = writeCount.IncrementAndGet();
-		BufferUtils.DumpHex(log, BufferUtils.DEFAULT_HEXDUMP_LEVEL, msg + "[" + count + "]", BufferUtils.DEFAULT_HEX_SEPARATOR, chunkSize, b, off, len);
+		BufferUtils.DumpHex(log, BufferUtils.DefaultHexdumpLevel, msg + "[" + count + "]", BufferUtils.DefaultHexSeparator, chunkSize, b, off, len);
 		@out.Write(b, off, len);
 	}
 }

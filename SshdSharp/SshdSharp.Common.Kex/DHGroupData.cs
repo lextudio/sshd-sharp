@@ -25,7 +25,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 
 /// <summary>Simple class holding the data for DH group key exchanges.</summary>
 public sealed class DHGroupData {
-	private static readonly ConcurrentHashMap<string, byte[]> OAKLEY_GROUPS = new ConcurrentHashMap<string, byte[]>();
+	[Sharpen.JavaName("OAKLEY_GROUPS")] private static readonly ConcurrentHashMap<string, byte[]> OakleyGroups = new ConcurrentHashMap<string, byte[]>();
 
 	private DHGroupData() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -62,7 +62,7 @@ public sealed class DHGroupData {
 	/// <param name="name">The name of the resource file containing the prime value data</param>
 	/// <returns>The prime value bytes suitable for building a <c>BigInteger</c></returns>
 	public static byte[] GetOakleyGroupPrimeValue(string name) {
-		byte[] value = OAKLEY_GROUPS.ComputeIfAbsent(name, new FunctionLambda<string, byte[]>((a0_) => ReadOakleyGroupPrimeValue(a0_)));
+		byte[] value = OakleyGroups.ComputeIfAbsent(name, new FunctionLambda<string, byte[]>((a0_) => ReadOakleyGroupPrimeValue(a0_)));
 		return (value == null) ? null : ((byte[])value.Clone());
 	}
 
@@ -155,7 +155,7 @@ public sealed class DHGroupData {
 	public static byte[] ParseOakleyGroupPrimeValue(string str) {
 		int len = GenericUtils.Length(Strings.Chars(str));
 		if (len <= 0) {
-			return GenericUtils.EMPTY_BYTE_ARRAY;
+			return GenericUtils.EmptyByteArray;
 		}
 		if ((len & 0x01) != 0) {
 			throw new NumberFormatException("Incomplete HEX value representation");

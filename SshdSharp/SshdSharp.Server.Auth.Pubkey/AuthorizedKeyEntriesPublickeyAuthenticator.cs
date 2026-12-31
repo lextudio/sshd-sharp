@@ -39,7 +39,7 @@ using ServerSession = SshdSharp.Server.Session.ServerSession;
 /// Records the matched entry under a session attribute.
 /// </summary>
 public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, PublickeyAuthenticator {
-	public static readonly AttributeRepository.AttributeKey<AuthorizedKeyEntry> AUTHORIZED_KEY = new AttributeRepository.AttributeKey<AuthorizedKeyEntry>();
+	[Sharpen.JavaName("AUTHORIZED_KEY")] public static readonly AttributeRepository.AttributeKey<AuthorizedKeyEntry> AuthorizedKey = new AttributeRepository.AttributeKey<AuthorizedKeyEntry>();
 
 	private Map<AuthorizedKeyEntry, PublicKey> resolvedKeys;
 
@@ -92,7 +92,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 					continue;
 				}
 				if (session != null) {
-					session.SetAttribute<AuthorizedKeyEntry>(AUTHORIZED_KEY, entry);
+					session.SetAttribute<AuthorizedKeyEntry>(AuthorizedKey, entry);
 				}
 				return true;
 			}
@@ -172,7 +172,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 				if (GenericUtils.IsEmpty(Strings.Chars(candidate))) {
 					continue;
 				}
-				bool negated = candidate[0] == HostPatternsHolder.NEGATION_CHAR_PATTERN;
+				bool negated = candidate[0] == HostPatternsHolder.NegationCharPattern;
 				string rawPattern = negated ? candidate.Substring(1) : candidate;
 				if (GenericUtils.IsEmpty(Strings.Chars(rawPattern))) {
 					return false;
@@ -246,7 +246,7 @@ public class AuthorizedKeyEntriesPublickeyAuthenticator : AbstractLoggingBean, P
 				}
 			}
 		}
-		else if (!CoreModuleProperties.ALLOW_EMPTY_CERTIFICATE_PRINCIPALS.GetRequired(session).Value) {
+		else if (!CoreModuleProperties.AllowEmptyCertificatePrincipals.GetRequired(session).Value) {
 			log.Debug("authenticate({})[{}] certificate match rejected because the certificate has no principals", username, session);
 			return false;
 		}

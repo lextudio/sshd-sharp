@@ -48,9 +48,9 @@ public class VendorIdParser : AbstractParser<VendorIdParser.VendorId> {
 		}
 	}
 
-	public static readonly VendorIdParser INSTANCE = new VendorIdParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly VendorIdParser Instance = new VendorIdParser();
 
-	public VendorIdParser() : base(SftpConstants.EXT_VENDOR_ID) {
+	public VendorIdParser() : base(SftpConstants.ExtVendorId) {
 	}
 
 	public override VendorIdParser.VendorId Parse(byte[] input, int offset, int len) {

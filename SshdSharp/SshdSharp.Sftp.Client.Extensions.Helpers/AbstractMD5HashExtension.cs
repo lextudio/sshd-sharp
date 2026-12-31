@@ -36,10 +36,10 @@ public abstract class AbstractMD5HashExtension : AbstractSftpClientExtension {
 		PutTarget(buffer, target);
 		buffer.PutLong(offset);
 		buffer.PutLong(length);
-		buffer.PutBytes((quickHash == null) ? GenericUtils.EMPTY_BYTE_ARRAY : quickHash);
+		buffer.PutBytes((quickHash == null) ? GenericUtils.EmptyByteArray : quickHash);
 		bool debugEnabled = log.IsDebugEnabled();
 		if (debugEnabled) {
-			log.Debug("doGetHash({})[{}] - offset={}, length={}, quick-hash={}", opcode, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, (byte[])target), offset, length, BufferUtils.ToHex(':', quickHash));
+			log.Debug("doGetHash({})[{}] - offset={}, length={}, quick-hash={}", opcode, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EmptyHexSeparator, (byte[])target), offset, length, BufferUtils.ToHex(':', quickHash));
 		}
 		buffer = CheckExtendedReplyBuffer(Receive(SendExtendedCommand(buffer)));
 		if (buffer == null) {

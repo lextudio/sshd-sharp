@@ -34,7 +34,7 @@ using OsUtils = SshdSharp.Common.Util.OsUtils;
 /// </para>
 /// </remarks>
 public class InteractiveProcessShellFactory : ProcessShellFactory {
-	public static readonly InteractiveProcessShellFactory INSTANCE = new InteractiveProcessShellFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly InteractiveProcessShellFactory Instance = new InteractiveProcessShellFactory();
 
 	public InteractiveProcessShellFactory() : base(OsUtils.ResolveDefaultInteractiveShellCommand(), OsUtils.ResolveDefaultInteractiveCommandElements()) {
 	}

@@ -31,24 +31,24 @@ public interface KexExtensionHandler {
 		/// Decide whether to delay sending the KEX-INIT message until the peer one has been received. Note:
 		/// currently invoked only by client sessions, but code should not rely on this implicit assumption.
 		/// </summary>
-		public static readonly AvailabilityPhase PREKEX = (AvailabilityPhase)new AvailabilityPhase().Init("PREKEX", 0);
+		[Sharpen.JavaName("PREKEX")] public static readonly AvailabilityPhase Prekex = (AvailabilityPhase)new AvailabilityPhase().Init("PREKEX", 0);
 
 		/// <summary>
 		/// About to create the KEX-INIT proposal - should this session declare it support the KEX negotiation extension
 		/// mechanism or not.
 		/// </summary>
-		public static readonly AvailabilityPhase PROPOSAL = (AvailabilityPhase)new AvailabilityPhase().Init("PROPOSAL", 1);
+		[Sharpen.JavaName("PROPOSAL")] public static readonly AvailabilityPhase Proposal = (AvailabilityPhase)new AvailabilityPhase().Init("PROPOSAL", 1);
 
 		/// <summary>About to send the <c>SSH_MSG_NEWKEYS</c> message</summary>
-		public static readonly AvailabilityPhase NEWKEYS = (AvailabilityPhase)new AvailabilityPhase().Init("NEWKEYS", 2);
+		[Sharpen.JavaName("NEWKEYS")] public static readonly AvailabilityPhase Newkeys = (AvailabilityPhase)new AvailabilityPhase().Init("NEWKEYS", 2);
 
 		/// <summary>
 		/// About to send <c>SSH_MSG_USERAUTH_SUCCESS</c> message. Note: currently invoked only by server
 		/// sessions, but code should not rely on this implicit assumption.
 		/// </summary>
-		public static readonly AvailabilityPhase AUTHOK = (AvailabilityPhase)new AvailabilityPhase().Init("AUTHOK", 3);
+		[Sharpen.JavaName("AUTHOK")] public static readonly AvailabilityPhase Authok = (AvailabilityPhase)new AvailabilityPhase().Init("AUTHOK", 3);
 
-		private static readonly AvailabilityPhase[] values_ = { PREKEX, PROPOSAL, NEWKEYS, AUTHOK };
+		private static readonly AvailabilityPhase[] values_ = { Prekex, Proposal, Newkeys, Authok };
 
 		public static AvailabilityPhase[] Values() {
 			return (AvailabilityPhase[])values_.Clone();
@@ -105,11 +105,11 @@ public interface KexExtensionHandler {
 
 	/// <summary>The phase at which <c>sendKexExtensions</c> is invoked</summary>
 	public class KexPhase : Sharpen.Enum {
-		public static readonly KexPhase NEWKEYS = (KexPhase)new KexPhase().Init("NEWKEYS", 0);
+		[Sharpen.JavaName("NEWKEYS")] public static readonly KexPhase Newkeys = (KexPhase)new KexPhase().Init("NEWKEYS", 0);
 
-		public static readonly KexPhase AUTHOK = (KexPhase)new KexPhase().Init("AUTHOK", 1);
+		[Sharpen.JavaName("AUTHOK")] public static readonly KexPhase Authok = (KexPhase)new KexPhase().Init("AUTHOK", 1);
 
-		private static readonly KexPhase[] values_ = { NEWKEYS, AUTHOK };
+		private static readonly KexPhase[] values_ = { Newkeys, Authok };
 
 		public static KexPhase[] Values() {
 			return (KexPhase[])values_.Clone();

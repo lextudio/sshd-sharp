@@ -34,7 +34,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 public class RemoteWindow : Window {
 	/// <summary>Default <c>Predicate</c> used to test if space became available</summary>
-	private static readonly Predicate<Window> SPACE_AVAILABLE_PREDICATE = Window.LargerThan(0);
+	[Sharpen.JavaName("SPACE_AVAILABLE_PREDICATE")] private static readonly Predicate<Window> SpaceAvailablePredicate = Window.LargerThan(0);
 
 	public RemoteWindow(global::SshdSharp.Common.Channel.Channel channel, bool isClient) : base(channel, isClient) {
 	}
@@ -80,7 +80,7 @@ public class RemoteWindow : Window {
 			 * increased above 2^32 - 1 bytes.
 			 */
 			initialSize = Size;
-			expandedSize = JavaMath.Min(initialSize + increment, BufferUtils.MAX_UINT32_VALUE);
+			expandedSize = JavaMath.Min(initialSize + increment, BufferUtils.MaxUint32Value);
 			UpdateSize(expandedSize);
 		}
 		if (expandedSize - initialSize != increment) {
@@ -149,7 +149,7 @@ public class RemoteWindow : Window {
 		CheckInitialized("waitForSpace");
 		long available;
 		lock (@lock) {
-			WaitForCondition(SPACE_AVAILABLE_PREDICATE, maxWaitTime);
+			WaitForCondition(SpaceAvailablePredicate, maxWaitTime);
 			available = Size;
 		}
 		if (log.IsDebugEnabled()) {

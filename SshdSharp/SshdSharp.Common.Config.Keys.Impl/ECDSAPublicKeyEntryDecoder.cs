@@ -26,20 +26,20 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<ECPublicKey, ECPrivateKey> {
-	public const int MAX_ALLOWED_POINT_SIZE = global::SshdSharp.Common.Config.Keys.IdentityResourceLoader.MAX_BIGINT_OCTETS_COUNT;
+	[Sharpen.JavaName("MAX_ALLOWED_POINT_SIZE")] public const int MaxAllowedPointSize = global::SshdSharp.Common.Config.Keys.IdentityResourceLoader.MaxBigintOctetsCount;
 
-	public const int MAX_CURVE_NAME_LENGTH = 1024;
+	[Sharpen.JavaName("MAX_CURVE_NAME_LENGTH")] public const int MaxCurveNameLength = 1024;
 
-	public static readonly ECDSAPublicKeyEntryDecoder INSTANCE = new ECDSAPublicKeyEntryDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ECDSAPublicKeyEntryDecoder Instance = new ECDSAPublicKeyEntryDecoder();
 
 	// see rfc5480 section 2.2
-	public const byte ECPOINT_UNCOMPRESSED_FORM_INDICATOR = 0x04;
+	[Sharpen.JavaName("ECPOINT_UNCOMPRESSED_FORM_INDICATOR")] public const byte EcpointUncompressedFormIndicator = 0x04;
 
-	public const byte ECPOINT_COMPRESSED_VARIANT_2 = 0x02;
+	[Sharpen.JavaName("ECPOINT_COMPRESSED_VARIANT_2")] public const byte EcpointCompressedVariant2 = 0x02;
 
-	public const byte ECPOINT_COMPRESSED_VARIANT_3 = 0x02;
+	[Sharpen.JavaName("ECPOINT_COMPRESSED_VARIANT_3")] public const byte EcpointCompressedVariant3 = 0x02;
 
-	public ECDSAPublicKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KEY_TYPES) {
+	public ECDSAPublicKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KeyTypes) {
 	}
 
 	public override ECPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
@@ -56,11 +56,11 @@ public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublic
 		}
 		string keyCurveName = curve.Name;
 		// see rfc5656 section 3.1
-		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MAX_CURVE_NAME_LENGTH);
+		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MaxCurveNameLength);
 		if (!keyCurveName.Equals(encCurveName)) {
 			throw new InvalidKeySpecException("Mismatched key curve name (" + keyCurveName + ") vs. encoded one (" + encCurveName + ")");
 		}
-		byte[] octets = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, MAX_ALLOWED_POINT_SIZE);
+		byte[] octets = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, MaxAllowedPointSize);
 		ECPoint w;
 		try {
 			w = ECCurves.OctetStringToEcPoint(octets);
@@ -120,13 +120,13 @@ public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublic
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, keyType);
 		// see rfc5656 section 3.1
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, curveName);
-		ECCurves.ECPointCompression.UNCOMPRESSED.WriteECPoint(s, curveName, w);
+		ECCurves.ECPointCompression.Uncompressed.WriteECPoint(s, curveName, w);
 	}
 
 	public override KeyFactory KeyFactoryInstance {
 		get {
 			if (SecurityUtils.IsECCSupported()) {
-				return SecurityUtils.GetKeyFactory(KeyUtils.EC_ALGORITHM);
+				return SecurityUtils.GetKeyFactory(KeyUtils.EcAlgorithm);
 			}
 			else {
 				throw new NoSuchProviderException("ECC not supported");
@@ -147,7 +147,7 @@ public class ECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<ECPublic
 	public override global::Sharpen.KeyPairGenerator KeyPairGenerator {
 		get {
 			if (SecurityUtils.IsECCSupported()) {
-				return SecurityUtils.GetKeyPairGenerator(KeyUtils.EC_ALGORITHM);
+				return SecurityUtils.GetKeyPairGenerator(KeyUtils.EcAlgorithm);
 			}
 			else {
 				throw new NoSuchProviderException("ECC not supported");

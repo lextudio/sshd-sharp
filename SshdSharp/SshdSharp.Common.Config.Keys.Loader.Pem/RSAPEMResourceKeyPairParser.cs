@@ -32,23 +32,23 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 /// <seealso href="https://tools.ietf.org/html/rfc3279#section-2.3.1"/>
 public class RSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 	// Not exactly according to standard but good enough
-	public const string BEGIN_MARKER = "BEGIN RSA PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN RSA PRIVATE KEY";
 
-	public static readonly List<string> BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BEGIN_MARKER));
+	public static readonly List<string> BEGINNERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(BeginMarker));
 
-	public const string END_MARKER = "END RSA PRIVATE KEY";
+	[Sharpen.JavaName("END_MARKER")] public const string EndMarker = "END RSA PRIVATE KEY";
 
-	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(END_MARKER));
+	public static readonly List<string> ENDERS = Collections.UnmodifiableList<string>(Collections.SingletonList<string>(EndMarker));
 
-	public const string RSA_OID = "1.2.840.113549.1.1.1";
+	[Sharpen.JavaName("RSA_OID")] public const string RsaOid = "1.2.840.113549.1.1.1";
 
-	public static readonly RSAPEMResourceKeyPairParser INSTANCE = new RSAPEMResourceKeyPairParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RSAPEMResourceKeyPairParser Instance = new RSAPEMResourceKeyPairParser();
 
-	public RSAPEMResourceKeyPairParser() : base(KeyUtils.RSA_ALGORITHM, RSA_OID, BEGINNERS, ENDERS) {
+	public RSAPEMResourceKeyPairParser() : base(KeyUtils.RsaAlgorithm, RsaOid, BEGINNERS, ENDERS) {
 	}
 
 	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
-		KeyPair kp = DecodeRSAKeyPair(SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM), stream, false);
+		KeyPair kp = DecodeRSAKeyPair(SecurityUtils.GetKeyFactory(KeyUtils.RsaAlgorithm), stream, false);
 		return Collections.SingletonList<KeyPair>(kp);
 	}
 
@@ -83,7 +83,7 @@ public class RSAPEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		{
 			sequence = parser.ReadObject();
 		}
-		if (!ASN1Type.SEQUENCE.Equals(sequence.ObjType)) {
+		if (!ASN1Type.Sequence.Equals(sequence.ObjType)) {
 			throw new System.IO.IOException("Invalid DER: not a sequence: " + sequence.ObjType);
 		}
 		using (DERParser parser = sequence.CreateParser())

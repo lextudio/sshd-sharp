@@ -108,7 +108,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 
 	protected internal override void DoOpen() {
 		if (StreamingChannel.Streaming.Async.Equals(streaming)) {
-			asyncIn = new ChannelAsyncOutputStream_1(this, this, SshConstants.SSH_MSG_CHANNEL_DATA);
+			asyncIn = new ChannelAsyncOutputStream_1(this, this, SshConstants.SshMsgChannelData);
 			asyncOut = new ChannelAsyncInputStream(this);
 			if (withErrorStream) {
 				if (redirectErrorStream) {
@@ -120,7 +120,7 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 			}
 		}
 		else {
-			invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+			invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			if (@out == null) {
 				ChannelPipedInputStream pis = new ChannelPipedInputStream(this, wLocal);
@@ -188,8 +188,8 @@ public abstract class AsyncCapableClientChannel : AbstractClientChannel {
 			long packetSize = wRemote.PacketSize;
 			ValidateUtils.CheckTrue((packetSize > 0) && (packetSize < Integer.MAX_VALUE), "Invalid remote packet size int boundary: %d", packetSize);
 			byte[] buffer = new byte[(int)packetSize];
-			int maxChunkSize = CoreModuleProperties.INPUT_STREAM_PUMP_CHUNK_SIZE.GetRequired(session).Value;
-			maxChunkSize = JavaMath.Max(maxChunkSize, CoreModuleProperties.INPUT_STREAM_PUMP_CHUNK_SIZE.RequiredDefault.Value);
+			int maxChunkSize = CoreModuleProperties.InputStreamPumpChunkSize.GetRequired(session).Value;
+			maxChunkSize = JavaMath.Max(maxChunkSize, CoreModuleProperties.InputStreamPumpChunkSize.RequiredDefault.Value);
 			while (!closeFuture.IsClosed) {
 				int len = SecuredRead(@in, maxChunkSize, buffer, 0, buffer.Length);
 				if (len < 0) {

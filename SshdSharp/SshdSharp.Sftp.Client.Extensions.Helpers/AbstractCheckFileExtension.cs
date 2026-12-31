@@ -38,15 +38,15 @@ public abstract class AbstractCheckFileExtension : AbstractSftpClientExtension {
 		buffer.PutLong(length);
 		buffer.PutUInt(blockSize);
 		if (log.IsDebugEnabled()) {
-			log.Debug("doGetHash({})[{}] - offset={}, length={}, block-size={}", Name, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EMPTY_HEX_SEPARATOR, (byte[])target), offset, length, blockSize);
+			log.Debug("doGetHash({})[{}] - offset={}, length={}, block-size={}", Name, (target is CharSequence) ? target : BufferUtils.ToHex(BufferUtils.EmptyHexSeparator, (byte[])target), offset, length, blockSize);
 		}
 		buffer = CheckExtendedReplyBuffer(Receive(SendExtendedCommand(buffer)));
 		if (buffer == null) {
 			throw new StreamCorruptedException("Missing extended reply data");
 		}
 		string targetType = buffer.GetString();
-		if (Strings.CASE_INSENSITIVE_ORDER.Compare(targetType, SftpConstants.EXT_CHECK_FILE) != 0) {
-			throw new StreamCorruptedException("Mismatched reply type: expected=" + SftpConstants.EXT_CHECK_FILE + ", actual=" + targetType);
+		if (Strings.CASE_INSENSITIVE_ORDER.Compare(targetType, SftpConstants.ExtCheckFile) != 0) {
+			throw new StreamCorruptedException("Mismatched reply type: expected=" + SftpConstants.ExtCheckFile + ", actual=" + targetType);
 		}
 		string algo = buffer.GetString();
 		Collection<byte[]> hashes = new LinkedList<byte[]>();

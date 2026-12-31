@@ -47,7 +47,7 @@ public class ChannelPipedInputStream : InputStream, ChannelPipedSink {
 
 	private long timeout;
 
-	public ChannelPipedInputStream(PropertyResolver resolver, LocalWindow localWindow) : this(localWindow, CoreModuleProperties.WINDOW_TIMEOUT.GetRequired(resolver)) {
+	public ChannelPipedInputStream(PropertyResolver resolver, LocalWindow localWindow) : this(localWindow, CoreModuleProperties.WindowTimeout.GetRequired(resolver)) {
 	}
 
 	public ChannelPipedInputStream(LocalWindow localWindow, Duration windowTimeout) : this(localWindow, Objects.RequireNonNull<Duration>(windowTimeout, "No window timeout provided").ToMillis()) {

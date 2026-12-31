@@ -26,27 +26,27 @@ using Sharpen;
 /// <seealso href="https://tools.ietf.org/html/rfc4252#section-5.4"/>
 public class WelcomeBannerPhase : Sharpen.Enum {
 	/// <summary>Immediately after receiving &quot;ssh-userauth&quot; request</summary>
-	public static readonly WelcomeBannerPhase IMMEDIATE = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("IMMEDIATE", 0);
+	[Sharpen.JavaName("IMMEDIATE")] public static readonly WelcomeBannerPhase Immediate = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("IMMEDIATE", 0);
 
 	/// <summary>On first <c>SSH_MSG_USERAUTH_REQUEST</c></summary>
-	public static readonly WelcomeBannerPhase FIRST_REQUEST = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_REQUEST", 1);
+	[Sharpen.JavaName("FIRST_REQUEST")] public static readonly WelcomeBannerPhase FirstRequest = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_REQUEST", 1);
 
 	/// <summary>On first <c>SSH_MSG_USERAUTH_XXX</c> extension command</summary>
-	public static readonly WelcomeBannerPhase FIRST_AUTHCMD = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_AUTHCMD", 2);
+	[Sharpen.JavaName("FIRST_AUTHCMD")] public static readonly WelcomeBannerPhase FirstAuthcmd = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_AUTHCMD", 2);
 
 	/// <summary>On first <c>SSH_MSG_USERAUTH_FAILURE</c></summary>
-	public static readonly WelcomeBannerPhase FIRST_FAILURE = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_FAILURE", 3);
+	[Sharpen.JavaName("FIRST_FAILURE")] public static readonly WelcomeBannerPhase FirstFailure = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("FIRST_FAILURE", 3);
 
 	/// <summary>After user successfully authenticates</summary>
-	public static readonly WelcomeBannerPhase POST_SUCCESS = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("POST_SUCCESS", 4);
+	[Sharpen.JavaName("POST_SUCCESS")] public static readonly WelcomeBannerPhase PostSuccess = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("POST_SUCCESS", 4);
 
 	/// <summary>
 	/// Do not send a welcome banner even if one is configured. Note: this option is useful when a global welcome
 	/// banner has been configured but we want to disable it for a specific session.
 	/// </summary>
-	public static readonly WelcomeBannerPhase NEVER = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("NEVER", 5);
+	[Sharpen.JavaName("NEVER")] public static readonly WelcomeBannerPhase Never = (WelcomeBannerPhase)new WelcomeBannerPhase().Init("NEVER", 5);
 
-	private static readonly WelcomeBannerPhase[] values_ = { IMMEDIATE, FIRST_REQUEST, FIRST_AUTHCMD, FIRST_FAILURE, POST_SUCCESS, NEVER };
+	private static readonly WelcomeBannerPhase[] values_ = { Immediate, FirstRequest, FirstAuthcmd, FirstFailure, PostSuccess, Never };
 
 	public static WelcomeBannerPhase[] Values() {
 		return (WelcomeBannerPhase[])values_.Clone();

@@ -35,15 +35,15 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// Public Key File Format
 /// </summary>
 public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.PublicKeyRawDataDecoder<PublicKey>, PublicKeyEntryResolver, global::SshdSharp.Common.Config.Keys.PublicKeyRawDataReader<PublicKey>, KeyTypeNamesSupport {
-	public static readonly NavigableSet<string> SUPPORTED_KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, KeyPairProvider.SSH_RSA, KeyPairProvider.SSH_DSS, KeyPairProvider.SSH_ED25519, KeyPairProvider.ECDSA_SHA2_NISTP256, KeyPairProvider.ECDSA_SHA2_NISTP384, KeyPairProvider.ECDSA_SHA2_NISTP521));
+	public static readonly NavigableSet<string> SUPPORTED_KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(GenericUtils.AsSortedSet<string>(Strings.CASE_INSENSITIVE_ORDER, KeyPairProvider.SshRsa, KeyPairProvider.SshDss, KeyPairProvider.SshEd25519, KeyPairProvider.EcdsaSha2Nistp256, KeyPairProvider.EcdsaSha2Nistp384, KeyPairProvider.EcdsaSha2Nistp521));
 
-	public const string BEGIN_MARKER = "BEGIN SSH2 PUBLIC KEY";
+	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN SSH2 PUBLIC KEY";
 
-	public static readonly List<string> START_MARKERS = Collections.SingletonList<string>(BEGIN_MARKER);
+	[Sharpen.JavaName("START_MARKERS")] public static readonly List<string> StartMarkers = Collections.SingletonList<string>(BeginMarker);
 
-	public const string END_MARKER = "END SSH2 PUBLIC KEY";
+	[Sharpen.JavaName("END_MARKER")] public const string EndMarker = "END SSH2 PUBLIC KEY";
 
-	public static readonly List<string> STOP_MARKERS = Collections.SingletonList<string>(END_MARKER);
+	[Sharpen.JavaName("STOP_MARKERS")] public static readonly List<string> StopMarkers = Collections.SingletonList<string>(EndMarker);
 
 	/// <summary>According to RFC-4716 section 3.3:</summary>
 	/// <remarks>
@@ -54,9 +54,9 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 	///      characters, and appending the contents of the next line.
 	/// </c>
 	/// </remarks>
-	public const char HEADER_CONTINUATION_INDICATOR = '\\';
+	[Sharpen.JavaName("HEADER_CONTINUATION_INDICATOR")] public const char HeaderContinuationIndicator = '\\';
 
-	public static readonly Ssh2PublicKeyEntryDecoder INSTANCE = new Ssh2PublicKeyEntryDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly Ssh2PublicKeyEntryDecoder Instance = new Ssh2PublicKeyEntryDecoder();
 
 	public Ssh2PublicKeyEntryDecoder() {
 	}
@@ -85,7 +85,7 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 	}
 
 	public virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, List<string> lines) {
-		Map.Entry<int?, int?> markerPos = KeyPairResourceParser.FindMarkerLine(lines, START_MARKERS);
+		Map.Entry<int?, int?> markerPos = KeyPairResourceParser.FindMarkerLine(lines, StartMarkers);
 		if (markerPos == null) {
 			return null;
 			// be lenient
@@ -94,16 +94,16 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 		string startLine = lines.Get(startIndex);
 		startIndex++;
 		// skip the starting marker
-		markerPos = KeyPairResourceParser.FindMarkerLine(lines, startIndex, STOP_MARKERS);
+		markerPos = KeyPairResourceParser.FindMarkerLine(lines, startIndex, StopMarkers);
 		if (markerPos == null) {
-			throw new StreamCorruptedException("Missing end marker (" + END_MARKER + ") after line #" + startIndex);
+			throw new StreamCorruptedException("Missing end marker (" + EndMarker + ") after line #" + startIndex);
 		}
 		int endIndex = markerPos.GetKey().Value;
 		string endLine = lines.Get(endIndex);
 		Map.Entry<Map<string, string>, List<string>> result = SeparateDataLinesFromHeaders(session, resourceKey, startLine, endLine, lines.SubList(startIndex, endIndex));
 		Map<string, string> headers = result.GetKey();
 		List<string> dataLines = result.GetValue();
-		return ReadPublicKey(session, resourceKey, BEGIN_MARKER, END_MARKER, (dataLines == null) ? Collections.EmptyList<string>() : dataLines, (headers == null) ? Collections.EmptyMap<string, string>() : headers);
+		return ReadPublicKey(session, resourceKey, BeginMarker, EndMarker, (dataLines == null) ? Collections.EmptyList<string>() : dataLines, (headers == null) ? Collections.EmptyMap<string, string>() : headers);
 	}
 
 	public virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, List<string> lines, Map<string, string> headers) {
@@ -118,7 +118,7 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 	}
 
 	public virtual PublicKey ReadPublicKey(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, byte[] dataBytes, Map<string, string> headers) {
-		Map.Entry<string, int?> result = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(dataBytes, KeyPairResourceLoader.MAX_KEY_TYPE_NAME_LENGTH);
+		Map.Entry<string, int?> result = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(dataBytes, KeyPairResourceLoader.MaxKeyTypeNameLength);
 		string keyType = result.GetKey();
 		return Resolve(session, keyType, dataBytes, headers);
 	}
@@ -141,12 +141,12 @@ public class Ssh2PublicKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Pu
 			string name = l.SubstringTo(0, pos).TrimAscii();
 			string value = l.Substring(pos + 1).TrimAscii();
 			int vLen = value.Length;
-			if (value[vLen - 1] == HEADER_CONTINUATION_INDICATOR) {
+			if (value[vLen - 1] == HeaderContinuationIndicator) {
 				value = value.SubstringTo(0, vLen - 1);
 				for (index++; index < len; index++) {
 					l = lines.Get(index);
 					vLen = l.Length;
-					if (l[vLen - 1] == HEADER_CONTINUATION_INDICATOR) {
+					if (l[vLen - 1] == HeaderContinuationIndicator) {
 						value += l.SubstringTo(0, vLen - 1);
 						continue;
 						// still continuation

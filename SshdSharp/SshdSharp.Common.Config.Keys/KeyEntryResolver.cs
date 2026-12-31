@@ -139,7 +139,7 @@ public static class KeyEntryResolver {
 	}
 
 	public static BigInteger DecodeBigInt(InputStream s) {
-		return new BigInteger(KeyEntryResolver.ReadRLEBytes(s, IdentityResourceLoader.MAX_BIGINT_OCTETS_COUNT));
+		return new BigInteger(KeyEntryResolver.ReadRLEBytes(s, IdentityResourceLoader.MaxBigintOctetsCount));
 	}
 
 	public static byte[] ReadRLEBytes(InputStream s, int maxAllowed) {

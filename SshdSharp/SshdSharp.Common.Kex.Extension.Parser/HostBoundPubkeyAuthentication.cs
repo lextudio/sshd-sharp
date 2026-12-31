@@ -24,11 +24,11 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 public class HostBoundPubkeyAuthentication : AbstractKexExtensionParser<int?>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<int?> {
 	public const string NAME = "publickey-hostbound@openssh.com";
 
-	public const string AUTH_NAME = "publickey-hostbound-v00@openssh.com";
+	[Sharpen.JavaName("AUTH_NAME")] public const string AuthName = "publickey-hostbound-v00@openssh.com";
 
-	public static readonly HostBoundPubkeyAuthentication INSTANCE = new HostBoundPubkeyAuthentication();
+	[Sharpen.JavaName("INSTANCE")] public static readonly HostBoundPubkeyAuthentication Instance = new HostBoundPubkeyAuthentication();
 
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(HostBoundPubkeyAuthentication));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(HostBoundPubkeyAuthentication));
 
 	public HostBoundPubkeyAuthentication() : base(NAME) {
 	}
@@ -39,20 +39,20 @@ public class HostBoundPubkeyAuthentication : AbstractKexExtensionParser<int?>, g
 
 	public virtual int? ParseExtension(byte[] data, int off, int len) {
 		if (len <= 0) {
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug("Inconsistent KEX extension {} received; no data (len={})", NAME, len);
+			if (Log.IsDebugEnabled()) {
+				Log.Debug("Inconsistent KEX extension {} received; no data (len={})", NAME, len);
 			}
 			return null;
 		}
 		string value = Strings.New(data, off, len, StandardCharsets.UTF_8);
 		try {
 			int? result = Integer.ValueOf(Integer.ParseUnsignedInt(value));
-			LOG.Info("Server announced support for {} version {}", NAME, result);
+			Log.Info("Server announced support for {} version {}", NAME, result);
 			return result;
 		}
 		catch (NumberFormatException e) {
-			if (LOG.IsDebugEnabled()) {
-				LOG.Debug("Cannot parse KEX extension {} version {}", NAME, value);
+			if (Log.IsDebugEnabled()) {
+				Log.Debug("Cannot parse KEX extension {} version {}", NAME, value);
 			}
 		}
 		return null;

@@ -39,9 +39,9 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 	/// noticeably, so we are rather generous here. The default value (unless overridden by the <c>-a</c> parameter to
 	/// the <c>ssh-keygen</c> command) is usually 16.
 	/// </summary>
-	public const int DEFAULT_MAX_ROUNDS = 0xFF;
+	[Sharpen.JavaName("DEFAULT_MAX_ROUNDS")] public const int DefaultMaxRounds = 0xFF;
 
-	private static readonly AtomicInteger MAX_ROUNDS_HOLDER = new AtomicInteger(DEFAULT_MAX_ROUNDS);
+	[Sharpen.JavaName("MAX_ROUNDS_HOLDER")] private static readonly AtomicInteger MaxRoundsHolder = new AtomicInteger(DefaultMaxRounds);
 
 	private byte[] salt;
 
@@ -88,7 +88,7 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 		// Get cipher key & IV sizes.
 		int keySize = cipherSpec.KdfSize;
 		int ivSize = cipherSpec.IVSize;
-		bool isChaCha = BuiltinCiphers.Constants.CC20P1305_OPENSSH.Equals(cipherSpec.Name);
+		bool isChaCha = BuiltinCiphers.Constants.Cc20p1305Openssh.Equals(cipherSpec.Name);
 		byte[] kv = null;
 		byte[] iv = null;
 		byte[] sensitive = null;
@@ -215,12 +215,12 @@ public class BCryptKdfOptions : OpenSSHKdfOptions {
 	}
 
 	public static int GetMaxAllowedRounds() {
-		return MAX_ROUNDS_HOLDER.Get();
+		return MaxRoundsHolder.Get();
 	}
 
 	public static void SetMaxAllowedRounds(int value) {
 		ValidateUtils.CheckTrue(value > 0, "Invalid max. rounds value: %d", value);
-		MAX_ROUNDS_HOLDER.Set(value);
+		MaxRoundsHolder.Set(value);
 	}
 
 	public class BCryptBadRoundsException : RuntimeSshException {

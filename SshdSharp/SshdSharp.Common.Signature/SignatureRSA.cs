@@ -26,7 +26,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>RSA <c>Signature</c></summary>
 public abstract class SignatureRSA : AbstractSignature {
-	public static readonly NavigableSet<string> SUPPORTED_KEY_TYPES = Collections.UnmodifiableNavigableSet<string>(Stream.Of<string>(KeyPairProvider.SSH_RSA, KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS, KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS).Collect<TreeSet<string>, object>(Collectors.ToCollection<string, TreeSet<string>>(new SupplierLambda<TreeSet<string>>(() => new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER)))));
+	[Sharpen.JavaName("SUPPORTED_KEY_TYPES")] public static readonly NavigableSet<string> SupportedKeyTypes = Collections.UnmodifiableNavigableSet<string>(Stream.Of<string>(KeyPairProvider.SshRsa, KeyUtils.RsaSha256KeyTypeAlias, KeyUtils.RsaSha512KeyTypeAlias).Collect<TreeSet<string>, object>(Collectors.ToCollection<string, TreeSet<string>>(new SupplierLambda<TreeSet<string>>(() => new TreeSet<string>(Strings.CASE_INSENSITIVE_ORDER)))));
 
 	private int verifierSignatureSize = -1;
 
@@ -56,7 +56,7 @@ public abstract class SignatureRSA : AbstractSignature {
 
 	public override bool Verify(SessionContext session, byte[] sig) {
 		byte[] data = sig;
-		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, SUPPORTED_KEY_TYPES);
+		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, SupportedKeyTypes);
 		if (encoding != null) {
 			string keyType = encoding.GetKey();
 			/*
@@ -68,7 +68,7 @@ public abstract class SignatureRSA : AbstractSignature {
 			 * another variant that corresponds to a good-faith implementation and is considered safe to accept.
 			 */
 			string canonicalName = KeyUtils.GetCanonicalKeyType(keyType);
-			ValidateUtils.CheckTrue(SUPPORTED_KEY_TYPES.Contains(canonicalName), "Mismatched key type: %s", keyType);
+			ValidateUtils.CheckTrue(SupportedKeyTypes.Contains(canonicalName), "Mismatched key type: %s", keyType);
 			data = encoding.GetValue();
 		}
 		int expectedSize = VerifierSignatureSize;

@@ -36,7 +36,7 @@ public class JceRandom : AbstractRandom {
 	}
 
 	internal sealed class Cache {
-		internal static readonly SecureRandom INSTANCE = JceRandom.GetRandom();
+		[Sharpen.JavaName("INSTANCE")] internal static readonly SecureRandom Instance = JceRandom.GetRandom();
 
 		internal Cache() {
 			// No instantiation
@@ -44,7 +44,7 @@ public class JceRandom : AbstractRandom {
 	}
 
 	public static SecureRandom GetGlobalInstance() {
-		return JceRandom.Cache.INSTANCE;
+		return JceRandom.Cache.Instance;
 	}
 
 	public override string Name => NAME;

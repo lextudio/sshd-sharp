@@ -36,5 +36,5 @@ public static class IdentityResourceLoader {
 	/// <summary>
 	/// A reasonable max. number of octets used for a <c>BigInteger</c> in the context of keys based on such numbers
 	/// </summary>
-	public const int MAX_BIGINT_OCTETS_COUNT = Short.MAX_VALUE;
+	[Sharpen.JavaName("MAX_BIGINT_OCTETS_COUNT")] public const int MaxBigintOctetsCount = Short.MAX_VALUE;
 }

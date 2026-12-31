@@ -123,7 +123,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 			bufSize = packetSize;
 		}
 		else {
-			ValidateUtils.CheckTrue(bufferSize >= SftpClient.MIN_WRITE_BUFFER_SIZE, "SFTP write buffer too small: %d < %d", bufferSize, SftpClient.MIN_WRITE_BUFFER_SIZE);
+			ValidateUtils.CheckTrue(bufferSize >= SftpClient.MinWriteBufferSize, "SFTP write buffer too small: %d < %d", bufferSize, SftpClient.MinWriteBufferSize);
 			bufSize += sftpPreamble;
 		}
 		this.usePacket = bufSize <= packetSize;
@@ -176,7 +176,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 			}
 			else {
 				if (usePacket) {
-					buf = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_DATA, bufferSize);
+					buf = session.CreateBuffer(SshConstants.SshMsgChannelData, bufferSize);
 				}
 				else {
 					buf = new ByteArrayBuffer(bufferSize, false);
@@ -188,7 +188,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		int hdr;
 		if (buf is PacketBuffer) {
 			// 9 = SshConstants.SSH_MSG_CHANNEL_DATA + recipient channel + length (RFC 4254)
-			hdr = SshConstants.SSH_PACKET_HEADER_LEN + 9 + sftpPreamble;
+			hdr = SshConstants.SshPacketHeaderLen + 9 + sftpPreamble;
 		}
 		else {
 			// Only the SFTP header. The channel will split this large SFTP packet into smaller SSH packets anyway, and
@@ -345,7 +345,7 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 		if (lastMsg != null) {
 			lastMsg.WaitUntilSent();
 		}
-		lastMsg = client.Write(SftpConstants.SSH_FXP_WRITE, currentData);
+		lastMsg = client.Write(SftpConstants.SshFxpWrite, currentData);
 		SftpAckData ack_1 = new SftpAckData(lastMsg.Id, currentOffset, avail);
 		if (debugEnabled) {
 			log.Debug("flush({}) enqueue pending ack={}", this, ack_1);
@@ -359,19 +359,19 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 			buf.Rpos(rpos + 4);
 			// Skip length
 			int cmd = buf.GetUByte();
-			if (cmd != SftpConstants.SSH_FXP_STATUS) {
-				throw new SftpException(SftpConstants.SSH_FX_BAD_MESSAGE, "Unexpected SFTP response; expected SSH_FXP_STATUS but got " + SftpConstants.GetCommandMessageName(cmd));
+			if (cmd != SftpConstants.SshFxpStatus) {
+				throw new SftpException(SftpConstants.SshFxBadMessage, "Unexpected SFTP response; expected SSH_FXP_STATUS but got " + SftpConstants.GetCommandMessageName(cmd));
 			}
 			buf.Rpos(rpos + 9);
 			// Skip ahead until after the id
-			if (buf.GetInt() == SftpConstants.SSH_FX_OK) {
+			if (buf.GetInt() == SftpConstants.SshFxOk) {
 				return;
 			}
 			// Reset and do the full parse
 			buf.Rpos(rpos);
 		}
-		SftpResponse response = SftpResponse.Parse(SftpConstants.SSH_FXP_WRITE, buf);
-		client.CheckResponseStatus(SftpConstants.SSH_FXP_WRITE, response.Id, SftpStatus.Parse(response));
+		SftpResponse response = SftpResponse.Parse(SftpConstants.SshFxpWrite, buf);
+		client.CheckResponseStatus(SftpConstants.SshFxpWrite, response.Id, SftpStatus.Parse(response));
 	}
 
 	public override void Close() {
@@ -392,9 +392,9 @@ public class SftpOutputStreamAsync : OutputStreamWithChannel, SftpClientHolder {
 					lastMsg.WaitUntilSent();
 					lastMsg = null;
 				}
-				Duration idleTimeout = CoreModuleProperties.IDLE_TIMEOUT.GetRequired(Client.ClientSession);
+				Duration idleTimeout = CoreModuleProperties.IdleTimeout.GetRequired(Client.ClientSession);
 				if (GenericUtils.IsNegativeOrNull(idleTimeout)) {
-					idleTimeout = CoreModuleProperties.IDLE_TIMEOUT.RequiredDefault;
+					idleTimeout = CoreModuleProperties.IdleTimeout.RequiredDefault;
 				}
 				AbstractSftpClient client = Client;
 				for (int ackIndex = 1; !pendingAcks.IsEmpty(); ackIndex++) {

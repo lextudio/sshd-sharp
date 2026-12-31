@@ -112,8 +112,8 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		if (debugEnabled) {
 			log.Debug("sendAuthDataRequest({})[{}][{}] client={}@{}", session, service, name, clientUsername, clientHostname);
 		}
-		int length = id.Length + username.Length + service.Length + clientUsername.Length + clientHostname.Length + keyType.Length + ByteArrayBuffer.DEFAULT_SIZE + Long.SIZE;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, length);
+		int length = id.Length + username.Length + service.Length + clientUsername.Length + clientHostname.Length + keyType.Length + ByteArrayBuffer.DefaultSize + Long.SIZE;
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest, length);
 		buffer.Clear();
 		buffer.PutRawPublicKey(pub);
 		Collection<X509Certificate> certs = keyInfo.GetValue();
@@ -125,7 +125,7 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		}
 		verifier.InitSigner(session, kp.GetPrivate());
 		byte[] keyBytes = buffer.CompactData;
-		buffer = session.PrepareBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, BufferUtils.Clear<Buffer>(buffer));
+		buffer = session.PrepareBuffer(SshConstants.SshMsgUserauthRequest, BufferUtils.Clear<Buffer>(buffer));
 		buffer.PutString(username);
 		buffer.PutString(service);
 		buffer.PutString(name);
@@ -145,10 +145,10 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		byte[] id = session.SessionId;
 		string username = session.Username;
 		string name = Name;
-		int length = id.Length + username.Length + service.Length + name.Length + keyType.Length + keyBytes.Length + clientHostname.Length + clientUsername.Length + ByteArrayBuffer.DEFAULT_SIZE + Long.SIZE;
+		int length = id.Length + username.Length + service.Length + name.Length + keyType.Length + keyBytes.Length + clientHostname.Length + clientUsername.Length + ByteArrayBuffer.DefaultSize + Long.SIZE;
 		Buffer bs = new ByteArrayBuffer(length, false);
 		bs.PutBytes(id);
-		bs.PutByte(SshConstants.SSH_MSG_USERAUTH_REQUEST);
+		bs.PutByte(SshConstants.SshMsgUserauthRequest);
 		bs.PutString(username);
 		bs.PutString(service);
 		bs.PutString(name);
@@ -197,6 +197,6 @@ public class UserAuthHostBased : AbstractUserAuth, SignatureFactoriesManager, Us
 		if (GenericUtils.IsEmpty(Strings.Chars(value))) {
 			value = SshdSocketAddress.ToAddressString(SshdSocketAddress.GetFirstExternalNetwork4Address());
 		}
-		return GenericUtils.IsEmpty(Strings.Chars(value)) ? SshdSocketAddress.LOCALHOST_IPV4 : value;
+		return GenericUtils.IsEmpty(Strings.Chars(value)) ? SshdSocketAddress.LocalhostIpv4 : value;
 	}
 }

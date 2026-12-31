@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <summary>A <c>/dev/null</c> implementation - always open</summary>
 public class EmptyInputStream : InputStream {
-	public static readonly EmptyInputStream DEV_NULL = new EmptyInputStream();
+	[Sharpen.JavaName("DEV_NULL")] public static readonly EmptyInputStream DevNull = new EmptyInputStream();
 
 	public EmptyInputStream() {
 	}

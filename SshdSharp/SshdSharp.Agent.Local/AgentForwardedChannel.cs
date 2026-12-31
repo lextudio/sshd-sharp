@@ -37,10 +37,10 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class AgentForwardedChannel : AbstractClientChannel {
 	/// <summary>Time to wait for new incoming messages before checking if the channel is still active</summary>
-	public const string MESSAGE_POLL_FREQUENCY = "agent-fwd-channel-message-poll-time";
+	[Sharpen.JavaName("MESSAGE_POLL_FREQUENCY")] public const string MessagePollFrequency = "agent-fwd-channel-message-poll-time";
 
 	/// <summary>Default value for <c>#MESSAGE_POLL_FREQUENCY</c></summary>
-	public static readonly long DEFAULT_MESSAGE_POLL_FREQUENCY = TimeUnit.MINUTES.ToMillis(2L);
+	[Sharpen.JavaName("DEFAULT_MESSAGE_POLL_FREQUENCY")] public static readonly long DefaultMessagePollFrequency = TimeUnit.MINUTES.ToMillis(2L);
 
 	private readonly Queue<Buffer> messages = new ArrayBlockingQueue<Buffer>(10);
 
@@ -82,7 +82,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	public virtual SshAgent GetAgent() {
 		AbstractAgentProxy rtn = new AbstractAgentProxy_1(this, null);
-		string chType = PropertyResolverUtils.GetString(Session, CoreModuleProperties.AGENT_FORWARDING_TYPE);
+		string chType = PropertyResolverUtils.GetString(Session, CoreModuleProperties.AgentForwardingType);
 		rtn.ChannelType = chType;
 		return rtn;
 	}
@@ -102,9 +102,9 @@ public class AgentForwardedChannel : AbstractClientChannel {
 	// NOTE: assumes messages lock is obtained prior to calling this method
 	protected internal virtual Buffer WaitForMessageBuffer() {
 		global::SshdSharp.Common.Session.Session session = Session;
-		long idleTimeout = PropertyResolverUtils.GetLongProperty(session, MESSAGE_POLL_FREQUENCY, DEFAULT_MESSAGE_POLL_FREQUENCY);
+		long idleTimeout = PropertyResolverUtils.GetLongProperty(session, MessagePollFrequency, DefaultMessagePollFrequency);
 		if (idleTimeout <= 0L) {
-			idleTimeout = DEFAULT_MESSAGE_POLL_FREQUENCY;
+			idleTimeout = DefaultMessagePollFrequency;
 		}
 		bool traceEnabled = log.IsTraceEnabled();
 		for (int count = 1; ; count++) {
@@ -128,7 +128,7 @@ public class AgentForwardedChannel : AbstractClientChannel {
 
 	protected internal override void DoOpen() {
 		ValidateUtils.CheckTrue(!StreamingChannel.Streaming.Async.Equals(streaming), "Asynchronous streaming isn't supported yet on this channel");
-		invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+		invertedIn = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
 	}
 
 	protected internal override void DoWriteData(byte[] data, int off, long len) {

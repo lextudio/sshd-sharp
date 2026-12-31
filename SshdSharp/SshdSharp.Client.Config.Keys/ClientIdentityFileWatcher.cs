@@ -78,7 +78,7 @@ public class ClientIdentityFileWatcher : ModifiableFileWatcher, ClientIdentityPr
 
 	protected internal virtual Iterable<KeyPair> ReloadClientIdentities(SessionContext session, global::Sharpen.Path path) {
 		if (IsStrict) {
-			Map.Entry<string, object> violation = KeyUtils.ValidateStrictKeyFilePermissions(path, IoUtils.EMPTY_LINK_OPTIONS);
+			Map.Entry<string, object> violation = KeyUtils.ValidateStrictKeyFilePermissions(path, IoUtils.EmptyLinkOptions);
 			if (violation != null) {
 				if (log.IsDebugEnabled()) {
 					log.Debug("reloadClientIdentity({}) ignore due to {}", path, violation.GetKey());

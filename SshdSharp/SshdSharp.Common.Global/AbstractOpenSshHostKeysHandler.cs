@@ -34,7 +34,7 @@ public abstract class AbstractOpenSshHostKeysHandler : AbstractConnectionService
 
 	private bool ignoreInvalidKeys;
 
-	protected internal AbstractOpenSshHostKeysHandler(string request) : this(request, global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.DEFAULT) {
+	protected internal AbstractOpenSshHostKeysHandler(string request) : this(request, global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default) {
 	}
 
 	protected internal AbstractOpenSshHostKeysHandler(string request, global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) {

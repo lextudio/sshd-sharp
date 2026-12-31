@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <summary>A ServerKeyVerifier that accepts all server keys.</summary>
 public sealed class AcceptAllServerKeyVerifier : StaticServerKeyVerifier {
-	public static readonly AcceptAllServerKeyVerifier INSTANCE = new AcceptAllServerKeyVerifier();
+	[Sharpen.JavaName("INSTANCE")] public static readonly AcceptAllServerKeyVerifier Instance = new AcceptAllServerKeyVerifier();
 
 	private AcceptAllServerKeyVerifier() : base(true) {
 	}

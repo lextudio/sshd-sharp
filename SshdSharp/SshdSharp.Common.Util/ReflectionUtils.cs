@@ -22,7 +22,7 @@ using Sharpen;
 using ThreadUtils = SshdSharp.Common.Util.Threads.ThreadUtils;
 
 public sealed class ReflectionUtils {
-	public static readonly Function<Field, string> FIELD_NAME_EXTRACTOR = new FunctionLambda<Field, string>((f) => (f == null) ? null : f.GetName());
+	[Sharpen.JavaName("FIELD_NAME_EXTRACTOR")] public static readonly Function<Field, string> FieldNameExtractor = new FunctionLambda<Field, string>((f) => (f == null) ? null : f.GetName());
 
 	private ReflectionUtils() {
 		throw new System.NotSupportedException("No instance");

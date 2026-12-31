@@ -123,12 +123,12 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// being created.
 /// </remarks>
 public class SshClient : AbstractFactoryManager, ClientFactoryManager {
-	public static readonly global::SshdSharp.Common.Factory<SshClient> DEFAULT_SSH_CLIENT_FACTORY = new global::SshdSharp.Common.FactoryLambda<SshClient>(() => new SshClient());
+	[Sharpen.JavaName("DEFAULT_SSH_CLIENT_FACTORY")] public static readonly global::SshdSharp.Common.Factory<SshClient> DefaultSshClientFactory = new global::SshdSharp.Common.FactoryLambda<SshClient>(() => new SshClient());
 
 	/// <summary>Default user authentication preferences if not set</summary>
-	public static readonly List<UserAuthFactory> DEFAULT_USER_AUTH_FACTORIES = Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(UserAuthPublicKeyFactory.INSTANCE, UserAuthKeyboardInteractiveFactory.INSTANCE, UserAuthPasswordFactory.INSTANCE)));
+	[Sharpen.JavaName("DEFAULT_USER_AUTH_FACTORIES")] public static readonly List<UserAuthFactory> DefaultUserAuthFactories = Collections.UnmodifiableList<UserAuthFactory>(Collections.ListOf<UserAuthFactory>(Arrays.AsList<AbstractUserAuthFactory>(UserAuthPublicKeyFactory.Instance, UserAuthKeyboardInteractiveFactory.Instance, UserAuthPasswordFactory.Instance)));
 
-	public static readonly List<ServiceFactory> DEFAULT_SERVICE_FACTORIES = Collections.UnmodifiableList<ServiceFactory>(Arrays.AsList<ServiceFactory>(ClientUserAuthServiceFactory.INSTANCE, ClientConnectionServiceFactory.INSTANCE));
+	[Sharpen.JavaName("DEFAULT_SERVICE_FACTORIES")] public static readonly List<ServiceFactory> DefaultServiceFactories = Collections.UnmodifiableList<ServiceFactory>(Arrays.AsList<ServiceFactory>(ClientUserAuthServiceFactory.Instance, ClientConnectionServiceFactory.Instance));
 
 	protected internal IoConnector connector;
 
@@ -277,7 +277,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		if (GenericUtils.IsEmpty(Strings.Chars(password))) {
 			return null;
 		}
-		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.PASSWORD_IDENTITY_COMPARATOR, password);
+		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.PasswordIdentityComparator, password);
 		if (index >= 0) {
 			return (string)identities.Remove(index);
 		}
@@ -300,7 +300,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		if (kp == null) {
 			return null;
 		}
-		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.KEYPAIR_IDENTITY_COMPARATOR, kp);
+		int index = AuthenticationIdentitiesProvider.FindIdentityIndex(identities, AuthenticationIdentitiesProvider.KeypairIdentityComparator, kp);
 		if (index >= 0) {
 			return (KeyPair)identities.Remove(index);
 		}
@@ -360,10 +360,10 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 			}
 		}
 		if (GenericUtils.IsEmpty(ServiceFactories)) {
-			SetServiceFactories(DEFAULT_SERVICE_FACTORIES);
+			SetServiceFactories(DefaultServiceFactories);
 		}
 		if (GenericUtils.IsEmpty(UserAuthFactories)) {
-			UserAuthFactories = DEFAULT_USER_AUTH_FACTORIES;
+			UserAuthFactories = DefaultUserAuthFactories;
 		}
 	}
 
@@ -393,7 +393,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 			return;
 		}
 		try {
-			Duration maxWait = CoreModuleProperties.STOP_WAIT_TIME.GetRequired(this);
+			Duration maxWait = CoreModuleProperties.StopWaitTime.GetRequired(this);
 			bool successful = Close(true).Await(maxWait);
 			if (!successful) {
 				throw new SocketTimeoutException("Failed to receive closure confirmation within " + maxWait + " millis");
@@ -508,7 +508,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 							if (f3.IsSuccess) {
 								try {
 									SshdSocketAddress address = new SshdSocketAddress(hostConfig.HostName, hostConfig.Port);
-									ExplicitPortForwardingTracker tracker = proxySession.CreateLocalPortForwardingTracker(SshdSocketAddress.LOCALHOST_ADDRESS, address);
+									ExplicitPortForwardingTracker tracker = proxySession.CreateLocalPortForwardingTracker(SshdSocketAddress.LocalhostAddress, address);
 									SshdSocketAddress bound = tracker.BoundAddress;
 									ConnectFuture f4 = DoConnect(hostConfig.Username, bound.ToInetSocketAddress(), context, localAddress, keys, hostConfig);
 									toCancel.Set(f4);
@@ -518,7 +518,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 									f4.AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<ConnectFuture>((f5) => {
 										if (f5.IsConnected) {
 											ClientSession clientSession = f5.ClientSession;
-											clientSession.SetAttribute<SshdSocketAddress>(ClientSessionCreator.TARGET_SERVER, address);
+											clientSession.SetAttribute<SshdSocketAddress>(ClientSessionCreator.TargetServer, address);
 											connectFuture.SetSession(clientSession);
 											proxySession.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((f6) => clientSession.Close(true)));
 											clientSession.AddCloseFutureListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<CloseFuture>((f6) => proxySession.Close(true)));
@@ -590,7 +590,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 					}
 					else {
 						hops.AddAll(additionalHops);
-						if (hops.Size() > CoreModuleProperties.MAX_PROXY_JUMPS.GetRequired(this).Value) {
+						if (hops.Size() > CoreModuleProperties.MaxProxyJumps.GetRequired(this).Value) {
 							throw new System.ArgumentException("Too many proxy jumps for host " + entry.Host);
 						}
 					}
@@ -642,7 +642,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		if (entry == null) {
 			// generate a synthetic entry
 			if (port <= 0) {
-				port = SshConstants.DEFAULT_PORT;
+				port = SshConstants.DefaultPort;
 			}
 			if (log.IsDebugEnabled()) {
 				log.Debug("connect({}@{}:{}) no overrides", username, host, port);
@@ -665,7 +665,7 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 	}
 
 	protected internal virtual global::SshdSharp.Common.Keyprovider.KeyIdentityProvider PreloadClientIdentities<T0_>(Collection<T0_> locations) where T0_ : class, NamedResource {
-		return GenericUtils.IsEmpty(locations) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EMPTY_KEYS_PROVIDER : global::SshdSharp.Client.Config.Keys.ClientIdentityLoader.AsKeyIdentityProvider(Objects.RequireNonNull<global::SshdSharp.Client.Config.Keys.ClientIdentityLoader>(ClientIdentityLoader, "No ClientIdentityLoader"), locations, FilePasswordProvider, CoreModuleProperties.IGNORE_INVALID_IDENTITIES.GetRequired(this).Value);
+		return GenericUtils.IsEmpty(locations) ? global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EmptyKeysProvider : global::SshdSharp.Client.Config.Keys.ClientIdentityLoader.AsKeyIdentityProvider(Objects.RequireNonNull<global::SshdSharp.Client.Config.Keys.ClientIdentityLoader>(ClientIdentityLoader, "No ClientIdentityLoader"), locations, FilePasswordProvider, CoreModuleProperties.IgnoreInvalidIdentities.GetRequired(this).Value);
 	}
 
 	internal sealed class SshFutureListener_1 : global::SshdSharp.Common.Future.SshFutureListener<IoConnectFuture> {
@@ -742,14 +742,14 @@ public class SshClient : AbstractFactoryManager, ClientFactoryManager {
 		session.SetUsername(username);
 		session.SetConnectAddress(address);
 		bool useDefaultIdentities = !hostConfig.IsIdentitiesOnly;
-		session.SetAttribute<bool?>(UserAuthPublicKey.USE_DEFAULT_IDENTITIES, Boolean.ValueOf(useDefaultIdentities));
-		string identityAgent = hostConfig.GetProperty(HostConfigEntry.IDENTITY_AGENT);
-		session.SetAttribute<string>(UserAuthPublicKey.IDENTITY_AGENT, identityAgent == null ? "" : identityAgent);
+		session.SetAttribute<bool?>(UserAuthPublicKey.UseDefaultIdentities, Boolean.ValueOf(useDefaultIdentities));
+		string identityAgent = hostConfig.GetProperty(HostConfigEntry.IdentityAgent);
+		session.SetAttribute<string>(UserAuthPublicKey.IdentityAgent, identityAgent == null ? "" : identityAgent);
 		if (useDefaultIdentities) {
 			SetupDefaultSessionIdentities(session, identities);
 		}
 		else if (identities == null) {
-			session.KeyIdentityProvider = global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EMPTY_KEYS_PROVIDER;
+			session.KeyIdentityProvider = global::SshdSharp.Common.Keyprovider.KeyIdentityProvider.EmptyKeysProvider;
 		}
 		else {
 			session.KeyIdentityProvider = EnsureFilePasswordProvider(identities);

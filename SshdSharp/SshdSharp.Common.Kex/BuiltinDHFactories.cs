@@ -44,7 +44,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinDHFactories dhg1 = (BuiltinDHFactories)new BuiltinDHFactories_1(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP1_SHA1).Init("dhg1", 0);
+	public static readonly BuiltinDHFactories dhg1 = (BuiltinDHFactories)new BuiltinDHFactories_1(BuiltinDHFactories.Constants.DiffieHellmanGroup1Sha1).Init("dhg1", 0);
 
 	internal sealed class BuiltinDHFactories_2 : BuiltinDHFactories {
 		internal BuiltinDHFactories_2(string base0_) : base(base0_) {
@@ -62,7 +62,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinDHFactories dhg14 = (BuiltinDHFactories)new BuiltinDHFactories_2(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP14_SHA1).Init("dhg14", 1);
+	public static readonly BuiltinDHFactories dhg14 = (BuiltinDHFactories)new BuiltinDHFactories_2(BuiltinDHFactories.Constants.DiffieHellmanGroup14Sha1).Init("dhg14", 1);
 
 	internal sealed class BuiltinDHFactories_3 : BuiltinDHFactories {
 		internal BuiltinDHFactories_3(string base0_) : base(base0_) {
@@ -79,7 +79,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(2048) && BuiltinDigests.sha256.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories dhg14_256 = (BuiltinDHFactories)new BuiltinDHFactories_3(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP14_SHA256).Init("dhg14_256", 2);
+	public static readonly BuiltinDHFactories dhg14_256 = (BuiltinDHFactories)new BuiltinDHFactories_3(BuiltinDHFactories.Constants.DiffieHellmanGroup14Sha256).Init("dhg14_256", 2);
 
 	internal sealed class BuiltinDHFactories_4 : BuiltinDHFactories {
 		internal BuiltinDHFactories_4(string base0_) : base(base0_) {
@@ -96,7 +96,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(3072) && BuiltinDigests.sha512.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories dhg15_512 = (BuiltinDHFactories)new BuiltinDHFactories_4(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP15_SHA512).Init("dhg15_512", 3);
+	public static readonly BuiltinDHFactories dhg15_512 = (BuiltinDHFactories)new BuiltinDHFactories_4(BuiltinDHFactories.Constants.DiffieHellmanGroup15Sha512).Init("dhg15_512", 3);
 
 	internal sealed class BuiltinDHFactories_5 : BuiltinDHFactories {
 		internal BuiltinDHFactories_5(string base0_) : base(base0_) {
@@ -113,7 +113,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(4096) && BuiltinDigests.sha512.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories dhg16_512 = (BuiltinDHFactories)new BuiltinDHFactories_5(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP16_SHA512).Init("dhg16_512", 4);
+	public static readonly BuiltinDHFactories dhg16_512 = (BuiltinDHFactories)new BuiltinDHFactories_5(BuiltinDHFactories.Constants.DiffieHellmanGroup16Sha512).Init("dhg16_512", 4);
 
 	internal sealed class BuiltinDHFactories_6 : BuiltinDHFactories {
 		internal BuiltinDHFactories_6(string base0_) : base(base0_) {
@@ -130,7 +130,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(6144) && BuiltinDigests.sha512.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories dhg17_512 = (BuiltinDHFactories)new BuiltinDHFactories_6(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP17_SHA512).Init("dhg17_512", 5);
+	public static readonly BuiltinDHFactories dhg17_512 = (BuiltinDHFactories)new BuiltinDHFactories_6(BuiltinDHFactories.Constants.DiffieHellmanGroup17Sha512).Init("dhg17_512", 5);
 
 	internal sealed class BuiltinDHFactories_7 : BuiltinDHFactories {
 		internal BuiltinDHFactories_7(string base0_) : base(base0_) {
@@ -147,7 +147,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => SecurityUtils.IsDHOakelyGroupSupported(8192) && BuiltinDigests.sha512.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories dhg18_512 = (BuiltinDHFactories)new BuiltinDHFactories_7(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP18_SHA512).Init("dhg18_512", 6);
+	public static readonly BuiltinDHFactories dhg18_512 = (BuiltinDHFactories)new BuiltinDHFactories_7(BuiltinDHFactories.Constants.DiffieHellmanGroup18Sha512).Init("dhg18_512", 6);
 
 	internal sealed class BuiltinDHFactories_8 : BuiltinDHFactories {
 		internal BuiltinDHFactories_8(string base0_) : base(base0_) {
@@ -172,7 +172,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinDHFactories dhgex = (BuiltinDHFactories)new BuiltinDHFactories_8(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA1).Init("dhgex", 7);
+	public static readonly BuiltinDHFactories dhgex = (BuiltinDHFactories)new BuiltinDHFactories_8(BuiltinDHFactories.Constants.DiffieHellmanGroupExchangeSha1).Init("dhgex", 7);
 
 	internal sealed class BuiltinDHFactories_9 : BuiltinDHFactories {
 		internal BuiltinDHFactories_9(string base0_) : base(base0_) {
@@ -196,7 +196,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsGroupExchange => true;
 	}
 
-	public static readonly BuiltinDHFactories dhgex256 = (BuiltinDHFactories)new BuiltinDHFactories_9(BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA256).Init("dhgex256", 8);
+	public static readonly BuiltinDHFactories dhgex256 = (BuiltinDHFactories)new BuiltinDHFactories_9(BuiltinDHFactories.Constants.DiffieHellmanGroupExchangeSha256).Init("dhgex256", 8);
 
 	internal sealed class BuiltinDHFactories_10 : BuiltinDHFactories {
 		internal BuiltinDHFactories_10(string base0_) : base(base0_) {
@@ -212,7 +212,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => ECCurves.nistp256.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories ecdhp256 = (BuiltinDHFactories)new BuiltinDHFactories_10(BuiltinDHFactories.Constants.ECDH_SHA2_NISTP256).Init("ecdhp256", 9);
+	public static readonly BuiltinDHFactories ecdhp256 = (BuiltinDHFactories)new BuiltinDHFactories_10(BuiltinDHFactories.Constants.EcdhSha2Nistp256).Init("ecdhp256", 9);
 
 	internal sealed class BuiltinDHFactories_11 : BuiltinDHFactories {
 		internal BuiltinDHFactories_11(string base0_) : base(base0_) {
@@ -228,7 +228,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => ECCurves.nistp384.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories ecdhp384 = (BuiltinDHFactories)new BuiltinDHFactories_11(BuiltinDHFactories.Constants.ECDH_SHA2_NISTP384).Init("ecdhp384", 10);
+	public static readonly BuiltinDHFactories ecdhp384 = (BuiltinDHFactories)new BuiltinDHFactories_11(BuiltinDHFactories.Constants.EcdhSha2Nistp384).Init("ecdhp384", 10);
 
 	internal sealed class BuiltinDHFactories_12 : BuiltinDHFactories {
 		internal BuiltinDHFactories_12(string base0_) : base(base0_) {
@@ -244,7 +244,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => ECCurves.nistp521.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories ecdhp521 = (BuiltinDHFactories)new BuiltinDHFactories_12(BuiltinDHFactories.Constants.ECDH_SHA2_NISTP521).Init("ecdhp521", 11);
+	public static readonly BuiltinDHFactories ecdhp521 = (BuiltinDHFactories)new BuiltinDHFactories_12(BuiltinDHFactories.Constants.EcdhSha2Nistp521).Init("ecdhp521", 11);
 
 	internal sealed class BuiltinDHFactories_13 : BuiltinDHFactories {
 		internal BuiltinDHFactories_13(string base0_) : base(base0_) {
@@ -271,7 +271,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://www.rfc-editor.org/info/rfc8731"/>
-	public static readonly BuiltinDHFactories curve25519 = (BuiltinDHFactories)new BuiltinDHFactories_13(BuiltinDHFactories.Constants.CURVE25519_SHA256).Init("curve25519", 12);
+	public static readonly BuiltinDHFactories curve25519 = (BuiltinDHFactories)new BuiltinDHFactories_13(BuiltinDHFactories.Constants.Curve25519Sha256).Init("curve25519", 12);
 
 	internal sealed class BuiltinDHFactories_15 : BuiltinDHFactories {
 		internal BuiltinDHFactories_15(string base0_) : base(base0_) {
@@ -284,7 +284,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		public override bool IsSupported => curve25519.IsSupported;
 	}
 
-	public static readonly BuiltinDHFactories curve25519_libssh = (BuiltinDHFactories)new BuiltinDHFactories_15(BuiltinDHFactories.Constants.CURVE25519_SHA256_LIBSSH).Init("curve25519_libssh", 13);
+	public static readonly BuiltinDHFactories curve25519_libssh = (BuiltinDHFactories)new BuiltinDHFactories_15(BuiltinDHFactories.Constants.Curve25519Sha256Libssh).Init("curve25519_libssh", 13);
 
 	internal sealed class BuiltinDHFactories_16 : BuiltinDHFactories {
 		internal BuiltinDHFactories_16(string base0_) : base(base0_) {
@@ -311,7 +311,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://www.rfc-editor.org/info/rfc8731"/>
-	public static readonly BuiltinDHFactories curve448 = (BuiltinDHFactories)new BuiltinDHFactories_16(BuiltinDHFactories.Constants.CURVE448_SHA512).Init("curve448", 14);
+	public static readonly BuiltinDHFactories curve448 = (BuiltinDHFactories)new BuiltinDHFactories_16(BuiltinDHFactories.Constants.Curve448Sha512).Init("curve448", 14);
 
 	internal sealed class BuiltinDHFactories_18 : BuiltinDHFactories {
 		internal BuiltinDHFactories_18(string base0_) : base(base0_) {
@@ -340,7 +340,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04"/>
-	public static readonly BuiltinDHFactories mlkem768x25519 = (BuiltinDHFactories)new BuiltinDHFactories_18(BuiltinDHFactories.Constants.MLKEM768_25519_SHA256).Init("mlkem768x25519", 15);
+	public static readonly BuiltinDHFactories mlkem768x25519 = (BuiltinDHFactories)new BuiltinDHFactories_18(BuiltinDHFactories.Constants.Mlkem768_25519Sha256).Init("mlkem768x25519", 15);
 
 	internal sealed class BuiltinDHFactories_20 : BuiltinDHFactories {
 		internal BuiltinDHFactories_20(string base0_) : base(base0_) {
@@ -367,7 +367,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04"/>
-	public static readonly BuiltinDHFactories mlkem768nistp256 = (BuiltinDHFactories)new BuiltinDHFactories_20(BuiltinDHFactories.Constants.MLKEM768_NISTP256_SHA256).Init("mlkem768nistp256", 16);
+	public static readonly BuiltinDHFactories mlkem768nistp256 = (BuiltinDHFactories)new BuiltinDHFactories_20(BuiltinDHFactories.Constants.Mlkem768Nistp256Sha256).Init("mlkem768nistp256", 16);
 
 	internal sealed class BuiltinDHFactories_22 : BuiltinDHFactories {
 		internal BuiltinDHFactories_22(string base0_) : base(base0_) {
@@ -394,7 +394,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://datatracker.ietf.org/doc/html/draft-kampanakis-curdle-ssh-pq-ke-04"/>
-	public static readonly BuiltinDHFactories mlkem1024nistp384 = (BuiltinDHFactories)new BuiltinDHFactories_22(BuiltinDHFactories.Constants.MLKEM1024_NISTP384_SHA384).Init("mlkem1024nistp384", 17);
+	public static readonly BuiltinDHFactories mlkem1024nistp384 = (BuiltinDHFactories)new BuiltinDHFactories_22(BuiltinDHFactories.Constants.Mlkem1024Nistp384Sha384).Init("mlkem1024nistp384", 17);
 
 	internal sealed class BuiltinDHFactories_24 : BuiltinDHFactories {
 		internal BuiltinDHFactories_24(string base0_) : base(base0_) {
@@ -423,7 +423,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://www.ietf.org/archive/id/draft-josefsson-ntruprime-ssh-02.html"/>
-	public static readonly BuiltinDHFactories sntrup761x25519 = (BuiltinDHFactories)new BuiltinDHFactories_24(BuiltinDHFactories.Constants.SNTRUP761_25519_SHA512).Init("sntrup761x25519", 18);
+	public static readonly BuiltinDHFactories sntrup761x25519 = (BuiltinDHFactories)new BuiltinDHFactories_24(BuiltinDHFactories.Constants.Sntrup761_25519Sha512).Init("sntrup761x25519", 18);
 
 	internal sealed class BuiltinDHFactories_26 : BuiltinDHFactories {
 		internal BuiltinDHFactories_26(string base0_) : base(base0_) {
@@ -437,7 +437,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	/// <seealso href="https://www.ietf.org/archive/id/draft-josefsson-ntruprime-ssh-02.html"/>
-	public static readonly BuiltinDHFactories sntrup761x25519_openssh = (BuiltinDHFactories)new BuiltinDHFactories_26(BuiltinDHFactories.Constants.SNTRUP761_25519_SHA512_OPENSSH).Init("sntrup761x25519_openssh", 19);
+	public static readonly BuiltinDHFactories sntrup761x25519_openssh = (BuiltinDHFactories)new BuiltinDHFactories_26(BuiltinDHFactories.Constants.Sntrup761_25519Sha512Openssh).Init("sntrup761x25519_openssh", 19);
 
 	private static readonly BuiltinDHFactories[] values_ = { dhg1, dhg14, dhg14_256, dhg15_512, dhg16_512, dhg17_512, dhg18_512, dhgex, dhgex256, ecdhp256, ecdhp384, ecdhp521, curve25519, curve25519_libssh, curve448, mlkem768x25519, mlkem768nistp256, mlkem1024nistp384, sntrup761x25519, sntrup761x25519_openssh };
 
@@ -451,7 +451,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 	public static readonly Set<BuiltinDHFactories> VALUES = Collections.UnmodifiableSet<BuiltinDHFactories>(EnumSet.AllOf<BuiltinDHFactories>(typeof(BuiltinDHFactories)));
 
-	private static readonly Map<string, DHFactory> EXTENSIONS = new TreeMap<string, DHFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, DHFactory> Extensions = new TreeMap<string, DHFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string factoryName;
 
@@ -479,9 +479,9 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	public static void RegisterExtension(DHFactory extension) {
 		string name = Objects.RequireNonNull<DHFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
-		lock (EXTENSIONS) {
-			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
-			EXTENSIONS.Put(name, extension);
+		lock (Extensions) {
+			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
+			Extensions.Put(name, extension);
 		}
 	}
 
@@ -490,8 +490,8 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	///         insensitive)
 	/// </returns>
 	public static NavigableSet<DHFactory> GetRegisteredExtensions() {
-		lock (EXTENSIONS) {
-			return GenericUtils.AsSortedSet<DHFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
+		lock (Extensions) {
+			return GenericUtils.AsSortedSet<DHFactory>(NamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
@@ -502,8 +502,8 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Remove(name);
+		lock (Extensions) {
+			return Extensions.Remove(name);
 		}
 	}
 
@@ -534,7 +534,7 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 
 	public static BuiltinDHFactories.ParseResult ParseDHFactoriesList(Collection<string> dhList) {
 		if (GenericUtils.IsEmpty(dhList)) {
-			return BuiltinDHFactories.ParseResult.EMPTY;
+			return BuiltinDHFactories.ParseResult.Empty;
 		}
 		List<DHFactory> factories = new ArrayList<DHFactory>(dhList.Size());
 		List<string> unknown = Collections.EmptyList<string>();
@@ -564,14 +564,14 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 		if (s != null) {
 			return s;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Get(name);
+		lock (Extensions) {
+			return Extensions.Get(name);
 		}
 	}
 
 	/// <summary>Represents the result of <see cref="BuiltinDHFactories.ParseDHFactoriesList"/></summary>
 	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedResourceListParseResult<DHFactory> {
-		public static readonly BuiltinDHFactories.ParseResult EMPTY = new BuiltinDHFactories.ParseResult(Collections.EmptyList<DHFactory>(), Collections.EmptyList<string>());
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinDHFactories.ParseResult Empty = new BuiltinDHFactories.ParseResult(Collections.EmptyList<DHFactory>(), Collections.EmptyList<string>());
 
 		public ParseResult(List<DHFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
@@ -582,45 +582,45 @@ public abstract class BuiltinDHFactories : Sharpen.Enum, DHFactory {
 	}
 
 	public sealed class Constants {
-		public const string DIFFIE_HELLMAN_GROUP1_SHA1 = "diffie-hellman-group1-sha1";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP1_SHA1")] public const string DiffieHellmanGroup1Sha1 = "diffie-hellman-group1-sha1";
 
-		public const string DIFFIE_HELLMAN_GROUP14_SHA1 = "diffie-hellman-group14-sha1";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP14_SHA1")] public const string DiffieHellmanGroup14Sha1 = "diffie-hellman-group14-sha1";
 
-		public const string DIFFIE_HELLMAN_GROUP14_SHA256 = "diffie-hellman-group14-sha256";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP14_SHA256")] public const string DiffieHellmanGroup14Sha256 = "diffie-hellman-group14-sha256";
 
-		public const string DIFFIE_HELLMAN_GROUP15_SHA512 = "diffie-hellman-group15-sha512";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP15_SHA512")] public const string DiffieHellmanGroup15Sha512 = "diffie-hellman-group15-sha512";
 
-		public const string DIFFIE_HELLMAN_GROUP16_SHA512 = "diffie-hellman-group16-sha512";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP16_SHA512")] public const string DiffieHellmanGroup16Sha512 = "diffie-hellman-group16-sha512";
 
-		public const string DIFFIE_HELLMAN_GROUP17_SHA512 = "diffie-hellman-group17-sha512";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP17_SHA512")] public const string DiffieHellmanGroup17Sha512 = "diffie-hellman-group17-sha512";
 
-		public const string DIFFIE_HELLMAN_GROUP18_SHA512 = "diffie-hellman-group18-sha512";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP18_SHA512")] public const string DiffieHellmanGroup18Sha512 = "diffie-hellman-group18-sha512";
 
-		public const string DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA1 = "diffie-hellman-group-exchange-sha1";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA1")] public const string DiffieHellmanGroupExchangeSha1 = "diffie-hellman-group-exchange-sha1";
 
-		public const string DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA256 = "diffie-hellman-group-exchange-sha256";
+		[Sharpen.JavaName("DIFFIE_HELLMAN_GROUP_EXCHANGE_SHA256")] public const string DiffieHellmanGroupExchangeSha256 = "diffie-hellman-group-exchange-sha256";
 
-		public const string ECDH_SHA2_NISTP256 = "ecdh-sha2-nistp256";
+		[Sharpen.JavaName("ECDH_SHA2_NISTP256")] public const string EcdhSha2Nistp256 = "ecdh-sha2-nistp256";
 
-		public const string ECDH_SHA2_NISTP384 = "ecdh-sha2-nistp384";
+		[Sharpen.JavaName("ECDH_SHA2_NISTP384")] public const string EcdhSha2Nistp384 = "ecdh-sha2-nistp384";
 
-		public const string ECDH_SHA2_NISTP521 = "ecdh-sha2-nistp521";
+		[Sharpen.JavaName("ECDH_SHA2_NISTP521")] public const string EcdhSha2Nistp521 = "ecdh-sha2-nistp521";
 
-		public const string CURVE25519_SHA256 = "curve25519-sha256";
+		[Sharpen.JavaName("CURVE25519_SHA256")] public const string Curve25519Sha256 = "curve25519-sha256";
 
-		public const string CURVE25519_SHA256_LIBSSH = "curve25519-sha256@libssh.org";
+		[Sharpen.JavaName("CURVE25519_SHA256_LIBSSH")] public const string Curve25519Sha256Libssh = "curve25519-sha256@libssh.org";
 
-		public const string CURVE448_SHA512 = "curve448-sha512";
+		[Sharpen.JavaName("CURVE448_SHA512")] public const string Curve448Sha512 = "curve448-sha512";
 
-		public const string MLKEM768_25519_SHA256 = "mlkem768x25519-sha256";
+		[Sharpen.JavaName("MLKEM768_25519_SHA256")] public const string Mlkem768_25519Sha256 = "mlkem768x25519-sha256";
 
-		public const string MLKEM768_NISTP256_SHA256 = "mlkem768nistp256-sha256";
+		[Sharpen.JavaName("MLKEM768_NISTP256_SHA256")] public const string Mlkem768Nistp256Sha256 = "mlkem768nistp256-sha256";
 
-		public const string MLKEM1024_NISTP384_SHA384 = "mlkem1024nistp384-sha384";
+		[Sharpen.JavaName("MLKEM1024_NISTP384_SHA384")] public const string Mlkem1024Nistp384Sha384 = "mlkem1024nistp384-sha384";
 
-		public const string SNTRUP761_25519_SHA512 = "sntrup761x25519-sha512";
+		[Sharpen.JavaName("SNTRUP761_25519_SHA512")] public const string Sntrup761_25519Sha512 = "sntrup761x25519-sha512";
 
-		public const string SNTRUP761_25519_SHA512_OPENSSH = "sntrup761x25519-sha512@openssh.com";
+		[Sharpen.JavaName("SNTRUP761_25519_SHA512_OPENSSH")] public const string Sntrup761_25519Sha512Openssh = "sntrup761x25519-sha512@openssh.com";
 
 		internal Constants() {
 			throw new System.NotSupportedException("No instance allowed");

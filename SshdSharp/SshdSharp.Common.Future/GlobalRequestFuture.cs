@@ -39,12 +39,12 @@ public class GlobalRequestFuture : DefaultSshFuture<GlobalRequestFuture>, HasExc
 	public interface ReplyHandler {
 		/// <summary>
 		/// Invoked by the framework upon reception of the reply. If the global request was sent with
-		/// <c>want-reply = false</c>, it is invoked with <see cref="SshConstants.SSH_MSG_REQUEST_SUCCESS"/> and an empty
+		/// <c>want-reply = false</c>, it is invoked with <see cref="SshConstants.SshMsgRequestSuccess"/> and an empty
 		/// buffer after the request was successfully sent.
 		/// </summary>
 		/// <param name="cmd">
-		/// the command received, can be one of <see cref="SshConstants.SSH_MSG_REQUEST_SUCCESS"/>,
-		///               <see cref="SshConstants.SSH_MSG_UNIMPLEMENTED"/>, or <see cref="SshConstants.SSH_MSG_REQUEST_FAILURE"/>
+		/// the command received, can be one of <see cref="SshConstants.SshMsgRequestSuccess"/>,
+		///               <see cref="SshConstants.SshMsgUnimplemented"/>, or <see cref="SshConstants.SshMsgRequestFailure"/>
 		/// </param>
 		/// <param name="buffer">the <see cref="global::SshdSharp.Common.Util.Buffer.Buffer"/> received</param>
 		void Accept(int cmd, global::SshdSharp.Common.Util.Buffer.Buffer buffer);

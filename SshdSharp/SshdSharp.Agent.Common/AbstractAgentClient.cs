@@ -77,7 +77,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 				rep.PutUInt(0L);
 				rep.Rpos(rep.Wpos());
 				rep.PutUInt(1L);
-				rep.PutByte(SshAgentConstants.SSH2_AGENT_FAILURE);
+				rep.PutByte(SshAgentConstants.Ssh2AgentFailure);
 			}
 			Reply(Prepare(rep));
 		}
@@ -89,7 +89,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 			log.Debug("process(cmd={})", SshAgentConstants.GetCommandMessageName(cmd));
 		}
 		switch (cmd) {
-		case (sbyte)SshAgentConstants.SSH2_AGENTC_REQUEST_IDENTITIES:
+		case (sbyte)SshAgentConstants.Ssh2AgentcRequestIdentities:
 			{
 				Iterable<Map.Entry<PublicKey, string>> ids = agent.GetIdentities();
 				Collection<Map.Entry<PublicKey, string>> keys;
@@ -103,7 +103,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 					}
 					keys = c;
 				}
-				rep.PutByte(SshAgentConstants.SSH2_AGENT_IDENTITIES_ANSWER);
+				rep.PutByte(SshAgentConstants.Ssh2AgentIdentitiesAnswer);
 				rep.PutUInt(keys.Size());
 				foreach (Map.Entry<PublicKey, string> key in keys) {
 					rep.PutPublicKey(key.GetKey());
@@ -111,7 +111,7 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 				}
 				break;
 			}
-		case (sbyte)SshAgentConstants.SSH2_AGENTC_SIGN_REQUEST:
+		case (sbyte)SshAgentConstants.Ssh2AgentcSignRequest:
 			{
 				PublicKey signingKey = req.GetPublicKey();
 				byte[] data = req.GetBytes();
@@ -121,13 +121,13 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 				}
 				string keyType = ValidateUtils.CheckNotNullAndNotEmpty(KeyUtils.GetKeyType(signingKey), "Cannot resolve key type of %s", signingKey.GetType().GetSimpleName());
 				string signatureAlgorithm = keyType;
-				if (KeyPairProvider.SSH_RSA.Equals(keyType)) {
+				if (KeyPairProvider.SshRsa.Equals(keyType)) {
 					switch (flags) {
 					case 4:
-						signatureAlgorithm = KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS;
+						signatureAlgorithm = KeyUtils.RsaSha512KeyTypeAlias;
 						break;
 					case 2:
-						signatureAlgorithm = KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS;
+						signatureAlgorithm = KeyUtils.RsaSha256KeyTypeAlias;
 						break;
 					case 0:
 						break;
@@ -146,11 +146,11 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 				else {
 					sig.PutBytes(signature);
 				}
-				rep.PutByte(SshAgentConstants.SSH2_AGENT_SIGN_RESPONSE);
+				rep.PutByte(SshAgentConstants.Ssh2AgentSignResponse);
 				rep.PutBytes(sig.Array(), sig.Rpos(), sig.Available());
 				break;
 			}
-		case (sbyte)SshAgentConstants.SSH2_AGENTC_ADD_IDENTITY:
+		case (sbyte)SshAgentConstants.Ssh2AgentcAddIdentity:
 			{
 				KeyPair keyToAdd = req.GetKeyPair();
 				string comment = req.GetString();
@@ -158,28 +158,28 @@ public abstract class AbstractAgentClient : AbstractLoggingBean {
 					log.Debug("SSH2_AGENTC_ADD_IDENTITY comment={}", comment);
 				}
 				agent.AddIdentity(keyToAdd, comment);
-				rep.PutByte(SshAgentConstants.SSH_AGENT_SUCCESS);
+				rep.PutByte(SshAgentConstants.SshAgentSuccess);
 				break;
 			}
-		case (sbyte)SshAgentConstants.SSH2_AGENTC_REMOVE_IDENTITY:
+		case (sbyte)SshAgentConstants.Ssh2AgentcRemoveIdentity:
 			{
 				PublicKey keyToRemove = req.GetPublicKey();
 				if (debugEnabled) {
 					log.Debug("SSH2_AGENTC_REMOVE_IDENTITY {}", keyToRemove.GetType().GetSimpleName());
 				}
 				agent.RemoveIdentity(keyToRemove);
-				rep.PutByte(SshAgentConstants.SSH_AGENT_SUCCESS);
+				rep.PutByte(SshAgentConstants.SshAgentSuccess);
 				break;
 			}
-		case (sbyte)SshAgentConstants.SSH2_AGENTC_REMOVE_ALL_IDENTITIES:
+		case (sbyte)SshAgentConstants.Ssh2AgentcRemoveAllIdentities:
 			agent.RemoveAllIdentities();
-			rep.PutByte(SshAgentConstants.SSH_AGENT_SUCCESS);
+			rep.PutByte(SshAgentConstants.SshAgentSuccess);
 			break;
 		default:
 			if (debugEnabled) {
 				log.Debug("Unknown command: {}", SshAgentConstants.GetCommandMessageName(cmd));
 			}
-			rep.PutByte(SshAgentConstants.SSH2_AGENT_FAILURE);
+			rep.PutByte(SshAgentConstants.Ssh2AgentFailure);
 			break;
 		}
 	}

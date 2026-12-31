@@ -53,26 +53,26 @@ public class ChannelExec : PtyCapableChannelSession {
 			log.Debug("doOpen({}) send SSH_MSG_CHANNEL_REQUEST exec command={}", this, command);
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
-		bool wantReply = CoreModuleProperties.REQUEST_EXEC_REPLY.GetRequired(this).Value;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, cmdBytes.Length + Integer.SIZE);
+		bool wantReply = CoreModuleProperties.RequestExecReply.GetRequired(this).Value;
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, cmdBytes.Length + Integer.SIZE);
 		buffer.PutUInt(Recipient);
-		buffer.PutString(Channel.CHANNEL_EXEC);
+		buffer.PutString(Channel.ChannelExec);
 		buffer.PutBoolean(wantReply);
 		buffer.PutBytes(cmdBytes);
-		AddPendingRequest(Channel.CHANNEL_EXEC, wantReply);
+		AddPendingRequest(Channel.ChannelExec, wantReply);
 		WritePacket(buffer);
 		base.DoOpen();
 	}
 
 	public override void HandleSuccess() {
-		Date pending = RemovePendingRequest(Channel.CHANNEL_EXEC);
+		Date pending = RemovePendingRequest(Channel.ChannelExec);
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleSuccess({}) pending={}, command={}", this, pending, command);
 		}
 	}
 
 	public override void HandleFailure() {
-		Date pending = RemovePendingRequest(Channel.CHANNEL_EXEC);
+		Date pending = RemovePendingRequest(Channel.ChannelExec);
 		if (pending != null) {
 			log.Warn("handleFailure({}) pending since={}, command={}", this, pending, command);
 			Close(true);

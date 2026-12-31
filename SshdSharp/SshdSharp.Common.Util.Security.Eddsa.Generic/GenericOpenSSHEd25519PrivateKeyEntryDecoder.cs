@@ -29,37 +29,37 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<PUB, PRV>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<PUB, PRV> where PUB : PublicKey where PRV : PrivateKey {
 	protected internal readonly EdDSASupport<PUB, PRV> edDSASupport;
 
-	public GenericOpenSSHEd25519PrivateKeyEntryDecoder(System.Type pubType, System.Type prvType, EdDSASupport<PUB, PRV> edDSASupport) : base(pubType, prvType, Collections.SingletonList<string>(KeyPairProvider.SSH_ED25519)) {
+	public GenericOpenSSHEd25519PrivateKeyEntryDecoder(System.Type pubType, System.Type prvType, EdDSASupport<PUB, PRV> edDSASupport) : base(pubType, prvType, Collections.SingletonList<string>(KeyPairProvider.SshEd25519)) {
 		this.edDSASupport = edDSASupport;
 	}
 
 	public override PRV DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData) {
-		if (!KeyPairProvider.SSH_ED25519.Equals(keyType)) {
+		if (!KeyPairProvider.SshEd25519.Equals(keyType)) {
 			throw new InvalidKeyException("Unsupported key type: " + keyType);
 		}
 		if (!SecurityUtils.IsEDDSACurveSupported()) {
-			throw new NoSuchAlgorithmException(SecurityUtils.EDDSA + " provider not supported");
+			throw new NoSuchAlgorithmException(SecurityUtils.Eddsa + " provider not supported");
 		}
 		// ed25519 bernstein naming: pk .. public key, sk .. secret key
 		// we expect to find two byte arrays with the following structure (type:size):
 		// [pk:32], [sk:32,pk:32]
-		byte[] pk = GenericUtils.EMPTY_BYTE_ARRAY;
-		byte[] keypair = GenericUtils.EMPTY_BYTE_ARRAY;
+		byte[] pk = GenericUtils.EmptyByteArray;
+		byte[] keypair = GenericUtils.EmptyByteArray;
 		try {
-			pk = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PK_SIZE * 2);
-			keypair = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KEYPAIR_SIZE * 2);
-			if (pk.Length != GenericOpenSSHEd25519PrivateKeyEntryDecoder.PK_SIZE) {
-				throw new InvalidKeyException(Strings.Format("Unexpected pk size: %s (expected %s)", pk.Length, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PK_SIZE));
+			pk = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize * 2);
+			keypair = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize * 2);
+			if (pk.Length != GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize) {
+				throw new InvalidKeyException(Strings.Format("Unexpected pk size: %s (expected %s)", pk.Length, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize));
 			}
-			if (keypair.Length != GenericOpenSSHEd25519PrivateKeyEntryDecoder.KEYPAIR_SIZE) {
-				throw new InvalidKeyException(Strings.Format("Unexpected keypair size: %s (expected %s)", keypair.Length, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KEYPAIR_SIZE));
+			if (keypair.Length != GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize) {
+				throw new InvalidKeyException(Strings.Format("Unexpected keypair size: %s (expected %s)", keypair.Length, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize));
 			}
 			// verify that the keypair contains the expected pk
 			// yes, it's stored redundant, this seems to mimic the output structure of the keypair generation interface
-			if (!Arrays.Equals(pk, Arrays.CopyOfRange(keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SK_SIZE, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KEYPAIR_SIZE))) {
+			if (!Arrays.Equals(pk, Arrays.CopyOfRange(keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize, GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize))) {
 				throw new InvalidKeyException("Keypair did not contain the public key.");
 			}
-			byte[] sk = Arrays.CopyOf(keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SK_SIZE);
+			byte[] sk = Arrays.CopyOf(keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize);
 			PRV privateKey = edDSASupport.GenerateEDDSAPrivateKey(sk);
 			// we can now verify the generated pk matches the one we read
 			if (!Arrays.Equals(edDSASupport.GetPublicKeyData(RecoverPublicKey(privateKey)), pk)) {
@@ -84,12 +84,12 @@ public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::Ssh
 		byte[] sk = edDSASupport.GetPrivateKeyData(key);
 		byte[] pk = edDSASupport.GetPublicKeyData(pubKey);
 		Objects.RequireNonNull<byte[]>(sk, "No seed");
-		byte[] keypair = new byte[GenericOpenSSHEd25519PrivateKeyEntryDecoder.KEYPAIR_SIZE];
-		JavaSystem.Arraycopy(sk, 0, keypair, 0, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SK_SIZE);
-		JavaSystem.Arraycopy(pk, 0, keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SK_SIZE, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PK_SIZE);
+		byte[] keypair = new byte[GenericOpenSSHEd25519PrivateKeyEntryDecoder.KeypairSize];
+		JavaSystem.Arraycopy(sk, 0, keypair, 0, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize);
+		JavaSystem.Arraycopy(pk, 0, keypair, GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize, GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, pk);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(s, keypair);
-		return KeyPairProvider.SSH_ED25519;
+		return KeyPairProvider.SshEd25519;
 	}
 
 	public virtual bool IsPublicKeyRecoverySupported => true;
@@ -119,15 +119,15 @@ public class GenericOpenSSHEd25519PrivateKeyEntryDecoder<PUB, PRV> : global::Ssh
 		}
 	}
 
-	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(SecurityUtils.EDDSA);
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(SecurityUtils.Eddsa);
 
-	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(SecurityUtils.EDDSA);
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(SecurityUtils.Eddsa);
 }
 
 public static class GenericOpenSSHEd25519PrivateKeyEntryDecoder {
-	internal const int PK_SIZE = 32;
+	[Sharpen.JavaName("PK_SIZE")] internal const int PkSize = 32;
 
-	internal const int SK_SIZE = 32;
+	[Sharpen.JavaName("SK_SIZE")] internal const int SkSize = 32;
 
-	internal const int KEYPAIR_SIZE = GenericOpenSSHEd25519PrivateKeyEntryDecoder.PK_SIZE + GenericOpenSSHEd25519PrivateKeyEntryDecoder.SK_SIZE;
+	[Sharpen.JavaName("KEYPAIR_SIZE")] internal const int KeypairSize = GenericOpenSSHEd25519PrivateKeyEntryDecoder.PkSize + GenericOpenSSHEd25519PrivateKeyEntryDecoder.SkSize;
 }

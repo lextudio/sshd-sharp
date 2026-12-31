@@ -24,7 +24,7 @@ using Buffer = SshdSharp.Common.Util.Buffer.Buffer;
 public class NoFlowControl : AbstractKexExtensionParser<string>, global::SshdSharp.Common.Kex.Extension.KexExtensionParser<string> {
 	public const string NAME = "no-flow-control";
 
-	public static readonly NoFlowControl INSTANCE = new NoFlowControl();
+	[Sharpen.JavaName("INSTANCE")] public static readonly NoFlowControl Instance = new NoFlowControl();
 
 	public NoFlowControl() : base(NAME) {
 	}

@@ -27,13 +27,13 @@ using Sharpen;
 /// </summary>
 /// <remarks>This is a Singleton.</remarks>
 public sealed class SelectorUtils {
-	public const string PATTERN_HANDLER_PREFIX = "[";
+	[Sharpen.JavaName("PATTERN_HANDLER_PREFIX")] public const string PatternHandlerPrefix = "[";
 
-	public const string PATTERN_HANDLER_SUFFIX = "]";
+	[Sharpen.JavaName("PATTERN_HANDLER_SUFFIX")] public const string PatternHandlerSuffix = "]";
 
-	public const string REGEX_HANDLER_PREFIX = "%regex[";
+	[Sharpen.JavaName("REGEX_HANDLER_PREFIX")] public const string RegexHandlerPrefix = "%regex[";
 
-	public const string ANT_HANDLER_PREFIX = "%ant[";
+	[Sharpen.JavaName("ANT_HANDLER_PREFIX")] public const string AntHandlerPrefix = "%ant[";
 
 	/// <summary>Private Constructor</summary>
 	private SelectorUtils() {
@@ -69,14 +69,14 @@ public sealed class SelectorUtils {
 	}
 
 	public static bool MatchPatternStart(string pattern, string str, string separator, bool isCaseSensitive) {
-		if ((pattern.Length > (REGEX_HANDLER_PREFIX.Length + PATTERN_HANDLER_SUFFIX.Length + 1)) && pattern.StartsWithOrdinal(REGEX_HANDLER_PREFIX) && pattern.EndsWithOrdinal(PATTERN_HANDLER_SUFFIX)) {
+		if ((pattern.Length > (RegexHandlerPrefix.Length + PatternHandlerSuffix.Length + 1)) && pattern.StartsWithOrdinal(RegexHandlerPrefix) && pattern.EndsWithOrdinal(PatternHandlerSuffix)) {
 			// FIXME: ICK! But we can't do partial matches for regex, so we have to reserve judgement until we have
 			// a file to deal with, or we can definitely say this is an exclusion...
 			return true;
 		}
 		else {
-			if ((pattern.Length > (ANT_HANDLER_PREFIX.Length + PATTERN_HANDLER_SUFFIX.Length + 1)) && pattern.StartsWithOrdinal(ANT_HANDLER_PREFIX) && pattern.EndsWithOrdinal(PATTERN_HANDLER_SUFFIX)) {
-				pattern = pattern.SubstringTo(ANT_HANDLER_PREFIX.Length, pattern.Length - PATTERN_HANDLER_SUFFIX.Length);
+			if ((pattern.Length > (AntHandlerPrefix.Length + PatternHandlerSuffix.Length + 1)) && pattern.StartsWithOrdinal(AntHandlerPrefix) && pattern.EndsWithOrdinal(PatternHandlerSuffix)) {
+				pattern = pattern.SubstringTo(AntHandlerPrefix.Length, pattern.Length - PatternHandlerSuffix.Length);
 			}
 			if (MatchAntPathPatternStart(pattern, str, separator, isCaseSensitive)) {
 				return true;
@@ -143,13 +143,13 @@ public sealed class SelectorUtils {
 	}
 
 	public static bool MatchPath(string pattern, string str, string separator, bool isCaseSensitive) {
-		if ((pattern.Length > (REGEX_HANDLER_PREFIX.Length + PATTERN_HANDLER_SUFFIX.Length + 1)) && pattern.StartsWithOrdinal(REGEX_HANDLER_PREFIX) && pattern.EndsWithOrdinal(PATTERN_HANDLER_SUFFIX)) {
-			pattern = pattern.SubstringTo(REGEX_HANDLER_PREFIX.Length, pattern.Length - PATTERN_HANDLER_SUFFIX.Length);
+		if ((pattern.Length > (RegexHandlerPrefix.Length + PatternHandlerSuffix.Length + 1)) && pattern.StartsWithOrdinal(RegexHandlerPrefix) && pattern.EndsWithOrdinal(PatternHandlerSuffix)) {
+			pattern = pattern.SubstringTo(RegexHandlerPrefix.Length, pattern.Length - PatternHandlerSuffix.Length);
 			return str.Matches(pattern);
 		}
 		else {
-			if ((pattern.Length > (ANT_HANDLER_PREFIX.Length + PATTERN_HANDLER_SUFFIX.Length + 1)) && pattern.StartsWithOrdinal(ANT_HANDLER_PREFIX) && pattern.EndsWithOrdinal(PATTERN_HANDLER_SUFFIX)) {
-				pattern = pattern.SubstringTo(ANT_HANDLER_PREFIX.Length, pattern.Length - PATTERN_HANDLER_SUFFIX.Length);
+			if ((pattern.Length > (AntHandlerPrefix.Length + PatternHandlerSuffix.Length + 1)) && pattern.StartsWithOrdinal(AntHandlerPrefix) && pattern.EndsWithOrdinal(PatternHandlerSuffix)) {
+				pattern = pattern.SubstringTo(AntHandlerPrefix.Length, pattern.Length - PatternHandlerSuffix.Length);
 			}
 			return MatchAntPathPattern(pattern, str, separator, isCaseSensitive);
 		}

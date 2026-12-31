@@ -26,11 +26,11 @@ using Session = SshdSharp.Common.Session.Session;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public abstract class AbstractUserAuthServiceFactory : AbstractLoggingBean, ServiceFactory {
-	public const string DEFAULT_NAME = "ssh-userauth";
+	[Sharpen.JavaName("DEFAULT_NAME")] public const string DefaultName = "ssh-userauth";
 
 	private readonly string name;
 
-	protected internal AbstractUserAuthServiceFactory() : this(DEFAULT_NAME) {
+	protected internal AbstractUserAuthServiceFactory() : this(DefaultName) {
 	}
 
 	protected internal AbstractUserAuthServiceFactory(string name) {

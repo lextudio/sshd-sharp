@@ -41,14 +41,14 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 /// passphrase-protected encrypted private keys.
 /// </summary>
 public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys.Writer.KeyPairResourceWriter<OpenSSHKeyEncryptionContext> {
-	public const string DASHES = "-----";
+	[Sharpen.JavaName("DASHES")] public const string Dashes = "-----";
 
 	//$NON-NLS-1$
-	public const int LINE_LENGTH = 70;
+	[Sharpen.JavaName("LINE_LENGTH")] public const int LineLength = 70;
 
-	public static readonly OpenSSHKeyPairResourceWriter INSTANCE = new OpenSSHKeyPairResourceWriter();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHKeyPairResourceWriter Instance = new OpenSSHKeyPairResourceWriter();
 
-	private static readonly Pattern VERTICALSPACE = Pattern.Compile("\\v");
+	[Sharpen.JavaName("VERTICALSPACE")] private static readonly Pattern Verticalspace = Pattern.Compile("\\v");
 
 	//$NON-NLS-1$
 	public OpenSSHKeyPairResourceWriter() {
@@ -62,11 +62,11 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 		}
 		OpenSSHKeyEncryptionContext opt = DetermineEncryption(options);
 		// See https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.key
-		Write(@out, DASHES + OpenSSHKeyPairResourceParser.BEGIN_MARKER + DASHES);
+		Write(@out, Dashes + OpenSSHKeyPairResourceParser.BeginMarker + Dashes);
 		// $NON-NLS-1$
 		// OpenSSH expects a single \n here, not a system line terminator!
 		@out.Write('\n');
-		string cipherName = OpenSSHParserContext.NONE_CIPHER;
+		string cipherName = OpenSSHParserContext.NoneCipher;
 		int blockSize = 8;
 		// OpenSSH "none" cipher has block size 8
 		if (opt != null) {
@@ -80,12 +80,12 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 			blockSize = spec.CipherBlockSize;
 		}
 		byte[] privateBytes = EncodePrivateKey(key, keyType, blockSize, comment);
-		string kdfName = OpenSSHParserContext.NONE_CIPHER;
-		byte[] kdfOptions = GenericUtils.EMPTY_BYTE_ARRAY;
+		string kdfName = OpenSSHParserContext.NoneCipher;
+		byte[] kdfOptions = GenericUtils.EmptyByteArray;
 		try {
 			using (SecureByteArrayOutputStream bytes = new SecureByteArrayOutputStream())
 			{
-				Write(bytes, OpenSSHKeyPairResourceParser.AUTH_MAGIC);
+				Write(bytes, OpenSSHKeyPairResourceParser.AuthMagic);
 				bytes.Write(0);
 				if (opt != null) {
 					OpenSSHKeyPairResourceWriter.KeyEncryptor encryptor = new OpenSSHKeyPairResourceWriter.KeyEncryptor(opt);
@@ -103,13 +103,13 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 				// 1 key only.
 				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, EncodePublicKey(key.GetPublic(), keyType));
 				global::SshdSharp.Common.Config.Keys.KeyEntryResolver.WriteRLEBytes(bytes, privateBytes);
-				Write(@out, bytes.ToByteArray(), LINE_LENGTH);
+				Write(@out, bytes.ToByteArray(), LineLength);
 			}
 		}
 		finally {
 			Arrays.Fill(privateBytes, unchecked((byte)(0)));
 		}
-		Write(@out, DASHES + OpenSSHKeyPairResourceParser.END_MARKER + DASHES);
+		Write(@out, Dashes + OpenSSHKeyPairResourceParser.EndMarker + Dashes);
 		// $NON-NLS-1$
 		@out.Write('\n');
 	}
@@ -204,7 +204,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 
 	public static string FirstLine(string text) {
 		if (GenericUtils.IsNotEmpty(Strings.Chars(text))) {
-			Matcher m = VERTICALSPACE.Matcher(Strings.Chars(text));
+			Matcher m = Verticalspace.Matcher(Strings.Chars(text));
 			if (m.Find()) {
 				return text.SubstringTo(0, m.Start()).TrimAscii();
 			}
@@ -218,7 +218,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 
 	/// <summary>A key encryptor for modern-style OpenSSH private keys using the bcrypt KDF.</summary>
 	public class KeyEncryptor : AESPrivateKeyObfuscator {
-		public const int BCRYPT_SALT_LENGTH = 16;
+		[Sharpen.JavaName("BCRYPT_SALT_LENGTH")] public const int BcryptSaltLength = 16;
 
 		protected internal readonly OpenSSHKeyEncryptionContext options;
 
@@ -253,8 +253,8 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 			if (iv == null) {
 				iv = GenerateInitializationVector(context);
 			}
-			byte[] salt = new byte[BCRYPT_SALT_LENGTH];
-			Random random = JceRandomFactory.INSTANCE.Create();
+			byte[] salt = new byte[BcryptSaltLength];
+			Random random = JceRandomFactory.Instance.Create();
 			random.Fill(salt);
 			byte[] kdfOutput = new byte[keyLength + iv.Length];
 			BCrypt bcrypt = new BCrypt();
@@ -287,7 +287,7 @@ public class OpenSSHKeyPairResourceWriter : global::SshdSharp.Common.Config.Keys
 
 		protected internal virtual byte[] Convert(string password) {
 			if (GenericUtils.IsEmpty(Strings.Chars(password))) {
-				return GenericUtils.EMPTY_BYTE_ARRAY;
+				return GenericUtils.EmptyByteArray;
 			}
 			char[] pass = password.ToCharArray();
 			ByteBuffer bytes;

@@ -37,7 +37,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>An initial handler for &quot;hostkeys-prove-00@openssh.com&quot; request</summary>
 /// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL"/>
 public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureFactoriesManager {
-	public const string REQUEST = "hostkeys-prove-00@openssh.com";
+	[Sharpen.JavaName("REQUEST")] public const string Request = "hostkeys-prove-00@openssh.com";
 
 	internal sealed class OpenSshHostKeysHandler_1 : OpenSshHostKeysHandler {
 		internal OpenSshHostKeysHandler_1() {
@@ -52,14 +52,14 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 		}
 	}
 
-	public static readonly OpenSshHostKeysHandler INSTANCE = new OpenSshHostKeysHandler_1();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSshHostKeysHandler Instance = new OpenSshHostKeysHandler_1();
 
 	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
 
-	public OpenSshHostKeysHandler() : base(REQUEST) {
+	public OpenSshHostKeysHandler() : base(Request) {
 	}
 
-	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(REQUEST, parser) {
+	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(Request, parser) {
 	}
 
 	public virtual List<global::SshdSharp.Common.NamedFactory<Signature>> SignatureFactories => factories;
@@ -76,7 +76,7 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 			log.Debug("handleHostKeys({})[want-reply={}] received {} keys - factories={}", session, wantReply, GenericUtils.Size(keys), NamedResource.GetNames<global::SshdSharp.Common.NamedFactory<Signature>>(factories));
 		}
 		// generate the required signatures
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS);
+		buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess);
 		Buffer buf = new ByteArrayBuffer();
 		byte[] sessionId = session.SessionId;
 		KeyPairProvider kpp = Objects.RequireNonNull<KeyPairProvider>(((ServerSession)session).KeyPairProvider, "No server keys provider");
@@ -93,7 +93,7 @@ public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler, SignatureF
 			}
 			verifier.InitSigner(session, kp.GetPrivate());
 			buf.Clear();
-			buf.PutString(REQUEST);
+			buf.PutString(Request);
 			buf.PutBytes(sessionId);
 			buf.PutPublicKey(k);
 			byte[] data = buf.CompactData;

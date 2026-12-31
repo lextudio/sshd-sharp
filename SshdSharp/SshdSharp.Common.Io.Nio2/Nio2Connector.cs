@@ -59,7 +59,7 @@ public class Nio2Connector : Nio2Service, IoConnector {
 			// future, we can cancel the future to abort the connection attempt, but we need to use our own thread pool
 			// for waiting on the future and invoking the completion handler.
 			Future<object> cf = socket.Connect(address);
-			long? connectTimeout = CoreModuleProperties.IO_CONNECT_TIMEOUT.Get(propertyResolver).Map<long?>(new FunctionLambda<Duration, long?>((d) => {
+			long? connectTimeout = CoreModuleProperties.IoConnectTimeout.Get(propertyResolver).Map<long?>(new FunctionLambda<Duration, long?>((d) => {
 				if (d.IsZero() || d.IsNegative()) {
 					return null;
 				}

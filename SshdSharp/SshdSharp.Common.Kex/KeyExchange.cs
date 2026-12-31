@@ -28,9 +28,9 @@ using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>Key exchange algorithm.</summary>
 public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.SessionHolder<global::SshdSharp.Common.Session.Session> {
-	public static readonly NavigableMap<int?, string> GROUP_KEX_OPCODES_MAP = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEX_DH_GEX_"));
+	[Sharpen.JavaName("GROUP_KEX_OPCODES_MAP")] public static readonly NavigableMap<int?, string> GroupKexOpcodesMap = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEX_DH_GEX_"));
 
-	public static readonly NavigableMap<int?, string> SIMPLE_KEX_OPCODES_MAP = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEXDH_"));
+	[Sharpen.JavaName("SIMPLE_KEX_OPCODES_MAP")] public static readonly NavigableMap<int?, string> SimpleKexOpcodesMap = Collections.UnmodifiableNavigableMap<int?, string>(LoggingUtils.GenerateMnemonicMap(typeof(SshConstants), "SSH_MSG_KEXDH_"));
 
 	/// <summary>Initialize the key exchange algorithm.</summary>
 	/// <param name="v_s">the server identification string</param>
@@ -60,7 +60,7 @@ public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.S
 	byte[] K { get; }
 
 	public static string GetGroupKexOpcodeName(int cmd) {
-		string name = KeyExchange.GROUP_KEX_OPCODES_MAP.Get(cmd);
+		string name = KeyExchange.GroupKexOpcodesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return SshConstants.GetCommandMessageName(cmd);
 		}
@@ -70,7 +70,7 @@ public interface KeyExchange : NamedResource, global::SshdSharp.Common.Session.S
 	}
 
 	public static string GetSimpleKexOpcodeName(int cmd) {
-		string name = KeyExchange.SIMPLE_KEX_OPCODES_MAP.Get(cmd);
+		string name = KeyExchange.SimpleKexOpcodesMap.Get(cmd);
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return SshConstants.GetCommandMessageName(cmd);
 		}

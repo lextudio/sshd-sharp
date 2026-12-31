@@ -25,9 +25,9 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class DSSBufferPublicKeyParser : AbstractBufferPublicKeyParser<DSAPublicKey> {
-	public static readonly DSSBufferPublicKeyParser INSTANCE = new DSSBufferPublicKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly DSSBufferPublicKeyParser Instance = new DSSBufferPublicKeyParser();
 
-	public DSSBufferPublicKeyParser() : base(typeof(DSAPublicKey), KeyPairProvider.SSH_DSS) {
+	public DSSBufferPublicKeyParser() : base(typeof(DSAPublicKey), KeyPairProvider.SshDss) {
 	}
 
 	public override DSAPublicKey GetRawPublicKey(string keyType, Buffer buffer) {
@@ -36,6 +36,6 @@ public class DSSBufferPublicKeyParser : AbstractBufferPublicKeyParser<DSAPublicK
 		BigInteger q = buffer.GetMPInt();
 		BigInteger g = buffer.GetMPInt();
 		BigInteger y = buffer.GetMPInt();
-		return GeneratePublicKey<DSAPublicKeySpec>(KeyUtils.DSS_ALGORITHM, new DSAPublicKeySpec(y, p, q, g));
+		return GeneratePublicKey<DSAPublicKeySpec>(KeyUtils.DssAlgorithm, new DSAPublicKeySpec(y, p, q, g));
 	}
 }

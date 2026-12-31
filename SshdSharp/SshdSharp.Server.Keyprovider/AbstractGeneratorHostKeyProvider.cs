@@ -39,21 +39,21 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 /// and saved (provided a path is configured and <see cref="AbstractGeneratorHostKeyProvider.IsOverwriteAllowed"/>
 /// </summary>
 public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider, AlgorithmNameProvider, KeySizeIndicator {
-	public const string DEFAULT_ALGORITHM = "EC";
+	[Sharpen.JavaName("DEFAULT_ALGORITHM")] public const string DefaultAlgorithm = "EC";
 
-	public const bool DEFAULT_ALLOWED_TO_OVERWRITE = true;
+	[Sharpen.JavaName("DEFAULT_ALLOWED_TO_OVERWRITE")] public const bool DefaultAllowedToOverwrite = true;
 
 	private readonly AtomicReference<Iterable<KeyPair>> keyPairHolder = new AtomicReference<Iterable<KeyPair>>();
 
 	private global::Sharpen.Path path;
 
-	private string algorithm = DEFAULT_ALGORITHM;
+	private string algorithm = DefaultAlgorithm;
 
 	private int keySize;
 
 	private AlgorithmParameterSpec keySpec;
 
-	private bool overwriteAllowed = DEFAULT_ALLOWED_TO_OVERWRITE;
+	private bool overwriteAllowed = DefaultAllowedToOverwrite;
 
 	private bool enforceFilePermissions = true;
 
@@ -203,7 +203,7 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		if ((!Files.Exists(keyPath, options)) || (!Files.IsRegularFile(keyPath, options))) {
 			return null;
 		}
-		Iterable<KeyPair> ids = ReadKeyPairs(session, keyPath, IoUtils.EMPTY_OPEN_OPTIONS);
+		Iterable<KeyPair> ids = ReadKeyPairs(session, keyPath, IoUtils.EmptyOpenOptions);
 		KeyPair kp = GenericUtils.Head<KeyPair>(ids);
 		if (kp == null) {
 			return null;
@@ -211,8 +211,8 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 		// Assume all keys are of same type
 		PublicKey key = kp.GetPublic();
 		string keyAlgorithm = key.GetAlgorithm();
-		if (BuiltinIdentities.Constants.ECDSA.EqualsIgnoreCase(keyAlgorithm)) {
-			keyAlgorithm = KeyUtils.EC_ALGORITHM;
+		if (BuiltinIdentities.Constants.Ecdsa.EqualsIgnoreCase(keyAlgorithm)) {
+			keyAlgorithm = KeyUtils.EcAlgorithm;
 		}
 		if (Objects.Equals(alg, keyAlgorithm) || EdDSAAlgorithmsMatch(alg, keyAlgorithm)) {
 			if (log.IsDebugEnabled()) {
@@ -322,12 +322,12 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 			generator.Initialize(keySpec);
 			log.Info("generateKeyPair({}) generating host key - spec={}", algorithm, keySpec.GetType().GetSimpleName());
 		}
-		else if (KeyUtils.EC_ALGORITHM.Equals(algorithm)) {
+		else if (KeyUtils.EcAlgorithm.Equals(algorithm)) {
 			ECCurves curve;
 			// If left to our own devices choose the biggest key size possible
 			if (keySize == 0) {
-				int numCurves = ECCurves.SORTED_KEY_SIZE.Size();
-				curve = ECCurves.SORTED_KEY_SIZE.Get(numCurves - 1);
+				int numCurves = ECCurves.SortedKeySize.Size();
+				curve = ECCurves.SortedKeySize.Get(numCurves - 1);
 			}
 			else {
 				curve = ECCurves.FromCurveSize(keySize);
@@ -349,6 +349,6 @@ public abstract class AbstractGeneratorHostKeyProvider : AbstractKeyPairProvider
 	}
 
 	internal virtual bool EdDSAAlgorithmsMatch(string expectedAlgorithm, string keyAlgorithm) {
-		return (expectedAlgorithm.EqualsIgnoreCase(SecurityUtils.EDDSA) || expectedAlgorithm.EqualsIgnoreCase(SecurityUtils.ED25519)) && (keyAlgorithm.EqualsIgnoreCase(SecurityUtils.EDDSA) || keyAlgorithm.EqualsIgnoreCase(SecurityUtils.ED25519));
+		return (expectedAlgorithm.EqualsIgnoreCase(SecurityUtils.Eddsa) || expectedAlgorithm.EqualsIgnoreCase(SecurityUtils.Ed25519)) && (keyAlgorithm.EqualsIgnoreCase(SecurityUtils.Eddsa) || keyAlgorithm.EqualsIgnoreCase(SecurityUtils.Ed25519));
 	}
 }

@@ -51,7 +51,7 @@ public class BufferedIoOutputStream : AbstractInnerCloseable, IoOutputStream, Ch
 
 	protected internal readonly AtomicReference<SshChannelBufferedOutputException> pendingException = new AtomicReference<SshChannelBufferedOutputException>();
 
-	public BufferedIoOutputStream(object id, long channelId, IoOutputStream @out, PropertyResolver resolver) : this(id, channelId, @out, CoreModuleProperties.BUFFERED_IO_OUTPUT_MAX_PENDING_WRITE_SIZE.GetRequired(resolver).Value, CoreModuleProperties.BUFFERED_IO_OUTPUT_MAX_PENDING_WRITE_WAIT.GetRequired(resolver)) {
+	public BufferedIoOutputStream(object id, long channelId, IoOutputStream @out, PropertyResolver resolver) : this(id, channelId, @out, CoreModuleProperties.BufferedIoOutputMaxPendingWriteSize.GetRequired(resolver).Value, CoreModuleProperties.BufferedIoOutputMaxPendingWriteWait.GetRequired(resolver)) {
 	}
 
 	public BufferedIoOutputStream(object id, long channelId, IoOutputStream @out, int maxPendingBytesCount, Duration maxWaitForPendingWrites) {

@@ -24,15 +24,15 @@ using Command = SshdSharp.Server.Command.Command;
 using CommandFactory = SshdSharp.Server.Command.CommandFactory;
 
 public class UnknownCommandFactory : CommandFactory {
-	public const string FACTORY_NAME = "unknown";
+	[Sharpen.JavaName("FACTORY_NAME")] public const string FactoryName = "unknown";
 
-	public static readonly UnknownCommandFactory INSTANCE = new UnknownCommandFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly UnknownCommandFactory Instance = new UnknownCommandFactory();
 
 	public UnknownCommandFactory() {
 	}
 
 	public override string ToString() {
-		return FACTORY_NAME;
+		return FactoryName;
 	}
 
 	public virtual Command CreateCommand(ChannelSession channel, string command) {

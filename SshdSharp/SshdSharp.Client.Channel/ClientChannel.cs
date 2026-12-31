@@ -66,10 +66,10 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	OutputStream InvertedIn { get; }
 
 	/// <summary>
-	/// Obtains an <c>InputStream</c> to read received <see cref="SshConstants.SSH_MSG_CHANNEL_DATA"/> data directly from the
+	/// Obtains an <c>InputStream</c> to read received <see cref="SshConstants.SshMsgChannelData"/> data directly from the
 	/// channel. This is an alternative to <see cref="ClientChannel.SetOut"/>. If the error stream is redirected to the output
 	/// stream via <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, this stream will also receive
-	/// <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> data.
+	/// <see cref="SshConstants.SshMsgChannelExtendedData"/> data.
 	/// </summary>
 	/// <value>
 	/// an <c>InputStream</c> for reading received data, or <c>null</c> if an output stream was set via
@@ -96,7 +96,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	InputStream InvertedOut { get; }
 
 	/// <summary>
-	/// Obtains an <c>InputStream</c> to read received <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> data directly
+	/// Obtains an <c>InputStream</c> to read received <see cref="SshConstants.SshMsgChannelExtendedData"/> data directly
 	/// from the channel. This is an alternative to <see cref="ClientChannel.SetErr"/>. If the error stream is redirected to
 	/// the output stream via <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, the returned stream
 	/// will not receive any data and be always at EOF.
@@ -140,10 +140,10 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	void SetIn(InputStream @in);
 
 	/// <summary>
-	/// Sets an output stream for the channel to write received <see cref="SshConstants.SSH_MSG_CHANNEL_DATA"/> data to. For
+	/// Sets an output stream for the channel to write received <see cref="SshConstants.SshMsgChannelData"/> data to. For
 	/// remote command execution, this is typically the remote command's <c>stdout</c>. If the error stream is
 	/// redirected to the output stream via <see cref="ClientChannel.SetRedirectErrorStream">setRedirectErrorStream(true)</see>, this
-	/// stream will also receive <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> data.
+	/// stream will also receive <see cref="SshConstants.SshMsgChannelExtendedData"/> data.
 	/// </summary>
 	/// <param name="out">the <c>OutputStream</c></param>
 	/// <seealso cref="ClientChannel.InvertedOut"/>
@@ -160,7 +160,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	void SetOut(OutputStream @out);
 
 	/// <summary>
-	/// Sets an output stream for the channel to write received <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> data
+	/// Sets an output stream for the channel to write received <see cref="SshConstants.SshMsgChannelExtendedData"/> data
 	/// to. For remote command execution, this is typically the remote command's <c>stderr</c>.
 	/// </summary>
 	/// <param name="err">the <c>OutputStream</c></param>
@@ -196,7 +196,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	/// <param name="mask">The <see cref="ClientChannelEvent"/>s mask</param>
 	/// <param name="timeout">The timeout to wait (msec.) - if non-positive then forever</param>
 	/// <returns>
-	/// The actual signaled event - includes <see cref="ClientChannelEvent.TIMEOUT"/> if timeout expired before
+	/// The actual signaled event - includes <see cref="ClientChannelEvent.Timeout"/> if timeout expired before
 	///                 the expected event was signaled
 	/// </returns>
 	Set<ClientChannelEvent> WaitFor(Collection<ClientChannelEvent> mask, long timeout);
@@ -205,7 +205,7 @@ public interface ClientChannel : Channel, StreamingChannel, ClientSessionHolder 
 	/// <param name="mask">The <see cref="ClientChannelEvent"/>s mask</param>
 	/// <param name="timeout">The timeout to wait - if null then forever</param>
 	/// <returns>
-	/// The actual signaled event - includes <see cref="ClientChannelEvent.TIMEOUT"/> if timeout expired before
+	/// The actual signaled event - includes <see cref="ClientChannelEvent.Timeout"/> if timeout expired before
 	///                 the expected event was signaled
 	/// </returns>
 	Set<ClientChannelEvent> WaitFor(Collection<ClientChannelEvent> mask, Duration timeout) {

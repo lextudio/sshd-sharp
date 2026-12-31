@@ -28,7 +28,7 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 /// </summary>
 /// <seealso href="http://cr.yp.to/mac/poly1305-20050329.pdf"/>
 public class Poly1305Mac : Mac {
-	public const int KEY_BYTES = 32;
+	[Sharpen.JavaName("KEY_BYTES")] public const int KeyBytes = 32;
 
 	private const int BLOCK_SIZE = 16;
 
@@ -79,7 +79,7 @@ public class Poly1305Mac : Mac {
 	public virtual string Algorithm => "Poly1305";
 
 	public virtual void Init(byte[] key) {
-		if (NumberUtils.Length(key) != KEY_BYTES) {
+		if (NumberUtils.Length(key) != KeyBytes) {
 			throw new InvalidKeyException("Poly1305 key must be 32 bytes");
 		}
 		int t0 = UnpackIntLE(key, 0);

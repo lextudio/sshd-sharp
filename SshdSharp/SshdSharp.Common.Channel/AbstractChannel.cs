@@ -51,7 +51,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Provides common client/server channel functionality</summary>
 public abstract class AbstractChannel : AbstractInnerCloseable, Channel, ExecutorServiceCarrier {
 	/// <summary>Default growth factor function used to resize response buffers</summary>
-	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
+	[Sharpen.JavaName("RESPONSE_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator ResponseBufferGrowthFactor = Int2IntFunction.Add(Byte.SIZE);
 
 	/// <summary>
 	/// A default <see cref="AbstractChannel.PacketValidator"/> that enforces that the packet size is not greater than the maximum packet size
@@ -59,7 +59,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	/// </summary>
 	// Plus 4 because there seems to be some confusion about whether or not the maximum packet size for a channel
 	// includes the packet length field itself.
-	public static readonly AbstractChannel.PacketValidator DEFAULT_PACKET_VALIDATOR = new AbstractChannel.PacketValidatorLambda((packetSize, maxPacketSize, extendedData) => packetSize <= maxPacketSize + 4);
+	[Sharpen.JavaName("DEFAULT_PACKET_VALIDATOR")] public static readonly AbstractChannel.PacketValidator DefaultPacketValidator = new AbstractChannel.PacketValidatorLambda((packetSize, maxPacketSize, extendedData) => packetSize <= maxPacketSize + 4);
 
 	protected internal class GracefulState : Sharpen.Enum {
 		public static readonly GracefulState Opened = (GracefulState)new GracefulState().Init("Opened", 0);
@@ -129,7 +129,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	private AtomicReference<IoWriteFuture> eofFuture = new AtomicReference<IoWriteFuture>();
 
-	private AbstractChannel.PacketValidator packetValidator = DEFAULT_PACKET_VALIDATOR;
+	private AbstractChannel.PacketValidator packetValidator = DefaultPacketValidator;
 
 	/// <summary>A <c>Map</c> of sent requests - key = request name, value = timestamp when request was sent.</summary>
 	private readonly Map<string, Date> pendingRequests = new ConcurrentHashMap<string, Date>();
@@ -329,7 +329,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		if (RequestHandler.Result.Replied.Equals(result) || (!wantReply)) {
 			return AbstractIoWriteFuture.Fulfilled(req, Boolean.TRUE);
 		}
-		byte cmd = RequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SSH_MSG_CHANNEL_SUCCESS : SshConstants.SSH_MSG_CHANNEL_FAILURE;
+		byte cmd = RequestHandler.Result.ReplySuccess.Equals(result) ? SshConstants.SshMsgChannelSuccess : SshConstants.SshMsgChannelFailure;
 		global::SshdSharp.Common.Session.Session session = Session;
 		Buffer rsp = session.CreateBuffer(cmd, Integer.BYTES);
 		rsp.PutUInt(recipient);
@@ -592,10 +592,10 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 					log.Debug("close({})[immediately={}] send SSH_MSG_CHANNEL_CLOSE", channel, immediately);
 				}
 				global::SshdSharp.Common.Session.Session s = outer_.Session;
-				Buffer buffer = s.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_CLOSE, Short.SIZE);
+				Buffer buffer = s.CreateBuffer(SshConstants.SshMsgChannelClose, Short.SIZE);
 				buffer.PutUInt(recipient);
 				try {
-					Duration timeout = CoreModuleProperties.CHANNEL_CLOSE_TIMEOUT.GetRequired(channel);
+					Duration timeout = CoreModuleProperties.ChannelCloseTimeout.GetRequired(channel);
 					s.WritePacket(buffer, timeout).AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IoWriteFuture>((future) => {
 						if (future.IsWritten) {
 							HandleClosePacketWritten(channel, immediately);
@@ -738,12 +738,12 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	}
 
 	public virtual void HandleData(Buffer buffer) {
-		long len = ValidateIncomingDataSize((sbyte)SshConstants.SSH_MSG_CHANNEL_DATA, buffer.GetUInt());
+		long len = ValidateIncomingDataSize((sbyte)SshConstants.SshMsgChannelData, buffer.GetUInt());
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleData({}) SSH_MSG_CHANNEL_DATA len={}", this, len);
 		}
 		if (log.IsTraceEnabled()) {
-			BufferUtils.DumpHex(SimplifiedLogger, BufferUtils.DEFAULT_HEXDUMP_LEVEL, "handleData(" + this + ")", this, BufferUtils.DEFAULT_HEX_SEPARATOR, buffer.Array(), buffer.Rpos(), (int)len);
+			BufferUtils.DumpHex(SimplifiedLogger, BufferUtils.DefaultHexdumpLevel, "handleData(" + this + ")", this, BufferUtils.DefaultHexSeparator, buffer.Array(), buffer.Rpos(), (int)len);
 		}
 		if (IsEofSignalled) {
 			// TODO consider throwing an exception
@@ -755,22 +755,22 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	public virtual void HandleExtendedData(Buffer buffer) {
 		int ex = buffer.GetInt();
 		// Only accept extended data for stderr
-		if (ex != SshConstants.SSH_EXTENDED_DATA_STDERR) {
+		if (ex != SshConstants.SshExtendedDataStderr) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("handleExtendedData({}) SSH_MSG_CHANNEL_FAILURE - non STDERR type: {}", this, ex);
 			}
 			global::SshdSharp.Common.Session.Session s = Session;
-			Buffer rsp = s.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_FAILURE, Integer.BYTES);
+			Buffer rsp = s.CreateBuffer(SshConstants.SshMsgChannelFailure, Integer.BYTES);
 			rsp.PutUInt(Recipient);
 			WritePacket(rsp);
 			return;
 		}
-		long len = ValidateIncomingDataSize((sbyte)SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA, buffer.GetUInt());
+		long len = ValidateIncomingDataSize((sbyte)SshConstants.SshMsgChannelExtendedData, buffer.GetUInt());
 		if (log.IsDebugEnabled()) {
 			log.Debug("handleExtendedData({}) SSH_MSG_CHANNEL_EXTENDED_DATA len={}", this, len);
 		}
 		if (log.IsTraceEnabled()) {
-			BufferUtils.DumpHex(SimplifiedLogger, BufferUtils.DEFAULT_HEXDUMP_LEVEL, "handleExtendedData(" + this + ")", this, BufferUtils.DEFAULT_HEX_SEPARATOR, buffer.Array(), buffer.Rpos(), (int)len);
+			BufferUtils.DumpHex(SimplifiedLogger, BufferUtils.DefaultHexdumpLevel, "handleExtendedData(" + this + ")", this, BufferUtils.DefaultHexSeparator, buffer.Array(), buffer.Rpos(), (int)len);
 		}
 		if (IsEofSignalled) {
 			// TODO consider throwing an exception
@@ -795,7 +795,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 		long maxLocalSize = wLocal.PacketSize;
 		AbstractChannel.PacketValidator validator = GetPacketValidator();
-		if (!validator.IsValid(len, maxLocalSize, cmd == (sbyte)SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA)) {
+		if (!validator.IsValid(len, maxLocalSize, cmd == (sbyte)SshConstants.SshMsgChannelExtendedData)) {
 			throw new SshChannelInvalidPacketException(ChannelId, "Bad length (" + len + ") " + " for cmd=" + SshConstants.GetCommandMessageName(cmd) + " - max. allowed=" + maxLocalSize);
 		}
 		wLocal.Consume(len);
@@ -810,11 +810,11 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 
 	/// <summary>Sets a <see cref="AbstractChannel.PacketValidator"/>.</summary>
 	/// <param name="validator">
-	/// the validator to set, if <c>null</c> the <see cref="AbstractChannel.DEFAULT_PACKET_VALIDATOR"/> is set
+	/// the validator to set, if <c>null</c> the <see cref="AbstractChannel.DefaultPacketValidator"/> is set
 	/// </param>
 	public virtual void SetPacketValidator(AbstractChannel.PacketValidator validator) {
 		if (validator == null) {
-			packetValidator = DEFAULT_PACKET_VALIDATOR;
+			packetValidator = DefaultPacketValidator;
 		}
 		else {
 			packetValidator = validator;
@@ -903,7 +903,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		IoWriteFuture inner = null;
 		try {
 			global::SshdSharp.Common.Session.Session s = Session;
-			Buffer buffer = s.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_EOF, Short.SIZE);
+			Buffer buffer = s.CreateBuffer(SshConstants.SshMsgChannelEof, Short.SIZE);
 			buffer.PutUInt(Recipient);
 			/*
 			 * The default "writePacket" does not send packets if state is not open so we need to bypass it.
@@ -964,7 +964,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 			log.Debug("sendWindowAdjust({}) SSH_MSG_CHANNEL_WINDOW_ADJUST len={}", this, len);
 		}
 		global::SshdSharp.Common.Session.Session s = Session;
-		Buffer buffer = s.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_WINDOW_ADJUST, Short.SIZE);
+		Buffer buffer = s.CreateBuffer(SshConstants.SshMsgChannelWindowAdjust, Short.SIZE);
 		buffer.PutUInt(Recipient);
 		buffer.PutUInt(len);
 		WritePacket(buffer);
@@ -975,8 +975,8 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 	}
 
 	/// <summary>
-	/// A <see cref="AbstractChannel.PacketValidator"/> can validate packet lengths. Used for <see cref="SshConstants.SSH_MSG_CHANNEL_DATA"/> and
-	/// <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> messages.
+	/// A <see cref="AbstractChannel.PacketValidator"/> can validate packet lengths. Used for <see cref="SshConstants.SshMsgChannelData"/> and
+	/// <see cref="SshConstants.SshMsgChannelExtendedData"/> messages.
 	/// </summary>
 	public interface PacketValidator {
 		/// <summary>
@@ -984,7 +984,7 @@ public abstract class AbstractChannel : AbstractInnerCloseable, Channel, Executo
 		/// </summary>
 		/// <param name="packetSize">as read from the SSH packet</param>
 		/// <param name="maximumPacketSize">from the channel's local window</param>
-		/// <param name="extendedData">whether it's a <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> packet</param>
+		/// <param name="extendedData">whether it's a <see cref="SshConstants.SshMsgChannelExtendedData"/> packet</param>
 		/// <returns><c>true</c> if the packet is to be considered valid.</returns>
 		bool IsValid(long packetSize, long maximumPacketSize, bool extendedData);
 	}

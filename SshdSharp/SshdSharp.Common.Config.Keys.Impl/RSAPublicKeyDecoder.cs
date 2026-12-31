@@ -25,16 +25,16 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class RSAPublicKeyDecoder : AbstractPublicKeyEntryDecoder<RSAPublicKey, RSAPrivateKey> {
-	public static readonly RSAPublicKeyDecoder INSTANCE = new RSAPublicKeyDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly RSAPublicKeyDecoder Instance = new RSAPublicKeyDecoder();
 
-	public RSAPublicKeyDecoder() : base(typeof(RSAPublicKey), typeof(RSAPrivateKey), Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.SSH_RSA, KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS, KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS))) {
+	public RSAPublicKeyDecoder() : base(typeof(RSAPublicKey), typeof(RSAPrivateKey), Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.SshRsa, KeyUtils.RsaSha256KeyTypeAlias, KeyUtils.RsaSha512KeyTypeAlias))) {
 		// Not really required, but allow it
 	}
 
 	public override RSAPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
 		// Not really required, but allow it
 		string canonicalName = KeyUtils.GetCanonicalKeyType(keyType);
-		if (!KeyPairProvider.SSH_RSA.Equals(canonicalName)) {
+		if (!KeyPairProvider.SshRsa.Equals(canonicalName)) {
 			// just in case we were invoked directly
 			throw new InvalidKeySpecException("Unexpected key type: " + keyType);
 		}
@@ -46,10 +46,10 @@ public class RSAPublicKeyDecoder : AbstractPublicKeyEntryDecoder<RSAPublicKey, R
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
 		RSAPublicKey key = (RSAPublicKey)key0;
 		Objects.RequireNonNull<RSAPublicKey>(key, "No public key provided");
-		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SSH_RSA);
+		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, KeyPairProvider.SshRsa);
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, key.GetPublicExponent());
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, key.GetModulus());
-		return KeyPairProvider.SSH_RSA;
+		return KeyPairProvider.SshRsa;
 	}
 
 	public override RSAPublicKey ClonePublicKey(PublicKey key0) {
@@ -74,7 +74,7 @@ public class RSAPublicKeyDecoder : AbstractPublicKeyEntryDecoder<RSAPublicKey, R
 		return GeneratePrivateKey(new RSAPrivateCrtKeySpec(rsaPrv.GetModulus(), rsaPrv.GetPublicExponent(), rsaPrv.GetPrivateExponent(), rsaPrv.GetPrimeP(), rsaPrv.GetPrimeQ(), rsaPrv.GetPrimeExponentP(), rsaPrv.GetPrimeExponentQ(), rsaPrv.GetCrtCoefficient()));
 	}
 
-	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.RSA_ALGORITHM);
+	public override global::Sharpen.KeyPairGenerator KeyPairGenerator => SecurityUtils.GetKeyPairGenerator(KeyUtils.RsaAlgorithm);
 
-	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
+	public override KeyFactory KeyFactoryInstance => SecurityUtils.GetKeyFactory(KeyUtils.RsaAlgorithm);
 }

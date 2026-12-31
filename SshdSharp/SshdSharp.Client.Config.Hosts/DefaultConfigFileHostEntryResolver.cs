@@ -27,7 +27,7 @@ using ModifiableFileWatcher = SshdSharp.Common.Util.Io.ModifiableFileWatcher;
 /// </summary>
 public class DefaultConfigFileHostEntryResolver : ConfigFileHostEntryResolver {
 	/// <summary>The default instance that enforces the same permissions regime as <c>OpenSSH</c></summary>
-	public static readonly DefaultConfigFileHostEntryResolver INSTANCE = new DefaultConfigFileHostEntryResolver(true);
+	[Sharpen.JavaName("INSTANCE")] public static readonly DefaultConfigFileHostEntryResolver Instance = new DefaultConfigFileHostEntryResolver(true);
 
 	private readonly bool strict;
 

@@ -100,7 +100,7 @@ public abstract class Buffer : Readable {
 				return b;
 			}
 			else {
-				return GenericUtils.EMPTY_BYTE_ARRAY;
+				return GenericUtils.EmptyByteArray;
 			}
 		}
 	}
@@ -181,7 +181,7 @@ public abstract class Buffer : Readable {
 	}
 
 	public virtual void DumpHex(SimplifiedLog logger, string prefix, PropertyResolver resolver) {
-		DumpHex(logger, BufferUtils.DEFAULT_HEXDUMP_LEVEL, prefix, resolver);
+		DumpHex(logger, BufferUtils.DefaultHexdumpLevel, prefix, resolver);
 	}
 
 	public virtual void DumpHex(SimplifiedLog logger, Level level, string prefix, PropertyResolver resolver) {
@@ -194,13 +194,13 @@ public abstract class Buffer : Readable {
 				return;
 			}
 		}
-		BufferUtils.DumpHex(logger, level, prefix, resolver, BufferUtils.DEFAULT_HEX_SEPARATOR, data, rpos, length);
+		BufferUtils.DumpHex(logger, level, prefix, resolver, BufferUtils.DefaultHexSeparator, data, rpos, length);
 	}
 
 	private static bool IsSensitiveData(int cmd) {
 		switch (cmd) {
-		case (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST:
-		case (sbyte)SshConstants.SSH_MSG_USERAUTH_INFO_RESPONSE:
+		case (sbyte)SshConstants.SshMsgUserauthRequest:
+		case (sbyte)SshConstants.SshMsgUserauthInfoResponse:
 			return true;
 		default:
 			return false;
@@ -391,7 +391,7 @@ public abstract class Buffer : Readable {
 	/// <returns>A <c>List</c> with the specified number of strings</returns>
 	/// <seealso cref="Buffer.GetString"/>
 	public virtual List<string> GetStringList(int count, Charset charset) {
-		if ((count < 0) || (count > SshConstants.SSH_REQUIRED_PAYLOAD_PACKET_LENGTH_SUPPORT)) {
+		if ((count < 0) || (count > SshConstants.SshRequiredPayloadPacketLengthSupport)) {
 			throw new System.IndexOutOfRangeException("Illogical string list length: " + count);
 		}
 		if (count == 0) {
@@ -436,7 +436,7 @@ public abstract class Buffer : Readable {
 	}
 
 	public virtual PublicKey GetPublicKey() {
-		return GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.DEFAULT);
+		return GetPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default);
 	}
 
 	/// <param name="parser">
@@ -461,7 +461,7 @@ public abstract class Buffer : Readable {
 	}
 
 	public virtual PublicKey GetRawPublicKey() {
-		return GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.DEFAULT);
+		return GetRawPublicKey(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser.Default);
 	}
 
 	/// <param name="parser">
@@ -488,7 +488,7 @@ public abstract class Buffer : Readable {
 			PublicKey pub;
 			PrivateKey prv;
 			string keyAlg = GetString();
-			if (KeyPairProvider.SSH_RSA.Equals(keyAlg)) {
+			if (KeyPairProvider.SshRsa.Equals(keyAlg)) {
 				BigInteger e = GetMPInt();
 				BigInteger n = GetMPInt();
 				BigInteger d = GetMPInt();
@@ -497,21 +497,21 @@ public abstract class Buffer : Readable {
 				BigInteger p = GetMPInt();
 				BigInteger dP = d.Remainder(p.Subtract(BigInteger.ValueOf(1)));
 				BigInteger dQ = d.Remainder(q.Subtract(BigInteger.ValueOf(1)));
-				KeyFactory keyFactory = SecurityUtils.GetKeyFactory(KeyUtils.RSA_ALGORITHM);
+				KeyFactory keyFactory = SecurityUtils.GetKeyFactory(KeyUtils.RsaAlgorithm);
 				pub = keyFactory.GeneratePublic(new RSAPublicKeySpec(n, e));
 				prv = keyFactory.GeneratePrivate(new RSAPrivateCrtKeySpec(n, e, d, p, q, dP, dQ, qInv));
 			}
-			else if (KeyPairProvider.SSH_DSS.Equals(keyAlg)) {
+			else if (KeyPairProvider.SshDss.Equals(keyAlg)) {
 				BigInteger p = GetMPInt();
 				BigInteger q = GetMPInt();
 				BigInteger g = GetMPInt();
 				BigInteger y = GetMPInt();
 				BigInteger x = GetMPInt();
-				KeyFactory keyFactory = SecurityUtils.GetKeyFactory(KeyUtils.DSS_ALGORITHM);
+				KeyFactory keyFactory = SecurityUtils.GetKeyFactory(KeyUtils.DssAlgorithm);
 				pub = keyFactory.GeneratePublic(new DSAPublicKeySpec(y, p, q, g));
 				prv = keyFactory.GeneratePrivate(new DSAPrivateKeySpec(x, p, q, g));
 			}
-			else if (KeyPairProvider.SSH_ED25519.Equals(keyAlg)) {
+			else if (KeyPairProvider.SshEd25519.Equals(keyAlg)) {
 				return SecurityUtils.ExtractEDDSAKeyPair(this, keyAlg);
 			}
 			else {
@@ -547,7 +547,7 @@ public abstract class Buffer : Readable {
 		catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 			throw new InvalidKeySpecException("extractEC(" + expectedCurveName + ")" + " failed (" + e.GetType().GetSimpleName() + ")" + " to decode EC group for curve: " + e.Message, e);
 		}
-		KeyFactory keyFactory = SecurityUtils.GetKeyFactory(KeyUtils.EC_ALGORITHM);
+		KeyFactory keyFactory = SecurityUtils.GetKeyFactory(KeyUtils.EcAlgorithm);
 		PublicKey pubKey = keyFactory.GeneratePublic(new ECPublicKeySpec(group, spec));
 		PrivateKey privKey = keyFactory.GeneratePrivate(new ECPrivateKeySpec(exponent, spec));
 		return new KeyPair(pubKey, privKey);
@@ -585,7 +585,7 @@ public abstract class Buffer : Readable {
 	/// <seealso cref="Buffer.PutBufferedData"/>
 	public virtual void PutOptionalBufferedData(object buffer) {
 		if (buffer == null) {
-			PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
+			PutBytes(GenericUtils.EmptyByteArray);
 		}
 		else {
 			PutBufferedData(buffer);
@@ -746,14 +746,14 @@ public abstract class Buffer : Readable {
 	public virtual void PutCertificateOptions(List<OpenSshCertificate.CertificateOption> options, Charset charset) {
 		int numObjects = GenericUtils.Size(options);
 		if (numObjects <= 0) {
-			PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
+			PutBytes(GenericUtils.EmptyByteArray);
 			return;
 		}
 		ByteArrayBuffer optionBuffer = new ByteArrayBuffer();
 		foreach (OpenSshCertificate.CertificateOption option in options) {
 			optionBuffer.PutString(option.Name, charset);
 			if (GenericUtils.IsEmpty(Strings.Chars(option.Data))) {
-				optionBuffer.PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
+				optionBuffer.PutBytes(GenericUtils.EmptyByteArray);
 			}
 			else {
 				ByteArrayBuffer dataBuffer = new ByteArrayBuffer();
@@ -798,7 +798,7 @@ public abstract class Buffer : Readable {
 
 	public virtual void PutString(string @string, Charset charset) {
 		if (GenericUtils.IsEmpty(Strings.Chars(@string))) {
-			PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
+			PutBytes(GenericUtils.EmptyByteArray);
 		}
 		else {
 			byte[] bytes = @string.GetBytes(charset);
@@ -846,7 +846,7 @@ public abstract class Buffer : Readable {
 
 	public virtual void PutChars(char[] chars, int offset, int len, Charset charset) {
 		if (len <= 0) {
-			PutBytes(GenericUtils.EMPTY_BYTE_ARRAY);
+			PutBytes(GenericUtils.EmptyByteArray);
 		}
 		else {
 			CharBuffer charBuf = CharBuffer.Wrap(chars, offset, len);
@@ -921,7 +921,7 @@ public abstract class Buffer : Readable {
 			PutString(curve.Name);
 			PutBytes(ecPoint);
 		}
-		else if (SecurityUtils.EDDSA.Equals(key.GetAlgorithm()) || SecurityUtils.ED25519.Equals(key.GetAlgorithm())) {
+		else if (SecurityUtils.Eddsa.Equals(key.GetAlgorithm()) || SecurityUtils.Ed25519.Equals(key.GetAlgorithm())) {
 			SecurityUtils.PutRawEDDSAPublicKey<Buffer>(this, key);
 		}
 		else if (key is global::SshdSharp.Common.Config.Keys.U2f.SecurityKeyPublicKey<PublicKey>) {
@@ -964,7 +964,7 @@ public abstract class Buffer : Readable {
 		if (prvKey is RSAPrivateCrtKey) {
 			RSAPublicKey rsaPub = (RSAPublicKey)pubKey;
 			RSAPrivateCrtKey rsaPrv = (RSAPrivateCrtKey)prvKey;
-			PutString(KeyPairProvider.SSH_RSA);
+			PutString(KeyPairProvider.SshRsa);
 			PutMPInt(rsaPub.GetPublicExponent());
 			PutMPInt(rsaPub.GetModulus());
 			PutMPInt(rsaPrv.GetPrivateExponent());
@@ -976,7 +976,7 @@ public abstract class Buffer : Readable {
 			DSAPublicKey dsaPub = (DSAPublicKey)pubKey;
 			DSAParams dsaParams = dsaPub.GetParams();
 			DSAPrivateKey dsaPrv = (DSAPrivateKey)prvKey;
-			PutString(KeyPairProvider.SSH_DSS);
+			PutString(KeyPairProvider.SshDss);
 			PutMPInt(dsaParams.GetP());
 			PutMPInt(dsaParams.GetQ());
 			PutMPInt(dsaParams.GetG());
@@ -997,7 +997,7 @@ public abstract class Buffer : Readable {
 			PutBytes(ecPoint);
 			PutMPInt(ecPriv.GetS());
 		}
-		else if (SecurityUtils.EDDSA.Equals(pubKey.GetAlgorithm())) {
+		else if (SecurityUtils.Eddsa.Equals(pubKey.GetAlgorithm())) {
 			SecurityUtils.PutEDDSAKeyPair<Buffer>(this, pubKey, prvKey);
 		}
 		else {
@@ -1006,7 +1006,7 @@ public abstract class Buffer : Readable {
 	}
 
 	public virtual Buffer EnsureCapacity(int capacity) {
-		return EnsureCapacity(capacity, BufferUtils.DEFAULT_BUFFER_GROWTH_FACTOR);
+		return EnsureCapacity(capacity, BufferUtils.DefaultBufferGrowthFactor);
 	}
 
 	/// <param name="capacity">The required capacity</param>

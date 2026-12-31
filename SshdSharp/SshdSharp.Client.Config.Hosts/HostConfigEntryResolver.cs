@@ -38,7 +38,7 @@ public interface HostConfigEntryResolver {
 	/// <summary>
 	/// An &quot;empty&quot; implementation that does not resolve any entry - i.e., uses the original entry as-is
 	/// </summary>
-	public static readonly HostConfigEntryResolver EMPTY = new HostConfigEntryResolver_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly HostConfigEntryResolver Empty = new HostConfigEntryResolver_1();
 
 	/// <summary>
 	/// Invoked when creating a new client session in order to allow for overriding of the original parameters

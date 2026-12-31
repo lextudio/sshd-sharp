@@ -27,8 +27,6 @@ using BuiltinSignatures = SshdSharp.Common.Signature.BuiltinSignatures;
 using ChannelFactory = SshdSharp.Common.Channel.ChannelFactory;
 using ChannelStreamWriterResolver = SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver;
 using ConnectionService = SshdSharp.Common.Session.ConnectionService;
-using DefaultForwarderFactory = SshdSharp.Common.Forward.DefaultForwarderFactory;
-using DefaultUnknownChannelReferenceHandler = SshdSharp.Common.Session.Helpers.DefaultUnknownChannelReferenceHandler;
 using KeyExchangeFactory = SshdSharp.Common.Kex.KeyExchangeFactory;
 using NativeFileSystemFactory = SshdSharp.Common.File.Nativefs.NativeFileSystemFactory;
 using RejectAllForwardingFilter = SshdSharp.Server.Forward.RejectAllForwardingFilter;
@@ -83,16 +81,16 @@ public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> 
 			macFactories = BaseBuilder.SetUpDefaultMacs(true);
 		}
 		if (fileSystemFactory == null) {
-			fileSystemFactory = BaseBuilder.DEFAULT_FILE_SYSTEM_FACTORY;
+			fileSystemFactory = BaseBuilder.DefaultFileSystemFactory;
 		}
 		if (forwardingFilter == null) {
-			forwardingFilter = BaseBuilder.DEFAULT_FORWARDING_FILTER;
+			forwardingFilter = BaseBuilder.DefaultForwardingFilter;
 		}
 		if (forwarderFactory == null) {
-			forwarderFactory = BaseBuilder.DEFAULT_FORWARDER_FACTORY;
+			forwarderFactory = BaseBuilder.DefaultForwarderFactory;
 		}
 		if (unknownChannelReferenceHandler == null) {
-			unknownChannelReferenceHandler = BaseBuilder.DEFAULT_UNKNOWN_CHANNEL_REFERENCE_HANDLER;
+			unknownChannelReferenceHandler = BaseBuilder.DefaultUnknownChannelReferenceHandler;
 		}
 		return Me();
 	}
@@ -204,38 +202,38 @@ public class BaseBuilder<T, S> : global::SshdSharp.Common.Util.ObjectBuilder<T> 
 }
 
 public static class BaseBuilder {
-	public static readonly global::SshdSharp.Common.File.FileSystemFactory DEFAULT_FILE_SYSTEM_FACTORY = NativeFileSystemFactory.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_FILE_SYSTEM_FACTORY")] public static readonly global::SshdSharp.Common.File.FileSystemFactory DefaultFileSystemFactory = NativeFileSystemFactory.Instance;
 
-	public static readonly global::SshdSharp.Server.Forward.ForwardingFilter DEFAULT_FORWARDING_FILTER = RejectAllForwardingFilter.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_FORWARDING_FILTER")] public static readonly global::SshdSharp.Server.Forward.ForwardingFilter DefaultForwardingFilter = RejectAllForwardingFilter.Instance;
 
-	public static readonly global::SshdSharp.Common.Forward.ForwarderFactory DEFAULT_FORWARDER_FACTORY = DefaultForwarderFactory.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_FORWARDER_FACTORY")] public static readonly global::SshdSharp.Common.Forward.ForwarderFactory DefaultForwarderFactory = global::SshdSharp.Common.Forward.DefaultForwarderFactory.Instance;
 
 	/// <summary>
 	/// The default <see cref="BuiltinCiphers"/> setup in order of preference as specified by
 	/// ssh_config(5)
 	/// </summary>
-	public static readonly List<BuiltinCiphers> DEFAULT_CIPHERS_PREFERENCE = Collections.UnmodifiableList<BuiltinCiphers>(Arrays.AsList<BuiltinCiphers>(BuiltinCiphers.cc20p1305_openssh, BuiltinCiphers.aes128ctr, BuiltinCiphers.aes192ctr, BuiltinCiphers.aes256ctr, BuiltinCiphers.aes128gcm, BuiltinCiphers.aes256gcm, BuiltinCiphers.aes128cbc, BuiltinCiphers.aes192cbc, BuiltinCiphers.aes256cbc));
+	[Sharpen.JavaName("DEFAULT_CIPHERS_PREFERENCE")] public static readonly List<BuiltinCiphers> DefaultCiphersPreference = Collections.UnmodifiableList<BuiltinCiphers>(Arrays.AsList<BuiltinCiphers>(BuiltinCiphers.cc20p1305_openssh, BuiltinCiphers.aes128ctr, BuiltinCiphers.aes192ctr, BuiltinCiphers.aes256ctr, BuiltinCiphers.aes128gcm, BuiltinCiphers.aes256gcm, BuiltinCiphers.aes128cbc, BuiltinCiphers.aes192cbc, BuiltinCiphers.aes256cbc));
 
 	/// <summary>
 	/// The default <see cref="BuiltinDHFactories"/> setup in order of preference as specified by
 	///  ssh_config(5)
 	/// </summary>
-	public static readonly List<BuiltinDHFactories> DEFAULT_KEX_PREFERENCE = Collections.UnmodifiableList<BuiltinDHFactories>(Arrays.AsList<BuiltinDHFactories>(BuiltinDHFactories.sntrup761x25519, BuiltinDHFactories.sntrup761x25519_openssh, BuiltinDHFactories.mlkem768x25519, BuiltinDHFactories.mlkem1024nistp384, BuiltinDHFactories.mlkem768nistp256, BuiltinDHFactories.curve25519, BuiltinDHFactories.curve25519_libssh, BuiltinDHFactories.curve448, BuiltinDHFactories.ecdhp521, BuiltinDHFactories.ecdhp384, BuiltinDHFactories.ecdhp256, BuiltinDHFactories.dhgex256, BuiltinDHFactories.dhg18_512, BuiltinDHFactories.dhg17_512, BuiltinDHFactories.dhg16_512, BuiltinDHFactories.dhg15_512, BuiltinDHFactories.dhg14_256));
+	[Sharpen.JavaName("DEFAULT_KEX_PREFERENCE")] public static readonly List<BuiltinDHFactories> DefaultKexPreference = Collections.UnmodifiableList<BuiltinDHFactories>(Arrays.AsList<BuiltinDHFactories>(BuiltinDHFactories.sntrup761x25519, BuiltinDHFactories.sntrup761x25519_openssh, BuiltinDHFactories.mlkem768x25519, BuiltinDHFactories.mlkem1024nistp384, BuiltinDHFactories.mlkem768nistp256, BuiltinDHFactories.curve25519, BuiltinDHFactories.curve25519_libssh, BuiltinDHFactories.curve448, BuiltinDHFactories.ecdhp521, BuiltinDHFactories.ecdhp384, BuiltinDHFactories.ecdhp256, BuiltinDHFactories.dhgex256, BuiltinDHFactories.dhg18_512, BuiltinDHFactories.dhg17_512, BuiltinDHFactories.dhg16_512, BuiltinDHFactories.dhg15_512, BuiltinDHFactories.dhg14_256));
 
 	/// <summary>
 	/// The default <see cref="BuiltinMacs"/> setup in order of preference as specified by
 	///  ssh_config(5)
 	/// </summary>
-	public static readonly List<BuiltinMacs> DEFAULT_MAC_PREFERENCE = Collections.UnmodifiableList<BuiltinMacs>(Arrays.AsList<BuiltinMacs>(BuiltinMacs.hmacsha256etm, BuiltinMacs.hmacsha512etm, BuiltinMacs.hmacsha1etm, BuiltinMacs.hmacsha256, BuiltinMacs.hmacsha512, BuiltinMacs.hmacsha1));
+	[Sharpen.JavaName("DEFAULT_MAC_PREFERENCE")] public static readonly List<BuiltinMacs> DefaultMacPreference = Collections.UnmodifiableList<BuiltinMacs>(Arrays.AsList<BuiltinMacs>(BuiltinMacs.hmacsha256etm, BuiltinMacs.hmacsha512etm, BuiltinMacs.hmacsha1etm, BuiltinMacs.hmacsha256, BuiltinMacs.hmacsha512, BuiltinMacs.hmacsha1));
 
 	/// <summary>
 	/// Preferred <see cref="BuiltinSignatures"/> according to
 	/// sshd_config(5) - HostKeyAlgorithms
 	/// <c>HostKeyAlgorithms</c> recommendation
 	/// </summary>
-	public static readonly List<BuiltinSignatures> DEFAULT_SIGNATURE_PREFERENCE = Collections.UnmodifiableList<BuiltinSignatures>(Arrays.AsList<BuiltinSignatures>(BuiltinSignatures.nistp256_cert, BuiltinSignatures.nistp384_cert, BuiltinSignatures.nistp521_cert, BuiltinSignatures.ed25519_cert, BuiltinSignatures.rsaSHA512_cert, BuiltinSignatures.rsaSHA256_cert, BuiltinSignatures.nistp256, BuiltinSignatures.nistp384, BuiltinSignatures.nistp521, BuiltinSignatures.ed25519, BuiltinSignatures.sk_ecdsa_sha2_nistp256, BuiltinSignatures.sk_ssh_ed25519, BuiltinSignatures.rsaSHA512, BuiltinSignatures.rsaSHA256, BuiltinSignatures.rsa));
+	[Sharpen.JavaName("DEFAULT_SIGNATURE_PREFERENCE")] public static readonly List<BuiltinSignatures> DefaultSignaturePreference = Collections.UnmodifiableList<BuiltinSignatures>(Arrays.AsList<BuiltinSignatures>(BuiltinSignatures.nistp256_cert, BuiltinSignatures.nistp384_cert, BuiltinSignatures.nistp521_cert, BuiltinSignatures.ed25519_cert, BuiltinSignatures.rsaSHA512_cert, BuiltinSignatures.rsaSHA256_cert, BuiltinSignatures.nistp256, BuiltinSignatures.nistp384, BuiltinSignatures.nistp521, BuiltinSignatures.ed25519, BuiltinSignatures.sk_ecdsa_sha2_nistp256, BuiltinSignatures.sk_ssh_ed25519, BuiltinSignatures.rsaSHA512, BuiltinSignatures.rsaSHA256, BuiltinSignatures.rsa));
 
-	public static readonly global::SshdSharp.Common.Session.UnknownChannelReferenceHandler DEFAULT_UNKNOWN_CHANNEL_REFERENCE_HANDLER = DefaultUnknownChannelReferenceHandler.INSTANCE;
+	[Sharpen.JavaName("DEFAULT_UNKNOWN_CHANNEL_REFERENCE_HANDLER")] public static readonly global::SshdSharp.Common.Session.UnknownChannelReferenceHandler DefaultUnknownChannelReferenceHandler = global::SshdSharp.Common.Session.Helpers.DefaultUnknownChannelReferenceHandler.Instance;
 
 	/// <param name="ignoreUnsupported">
 	/// If <c>true</c> then all the default ciphers are included, regardless of whether they
@@ -244,14 +242,14 @@ public static class BaseBuilder {
 	/// </param>
 	/// <returns>
 	/// A <c>List</c> of the default <see cref="NamedFactory{T}"/> instances of the <see cref="global::SshdSharp.Common.Cipher.Cipher"/>s
-	///                           according to the preference order defined by <see cref="BaseBuilder.DEFAULT_CIPHERS_PREFERENCE"/>.
+	///                           according to the preference order defined by <see cref="BaseBuilder.DefaultCiphersPreference"/>.
 	///                           Note: the list may be filtered to exclude unsupported JCE ciphers according to
 	///                           the <c>ignoreUnsupported</c> parameter
 	/// </returns>
 	/// <seealso cref="BuiltinCiphers.IsSupported"/>
 	// safe due to the hierarchy
 	public static List<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>> SetUpDefaultCiphers(bool ignoreUnsupported) {
-		return new ArrayList<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(NamedFactory.SetUpBuiltinFactories<BuiltinCiphers>(ignoreUnsupported, BaseBuilder.DEFAULT_CIPHERS_PREFERENCE)));
+		return new ArrayList<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Cipher.Cipher>>(NamedFactory.SetUpBuiltinFactories<BuiltinCiphers>(ignoreUnsupported, BaseBuilder.DefaultCiphersPreference)));
 	}
 
 	/// <param name="ignoreUnsupported">
@@ -260,13 +258,13 @@ public static class BaseBuilder {
 	/// </param>
 	/// <returns>
 	/// A <c>List</c> of the default <see cref="NamedFactory{T}"/> instances of the <see cref="global::SshdSharp.Common.Mac.Mac"/>s
-	///                           according to the preference order defined by <see cref="BaseBuilder.DEFAULT_MAC_PREFERENCE"/>.
+	///                           according to the preference order defined by <see cref="BaseBuilder.DefaultMacPreference"/>.
 	///                           Note: the list may be filtered to exclude unsupported JCE MACs according to the
 	///                           <c>ignoreUnsupported</c> parameter
 	/// </returns>
 	/// <seealso cref="BuiltinMacs.IsSupported"/>
 	// safe due to the hierarchy
 	public static List<NamedFactory<global::SshdSharp.Common.Mac.Mac>> SetUpDefaultMacs(bool ignoreUnsupported) {
-		return new ArrayList<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(NamedFactory.SetUpBuiltinFactories<BuiltinMacs>(ignoreUnsupported, BaseBuilder.DEFAULT_MAC_PREFERENCE)));
+		return new ArrayList<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(Collections.ListOf<NamedFactory<global::SshdSharp.Common.Mac.Mac>>(NamedFactory.SetUpBuiltinFactories<BuiltinMacs>(ignoreUnsupported, BaseBuilder.DefaultMacPreference)));
 	}
 }

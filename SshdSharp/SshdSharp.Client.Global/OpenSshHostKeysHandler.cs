@@ -32,15 +32,15 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 /// <seealso href="https://github.com/openssh/openssh-portable/blob/master/PROTOCOL"/>
 public class OpenSshHostKeysHandler : AbstractOpenSshHostKeysHandler {
-	public const string REQUEST = "hostkeys-00@openssh.com";
+	[Sharpen.JavaName("REQUEST")] public const string Request = "hostkeys-00@openssh.com";
 
-	public static readonly OpenSshHostKeysHandler INSTANCE = new OpenSshHostKeysHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSshHostKeysHandler Instance = new OpenSshHostKeysHandler();
 
-	public OpenSshHostKeysHandler() : base(REQUEST) {
+	public OpenSshHostKeysHandler() : base(Request) {
 		IgnoreInvalidKeys = true;
 	}
 
-	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(REQUEST, parser) {
+	public OpenSshHostKeysHandler(global::SshdSharp.Common.Util.Buffer.Keys.BufferPublicKeyParser<PublicKey> parser) : base(Request, parser) {
 		IgnoreInvalidKeys = true;
 	}
 

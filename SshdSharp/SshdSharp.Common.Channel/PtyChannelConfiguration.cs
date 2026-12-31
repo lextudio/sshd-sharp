@@ -23,18 +23,18 @@ using Sharpen;
 public class PtyChannelConfiguration : PtyChannelConfigurationMutator {
 	private string ptyType;
 
-	private int ptyColumns = PtyChannelConfigurationHolder.DEFAULT_COLUMNS_COUNT;
+	private int ptyColumns = PtyChannelConfigurationHolder.DefaultColumnsCount;
 
-	private int ptyLines = PtyChannelConfigurationHolder.DEFAULT_ROWS_COUNT;
+	private int ptyLines = PtyChannelConfigurationHolder.DefaultRowsCount;
 
-	private int ptyWidth = PtyChannelConfigurationHolder.DEFAULT_WIDTH;
+	private int ptyWidth = PtyChannelConfigurationHolder.DefaultWidth;
 
-	private int ptyHeight = PtyChannelConfigurationHolder.DEFAULT_HEIGHT;
+	private int ptyHeight = PtyChannelConfigurationHolder.DefaultHeight;
 
 	private Map<PtyMode, int?> ptyModes = new EnumMap<PtyMode, int?>(typeof(PtyMode));
 
 	public PtyChannelConfiguration() {
-		ptyModes.PutAll(PtyChannelConfigurationHolder.DEFAULT_PTY_MODES);
+		ptyModes.PutAll(PtyChannelConfigurationHolder.DefaultPtyModes);
 	}
 
 	public virtual string PtyType => ptyType;

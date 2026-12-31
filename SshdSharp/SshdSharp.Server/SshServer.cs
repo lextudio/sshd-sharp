@@ -58,9 +58,9 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// using the <see cref="SshServer.Stop"/> method.
 /// </remarks>
 public class SshServer : AbstractFactoryManager, ServerFactoryManager {
-	public static readonly global::SshdSharp.Common.Factory<SshServer> DEFAULT_SSH_SERVER_FACTORY = new global::SshdSharp.Common.FactoryLambda<SshServer>(() => new SshServer());
+	[Sharpen.JavaName("DEFAULT_SSH_SERVER_FACTORY")] public static readonly global::SshdSharp.Common.Factory<SshServer> DefaultSshServerFactory = new global::SshdSharp.Common.FactoryLambda<SshServer>(() => new SshServer());
 
-	public static readonly List<ServiceFactory> DEFAULT_SERVICE_FACTORIES = Collections.UnmodifiableList<ServiceFactory>(Arrays.AsList<ServiceFactory>(ServerUserAuthServiceFactory.INSTANCE, ServerConnectionServiceFactory.INSTANCE));
+	[Sharpen.JavaName("DEFAULT_SERVICE_FACTORIES")] public static readonly List<ServiceFactory> DefaultServiceFactories = Collections.UnmodifiableList<ServiceFactory>(Arrays.AsList<ServiceFactory>(ServerUserAuthServiceFactory.Instance, ServerConnectionServiceFactory.Instance));
 
 	protected internal IoAcceptor acceptor;
 
@@ -234,7 +234,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 		Objects.RequireNonNull<global::SshdSharp.Common.Keyprovider.KeyPairProvider>(KeyPairProvider, "HostKeyProvider not set");
 		Objects.RequireNonNull<global::SshdSharp.Common.File.FileSystemFactory>(FileSystemFactory, "FileSystemFactory not set");
 		if (GenericUtils.IsEmpty(ServiceFactories)) {
-			SetServiceFactories(DEFAULT_SERVICE_FACTORIES);
+			SetServiceFactories(DefaultServiceFactories);
 		}
 	}
 
@@ -301,7 +301,7 @@ public class SshServer : AbstractFactoryManager, ServerFactoryManager {
 			return;
 		}
 		try {
-			Duration maxWait = immediately ? CoreModuleProperties.STOP_WAIT_TIME.GetRequired(this) : Duration.OfMillis(Long.MAX_VALUE);
+			Duration maxWait = immediately ? CoreModuleProperties.StopWaitTime.GetRequired(this) : Duration.OfMillis(Long.MAX_VALUE);
 			bool successful = Close(immediately).Await(maxWait);
 			if (!successful) {
 				throw new SocketTimeoutException("Failed to receive closure confirmation within " + maxWait + " millis");

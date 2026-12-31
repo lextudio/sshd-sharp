@@ -24,27 +24,27 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 using SkEcdsaPublicKey = SshdSharp.Common.Config.Keys.U2f.SkEcdsaPublicKey;
 
 public class SkECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkEcdsaPublicKey, PrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<SkEcdsaPublicKey, PrivateKey> {
-	public const string KEY_TYPE = "sk-ecdsa-sha2-nistp256@openssh.com";
+	[Sharpen.JavaName("KEY_TYPE")] public const string KeyType = "sk-ecdsa-sha2-nistp256@openssh.com";
 
-	public const int MAX_APP_NAME_LENGTH = 1024;
+	[Sharpen.JavaName("MAX_APP_NAME_LENGTH")] public const int MaxAppNameLength = 1024;
 
-	public static readonly SkECDSAPublicKeyEntryDecoder INSTANCE = new SkECDSAPublicKeyEntryDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly SkECDSAPublicKeyEntryDecoder Instance = new SkECDSAPublicKeyEntryDecoder();
 
-	private const string NO_TOUCH_REQUIRED_HEADER = "no-touch-required";
+	[Sharpen.JavaName("NO_TOUCH_REQUIRED_HEADER")] private const string NoTouchRequiredHeader = "no-touch-required";
 
-	private const string VERIFY_REQUIRED_HEADER = "verify-required";
+	[Sharpen.JavaName("VERIFY_REQUIRED_HEADER")] private const string VerifyRequiredHeader = "verify-required";
 
-	public SkECDSAPublicKeyEntryDecoder() : base(typeof(SkEcdsaPublicKey), typeof(PrivateKey), Collections.Singleton<string>(KEY_TYPE)) {
+	public SkECDSAPublicKeyEntryDecoder() : base(typeof(SkEcdsaPublicKey), typeof(PrivateKey), Collections.Singleton<string>(KeyType)) {
 	}
 
 	public override SkEcdsaPublicKey DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
-		if (!KEY_TYPE.Equals(keyType)) {
+		if (!KeyType.Equals(keyType)) {
 			throw new InvalidKeySpecException("Invalid keyType: " + keyType);
 		}
-		bool noTouchRequired = ParseBooleanHeader(headers, NO_TOUCH_REQUIRED_HEADER, false);
-		bool verifyRequired = ParseBooleanHeader(headers, VERIFY_REQUIRED_HEADER, false);
-		ECPublicKey ecPublicKey = ECDSAPublicKeyEntryDecoder.INSTANCE.DecodePublicKey(ECCurves.nistp256, keyData);
-		string appName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MAX_APP_NAME_LENGTH);
+		bool noTouchRequired = ParseBooleanHeader(headers, NoTouchRequiredHeader, false);
+		bool verifyRequired = ParseBooleanHeader(headers, VerifyRequiredHeader, false);
+		ECPublicKey ecPublicKey = ECDSAPublicKeyEntryDecoder.Instance.DecodePublicKey(ECCurves.nistp256, keyData);
+		string appName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, MaxAppNameLength);
 		return new SkEcdsaPublicKey(appName, noTouchRequired, verifyRequired, ecPublicKey);
 	}
 
@@ -53,15 +53,15 @@ public class SkECDSAPublicKeyEntryDecoder : AbstractPublicKeyEntryDecoder<SkEcds
 		if (key == null) {
 			return null;
 		}
-		return new SkEcdsaPublicKey(key.AppName, key.IsNoTouchRequired, key.IsVerifyRequired, ECDSAPublicKeyEntryDecoder.INSTANCE.ClonePublicKey(key.DelegatePublicKey));
+		return new SkEcdsaPublicKey(key.AppName, key.IsNoTouchRequired, key.IsVerifyRequired, ECDSAPublicKeyEntryDecoder.Instance.ClonePublicKey(key.DelegatePublicKey));
 	}
 
 	public override string EncodePublicKey(OutputStream s, PublicKey key0) {
 		SkEcdsaPublicKey key = (SkEcdsaPublicKey)key0;
 		Objects.RequireNonNull<SkEcdsaPublicKey>(key, "No public key provided");
-		ECDSAPublicKeyEntryDecoder.EncodePublicKey(s, KEY_TYPE, ECCurves.nistp256, key.DelegatePublicKey.GetW());
+		ECDSAPublicKeyEntryDecoder.EncodePublicKey(s, KeyType, ECCurves.nistp256, key.DelegatePublicKey.GetW());
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, key.AppName);
-		return KEY_TYPE;
+		return KeyType;
 	}
 
 	public override PrivateKey ClonePrivateKey(PrivateKey key) {

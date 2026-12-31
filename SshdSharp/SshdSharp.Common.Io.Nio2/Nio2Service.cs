@@ -123,12 +123,12 @@ public abstract class Nio2Service : AbstractInnerCloseable, IoService {
 	}
 
 	protected internal virtual S SetSocketOptions<S>(S socket) where S : NetworkChannel {
-		SetOption(socket, CoreModuleProperties.SOCKET_KEEPALIVE, StandardSocketOptions.SO_KEEPALIVE, null);
-		SetOption(socket, CoreModuleProperties.SOCKET_LINGER, StandardSocketOptions.SO_LINGER, null);
-		SetOption(socket, CoreModuleProperties.SOCKET_RCVBUF, StandardSocketOptions.SO_RCVBUF, null);
-		SetOption(socket, CoreModuleProperties.SOCKET_REUSEADDR, StandardSocketOptions.SO_REUSEADDR, IoService.DEFAULT_REUSE_ADDRESS);
-		SetOption(socket, CoreModuleProperties.SOCKET_SNDBUF, StandardSocketOptions.SO_SNDBUF, null);
-		SetOption(socket, CoreModuleProperties.TCP_NODELAY, StandardSocketOptions.TCP_NODELAY, null);
+		SetOption(socket, CoreModuleProperties.SocketKeepalive, StandardSocketOptions.SO_KEEPALIVE, null);
+		SetOption(socket, CoreModuleProperties.SocketLinger, StandardSocketOptions.SO_LINGER, null);
+		SetOption(socket, CoreModuleProperties.SocketRcvbuf, StandardSocketOptions.SO_RCVBUF, null);
+		SetOption(socket, CoreModuleProperties.SocketReuseaddr, StandardSocketOptions.SO_REUSEADDR, IoService.DefaultReuseAddress);
+		SetOption(socket, CoreModuleProperties.SocketSndbuf, StandardSocketOptions.SO_SNDBUF, null);
+		SetOption(socket, CoreModuleProperties.TcpNodelay, StandardSocketOptions.TCP_NODELAY, null);
 		return socket;
 	}
 

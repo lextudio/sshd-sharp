@@ -25,12 +25,12 @@ public interface NamedResource {
 	/// <summary>
 	/// Returns the value of <see cref="NamedResource.Name"/> - or <c>null</c> if argument is <c>null</c>
 	/// </summary>
-	public static readonly Function<NamedResource, string> NAME_EXTRACTOR = new FunctionLambda<NamedResource, string>((input) => input == null ? null : input.Name);
+	[Sharpen.JavaName("NAME_EXTRACTOR")] public static readonly Function<NamedResource, string> NameExtractor = new FunctionLambda<NamedResource, string>((input) => input == null ? null : input.Name);
 
 	/// <summary>
 	/// Compares 2 <see cref="NamedResource"/>s according to their <see cref="NamedResource.Name"/> value case insensitive
 	/// </summary>
-	public static readonly Comparator<NamedResource> BY_NAME_COMPARATOR = Comparator.Comparing<NamedResource, string>(NamedResource.NAME_EXTRACTOR, Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("BY_NAME_COMPARATOR")] public static readonly Comparator<NamedResource> ByNameComparator = Comparator.Comparing<NamedResource, string>(NamedResource.NameExtractor, Strings.CASE_INSENSITIVE_ORDER);
 
 	/// <summary>The resource name</summary>
 	/// <value>The resource name</value>

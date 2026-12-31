@@ -44,10 +44,10 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 	/// Standard option used to indicate whether to use strict host key checking or not. Values may be
 	/// &quot;yes/no&quot;, &quot;true/false&quot; or &quot;on/off&quot;
 	/// </summary>
-	public const string STRICT_CHECKING_OPTION = "StrictHostKeyChecking";
+	[Sharpen.JavaName("STRICT_CHECKING_OPTION")] public const string StrictCheckingOption = "StrictHostKeyChecking";
 
 	/// <summary>Standard option used to indicate alternative known hosts file location</summary>
-	public const string KNOWN_HOSTS_FILE_OPTION = "UserKnownHostsFile";
+	[Sharpen.JavaName("KNOWN_HOSTS_FILE_OPTION")] public const string KnownHostsFileOption = "UserKnownHostsFile";
 
 	/// <summary>Represents an entry in the internal verifier's cache</summary>
 	public class HostEntryPair {
@@ -94,7 +94,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 
 	private global::SshdSharp.Client.Keyverifier.ModifiedServerKeyAcceptor modKeyAcceptor;
 
-	public KnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, global::Sharpen.Path file) : this(@delegate, file, IoUtils.EMPTY_LINK_OPTIONS) {
+	public KnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, global::Sharpen.Path file) : this(@delegate, file, IoUtils.EmptyLinkOptions) {
 	}
 
 	public KnownHostsServerKeyVerifier(ServerKeyVerifier @delegate, global::Sharpen.Path file, params LinkOption[] options) : base(file, options) {
@@ -217,7 +217,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		return key;
 	}
 
-	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.UNSUPPORTED;
+	protected internal virtual PublicKeyEntryResolver FallbackPublicKeyEntryResolver => PublicKeyEntryResolver.Unsupported;
 
 	protected internal virtual bool AcceptKnownHostEntries(ClientSession clientSession, SocketAddress remoteAddress, PublicKey serverKey, Collection<KnownHostsServerKeyVerifier.HostEntryPair> knownHosts) {
 		List<KnownHostsServerKeyVerifier.HostEntryPair> hostMatches = FindKnownHostEntries(clientSession, remoteAddress, knownHosts);
@@ -327,7 +327,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 						lines.Add(line);
 						continue;
 					}
-					int pos = line.IndexOfOrdinal(ConfigFileReaderSupport.COMMENT_CHAR);
+					int pos = line.IndexOfOrdinal(ConfigFileReaderSupport.CommentChar);
 					if (pos == 0) {
 						lines.Add(line);
 						continue;
@@ -348,7 +348,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 			using (Writer w = Files.NewBufferedWriter(file, StandardCharsets.UTF_8))
 			{
 				foreach (string l in lines) {
-					w.Append(Strings.Chars(l)).Append(Strings.Chars(IoUtils.EOL));
+					w.Append(Strings.Chars(l)).Append(Strings.Chars(IoUtils.Eol));
 				}
 			}
 			lock (match) {
@@ -382,7 +382,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 			// just to be on the safe side
 		}
 		int pos = curLine.IndexOfOrdinal(' ');
-		if (curLine[0] == KnownHostEntry.MARKER_INDICATOR) {
+		if (curLine[0] == KnownHostEntry.MarkerIndicator) {
 			// skip marker till next token
 			for (pos++; pos < curLine.Length; pos++) {
 				if (curLine[pos] != ' ') {
@@ -650,7 +650,7 @@ public class KnownHostsServerKeyVerifier : ModifiableFileWatcher, ServerKeyVerif
 		 * NOTE !!! we do not resolve the fully-qualified name to avoid long DNS timeouts. Instead we use the reported
 		 * peer address and the original connection target host
 		 */
-		Collection<SshdSocketAddress> candidates = new TreeSet<SshdSocketAddress>(SshdSocketAddress.BY_HOST_AND_PORT);
+		Collection<SshdSocketAddress> candidates = new TreeSet<SshdSocketAddress>(SshdSocketAddress.ByHostAndPort);
 		candidates.Add(SshdSocketAddress.ToSshdSocketAddress(remoteAddress));
 		SocketAddress connectAddress = clientSession.ConnectAddress;
 		candidates.Add(SshdSocketAddress.ToSshdSocketAddress(connectAddress));

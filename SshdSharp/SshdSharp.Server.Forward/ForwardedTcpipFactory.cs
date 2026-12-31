@@ -21,7 +21,7 @@ namespace SshdSharp.Server.Forward;
 using Sharpen;
 
 public class ForwardedTcpipFactory : TcpipServerChannel.TcpipFactory {
-	public static readonly ForwardedTcpipFactory INSTANCE = new ForwardedTcpipFactory();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ForwardedTcpipFactory Instance = new ForwardedTcpipFactory();
 
 	public ForwardedTcpipFactory() : base(TcpForwardingFilter.Type.Forwarded) {
 	}

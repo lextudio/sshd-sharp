@@ -57,8 +57,8 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 	/// The <see cref="global::SshdSharp.Common.Channel.Channel"/> through which the stream is communicating
 	/// </param>
 	/// <param name="cmd">
-	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
-	///                <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the
+	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
+	///                <see cref="SshConstants.SshMsgChannelExtendedData">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the
 	///                output stream type
 	/// </param>
 	public ChannelAsyncOutputStream(global::SshdSharp.Common.Channel.Channel channel, byte cmd) {
@@ -71,13 +71,13 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 	public virtual global::SshdSharp.Common.Channel.Channel Channel => channelInstance;
 
 	/// <summary>
-	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
-	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SshMsgChannelExtendedData">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
 	///         stream type
 	/// </summary>
 	/// <value>
-	/// Either <see cref="SshConstants.SSH_MSG_CHANNEL_DATA">SSH_MSG_CHANNEL_DATA</see> or
-	///         <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
+	/// Either <see cref="SshConstants.SshMsgChannelData">SSH_MSG_CHANNEL_DATA</see> or
+	///         <see cref="SshConstants.SshMsgChannelExtendedData">SSH_MSG_CHANNEL_EXTENDED_DATA</see> indicating the output
 	///         stream type
 	/// </value>
 	public virtual byte CommandType => cmd;
@@ -390,14 +390,14 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 
 	protected internal virtual Buffer CreateSendBuffer(Buffer buffer, global::SshdSharp.Common.Channel.Channel channel, int length) {
 		SessionContext.ValidateSessionPayloadSize(length, "Invalid send buffer length: %d");
-		if (buffer is PacketBuffer && buffer.Available() == length && cmd == SshConstants.SSH_MSG_CHANNEL_DATA) {
+		if (buffer is PacketBuffer && buffer.Available() == length && cmd == SshConstants.SshMsgChannelData) {
 			// Caller had prepared a packet buffer with SSH header and everything already,
 			// and we're writing it completely.
 			//
 			// Fill in cmd and length, and off we go.
 			int wpos = buffer.Wpos();
-			buffer.Rpos(SshConstants.SSH_PACKET_HEADER_LEN);
-			buffer.Wpos(SshConstants.SSH_PACKET_HEADER_LEN);
+			buffer.Rpos(SshConstants.SshPacketHeaderLen);
+			buffer.Wpos(SshConstants.SshPacketHeaderLen);
 			buffer.PutByte(cmd);
 			buffer.PutUInt(channel.Recipient);
 			buffer.PutUInt(length);
@@ -407,8 +407,8 @@ public class ChannelAsyncOutputStream : AbstractCloseable, IoOutputStream, Chann
 		Session s = channel.Session;
 		Buffer buf = s.CreateBuffer(cmd, length + 12);
 		buf.PutUInt(channel.Recipient);
-		if (cmd == SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA) {
-			buf.PutUInt(SshConstants.SSH_EXTENDED_DATA_STDERR);
+		if (cmd == SshConstants.SshMsgChannelExtendedData) {
+			buf.PutUInt(SshConstants.SshExtendedDataStderr);
 		}
 		buf.PutUInt(length);
 		buf.PutRawBytes(buffer.Array(), buffer.Rpos(), length);

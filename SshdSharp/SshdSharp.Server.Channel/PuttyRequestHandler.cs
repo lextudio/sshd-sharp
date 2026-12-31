@@ -35,11 +35,11 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 /// </summary>
 public class PuttyRequestHandler : AbstractChannelRequestHandler {
 	/// <summary>Suffix of all PUTTY related channel requests</summary>
-	public const string REQUEST_SUFFIX = "@putty.projects.tartarus.org";
+	[Sharpen.JavaName("REQUEST_SUFFIX")] public const string RequestSuffix = "@putty.projects.tartarus.org";
 
-	public static readonly Set<PtyMode> PUTTY_OPTIONS = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.ECHO, PtyMode.ICRNL, PtyMode.ONLCR));
+	[Sharpen.JavaName("PUTTY_OPTIONS")] public static readonly Set<PtyMode> PuttyOptions = Collections.UnmodifiableSet<PtyMode>(EnumSet.Of<PtyMode>(PtyMode.Echo, PtyMode.Icrnl, PtyMode.Onlcr));
 
-	public static readonly PuttyRequestHandler INSTANCE = new PuttyRequestHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly PuttyRequestHandler Instance = new PuttyRequestHandler();
 
 	public PuttyRequestHandler() {
 	}
@@ -48,7 +48,7 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 		if (!IsPuttyRequest(request)) {
 			return global::SshdSharp.Common.Channel.RequestHandler.Result.Unsupported;
 		}
-		string opcode = request.SubstringTo(0, request.Length - REQUEST_SUFFIX.Length);
+		string opcode = request.SubstringTo(0, request.Length - RequestSuffix.Length);
 		return ProcessPuttyOpcode(channel, request, opcode, wantReply, buffer);
 	}
 
@@ -68,9 +68,9 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 	}
 
 	/// <param name="request">The channel request value - ignored if <c>null</c>/empty</param>
-	/// <returns><c>true</c> if the request ends in <see cref="PuttyRequestHandler.REQUEST_SUFFIX"/></returns>
+	/// <returns><c>true</c> if the request ends in <see cref="PuttyRequestHandler.RequestSuffix"/></returns>
 	public static bool IsPuttyRequest(string request) {
-		return (GenericUtils.Length(Strings.Chars(request)) > REQUEST_SUFFIX.Length) && request.EndsWithOrdinal(REQUEST_SUFFIX);
+		return (GenericUtils.Length(Strings.Chars(request)) > RequestSuffix.Length) && request.EndsWithOrdinal(RequestSuffix);
 	}
 
 	/// <param name="session">The current <see cref="Session"/> - ignored if <c>null</c></param>
@@ -84,15 +84,15 @@ public class PuttyRequestHandler : AbstractChannelRequestHandler {
 	/// <param name="clientVersion">The client identification string - ignored if <c>null</c>/empty</param>
 	/// <returns>
 	/// <c>true</c> if the identification starts with the
-	///                       <see cref="SessionContext.DEFAULT_SSH_VERSION_PREFIX"/> and it contains the &quot;putty&quot;
+	///                       <see cref="SessionContext.DefaultSshVersionPrefix"/> and it contains the &quot;putty&quot;
 	///                       string (case insensitive)
 	/// </returns>
 	public static bool IsPuttyClient(string clientVersion) {
-		return (GenericUtils.Length(Strings.Chars(clientVersion)) > SessionContext.DEFAULT_SSH_VERSION_PREFIX.Length) && clientVersion.StartsWithOrdinal(SessionContext.DEFAULT_SSH_VERSION_PREFIX) && clientVersion.ToLowerCase().Contains("putty");
+		return (GenericUtils.Length(Strings.Chars(clientVersion)) > SessionContext.DefaultSshVersionPrefix.Length) && clientVersion.StartsWithOrdinal(SessionContext.DefaultSshVersionPrefix) && clientVersion.ToLowerCase().Contains("putty");
 	}
 
 	public static Map<PtyMode, int?> ResolveShellTtyOptions(Map<PtyMode, int?> modes) {
-		Map<PtyMode, int?> resolved = PtyMode.CreateEnabledOptions(PUTTY_OPTIONS);
+		Map<PtyMode, int?> resolved = PtyMode.CreateEnabledOptions(PuttyOptions);
 		if (MapEntryUtils.Size(modes) > 0) {
 			resolved.PutAll(modes);
 			// TODO consider adding only non-overriding options

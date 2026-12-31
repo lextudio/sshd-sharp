@@ -28,9 +28,9 @@ using SecurityUtils = SshdSharp.Common.Util.Security.SecurityUtils;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Config.Keys.Impl.AbstractPrivateKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.PrivateKeyEntryDecoder<ECPublicKey, ECPrivateKey>, global::SshdSharp.Common.Config.Keys.KeyEntryResolver<ECPublicKey, ECPrivateKey> {
-	public static readonly OpenSSHECDSAPrivateKeyEntryDecoder INSTANCE = new OpenSSHECDSAPrivateKeyEntryDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHECDSAPrivateKeyEntryDecoder Instance = new OpenSSHECDSAPrivateKeyEntryDecoder();
 
-	public OpenSSHECDSAPrivateKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KEY_TYPES) {
+	public OpenSSHECDSAPrivateKeyEntryDecoder() : base(typeof(ECPublicKey), typeof(ECPrivateKey), ECCurves.KeyTypes) {
 	}
 
 	public override ECPrivateKey DecodePrivateKey(SessionContext session, string keyType, FilePasswordProvider passwordProvider, InputStream keyData) {
@@ -43,11 +43,11 @@ public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Confi
 		}
 		string keyCurveName = curve.Name;
 		// see rfc5656 section 3.1
-		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, ECDSAPublicKeyEntryDecoder.MAX_CURVE_NAME_LENGTH);
+		string encCurveName = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeString(keyData, ECDSAPublicKeyEntryDecoder.MaxCurveNameLength);
 		if (!keyCurveName.Equals(encCurveName)) {
 			throw new InvalidKeySpecException("Mismatched key curve name (" + keyCurveName + ") vs. encoded one (" + encCurveName + ")");
 		}
-		byte[] pubKey = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, ECDSAPublicKeyEntryDecoder.MAX_ALLOWED_POINT_SIZE);
+		byte[] pubKey = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.ReadRLEBytes(keyData, ECDSAPublicKeyEntryDecoder.MaxAllowedPointSize);
 		Objects.RequireNonNull<byte[]>(pubKey, "No public point");
 		// TODO validate it is a valid ECPoint
 		BigInteger s = global::SshdSharp.Common.Config.Keys.KeyEntryResolver.DecodeBigInt(keyData);
@@ -66,7 +66,7 @@ public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Confi
 		}
 		string curveName = curve.Name;
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeString(s, curveName);
-		ECCurves.ECPointCompression.UNCOMPRESSED.WriteECPoint(s, curveName, pubKey.GetW());
+		ECCurves.ECPointCompression.Uncompressed.WriteECPoint(s, curveName, pubKey.GetW());
 		global::SshdSharp.Common.Config.Keys.KeyEntryResolver.EncodeBigInt(s, key.GetS());
 		return curve.KeyType;
 	}
@@ -114,7 +114,7 @@ public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Confi
 	public override KeyFactory KeyFactoryInstance {
 		get {
 			if (SecurityUtils.IsECCSupported()) {
-				return SecurityUtils.GetKeyFactory(KeyUtils.EC_ALGORITHM);
+				return SecurityUtils.GetKeyFactory(KeyUtils.EcAlgorithm);
 			}
 			else {
 				throw new NoSuchProviderException("ECC not supported");
@@ -135,7 +135,7 @@ public class OpenSSHECDSAPrivateKeyEntryDecoder : global::SshdSharp.Common.Confi
 	public override global::Sharpen.KeyPairGenerator KeyPairGenerator {
 		get {
 			if (SecurityUtils.IsECCSupported()) {
-				return SecurityUtils.GetKeyPairGenerator(KeyUtils.EC_ALGORITHM);
+				return SecurityUtils.GetKeyPairGenerator(KeyUtils.EcAlgorithm);
 			}
 			else {
 				throw new NoSuchProviderException("ECC not supported");

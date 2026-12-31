@@ -23,7 +23,7 @@ using LineDataConsumer = SshdSharp.Common.Util.Io.LineDataConsumer;
 
 public interface LineLevelAppender : LineDataConsumer, Closeable {
 	/// <summary>A typical line length used in many textual standards</summary>
-	public const int TYPICAL_LINE_LENGTH = 80;
+	[Sharpen.JavaName("TYPICAL_LINE_LENGTH")] public const int TypicalLineLength = 80;
 
 	internal sealed class LineLevelAppender_1 : LineLevelAppender {
 		internal LineLevelAppender_1() {
@@ -44,7 +44,7 @@ public interface LineLevelAppender : LineDataConsumer, Closeable {
 		}
 	}
 
-	public static readonly LineLevelAppender EMPTY = new LineLevelAppender_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly LineLevelAppender Empty = new LineLevelAppender_1();
 
 	/// <summary><c>true</c> if OK to accumulate data in work buffer</summary>
 	/// <value><c>true</c> if OK to accumulate data in work buffer</value>

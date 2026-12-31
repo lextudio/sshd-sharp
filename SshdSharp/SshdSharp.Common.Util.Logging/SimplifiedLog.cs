@@ -39,7 +39,7 @@ public interface SimplifiedLog {
 	}
 
 	/// <summary>An &quot;empty&quot; <see cref="SimplifiedLog"/> that does nothing</summary>
-	public static readonly SimplifiedLog EMPTY = new SimplifiedLog_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly SimplifiedLog Empty = new SimplifiedLog_1();
 
 	bool IsErrorEnabled() {
 		return IsEnabledLevel(Level.SEVERE);

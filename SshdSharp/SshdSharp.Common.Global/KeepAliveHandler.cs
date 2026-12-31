@@ -27,7 +27,7 @@ using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>Handler for &quot;keepalive@xxx&quot; global request.</summary>
 public class KeepAliveHandler : AbstractConnectionServiceRequestHandler {
-	public static readonly KeepAliveHandler INSTANCE = new KeepAliveHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly KeepAliveHandler Instance = new KeepAliveHandler();
 
 	public KeepAliveHandler() {
 	}
@@ -39,7 +39,7 @@ public class KeepAliveHandler : AbstractConnectionServiceRequestHandler {
 		}
 		if (wantReply) {
 			Session session = connectionService.Session;
-			buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS, Integer.BYTES);
+			buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess, Integer.BYTES);
 			session.WritePacket(buffer);
 		}
 		return global::SshdSharp.Common.Channel.RequestHandler.Result.Replied;

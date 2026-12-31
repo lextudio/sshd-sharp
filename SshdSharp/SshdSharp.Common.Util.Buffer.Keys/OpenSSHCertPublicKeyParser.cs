@@ -28,11 +28,11 @@ using OpenSshCertificateImpl = SshdSharp.Common.Config.Keys.OpenSshCertificateIm
 using SshException = SshdSharp.Common.SshException;
 
 public class OpenSSHCertPublicKeyParser : AbstractBufferPublicKeyParser<OpenSshCertificate> {
-	public static readonly List<string> KEY_TYPES = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.SSH_RSA_CERT, KeyPairProvider.SSH_DSS_CERT, KeyPairProvider.SSH_ECDSA_SHA2_NISTP256_CERT, KeyPairProvider.SSH_ECDSA_SHA2_NISTP384_CERT, KeyPairProvider.SSH_ECDSA_SHA2_NISTP521_CERT, KeyPairProvider.SSH_ED25519_CERT));
+	[Sharpen.JavaName("KEY_TYPES")] public static readonly List<string> KeyTypes = Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyPairProvider.SshRsaCert, KeyPairProvider.SshDssCert, KeyPairProvider.SshEcdsaSha2Nistp256Cert, KeyPairProvider.SshEcdsaSha2Nistp384Cert, KeyPairProvider.SshEcdsaSha2Nistp521Cert, KeyPairProvider.SshEd25519Cert));
 
-	public static readonly OpenSSHCertPublicKeyParser INSTANCE = new OpenSSHCertPublicKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHCertPublicKeyParser Instance = new OpenSSHCertPublicKeyParser();
 
-	public OpenSSHCertPublicKeyParser() : base(typeof(OpenSshCertificate), KEY_TYPES) {
+	public OpenSSHCertPublicKeyParser() : base(typeof(OpenSshCertificate), KeyTypes) {
 	}
 
 	public override OpenSshCertificate GetRawPublicKey(string keyType, Buffer buffer) {
@@ -41,7 +41,7 @@ public class OpenSSHCertPublicKeyParser : AbstractBufferPublicKeyParser<OpenSshC
 		int pos = buffer.Rpos();
 		certificate.SetNonce(buffer.GetBytes());
 		string rawKeyType = certificate.RawKeyType;
-		PublicKey certificatePublicKey = BufferPublicKeyParser.DEFAULT.GetRawPublicKey(rawKeyType, buffer);
+		PublicKey certificatePublicKey = BufferPublicKeyParser.Default.GetRawPublicKey(rawKeyType, buffer);
 		certificate.SetCertPubKey(certificatePublicKey);
 		certificate.SetSerial(buffer.GetLong());
 		certificate.SetType(OpenSshCertificate.Type.FromCode(buffer.GetInt()));

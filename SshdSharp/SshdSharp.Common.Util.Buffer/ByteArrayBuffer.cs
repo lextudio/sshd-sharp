@@ -27,7 +27,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Provides an implementation of <see cref="Buffer"/> using a backing byte array</summary>
 public class ByteArrayBuffer : Buffer {
 	/// <summary>Initial default allocated buffer size if none specified</summary>
-	public const int DEFAULT_SIZE = 256;
+	[Sharpen.JavaName("DEFAULT_SIZE")] public const int DefaultSize = 256;
 
 	private byte[] data;
 
@@ -36,7 +36,7 @@ public class ByteArrayBuffer : Buffer {
 	private int wpos;
 
 	/// <summary>Allocates a buffer for writing purposes with <c>#DEFAULT_SIZE</c> bytes</summary>
-	public ByteArrayBuffer() : this(DEFAULT_SIZE, false) {
+	public ByteArrayBuffer() : this(DefaultSize, false) {
 	}
 
 	/// <summary>Allocates a buffer for writing purposes</summary>
@@ -312,7 +312,7 @@ public class ByteArrayBuffer : Buffer {
 	///                position
 	/// </returns>
 	public static ByteArrayBuffer GetCompactClone(byte[] data, int offset, int len) {
-		byte[] clone = (len > 0) ? new byte[len] : GenericUtils.EMPTY_BYTE_ARRAY;
+		byte[] clone = (len > 0) ? new byte[len] : GenericUtils.EmptyByteArray;
 		if (len > 0) {
 			JavaSystem.Arraycopy(data, offset, clone, 0, len);
 		}

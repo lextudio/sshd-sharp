@@ -84,9 +84,9 @@ public class NewlineParser : AbstractParser<NewlineParser.Newline> {
 		}
 	}
 
-	public static readonly NewlineParser INSTANCE = new NewlineParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly NewlineParser Instance = new NewlineParser();
 
-	public NewlineParser() : base(SftpConstants.EXT_NEWLINE) {
+	public NewlineParser() : base(SftpConstants.ExtNewline) {
 	}
 
 	public override NewlineParser.Newline Parse(byte[] input, int offset, int len) {

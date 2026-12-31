@@ -26,7 +26,7 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;check-file-handle&quot; extension</summary>
 public class CheckFileHandleExtensionImpl : AbstractCheckFileExtension, CheckFileHandleExtension {
-	public CheckFileHandleExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.EXT_CHECK_FILE_HANDLE, client, raw, extras) {
+	public CheckFileHandleExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extras) : base(SftpConstants.ExtCheckFileHandle, client, raw, extras) {
 	}
 
 	public virtual AbstractMap.SimpleImmutableEntry<string, Collection<byte[]>> CheckFileHandle(SftpClient.Handle handle, Collection<string> algorithms, long startOffset, long length, int blockSize) {

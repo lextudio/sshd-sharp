@@ -48,7 +48,7 @@ public interface PropertyResolver {
 	}
 
 	/// <summary>An &quot;empty&quot; resolver with no properties and no parent</summary>
-	public static readonly PropertyResolver EMPTY = new PropertyResolver_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly PropertyResolver Empty = new PropertyResolver_1();
 
 	/// <summary>
 	/// The parent resolver that can be used to query for missing properties - <c>null</c> if no parent

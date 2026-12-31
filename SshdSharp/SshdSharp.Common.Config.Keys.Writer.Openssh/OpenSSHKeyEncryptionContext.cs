@@ -27,11 +27,11 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// </summary>
 public class OpenSSHKeyEncryptionContext : PrivateKeyEncryptionContext {
 	/// <summary>Default number of bcrypt KDF rounds to apply.</summary>
-	public const int DEFAULT_KDF_ROUNDS = 16;
+	[Sharpen.JavaName("DEFAULT_KDF_ROUNDS")] public const int DefaultKdfRounds = 16;
 
-	public const string AES = "AES";
+	[Sharpen.JavaName("AES")] public const string Aes = "AES";
 
-	private int kdfRounds = DEFAULT_KDF_ROUNDS;
+	private int kdfRounds = DefaultKdfRounds;
 
 	public OpenSSHKeyEncryptionContext() {
 		CipherMode = "CTR";
@@ -40,23 +40,23 @@ public class OpenSSHKeyEncryptionContext : PrivateKeyEncryptionContext {
 
 	public override string CipherName {
 		get {
-			return AES;
+			return Aes;
 		}
 		set {
-			ValidateUtils.CheckTrue((value != null) && value.EqualsIgnoreCase(AES), "OpenSSHKeyEncryptionContext works only with AES encryption");
+			ValidateUtils.CheckTrue((value != null) && value.EqualsIgnoreCase(Aes), "OpenSSHKeyEncryptionContext works only with AES encryption");
 		}
 	}
 
 	/// <summary>Retrieves the number of KDF rounds to apply.</summary>
 	/// <value>
-	/// the default number of KDF rounds, &gt;= <see cref="OpenSSHKeyEncryptionContext.DEFAULT_KDF_ROUNDS"/>
+	/// the default number of KDF rounds, &gt;= <see cref="OpenSSHKeyEncryptionContext.DefaultKdfRounds"/>
 	/// </value>
 	public virtual int KdfRounds {
 		get {
 			return kdfRounds;
 		}
 		set {
-			this.kdfRounds = JavaMath.Max(DEFAULT_KDF_ROUNDS, value);
+			this.kdfRounds = JavaMath.Max(DefaultKdfRounds, value);
 		}
 	}
 

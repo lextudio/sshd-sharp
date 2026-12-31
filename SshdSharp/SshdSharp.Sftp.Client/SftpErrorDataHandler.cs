@@ -22,7 +22,7 @@ using Sharpen;
 
 /// <summary>Callback for any error stream data sent by the server</summary>
 public interface SftpErrorDataHandler {
-	public static readonly SftpErrorDataHandler EMPTY = new SftpErrorDataHandlerLambda((buf, start, len) => {
+	[Sharpen.JavaName("EMPTY")] public static readonly SftpErrorDataHandler Empty = new SftpErrorDataHandlerLambda((buf, start, len) => {
 		/* ignored */
 	});
 

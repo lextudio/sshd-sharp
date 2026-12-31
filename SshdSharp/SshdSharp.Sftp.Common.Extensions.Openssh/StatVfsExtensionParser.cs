@@ -23,7 +23,7 @@ using Sharpen;
 public class StatVfsExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "statvfs@openssh.com";
 
-	public static readonly StatVfsExtensionParser INSTANCE = new StatVfsExtensionParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly StatVfsExtensionParser Instance = new StatVfsExtensionParser();
 
 	public StatVfsExtensionParser() : base(NAME) {
 	}

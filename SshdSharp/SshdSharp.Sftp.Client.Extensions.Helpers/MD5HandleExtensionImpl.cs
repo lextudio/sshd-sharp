@@ -26,7 +26,7 @@ using SftpConstants = SshdSharp.Sftp.Common.SftpConstants;
 
 /// <summary>Implements &quot;md5-hash-handle&quot; extension</summary>
 public class MD5HandleExtensionImpl : AbstractMD5HashExtension, MD5HandleExtension {
-	public MD5HandleExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.EXT_MD5_HASH_HANDLE, client, raw, extra) {
+	public MD5HandleExtensionImpl(SftpClient client, RawSftpClient raw, Collection<string> extra) : base(SftpConstants.ExtMd5HashHandle, client, raw, extra) {
 	}
 
 	public virtual byte[] GetHash(SftpClient.Handle handle, long offset, long length, byte[] quickHash) {

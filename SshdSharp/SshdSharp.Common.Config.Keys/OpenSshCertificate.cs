@@ -30,12 +30,12 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	/// </summary>
 	public class Type : Sharpen.Enum {
 		/// <summary>User key certificate.</summary>
-		public static readonly Type USER = (Type)new Type().Init("USER", 0);
+		[Sharpen.JavaName("USER")] public static readonly Type User = (Type)new Type().Init("USER", 0);
 
 		/// <summary>Host key certificate.</summary>
-		public static readonly Type HOST = (Type)new Type().Init("HOST", 1);
+		[Sharpen.JavaName("HOST")] public static readonly Type Host = (Type)new Type().Init("HOST", 1);
 
-		private static readonly Type[] values_ = { USER, HOST };
+		private static readonly Type[] values_ = { User, Host };
 
 		public static Type[] Values() {
 			return (Type[])values_.Clone();
@@ -58,28 +58,28 @@ public interface OpenSshCertificate : SshPublicKey, PrivateKey {
 	/// <summary>
 	/// The minimal <see cref="OpenSshCertificate.ValidAfter"/> or <see cref="OpenSshCertificate.ValidBefore"/> value, corresponding to <c>Instant#EPOCH</c>.
 	/// </summary>
-	public const long MIN_EPOCH = 0L;
+	[Sharpen.JavaName("MIN_EPOCH")] public const long MinEpoch = 0L;
 
 	/// <summary>
 	/// The maximum <see cref="OpenSshCertificate.ValidAfter"/> or <see cref="OpenSshCertificate.ValidBefore"/> value.
 	/// </summary>
 	/// <seealso cref="OpenSshCertificate.IsValidNow"/>
 	/// <remarks>Note that timestamps in OpenSSH certificates are unsigned 64-bit values.</remarks>
-	public const long INFINITY = unchecked((long)0xffff_ffff_ffff_ffffUL);
+	[Sharpen.JavaName("INFINITY")] public const long Infinity = unchecked((long)0xffff_ffff_ffff_ffffUL);
 
 	/// <summary>
 	/// Critical option. If present, a signature made with the certified key must include the corresponding assertion.
 	/// </summary>
-	public const string VERIFY_REQUIRED = "verify-required";
+	[Sharpen.JavaName("VERIFY_REQUIRED")] public const string VerifyRequired = "verify-required";
 
 	/// <summary>
 	/// Critical option: if present a string value giving the forced command for "exec" or "shell" channel sessions, or
 	/// for subsystems.
 	/// </summary>
-	public const string FORCE_COMMAND = "force-command";
+	[Sharpen.JavaName("FORCE_COMMAND")] public const string ForceCommand = "force-command";
 
 	/// <summary>Critical option. Comma-separated list of CIDRs for allowed peers.</summary>
-	public const string SOURCE_ADDRESS = "source-address";
+	[Sharpen.JavaName("SOURCE_ADDRESS")] public const string SourceAddress = "source-address";
 
 	/// <summary>Retrieves the raw SSH key type of this certificate.</summary>
 	/// <value>the key type, for instance "ssh-rsa" for a "ssh-rsa-cert-v01@openssh.com" certificate</value>

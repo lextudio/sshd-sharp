@@ -37,7 +37,7 @@ using WaitableFuture = SshdSharp.Common.Future.WaitableFuture;
 /// <summary>
 /// Manages SSH message sending during a key exchange. RFC 4253 specifies that during a key exchange, no high-level
 /// messages are to be sent, but a receiver must be able to deal with messages "in flight" until the peer's
-/// <see cref="SshConstants.SSH_MSG_KEXINIT"/> message is received.
+/// <see cref="SshConstants.SshMsgKexinit"/> message is received.
 /// </summary>
 /// <seealso href="https://tools.ietf.org/html/rfc4253#section-7"/>
 /// <remarks>
@@ -212,7 +212,7 @@ public class KeyExchangeMessageHandler {
 		byte[] bufData = buffer.Array();
 		int cmd = bufData[buffer.Rpos()] & 0xFF;
 		bool enqueued = false;
-		bool isLowLevelMessage = cmd <= (sbyte)SshConstants.SSH_MSG_KEX_LAST && cmd != (sbyte)SshConstants.SSH_MSG_SERVICE_REQUEST && cmd != (sbyte)SshConstants.SSH_MSG_SERVICE_ACCEPT;
+		bool isLowLevelMessage = cmd <= (sbyte)SshConstants.SshMsgKexLast && cmd != (sbyte)SshConstants.SshMsgServiceRequest && cmd != (sbyte)SshConstants.SshMsgServiceAccept;
 		IoWriteFuture future = null;
 		try {
 			if (isLowLevelMessage) {
@@ -279,7 +279,7 @@ public class KeyExchangeMessageHandler {
 					throw new SshException("Write attempt on closing session: " + SshConstants.GetCommandMessageName(cmd));
 				}
 				KexState state = session.kexState.Get();
-				bool kexDone = KexState.DONE.Equals(state) || KexState.KEYS.Equals(state);
+				bool kexDone = KexState.Done.Equals(state) || KexState.Keys.Equals(state);
 				if (kexDone && kexFlushed.Get()) {
 					// Not in KEX, no pending packets: out it goes.
 					return session.DoWritePacket(buffer);
@@ -360,7 +360,7 @@ public class KeyExchangeMessageHandler {
 	/// message, not even disconnections or another key exchange triggered by having lots of data queued.
 	/// </remarks>
 	protected internal virtual bool IsBlockAllowed(int cmd) {
-		bool isChannelData = cmd == (sbyte)SshConstants.SSH_MSG_CHANNEL_DATA || cmd == (sbyte)SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA;
+		bool isChannelData = cmd == (sbyte)SshConstants.SshMsgChannelData || cmd == (sbyte)SshConstants.SshMsgChannelExtendedData;
 		return isChannelData && !ThreadUtils.IsInternalThread();
 	}
 

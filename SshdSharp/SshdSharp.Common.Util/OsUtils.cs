@@ -26,70 +26,70 @@ public sealed class OsUtils {
 	/// Property that can be used to override the reported value from <see cref="OsUtils.GetCurrentUser"/>. If not set then
 	/// "user.name" system property is used.
 	/// </summary>
-	public const string CURRENT_USER_OVERRIDE_PROP = "org.apache.sshd.currentUser";
+	[Sharpen.JavaName("CURRENT_USER_OVERRIDE_PROP")] public const string CurrentUserOverrideProp = "org.apache.sshd.currentUser";
 
 	/// <summary>
 	/// Property that can be used to override the reported value from <see cref="OsUtils.GetJavaVersion"/>. If not set then
 	/// "java.version" system property is used.
 	/// </summary>
-	public const string JAVA_VERSION_OVERRIDE_PROP = "org.apache.sshd.javaVersion";
+	[Sharpen.JavaName("JAVA_VERSION_OVERRIDE_PROP")] public const string JavaVersionOverrideProp = "org.apache.sshd.javaVersion";
 
 	/// <summary>
 	/// Property that can be used to override the reported value from <see cref="OsUtils.IsWin32"/>. If not set then "os.name"
 	/// system property is used.
 	/// </summary>
-	public const string OS_TYPE_OVERRIDE_PROP = "org.apache.sshd.osType";
+	[Sharpen.JavaName("OS_TYPE_OVERRIDE_PROP")] public const string OsTypeOverrideProp = "org.apache.sshd.osType";
 
 	/// <summary>
 	/// Property that can be used to override the reported value from <see cref="OsUtils.IsAndroid"/>. If not set then
-	/// <see cref="OsUtils.ANDROID_DETECTION_PROPERTIES"/> are used to determine its value. Otherwise, it must contain the string
+	/// <see cref="OsUtils.AndroidDetectionProperties"/> are used to determine its value. Otherwise, it must contain the string
 	/// "android" (case-insensitive).
 	/// </summary>
-	/// <seealso cref="OsUtils.ANDROID_PROPERTY_VALUE_MATCHER"/>
-	public const string ANDROID_MODE_OVERRIDE_PROP = "org.apache.sshd.androidMode";
+	/// <seealso cref="OsUtils.AndroidPropertyValueMatcher"/>
+	[Sharpen.JavaName("ANDROID_MODE_OVERRIDE_PROP")] public const string AndroidModeOverrideProp = "org.apache.sshd.androidMode";
 
 	/// <summary>
 	/// Property that can be used to override the reported value from <see cref="OsUtils.IsDalvikMachine"/>. If not set then
-	/// <see cref="OsUtils.DALVIK_DETECTION_PROPERTIES"/> are used to determine its value. Otherwise, it must contain the string
+	/// <see cref="OsUtils.DalvikDetectionProperties"/> are used to determine its value. Otherwise, it must contain the string
 	/// "dalvik" (case-insensitive).
 	/// </summary>
-	public const string DALVIK_MACHINE_OVERRIDE_PROP = "org.apache.sshd.dalvikMachine";
+	[Sharpen.JavaName("DALVIK_MACHINE_OVERRIDE_PROP")] public const string DalvikMachineOverrideProp = "org.apache.sshd.dalvikMachine";
 
-	public const string WINDOWS_SHELL_COMMAND_NAME = "cmd.exe";
+	[Sharpen.JavaName("WINDOWS_SHELL_COMMAND_NAME")] public const string WindowsShellCommandName = "cmd.exe";
 
-	public const string LINUX_SHELL_COMMAND_NAME = "/bin/sh";
+	[Sharpen.JavaName("LINUX_SHELL_COMMAND_NAME")] public const string LinuxShellCommandName = "/bin/sh";
 
-	public const string ROOT_USER = "root";
+	[Sharpen.JavaName("ROOT_USER")] public const string RootUser = "root";
 
-	public static readonly List<string> LINUX_COMMAND = Collections.UnmodifiableList<string>(Arrays.AsList<string>(LINUX_SHELL_COMMAND_NAME, "-i", "-l"));
+	[Sharpen.JavaName("LINUX_COMMAND")] public static readonly List<string> LinuxCommand = Collections.UnmodifiableList<string>(Arrays.AsList<string>(LinuxShellCommandName, "-i", "-l"));
 
-	public static readonly List<string> WINDOWS_COMMAND = Collections.SingletonList<string>(WINDOWS_SHELL_COMMAND_NAME);
+	[Sharpen.JavaName("WINDOWS_COMMAND")] public static readonly List<string> WindowsCommand = Collections.SingletonList<string>(WindowsShellCommandName);
 
 	/// <summary>
 	/// System properties consulted in order to detect <see cref="OsUtils.IsAndroid">Android O/S</see>.
 	/// </summary>
-	public static readonly List<string> ANDROID_DETECTION_PROPERTIES = Collections.UnmodifiableList<string>(Arrays.AsList<string>("java.vendor", "java.specification.vendor", "java.vm.vendor", "java.vm.specification.vendor"));
+	[Sharpen.JavaName("ANDROID_DETECTION_PROPERTIES")] public static readonly List<string> AndroidDetectionProperties = Collections.UnmodifiableList<string>(Arrays.AsList<string>("java.vendor", "java.specification.vendor", "java.vm.vendor", "java.vm.specification.vendor"));
 
-	public static readonly Predicate<string> ANDROID_PROPERTY_VALUE_MATCHER = new PredicateLambda<string>((v) => GenericUtils.TrimToEmpty(v).ToLowerCase().Contains("android"));
+	[Sharpen.JavaName("ANDROID_PROPERTY_VALUE_MATCHER")] public static readonly Predicate<string> AndroidPropertyValueMatcher = new PredicateLambda<string>((v) => GenericUtils.TrimToEmpty(v).ToLowerCase().Contains("android"));
 
 	/// <summary>
 	/// System properties consulted in order to detect <see cref="OsUtils.IsDalvikMachine">Dalvik machine</see>.
 	/// </summary>
-	public static readonly List<string> DALVIK_DETECTION_PROPERTIES = Collections.UnmodifiableList<string>(Arrays.AsList<string>("java.specification.name", "java.vm.name", "java.vm.specification.name"));
+	[Sharpen.JavaName("DALVIK_DETECTION_PROPERTIES")] public static readonly List<string> DalvikDetectionProperties = Collections.UnmodifiableList<string>(Arrays.AsList<string>("java.specification.name", "java.vm.name", "java.vm.specification.name"));
 
-	public static readonly Predicate<string> DALVIK_PROPERTY_VALUE_MATCHER = new PredicateLambda<string>((v) => GenericUtils.TrimToEmpty(v).ToLowerCase().Contains("dalvik"));
+	[Sharpen.JavaName("DALVIK_PROPERTY_VALUE_MATCHER")] public static readonly Predicate<string> DalvikPropertyValueMatcher = new PredicateLambda<string>((v) => GenericUtils.TrimToEmpty(v).ToLowerCase().Contains("dalvik"));
 
-	private static readonly AtomicReference<string> CURRENT_USER_HOLDER = new AtomicReference<string>(null);
+	[Sharpen.JavaName("CURRENT_USER_HOLDER")] private static readonly AtomicReference<string> CurrentUserHolder = new AtomicReference<string>(null);
 
-	private static readonly AtomicReference<VersionInfo> JAVA_VERSION_HOLDER = new AtomicReference<VersionInfo>(null);
+	[Sharpen.JavaName("JAVA_VERSION_HOLDER")] private static readonly AtomicReference<VersionInfo> JavaVersionHolder = new AtomicReference<VersionInfo>(null);
 
-	private static readonly AtomicReference<string> OS_TYPE_HOLDER = new AtomicReference<string>(null);
+	[Sharpen.JavaName("OS_TYPE_HOLDER")] private static readonly AtomicReference<string> OsTypeHolder = new AtomicReference<string>(null);
 
-	private static readonly AtomicReference<bool?> ANDROID_HOLDER = new AtomicReference<bool?>(null);
+	[Sharpen.JavaName("ANDROID_HOLDER")] private static readonly AtomicReference<bool?> AndroidHolder = new AtomicReference<bool?>(null);
 
-	private static readonly AtomicReference<bool?> DALVIK_HOLDER = new AtomicReference<bool?>(null);
+	[Sharpen.JavaName("DALVIK_HOLDER")] private static readonly AtomicReference<bool?> DalvikHolder = new AtomicReference<bool?>(null);
 
-	private static readonly AtomicReference<Supplier<Path>> CWD_PROVIDER_HOLDER = new AtomicReference<Supplier<Path>>();
+	[Sharpen.JavaName("CWD_PROVIDER_HOLDER")] private static readonly AtomicReference<Supplier<Path>> CwdProviderHolder = new AtomicReference<Supplier<Path>>();
 
 	private OsUtils() {
 		throw new System.NotSupportedException("No instance allowed");
@@ -99,18 +99,18 @@ public sealed class OsUtils {
 	/// <c>true</c> if currently running on Android. Note: <see cref="OsUtils.IsUNIX"/> is also probably
 	///         <c>true</c> as well, so special care must be taken in code that consults these values
 	/// </returns>
-	/// <seealso cref="OsUtils.ANDROID_DETECTION_PROPERTIES"/>
-	/// <seealso cref="OsUtils.ANDROID_MODE_OVERRIDE_PROP"/>
-	/// <seealso cref="OsUtils.ANDROID_PROPERTY_VALUE_MATCHER"/>
+	/// <seealso cref="OsUtils.AndroidDetectionProperties"/>
+	/// <seealso cref="OsUtils.AndroidModeOverrideProp"/>
+	/// <seealso cref="OsUtils.AndroidPropertyValueMatcher"/>
 	public static bool IsAndroid() {
-		return ResolveAndroidSettingFlag(ANDROID_HOLDER, ANDROID_MODE_OVERRIDE_PROP, ANDROID_DETECTION_PROPERTIES, ANDROID_PROPERTY_VALUE_MATCHER);
+		return ResolveAndroidSettingFlag(AndroidHolder, AndroidModeOverrideProp, AndroidDetectionProperties, AndroidPropertyValueMatcher);
 	}
 
 	/// <summary>Override the value returned by <see cref="OsUtils.IsAndroid"/> programmatically</summary>
 	/// <param name="value">Value to set if <c>null</c> then value is auto-detected</param>
 	public static void SetAndroid(bool? value) {
-		lock (ANDROID_HOLDER) {
-			ANDROID_HOLDER.Set(value);
+		lock (AndroidHolder) {
+			AndroidHolder.Set(value);
 		}
 	}
 
@@ -119,18 +119,18 @@ public sealed class OsUtils {
 	///         <see cref="OsUtils.IsAndroid"/> are also probably <c>true</c> as well, so special care must be taken in code that
 	///         consults these values
 	/// </returns>
-	/// <seealso cref="OsUtils.DALVIK_DETECTION_PROPERTIES"/>
-	/// <seealso cref="OsUtils.DALVIK_MACHINE_OVERRIDE_PROP"/>
-	/// <seealso cref="OsUtils.DALVIK_PROPERTY_VALUE_MATCHER"/>
+	/// <seealso cref="OsUtils.DalvikDetectionProperties"/>
+	/// <seealso cref="OsUtils.DalvikMachineOverrideProp"/>
+	/// <seealso cref="OsUtils.DalvikPropertyValueMatcher"/>
 	public static bool IsDalvikMachine() {
-		return ResolveAndroidSettingFlag(DALVIK_HOLDER, DALVIK_MACHINE_OVERRIDE_PROP, DALVIK_DETECTION_PROPERTIES, DALVIK_PROPERTY_VALUE_MATCHER);
+		return ResolveAndroidSettingFlag(DalvikHolder, DalvikMachineOverrideProp, DalvikDetectionProperties, DalvikPropertyValueMatcher);
 	}
 
 	/// <summary>Override the value returned by <see cref="OsUtils.IsDalvikMachine"/> programmatically</summary>
 	/// <param name="value">Value to set if <c>null</c> then value is auto-detected</param>
 	public static void SetDalvikMachine(bool? value) {
-		lock (DALVIK_HOLDER) {
-			DALVIK_HOLDER.Set(value);
+		lock (DalvikHolder) {
+			DalvikHolder.Set(value);
 		}
 	}
 
@@ -148,7 +148,7 @@ public sealed class OsUtils {
 	}
 
 	/// <returns>true if the host is Windows (and not UNIX).</returns>
-	/// <seealso cref="OsUtils.OS_TYPE_OVERRIDE_PROP"/>
+	/// <seealso cref="OsUtils.OsTypeOverrideProp"/>
 	/// <seealso cref="OsUtils.SetOS"/>
 	public static bool IsWin32() {
 		return GetOS().Contains("windows");
@@ -162,8 +162,8 @@ public sealed class OsUtils {
 	/// <seealso cref="OsUtils.IsOSX"/>
 	/// <seealso cref="OsUtils.IsUNIX"/>
 	public static void SetOS(string os) {
-		lock (OS_TYPE_HOLDER) {
-			OS_TYPE_HOLDER.Set(os);
+		lock (OsTypeHolder) {
+			OsTypeHolder.Set(os);
 		}
 	}
 
@@ -193,15 +193,15 @@ public sealed class OsUtils {
 	/// <returns>The resolved O/S type string if not already set (lowercase)</returns>
 	private static string GetOS() {
 		string typeValue;
-		lock (OS_TYPE_HOLDER) {
-			typeValue = OS_TYPE_HOLDER.Get();
+		lock (OsTypeHolder) {
+			typeValue = OsTypeHolder.Get();
 			if (typeValue != null) {
 				// is it the 1st time
 				return typeValue;
 			}
-			string value = JavaSystem.GetProperty(OS_TYPE_OVERRIDE_PROP, JavaSystem.GetProperty("os.name"));
+			string value = JavaSystem.GetProperty(OsTypeOverrideProp, JavaSystem.GetProperty("os.name"));
 			typeValue = GenericUtils.TrimToEmpty(value).ToLowerCase();
-			OS_TYPE_HOLDER.Set(typeValue);
+			OsTypeHolder.Set(typeValue);
 		}
 		return typeValue;
 	}
@@ -211,7 +211,7 @@ public sealed class OsUtils {
 	}
 
 	public static string ResolveDefaultInteractiveShellCommand(bool winOS) {
-		return winOS ? WINDOWS_SHELL_COMMAND_NAME : LINUX_SHELL_COMMAND_NAME + " -i -l";
+		return winOS ? WindowsShellCommandName : LinuxShellCommandName + " -i -l";
 	}
 
 	public static List<string> ResolveDefaultInteractiveCommandElements() {
@@ -220,10 +220,10 @@ public sealed class OsUtils {
 
 	public static List<string> ResolveDefaultInteractiveCommandElements(bool winOS) {
 		if (winOS) {
-			return WINDOWS_COMMAND;
+			return WindowsCommand;
 		}
 		else {
-			return LINUX_COMMAND;
+			return LinuxCommand;
 		}
 	}
 
@@ -239,8 +239,8 @@ public sealed class OsUtils {
 	/// <seealso cref="OsUtils.SetCurrentWorkingDirectoryResolver"/>
 	public static Path GetCurrentWorkingDirectory() {
 		Supplier<Path> cwdProvider;
-		lock (CWD_PROVIDER_HOLDER) {
-			cwdProvider = CWD_PROVIDER_HOLDER.Get();
+		lock (CwdProviderHolder) {
+			cwdProvider = CwdProviderHolder.Get();
 		}
 		if (cwdProvider != null) {
 			return cwdProvider.Get();
@@ -257,25 +257,25 @@ public sealed class OsUtils {
 	///                    then &quot;user.dir&quot; system property is consulted
 	/// </param>
 	public static void SetCurrentWorkingDirectoryResolver(Supplier<Path> cwdProvider) {
-		lock (CWD_PROVIDER_HOLDER) {
-			CWD_PROVIDER_HOLDER.Set(cwdProvider);
+		lock (CwdProviderHolder) {
+			CwdProviderHolder.Set(cwdProvider);
 		}
 	}
 
 	/// <summary>Get current user name</summary>
 	/// <returns>Current user</returns>
-	/// <seealso cref="OsUtils.CURRENT_USER_OVERRIDE_PROP"/>
+	/// <seealso cref="OsUtils.CurrentUserOverrideProp"/>
 	public static string GetCurrentUser() {
 		string username;
-		lock (CURRENT_USER_HOLDER) {
-			username = CURRENT_USER_HOLDER.Get();
+		lock (CurrentUserHolder) {
+			username = CurrentUserHolder.Get();
 			if (username != null) {
 				// have we already resolved it ?
 				return username;
 			}
-			username = GetCanonicalUser(JavaSystem.GetProperty(CURRENT_USER_OVERRIDE_PROP, JavaSystem.GetProperty("user.name")));
+			username = GetCanonicalUser(JavaSystem.GetProperty(CurrentUserOverrideProp, JavaSystem.GetProperty("user.name")));
 			ValidateUtils.HasContent(username, "No username available");
-			CURRENT_USER_HOLDER.Set(username);
+			CurrentUserHolder.Set(username);
 		}
 		return username;
 	}
@@ -322,29 +322,29 @@ public sealed class OsUtils {
 	/// Can be used to programmatically set the username reported by <see cref="OsUtils.GetCurrentUser"/>
 	/// </summary>
 	/// <param name="username">
-	/// The username to set - if <c>null</c> then <see cref="OsUtils.CURRENT_USER_OVERRIDE_PROP"/> will be consulted
+	/// The username to set - if <c>null</c> then <see cref="OsUtils.CurrentUserOverrideProp"/> will be consulted
 	/// </param>
 	public static void SetCurrentUser(string username) {
-		lock (CURRENT_USER_HOLDER) {
-			CURRENT_USER_HOLDER.Set(username);
+		lock (CurrentUserHolder) {
+			CurrentUserHolder.Set(username);
 		}
 	}
 
 	/// <summary>
-	/// Resolves the reported Java version by consulting <see cref="OsUtils.JAVA_VERSION_OVERRIDE_PROP"/>. If not set, then
+	/// Resolves the reported Java version by consulting <see cref="OsUtils.JavaVersionOverrideProp"/>. If not set, then
 	/// &quot;java.version&quot; property is used
 	/// </summary>
 	/// <returns>The resolved <see cref="VersionInfo"/> - never <c>null</c></returns>
 	/// <seealso cref="OsUtils.SetJavaVersion"/>
 	public static VersionInfo GetJavaVersion() {
 		VersionInfo version;
-		lock (JAVA_VERSION_HOLDER) {
-			version = JAVA_VERSION_HOLDER.Get();
+		lock (JavaVersionHolder) {
+			version = JavaVersionHolder.Get();
 			if (version != null) {
 				// first time ?
 				return version;
 			}
-			string value = JavaSystem.GetProperty(JAVA_VERSION_OVERRIDE_PROP, JavaSystem.GetProperty("java.version"));
+			string value = JavaSystem.GetProperty(JavaVersionOverrideProp, JavaSystem.GetProperty("java.version"));
 			// e.g.: 1.7.5_30
 			value = ValidateUtils.CheckNotNullAndNotEmpty(value, "No configured Java version value").Replace('_', '.');
 			// clean up any non-digits - in case something like 1.6.8_25-b323
@@ -357,7 +357,7 @@ public sealed class OsUtils {
 				break;
 			}
 			version = ValidateUtils.CheckNotNull<VersionInfo>(VersionInfo.Parse(value), "No version parsed for %s", value);
-			JAVA_VERSION_HOLDER.Set(version);
+			JavaVersionHolder.Set(version);
 		}
 		return version;
 	}
@@ -365,8 +365,8 @@ public sealed class OsUtils {
 	/// <summary>Set programmatically the reported Java version</summary>
 	/// <param name="version">The version - if <c>null</c> then it will be automatically resolved</param>
 	public static void SetJavaVersion(VersionInfo version) {
-		lock (JAVA_VERSION_HOLDER) {
-			JAVA_VERSION_HOLDER.Set(version);
+		lock (JavaVersionHolder) {
+			JavaVersionHolder.Set(version);
 		}
 	}
 

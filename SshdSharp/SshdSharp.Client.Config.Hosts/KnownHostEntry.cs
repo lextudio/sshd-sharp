@@ -29,15 +29,15 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Contains a representation of an entry in the <c>known_hosts</c> file</summary>
 public class KnownHostEntry : HostPatternsHolder {
 	/// <summary>Character that denotes that start of a marker</summary>
-	public const char MARKER_INDICATOR = '@';
+	[Sharpen.JavaName("MARKER_INDICATOR")] public const char MarkerIndicator = '@';
 
 	/// <summary>Standard OpenSSH config file name</summary>
-	public const string STD_HOSTS_FILENAME = "known_hosts";
+	[Sharpen.JavaName("STD_HOSTS_FILENAME")] public const string StdHostsFilename = "known_hosts";
 
-	private static readonly Logger LOG = LoggerFactory.GetLogger(typeof(KnownHostEntry));
+	[Sharpen.JavaName("LOG")] private static readonly Logger Log = LoggerFactory.GetLogger(typeof(KnownHostEntry));
 
 	internal sealed class LazyDefaultConfigFileHolder {
-		internal static readonly Path HOSTS_FILE = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(STD_HOSTS_FILENAME);
+		[Sharpen.JavaName("HOSTS_FILE")] internal static readonly Path HostsFile = PublicKeyEntry.GetDefaultKeysFolderPath().Resolve(StdHostsFilename);
 
 		internal LazyDefaultConfigFileHolder() {
 			throw new System.NotSupportedException("No instance allowed");
@@ -112,7 +112,7 @@ public class KnownHostEntry : HostPatternsHolder {
 
 	/// <returns>The default <c>Path</c> location of the OpenSSH known hosts file</returns>
 	public static Path GetDefaultKnownHostsFile() {
-		return KnownHostEntry.LazyDefaultConfigFileHolder.HOSTS_FILE;
+		return KnownHostEntry.LazyDefaultConfigFileHolder.HostsFile;
 	}
 
 	public static List<KnownHostEntry> ReadKnownHostEntries(Path path, params OpenOption[] options) {
@@ -155,7 +155,7 @@ public class KnownHostEntry : HostPatternsHolder {
 			if (GenericUtils.IsEmpty(Strings.Chars(line))) {
 				continue;
 			}
-			int pos = line.IndexOfOrdinal(PublicKeyEntry.COMMENT_CHAR);
+			int pos = line.IndexOfOrdinal(PublicKeyEntry.CommentChar);
 			if (pos == 0) {
 				continue;
 			}
@@ -175,7 +175,7 @@ public class KnownHostEntry : HostPatternsHolder {
 			}
 			catch (System.Exception e) when (Sharpen.Throwables.IsRuntime(e)) {
 				// TODO consider consulting a user callback
-				LOG.Warn("Invalid known_hosts line #" + lineNumber + " '" + line + "': " + e.Message);
+				Log.Warn("Invalid known_hosts line #" + lineNumber + " '" + line + "': " + e.Message);
 			}
 		}
 		if (entries == null) {
@@ -195,11 +195,11 @@ public class KnownHostEntry : HostPatternsHolder {
 			return default;
 		}
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(data);
-		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.COMMENT_CHAR)) {
+		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.CommentChar)) {
 			return default;
 		}
 		entry.ConfigLine = line;
-		if (line[0] == MARKER_INDICATOR) {
+		if (line[0] == MarkerIndicator) {
 			int pos = line.IndexOfOrdinal(' ');
 			ValidateUtils.CheckTrue(pos > 0, "Missing marker name end delimiter in line=%s", data);
 			ValidateUtils.CheckTrue(pos > 1, "No marker name after indicator in line=%s", data);
@@ -213,7 +213,7 @@ public class KnownHostEntry : HostPatternsHolder {
 		ValidateUtils.CheckTrue(pos_1 > 0, "Missing host patterns end delimiter in line=%s", data);
 		string hostPattern = line.SubstringTo(0, pos_1);
 		line = line.Substring(pos_1 + 1).TrimAscii();
-		if (hostPattern[0] == KnownHostHashValue.HASHED_HOST_DELIMITER) {
+		if (hostPattern[0] == KnownHostHashValue.HashedHostDelimiter) {
 			KnownHostHashValue hash = ValidateUtils.CheckNotNull<KnownHostHashValue>(KnownHostHashValue.Parse(hostPattern), "Failed to extract host hash value from line=%s", data);
 			entry.HashedEntry = hash;
 			entry.Patterns = null;

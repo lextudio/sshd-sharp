@@ -33,7 +33,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// are not considered part of equality
 /// </summary>
 public class AuthorizedKeyEntry : PublicKeyEntry {
-	public const char BOOLEAN_OPTION_NEGATION_INDICATOR = '!';
+	[Sharpen.JavaName("BOOLEAN_OPTION_NEGATION_INDICATOR")] public const char BooleanOptionNegationIndicator = '!';
 
 	private string comment;
 
@@ -243,7 +243,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	/// <exception cref="System.ArgumentException">If failed to parse/decode the line</exception>
 	public static AuthorizedKeyEntry ParseAuthorizedKeyEntry(string value, PublicKeyEntryDataResolver resolver) {
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(value);
-		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.COMMENT_CHAR)) {
+		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.CommentChar)) {
 			return null;
 		}
 		int startPos = line.IndexOfOrdinal(' ');
@@ -309,7 +309,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	/// </returns>
 	public static AbstractMap.SimpleImmutableEntry<string, string> ResolveEntryComponents(string entryLine) {
 		string line = GenericUtils.ReplaceWhitespaceAndTrim(entryLine);
-		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.COMMENT_CHAR)) {
+		if (GenericUtils.IsEmpty(Strings.Chars(line)) || (line[0] == PublicKeyEntry.CommentChar)) {
 			return null;
 		}
 		for (int lastPos = 0; lastPos < line.Length; ) {
@@ -346,7 +346,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 	///
 	/// <para>
 	/// <item><description>Options that have no value are marked as <c>true/false</c> - according to the
-	/// <see cref="AuthorizedKeyEntry.BOOLEAN_OPTION_NEGATION_INDICATOR"/>.</description></item>
+	/// <see cref="AuthorizedKeyEntry.BooleanOptionNegationIndicator"/>.</description></item>
 	/// </para>
 	///
 	/// <para>
@@ -414,7 +414,7 @@ public class AuthorizedKeyEntry : PublicKeyEntry {
 		CharSequence value = (pos < 0) ? null : Strings.Chars(GenericUtils.TrimToEmpty(p.Substring(pos + 1)));
 		value = GenericUtils.StripQuotes(value);
 		if (value == null) {
-			value = Strings.Chars(Boolean.ToString(name[0] != BOOLEAN_OPTION_NEGATION_INDICATOR));
+			value = Strings.Chars(Boolean.ToString(name[0] != BooleanOptionNegationIndicator));
 		}
 		AbstractMap.SimpleImmutableEntry<string, string> entry = new AbstractMap.SimpleImmutableEntry<string, string>(name, value.ToString());
 		string prev = optsMap.Put(entry.GetKey(), entry.GetValue());

@@ -26,9 +26,9 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Available digesters for known hosts entries</summary>
 public class KnownHostDigest : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<Mac> {
-	public static readonly KnownHostDigest SHA1 = (KnownHostDigest)new KnownHostDigest("1", BuiltinMacs.hmacsha1).Init("SHA1", 0);
+	[Sharpen.JavaName("SHA1")] public static readonly KnownHostDigest Sha1 = (KnownHostDigest)new KnownHostDigest("1", BuiltinMacs.hmacsha1).Init("SHA1", 0);
 
-	private static readonly KnownHostDigest[] values_ = { SHA1 };
+	private static readonly KnownHostDigest[] values_ = { Sha1 };
 
 	public static KnownHostDigest[] Values() {
 		return (KnownHostDigest[])values_.Clone();

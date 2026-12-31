@@ -32,7 +32,7 @@ public sealed class EventListenerUtils {
 	/// A special &quot;comparator&quot; whose only purpose is to ensure there are no same references in a listener's set
 	/// - to be used in conjunction with a <c>TreeSet</c> as its comparator
 	/// </summary>
-	public static readonly Comparator<EventListener> LISTENER_INSTANCE_COMPARATOR = new ComparatorLambda<EventListener>((l1, l2) => {
+	[Sharpen.JavaName("LISTENER_INSTANCE_COMPARATOR")] public static readonly Comparator<EventListener> ListenerInstanceComparator = new ComparatorLambda<EventListener>((l1, l2) => {
 		if (l1 == l2) {
 			return 0;
 		}
@@ -87,9 +87,9 @@ public sealed class EventListenerUtils {
 	/// A (synchronized) <c>Set</c> for containing the listeners ensuring that if same listener instance is
 	///             added repeatedly only one instance is actually contained
 	/// </returns>
-	/// <seealso cref="EventListenerUtils.LISTENER_INSTANCE_COMPARATOR"/>
+	/// <seealso cref="EventListenerUtils.ListenerInstanceComparator"/>
 	public static Set<L> SynchronizedListenersSet<L>() where L : SshdEventListener {
-		return Collections.SynchronizedSet<L>(new TreeSet<L>(new ComparatorLambda<L>((l1, l2) => LISTENER_INSTANCE_COMPARATOR.Compare(l1, l2))));
+		return Collections.SynchronizedSet<L>(new TreeSet<L>(new ComparatorLambda<L>((l1, l2) => ListenerInstanceComparator.Compare(l1, l2))));
 	}
 
 	/// <summary>The body of one call of a listener.</summary>

@@ -65,11 +65,11 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 
 	/// <summary>
 	/// Auto-allocates an <c>Executor</c> in order to create the streams pump thread and uses the default
-	/// <see cref="CoreModuleProperties.BUFFER_SIZE"/>
+	/// <see cref="CoreModuleProperties.BufferSize"/>
 	/// </summary>
 	/// <param name="shell">The <see cref="InvertedShell"/></param>
 	/// <seealso cref="InvertedShellWrapper"/>
-	public InvertedShellWrapper(InvertedShell shell) : this(shell, CoreModuleProperties.BUFFER_SIZE.RequiredDefault.Value) {
+	public InvertedShellWrapper(InvertedShell shell) : this(shell, CoreModuleProperties.BufferSize.RequiredDefault.Value) {
 	}
 
 	/// <summary>Auto-allocates an <c>Executor</c> in order to create the streams pump thread</summary>
@@ -94,7 +94,7 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 		this.executor = (executor == null) ? ThreadUtils.NewSingleThreadExecutor("shell[0x" + Integer.ToHexString(shell.GetHashCode()) + "]") : executor;
 		ValidateUtils.CheckTrue(bufferSize > Byte.SIZE, "Copy buffer size too small: %d", bufferSize);
 		this.bufferSize = bufferSize;
-		this.pumpSleepTime = CoreModuleProperties.PUMP_SLEEP_TIME.RequiredDefault;
+		this.pumpSleepTime = CoreModuleProperties.PumpSleepTime.RequiredDefault;
 		this.shutdownExecutor = (executor == null) || shutdownExecutor;
 	}
 
@@ -115,9 +115,9 @@ public class InvertedShellWrapper : AbstractLoggingBean, Command, ServerSessionA
 	}
 
 	public virtual void SetSession(ServerSession session) {
-		bufferSize = CoreModuleProperties.BUFFER_SIZE.GetRequired(session).Value;
-		pumpSleepTime = CoreModuleProperties.PUMP_SLEEP_TIME.GetRequired(session);
-		ValidateUtils.CheckTrue(GenericUtils.IsPositive(pumpSleepTime), "Invalid " + CoreModuleProperties.PUMP_SLEEP_TIME + ": %d", pumpSleepTime);
+		bufferSize = CoreModuleProperties.BufferSize.GetRequired(session).Value;
+		pumpSleepTime = CoreModuleProperties.PumpSleepTime.GetRequired(session);
+		ValidateUtils.CheckTrue(GenericUtils.IsPositive(pumpSleepTime), "Invalid " + CoreModuleProperties.PumpSleepTime + ": %d", pumpSleepTime);
 		shell.SetSession(session);
 	}
 

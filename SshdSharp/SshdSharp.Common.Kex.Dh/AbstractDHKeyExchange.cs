@@ -107,7 +107,7 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 	protected internal virtual void ValidateEValue(BigInteger pValue) {
 		BigInteger value = Objects.RequireNonNull<BigInteger>(EValue, "No DH 'e' value set");
 		if (!KeyExchange.IsValidDHValue(value, pValue)) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: invalid DH 'e' value");
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: invalid DH 'e' value");
 		}
 	}
 
@@ -145,7 +145,7 @@ public abstract class AbstractDHKeyExchange : AbstractLoggingBean, KeyExchange {
 	protected internal virtual void ValidateFValue(BigInteger pValue) {
 		BigInteger value = Objects.RequireNonNull<BigInteger>(FValue, "No DH 'f' value set");
 		if (!KeyExchange.IsValidDHValue(value, pValue)) {
-			throw new SshException(SshConstants.SSH2_DISCONNECT_KEY_EXCHANGE_FAILED, "Protocol error: invalid DH 'f' value");
+			throw new SshException(SshConstants.Ssh2DisconnectKeyExchangeFailed, "Protocol error: invalid DH 'f' value");
 		}
 	}
 

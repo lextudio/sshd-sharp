@@ -41,10 +41,10 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 	private Collection<string> principals;
 
 	// match ssh-keygen behavior where the default is the epoch
-	private long validAfter = OpenSshCertificate.MIN_EPOCH;
+	private long validAfter = OpenSshCertificate.MinEpoch;
 
 	// match ssh-keygen behavior where the default would be forever
-	private long validBefore = OpenSshCertificate.INFINITY;
+	private long validBefore = OpenSshCertificate.Infinity;
 
 	private SortedMap<string, string> criticalOptions;
 
@@ -139,7 +139,7 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 	}
 
 	public virtual byte[] GetEncoded() {
-		return GenericUtils.EMPTY_BYTE_ARRAY;
+		return GenericUtils.EmptyByteArray;
 	}
 
 	public virtual void SetKeyType(string keyType) {
@@ -174,11 +174,11 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.validAfter = validAfter;
 	}
 
-	/// <summary>If null, uses <see cref="OpenSshCertificate.MIN_EPOCH"/></summary>
+	/// <summary>If null, uses <see cref="OpenSshCertificate.MinEpoch"/></summary>
 	/// <param name="validAfter"><c>Instant</c> to use for validAfter</param>
 	public virtual void SetValidAfter(Instant validAfter) {
 		if (validAfter == null) {
-			SetValidAfter(OpenSshCertificate.MIN_EPOCH);
+			SetValidAfter(OpenSshCertificate.MinEpoch);
 		}
 		else if (Instant.EPOCH.CompareTo(validAfter) <= 0) {
 			SetValidAfter(validAfter.GetEpochSecond());
@@ -192,11 +192,11 @@ public class OpenSshCertificateImpl : OpenSshCertificate {
 		this.validBefore = validBefore;
 	}
 
-	/// <summary>If null, uses <see cref="OpenSshCertificate.INFINITY"/></summary>
+	/// <summary>If null, uses <see cref="OpenSshCertificate.Infinity"/></summary>
 	/// <param name="validBefore"><c>Instant</c> to use for validBefore</param>
 	public virtual void SetValidBefore(Instant validBefore) {
 		if (validBefore == null) {
-			SetValidBefore(OpenSshCertificate.INFINITY);
+			SetValidBefore(OpenSshCertificate.Infinity);
 		}
 		else if (Instant.EPOCH.CompareTo(validBefore) <= 0) {
 			SetValidBefore(validBefore.GetEpochSecond());

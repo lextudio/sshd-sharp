@@ -47,14 +47,14 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 	/// Is set on a <see cref="global::SshdSharp.Client.Session.ClientSession"/> when it is created; if <c>Boolean.FALSE</c>, no default identities shall be
 	/// used.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<bool?> USE_DEFAULT_IDENTITIES = new AttributeRepository.AttributeKey<bool?>();
+	[Sharpen.JavaName("USE_DEFAULT_IDENTITIES")] public static readonly AttributeRepository.AttributeKey<bool?> UseDefaultIdentities = new AttributeRepository.AttributeKey<bool?>();
 
 	/// <summary>
 	/// Is set on a <see cref="global::SshdSharp.Client.Session.ClientSession"/> when it is created; contains the value of the <c>IdentityAgent</c> SSH config
 	/// setting. May be the empty string if not specified in the
-	/// <see cref="HostConfigEntry.IDENTITY_AGENT">HostConfigEntry</see>.
+	/// <see cref="HostConfigEntry.IdentityAgent">HostConfigEntry</see>.
 	/// </summary>
-	public static readonly AttributeRepository.AttributeKey<string> IDENTITY_AGENT = new AttributeRepository.AttributeKey<string>();
+	[Sharpen.JavaName("IDENTITY_AGENT")] public static readonly AttributeRepository.AttributeKey<string> IdentityAgent = new AttributeRepository.AttributeKey<string>();
 
 	protected internal readonly Deque<string> currentAlgorithms = new LinkedList<string>();
 
@@ -109,7 +109,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		else if (!currentAlgorithms.IsEmpty()) {
 			currentAlgorithm = currentAlgorithms.Poll();
 			if (chosenAlgorithm != null) {
-				Set<string> knownServerAlgorithms = session.GetAttribute<Set<string>>(DefaultClientKexExtensionHandler.SERVER_ALGORITHMS);
+				Set<string> knownServerAlgorithms = session.GetAttribute<Set<string>>(DefaultClientKexExtensionHandler.ServerAlgorithms);
 				if (knownServerAlgorithms != null && knownServerAlgorithms.Contains(chosenAlgorithm)) {
 					// We've tried key 'current' with 'chosenAlgorithm', but it
 					// failed. However, the server had told us it supported
@@ -197,10 +197,10 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 			}
 		} while (currentAlgorithm == null);
 		string name = Name;
-		int? hostBoundPubKeyVersion = session.GetAttribute<int?>(DefaultClientKexExtensionHandler.HOSTBOUND_AUTHENTICATION);
+		int? hostBoundPubKeyVersion = session.GetAttribute<int?>(DefaultClientKexExtensionHandler.HostboundAuthentication);
 		bool doHostBoundAuth = hostBoundPubKeyVersion != null && hostBoundPubKeyVersion.IntValue() == 0;
 		if (doHostBoundAuth) {
-			name = HostBoundPubkeyAuthentication.AUTH_NAME;
+			name = HostBoundPubkeyAuthentication.AuthName;
 		}
 		if (debugEnabled) {
 			log.Debug("sendAuthDataRequest({})[{}] send SSH_MSG_USERAUTH_REQUEST request {} type={} - fingerprint={}", session, service, name, currentAlgorithm, KeyUtils.GetFingerPrint(pubKey));
@@ -209,7 +209,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 			reporter.SignalAuthenticationAttempt(session, service, keyPair, currentAlgorithm);
 		}
 		chosenAlgorithm = currentAlgorithm;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest);
 		buffer.PutString(session.Username);
 		buffer.PutString(service);
 		buffer.PutString(name);
@@ -236,7 +236,7 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 				PublicKey pk = identity.GetPublic();
 				if (pk is OpenSshCertificate) {
 					OpenSshCertificate cert = (OpenSshCertificate)pk;
-					if (!OpenSshCertificate.Type.USER.Equals(cert.GetType())) {
+					if (!OpenSshCertificate.Type.User.Equals(cert.GetType())) {
 						log.Warn("resolveAttemptedPublicKeyIdentity({})[{}]: public key certificate {} {} (id={}) is not a user certificate", session, service, KeyUtils.GetKeyType(cert), KeyUtils.GetFingerPrint(cert), cert.Id);
 						if (reporter != null) {
 							reporter.SignalIdentitySkipped(session, service, identity);
@@ -300,14 +300,14 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 	protected internal override bool ProcessAuthDataRequest(global::SshdSharp.Client.Session.ClientSession session, string service, Buffer buffer) {
 		string name = Name;
 		PublicKey serverKey = null;
-		int? hostBoundPubKeyVersion = session.GetAttribute<int?>(DefaultClientKexExtensionHandler.HOSTBOUND_AUTHENTICATION);
+		int? hostBoundPubKeyVersion = session.GetAttribute<int?>(DefaultClientKexExtensionHandler.HostboundAuthentication);
 		bool doHostBoundAuth = hostBoundPubKeyVersion != null && hostBoundPubKeyVersion.IntValue() == 0;
 		if (doHostBoundAuth) {
-			name = HostBoundPubkeyAuthentication.AUTH_NAME;
+			name = HostBoundPubkeyAuthentication.AuthName;
 			serverKey = session.ServerKey;
 		}
 		int cmd = buffer.GetUByte();
-		if (cmd != (sbyte)SshConstants.SSH_MSG_USERAUTH_PK_OK) {
+		if (cmd != (sbyte)SshConstants.SshMsgUserauthPkOk) {
 			throw new System.InvalidOperationException("processAuthDataRequest(" + session + ")[" + service + "][" + name + "]" + " received unknown packet: cmd=" + SshConstants.GetCommandMessageName(cmd));
 		}
 		/*
@@ -336,8 +336,8 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 		}
 		string username = session.Username;
 		string algo = chosenAlgorithm;
-		int length = GenericUtils.Length(Strings.Chars(username)) + GenericUtils.Length(Strings.Chars(service)) + GenericUtils.Length(Strings.Chars(name)) + GenericUtils.Length(Strings.Chars(algo)) + ByteArrayBuffer.DEFAULT_SIZE + Long.SIZE;
-		buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, length);
+		int length = GenericUtils.Length(Strings.Chars(username)) + GenericUtils.Length(Strings.Chars(service)) + GenericUtils.Length(Strings.Chars(name)) + GenericUtils.Length(Strings.Chars(algo)) + ByteArrayBuffer.DefaultSize + Long.SIZE;
+		buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest, length);
 		buffer.PutString(username);
 		buffer.PutString(service);
 		buffer.PutString(name);
@@ -362,10 +362,10 @@ public class UserAuthPublicKey : AbstractUserAuth, SignatureFactoriesManager, Us
 
 	protected internal virtual byte[] AppendSignature(global::SshdSharp.Client.Session.ClientSession session, string service, string name, string username, string algo, PublicKey key, PublicKey serverKey, Buffer buffer) {
 		byte[] id = session.SessionId;
-		int length = id.Length + username.Length + service.Length + name.Length + algo.Length + ByteArrayBuffer.DEFAULT_SIZE + Long.SIZE;
+		int length = id.Length + username.Length + service.Length + name.Length + algo.Length + ByteArrayBuffer.DefaultSize + Long.SIZE;
 		Buffer bs = new ByteArrayBuffer(length, false);
 		bs.PutBytes(id);
-		bs.PutByte(SshConstants.SSH_MSG_USERAUTH_REQUEST);
+		bs.PutByte(SshConstants.SshMsgUserauthRequest);
 		bs.PutString(username);
 		bs.PutString(service);
 		bs.PutString(name);

@@ -23,7 +23,7 @@ using Sharpen;
 public class FsyncExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "fsync@openssh.com";
 
-	public static readonly FsyncExtensionParser INSTANCE = new FsyncExtensionParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly FsyncExtensionParser Instance = new FsyncExtensionParser();
 
 	public FsyncExtensionParser() : base(NAME) {
 	}

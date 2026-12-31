@@ -26,7 +26,7 @@ using Sharpen;
 public class LSetStatExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "lsetstat@openssh.com";
 
-	public static readonly LSetStatExtensionParser INSTANCE = new LSetStatExtensionParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly LSetStatExtensionParser Instance = new LSetStatExtensionParser();
 
 	public LSetStatExtensionParser() : base(NAME) {
 	}

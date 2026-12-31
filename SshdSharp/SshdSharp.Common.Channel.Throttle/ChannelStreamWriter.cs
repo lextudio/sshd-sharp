@@ -25,8 +25,8 @@ using SshConstants = SshdSharp.Common.SshConstants;
 
 /// <summary>
 /// The ChannelStreamWriter is used when writing to the channel data stream. This data is encoded and sent with the
-/// <see cref="SshConstants.SSH_MSG_CHANNEL_DATA"/> and
-/// <see cref="SshConstants.SSH_MSG_CHANNEL_EXTENDED_DATA"/> commands.
+/// <see cref="SshConstants.SshMsgChannelData"/> and
+/// <see cref="SshConstants.SshMsgChannelExtendedData"/> commands.
 /// </summary>
 public interface ChannelStreamWriter : Channel {
 	/// <summary>

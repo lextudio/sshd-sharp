@@ -25,13 +25,13 @@ using OptionalFeature = SshdSharp.Common.OptionalFeature;
 using ReflectionUtils = SshdSharp.Common.Util.ReflectionUtils;
 
 public class BuiltinIoServiceFactoryFactories : Sharpen.Enum, global::SshdSharp.Common.NamedFactory<IoServiceFactoryFactory>, OptionalFeature {
-	public static readonly BuiltinIoServiceFactoryFactories NIO2 = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories(typeof(Nio2ServiceFactoryFactory)).Init("NIO2", 0);
+	[Sharpen.JavaName("NIO2")] public static readonly BuiltinIoServiceFactoryFactories Nio2 = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories(typeof(Nio2ServiceFactoryFactory)).Init("NIO2", 0);
 
-	public static readonly BuiltinIoServiceFactoryFactories MINA = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories("org.apache.sshd.mina.MinaServiceFactoryFactory").Init("MINA", 1);
+	[Sharpen.JavaName("MINA")] public static readonly BuiltinIoServiceFactoryFactories Mina = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories("org.apache.sshd.mina.MinaServiceFactoryFactory").Init("MINA", 1);
 
-	public static readonly BuiltinIoServiceFactoryFactories NETTY = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories("org.apache.sshd.netty.NettyIoServiceFactoryFactory").Init("NETTY", 2);
+	[Sharpen.JavaName("NETTY")] public static readonly BuiltinIoServiceFactoryFactories Netty = (BuiltinIoServiceFactoryFactories)new BuiltinIoServiceFactoryFactories("org.apache.sshd.netty.NettyIoServiceFactoryFactory").Init("NETTY", 2);
 
-	private static readonly BuiltinIoServiceFactoryFactories[] values_ = { NIO2, MINA, NETTY };
+	private static readonly BuiltinIoServiceFactoryFactories[] values_ = { Nio2, Mina, Netty };
 
 	public static BuiltinIoServiceFactoryFactories[] Values() {
 		return (BuiltinIoServiceFactoryFactories[])values_.Clone();

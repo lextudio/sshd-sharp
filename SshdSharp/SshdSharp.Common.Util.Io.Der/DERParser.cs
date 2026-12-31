@@ -32,7 +32,7 @@ public class DERParser : FilterInputStream {
 	/// Some cryptosystems may have large keys (McEliece: &gt; 1MB) or large signatures. While such large keys are not used
 	/// in SSH yet, let's make this value large enough.
 	/// </remarks>
-	public const int MAX_DER_VALUE_LENGTH = 1 << 21;
+	[Sharpen.JavaName("MAX_DER_VALUE_LENGTH")] public const int MaxDerValueLength = 1 << 21;
 
 	// 2 MB
 	public DERParser(params byte[] bytes) : this(bytes, 0, NumberUtils.Length(bytes)) {
@@ -97,8 +97,8 @@ public class DERParser : FilterInputStream {
 		if (len <= 127) {
 			throw new StreamCorruptedException("Invalid DER: length not in shortest form");
 		}
-		if (len > MAX_DER_VALUE_LENGTH) {
-			throw new StreamCorruptedException("Invalid DER: data length too big: " + len + " (max=" + MAX_DER_VALUE_LENGTH + ")");
+		if (len > MaxDerValueLength) {
+			throw new StreamCorruptedException("Invalid DER: data length too big: " + len + " (max=" + MaxDerValueLength + ")");
 		}
 		// We know the cast is safe since it is <= MAX_DER_VALUE_LENGTH.
 		return (int)len;
@@ -110,8 +110,8 @@ public class DERParser : FilterInputStream {
 			return null;
 		}
 		ASN1Type objType = ASN1Type.FromDERValue(tag);
-		if (objType == ASN1Type.NULL) {
-			return new ASN1Object((byte)tag, 0, GenericUtils.EMPTY_BYTE_ARRAY);
+		if (objType == ASN1Type.Null) {
+			return new ASN1Object((byte)tag, 0, GenericUtils.EmptyByteArray);
 		}
 		int length = ReadLength();
 		byte[] value = new byte[length];

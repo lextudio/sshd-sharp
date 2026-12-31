@@ -54,7 +54,7 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 			string remoteHost = remoteAddress.GetHostAddress();
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			string type = ChannelType;
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, remoteHost.Length + type.Length + Integer.SIZE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelOpen, remoteHost.Length + type.Length + Integer.SIZE);
 			buffer.PutString(type);
 			buffer.PutUInt(ChannelId);
 			buffer.PutUInt(wLocal.Size);
@@ -71,7 +71,7 @@ public class ChannelForwardedX11 : AbstractClientChannel {
 			if (StreamingChannel.Streaming.Async.Equals(streaming)) {
 				throw new System.ArgumentException("Asynchronous streaming isn't supported yet on this channel");
 			}
-			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+			@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
 			invertedIn = @out;
 		}
 	}

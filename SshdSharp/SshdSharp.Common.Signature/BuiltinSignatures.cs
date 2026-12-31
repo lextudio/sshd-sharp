@@ -41,7 +41,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	}
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinSignatures dsa = (BuiltinSignatures)new BuiltinSignatures_1(KeyPairProvider.SSH_DSS).Init("dsa", 0);
+	public static readonly BuiltinSignatures dsa = (BuiltinSignatures)new BuiltinSignatures_1(KeyPairProvider.SshDss).Init("dsa", 0);
 
 	internal sealed class BuiltinSignatures_2 : BuiltinSignatures {
 		internal BuiltinSignatures_2(string base0_) : base(base0_) {
@@ -53,7 +53,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	}
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinSignatures dsa_cert = (BuiltinSignatures)new BuiltinSignatures_2(KeyPairProvider.SSH_DSS_CERT).Init("dsa_cert", 1);
+	public static readonly BuiltinSignatures dsa_cert = (BuiltinSignatures)new BuiltinSignatures_2(KeyPairProvider.SshDssCert).Init("dsa_cert", 1);
 
 	internal sealed class BuiltinSignatures_3 : BuiltinSignatures {
 		internal BuiltinSignatures_3(string base0_) : base(base0_) {
@@ -64,7 +64,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	public static readonly BuiltinSignatures rsa = (BuiltinSignatures)new BuiltinSignatures_3(KeyPairProvider.SSH_RSA).Init("rsa", 2);
+	public static readonly BuiltinSignatures rsa = (BuiltinSignatures)new BuiltinSignatures_3(KeyPairProvider.SshRsa).Init("rsa", 2);
 
 	internal sealed class BuiltinSignatures_4 : BuiltinSignatures {
 		internal BuiltinSignatures_4(string base0_) : base(base0_) {
@@ -76,7 +76,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	}
 
 	/// <remarks>Deprecated.</remarks>
-	public static readonly BuiltinSignatures rsa_cert = (BuiltinSignatures)new BuiltinSignatures_4(KeyPairProvider.SSH_RSA_CERT).Init("rsa_cert", 3);
+	public static readonly BuiltinSignatures rsa_cert = (BuiltinSignatures)new BuiltinSignatures_4(KeyPairProvider.SshRsaCert).Init("rsa_cert", 3);
 
 	internal sealed class BuiltinSignatures_5 : BuiltinSignatures {
 		internal BuiltinSignatures_5(string base0_) : base(base0_) {
@@ -87,7 +87,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	public static readonly BuiltinSignatures rsaSHA256 = (BuiltinSignatures)new BuiltinSignatures_5(KeyUtils.RSA_SHA256_KEY_TYPE_ALIAS).Init("rsaSHA256", 4);
+	public static readonly BuiltinSignatures rsaSHA256 = (BuiltinSignatures)new BuiltinSignatures_5(KeyUtils.RsaSha256KeyTypeAlias).Init("rsaSHA256", 4);
 
 	internal sealed class BuiltinSignatures_6 : BuiltinSignatures {
 		internal BuiltinSignatures_6(string base0_) : base(base0_) {
@@ -98,7 +98,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	public static readonly BuiltinSignatures rsaSHA256_cert = (BuiltinSignatures)new BuiltinSignatures_6(KeyUtils.RSA_SHA256_CERT_TYPE_ALIAS).Init("rsaSHA256_cert", 5);
+	public static readonly BuiltinSignatures rsaSHA256_cert = (BuiltinSignatures)new BuiltinSignatures_6(KeyUtils.RsaSha256CertTypeAlias).Init("rsaSHA256_cert", 5);
 
 	internal sealed class BuiltinSignatures_7 : BuiltinSignatures {
 		internal BuiltinSignatures_7(string base0_) : base(base0_) {
@@ -128,7 +128,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	public static readonly BuiltinSignatures rsaSHA512 = (BuiltinSignatures)new BuiltinSignatures_7(KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS).Init("rsaSHA512", 6);
+	public static readonly BuiltinSignatures rsaSHA512 = (BuiltinSignatures)new BuiltinSignatures_7(KeyUtils.RsaSha512KeyTypeAlias).Init("rsaSHA512", 6);
 
 	internal sealed class BuiltinSignatures_8 : BuiltinSignatures {
 		internal BuiltinSignatures_8(string base0_) : base(base0_) {
@@ -158,7 +158,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		}
 	}
 
-	public static readonly BuiltinSignatures rsaSHA512_cert = (BuiltinSignatures)new BuiltinSignatures_8(KeyUtils.RSA_SHA512_CERT_TYPE_ALIAS).Init("rsaSHA512_cert", 7);
+	public static readonly BuiltinSignatures rsaSHA512_cert = (BuiltinSignatures)new BuiltinSignatures_8(KeyUtils.RsaSha512CertTypeAlias).Init("rsaSHA512_cert", 7);
 
 	internal sealed class BuiltinSignatures_9 : BuiltinSignatures {
 		internal BuiltinSignatures_9(string base0_) : base(base0_) {
@@ -171,7 +171,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures nistp256 = (BuiltinSignatures)new BuiltinSignatures_9(KeyPairProvider.ECDSA_SHA2_NISTP256).Init("nistp256", 8);
+	public static readonly BuiltinSignatures nistp256 = (BuiltinSignatures)new BuiltinSignatures_9(KeyPairProvider.EcdsaSha2Nistp256).Init("nistp256", 8);
 
 	internal sealed class BuiltinSignatures_10 : BuiltinSignatures {
 		internal BuiltinSignatures_10(string base0_) : base(base0_) {
@@ -184,7 +184,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures nistp256_cert = (BuiltinSignatures)new BuiltinSignatures_10(KeyPairProvider.SSH_ECDSA_SHA2_NISTP256_CERT).Init("nistp256_cert", 9);
+	public static readonly BuiltinSignatures nistp256_cert = (BuiltinSignatures)new BuiltinSignatures_10(KeyPairProvider.SshEcdsaSha2Nistp256Cert).Init("nistp256_cert", 9);
 
 	internal sealed class BuiltinSignatures_11 : BuiltinSignatures {
 		internal BuiltinSignatures_11(string base0_) : base(base0_) {
@@ -197,7 +197,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures nistp384 = (BuiltinSignatures)new BuiltinSignatures_11(KeyPairProvider.ECDSA_SHA2_NISTP384).Init("nistp384", 10);
+	public static readonly BuiltinSignatures nistp384 = (BuiltinSignatures)new BuiltinSignatures_11(KeyPairProvider.EcdsaSha2Nistp384).Init("nistp384", 10);
 
 	internal sealed class BuiltinSignatures_12 : BuiltinSignatures {
 		internal BuiltinSignatures_12(string base0_) : base(base0_) {
@@ -210,7 +210,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures nistp384_cert = (BuiltinSignatures)new BuiltinSignatures_12(KeyPairProvider.SSH_ECDSA_SHA2_NISTP384_CERT).Init("nistp384_cert", 11);
+	public static readonly BuiltinSignatures nistp384_cert = (BuiltinSignatures)new BuiltinSignatures_12(KeyPairProvider.SshEcdsaSha2Nistp384Cert).Init("nistp384_cert", 11);
 
 	internal sealed class BuiltinSignatures_13 : BuiltinSignatures {
 		internal BuiltinSignatures_13(string base0_) : base(base0_) {
@@ -223,7 +223,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures nistp521 = (BuiltinSignatures)new BuiltinSignatures_13(KeyPairProvider.ECDSA_SHA2_NISTP521).Init("nistp521", 12);
+	public static readonly BuiltinSignatures nistp521 = (BuiltinSignatures)new BuiltinSignatures_13(KeyPairProvider.EcdsaSha2Nistp521).Init("nistp521", 12);
 
 	internal sealed class BuiltinSignatures_14 : BuiltinSignatures {
 		internal BuiltinSignatures_14(string base0_) : base(base0_) {
@@ -236,7 +236,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures nistp521_cert = (BuiltinSignatures)new BuiltinSignatures_14(KeyPairProvider.SSH_ECDSA_SHA2_NISTP521_CERT).Init("nistp521_cert", 13);
+	public static readonly BuiltinSignatures nistp521_cert = (BuiltinSignatures)new BuiltinSignatures_14(KeyPairProvider.SshEcdsaSha2Nistp521Cert).Init("nistp521_cert", 13);
 
 	internal sealed class BuiltinSignatures_15 : BuiltinSignatures {
 		internal BuiltinSignatures_15(string base0_) : base(base0_) {
@@ -249,7 +249,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsECCSupported();
 	}
 
-	public static readonly BuiltinSignatures sk_ecdsa_sha2_nistp256 = (BuiltinSignatures)new BuiltinSignatures_15(SkECDSAPublicKeyEntryDecoder.KEY_TYPE).Init("sk_ecdsa_sha2_nistp256", 14);
+	public static readonly BuiltinSignatures sk_ecdsa_sha2_nistp256 = (BuiltinSignatures)new BuiltinSignatures_15(SkECDSAPublicKeyEntryDecoder.KeyType).Init("sk_ecdsa_sha2_nistp256", 14);
 
 	internal sealed class BuiltinSignatures_16 : BuiltinSignatures {
 		internal BuiltinSignatures_16(string base0_) : base(base0_) {
@@ -262,7 +262,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
-	public static readonly BuiltinSignatures ed25519 = (BuiltinSignatures)new BuiltinSignatures_16(KeyPairProvider.SSH_ED25519).Init("ed25519", 15);
+	public static readonly BuiltinSignatures ed25519 = (BuiltinSignatures)new BuiltinSignatures_16(KeyPairProvider.SshEd25519).Init("ed25519", 15);
 
 	internal sealed class BuiltinSignatures_17 : BuiltinSignatures {
 		internal BuiltinSignatures_17(string base0_) : base(base0_) {
@@ -275,7 +275,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
-	public static readonly BuiltinSignatures ed25519_cert = (BuiltinSignatures)new BuiltinSignatures_17(KeyPairProvider.SSH_ED25519_CERT).Init("ed25519_cert", 16);
+	public static readonly BuiltinSignatures ed25519_cert = (BuiltinSignatures)new BuiltinSignatures_17(KeyPairProvider.SshEd25519Cert).Init("ed25519_cert", 16);
 
 	internal sealed class BuiltinSignatures_18 : BuiltinSignatures {
 		internal BuiltinSignatures_18(string base0_) : base(base0_) {
@@ -288,7 +288,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		public override bool IsSupported => SecurityUtils.IsEDDSACurveSupported();
 	}
 
-	public static readonly BuiltinSignatures sk_ssh_ed25519 = (BuiltinSignatures)new BuiltinSignatures_18(SkED25519PublicKeyEntryDecoder.KEY_TYPE).Init("sk_ssh_ed25519", 17);
+	public static readonly BuiltinSignatures sk_ssh_ed25519 = (BuiltinSignatures)new BuiltinSignatures_18(SkED25519PublicKeyEntryDecoder.KeyType).Init("sk_ssh_ed25519", 17);
 
 	private static readonly BuiltinSignatures[] values_ = { dsa, dsa_cert, rsa, rsa_cert, rsaSHA256, rsaSHA256_cert, rsaSHA512, rsaSHA512_cert, nistp256, nistp256_cert, nistp384, nistp384_cert, nistp521, nistp521_cert, sk_ecdsa_sha2_nistp256, ed25519, ed25519_cert, sk_ssh_ed25519 };
 
@@ -302,7 +302,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 
 	public static readonly Set<BuiltinSignatures> VALUES = Collections.UnmodifiableSet<BuiltinSignatures>(EnumSet.AllOf<BuiltinSignatures>(typeof(BuiltinSignatures)));
 
-	private static readonly Map<string, SignatureFactory> EXTENSIONS = new TreeMap<string, SignatureFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, SignatureFactory> Extensions = new TreeMap<string, SignatureFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string factoryName;
 
@@ -347,9 +347,9 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	public static void RegisterExtension(SignatureFactory extension) {
 		string name = Objects.RequireNonNull<SignatureFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
-		lock (EXTENSIONS) {
-			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
-			EXTENSIONS.Put(name, extension);
+		lock (Extensions) {
+			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
+			Extensions.Put(name, extension);
 		}
 	}
 
@@ -358,8 +358,8 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 	///         insensitive)
 	/// </returns>
 	public static NavigableSet<SignatureFactory> GetRegisteredExtensions() {
-		lock (EXTENSIONS) {
-			return GenericUtils.AsSortedSet<SignatureFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
+		lock (Extensions) {
+			return GenericUtils.AsSortedSet<SignatureFactory>(NamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
@@ -370,8 +370,8 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Remove(name);
+		lock (Extensions) {
+			return Extensions.Remove(name);
 		}
 	}
 
@@ -435,7 +435,7 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 
 	public static BuiltinSignatures.ParseResult ParseSignatureList(Collection<string> sigs) {
 		if (GenericUtils.IsEmpty(sigs)) {
-			return BuiltinSignatures.ParseResult.EMPTY;
+			return BuiltinSignatures.ParseResult.Empty;
 		}
 		List<SignatureFactory> factories = new ArrayList<SignatureFactory>(sigs.Size());
 		List<string> unknown = Collections.EmptyList<string>();
@@ -465,14 +465,14 @@ public abstract class BuiltinSignatures : Sharpen.Enum, SignatureFactory {
 		if (s != null) {
 			return s;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Get(name);
+		lock (Extensions) {
+			return Extensions.Get(name);
 		}
 	}
 
 	/// <summary>Holds the result of the <see cref="BuiltinSignatures.ParseSignatureList"/></summary>
 	public sealed class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Signature, SignatureFactory> {
-		public static readonly BuiltinSignatures.ParseResult EMPTY = new BuiltinSignatures.ParseResult(Collections.EmptyList<SignatureFactory>(), Collections.EmptyList<string>());
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinSignatures.ParseResult Empty = new BuiltinSignatures.ParseResult(Collections.EmptyList<SignatureFactory>(), Collections.EmptyList<string>());
 
 		public ParseResult(List<SignatureFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}

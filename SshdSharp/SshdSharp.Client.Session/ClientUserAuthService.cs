@@ -74,7 +74,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 		clientSession = ValidateUtils.CheckInstanceOf<ClientSessionImpl>(s, typeof(ClientSessionImpl), "Client side service used on server side: %s", s);
 		authFactories = ValidateUtils.CheckNotNullAndNotEmpty<UserAuthFactory, List<UserAuthFactory>>(clientSession.UserAuthFactories, "No user auth factories for %s", s);
 		clientMethods = new ArrayList<string>();
-		string prefs = CoreModuleProperties.PREFERRED_AUTHS.GetOrNull(s);
+		string prefs = CoreModuleProperties.PreferredAuths.GetOrNull(s);
 		bool debugEnabled = log.IsDebugEnabled();
 		if (GenericUtils.IsEmpty(Strings.Chars(prefs))) {
 			foreach (UserAuthFactory factory in authFactories) {
@@ -200,7 +200,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 			log.Debug("auth({})[{}] send SSH_MSG_USERAUTH_REQUEST for 'none'", session, service);
 		}
 		string username = session.Username;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_USERAUTH_REQUEST, username.Length + service.Length + Integer.SIZE);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgUserauthRequest, username.Length + service.Length + Integer.SIZE);
 		buffer.PutString(username);
 		buffer.PutString(service);
 		buffer.PutString("none");
@@ -210,9 +210,9 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 	public virtual void Process(int cmd, Buffer buffer) {
 		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
 		AuthFuture authFuture = authFutureHolder.Get();
-		if (cmd <= (sbyte)SshConstants.SSH_MSG_USERAUTH_REQUEST || cmd >= (sbyte)SshConstants.SSH_MSG_GLOBAL_REQUEST) {
+		if (cmd <= (sbyte)SshConstants.SshMsgUserauthRequest || cmd >= (sbyte)SshConstants.SshMsgGlobalRequest) {
 			log.Error("process({}) received non-authentication command {}", session, SshConstants.GetCommandMessageName(cmd));
-			System.Exception e = new SshException(SshConstants.SSH2_DISCONNECT_PROTOCOL_ERROR, "Received non-authentication message in ClientUserAuthService");
+			System.Exception e = new SshException(SshConstants.Ssh2DisconnectProtocolError, "Received non-authentication message in ClientUserAuthService");
 			if (authFuture != null) {
 				authFuture.SetException(e);
 			}
@@ -235,7 +235,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 				return;
 			}
 		}
-		if (cmd == (sbyte)SshConstants.SSH_MSG_USERAUTH_BANNER) {
+		if (cmd == (sbyte)SshConstants.SshMsgUserauthBanner) {
 			string welcome = buffer.GetString();
 			string lang = buffer.GetString();
 			if (debugEnabled) {
@@ -272,7 +272,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 	/// <exception cref="System.Exception">If failed to process</exception>
 	protected internal virtual void ProcessUserAuth(int cmd, Buffer buffer, AuthFuture authFuture) {
 		global::SshdSharp.Client.Session.ClientSession session = ClientSession;
-		if (cmd == (sbyte)SshConstants.SSH_MSG_USERAUTH_SUCCESS) {
+		if (cmd == (sbyte)SshConstants.SshMsgUserauthSuccess) {
 			if (log.IsDebugEnabled()) {
 				log.Debug("processUserAuth({}) SSH_MSG_USERAUTH_SUCCESS Succeeded with {}", session, (currentUserAuth == null) ? "<unknown>" : currentUserAuth.Name);
 			}
@@ -299,7 +299,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 			ClearUserAuth();
 			return;
 		}
-		if (cmd == (sbyte)SshConstants.SSH_MSG_USERAUTH_FAILURE) {
+		if (cmd == (sbyte)SshConstants.SshMsgUserauthFailure) {
 			string methods = buffer.GetString();
 			bool partial = buffer.GetBoolean();
 			if (log.IsDebugEnabled()) {
@@ -417,7 +417,7 @@ public class ClientUserAuthService : AbstractCloseable, Service, ClientSessionHo
 				}
 				ClearUserAuth();
 				// also wake up anyone sitting in waitFor
-				authFuture.SetException(new SshException(SshConstants.SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE, "No more authentication methods available"));
+				authFuture.SetException(new SshException(SshConstants.Ssh2DisconnectNoMoreAuthMethodsAvailable, "No more authentication methods available"));
 				return;
 			}
 			authFuture.SetCancellable(false);

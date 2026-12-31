@@ -54,9 +54,9 @@ public static class BufferPublicKeyParser {
 		}
 	}
 
-	public static readonly BufferPublicKeyParser<PublicKey> EMPTY = new BufferPublicKeyParser_1();
+	[Sharpen.JavaName("EMPTY")] public static readonly BufferPublicKeyParser<PublicKey> Empty = new BufferPublicKeyParser_1();
 
-	public static readonly BufferPublicKeyParser<PublicKey> DEFAULT = BufferPublicKeyParser.Aggregate(Arrays.AsList<BufferPublicKeyParser<PublicKey>>(RSABufferPublicKeyParser.INSTANCE, DSSBufferPublicKeyParser.INSTANCE, ECBufferPublicKeyParser.INSTANCE, SkECBufferPublicKeyParser.INSTANCE, ED25519BufferPublicKeyParser.INSTANCE, OpenSSHCertPublicKeyParser.INSTANCE, SkED25519BufferPublicKeyParser.INSTANCE));
+	[Sharpen.JavaName("DEFAULT")] public static readonly BufferPublicKeyParser<PublicKey> Default = BufferPublicKeyParser.Aggregate(Arrays.AsList<BufferPublicKeyParser<PublicKey>>(RSABufferPublicKeyParser.Instance, DSSBufferPublicKeyParser.Instance, ECBufferPublicKeyParser.Instance, SkECBufferPublicKeyParser.Instance, ED25519BufferPublicKeyParser.Instance, OpenSSHCertPublicKeyParser.Instance, SkED25519BufferPublicKeyParser.Instance));
 
 	internal sealed class BufferPublicKeyParser_2 : BufferPublicKeyParser<PublicKey> {
 		internal BufferPublicKeyParser_2(Iterable<BufferPublicKeyParser<PublicKey>> val_parsers) {
@@ -90,7 +90,7 @@ public static class BufferPublicKeyParser {
 
 	public static BufferPublicKeyParser<PublicKey> Aggregate(Iterable<BufferPublicKeyParser<PublicKey>> parsers) {
 		if (GenericUtils.IsEmpty<BufferPublicKeyParser<PublicKey>>(parsers)) {
-			return BufferPublicKeyParser.EMPTY;
+			return BufferPublicKeyParser.Empty;
 		}
 		return new BufferPublicKeyParser_2(parsers);
 	}

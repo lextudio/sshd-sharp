@@ -140,7 +140,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 			string dstHost = dst.HostName;
 			global::SshdSharp.Common.Channel.LocalWindow wLocal = LocalWindow;
 			string type = ChannelType;
-			Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_OPEN, type.Length + srcHost.Length + dstHost.Length + Long.SIZE);
+			Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelOpen, type.Length + srcHost.Length + dstHost.Length + Long.SIZE);
 			buffer.PutString(type);
 			buffer.PutUInt(ChannelId);
 			buffer.PutUInt(wLocal.Size);
@@ -185,11 +185,11 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 	protected internal override void DoOpen() {
 		lock (this) {
 			if (streaming == StreamingChannel.Streaming.Async) {
-				asyncIn = new ChannelAsyncOutputStream_1(this, this, SshConstants.SSH_MSG_CHANNEL_DATA);
+				asyncIn = new ChannelAsyncOutputStream_1(this, this, SshConstants.SshMsgChannelData);
 				asyncOut = new ChannelAsyncInputStream(this);
 			}
 			else {
-				@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SSH_MSG_CHANNEL_DATA, true);
+				@out = new ChannelOutputStream(this, RemoteWindow, log, SshConstants.SshMsgChannelData, true);
 				invertedIn = @out;
 			}
 		}
@@ -200,7 +200,7 @@ public class TcpipClientChannel : AbstractClientChannel, ForwardingTunnelEndpoin
 	}
 
 	protected internal override void DoWriteData(byte[] data, int off, long len) {
-		port.SendToPort(SshConstants.SSH_MSG_CHANNEL_DATA, data, off, len);
+		port.SendToPort(SshConstants.SshMsgChannelData, data, off, len);
 	}
 
 	protected internal override void DoWriteExtendedData(byte[] data, int off, long len) {

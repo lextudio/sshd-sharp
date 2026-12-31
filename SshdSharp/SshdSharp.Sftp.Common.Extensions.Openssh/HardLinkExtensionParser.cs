@@ -23,7 +23,7 @@ using Sharpen;
 public class HardLinkExtensionParser : AbstractOpenSSHExtensionParser {
 	public const string NAME = "hardlink@openssh.com";
 
-	public static readonly HardLinkExtensionParser INSTANCE = new HardLinkExtensionParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly HardLinkExtensionParser Instance = new HardLinkExtensionParser();
 
 	public HardLinkExtensionParser() : base(NAME) {
 	}

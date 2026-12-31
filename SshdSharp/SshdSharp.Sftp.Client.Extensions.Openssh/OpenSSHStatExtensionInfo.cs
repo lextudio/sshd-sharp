@@ -27,10 +27,10 @@ using NumberUtils = SshdSharp.Common.Util.NumberUtils;
 /// </summary>
 public class OpenSSHStatExtensionInfo {
 	// The values of the f_flag bitmask
-	public const long SSH_FXE_STATVFS_ST_RDONLY = 0x1;
+	[Sharpen.JavaName("SSH_FXE_STATVFS_ST_RDONLY")] public const long SshFxeStatvfsStRdonly = 0x1;
 
 	/* read-only */
-	public const long SSH_FXE_STATVFS_ST_NOSUID = 0x2;
+	[Sharpen.JavaName("SSH_FXE_STATVFS_ST_NOSUID")] public const long SshFxeStatvfsStNosuid = 0x2;
 
 	/* no setuid */
 	// CHECKSTYLE:OFF

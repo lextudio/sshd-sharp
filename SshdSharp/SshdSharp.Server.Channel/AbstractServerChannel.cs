@@ -89,7 +89,7 @@ public abstract class AbstractServerChannel : AbstractChannel, ServerChannel {
 			log.Debug("sendExitStatus({}) SSH_MSG_CHANNEL_REQUEST exit-status={}", this, v);
 		}
 		global::SshdSharp.Common.Session.Session session = Session;
-		Buffer buffer = session.CreateBuffer(SshConstants.SSH_MSG_CHANNEL_REQUEST, Long.SIZE);
+		Buffer buffer = session.CreateBuffer(SshConstants.SshMsgChannelRequest, Long.SIZE);
 		buffer.PutUInt(Recipient);
 		buffer.PutString("exit-status");
 		// want-reply - must be FALSE - see https://tools.ietf.org/html/rfc4254 section 6.10

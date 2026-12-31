@@ -26,9 +26,9 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>TODO complete this when SSHD-440 is done</summary>
 public class ED25519BufferPublicKeyParser : AbstractBufferPublicKeyParser<PublicKey> {
-	public static readonly ED25519BufferPublicKeyParser INSTANCE = new ED25519BufferPublicKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly ED25519BufferPublicKeyParser Instance = new ED25519BufferPublicKeyParser();
 
-	public ED25519BufferPublicKeyParser() : base(typeof(PublicKey), KeyPairProvider.SSH_ED25519) {
+	public ED25519BufferPublicKeyParser() : base(typeof(PublicKey), KeyPairProvider.SshEd25519) {
 	}
 
 	public override PublicKey GetRawPublicKey(string keyType, Buffer buffer) {

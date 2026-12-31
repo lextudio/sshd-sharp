@@ -30,23 +30,23 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 /// <summary>Signature algorithm for EC keys using ECDSA.</summary>
 public class SignatureECDSA : AbstractSignature {
 	public class SignatureECDSA256 : SignatureECDSA {
-		public const string DEFAULT_ALGORITHM = "SHA256withECDSA";
+		[Sharpen.JavaName("DEFAULT_ALGORITHM")] public const string DefaultAlgorithm = "SHA256withECDSA";
 
-		public SignatureECDSA256() : base(DEFAULT_ALGORITHM, ECCurves.nistp256.KeyType) {
+		public SignatureECDSA256() : base(DefaultAlgorithm, ECCurves.nistp256.KeyType) {
 		}
 	}
 
 	public class SignatureECDSA384 : SignatureECDSA {
-		public const string DEFAULT_ALGORITHM = "SHA384withECDSA";
+		[Sharpen.JavaName("DEFAULT_ALGORITHM")] public const string DefaultAlgorithm = "SHA384withECDSA";
 
-		public SignatureECDSA384() : base(DEFAULT_ALGORITHM, ECCurves.nistp384.KeyType) {
+		public SignatureECDSA384() : base(DefaultAlgorithm, ECCurves.nistp384.KeyType) {
 		}
 	}
 
 	public class SignatureECDSA521 : SignatureECDSA {
-		public const string DEFAULT_ALGORITHM = "SHA512withECDSA";
+		[Sharpen.JavaName("DEFAULT_ALGORITHM")] public const string DefaultAlgorithm = "SHA512withECDSA";
 
-		public SignatureECDSA521() : base(DEFAULT_ALGORITHM, ECCurves.nistp521.KeyType) {
+		public SignatureECDSA521() : base(DefaultAlgorithm, ECCurves.nistp521.KeyType) {
 		}
 	}
 
@@ -84,7 +84,7 @@ public class SignatureECDSA : AbstractSignature {
 
 	public override bool Verify(SessionContext session, byte[] sig) {
 		byte[] data = sig;
-		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, ECCurves.KEY_TYPES);
+		Map.Entry<string, byte[]> encoding = ExtractEncodedSignature(data, ECCurves.KeyTypes);
 		if (encoding != null) {
 			string keyType = encoding.GetKey();
 			ECCurves curve = ECCurves.FromKeyType(keyType);

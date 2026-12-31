@@ -28,7 +28,7 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <summary>Elliptic Curve Diffie-Hellman key agreement.</summary>
 public class ECDH : AbstractDH {
-	public const string KEX_TYPE = "ECDH";
+	[Sharpen.JavaName("KEX_TYPE")] public const string KexType = "ECDH";
 
 	private readonly bool raw;
 
@@ -55,13 +55,13 @@ public class ECDH : AbstractDH {
 	}
 
 	public ECDH(ECParameterSpec paramSpec, bool raw) {
-		myKeyAgree = SecurityUtils.GetKeyAgreement(KEX_TYPE);
+		myKeyAgree = SecurityUtils.GetKeyAgreement(KexType);
 		@params = Objects.RequireNonNull<ECParameterSpec>(paramSpec, "No EC curve parameters provided");
 		this.raw = raw;
 	}
 
 	protected internal override byte[] CalculateE() {
-		KeyPairGenerator myKpairGen = SecurityUtils.GetKeyPairGenerator(KeyUtils.EC_ALGORITHM);
+		KeyPairGenerator myKpairGen = SecurityUtils.GetKeyPairGenerator(KeyUtils.EcAlgorithm);
 		myKpairGen.Initialize(@params);
 		KeyPair myKpair = myKpairGen.GenerateKeyPair();
 		myKeyAgree.Init(myKpair.GetPrivate());
@@ -73,7 +73,7 @@ public class ECDH : AbstractDH {
 	protected internal override byte[] CalculateK() {
 		Objects.RequireNonNull<ECPoint>(f, "Missing 'f' value");
 		ECPublicKeySpec keySpec = new ECPublicKeySpec(f, @params);
-		KeyFactory myKeyFac = SecurityUtils.GetKeyFactory(KeyUtils.EC_ALGORITHM);
+		KeyFactory myKeyFac = SecurityUtils.GetKeyFactory(KeyUtils.EcAlgorithm);
 		PublicKey yourPubKey = myKeyFac.GeneratePublic(keySpec);
 		myKeyAgree.DoPhase(yourPubKey, true);
 		byte[] secret = myKeyAgree.GenerateSecret();

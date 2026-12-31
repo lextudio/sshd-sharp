@@ -35,7 +35,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		public override bool IsCompressionExecuted => false;
 	}
 
-	public static readonly BuiltinCompressions none = (BuiltinCompressions)new BuiltinCompressions_1(BuiltinCompressions.Constants.NONE).Init("none", 0);
+	public static readonly BuiltinCompressions none = (BuiltinCompressions)new BuiltinCompressions_1(BuiltinCompressions.Constants.None).Init("none", 0);
 
 	internal sealed class BuiltinCompressions_2 : BuiltinCompressions {
 		internal BuiltinCompressions_2(string base0_) : base(base0_) {
@@ -46,7 +46,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		}
 	}
 
-	public static readonly BuiltinCompressions zlib = (BuiltinCompressions)new BuiltinCompressions_2(BuiltinCompressions.Constants.ZLIB).Init("zlib", 1);
+	public static readonly BuiltinCompressions zlib = (BuiltinCompressions)new BuiltinCompressions_2(BuiltinCompressions.Constants.Zlib).Init("zlib", 1);
 
 	internal sealed class BuiltinCompressions_3 : BuiltinCompressions {
 		internal BuiltinCompressions_3(string base0_) : base(base0_) {
@@ -59,7 +59,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		public override bool IsDelayed => true;
 	}
 
-	public static readonly BuiltinCompressions delayedZlib = (BuiltinCompressions)new BuiltinCompressions_3(BuiltinCompressions.Constants.DELAYED_ZLIB).Init("delayedZlib", 2);
+	public static readonly BuiltinCompressions delayedZlib = (BuiltinCompressions)new BuiltinCompressions_3(BuiltinCompressions.Constants.DelayedZlib).Init("delayedZlib", 2);
 
 	private static readonly BuiltinCompressions[] values_ = { none, zlib, delayedZlib };
 
@@ -73,7 +73,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 
 	public static readonly Set<BuiltinCompressions> VALUES = Collections.UnmodifiableSet<BuiltinCompressions>(EnumSet.AllOf<BuiltinCompressions>(typeof(BuiltinCompressions)));
 
-	private static readonly Map<string, CompressionFactory> EXTENSIONS = new TreeMap<string, CompressionFactory>(Strings.CASE_INSENSITIVE_ORDER);
+	[Sharpen.JavaName("EXTENSIONS")] private static readonly Map<string, CompressionFactory> Extensions = new TreeMap<string, CompressionFactory>(Strings.CASE_INSENSITIVE_ORDER);
 
 	private readonly string name;
 
@@ -105,9 +105,9 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	public static void RegisterExtension(CompressionFactory extension) {
 		string name = Objects.RequireNonNull<CompressionFactory>(extension, "No extension provided").Name;
 		ValidateUtils.CheckTrue(FromFactoryName(name) == null, "Extension overrides built-in: %s", name);
-		lock (EXTENSIONS) {
-			ValidateUtils.CheckTrue(!EXTENSIONS.ContainsKey(name), "Extension overrides existing: %s", name);
-			EXTENSIONS.Put(name, extension);
+		lock (Extensions) {
+			ValidateUtils.CheckTrue(!Extensions.ContainsKey(name), "Extension overrides existing: %s", name);
+			Extensions.Put(name, extension);
 		}
 	}
 
@@ -116,8 +116,8 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 	///         insensitive)
 	/// </returns>
 	public static NavigableSet<CompressionFactory> GetRegisteredExtensions() {
-		lock (EXTENSIONS) {
-			return GenericUtils.AsSortedSet<CompressionFactory>(NamedResource.BY_NAME_COMPARATOR, EXTENSIONS.Values());
+		lock (Extensions) {
+			return GenericUtils.AsSortedSet<CompressionFactory>(NamedResource.ByNameComparator, Extensions.Values());
 		}
 	}
 
@@ -128,8 +128,8 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		if (GenericUtils.IsEmpty(Strings.Chars(name))) {
 			return null;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Remove(name);
+		lock (Extensions) {
+			return Extensions.Remove(name);
 		}
 	}
 
@@ -152,7 +152,7 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 
 	public static BuiltinCompressions.ParseResult ParseCompressionsList(Collection<string> compressions) {
 		if (GenericUtils.IsEmpty(compressions)) {
-			return BuiltinCompressions.ParseResult.EMPTY;
+			return BuiltinCompressions.ParseResult.Empty;
 		}
 		List<CompressionFactory> factories = new ArrayList<CompressionFactory>(compressions.Size());
 		List<string> unknown = Collections.EmptyList<string>();
@@ -182,25 +182,25 @@ public abstract class BuiltinCompressions : Sharpen.Enum, CompressionFactory {
 		if (c != null) {
 			return c;
 		}
-		lock (EXTENSIONS) {
-			return EXTENSIONS.Get(name);
+		lock (Extensions) {
+			return Extensions.Get(name);
 		}
 	}
 
 	/// <summary>Holds the result of <see cref="BuiltinCompressions.ParseCompressionsList"/></summary>
 	public class ParseResult : global::SshdSharp.Common.Config.NamedFactoriesListParseResult<Compression, CompressionFactory> {
-		public static readonly BuiltinCompressions.ParseResult EMPTY = new BuiltinCompressions.ParseResult(Collections.EmptyList<CompressionFactory>(), Collections.EmptyList<string>());
+		[Sharpen.JavaName("EMPTY")] public static readonly BuiltinCompressions.ParseResult Empty = new BuiltinCompressions.ParseResult(Collections.EmptyList<CompressionFactory>(), Collections.EmptyList<string>());
 
 		public ParseResult(List<CompressionFactory> parsed, List<string> unsupported) : base(parsed, unsupported) {
 		}
 	}
 
 	public sealed class Constants {
-		public const string NONE = "none";
+		[Sharpen.JavaName("NONE")] public const string None = "none";
 
-		public const string ZLIB = "zlib";
+		[Sharpen.JavaName("ZLIB")] public const string Zlib = "zlib";
 
-		public const string DELAYED_ZLIB = "zlib@openssh.com";
+		[Sharpen.JavaName("DELAYED_ZLIB")] public const string DelayedZlib = "zlib@openssh.com";
 
 		internal Constants() {
 			throw new System.NotSupportedException("No instance allowed");

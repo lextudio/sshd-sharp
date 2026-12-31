@@ -89,7 +89,7 @@ public abstract class AbstractSshFuture<T> : AbstractLoggingBean, SshFuture<T> w
 			TimeoutException cause = new TimeoutException("Timed out after " + timeout + " msec");
 			throw FormatExceptionMessage<SshException>(new FunctionLambda<string, SshException>((msg) => new SshException(msg, cause)), "Failed to get operation result within specified timeout: %s msec", timeout);
 		}
-		if (value == GenericUtils.NULL) {
+		if (value == GenericUtils.Null) {
 			return default;
 		}
 		System.Type actualType = value.GetType();

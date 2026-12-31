@@ -53,7 +53,7 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		}
 	}
 
-	public static readonly AllowTcpForwardingValue NONE = (AllowTcpForwardingValue)new AllowTcpForwardingValue_2().Init("NONE", 1);
+	[Sharpen.JavaName("NONE")] public static readonly AllowTcpForwardingValue None = (AllowTcpForwardingValue)new AllowTcpForwardingValue_2().Init("NONE", 1);
 
 	internal sealed class AllowTcpForwardingValue_3 : AllowTcpForwardingValue {
 		internal AllowTcpForwardingValue_3() {
@@ -68,7 +68,7 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		}
 	}
 
-	public static readonly AllowTcpForwardingValue LOCAL = (AllowTcpForwardingValue)new AllowTcpForwardingValue_3().Init("LOCAL", 2);
+	[Sharpen.JavaName("LOCAL")] public static readonly AllowTcpForwardingValue Local = (AllowTcpForwardingValue)new AllowTcpForwardingValue_3().Init("LOCAL", 2);
 
 	internal sealed class AllowTcpForwardingValue_4 : AllowTcpForwardingValue {
 		internal AllowTcpForwardingValue_4() {
@@ -83,9 +83,9 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 		}
 	}
 
-	public static readonly AllowTcpForwardingValue REMOTE = (AllowTcpForwardingValue)new AllowTcpForwardingValue_4().Init("REMOTE", 3);
+	[Sharpen.JavaName("REMOTE")] public static readonly AllowTcpForwardingValue Remote = (AllowTcpForwardingValue)new AllowTcpForwardingValue_4().Init("REMOTE", 3);
 
-	private static readonly AllowTcpForwardingValue[] values_ = { ALL, NONE, LOCAL, REMOTE };
+	private static readonly AllowTcpForwardingValue[] values_ = { ALL, None, Local, Remote };
 
 	public static AllowTcpForwardingValue[] Values() {
 		return (AllowTcpForwardingValue[])values_.Clone();
@@ -106,7 +106,7 @@ public abstract class AllowTcpForwardingValue : Sharpen.Enum, TcpForwardingFilte
 			return ALL;
 		}
 		if ("no".EqualsIgnoreCase(s)) {
-			return NONE;
+			return None;
 		}
 		foreach (AllowTcpForwardingValue v in VALUES) {
 			if (s.EqualsIgnoreCase(v.Name())) {

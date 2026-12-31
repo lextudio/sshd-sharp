@@ -33,24 +33,24 @@ using SessionContext = SshdSharp.Common.Session.SessionContext;
 public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairParser {
 	// From an early draft of RFC 8410 (https://datatracker.ietf.org/doc/html/draft-ietf-curdle-pkix-eddsa-00).
 	// The final RFC 8410 dropped the "EDDSA" and moved to PKCS#8 using just "BEGIN PRIVATE KEY".
-	public const string BEGIN_MARKER = "BEGIN EDDSA PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN EDDSA PRIVATE KEY";
 
 	// Some (older) OpenSSL versions used this if "traditional" (RFC 1421) PEM format was chosen:
-	public const string BEGIN_ED25519_MARKER = "BEGIN ED25519 PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_ED25519_MARKER")] public const string BeginEd25519Marker = "BEGIN ED25519 PRIVATE KEY";
 
-	public static readonly List<string> BEGINNERS = GenericUtils.UnmodifiableList<string>(BEGIN_MARKER, BEGIN_ED25519_MARKER);
+	public static readonly List<string> BEGINNERS = GenericUtils.UnmodifiableList<string>(BeginMarker, BeginEd25519Marker);
 
-	public const string END_MARKER = "END EDDSA PRIVATE KEY";
+	[Sharpen.JavaName("END_MARKER")] public const string EndMarker = "END EDDSA PRIVATE KEY";
 
-	public const string END_ED25519_MARKER = "END ED25519 PRIVATE KEY";
+	[Sharpen.JavaName("END_ED25519_MARKER")] public const string EndEd25519Marker = "END ED25519 PRIVATE KEY";
 
-	public static readonly List<string> ENDERS = GenericUtils.UnmodifiableList<string>(END_MARKER, END_ED25519_MARKER);
+	public static readonly List<string> ENDERS = GenericUtils.UnmodifiableList<string>(EndMarker, EndEd25519Marker);
 
-	public const string ED25519_OID = "1.3.101.112";
+	[Sharpen.JavaName("ED25519_OID")] public const string Ed25519Oid = "1.3.101.112";
 
-	public static readonly GenericEd25519PEMResourceKeyParser INSTANCE = new GenericEd25519PEMResourceKeyParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly GenericEd25519PEMResourceKeyParser Instance = new GenericEd25519PEMResourceKeyParser();
 
-	public GenericEd25519PEMResourceKeyParser() : base(SecurityUtils.EDDSA, ED25519_OID, BEGINNERS, ENDERS) {
+	public GenericEd25519PEMResourceKeyParser() : base(SecurityUtils.Eddsa, Ed25519Oid, BEGINNERS, ENDERS) {
 	}
 
 	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
@@ -93,7 +93,7 @@ public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairPars
 			throw new StreamCorruptedException("Missing OID container");
 		}
 		ASN1Type objType = obj.ObjType;
-		if (objType != ASN1Type.SEQUENCE) {
+		if (objType != ASN1Type.Sequence) {
 			throw new StreamCorruptedException("Unexpected OID object type: " + objType);
 		}
 		List<int?> curveOid;
@@ -107,7 +107,7 @@ public class GenericEd25519PEMResourceKeyParser : AbstractPEMResourceKeyPairPars
 		}
 		string oid = GenericUtils.Join<int?>(curveOid, '.');
 		// TODO modify if more curves supported
-		if (!ED25519_OID.Equals(oid)) {
+		if (!Ed25519Oid.Equals(oid)) {
 			throw new StreamCorruptedException("Unsupported curve OID: " + oid);
 		}
 		obj = parser.ReadObject();

@@ -31,7 +31,7 @@ public interface ChannelStreamWriterResolverManager : global::SshdSharp.Common.C
 
 	ChannelStreamWriter ResolveChannelStreamWriter(Channel channel, byte cmd) {
 		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver resolver = ResolveChannelStreamWriterResolver();
-		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver actual = (resolver == null) ? global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver.NONE : resolver;
+		global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver actual = (resolver == null) ? global::SshdSharp.Common.Channel.Throttle.ChannelStreamWriterResolver.None : resolver;
 		return actual.ResolveChannelStreamWriter(channel, cmd);
 	}
 

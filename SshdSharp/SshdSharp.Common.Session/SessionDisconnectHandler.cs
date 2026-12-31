@@ -61,7 +61,7 @@ public interface SessionDisconnectHandler {
 	///                             does not reset the current concurrent sessions counter in any way - i.e., the handler
 	///                             will be re-invoked every time the threshold is exceeded.
 	/// </exception>
-	/// <seealso cref="CoreModuleProperties.MAX_CONCURRENT_SESSIONS"/>
+	/// <seealso cref="CoreModuleProperties.MaxConcurrentSessions"/>
 	bool HandleSessionsCountDisconnectReason(Session session, Service service, string username, int currentSessionCount, int maxSessionCount) {
 		return false;
 	}
@@ -124,7 +124,7 @@ public interface SessionDisconnectHandler {
 	/// <returns><c>true</c> if disregard the violation - if <c>false</c> then session will disconnect</returns>
 	/// <exception cref="System.IO.IOException">if attempted to exchange some packets to fix the situation</exception>
 	bool HandleKexDisconnectReason(Session session, Map<KexProposalOption, string> c2sOptions, Map<KexProposalOption, string> s2cOptions, Map<KexProposalOption, string> negotiatedGuess, KexProposalOption option) {
-		if (KexProposalOption.S2CLANG.Equals(option) || KexProposalOption.C2SLANG.Equals(option)) {
+		if (KexProposalOption.S2clang.Equals(option) || KexProposalOption.C2slang.Equals(option)) {
 			return true;
 			// OK if cannot agree on a language
 		}

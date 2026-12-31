@@ -30,11 +30,11 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 public class KnownHostHashValue {
 	/// <summary>Character used to indicate a hashed host pattern</summary>
-	public const char HASHED_HOST_DELIMITER = '|';
+	[Sharpen.JavaName("HASHED_HOST_DELIMITER")] public const char HashedHostDelimiter = '|';
 
-	public static readonly global::SshdSharp.Common.NamedFactory<Mac> DEFAULT_DIGEST = KnownHostDigest.SHA1;
+	[Sharpen.JavaName("DEFAULT_DIGEST")] public static readonly global::SshdSharp.Common.NamedFactory<Mac> DefaultDigest = KnownHostDigest.Sha1;
 
-	private global::SshdSharp.Common.NamedFactory<Mac> digester = DEFAULT_DIGEST;
+	private global::SshdSharp.Common.NamedFactory<Mac> digester = DefaultDigest;
 
 	private byte[] saltValue;
 
@@ -123,7 +123,7 @@ public class KnownHostHashValue {
 	}
 
 	public static string CreateHostPattern(string host, int port) {
-		if (SshConstants.TO_EFFECTIVE_PORT.ApplyAsInt(port) == SshConstants.DEFAULT_PORT) {
+		if (SshConstants.ToEffectivePort.ApplyAsInt(port) == SshConstants.DefaultPort) {
 			return host;
 		}
 		try {
@@ -136,14 +136,14 @@ public class KnownHostHashValue {
 	}
 
 	public static A AppendHostPattern<A>(A sb, string host, int port) where A : Appendable {
-		bool nonDefaultPort = SshConstants.TO_EFFECTIVE_PORT.ApplyAsInt(port) != SshConstants.DEFAULT_PORT;
+		bool nonDefaultPort = SshConstants.ToEffectivePort.ApplyAsInt(port) != SshConstants.DefaultPort;
 		if (nonDefaultPort) {
-			sb.Append(HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_START_DELIM);
+			sb.Append(HostPatternsHolder.NonStandardPortPatternEnclosureStartDelim);
 		}
 		sb.Append(Strings.Chars(host));
 		if (nonDefaultPort) {
-			sb.Append(HostPatternsHolder.NON_STANDARD_PORT_PATTERN_ENCLOSURE_END_DELIM);
-			sb.Append(HostPatternsHolder.PORT_VALUE_DELIMITER);
+			sb.Append(HostPatternsHolder.NonStandardPortPatternEnclosureEndDelim);
+			sb.Append(HostPatternsHolder.PortValueDelimiter);
 			sb.Append(Strings.Chars(Integer.ToString(port)));
 		}
 		return sb;
@@ -155,9 +155,9 @@ public class KnownHostHashValue {
 
 	public static A Append<A>(A sb, NamedResource factory, byte[] salt, byte[] digest) where A : Appendable {
 		Base64.Encoder encoder = Base64.GetEncoder();
-		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(factory.Name));
-		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(encoder.EncodeToString(salt)));
-		sb.Append(HASHED_HOST_DELIMITER).Append(Strings.Chars(encoder.EncodeToString(digest)));
+		sb.Append(HashedHostDelimiter).Append(Strings.Chars(factory.Name));
+		sb.Append(HashedHostDelimiter).Append(Strings.Chars(encoder.EncodeToString(salt)));
+		sb.Append(HashedHostDelimiter).Append(Strings.Chars(encoder.EncodeToString(digest)));
 		return sb;
 	}
 
@@ -171,7 +171,7 @@ public class KnownHostHashValue {
 		if (GenericUtils.IsEmpty(Strings.Chars(pattern))) {
 			return value;
 		}
-		string[] components = GenericUtils.Split(pattern, HASHED_HOST_DELIMITER);
+		string[] components = GenericUtils.Split(pattern, HashedHostDelimiter);
 		ValidateUtils.CheckTrue(components.Length == 4, "Invalid hash pattern (insufficient data): %s", pattern);
 		ValidateUtils.CheckTrue(GenericUtils.IsEmpty(Strings.Chars(components[0])), "Invalid hash pattern (unexpected extra data): %s", pattern);
 		global::SshdSharp.Common.NamedFactory<Mac> factory = ValidateUtils.CheckNotNull<KnownHostDigest>(KnownHostDigest.FromName(components[1]), "Invalid hash pattern (unknown digest): %s", pattern);

@@ -41,7 +41,7 @@ public class UserAuthPublicKeyFactory : AbstractUserAuthFactory, SignatureFactor
 		}
 	}
 
-	public static readonly UserAuthPublicKeyFactory INSTANCE = new UserAuthPublicKeyFactory_1();
+	[Sharpen.JavaName("INSTANCE")] public static readonly UserAuthPublicKeyFactory Instance = new UserAuthPublicKeyFactory_1();
 
 	private List<global::SshdSharp.Common.NamedFactory<Signature>> factories;
 

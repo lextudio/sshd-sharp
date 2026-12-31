@@ -25,25 +25,25 @@ public class LogLevelValue : Sharpen.Enum {
 	/*
 	 * NOTE(s): 1. DEBUG and DEBUG1 are EQUIVALENT 2. Order is important (!!!)
 	 */
-	public static readonly LogLevelValue QUIET = (LogLevelValue)new LogLevelValue(Level.OFF).Init("QUIET", 0);
+	[Sharpen.JavaName("QUIET")] public static readonly LogLevelValue Quiet = (LogLevelValue)new LogLevelValue(Level.OFF).Init("QUIET", 0);
 
-	public static readonly LogLevelValue FATAL = (LogLevelValue)new LogLevelValue(Level.SEVERE).Init("FATAL", 1);
+	[Sharpen.JavaName("FATAL")] public static readonly LogLevelValue Fatal = (LogLevelValue)new LogLevelValue(Level.SEVERE).Init("FATAL", 1);
 
-	public static readonly LogLevelValue ERROR = (LogLevelValue)new LogLevelValue(Level.SEVERE).Init("ERROR", 2);
+	[Sharpen.JavaName("ERROR")] public static readonly LogLevelValue Error = (LogLevelValue)new LogLevelValue(Level.SEVERE).Init("ERROR", 2);
 
-	public static readonly LogLevelValue INFO = (LogLevelValue)new LogLevelValue(Level.INFO).Init("INFO", 3);
+	[Sharpen.JavaName("INFO")] public static readonly LogLevelValue Info = (LogLevelValue)new LogLevelValue(Level.INFO).Init("INFO", 3);
 
-	public static readonly LogLevelValue VERBOSE = (LogLevelValue)new LogLevelValue(Level.FINE).Init("VERBOSE", 4);
+	[Sharpen.JavaName("VERBOSE")] public static readonly LogLevelValue Verbose = (LogLevelValue)new LogLevelValue(Level.FINE).Init("VERBOSE", 4);
 
-	public static readonly LogLevelValue DEBUG = (LogLevelValue)new LogLevelValue(Level.FINE).Init("DEBUG", 5);
+	[Sharpen.JavaName("DEBUG")] public static readonly LogLevelValue Debug = (LogLevelValue)new LogLevelValue(Level.FINE).Init("DEBUG", 5);
 
-	public static readonly LogLevelValue DEBUG1 = (LogLevelValue)new LogLevelValue(Level.FINE).Init("DEBUG1", 6);
+	[Sharpen.JavaName("DEBUG1")] public static readonly LogLevelValue Debug1 = (LogLevelValue)new LogLevelValue(Level.FINE).Init("DEBUG1", 6);
 
-	public static readonly LogLevelValue DEBUG2 = (LogLevelValue)new LogLevelValue(Level.FINER).Init("DEBUG2", 7);
+	[Sharpen.JavaName("DEBUG2")] public static readonly LogLevelValue Debug2 = (LogLevelValue)new LogLevelValue(Level.FINER).Init("DEBUG2", 7);
 
-	public static readonly LogLevelValue DEBUG3 = (LogLevelValue)new LogLevelValue(Level.FINEST).Init("DEBUG3", 8);
+	[Sharpen.JavaName("DEBUG3")] public static readonly LogLevelValue Debug3 = (LogLevelValue)new LogLevelValue(Level.FINEST).Init("DEBUG3", 8);
 
-	private static readonly LogLevelValue[] values_ = { QUIET, FATAL, ERROR, INFO, VERBOSE, DEBUG, DEBUG1, DEBUG2, DEBUG3 };
+	private static readonly LogLevelValue[] values_ = { Quiet, Fatal, Error, Info, Verbose, Debug, Debug1, Debug2, Debug3 };
 
 	public static LogLevelValue[] Values() {
 		return (LogLevelValue[])values_.Clone();

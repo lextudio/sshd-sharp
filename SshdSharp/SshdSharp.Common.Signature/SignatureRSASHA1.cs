@@ -24,6 +24,6 @@ using KeyPairProvider = SshdSharp.Common.Keyprovider.KeyPairProvider;
 public class SignatureRSASHA1 : SignatureRSA {
 	public const string ALGORITHM = "SHA1withRSA";
 
-	public SignatureRSASHA1() : base(ALGORITHM, KeyPairProvider.SSH_RSA) {
+	public SignatureRSASHA1() : base(ALGORITHM, KeyPairProvider.SshRsa) {
 	}
 }

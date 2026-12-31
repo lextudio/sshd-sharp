@@ -24,7 +24,7 @@ using SshAgent = SshdSharp.Agent.SshAgent;
 
 public interface AgentForwardingFilter {
 	// According to https://www.freebsd.org/cgi/man.cgi?query=sshd_config&sektion=5
-	public static readonly AgentForwardingFilter DEFAULT = new AgentForwardingFilterLambda((session, requestType) => true);
+	[Sharpen.JavaName("DEFAULT")] public static readonly AgentForwardingFilter Default = new AgentForwardingFilterLambda((session, requestType) => true);
 
 	/// <summary>Determine if the session may arrange for agent forwarding.</summary>
 	/// <param name="session">The <see cref="Session"/> requesting permission to forward the agent.</param>
@@ -32,7 +32,7 @@ public interface AgentForwardingFilter {
 	/// <returns>true if the agent forwarding is permitted, false if denied.</returns>
 	/// <remarks>
 	/// This server process will open a new listen socket locally and export the address in the
-	/// <see cref="SshAgent.SSH_AUTHSOCKET_ENV_NAME"/> environment variable.
+	/// <see cref="SshAgent.SshAuthsocketEnvName"/> environment variable.
 	/// </remarks>
 	bool CanForwardAgent(Session session, string requestType);
 

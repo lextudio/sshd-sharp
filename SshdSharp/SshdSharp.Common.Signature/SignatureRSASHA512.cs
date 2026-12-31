@@ -24,6 +24,6 @@ using KeyUtils = SshdSharp.Common.Config.Keys.KeyUtils;
 public class SignatureRSASHA512 : SignatureRSA {
 	public const string ALGORITHM = "SHA512withRSA";
 
-	public SignatureRSASHA512() : base(ALGORITHM, KeyUtils.RSA_SHA512_KEY_TYPE_ALIAS) {
+	public SignatureRSASHA512() : base(ALGORITHM, KeyUtils.RsaSha512KeyTypeAlias) {
 	}
 }

@@ -30,18 +30,18 @@ using SshdSocketAddress = SshdSharp.Common.Util.Net.SshdSocketAddress;
 
 /// <summary>Handler for &quot;cancel-tcpip-forward&quot; global request.</summary>
 public class CancelTcpipForwardHandler : AbstractConnectionServiceRequestHandler {
-	public const string REQUEST = "cancel-tcpip-forward";
+	[Sharpen.JavaName("REQUEST")] public const string Request = "cancel-tcpip-forward";
 
 	/// <summary>Default growth factor function used to resize response buffers</summary>
-	public static readonly IntUnaryOperator RESPONSE_BUFFER_GROWTH_FACTOR = Int2IntFunction.Add(Byte.SIZE);
+	[Sharpen.JavaName("RESPONSE_BUFFER_GROWTH_FACTOR")] public static readonly IntUnaryOperator ResponseBufferGrowthFactor = Int2IntFunction.Add(Byte.SIZE);
 
-	public static readonly CancelTcpipForwardHandler INSTANCE = new CancelTcpipForwardHandler();
+	[Sharpen.JavaName("INSTANCE")] public static readonly CancelTcpipForwardHandler Instance = new CancelTcpipForwardHandler();
 
 	public CancelTcpipForwardHandler() {
 	}
 
 	public override global::SshdSharp.Common.Channel.RequestHandler.Result Process(ConnectionService connectionService, string request, bool wantReply, Buffer buffer) {
-		if (!REQUEST.Equals(request)) {
+		if (!Request.Equals(request)) {
 			return base.Process(connectionService, request, wantReply, buffer);
 		}
 		string address = buffer.GetString();
@@ -54,7 +54,7 @@ public class CancelTcpipForwardHandler : AbstractConnectionServiceRequestHandler
 		forwarder.LocalPortForwardingCancelled(socketAddress);
 		if (wantReply) {
 			Session session = connectionService.Session;
-			buffer = session.CreateBuffer(SshConstants.SSH_MSG_REQUEST_SUCCESS, Integer.BYTES);
+			buffer = session.CreateBuffer(SshConstants.SshMsgRequestSuccess, Integer.BYTES);
 			buffer.PutUInt(port);
 			session.WritePacket(buffer);
 		}

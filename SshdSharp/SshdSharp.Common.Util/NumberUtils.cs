@@ -22,7 +22,7 @@ using Sharpen;
 
 public sealed class NumberUtils {
 	/// <summary>A <c>List</c> of all the <c>Class</c> types used to represent the primitive numerical values</summary>
-	public static readonly List<System.Type> NUMERIC_PRIMITIVE_CLASSES = GenericUtils.UnmodifiableList<System.Type>(Byte.TYPE, Short.TYPE, Integer.TYPE, Long.TYPE, Float.TYPE, Double.TYPE);
+	[Sharpen.JavaName("NUMERIC_PRIMITIVE_CLASSES")] public static readonly List<System.Type> NumericPrimitiveClasses = GenericUtils.UnmodifiableList<System.Type>(Byte.TYPE, Short.TYPE, Integer.TYPE, Long.TYPE, Float.TYPE, Double.TYPE);
 
 	private NumberUtils() {
 		throw new System.NotSupportedException("No instance");
@@ -85,7 +85,7 @@ public sealed class NumberUtils {
 
 	/// <param name="clazz">The <c>Class</c> to examine - ignored if <c>null</c></param>
 	/// <returns>If the class is a <c>Number</c> or one of the primitive numerical types</returns>
-	/// <seealso cref="NumberUtils.NUMERIC_PRIMITIVE_CLASSES"/>
+	/// <seealso cref="NumberUtils.NumericPrimitiveClasses"/>
 	public static bool IsNumericClass(System.Type clazz) {
 		if (clazz == null) {
 			return false;
@@ -94,7 +94,7 @@ public sealed class NumberUtils {
 		if ((typeof(object)).IsAssignableFrom(clazz)) {
 			return true;
 		}
-		return NUMERIC_PRIMITIVE_CLASSES.IndexOf(clazz) >= 0;
+		return NumericPrimitiveClasses.IndexOf(clazz) >= 0;
 	}
 
 	/// <summary>Converts a <c>Number</c> into an <c>Integer</c> if not already such</summary>
@@ -197,7 +197,7 @@ public sealed class NumberUtils {
 	}
 
 	public static byte[] EmptyIfNull(byte[] a) {
-		return (a == null) ? GenericUtils.EMPTY_BYTE_ARRAY : a;
+		return (a == null) ? GenericUtils.EmptyByteArray : a;
 	}
 
 	public static bool IsEmpty(byte[] a) {

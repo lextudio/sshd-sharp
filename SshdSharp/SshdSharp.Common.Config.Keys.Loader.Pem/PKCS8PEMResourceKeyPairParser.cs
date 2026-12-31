@@ -35,28 +35,28 @@ using ValidateUtils = SshdSharp.Common.Util.ValidateUtils;
 
 /// <seealso href="https://tools.ietf.org/html/rfc5208"/>
 public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
-	public const string BEGIN_MARKER = "BEGIN PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_MARKER")] public const string BeginMarker = "BEGIN PRIVATE KEY";
 
-	public const string BEGIN_ENCRYPTED_MARKER = "BEGIN ENCRYPTED PRIVATE KEY";
+	[Sharpen.JavaName("BEGIN_ENCRYPTED_MARKER")] public const string BeginEncryptedMarker = "BEGIN ENCRYPTED PRIVATE KEY";
 
-	public static readonly List<string> BEGINNERS = GenericUtils.UnmodifiableList<string>(BEGIN_MARKER, BEGIN_ENCRYPTED_MARKER);
+	public static readonly List<string> BEGINNERS = GenericUtils.UnmodifiableList<string>(BeginMarker, BeginEncryptedMarker);
 
-	public const string END_MARKER = "END PRIVATE KEY";
+	[Sharpen.JavaName("END_MARKER")] public const string EndMarker = "END PRIVATE KEY";
 
-	public const string END_ENCRYPTED_MARKER = "END ENCRYPTED PRIVATE KEY";
+	[Sharpen.JavaName("END_ENCRYPTED_MARKER")] public const string EndEncryptedMarker = "END ENCRYPTED PRIVATE KEY";
 
-	public static readonly List<string> ENDERS = GenericUtils.UnmodifiableList<string>(END_MARKER, END_ENCRYPTED_MARKER);
+	public static readonly List<string> ENDERS = GenericUtils.UnmodifiableList<string>(EndMarker, EndEncryptedMarker);
 
-	public const string PKCS8_FORMAT = "PKCS#8";
+	[Sharpen.JavaName("PKCS8_FORMAT")] public const string Pkcs8Format = "PKCS#8";
 
-	public static readonly PKCS8PEMResourceKeyPairParser INSTANCE = new PKCS8PEMResourceKeyPairParser();
+	[Sharpen.JavaName("INSTANCE")] public static readonly PKCS8PEMResourceKeyPairParser Instance = new PKCS8PEMResourceKeyPairParser();
 
-	public PKCS8PEMResourceKeyPairParser() : base(PKCS8_FORMAT, PKCS8_FORMAT, BEGINNERS, ENDERS) {
+	public PKCS8PEMResourceKeyPairParser() : base(Pkcs8Format, Pkcs8Format, BEGINNERS, ENDERS) {
 	}
 
 	public override Collection<KeyPair> ExtractKeyPairs(SessionContext session, NamedResource resourceKey, string beginMarker, string endMarker, FilePasswordProvider passwordProvider, InputStream stream, Map<string, string> headers) {
 		byte[] privateBytes = IoUtils.ToByteArray(stream);
-		if (beginMarker.Contains(BEGIN_ENCRYPTED_MARKER)) {
+		if (beginMarker.Contains(BeginEncryptedMarker)) {
 			// RFC 5958 EncryptedPrivateKeyInfo.
 			return DecryptKeyPairs(session, resourceKey, passwordProvider, privateBytes);
 		}
@@ -102,11 +102,11 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 		List<int?> oidAlgorithm = pkcs8Info.AlgorithmIdentifier;
 		string oid = GenericUtils.Join<int?>(oidAlgorithm, '.');
 		KeyPair kp;
-		if (SecurityUtils.IsECCSupported() && ECDSAPEMResourceKeyPairParser.ECDSA_OID.Equals(oid)) {
+		if (SecurityUtils.IsECCSupported() && ECDSAPEMResourceKeyPairParser.EcdsaOid.Equals(oid)) {
 			ASN1Object privateKeyBytes = pkcs8Info.PrivateKeyBytes;
 			ASN1Object extraInfo = pkcs8Info.AlgorithmParameter;
-			ASN1Type objType = (extraInfo == null) ? ASN1Type.NULL : extraInfo.ObjType;
-			List<int?> oidCurve = (objType == ASN1Type.NULL) ? Collections.EmptyList<int?>() : extraInfo.AsOID();
+			ASN1Type objType = (extraInfo == null) ? ASN1Type.Null : extraInfo.ObjType;
+			List<int?> oidCurve = (objType == ASN1Type.Null) ? Collections.EmptyList<int?>() : extraInfo.AsOID();
 			ECCurves curve = null;
 			if (GenericUtils.IsNotEmpty(oidCurve)) {
 				curve = ECCurves.FromOIDValue(oidCurve);
@@ -119,7 +119,7 @@ public class PKCS8PEMResourceKeyPairParser : AbstractPEMResourceKeyPairParser {
 				kp = ECDSAPEMResourceKeyPairParser.ParseECKeyPair(curve, parser);
 			}
 		}
-		else if (SecurityUtils.IsEDDSACurveSupported() && global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.ED25519_OID.EndsWithOrdinal(oid)) {
+		else if (SecurityUtils.IsEDDSACurveSupported() && global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.Ed25519Oid.EndsWithOrdinal(oid)) {
 			ASN1Object privateKeyBytes = pkcs8Info.PrivateKeyBytes;
 			kp = global::SshdSharp.Common.Util.Security.Eddsa.Generic.EdDSASupport.DecodeEd25519KeyPair(privateKeyBytes.PureValueBytes);
 		}

@@ -28,9 +28,9 @@ using OpenSshCertificate = SshdSharp.Common.Config.Keys.OpenSshCertificate;
 using SessionContext = SshdSharp.Common.Session.SessionContext;
 
 public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCertificate, OpenSshCertificate> {
-	public static readonly OpenSSHCertificateDecoder INSTANCE = new OpenSSHCertificateDecoder();
+	[Sharpen.JavaName("INSTANCE")] public static readonly OpenSSHCertificateDecoder Instance = new OpenSSHCertificateDecoder();
 
-	public OpenSSHCertificateDecoder() : base(typeof(OpenSshCertificate), typeof(OpenSshCertificate), Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RSA_SHA256_CERT_TYPE_ALIAS, KeyUtils.RSA_SHA512_CERT_TYPE_ALIAS, KeyPairProvider.SSH_RSA_CERT, KeyPairProvider.SSH_DSS_CERT, KeyPairProvider.SSH_ED25519_CERT, KeyPairProvider.SSH_ECDSA_SHA2_NISTP256_CERT, KeyPairProvider.SSH_ECDSA_SHA2_NISTP384_CERT, KeyPairProvider.SSH_ECDSA_SHA2_NISTP521_CERT))) {
+	public OpenSSHCertificateDecoder() : base(typeof(OpenSshCertificate), typeof(OpenSshCertificate), Collections.UnmodifiableList<string>(Arrays.AsList<string>(KeyUtils.RsaSha256CertTypeAlias, KeyUtils.RsaSha512CertTypeAlias, KeyPairProvider.SshRsaCert, KeyPairProvider.SshDssCert, KeyPairProvider.SshEd25519Cert, KeyPairProvider.SshEcdsaSha2Nistp256Cert, KeyPairProvider.SshEcdsaSha2Nistp384Cert, KeyPairProvider.SshEcdsaSha2Nistp521Cert))) {
 	}
 
 	public override OpenSshCertificate DecodePublicKey(SessionContext session, string keyType, InputStream keyData, Map<string, string> headers) {
@@ -44,7 +44,7 @@ public class OpenSSHCertificateDecoder : AbstractPublicKeyEntryDecoder<OpenSshCe
 		buffer.PutRawBytes(IoUtils.ToByteArray(keyData));
 		buffer.GetString();
 		// Skip the key type just prepended
-		OpenSshCertificate cert = OpenSSHCertPublicKeyParser.INSTANCE.GetRawPublicKey(keyType, buffer);
+		OpenSshCertificate cert = OpenSSHCertPublicKeyParser.Instance.GetRawPublicKey(keyType, buffer);
 		return cert;
 	}
 
