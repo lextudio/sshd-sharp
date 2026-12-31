@@ -8,8 +8,10 @@
     <PackageTags>ssh sftp sshd mina</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <EnableDefaultItems>false</EnableDefaultItems>
-    <!-- Warnings about how the converted code is written. -->
-    <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0252;CS0253;CS0414;CS0420;CS0612;CS0618;CS0649;CS0659;CS0661;CS0672;CS0728;CS1591;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
+    <!-- The Javadoc of MINA SSHD, which editors show. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Warnings about how the converted code is written and documented. -->
+    <NoWarn>$(NoWarn);CA2200;CS0108;CS0109;CS0114;CS0162;CS0164;CS0168;CS0169;CS0219;CS0252;CS0253;CS0414;CS0419;CS0420;CS0612;CS0618;CS0649;CS0659;CS0661;CS0672;CS0728;CS1573;CS1591;CS9107;CS9113;CS9124;CS9264;SYSLIB0051</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="SshdSharp*/**/*.cs;own/*.cs" />
