@@ -29,7 +29,7 @@ internal sealed class MLKEM {
 			make.Init(new MLKemKeyGenerationParameters(new SecureRandom(), p.of));
 			AsymmetricCipherKeyPair pair = make.GenerateKeyPair();
 			(open = new(p.of)).Init(pair.Private);
-			key = ((MLKemPublicKeyParameters)pair.Public).GetEncoded();
+			key = ((MLKemPublicKeyParameters)pair.Public).Encoded;
 		}
 		public byte[] PublicKey => key;
 		public int EncapsulationLength => open.EncapsulationLength;
@@ -66,7 +66,7 @@ internal sealed class SNTRUP761 {
 			make.Init(new SNtruPrimeKeyGenerationParameters(new SecureRandom(), SNtruPrimeParameters.sntrup761));
 			AsymmetricCipherKeyPair pair = make.GenerateKeyPair();
 			open = new((SNtruPrimePrivateKeyParameters)pair.Private);
-			key = ((SNtruPrimePublicKeyParameters)pair.Public).GetEncoded();
+			key = ((SNtruPrimePublicKeyParameters)pair.Public).Encoded;
 		}
 		public byte[] PublicKey => key;
 		public int EncapsulationLength => open.EncapsulationLength;
@@ -81,7 +81,7 @@ internal sealed class SNTRUP761 {
 			made = new SNtruPrimeKemGenerator(new SecureRandom()).GenerateEncapsulated(new SNtruPrimePublicKeyParameters(SNtruPrimeParameters.sntrup761, key[..n]));
 			return key[n..];
 		}
-		public byte[] Secret => made.GetSecret();
-		public byte[] Encapsulation => made.GetEncapsulation();
+		public byte[] Secret => made.Secret;
+		public byte[] Encapsulation => made.Encapsulation;
 	}
 }

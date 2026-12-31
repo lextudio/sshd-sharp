@@ -286,7 +286,7 @@ public class KeyAgreement {
 			} else {
 				IBasicAgreement of = mine is ECPrivateKeyParameters ? new Org.BouncyCastle.Crypto.Agreement.ECDHBasicAgreement() : new Org.BouncyCastle.Crypto.Agreement.DHBasicAgreement();
 				of.Init(mine);
-				secret = Org.BouncyCastle.Utilities.BigIntegers.AsUnsignedByteArray(of.GetFieldSize(), of.CalculateAgreement(theirs));
+				secret = Org.BouncyCastle.Utilities.BigIntegers.AsUnsignedByteArray(of.FieldSize, of.CalculateAgreement(theirs));
 			}
 		} catch (System.Exception e) {
 			throw new InvalidKeyException(e.Message, e);
@@ -323,7 +323,7 @@ public class Cipher {
 		}
 	}
 	public static int GetMaxAllowedKeyLength(string name) => int.MaxValue;
-	public virtual int GetBlockSize() => IsGcm ? 16 : of.GetBlockSize();
+	public virtual int GetBlockSize() => IsGcm ? 16 : of.BlockSize;
 	public virtual byte[] GetIV() => iv;
 	public virtual void Init(int mode, Key key) => Init(mode, key, null);
 	public virtual void Init(int mode, Key key, AlgorithmParameterSpec spec) {

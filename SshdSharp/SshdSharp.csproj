@@ -17,7 +17,7 @@
     <Compile Include="SshdSharp*/**/*.cs;own/*.cs" />
     <!-- Under the names that Java looks for. -->
     <EmbeddedResource Include="resources/**/*" LogicalName="$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
-    <PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.1" />
+    <PackageReference Include="LeXtudio.BouncyCastle.Cryptography" Version="2.8.0-preview.3" />
     <None Include="../LICENSE;../NOTICE;../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
