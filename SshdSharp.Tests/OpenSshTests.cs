@@ -45,7 +45,15 @@ public sealed class OpenSshTests : IDisposable {
 			if (TestContext.Current.TestState?.Result == TestResult.Failed && System.IO.File.Exists(At("sshd.log")))
 				TestContext.Current.TestOutputHelper?.WriteLine(System.IO.File.ReadAllText(At("sshd.log")));
 		}
-		Directory.Delete(folder, true);
+		// On Windows a process of the server that has just been killed may hold the log a moment longer.
+		for (int attempt = 0; ; attempt++) {
+			try {
+				Directory.Delete(folder, true);
+				return;
+			} catch (IOException) when (attempt < 50) {
+				Thread.Sleep(100);
+			}
+		}
 	}
 
 	private static (int Code, byte[] Output, string Errors) RunTool(string name, byte[] input, params string[] arguments) {
