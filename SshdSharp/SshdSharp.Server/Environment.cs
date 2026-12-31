@@ -81,13 +81,13 @@ public interface IEnvironment {
 	/// <param name="listener">the <see cref="ISignalListener"/> to remove</param>
 	void RemoveSignalListener(ISignalListener listener);
 
-/// <summary>Raised where <see cref="AddSignalListener"/> would tell a listener.</summary>
-event System.Action<IChannel, global::SshdSharp.Server.Signal> Signal {
-	add => Sharpen.Events.Add(this, "Signal", value, () => {
-		var listener = new ISignalListener.Handlers { WhenSignal = value };
-		AddSignalListener(listener);
-		return () => RemoveSignalListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "Signal", value);
-}
+	/// <summary>Raised where <see cref="AddSignalListener"/> would tell a listener.</summary>
+	event System.Action<IChannel, global::SshdSharp.Server.Signal> Signal {
+		add => Sharpen.Events.Add(this, "Signal", value, () => {
+			var listener = new ISignalListener.Handlers { WhenSignal = value };
+			AddSignalListener(listener);
+			return () => RemoveSignalListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "Signal", value);
+	}
 }

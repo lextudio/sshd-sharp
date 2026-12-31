@@ -47,123 +47,123 @@ public interface ISessionListenerManager {
 	/// </value>
 	ISessionListener SessionListenerProxy { get; }
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession> SessionClosed {
-	add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionClosed = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionClosed", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession> SessionClosed {
+		add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionClosed = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionClosed", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession> SessionCreated {
-	add => Sharpen.Events.Add(this, "SessionCreated", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionCreated = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionCreated", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession> SessionCreated {
+		add => Sharpen.Events.Add(this, "SessionCreated", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionCreated = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionCreated", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, int, string, string, bool> SessionDisconnect {
-	add => Sharpen.Events.Add(this, "SessionDisconnect", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionDisconnect = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionDisconnect", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, int, string, string, bool> SessionDisconnect {
+		add => Sharpen.Events.Add(this, "SessionDisconnect", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionDisconnect = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionDisconnect", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession> SessionEstablished {
-	add => Sharpen.Events.Add(this, "SessionEstablished", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionEstablished = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionEstablished", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession> SessionEstablished {
+		add => Sharpen.Events.Add(this, "SessionEstablished", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionEstablished = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionEstablished", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, ISessionListener.Event> SessionEvent {
-	add => Sharpen.Events.Add(this, "SessionEvent", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionEvent = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionEvent", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, ISessionListener.Event> SessionEvent {
+		add => Sharpen.Events.Add(this, "SessionEvent", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionEvent = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionEvent", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, System.Exception> SessionException {
-	add => Sharpen.Events.Add(this, "SessionException", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionException = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionException", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, System.Exception> SessionException {
+		add => Sharpen.Events.Add(this, "SessionException", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionException = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionException", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> SessionNegotiationEnd {
-	add => Sharpen.Events.Add(this, "SessionNegotiationEnd", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionNegotiationEnd = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionNegotiationEnd", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> SessionNegotiationEnd {
+		add => Sharpen.Events.Add(this, "SessionNegotiationEnd", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionNegotiationEnd = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionNegotiationEnd", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, Map<KexProposalOption, string>> SessionNegotiationOptionsCreated {
-	add => Sharpen.Events.Add(this, "SessionNegotiationOptionsCreated", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionNegotiationOptionsCreated = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionNegotiationOptionsCreated", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, Map<KexProposalOption, string>> SessionNegotiationOptionsCreated {
+		add => Sharpen.Events.Add(this, "SessionNegotiationOptionsCreated", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionNegotiationOptionsCreated = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionNegotiationOptionsCreated", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> SessionNegotiationStart {
-	add => Sharpen.Events.Add(this, "SessionNegotiationStart", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionNegotiationStart = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionNegotiationStart", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> SessionNegotiationStart {
+		add => Sharpen.Events.Add(this, "SessionNegotiationStart", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionNegotiationStart = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionNegotiationStart", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, string, List<string>> SessionPeerIdentificationLine {
-	add => Sharpen.Events.Add(this, "SessionPeerIdentificationLine", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationLine = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationLine", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, string, List<string>> SessionPeerIdentificationLine {
+		add => Sharpen.Events.Add(this, "SessionPeerIdentificationLine", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationLine = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationLine", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, string, List<string>> SessionPeerIdentificationReceived {
-	add => Sharpen.Events.Add(this, "SessionPeerIdentificationReceived", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationReceived = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationReceived", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, string, List<string>> SessionPeerIdentificationReceived {
+		add => Sharpen.Events.Add(this, "SessionPeerIdentificationReceived", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationReceived = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationReceived", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-event System.Action<ISession, string, List<string>> SessionPeerIdentificationSend {
-	add => Sharpen.Events.Add(this, "SessionPeerIdentificationSend", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationSend = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationSend", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	event System.Action<ISession, string, List<string>> SessionPeerIdentificationSend {
+		add => Sharpen.Events.Add(this, "SessionPeerIdentificationSend", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationSend = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationSend", value);
+	}
 }

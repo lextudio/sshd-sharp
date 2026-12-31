@@ -88,15 +88,15 @@ public interface IIoServiceEventListener : ISshdEventListener {
 		// Do nothing
 	}
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IIoServiceEventListener {
-	public System.Action<IIoAcceptor, SocketAddress, SocketAddress, SocketAddress, System.Exception> WhenAbortAcceptedConnection { get; set; }
-	public void AbortAcceptedConnection(IIoAcceptor a0, SocketAddress a1, SocketAddress a2, SocketAddress a3, System.Exception a4) => WhenAbortAcceptedConnection?.Invoke(a0, a1, a2, a3, a4);
-	public System.Action<IIoConnector, SocketAddress, IAttributeRepository, SocketAddress, System.Exception> WhenAbortEstablishedConnection { get; set; }
-	public void AbortEstablishedConnection(IIoConnector a0, SocketAddress a1, IAttributeRepository a2, SocketAddress a3, System.Exception a4) => WhenAbortEstablishedConnection?.Invoke(a0, a1, a2, a3, a4);
-	public System.Action<IIoAcceptor, SocketAddress, SocketAddress, SocketAddress> WhenConnectionAccepted { get; set; }
-	public void ConnectionAccepted(IIoAcceptor a0, SocketAddress a1, SocketAddress a2, SocketAddress a3) => WhenConnectionAccepted?.Invoke(a0, a1, a2, a3);
-	public System.Action<IIoConnector, SocketAddress, IAttributeRepository, SocketAddress> WhenConnectionEstablished { get; set; }
-	public void ConnectionEstablished(IIoConnector a0, SocketAddress a1, IAttributeRepository a2, SocketAddress a3) => WhenConnectionEstablished?.Invoke(a0, a1, a2, a3);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IIoServiceEventListener {
+		public System.Action<IIoAcceptor, SocketAddress, SocketAddress, SocketAddress, System.Exception> WhenAbortAcceptedConnection { get; set; }
+		public void AbortAcceptedConnection(IIoAcceptor a0, SocketAddress a1, SocketAddress a2, SocketAddress a3, System.Exception a4) => WhenAbortAcceptedConnection?.Invoke(a0, a1, a2, a3, a4);
+		public System.Action<IIoConnector, SocketAddress, IAttributeRepository, SocketAddress, System.Exception> WhenAbortEstablishedConnection { get; set; }
+		public void AbortEstablishedConnection(IIoConnector a0, SocketAddress a1, IAttributeRepository a2, SocketAddress a3, System.Exception a4) => WhenAbortEstablishedConnection?.Invoke(a0, a1, a2, a3, a4);
+		public System.Action<IIoAcceptor, SocketAddress, SocketAddress, SocketAddress> WhenConnectionAccepted { get; set; }
+		public void ConnectionAccepted(IIoAcceptor a0, SocketAddress a1, SocketAddress a2, SocketAddress a3) => WhenConnectionAccepted?.Invoke(a0, a1, a2, a3);
+		public System.Action<IIoConnector, SocketAddress, IAttributeRepository, SocketAddress> WhenConnectionEstablished { get; set; }
+		public void ConnectionEstablished(IIoConnector a0, SocketAddress a1, IAttributeRepository a2, SocketAddress a3) => WhenConnectionEstablished?.Invoke(a0, a1, a2, a3);
+	}
 }

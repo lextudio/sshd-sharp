@@ -27,6 +27,6 @@ public interface IIoWriteFuture : IHasException, global::SshdSharp.Common.Future
 	/// <value><c>true</c> if the write operation is finished successfully.</value>
 	bool IsWritten { get; }
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IIoWriteFuture> GetAwaiter() => Sharpen.Awaiting.Of<IIoWriteFuture, IIoWriteFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<IIoWriteFuture> GetAwaiter() => Sharpen.Awaiting.Of<IIoWriteFuture, IIoWriteFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoWriteFuture>(done)), future => future.Verify());
 }

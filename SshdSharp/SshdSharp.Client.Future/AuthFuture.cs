@@ -77,6 +77,6 @@ public interface IAuthFuture : global::SshdSharp.Common.Future.ISshFuture<IAuthF
 	/// </remarks>
 	bool WasCanceled();
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IAuthFuture> GetAwaiter() => Sharpen.Awaiting.Of<IAuthFuture, IAuthFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IAuthFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<IAuthFuture> GetAwaiter() => Sharpen.Awaiting.Of<IAuthFuture, IAuthFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IAuthFuture>(done)), future => future.Verify());
 }

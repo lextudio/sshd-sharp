@@ -43,6 +43,6 @@ public interface IConnectFuture : global::SshdSharp.Common.Future.ISshFuture<ICo
 
 	IClientSession IClientSessionHolder.ClientSession => ClientSession;
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IConnectFuture> GetAwaiter() => Sharpen.Awaiting.Of<IConnectFuture, IConnectFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IConnectFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<IConnectFuture> GetAwaiter() => Sharpen.Awaiting.Of<IConnectFuture, IConnectFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IConnectFuture>(done)), future => future.Verify());
 }

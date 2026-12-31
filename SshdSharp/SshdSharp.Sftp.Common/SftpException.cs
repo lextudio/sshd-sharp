@@ -32,4 +32,7 @@ public class SftpException : System.IO.IOException {
 	public override string ToString() {
 		return "SFTP error (" + SftpConstants.GetStatusName(Status) + "): " + Message;
 	}
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SftpException(SftpStatus status, string msg) : this((int)status, msg) { }
 }

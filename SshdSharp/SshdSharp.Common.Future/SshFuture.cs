@@ -42,6 +42,6 @@ public interface ISshFuture<T> : IWaitableFuture where T : ISshFuture<T> {
 	/// <returns>The future instance</returns>
 	T RemoveListener(ISshFutureListener<T> listener);
 
-/// <summary>Waits until the future is done.</summary>
-public System.Runtime.CompilerServices.TaskAwaiter<T> GetAwaiter() => Sharpen.Awaiting.Of<T, T>(done => AddListener(new SshFutureListenerLambda<T>(done)), future => future);
+	/// <summary>Waits until the future is done.</summary>
+	public System.Runtime.CompilerServices.TaskAwaiter<T> GetAwaiter() => Sharpen.Awaiting.Of<T, T>(done => AddListener(new SshFutureListenerLambda<T>(done)), future => future);
 }

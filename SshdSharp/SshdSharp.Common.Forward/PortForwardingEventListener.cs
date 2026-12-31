@@ -136,23 +136,23 @@ public interface IPortForwardingEventListener : ISshdEventListener {
 		return ISshdEventListener.ValidateListener<L>(listener, (typeof(IPortForwardingEventListener)).GetSimpleName());
 	}
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IPortForwardingEventListener {
-	public System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> WhenEstablishedDynamicTunnel { get; set; }
-	public void EstablishedDynamicTunnel(ISession a0, SshdSocketAddress a1, SshdSocketAddress a2, System.Exception a3) => WhenEstablishedDynamicTunnel?.Invoke(a0, a1, a2, a3);
-	public System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> WhenEstablishedExplicitTunnel { get; set; }
-	public void EstablishedExplicitTunnel(ISession a0, SshdSocketAddress a1, SshdSocketAddress a2, bool a3, SshdSocketAddress a4, System.Exception a5) => WhenEstablishedExplicitTunnel?.Invoke(a0, a1, a2, a3, a4, a5);
-	public System.Action<ISession, SshdSocketAddress> WhenEstablishingDynamicTunnel { get; set; }
-	public void EstablishingDynamicTunnel(ISession a0, SshdSocketAddress a1) => WhenEstablishingDynamicTunnel?.Invoke(a0, a1);
-	public System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> WhenEstablishingExplicitTunnel { get; set; }
-	public void EstablishingExplicitTunnel(ISession a0, SshdSocketAddress a1, SshdSocketAddress a2, bool a3) => WhenEstablishingExplicitTunnel?.Invoke(a0, a1, a2, a3);
-	public System.Action<ISession, SshdSocketAddress> WhenTearingDownDynamicTunnel { get; set; }
-	public void TearingDownDynamicTunnel(ISession a0, SshdSocketAddress a1) => WhenTearingDownDynamicTunnel?.Invoke(a0, a1);
-	public System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> WhenTearingDownExplicitTunnel { get; set; }
-	public void TearingDownExplicitTunnel(ISession a0, SshdSocketAddress a1, bool a2, SshdSocketAddress a3) => WhenTearingDownExplicitTunnel?.Invoke(a0, a1, a2, a3);
-	public System.Action<ISession, SshdSocketAddress, System.Exception> WhenTornDownDynamicTunnel { get; set; }
-	public void TornDownDynamicTunnel(ISession a0, SshdSocketAddress a1, System.Exception a2) => WhenTornDownDynamicTunnel?.Invoke(a0, a1, a2);
-	public System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> WhenTornDownExplicitTunnel { get; set; }
-	public void TornDownExplicitTunnel(ISession a0, SshdSocketAddress a1, bool a2, SshdSocketAddress a3, System.Exception a4) => WhenTornDownExplicitTunnel?.Invoke(a0, a1, a2, a3, a4);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IPortForwardingEventListener {
+		public System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> WhenEstablishedDynamicTunnel { get; set; }
+		public void EstablishedDynamicTunnel(ISession a0, SshdSocketAddress a1, SshdSocketAddress a2, System.Exception a3) => WhenEstablishedDynamicTunnel?.Invoke(a0, a1, a2, a3);
+		public System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> WhenEstablishedExplicitTunnel { get; set; }
+		public void EstablishedExplicitTunnel(ISession a0, SshdSocketAddress a1, SshdSocketAddress a2, bool a3, SshdSocketAddress a4, System.Exception a5) => WhenEstablishedExplicitTunnel?.Invoke(a0, a1, a2, a3, a4, a5);
+		public System.Action<ISession, SshdSocketAddress> WhenEstablishingDynamicTunnel { get; set; }
+		public void EstablishingDynamicTunnel(ISession a0, SshdSocketAddress a1) => WhenEstablishingDynamicTunnel?.Invoke(a0, a1);
+		public System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> WhenEstablishingExplicitTunnel { get; set; }
+		public void EstablishingExplicitTunnel(ISession a0, SshdSocketAddress a1, SshdSocketAddress a2, bool a3) => WhenEstablishingExplicitTunnel?.Invoke(a0, a1, a2, a3);
+		public System.Action<ISession, SshdSocketAddress> WhenTearingDownDynamicTunnel { get; set; }
+		public void TearingDownDynamicTunnel(ISession a0, SshdSocketAddress a1) => WhenTearingDownDynamicTunnel?.Invoke(a0, a1);
+		public System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> WhenTearingDownExplicitTunnel { get; set; }
+		public void TearingDownExplicitTunnel(ISession a0, SshdSocketAddress a1, bool a2, SshdSocketAddress a3) => WhenTearingDownExplicitTunnel?.Invoke(a0, a1, a2, a3);
+		public System.Action<ISession, SshdSocketAddress, System.Exception> WhenTornDownDynamicTunnel { get; set; }
+		public void TornDownDynamicTunnel(ISession a0, SshdSocketAddress a1, System.Exception a2) => WhenTornDownDynamicTunnel?.Invoke(a0, a1, a2);
+		public System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> WhenTornDownExplicitTunnel { get; set; }
+		public void TornDownExplicitTunnel(ISession a0, SshdSocketAddress a1, bool a2, SshdSocketAddress a3, System.Exception a4) => WhenTornDownExplicitTunnel?.Invoke(a0, a1, a2, a3, a4);
+	}
 }

@@ -51,4 +51,16 @@ public class SshException : System.IO.IOException {
 	}
 
 	public virtual int DisconnectCode => disconnectCode;
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SshException(SshDisconnectReason disconnectCode) : this((int)disconnectCode) { }
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SshException(SshDisconnectReason disconnectCode, string message) : this((int)disconnectCode, message) { }
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SshException(SshDisconnectReason disconnectCode, System.Exception cause) : this((int)disconnectCode, cause) { }
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SshException(SshDisconnectReason disconnectCode, string message, System.Exception cause) : this((int)disconnectCode, message, cause) { }
 }

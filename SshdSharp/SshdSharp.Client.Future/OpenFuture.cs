@@ -36,6 +36,6 @@ public interface IOpenFuture : global::SshdSharp.Common.Future.ISshFuture<IOpenF
 	/// </summary>
 	void SetOpened();
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IOpenFuture> GetAwaiter() => Sharpen.Awaiting.Of<IOpenFuture, IOpenFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IOpenFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<IOpenFuture> GetAwaiter() => Sharpen.Awaiting.Of<IOpenFuture, IOpenFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IOpenFuture>(done)), future => future.Verify());
 }

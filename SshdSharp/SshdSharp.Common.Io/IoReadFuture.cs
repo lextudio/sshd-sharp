@@ -44,6 +44,6 @@ public interface IIoReadFuture : global::SshdSharp.Common.Future.ISshFuture<IIoR
 	/// </value>
 	System.Exception Exception { get; }
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IIoReadFuture> GetAwaiter() => Sharpen.Awaiting.Of<IIoReadFuture, IIoReadFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoReadFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<IIoReadFuture> GetAwaiter() => Sharpen.Awaiting.Of<IIoReadFuture, IIoReadFuture>(done => AddListener(new global::SshdSharp.Common.Future.SshFutureListenerLambda<IIoReadFuture>(done)), future => future.Verify());
 }

@@ -20,6 +20,7 @@ namespace SshdSharp.Common;
 
 using Sharpen;
 using GenericUtils = SshdSharp.Common.Util.GenericUtils;
+using ISession = SshdSharp.Common.Session.ISession;
 using LoggingUtils = SshdSharp.Common.Util.Logging.LoggingUtils;
 
 /// <summary>This interface defines constants for the SSH protocol.</summary>
@@ -284,4 +285,57 @@ public sealed class SshConstants {
 			return name;
 		}
 	}
+}
+
+/// <summary>The constants SSH2_DISCONNECT_* of Java.</summary>
+public enum SshDisconnectReason {
+	/// <summary>SSH2_DISCONNECT_HOST_NOT_ALLOWED_TO_CONNECT</summary>
+	HostNotAllowedToConnect = 1,
+	/// <summary>SSH2_DISCONNECT_PROTOCOL_ERROR</summary>
+	ProtocolError = 2,
+	/// <summary>SSH2_DISCONNECT_KEY_EXCHANGE_FAILED</summary>
+	KeyExchangeFailed = 3,
+	/// <summary>SSH2_DISCONNECT_HOST_AUTHENTICATION_FAILED</summary>
+	HostAuthenticationFailed = 4,
+	/// <summary>SSH2_DISCONNECT_RESERVED</summary>
+	Reserved = 4,
+	/// <summary>SSH2_DISCONNECT_MAC_ERROR</summary>
+	MacError = 5,
+	/// <summary>SSH2_DISCONNECT_COMPRESSION_ERROR</summary>
+	CompressionError = 6,
+	/// <summary>SSH2_DISCONNECT_SERVICE_NOT_AVAILABLE</summary>
+	ServiceNotAvailable = 7,
+	/// <summary>SSH2_DISCONNECT_PROTOCOL_VERSION_NOT_SUPPORTED</summary>
+	ProtocolVersionNotSupported = 8,
+	/// <summary>SSH2_DISCONNECT_HOST_KEY_NOT_VERIFIABLE</summary>
+	HostKeyNotVerifiable = 9,
+	/// <summary>SSH2_DISCONNECT_CONNECTION_LOST</summary>
+	ConnectionLost = 10,
+	/// <summary>SSH2_DISCONNECT_BY_APPLICATION</summary>
+	ByApplication = 11,
+	/// <summary>SSH2_DISCONNECT_TOO_MANY_CONNECTIONS</summary>
+	TooManyConnections = 12,
+	/// <summary>SSH2_DISCONNECT_AUTH_CANCELLED_BY_USER</summary>
+	AuthCancelledByUser = 13,
+	/// <summary>SSH2_DISCONNECT_NO_MORE_AUTH_METHODS_AVAILABLE</summary>
+	NoMoreAuthMethodsAvailable = 14,
+	/// <summary>SSH2_DISCONNECT_ILLEGAL_USER_NAME</summary>
+	IllegalUserName = 15,
+}
+
+public static class SshDisconnectReasonExtensions {
+	/// <summary>As the method that takes the number.</summary>
+	public static void Disconnect(this ISession self, SshDisconnectReason reason, string msg) => self.Disconnect((int)reason, msg);
+}
+
+/// <summary>The constants SSH_OPEN_* of Java.</summary>
+public enum SshOpenFailureReason {
+	/// <summary>SSH_OPEN_ADMINISTRATIVELY_PROHIBITED</summary>
+	AdministrativelyProhibited = 1,
+	/// <summary>SSH_OPEN_CONNECT_FAILED</summary>
+	ConnectFailed = 2,
+	/// <summary>SSH_OPEN_UNKNOWN_CHANNEL_TYPE</summary>
+	UnknownChannelType = 3,
+	/// <summary>SSH_OPEN_RESOURCE_SHORTAGE</summary>
+	ResourceShortage = 4,
 }

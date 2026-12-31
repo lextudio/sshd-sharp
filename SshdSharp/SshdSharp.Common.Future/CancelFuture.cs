@@ -53,6 +53,6 @@ public interface ICancelFuture : ISshFuture<ICancelFuture>, IVerifiableFuture<bo
 	/// <summary>Completes this future with a value indicating that the cancellation was not done.</summary>
 	void SetNotCanceled();
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<bool?> GetAwaiter() => Sharpen.Awaiting.Of<ICancelFuture, bool?>(done => AddListener(new SshFutureListenerLambda<ICancelFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<bool?> GetAwaiter() => Sharpen.Awaiting.Of<ICancelFuture, bool?>(done => AddListener(new SshFutureListenerLambda<ICancelFuture>(done)), future => future.Verify());
 }

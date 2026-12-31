@@ -97,17 +97,17 @@ public interface IChannelListener : ISshdEventListener {
 		return ISshdEventListener.ValidateListener<L>(listener, (typeof(IChannelListener)).GetSimpleName());
 	}
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : IChannelListener {
-	public System.Action<IChannel, System.Exception> WhenChannelClosed { get; set; }
-	public void ChannelClosed(IChannel a0, System.Exception a1) => WhenChannelClosed?.Invoke(a0, a1);
-	public System.Action<IChannel> WhenChannelInitialized { get; set; }
-	public void ChannelInitialized(IChannel a0) => WhenChannelInitialized?.Invoke(a0);
-	public System.Action<IChannel, System.Exception> WhenChannelOpenFailure { get; set; }
-	public void ChannelOpenFailure(IChannel a0, System.Exception a1) => WhenChannelOpenFailure?.Invoke(a0, a1);
-	public System.Action<IChannel> WhenChannelOpenSuccess { get; set; }
-	public void ChannelOpenSuccess(IChannel a0) => WhenChannelOpenSuccess?.Invoke(a0);
-	public System.Action<IChannel, string> WhenChannelStateChanged { get; set; }
-	public void ChannelStateChanged(IChannel a0, string a1) => WhenChannelStateChanged?.Invoke(a0, a1);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : IChannelListener {
+		public System.Action<IChannel, System.Exception> WhenChannelClosed { get; set; }
+		public void ChannelClosed(IChannel a0, System.Exception a1) => WhenChannelClosed?.Invoke(a0, a1);
+		public System.Action<IChannel> WhenChannelInitialized { get; set; }
+		public void ChannelInitialized(IChannel a0) => WhenChannelInitialized?.Invoke(a0);
+		public System.Action<IChannel, System.Exception> WhenChannelOpenFailure { get; set; }
+		public void ChannelOpenFailure(IChannel a0, System.Exception a1) => WhenChannelOpenFailure?.Invoke(a0, a1);
+		public System.Action<IChannel> WhenChannelOpenSuccess { get; set; }
+		public void ChannelOpenSuccess(IChannel a0) => WhenChannelOpenSuccess?.Invoke(a0);
+		public System.Action<IChannel, string> WhenChannelStateChanged { get; set; }
+		public void ChannelStateChanged(IChannel a0, string a1) => WhenChannelStateChanged?.Invoke(a0, a1);
+	}
 }

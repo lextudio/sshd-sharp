@@ -1004,53 +1004,53 @@ public abstract class AbstractChannel : AbstractInnerCloseable, IChannel, IExecu
 
 	public abstract IOpenFuture Open(long a0, long a1, long a2, Buffer a3);
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel, System.Exception> ChannelClosed {
-	add => Sharpen.Events.Add(this, "ChannelClosed", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelClosed = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelClosed", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel, System.Exception> ChannelClosed {
+		add => Sharpen.Events.Add(this, "ChannelClosed", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelClosed = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelClosed", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel> ChannelInitialized {
-	add => Sharpen.Events.Add(this, "ChannelInitialized", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelInitialized = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelInitialized", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel> ChannelInitialized {
+		add => Sharpen.Events.Add(this, "ChannelInitialized", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelInitialized = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelInitialized", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel, System.Exception> ChannelOpenFailure {
-	add => Sharpen.Events.Add(this, "ChannelOpenFailure", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelOpenFailure = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelOpenFailure", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel, System.Exception> ChannelOpenFailure {
+		add => Sharpen.Events.Add(this, "ChannelOpenFailure", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelOpenFailure = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelOpenFailure", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel> ChannelOpenSuccess {
-	add => Sharpen.Events.Add(this, "ChannelOpenSuccess", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelOpenSuccess = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelOpenSuccess", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel> ChannelOpenSuccess {
+		add => Sharpen.Events.Add(this, "ChannelOpenSuccess", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelOpenSuccess = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelOpenSuccess", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel, string> ChannelStateChanged {
-	add => Sharpen.Events.Add(this, "ChannelStateChanged", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelStateChanged = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelStateChanged", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel, string> ChannelStateChanged {
+		add => Sharpen.Events.Add(this, "ChannelStateChanged", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelStateChanged = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelStateChanged", value);
+	}
 }

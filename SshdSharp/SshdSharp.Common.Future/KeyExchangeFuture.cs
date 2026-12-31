@@ -29,6 +29,6 @@ public interface IKeyExchangeFuture : ISshFuture<IKeyExchangeFuture>, IVerifiabl
 	/// </value>
 	System.Exception Exception { get; }
 
-/// <summary>Waits until the future is done, and throws if it has failed.</summary>
-public new System.Runtime.CompilerServices.TaskAwaiter<IKeyExchangeFuture> GetAwaiter() => Sharpen.Awaiting.Of<IKeyExchangeFuture, IKeyExchangeFuture>(done => AddListener(new SshFutureListenerLambda<IKeyExchangeFuture>(done)), future => future.Verify());
+	/// <summary>Waits until the future is done, and throws if it has failed.</summary>
+	public new System.Runtime.CompilerServices.TaskAwaiter<IKeyExchangeFuture> GetAwaiter() => Sharpen.Awaiting.Of<IKeyExchangeFuture, IKeyExchangeFuture>(done => AddListener(new SshFutureListenerLambda<IKeyExchangeFuture>(done)), future => future.Verify());
 }

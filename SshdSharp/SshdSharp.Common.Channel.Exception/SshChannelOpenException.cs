@@ -20,6 +20,7 @@ namespace SshdSharp.Common.Channel.Exception;
 
 using Sharpen;
 using SshConstants = SshdSharp.Common.SshConstants;
+using SshOpenFailureReason = SshdSharp.Common.SshOpenFailureReason;
 
 /// <summary>Documents failure of a channel to open as expected.</summary>
 public class SshChannelOpenException : SshChannelException {
@@ -43,4 +44,10 @@ public class SshChannelOpenException : SshChannelException {
 	/// </description></item></list>
 	/// </remarks>
 	public virtual int ReasonCode => code;
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SshChannelOpenException(long channelId, SshOpenFailureReason code, string message) : this(channelId, (int)code, message) { }
+
+	/// <summary>As the constructor that takes the number.</summary>
+	public SshChannelOpenException(long channelId, SshOpenFailureReason code, string message, System.Exception cause) : this(channelId, (int)code, message, cause) { }
 }

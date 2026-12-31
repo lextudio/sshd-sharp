@@ -2694,253 +2694,253 @@ public abstract class AbstractSession : SessionHelper {
 		unmodNegotiationResult = Collections.UnmodifiableMap<KexProposalOption, string>(negotiationResult);
 	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel, System.Exception> ChannelClosed {
-	add => Sharpen.Events.Add(this, "ChannelClosed", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelClosed = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelClosed", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel, System.Exception> ChannelClosed {
+		add => Sharpen.Events.Add(this, "ChannelClosed", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelClosed = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelClosed", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel> ChannelInitialized {
-	add => Sharpen.Events.Add(this, "ChannelInitialized", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelInitialized = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelInitialized", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel> ChannelInitialized {
+		add => Sharpen.Events.Add(this, "ChannelInitialized", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelInitialized = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelInitialized", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel, System.Exception> ChannelOpenFailure {
-	add => Sharpen.Events.Add(this, "ChannelOpenFailure", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelOpenFailure = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelOpenFailure", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel, System.Exception> ChannelOpenFailure {
+		add => Sharpen.Events.Add(this, "ChannelOpenFailure", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelOpenFailure = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelOpenFailure", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel> ChannelOpenSuccess {
-	add => Sharpen.Events.Add(this, "ChannelOpenSuccess", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelOpenSuccess = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelOpenSuccess", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel> ChannelOpenSuccess {
+		add => Sharpen.Events.Add(this, "ChannelOpenSuccess", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelOpenSuccess = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelOpenSuccess", value);
+	}
 
-/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
-public event System.Action<IChannel, string> ChannelStateChanged {
-	add => Sharpen.Events.Add(this, "ChannelStateChanged", value, () => {
-		var listener = new IChannelListener.Handlers { WhenChannelStateChanged = value };
-		AddChannelListener(listener);
-		return () => RemoveChannelListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "ChannelStateChanged", value);
-}
+	/// <summary>Raised where <see cref="AddChannelListener"/> would tell a listener.</summary>
+	public event System.Action<IChannel, string> ChannelStateChanged {
+		add => Sharpen.Events.Add(this, "ChannelStateChanged", value, () => {
+			var listener = new IChannelListener.Handlers { WhenChannelStateChanged = value };
+			AddChannelListener(listener);
+			return () => RemoveChannelListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "ChannelStateChanged", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> EstablishedDynamicTunnel {
-	add => Sharpen.Events.Add(this, "EstablishedDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishedDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> EstablishedDynamicTunnel {
+		add => Sharpen.Events.Add(this, "EstablishedDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishedDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> EstablishedExplicitTunnel {
-	add => Sharpen.Events.Add(this, "EstablishedExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishedExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> EstablishedExplicitTunnel {
+		add => Sharpen.Events.Add(this, "EstablishedExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishedExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress> EstablishingDynamicTunnel {
-	add => Sharpen.Events.Add(this, "EstablishingDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishingDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress> EstablishingDynamicTunnel {
+		add => Sharpen.Events.Add(this, "EstablishingDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishingDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> EstablishingExplicitTunnel {
-	add => Sharpen.Events.Add(this, "EstablishingExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishingExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> EstablishingExplicitTunnel {
+		add => Sharpen.Events.Add(this, "EstablishingExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishingExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress> TearingDownDynamicTunnel {
-	add => Sharpen.Events.Add(this, "TearingDownDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TearingDownDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress> TearingDownDynamicTunnel {
+		add => Sharpen.Events.Add(this, "TearingDownDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TearingDownDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> TearingDownExplicitTunnel {
-	add => Sharpen.Events.Add(this, "TearingDownExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TearingDownExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> TearingDownExplicitTunnel {
+		add => Sharpen.Events.Add(this, "TearingDownExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TearingDownExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, System.Exception> TornDownDynamicTunnel {
-	add => Sharpen.Events.Add(this, "TornDownDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TornDownDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, System.Exception> TornDownDynamicTunnel {
+		add => Sharpen.Events.Add(this, "TornDownDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTornDownDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TornDownDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> TornDownExplicitTunnel {
-	add => Sharpen.Events.Add(this, "TornDownExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TornDownExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> TornDownExplicitTunnel {
+		add => Sharpen.Events.Add(this, "TornDownExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTornDownExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TornDownExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession> SessionClosed {
-	add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionClosed = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionClosed", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession> SessionClosed {
+		add => Sharpen.Events.Add(this, "SessionClosed", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionClosed = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionClosed", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession> SessionCreated {
-	add => Sharpen.Events.Add(this, "SessionCreated", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionCreated = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionCreated", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession> SessionCreated {
+		add => Sharpen.Events.Add(this, "SessionCreated", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionCreated = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionCreated", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, int, string, string, bool> SessionDisconnect {
-	add => Sharpen.Events.Add(this, "SessionDisconnect", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionDisconnect = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionDisconnect", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, int, string, string, bool> SessionDisconnect {
+		add => Sharpen.Events.Add(this, "SessionDisconnect", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionDisconnect = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionDisconnect", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession> SessionEstablished {
-	add => Sharpen.Events.Add(this, "SessionEstablished", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionEstablished = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionEstablished", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession> SessionEstablished {
+		add => Sharpen.Events.Add(this, "SessionEstablished", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionEstablished = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionEstablished", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, ISessionListener.Event> SessionEvent {
-	add => Sharpen.Events.Add(this, "SessionEvent", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionEvent = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionEvent", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, ISessionListener.Event> SessionEvent {
+		add => Sharpen.Events.Add(this, "SessionEvent", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionEvent = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionEvent", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, System.Exception> SessionException {
-	add => Sharpen.Events.Add(this, "SessionException", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionException = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionException", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, System.Exception> SessionException {
+		add => Sharpen.Events.Add(this, "SessionException", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionException = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionException", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> SessionNegotiationEnd {
-	add => Sharpen.Events.Add(this, "SessionNegotiationEnd", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionNegotiationEnd = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionNegotiationEnd", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> SessionNegotiationEnd {
+		add => Sharpen.Events.Add(this, "SessionNegotiationEnd", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionNegotiationEnd = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionNegotiationEnd", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, Map<KexProposalOption, string>> SessionNegotiationOptionsCreated {
-	add => Sharpen.Events.Add(this, "SessionNegotiationOptionsCreated", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionNegotiationOptionsCreated = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionNegotiationOptionsCreated", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, Map<KexProposalOption, string>> SessionNegotiationOptionsCreated {
+		add => Sharpen.Events.Add(this, "SessionNegotiationOptionsCreated", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionNegotiationOptionsCreated = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionNegotiationOptionsCreated", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> SessionNegotiationStart {
-	add => Sharpen.Events.Add(this, "SessionNegotiationStart", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionNegotiationStart = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionNegotiationStart", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> SessionNegotiationStart {
+		add => Sharpen.Events.Add(this, "SessionNegotiationStart", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionNegotiationStart = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionNegotiationStart", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, string, List<string>> SessionPeerIdentificationLine {
-	add => Sharpen.Events.Add(this, "SessionPeerIdentificationLine", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationLine = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationLine", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, string, List<string>> SessionPeerIdentificationLine {
+		add => Sharpen.Events.Add(this, "SessionPeerIdentificationLine", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationLine = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationLine", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, string, List<string>> SessionPeerIdentificationReceived {
-	add => Sharpen.Events.Add(this, "SessionPeerIdentificationReceived", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationReceived = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationReceived", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, string, List<string>> SessionPeerIdentificationReceived {
+		add => Sharpen.Events.Add(this, "SessionPeerIdentificationReceived", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationReceived = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationReceived", value);
+	}
 
-/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
-public event System.Action<ISession, string, List<string>> SessionPeerIdentificationSend {
-	add => Sharpen.Events.Add(this, "SessionPeerIdentificationSend", value, () => {
-		var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationSend = value };
-		AddSessionListener(listener);
-		return () => RemoveSessionListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationSend", value);
-}
+	/// <summary>Raised where <see cref="AddSessionListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, string, List<string>> SessionPeerIdentificationSend {
+		add => Sharpen.Events.Add(this, "SessionPeerIdentificationSend", value, () => {
+			var listener = new ISessionListener.Handlers { WhenSessionPeerIdentificationSend = value };
+			AddSessionListener(listener);
+			return () => RemoveSessionListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "SessionPeerIdentificationSend", value);
+	}
 }

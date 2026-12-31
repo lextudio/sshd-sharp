@@ -820,83 +820,83 @@ public abstract class AbstractConnectionService : AbstractInnerCloseable, IConne
 
 	ISession global::SshdSharp.Common.Session.ISessionHolder<ISession>.Session => Session;
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> EstablishedDynamicTunnel {
-	add => Sharpen.Events.Add(this, "EstablishedDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishedDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, System.Exception> EstablishedDynamicTunnel {
+		add => Sharpen.Events.Add(this, "EstablishedDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishedDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> EstablishedExplicitTunnel {
-	add => Sharpen.Events.Add(this, "EstablishedExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishedExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> EstablishedExplicitTunnel {
+		add => Sharpen.Events.Add(this, "EstablishedExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishedExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishedExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress> EstablishingDynamicTunnel {
-	add => Sharpen.Events.Add(this, "EstablishingDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishingDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress> EstablishingDynamicTunnel {
+		add => Sharpen.Events.Add(this, "EstablishingDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishingDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> EstablishingExplicitTunnel {
-	add => Sharpen.Events.Add(this, "EstablishingExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "EstablishingExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, SshdSocketAddress, bool> EstablishingExplicitTunnel {
+		add => Sharpen.Events.Add(this, "EstablishingExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenEstablishingExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "EstablishingExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress> TearingDownDynamicTunnel {
-	add => Sharpen.Events.Add(this, "TearingDownDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TearingDownDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress> TearingDownDynamicTunnel {
+		add => Sharpen.Events.Add(this, "TearingDownDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TearingDownDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> TearingDownExplicitTunnel {
-	add => Sharpen.Events.Add(this, "TearingDownExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TearingDownExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress> TearingDownExplicitTunnel {
+		add => Sharpen.Events.Add(this, "TearingDownExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTearingDownExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TearingDownExplicitTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, System.Exception> TornDownDynamicTunnel {
-	add => Sharpen.Events.Add(this, "TornDownDynamicTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownDynamicTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TornDownDynamicTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, System.Exception> TornDownDynamicTunnel {
+		add => Sharpen.Events.Add(this, "TornDownDynamicTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTornDownDynamicTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TornDownDynamicTunnel", value);
+	}
 
-/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
-public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> TornDownExplicitTunnel {
-	add => Sharpen.Events.Add(this, "TornDownExplicitTunnel", value, () => {
-		var listener = new IPortForwardingEventListener.Handlers { WhenTornDownExplicitTunnel = value };
-		AddPortForwardingEventListener(listener);
-		return () => RemovePortForwardingEventListener(listener);
-	});
-	remove => Sharpen.Events.Remove(this, "TornDownExplicitTunnel", value);
-}
+	/// <summary>Raised where <see cref="AddPortForwardingEventListener"/> would tell a listener.</summary>
+	public event System.Action<ISession, SshdSocketAddress, bool, SshdSocketAddress, System.Exception> TornDownExplicitTunnel {
+		add => Sharpen.Events.Add(this, "TornDownExplicitTunnel", value, () => {
+			var listener = new IPortForwardingEventListener.Handlers { WhenTornDownExplicitTunnel = value };
+			AddPortForwardingEventListener(listener);
+			return () => RemovePortForwardingEventListener(listener);
+		});
+		remove => Sharpen.Events.Remove(this, "TornDownExplicitTunnel", value);
+	}
 }

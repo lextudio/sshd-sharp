@@ -169,31 +169,31 @@ public interface ISessionListener : ISshdEventListener {
 		return ISshdEventListener.ValidateListener<L>(listener, (typeof(ISessionListener)).GetSimpleName());
 	}
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : ISessionListener {
-	public System.Action<ISession> WhenSessionClosed { get; set; }
-	public void SessionClosed(ISession a0) => WhenSessionClosed?.Invoke(a0);
-	public System.Action<ISession> WhenSessionCreated { get; set; }
-	public void SessionCreated(ISession a0) => WhenSessionCreated?.Invoke(a0);
-	public System.Action<ISession, int, string, string, bool> WhenSessionDisconnect { get; set; }
-	public void SessionDisconnect(ISession a0, int a1, string a2, string a3, bool a4) => WhenSessionDisconnect?.Invoke(a0, a1, a2, a3, a4);
-	public System.Action<ISession> WhenSessionEstablished { get; set; }
-	public void SessionEstablished(ISession a0) => WhenSessionEstablished?.Invoke(a0);
-	public System.Action<ISession, ISessionListener.Event> WhenSessionEvent { get; set; }
-	public void SessionEvent(ISession a0, ISessionListener.Event a1) => WhenSessionEvent?.Invoke(a0, a1);
-	public System.Action<ISession, System.Exception> WhenSessionException { get; set; }
-	public void SessionException(ISession a0, System.Exception a1) => WhenSessionException?.Invoke(a0, a1);
-	public System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> WhenSessionNegotiationEnd { get; set; }
-	public void SessionNegotiationEnd(ISession a0, Map<KexProposalOption, string> a1, Map<KexProposalOption, string> a2, Map<KexProposalOption, string> a3, System.Exception a4) => WhenSessionNegotiationEnd?.Invoke(a0, a1, a2, a3, a4);
-	public System.Action<ISession, Map<KexProposalOption, string>> WhenSessionNegotiationOptionsCreated { get; set; }
-	public void SessionNegotiationOptionsCreated(ISession a0, Map<KexProposalOption, string> a1) => WhenSessionNegotiationOptionsCreated?.Invoke(a0, a1);
-	public System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> WhenSessionNegotiationStart { get; set; }
-	public void SessionNegotiationStart(ISession a0, Map<KexProposalOption, string> a1, Map<KexProposalOption, string> a2) => WhenSessionNegotiationStart?.Invoke(a0, a1, a2);
-	public System.Action<ISession, string, List<string>> WhenSessionPeerIdentificationLine { get; set; }
-	public void SessionPeerIdentificationLine(ISession a0, string a1, List<string> a2) => WhenSessionPeerIdentificationLine?.Invoke(a0, a1, a2);
-	public System.Action<ISession, string, List<string>> WhenSessionPeerIdentificationReceived { get; set; }
-	public void SessionPeerIdentificationReceived(ISession a0, string a1, List<string> a2) => WhenSessionPeerIdentificationReceived?.Invoke(a0, a1, a2);
-	public System.Action<ISession, string, List<string>> WhenSessionPeerIdentificationSend { get; set; }
-	public void SessionPeerIdentificationSend(ISession a0, string a1, List<string> a2) => WhenSessionPeerIdentificationSend?.Invoke(a0, a1, a2);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : ISessionListener {
+		public System.Action<ISession> WhenSessionClosed { get; set; }
+		public void SessionClosed(ISession a0) => WhenSessionClosed?.Invoke(a0);
+		public System.Action<ISession> WhenSessionCreated { get; set; }
+		public void SessionCreated(ISession a0) => WhenSessionCreated?.Invoke(a0);
+		public System.Action<ISession, int, string, string, bool> WhenSessionDisconnect { get; set; }
+		public void SessionDisconnect(ISession a0, int a1, string a2, string a3, bool a4) => WhenSessionDisconnect?.Invoke(a0, a1, a2, a3, a4);
+		public System.Action<ISession> WhenSessionEstablished { get; set; }
+		public void SessionEstablished(ISession a0) => WhenSessionEstablished?.Invoke(a0);
+		public System.Action<ISession, ISessionListener.Event> WhenSessionEvent { get; set; }
+		public void SessionEvent(ISession a0, ISessionListener.Event a1) => WhenSessionEvent?.Invoke(a0, a1);
+		public System.Action<ISession, System.Exception> WhenSessionException { get; set; }
+		public void SessionException(ISession a0, System.Exception a1) => WhenSessionException?.Invoke(a0, a1);
+		public System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>, Map<KexProposalOption, string>, System.Exception> WhenSessionNegotiationEnd { get; set; }
+		public void SessionNegotiationEnd(ISession a0, Map<KexProposalOption, string> a1, Map<KexProposalOption, string> a2, Map<KexProposalOption, string> a3, System.Exception a4) => WhenSessionNegotiationEnd?.Invoke(a0, a1, a2, a3, a4);
+		public System.Action<ISession, Map<KexProposalOption, string>> WhenSessionNegotiationOptionsCreated { get; set; }
+		public void SessionNegotiationOptionsCreated(ISession a0, Map<KexProposalOption, string> a1) => WhenSessionNegotiationOptionsCreated?.Invoke(a0, a1);
+		public System.Action<ISession, Map<KexProposalOption, string>, Map<KexProposalOption, string>> WhenSessionNegotiationStart { get; set; }
+		public void SessionNegotiationStart(ISession a0, Map<KexProposalOption, string> a1, Map<KexProposalOption, string> a2) => WhenSessionNegotiationStart?.Invoke(a0, a1, a2);
+		public System.Action<ISession, string, List<string>> WhenSessionPeerIdentificationLine { get; set; }
+		public void SessionPeerIdentificationLine(ISession a0, string a1, List<string> a2) => WhenSessionPeerIdentificationLine?.Invoke(a0, a1, a2);
+		public System.Action<ISession, string, List<string>> WhenSessionPeerIdentificationReceived { get; set; }
+		public void SessionPeerIdentificationReceived(ISession a0, string a1, List<string> a2) => WhenSessionPeerIdentificationReceived?.Invoke(a0, a1, a2);
+		public System.Action<ISession, string, List<string>> WhenSessionPeerIdentificationSend { get; set; }
+		public void SessionPeerIdentificationSend(ISession a0, string a1, List<string> a2) => WhenSessionPeerIdentificationSend?.Invoke(a0, a1, a2);
+	}
 }

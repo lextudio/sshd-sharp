@@ -33,11 +33,11 @@ public interface ISignalListener : ISshdEventListener {
 		return ISshdEventListener.ValidateListener<L>(listener, (typeof(ISignalListener)).GetSimpleName());
 	}
 
-/// <summary>A listener that calls what it is given.</summary>
-public sealed class Handlers : ISignalListener {
-	public System.Action<IChannel, global::SshdSharp.Server.Signal> WhenSignal { get; set; }
-	public void Signal(IChannel a0, global::SshdSharp.Server.Signal a1) => WhenSignal?.Invoke(a0, a1);
-}
+	/// <summary>A listener that calls what it is given.</summary>
+	public sealed class Handlers : ISignalListener {
+		public System.Action<IChannel, global::SshdSharp.Server.Signal> WhenSignal { get; set; }
+		public void Signal(IChannel a0, global::SshdSharp.Server.Signal a1) => WhenSignal?.Invoke(a0, a1);
+	}
 }
 
 public sealed class SignalListenerLambda(System.Action<IChannel, Signal> body) : ISignalListener {
