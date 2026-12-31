@@ -132,6 +132,26 @@ public class PairTests {
 	}
 
 	[Fact]
+	public async System.Threading.Tasks.Task Await_waits_for_connecting_authenticating_and_closing() {
+		using Pair pair = new();
+		pair.Start();
+		ClientSession session = (await ((ClientSessionCreator)pair.Client).Connect(Pair.User, "127.0.0.1", pair.Server.Port)).Session;
+		session.AddPasswordIdentity(Pair.Password);
+		Assert.True((await session.Auth()).IsSuccess);
+		await session.Close(false);
+		Assert.True(session.IsClosed);
+	}
+
+	[Fact]
+	public async System.Threading.Tasks.Task Await_throws_where_authentication_fails() {
+		using Pair pair = new();
+		pair.Start();
+		using ClientSession session = Pair.Connect(pair.Client, Pair.User, pair.Server.Port);
+		session.AddPasswordIdentity("wrong");
+		await Assert.ThrowsAsync<SshException>(async () => await session.Auth());
+	}
+
+	[Fact]
 	public void The_key_of_a_certificate_verifies_signatures() {
 		using var key = System.Security.Cryptography.RSA.Create(2048);
 		var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test", key, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);
