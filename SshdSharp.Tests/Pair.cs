@@ -24,19 +24,19 @@ internal sealed class Pair : IDisposable {
 
 	public Pair(KeyPair key = null) {
 		Key = key ?? NewKey("EC", 256);
-		Server.SetHost("127.0.0.1");
-		Server.SetPort(0);
-		Server.SetKeyPairProvider(KeyPairProvider.Wrap(Key));
-		Server.SetPasswordAuthenticator(new Passwords());
-		Server.SetPublickeyAuthenticator(new Keys(Key.GetPublic()));
+		Server.Host = "127.0.0.1";
+		Server.Port = 0;
+		Server.KeyPairProvider = KeyPairProvider.Wrap(Key);
+		Server.PasswordAuthenticator = new Passwords();
+		Server.PublickeyAuthenticator = new Keys(Key.GetPublic());
 		Server.SetCommandFactory(new Commands());
 	}
 
 	public static SshClient MakeClient() {
 		SshClient client = SshClient.SetUpDefaultClient();
-		client.SetServerKeyVerifier(AcceptAllServerKeyVerifier.INSTANCE);
-		client.SetKeyIdentityProvider(KeyIdentityProvider.EMPTY_KEYS_PROVIDER);
-		client.SetHostConfigEntryResolver(HostConfigEntryResolver.EMPTY);
+		client.ServerKeyVerifier = AcceptAllServerKeyVerifier.INSTANCE;
+		client.KeyIdentityProvider = KeyIdentityProvider.EMPTY_KEYS_PROVIDER;
+		client.HostConfigEntryResolver = HostConfigEntryResolver.EMPTY;
 		return client;
 	}
 
@@ -51,10 +51,10 @@ internal sealed class Pair : IDisposable {
 		Client.Start();
 	}
 
-	public static ClientSession Connect(SshClient client, string user, int port) => ((ClientSessionCreator)client).Connect(user, "127.0.0.1", port).Verify(10_000).GetSession();
+	public static ClientSession Connect(SshClient client, string user, int port) => ((ClientSessionCreator)client).Connect(user, "127.0.0.1", port).Verify(10_000).Session;
 
 	public ClientSession SignIn() {
-		ClientSession session = Connect(Client, User, Server.GetPort());
+		ClientSession session = Connect(Client, User, Server.Port);
 		session.AddPublicKeyIdentity(Key);
 		session.Auth().Verify(20_000);
 		return session;
@@ -80,16 +80,16 @@ internal sealed class Pair : IDisposable {
 	/// <summary>"cat" gives back what it gets, "fail" ends with 7, everything else is repeated.</summary>
 	private sealed class Echo(string command) : AbstractCommandSupport(command, null) {
 		public override void Run() {
-			if (GetCommand() == "cat") {
+			if (Command == "cat") {
 				byte[] part = new byte[32768];
-				for (int n; (n = GetInputStream().Read(part)) > 0;) GetOutputStream().Write(part, 0, n);
+				for (int n; (n = InputStream.Read(part)) > 0;) OutputStream.Write(part, 0, n);
 			} else {
-				GetOutputStream().Write(System.Text.Encoding.UTF8.GetBytes("you said: " + GetCommand()));
+				OutputStream.Write(System.Text.Encoding.UTF8.GetBytes("you said: " + Command));
 			}
-			GetErrorStream().Write("noted"u8.ToArray());
-			GetOutputStream().Flush();
-			GetErrorStream().Flush();
-			OnExit(GetCommand() == "fail" ? 7 : 0);
+			ErrorStream.Write("noted"u8.ToArray());
+			OutputStream.Flush();
+			ErrorStream.Flush();
+			OnExit(Command == "fail" ? 7 : 0);
 		}
 	}
 }

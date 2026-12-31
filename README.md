@@ -26,7 +26,7 @@ using SshdSharp.Client.Session;
 
 SshClient client = SshClient.SetUpDefaultClient();
 client.Start();
-using ClientSession session = ((ClientSessionCreator)client).Connect("ada", "example.com", 22).Verify(10_000).GetSession();
+using ClientSession session = ((ClientSessionCreator)client).Connect("ada", "example.com", 22).Verify(10_000).Session;
 session.AddPasswordIdentity(password);
 session.Auth().Verify(10_000);
 Console.WriteLine(session.ExecuteRemoteCommand("uname -a"));
@@ -34,11 +34,12 @@ client.Stop();
 ```
 
 Types and methods are those of Java, with .NET capitals, so that the documentation of MINA SSHD applies. `org.apache.sshd.client` is
-`SshdSharp.Client`; what Java itself has is in the namespace `Sharpen`. The default methods of a Java interface are called through the interface,
+`SshdSharp.Client`; what Java itself has is in the namespace `Sharpen`. Getters and setters are properties: `getPort()` is `Port`, and
+`setPort(22)` is `Port = 22`. Some stay methods, as those that read the next item of a buffer. The default methods of a Java interface are called through the interface,
 as `Connect` above.
 
 As in Java, a client without further settings reads the keys and the settings of the user in `~/.ssh` and accepts every server with a warning.
-`SetServerKeyVerifier` changes that: `KnownHostsServerKeyVerifier` compares with a file.
+Setting `ServerKeyVerifier` changes that: `KnownHostsServerKeyVerifier` compares with a file.
 
 ## Build
 

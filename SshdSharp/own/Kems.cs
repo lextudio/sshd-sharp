@@ -16,7 +16,7 @@ internal sealed class MLKEM {
 		private readonly int size;
 		private Parameters(MLKemParameters of, int size) => (this.of, this.size) = (of, size);
 		internal int GetPublicKeySize() => size;
-		public bool IsSupported() => true;
+		public bool IsSupported => true;
 	}
 	internal static KeyEncapsulationMethod.Client GetClient(Parameters p) => new Client(p);
 	internal static KeyEncapsulationMethod.Server GetServer(Parameters p) => new Server(p);
@@ -31,8 +31,8 @@ internal sealed class MLKEM {
 			(open = new(p.of)).Init(pair.Private);
 			key = ((MLKemPublicKeyParameters)pair.Public).GetEncoded();
 		}
-		public byte[] GetPublicKey() => key;
-		public int GetEncapsulationLength() => open.EncapsulationLength;
+		public byte[] PublicKey => key;
+		public int EncapsulationLength => open.EncapsulationLength;
 		public byte[] ExtractSecret(byte[] closed) {
 			if (closed.Length != open.EncapsulationLength) throw new System.ArgumentException("KEM encapsulation has wrong length: " + closed.Length);
 			byte[] secret = new byte[open.SecretLength];
@@ -42,9 +42,9 @@ internal sealed class MLKEM {
 	}
 	private sealed class Server(Parameters p) : KeyEncapsulationMethod.Server {
 		private byte[] secret, closed;
-		public int GetPublicKeyLength() => p.GetPublicKeySize();
+		public int PublicKeyLength => p.GetPublicKeySize();
 		public byte[] Init(byte[] key) {
-			int n = GetPublicKeyLength();
+			int n = PublicKeyLength;
 			if (key.Length < n) throw new System.ArgumentException("KEM public key too short: " + key.Length);
 			MLKemEncapsulator close = new(p.of);
 			close.Init(MLKemPublicKeyParameters.FromEncoding(p.of, key[..n]));
@@ -52,8 +52,8 @@ internal sealed class MLKEM {
 			close.Encapsulate(closed, 0, closed.Length, secret, 0, secret.Length);
 			return key[n..];
 		}
-		public byte[] GetSecret() => secret;
-		public byte[] GetEncapsulation() => closed;
+		public byte[] Secret => secret;
+		public byte[] Encapsulation => closed;
 	}
 }
 internal sealed class SNTRUP761 {
@@ -68,20 +68,20 @@ internal sealed class SNTRUP761 {
 			open = new((SNtruPrimePrivateKeyParameters)pair.Private);
 			key = ((SNtruPrimePublicKeyParameters)pair.Public).GetEncoded();
 		}
-		public byte[] GetPublicKey() => key;
-		public int GetEncapsulationLength() => open.EncapsulationLength;
+		public byte[] PublicKey => key;
+		public int EncapsulationLength => open.EncapsulationLength;
 		public byte[] ExtractSecret(byte[] closed) => closed.Length == open.EncapsulationLength ? open.ExtractSecret(closed) : throw new System.ArgumentException("KEM encapsulation has wrong length: " + closed.Length);
 	}
 	internal sealed class Server : KeyEncapsulationMethod.Server {
 		private ISecretWithEncapsulation made;
-		public int GetPublicKeyLength() => 1158;
+		public int PublicKeyLength => 1158;
 		public byte[] Init(byte[] key) {
-			int n = GetPublicKeyLength();
+			int n = PublicKeyLength;
 			if (key.Length < n) throw new System.ArgumentException("KEM public key too short: " + key.Length);
 			made = new SNtruPrimeKemGenerator(new SecureRandom()).GenerateEncapsulated(new SNtruPrimePublicKeyParameters(SNtruPrimeParameters.sntrup761, key[..n]));
 			return key[n..];
 		}
-		public byte[] GetSecret() => made.GetSecret();
-		public byte[] GetEncapsulation() => made.GetEncapsulation();
+		public byte[] Secret => made.GetSecret();
+		public byte[] Encapsulation => made.GetEncapsulation();
 	}
 }

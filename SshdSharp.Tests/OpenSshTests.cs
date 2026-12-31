@@ -144,7 +144,7 @@ public sealed class OpenSshTests : IDisposable {
 			string target = sftp.ReadLink(remote + "/sub/link"); // The server of Windows answers with the whole path.
 			Assert.Equal("two.bin", windows == null ? target : target[(target.LastIndexOf('/') + 1)..]);
 			System.Collections.Generic.List<string> names = [];
-			foreach (SftpClient.DirEntry entry in sftp.ReadDir(remote + "/sub")) names.Add(entry.GetFilename());
+			foreach (SftpClient.DirEntry entry in sftp.ReadDir(remote + "/sub")) names.Add(entry.Filename);
 			// The server of Windows does not list "." and "..".
 			Assert.Equal(windows == null ? [".", "..", "link", "two.bin"] : ["link", "two.bin"], names.Where(n => windows == null || n is not ("." or "..")).Order(StringComparer.Ordinal));
 			sftp.Remove(remote + "/sub/link");
@@ -169,7 +169,7 @@ public sealed class OpenSshTests : IDisposable {
 		MakeKey("key", type);
 		using Pair pair = new(Load("key"));
 		pair.Start();
-		string[] with = ["-F", "none", "-p", pair.Server.GetPort().ToString(), "-i", At("key"), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=" + At("known"), "-o", "LogLevel=ERROR", Pair.User + "@127.0.0.1"];
+		string[] with = ["-F", "none", "-p", pair.Server.Port.ToString(), "-i", At("key"), "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=" + At("known"), "-o", "LogLevel=ERROR", Pair.User + "@127.0.0.1"];
 		byte[] sent = new byte[1_000_000];
 		new System.Random(3).NextBytes(sent);
 		var (code, output, errors) = RunTool(Tool("ssh"), sent, [.. with, "cat"]);

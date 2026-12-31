@@ -29,7 +29,8 @@ foreach ($file in [IO.Directory]::GetFiles("$work/java", 'package-info.java', [I
 Remove-Listed "$work/java/org/apache/sshd" $sources.leftOut
 Copy-Folder "$PSScriptRoot/stubs" "$work/java" '*.java'
 
-Convert-Java "$work/java" $library @{ 'org.apache.sshd' = 'SshdSharp' } "$work/cs"
+# With properties for getters and setters, as C# has them.
+Convert-Java "$work/java" $library @{ 'org.apache.sshd' = 'SshdSharp' } "$work/cs" @() 'org.apache.sshd'
 Remove-Listed "$work/cs/org/apache/sshd" $sources.replaced.ForEach({ [IO.Path]::ChangeExtension($_, '.cs') })
 
 foreach ($folder in [IO.Directory]::GetDirectories($target, 'SshdSharp*') + "$target/resources") { if ([IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) } }

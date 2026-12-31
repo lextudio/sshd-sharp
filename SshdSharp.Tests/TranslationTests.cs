@@ -32,7 +32,7 @@ public sealed class TranslationTests {
 
 	[Fact]
 	public void The_preferred_versions_of_SFTP_can_be_named() =>
-		Assert.Equal("6,3", SftpVersionSelector.PreferredVersionSelector(6, 3).GetName());
+		Assert.Equal("6,3", SftpVersionSelector.PreferredVersionSelector(6, 3).Name);
 
 	[Fact]
 	public void An_attribute_is_computed_once() {
@@ -53,7 +53,7 @@ public sealed class TranslationTests {
 		foreach (int version in new[] { SftpConstants.SFTP_V3, SftpConstants.SFTP_V6 }) {
 			var buffer = new ByteArrayBuffer();
 			SftpHelper.WriteAttrs<ByteArrayBuffer>(buffer, version, attributes);
-			Assert.Contains("name@example.com", System.Text.Encoding.UTF8.GetString(buffer.GetCompactData()));
+			Assert.Contains("name@example.com", System.Text.Encoding.UTF8.GetString(buffer.CompactData));
 		}
 	}
 
@@ -63,6 +63,6 @@ public sealed class TranslationTests {
 		Assert.IsAssignableFrom<FilePasswordProviderManager>(provider);
 		var password = FilePasswordProvider.Of("secret");
 		((FilePasswordProviderManager)provider).SetFilePasswordProvider(password);
-		Assert.Same(password, ((FileKeyPairProvider)provider).GetPasswordFinder());
+		Assert.Same(password, ((FileKeyPairProvider)provider).PasswordFinder);
 	}
 }
