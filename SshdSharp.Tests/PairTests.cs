@@ -251,6 +251,26 @@ public class PairTests {
 	}
 
 	[Fact]
+	public void An_enum_is_taken_where_a_group_of_constants_is() {
+		using Pair pair = new();
+		pair.Start();
+		System.Threading.ManualResetEventSlim closed = new();
+		int reason = 0;
+		pair.Server.SessionDisconnect += (_, code, _, _, initiator) => {
+			if (!initiator) {
+				reason = code;
+				closed.Set();
+			}
+		};
+		using IClientSession session = pair.SignIn();
+		session.Disconnect(SshdSharp.Common.SshDisconnectReason.ByApplication, "done");
+		Assert.True(closed.Wait(10_000));
+		Assert.Equal((int)SshdSharp.Common.SshDisconnectReason.ByApplication, reason);
+		Assert.Equal(SshdSharp.Common.SshConstants.Ssh2DisconnectByApplication, reason);
+		Assert.Equal(4, new SshdSharp.Sftp.Common.SftpException(SshdSharp.Sftp.Common.SftpStatus.Failure, "no").Status);
+	}
+
+	[Fact]
 	public void The_key_of_a_certificate_verifies_signatures() {
 		using var key = System.Security.Cryptography.RSA.Create(2048);
 		var request = new System.Security.Cryptography.X509Certificates.CertificateRequest("CN=test", key, System.Security.Cryptography.HashAlgorithmName.SHA256, System.Security.Cryptography.RSASignaturePadding.Pkcs1);

@@ -40,6 +40,7 @@ The library is that of Java in the ways of C#, so that the documentation of MINA
 - Getters and setters are properties: `getPort()` is `Port`. Some stay methods, as those that read the next item of a buffer.
 - The futures can be awaited, which throws where `Verify()` would; `Verify(timeout)` still waits no longer than that.
 - Listeners can be added as handlers: `session.SessionClosed += closed => ...`.
+- Some groups of constants are enums too: `session.Disconnect(SshDisconnectReason.ByApplication, "done")`.
 - Streams, collections, maps, `Duration` and `Instant` are taken where .NET wants its own, and the other way around.
 
 The default methods of a Java interface are called through the interface, as `Connect` above.

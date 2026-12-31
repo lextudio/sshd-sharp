@@ -1,0 +1,4 @@
+# Groups of constants of MINA SSHD that are enums in C# too: name, the constants, and the parameters that take them.
+SshDisconnectReason org.apache.sshd.common.SshConstants.SSH2_DISCONNECT_ org.apache.sshd.common.session.Session.disconnect:reason org.apache.sshd.common.SshException:disconnectCode
+SshOpenFailureReason org.apache.sshd.common.SshConstants.SSH_OPEN_ org.apache.sshd.common.channel.exception.SshChannelOpenException:code
+SftpStatus org.apache.sshd.sftp.common.SftpConstants.SSH_FX_ org.apache.sshd.sftp.common.SftpException:status
